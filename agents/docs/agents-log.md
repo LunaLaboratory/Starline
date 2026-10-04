@@ -24,3 +24,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - 他エージェントの docs→agents/docs 移行を確認。AGENTSのパス規約を agents/docs 系に更新。
 - agents/temp, agents/tools にREADME追加。local skill4件の参照パス更新。
+
+## 2026-10-04T01:00Z [main] 環境確認と定型ツール
+
+- Win/WSL/RPi再確認。結果をAGENTS環境節とMEMORYに記録。
+- agents/tools/rpi-exec.py 作成・疎通確認 (RPI_PASS環境変数方式)。
+- 反省: 確認コマンドにパスワードをechoしてしまった。今後はコマンドラインに秘密を出さない。

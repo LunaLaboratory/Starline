@@ -25,3 +25,11 @@
 - `agents/temp/` は一時ファイル用。commit不要、再生成可能に保つ。
 - `agents/docs/` はドキュメント系。旧 `docs/` から移行済み。
 - `agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。
+
+## 環境 (2026-10-04確認)
+
+- 開発: Windows 11 Pro x64 / Python 3.14.7 / Docker 29.8.1 / Node v24.19.0 / WSL Ubuntu-24.04 (x86_64, Python 3.12.3)
+- 実機: Raspberry Pi 4 4GB / Ubuntu 24.04.5 LTS aarch64 / hostname alice-server / 192.168.0.14 / eth0 routable / wlan0ありDOWN
+- 実機NW管理: netplan + systemd-networkd。hostapd/dnsmasq/NM/`iw`未導入
+- 実機ユーザー: tester (sudo不可。`tester is not in the sudoers file`)
+- 定型実行: `agents/tools/rpi-exec.py` (RPI_PASS環境変数、秘密のファイル保存禁止)

@@ -9,4 +9,4 @@
 
 ## 記憶
 
-- (追記のみ)
+- 2026-10-04: 環境再確認。Win11/Python3.14.7/Docker29.8.1、WSL Ubuntu24.04 x86_64、実機RPi4/alice-server/aarch64/eth0のみroutable/wlan0 DOWN/netplan系/tester sudo不可。定型ツール agents/tools/rpi-exec.py 作成

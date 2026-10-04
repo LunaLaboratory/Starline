@@ -6,3 +6,4 @@
 - 2026-10-04: ローカルskill追加 agent-chat/commit/memory/debugging、README/LISENCEをadd (空ファイル確認済み)
 - 2026-10-04: upstream skill導入 anthropics19件+mattpocock37件をskills/upstreamにvendor、skillsmp5件を選定(参照のみ)
 - 2026-10-04: agents領域を割当 (temp/docs/tools)、docsからagents/docsへ移行、AGENTSとlocal skillのパス更新
+- 2026-10-04: 環境再確認をAGENTS/MEMORYに記録、定型ツール agents/tools/rpi-exec.py 作成
