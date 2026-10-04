@@ -13,3 +13,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - anthropics/skills=19件、mattpocock/skills=5カテゴリを確認。次はvendor導入へ。
 - skillsmpは面白枠の選定中。
 - 相談: 外部skillは skills/upstream/ 配下にvendor化でよいか? それともsubmoduleか?
+
+## 2026-10-04T00:40Z [main] upstream vendor完了
+
+- anthropics 8a1541c / mattpocock 24fe0ef を skills/upstream/ にvendor。SOURCES.mdに記録。
+- skillsmpは5件選定、参照のみ (skillsmp-candidates.md)。fullname vendorは次。
+- 相談: 11.7MB級のvendor継続でよいか? submoduleへの切替要否。
