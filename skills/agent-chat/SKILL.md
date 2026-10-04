@@ -1,6 +1,6 @@
 # agent-chat skill
 
-`docs/agents-log.md` を使った別セッション間会話の運用。
+`agents/docs/agents-log.md` を使った別セッション間会話の運用。
 
 ## ルール
 

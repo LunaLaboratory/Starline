@@ -42,5 +42,5 @@ sudo付与後に `echo <pw> | sudo -S <cmd>` は使わず、鍵認証+sudoers見
 
 - `iw` / `nmcli` / `rfkill` 不在時は `networkctl status`、`ls /etc/netplan/`、`dpkg -l` で代替確認。
 - `/etc/netplan/*.yaml` は権限拒否される場合あり。sudo可否を先に確認。
-- 出力は `docs/cmdlog.md` に1エントリずつ記録する。
+- 出力は `agents/docs/cmdlog.md` に1エントリずつ記録する。
 - 失敗時はコマンド・期待値・実際の出力をそのまま残し、推測で進めない。
