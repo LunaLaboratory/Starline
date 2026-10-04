@@ -5,7 +5,7 @@
 
 検査内容:
   1. UTF-8として読めるか (BOMなしUTF-8を正とする)
-  2. 代替文字 U+FFFD (�) の有無
+  2. 代替文字 U+FFFD の有無
   3. latin-1誤読由来の疑わしい制御文字・孤立サロゲートの有無
   4. 改行コードの混在 (CRLF/LF/CR)
 
@@ -14,7 +14,7 @@
 """
 import sys
 
-SUSPICIOUS = ["�"]
+SUSPICIOUS = ["\ufffd"]  # U+FFFD REPLACEMENT CHARACTER (文字リテラル直書き禁止)
 
 
 def check(path: str) -> list[str]:
@@ -57,11 +57,14 @@ def main(argv: list[str]) -> int:
     bad = 0
     for path in argv[1:]:
         problems = check(path)
+        # Windowsコンソール(cp932)で例外にならないようASCII化して表示
+        disp = path.encode("ascii", "backslashreplace").decode("ascii")
+        detail = "; ".join(problems).encode("ascii", "backslashreplace").decode("ascii")
         if problems and problems != ["empty"]:
             bad += 1
-            print(f"NG {path}: {'; '.join(problems)}")
+            print(f"NG {disp}: {detail}")
         else:
-            print(f"OK {path}")
+            print(f"OK {disp}")
     return 1 if bad else 0
 
 
