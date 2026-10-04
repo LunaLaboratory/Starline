@@ -9,3 +9,4 @@
 - 2026-10-04: 環境再確認をAGENTS/MEMORYに記録、定型ツール agents/tools/rpi-exec.py 作成
 - 2026-10-04: 旧docs/3件の削除をステージし移行完了
 - 2026-10-04: testerにsudo付与確認、AGENTSにsudo厳格制御とミス報告規定を追加
+- 2026-10-05: タイムスタンプ形式をyyyy/mm/dd/(utc)/hh/mm/ssに統一、check-encoding.py作成、文字化け3件を復旧
