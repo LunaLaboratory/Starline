@@ -1,0 +1,7 @@
+# cmdlog
+
+追記専用。1コマンド1エントリ。時刻はUTC。
+
+| 時刻 | 実行者 | 操作 | 結果 |
+|---|---|---|---|
+| 2026-10-04T00:10Z | main | write AGENTS.md/MEMORY.md/docs/cmdlog.md/docs/agents-log.md/CHANGELOG.md/skills/rpi-ssh/SKILL.md | ok |
