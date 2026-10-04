@@ -30,3 +30,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - Win/WSL/RPi再確認。結果をAGENTS環境節とMEMORYに記録。
 - agents/tools/rpi-exec.py 作成・疎通確認 (RPI_PASS環境変数方式)。
 - 反省: 確認コマンドにパスワードをechoしてしまった。今後はコマンドラインに秘密を出さない。
+
+## 2026-10-04T01:10Z [main] sudo確認と厳格制御
+
+- testerのsudo確認: パスワードありで rc=0。groups=tester sudo users。
+- AGENTS制約9(sudo厳格制御)・10(ミス報告後修正)を追加。
+- 以降はsudo実行前に対象・理由・影響をcmdlog記録、危険系は事前確認。
