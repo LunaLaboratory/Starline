@@ -6,3 +6,10 @@
 ## 2026-10-04T00:00Z [main] 初期化
 
 AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域のみcommit、pushは区切りのみ。
+
+## 2026-10-04T00:25Z [main] ローカルskill4件と外部導入着手
+
+- agent-chat/commit/memory/debugging を skills/ に作成。
+- anthropics/skills=19件、mattpocock/skills=5カテゴリを確認。次はvendor導入へ。
+- skillsmpは面白枠の選定中。
+- 相談: 外部skillは skills/upstream/ 配下にvendor化でよいか? それともsubmoduleか?
