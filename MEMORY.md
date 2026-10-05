@@ -34,3 +34,4 @@
 - 2026-10-05: law静的検査完成 (真は消去・偽はコンパイルエラー・違反時は条件表示)。[suzune]
 - 2026-10-05: SPEC初版作成。fib例追加。5例がネイティブ実行まで一致。[suzune]
 - 2026-10-05: 耐性テスト・ARM64 object検証 (AArch64 ELF) 完成。[suzune]
+- 2026-10-05: [natsune](v4) 新規開始。Rust+GoでJS・TSランタイムを `dev/runtime/` に構築予定。要件確認後にPLAN草案を作成する。[natsune]
