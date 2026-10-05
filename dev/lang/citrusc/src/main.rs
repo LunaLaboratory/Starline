@@ -3,6 +3,7 @@
 //! 進捗: lexer・parser完成。次は型検査・所有権検査。
 
 mod ast;
+mod checker;
 mod lexer;
 mod parser;
 
@@ -34,10 +35,20 @@ fn main() {
     };
     match parser::parse(toks) {
         Ok(items) => {
-            println!("ok: {} items", items.len());
+            println!("parse ok: {} items", items.len());
             if dump_ast {
                 for it in &items {
                     println!("{it:#?}");
+                }
+                return;
+            }
+            match checker::check(&items) {
+                Ok(()) => println!("check ok"),
+                Err(es) => {
+                    for e in es {
+                        eprintln!("{e}");
+                    }
+                    std::process::exit(1);
                 }
             }
         }

@@ -116,3 +116,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `src/ast.rs` (AST・位置付き) + `src/parser.rs` (再帰下降+Pratt) を実装。例8件相当・優先順位・`law`/`par`/`unsafe`・Result/`?`・構造体リテラル対応。
 - 実装上の確定: 波括弧なしブロックは字下げ列で区切る (SYNTAX原則2の厳密化、要追認)。
 - debug: 警告1件 (`mut` 不要) を修正。`cargo test` 15/15、`cargo build` 警告なし・exit 0。hello/point両例がparse通過。次は型検査・所有権検査。
+
+## 2026/10/05/(utc)/13/40/00 [suzune] citrusc checker完成・test25件通過
+
+- `src/checker.rs` を実装: 型検査 (単一化・整数既定i32・`Ok`/`Err` 推論) + 所有権 (move/Copy) + 借用検査 (loan範囲・排他/共有) + `unsafe`/`return` 検査。
+- debug 4件: `&mut` 越し読取の自動デeref、`let` holderのretarget順序、借用引数のMove誤認、フィールドCopy性遡及、`&mut` 越し書込許可。`cargo test` 25/25、`cargo build` 警告なし。example4件 (hello/point/result/own) がcheck通過。
+- 要追認2件追加: 戻り値省略=`()` 解釈、列挙型・バリアント未定義。SYNTAX残り確認に記録。

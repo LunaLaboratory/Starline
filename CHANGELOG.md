@@ -30,3 +30,4 @@
 - 2026-10-05: 根幹9項目確定 (所有権・LLVM・par・Result・parser等) をSYNTAX v0.3・PLANに記録
 - 2026-10-05: AGENTS制約12追加 (長期実装の継続方式)。citrusc着手: lexer完成・test8件通過
 - 2026-10-05: citrusc parser完成 (AST+再帰下降/Pratt)・test15件通過・build警告なし
+- 2026-10-05: citrusc checker完成 (型・所有権・借用)・test25件通過・example4件check通過

@@ -1,0 +1,10 @@
+struct P
+    x: i32
+
+fn g(p: &mut P)
+    print(p.x)
+
+fn main()
+    let mut pt = P { x: 1 }
+    g(&mut pt)
+    print(pt.x)
