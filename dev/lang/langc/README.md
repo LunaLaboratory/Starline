@@ -16,6 +16,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] 耐性テスト (`src/fuzz.rs`): 破壊的入力300種・深いネストでpanicなしを検証。
 - [x] ARM64検証: `lang-llvm-check.py --triple aarch64-unknown-linux-gnu` で5例がAArch64 ELF object化 (e_machine=183確認)。
 - [x] print拡張: 構造体・Resultのネイティブ表示 (raw系runtime関数)。6例でinterpと完全一致。
+- [x] par CPU並列 (v0.2 Phase 1): 本体を引き上げて \lang_par_for\ に渡す。スレッドプール (pthread) + コストモデルで逐次フォールバック。キャプチャありは安全側で逐次。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行

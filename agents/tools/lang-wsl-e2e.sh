@@ -19,7 +19,7 @@ echo "== cargo test =="
 "$CARGO" test 2>&1 | grep -E "^test result|FAILED" || true
 
 echo "== emit-llvm =="
-for n in hello own point result fib show; do
+for n in hello own point result fib show par; do
   "$CARGO" run --quiet -- --emit-llvm "examples/$n.lang" >/dev/null
 done
 
@@ -27,9 +27,10 @@ echo "== verify+object =="
 python3 "$REPO/agents/tools/lang-wsl-check.py" "$OBJ"
 
 echo "== native vs interp =="
+# 逐次の例は出力順まで比較する。par は並列実行のため順序不定なので sort して比較する。
 FAIL=0
 for n in hello own point result fib show; do
-  gcc "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
+  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
   NATIVE=$("$OBJ/$n")
   INTERP=$("$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3)
   if [ "$NATIVE" = "$INTERP" ]; then
@@ -38,6 +39,18 @@ for n in hello own point result fib show; do
     echo "$n: MISMATCH"
     echo "--- native ---"; echo "$NATIVE"
     echo "--- interp ---"; echo "$INTERP"
+    FAIL=1
+  fi
+done
+for n in par; do
+  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
+  "$OBJ/$n" | sort > "$OBJ/$n.native.sorted"
+  "$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3 | sort > "$OBJ/$n.interp.sorted"
+  if diff -q "$OBJ/$n.native.sorted" "$OBJ/$n.interp.sorted" > /dev/null; then
+    echo "$n: MATCH (sorted, parallel)"
+  else
+    echo "$n: MISMATCH"
+    diff "$OBJ/$n.native.sorted" "$OBJ/$n.interp.sorted" | head -20
     FAIL=1
   fi
 done

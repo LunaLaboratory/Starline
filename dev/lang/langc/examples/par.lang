@@ -1,0 +1,12 @@
+fn work(i: i32) -> i32
+    (i * 3) + 1
+
+fn main()
+    // 1) キャプチャなし -> 並列化 (スレッドプールへ渡る)。
+    par for i in 0..1000
+        print(work(i))
+
+    // 2) 外側変数をキャプチャ -> 安全側として逐次フォールバック。
+    let k = 7
+    par for i in 0..1000
+        print(k + work(i))

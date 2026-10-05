@@ -91,9 +91,11 @@ struct FnCtx {
 pub struct Codegen {
     out: String,
     globals: Vec<String>,
+    pending: String,
     reg: u32,
     label: u32,
     str_n: u32,
+    par_n: u32,
     structs: HashMap<String, Vec<(String, SemTy)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
 }
@@ -113,9 +115,11 @@ impl Codegen {
         Self {
             out: String::new(),
             globals: Vec::new(),
+            pending: String::new(),
             reg: 0,
             label: 0,
             str_n: 0,
+            par_n: 0,
             structs: prog.structs.clone(),
             sigs,
         }
@@ -812,7 +816,7 @@ impl Codegen {
             IrSNode::Unsafe(b) | IrSNode::ParBlock(b) | IrSNode::Block(b) => {
                 self.emit_block(b, dest, ret_llvm, ctx)
             }
-            IrSNode::ParFor { var, range, body } => self.emit_for(var, range, body, ctx),
+            IrSNode::ParFor { var, range, body } => self.emit_par_for(var, range, body, ctx),
             IrSNode::For { var, range, body } => self.emit_for(var, range, body, ctx),
             IrSNode::While { cond, body } => {
                 let cond_l = self.lbl();
@@ -909,6 +913,166 @@ impl Codegen {
                 Ok(())
             }
         }
+    }
+
+    /// par for を実装する。
+    ///
+    /// 方針 (SPEC 6節 / PLAN 10節): 本体は別関数 `void @par_body_N(i32, ptr)` に
+    /// 引き上げ、`lang_par_for(lo, hi, @par_body_N, null)` に渡す。安全性は通常の
+    /// borrow checker が担保済みで、runtime 側は実行のみ。逐次実行へのフォールバック
+    /// (キャプチャあり / コストモデルで逐次 chosen) は runtime と呼び出し側の責務。
+    ///
+    /// v0.2 Phase 1 の制約: 本体が外側スコープの変数をキャプチャしない場合のみ
+    /// paralleled  並列化する。キャプチャがあれば安全側として逐次にフォールバックする。
+    fn emit_par_for(
+        &mut self,
+        var: &str,
+        range: &IrE,
+        body: &IrBlock,
+        ctx: &mut FnCtx,
+    ) -> Result<(), CodegenError> {
+        let line = range.line;
+        let col = range.col;
+        let (lv, lt, hv) = match &range.node {
+            IrENode::Range { lo, hi } => {
+                let (lv, lt) = self.eval(lo, ctx)?;
+                let (hv, _) = self.eval(hi, ctx)?;
+                (lv, lt, hv)
+            }
+            _ => return self.err(line, col, "par for needs range".into()),
+        };
+        let llt = val_ty(&lt).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+
+        // 外側スコープの変数を参照 있다면安全側として逐次フォールバック。
+        if self.block_has_free_vars(body, var, ctx) {
+            return self.emit_for(var, range, body, ctx);
+        }
+
+        // 反復値を引数に取る引き上げ関数を生成する。
+        let n = self.par_n;
+        self.par_n += 1;
+        let fname = format!("@par_body_{n}");
+
+        // 親関数の出力を退避し、本体だけを別のバッファで組み立てる。
+        let saved_out = std::mem::take(&mut self.out);
+        let mut inner = FnCtx {
+            vars: HashMap::new(),
+            terminated: false,
+            ret: SemTy::Unit,
+            is_main: false,
+        };
+        self.out.push_str(&format!("define void {fname}(i32 %par_i, ptr %par_ctx) {{\n"));
+        self.emit_label("%par_entry");
+        // 反復変数を引数に束縛する (alloca + store)。
+        let islot = self.tmp();
+        self.emit(&format!("{islot} = alloca {llt}"), &mut inner);
+        self.emit(&format!("store {llt} %par_i, ptr {islot}"), &mut inner);
+        inner
+            .vars
+            .insert(var.to_string(), (lt.clone(), islot.clone()));
+
+        let r = self.emit_block(body, None, "", &mut inner);
+        if !inner.terminated {
+            self.emit("ret void", &mut inner);
+        }
+        self.out.push_str("}\n\n");
+        let body_txt = std::mem::replace(&mut self.out, saved_out);
+        if let Err(e) = r {
+            self.out = body_txt;
+            return Err(e);
+        }
+        self.pending.push_str(&body_txt);
+
+        // 呼び出し側: lang_par_for(lo, hi, @par_body_N, null)
+        self.emit(
+            &format!("call void @lang_par_for({llt} {lv}, {llt} {hv}, ptr {fname}, ptr null)"),
+            ctx,
+        );
+        Ok(())
+    }
+
+    /// ブロックが `except` 以外の外側スコープ変数を参照するか (キャプチャ判定)。
+    fn block_has_free_vars(&self, b: &IrBlock, bound: &str, ctx: &FnCtx) -> bool {
+        fn scan_s(
+            s: &IrS,
+            bound: &str,
+            outer: &HashMap<String, (SemTy, String)>,
+            f: &mut dyn FnMut(&str) -> bool,
+        ) -> bool {
+            match &s.node {
+                IrSNode::Let { init, .. } => scan_e(init, bound, outer, f),
+                IrSNode::Assign { target, value } => {
+                    scan_e(target, bound, outer, f) || scan_e(value, bound, outer, f)
+                }
+                IrSNode::Law { cond, .. } => scan_e(cond, bound, outer, f),
+                IrSNode::Unsafe(b)
+                | IrSNode::ParBlock(b)
+                | IrSNode::Block(b) => scan_b(b, bound, outer, f),
+                IrSNode::While { cond, body } => {
+                    scan_e(cond, bound, outer, f) || scan_b(body, bound, outer, f)
+                }
+                IrSNode::If { cond, then, els } => {
+                    scan_e(cond, bound, outer, f)
+                        || scan_b(then, bound, outer, f)
+                        || els.as_ref().is_some_and(|b| scan_b(b, bound, outer, f))
+                }
+                IrSNode::For { body, .. } | IrSNode::ParFor { body, .. } => {
+                    scan_b(body, bound, outer, f)
+                }
+                IrSNode::Return(v) => v.as_ref().is_some_and(|e| scan_e(e, bound, outer, f)),
+                IrSNode::Expr(e) => scan_e(e, bound, outer, f),
+            }
+        }
+        fn scan_e(
+            e: &IrE,
+            bound: &str,
+            outer: &HashMap<String, (SemTy, String)>,
+            f: &mut dyn FnMut(&str) -> bool,
+        ) -> bool {
+            match &e.node {
+                IrENode::Var(n) => n != bound && f(n),
+                IrENode::Field { base, .. } => scan_e(base, bound, outer, f),
+                IrENode::Deref(x) | IrENode::Propagate(x) => scan_e(x, bound, outer, f),
+                IrENode::Unary { expr, .. } => scan_e(expr, bound, outer, f),
+                IrENode::Binary { lhs, rhs, .. } => {
+                    scan_e(lhs, bound, outer, f) || scan_e(rhs, bound, outer, f)
+                }
+                IrENode::Call { args, .. } | IrENode::Print(args) => {
+                    args.iter().any(|a| scan_e(a, bound, outer, f))
+                }
+                IrENode::StructLit { fields, .. } => {
+                    fields.iter().any(|(_, v)| scan_e(v, bound, outer, f))
+                }
+                IrENode::Range { lo, hi } => {
+                    scan_e(lo, bound, outer, f) || scan_e(hi, bound, outer, f)
+                }
+                IrENode::Borrow { expr, .. } => scan_e(expr, bound, outer, f),
+                _ => false,
+            }
+        }
+        fn scan_b(
+            b: &IrBlock,
+            bound: &str,
+            outer: &HashMap<String, (SemTy, String)>,
+            _f: &mut dyn FnMut(&str) -> bool,
+        ) -> bool {
+            // ブロック内で定義される名前は外と区別するので、逐次的に判定する。
+            let mut local: Vec<String> = Vec::new();
+            for s in &b.stmts {
+                if let IrSNode::Let { name, .. } = &s.node {
+                    local.push(name.clone());
+                }
+                let hit = scan_s(s, bound, outer, &mut |n| {
+                    !local.iter().any(|l| l == n) && outer.contains_key(n)
+                });
+                if hit {
+                    return true;
+                }
+            }
+            false
+        }
+        let outer = ctx.vars.clone();
+        scan_b(b, bound, &outer, &mut |n| outer.contains_key(n))
     }
 
     fn emit_for(
@@ -1068,6 +1232,7 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
     head.push_str("declare void @lang_print_f64_raw(double)\n");
     head.push_str("declare void @lang_print_bool_raw(i1)\n");
     head.push_str("declare void @lang_print_char_raw(i32)\n");
+    head.push_str("declare void @lang_par_for(i32, i32, ptr, ptr)\n");
     head.push_str("declare void @llvm.trap()\n\n");
     let mut names: Vec<&String> = prog.structs.keys().collect();
     names.sort();
@@ -1093,6 +1258,8 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
     }
     full.push('\n');
     full.push_str(&g.out);
+    // par で引き上げた本体関数を最後に置く (LLVM は前方参照可)。
+    full.push_str(&g.pending);
     Ok(full)
 }
 
@@ -1152,6 +1319,28 @@ mod tests {
         let s = ll("fn main()\n    print(42)\n");
         assert!(s.contains("@lang_print_i64"));
         assert!(s.contains("sext"));
+    }
+
+    #[test]
+    fn par_no_capture_parallel_ll() {
+        // キャプチャなし -> 本体を引き上げて lang_par_for に渡す (並列化)。
+        let s = ll("fn work(i: i32) -> i32\n    i * 3\nfn main()\n    par for i in 0..1000\n        print(work(i))\n");
+        assert!(
+            s.contains("call void @lang_par_for"),
+            "no lang_par_for call"
+        );
+        assert!(s.contains("define void @par_body_0(i32 %par_i, ptr %par_ctx)"));
+    }
+
+    #[test]
+    fn par_with_capture_falls_back_sequential_ll() {
+        // 外側変数をキャプチャ -> 安全側で逐次フォールバック (lang_par_for を出さない)。
+        let s = ll("fn work(i: i32) -> i32\n    i * 3\nfn main()\n    let k = 7\n    par for i in 0..1000\n        print(k + work(i))\n");
+        assert!(
+            !s.contains("call void @lang_par_for"),
+            "should fall back to sequential"
+        );
+        assert!(!s.contains("define void @par_body_"), "should not hoist body");
     }
 
     #[test]

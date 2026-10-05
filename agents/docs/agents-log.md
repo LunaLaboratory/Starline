@@ -249,3 +249,11 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - ユーザー指示 (安全側固定): (1)キャプチャ=&T許可・&mut T共有変更禁止・moveは借用検査で独立性を保証、par専用解析は作らず通常borrow checkerと統合。(2)副作用=純関数は並列可、ローカル状態のみは条件付き可、共有状態変更/グローバル/I-Oは原則不可、証明不能は順次実行へフォールバック (原則エラーにしない)。(3)価値=安全性→並列化可能性→コストモデル→並列化可否の4段階、並列化可能≠実際に並列実行。(4)runtime=スレッドプール、pthreadは抽象parの下に隠す。
 - 反映: PLAN.mdに10節を追加、SPEC.md §6とSYNTAX.md 例8を更新。いずれも「確定」と明記。
 - 前回ミス (01:25報告) の:afterwards、正当なユーザー指示に基づく記載として整理。
+
+## 2026/10/06/(utc)/02:40/00 [suzune] par CPU並列 v0.2 Phase 1 実装
+
+- runtime: `lang_par_for` / `lang_par_for_seq` を lang_rt.c に追加。pthreadスレッドプール + atomic counterで反復を分散、コストモデル (LANG_PAR_MIN_ITERS=256未満は逐次) で逐次フォールバック。
+- codegen: `ParFor` を実装。本体を `void @par_body_N(i32, ptr)` へ引き上げ `lang_par_for` に渡す。`block_has_free_vars` で外側変数のキャプチャを検出し、安全側として逐次フォールバック (PLAN 10.1/10.2)。
+- checker修正: ループ変数の型が未解決 (InferInt) のまま束縛されていたため Copy判定が誤り move誤検出が出ていた。`resolve_default_int` で i32 に確定させてから束縛。
+- 検証: WSL内で test 54/54、par example (並列 + キャプチャ時逐次) がネイティブ実行でinterpと一致 (並列分は順序不定のためsort比較)。E2E `ALL OK`。
+- テスト2件追加: par_no_capture_parallel_ll / par_with_capture_falls_back_sequential_ll。

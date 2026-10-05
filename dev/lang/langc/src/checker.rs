@@ -936,6 +936,16 @@ impl Checker {
         }
     }
 
+    /// 推論残 (InferInt) を i32 に確定させる (Copy判定を正しくするため)。
+    fn resolve_default_int(&mut self, t: &SemTy) -> SemTy {
+        let r = self.resolve(t);
+        if matches!(r, SemTy::InferInt(_)) {
+            SemTy::I32
+        } else {
+            r
+        }
+    }
+
     fn check_for(&mut self, var: &str, range: &Sp<Expr>, body: &Block, line: usize, col: usize) {
         let rt = self.check_expr(range, None);
         self.use_value(range, &rt);
@@ -945,7 +955,10 @@ impl Checker {
                     self.err(line, col, "range must be integer".into());
                 }
                 self.scopes.push(HashMap::new());
-                self.bind_slot(var.into(), (*lo).clone(), false);
+                // ループ変数の型を確定させてから束縛する。未解決 (InferInt) のままだと
+                // Copy判定が誤り (InferInt は非Copy扱い) になり move誤検出が出る。
+                let lo_t = self.resolve_default_int(&lo);
+                self.bind_slot(var.into(), lo_t, false);
                 let bt = self.check_block(body);
                 self.unify(&bt, &SemTy::Unit, line, col);
                 self.scopes.pop();
