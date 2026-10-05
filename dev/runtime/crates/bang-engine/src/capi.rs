@@ -9,11 +9,17 @@ pub fn run_source_stdhost(src: &str) -> Result<(), String> {
     Vm::new(StdHost).run_source(src)
 }
 
-/// JSソースを実行する。戻り値: 0=成功, 1=エラー (メッセージはstderr)。
+/// TypeScript ソースの実行入口。型は剥がしてBang内部ASTへ変換する。
+pub fn run_source_ts_stdhost(src: &str) -> Result<(), String> {
+    let ast = crate::parser::parse_ts(src)?;
+    let ops = crate::compiler::compile(&ast)?;
+    Vm::new(StdHost).run(&ops)
+}
+
+/// 共通の実行処理 (C ABI 境界から呼ばれるため unsafe)。
 /// # Safety
 /// ptr/len は有効な UTF-8 領域を指すこと。
-#[no_mangle]
-pub unsafe extern "C" fn bang_run(ptr: *const u8, len: usize) -> c_int {
+unsafe fn run_bytes(ptr: *const u8, len: usize, ts: bool) -> c_int {
     if ptr.is_null() {
         return 1;
     }
@@ -22,11 +28,32 @@ pub unsafe extern "C" fn bang_run(ptr: *const u8, len: usize) -> c_int {
         Ok(s) => s,
         Err(_) => return 1,
     };
-    match run_source_stdhost(src) {
+    let result = if ts {
+        run_source_ts_stdhost(src)
+    } else {
+        run_source_stdhost(src)
+    };
+    match result {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("bang error: {e}");
             1
         }
     }
+}
+
+/// JSソースを実行する。戻り値: 0=成功, 1=エラー (メッセージはstderr)。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域を指すこと。
+#[no_mangle]
+pub unsafe extern "C" fn bang_run(ptr: *const u8, len: usize) -> c_int {
+    unsafe { run_bytes(ptr, len, false) }
+}
+
+/// TypeScript ソースを実行する。戻り値は bang_run と同じ。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域を指すこと。
+#[no_mangle]
+pub unsafe extern "C" fn bang_run_ts(ptr: *const u8, len: usize) -> c_int {
+    unsafe { run_bytes(ptr, len, true) }
 }

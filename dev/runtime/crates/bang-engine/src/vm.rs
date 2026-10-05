@@ -67,6 +67,12 @@ pub enum Op {
     ForInNext,
     /// for-in の反復子を解放する。
     ForInEnd,
+    /// for-of の反復子を初期化する (値列に展開)。
+    ForOfInit,
+    /// for-of の反復子から次の値を取り出す (値と継続フラグを積む)。
+    ForOfNext,
+    /// for-of の反復子を解放する。
+    ForOfEnd,
     /// try のハンドラを登録する (捕获先のIP)。
     PushHandler(usize),
     /// try のハンドラを取り除く (空なら何もしない)。
@@ -138,6 +144,21 @@ pub fn display_host_value(v: &Value) -> String {
     }
 }
 
+/// 反復子の種類 (for-in はキー、for-of は値を返す)。
+enum IterState {
+    Keys(std::vec::IntoIter<String>),
+    Values(std::vec::IntoIter<Value>),
+}
+
+impl IterState {
+    fn next(&mut self) -> Option<Value> {
+        match self {
+            IterState::Keys(it) => it.next().map(|k| Value::StrHost(k)),
+            IterState::Values(it) => it.next(),
+        }
+    }
+}
+
 struct Frame {
     code: Rc<Vec<Op>>,
     ip: usize,
@@ -154,8 +175,8 @@ pub struct Vm<H: Host> {
     globals: Env,
     stack: Vec<Value>,
     frames: Vec<Frame>,
-    /// for-in の反復子スタック。
-    forin: Vec<std::vec::IntoIter<String>>,
+    /// for-in / for-of の反復子スタック。
+    forin: Vec<IterState>,
     /// 投げられた例外 (まだcatchされていない)。
     exception: Option<Value>,
     host: H,
@@ -365,19 +386,45 @@ impl<H: Host> Vm<H> {
                 Op::ForInInit => {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let keys = self.enum_keys(&obj)?;
-                    self.forin.push(keys.into_iter());
+                    self.forin.push(IterState::Keys(keys.into_iter()));
                 }
                 Op::ForInNext => {
                     let next = self.forin.last_mut().and_then(|it| it.next());
                     let flag = next.is_some();
                     let key = match next {
-                        Some(k) => self.heap.alloc_str(&k),
+                        // for-in はヒープ上の文字列キーを返す。
+                        Some(v @ Value::StrHost(_)) => {
+                            let s = match &v {
+                                Value::StrHost(s) => s.clone(),
+                                _ => unreachable!(),
+                            };
+                            self.heap.alloc_str(&s)
+                        }
+                        Some(other) => other,
                         None => Value::Undefined,
                     };
                     self.stack.push(key);
                     self.stack.push(Value::Bool(flag));
                 }
                 Op::ForInEnd => {
+                    self.forin.pop();
+                }
+                Op::ForOfInit => {
+                    let target = self.stack.pop().ok_or("スタック不足")?;
+                    let values = self.iterate_values(&target)?;
+                    self.forin.push(IterState::Values(values.into_iter()));
+                }
+                Op::ForOfNext => {
+                    let next = self.forin.last_mut().and_then(|it| it.next());
+                    let flag = next.is_some();
+                    let v = match next {
+                        Some(v) => v,
+                        None => Value::Undefined,
+                    };
+                    self.stack.push(v);
+                    self.stack.push(Value::Bool(flag));
+                }
+                Op::ForOfEnd => {
                     self.forin.pop();
                 }
                 Op::PushHandler(ip) => {
@@ -460,6 +507,28 @@ impl<H: Host> Vm<H> {
                     self.frames.pop();
                 }
             }
+        }
+    }
+
+    /// for-of で列挙する値 (配列の要素・文字列の文字・オブジェクトの値)。
+    fn iterate_values(&self, v: &Value) -> Result<Vec<Value>, String> {
+        match v {
+            Value::Arr(_) => Ok(self.heap.as_array(v).unwrap_or_default()),
+            Value::Obj(_) => Ok(self
+                .heap
+                .get_obj(v)
+                .ok_or("オブジェクトでない値")?
+                .values()
+                .cloned()
+                .collect()),
+            Value::Str(_) => Ok(self
+                .heap
+                .get_str(v)
+                .unwrap_or("")
+                .chars()
+                .map(|c| Value::StrHost(c.to_string()))
+                .collect()),
+            other => Err(format!("反復不可: {other:?}")),
         }
     }
 

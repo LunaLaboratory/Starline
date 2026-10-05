@@ -13,7 +13,7 @@ set -u
 source ~/.cargo/env
 root="$(cd "$(dirname "$0")/.." && pwd)"
 TEST262_DIR="${TEST262_DIR:-$HOME/test262}"
-TEST262_DIRS="${TEST262_DIRS:-test/language/statements}"
+TEST262_DIRS="${TEST262_DIRS:-test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment}"
 
 cd "$root/crates/bang-engine"
 cargo build --example run_file 2>&1 | tail -1
@@ -39,7 +39,8 @@ report="$root/test262-log.md"
 
 pass=0; fail=0; skip=0
 for dir in $TEST262_DIRS; do
-  for f in "$TEST262_DIR/$dir"/*.js; do
+  # ディレクトリを再帰的に走査する (test262 はサブディレクトリ単位に organised)。
+  while IFS= read -r f; do
     [ -e "$f" ] || continue
     name="${f#$TEST262_DIR/}"
     front=$(sed -n '1,/---/p' "$f")
@@ -55,7 +56,7 @@ for dir in $TEST262_DIRS; do
     else
       if [ $rc -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "- FAIL $name: $(echo "$out" | head -1)" >> "$report"; fi
     fi
-  done
+  done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)
 done
 
 {

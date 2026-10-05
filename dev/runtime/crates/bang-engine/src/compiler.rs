@@ -175,6 +175,35 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::ForInEnd);
             *loop_ctx = *inner.parent.unwrap();
         }
+        Stmt::ForOf {
+            name,
+            iterable,
+            body,
+            ..
+        } => {
+            // for-of: 配列/文字列/オブジェクトの値を順に walked する。
+            compile_expr(iterable, ops, loop_ctx)?;
+            ops.push(Op::ForOfInit);
+            let top = ops.len();
+            ops.push(Op::ForOfNext);
+            let jf = ops.len();
+            ops.push(Op::JumpIfFalse(0));
+            ops.push(Op::StoreVar(name.clone()));
+            let mut inner = LoopCtx::nested();
+            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            for s2 in body {
+                compile_stmt(s2, ops, &mut inner)?;
+            }
+            let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
+            patch(ops, &cont, top);
+            ops.push(Op::Jump(top));
+            let end = ops.len();
+            patch(ops, &[jf], end);
+            patch(ops, &brk, end);
+            ops.push(Op::Pop);
+            ops.push(Op::ForOfEnd);
+            *loop_ctx = *inner.parent.unwrap();
+        }
         Stmt::Switch { discriminant, cases } => {
             // 1) 判定式をontoし、各case値と === 比較してcase本文へ飛ぶ。
             compile_expr(discriminant, ops, loop_ctx)?;
@@ -425,6 +454,19 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             ops.push(Op::NewObject(props.len()));
+        }
+        Expr::Conditional { test, cons, alt } => {
+            compile_expr(test, ops, loop_ctx)?;
+            let jf = ops.len();
+            ops.push(Op::JumpIfFalse(0));
+            compile_expr(cons, ops, loop_ctx)?;
+            let j = ops.len();
+            ops.push(Op::Jump(0));
+            let else_at = ops.len();
+            patch(ops, &[jf], else_at);
+            compile_expr(alt, ops, loop_ctx)?;
+            let end = ops.len();
+            patch(ops, &[j], end);
         }
         Expr::Function { name, params, body } => {
             let code = compile_function_body(body)?;

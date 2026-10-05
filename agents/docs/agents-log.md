@@ -248,6 +248,16 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 相談: Test262 本体の clone は大容量 (数百MB) のため未実施。実施可否をユーザーに確認したい。
 - 次: Phase 5 (TS独自実装) → その後 Phase 2/3/4/5 の強化順 (ユーザー指示順)。
 
+## 2026/10/06/(utc)/03:50/00 [natsune](v4) Phase 5 着手 (TS独自実装) + Test262 ベースライン
+
+- ユーザー承認のうえ test262 を `~/test262` に clone (274MB・repo外・成果物)。`scripts/test262.sh` を再帰走査+frontmatter判定に整備し、`test262-log.md` にベースライン (12 pass / 1708 fail) を記録。失敗の大半は harness (assert) 未対応・`new`・labeled・try-finally・複合代入など未実装機能。
+- Phase 5: TS独自実装。`parser::parse_ts` で型注釈・`interface`・`type alias`・`as`・`satisfies`・非NULL `!`・`<T>expr`・`f<T>()` を自前で消去し Bang内部AST へ変換。`enum`/`namespace` は明示エラー。
+- 同時に for-of と三項演算子を実装 (TS例とJS側の穴埋め)。
+- C ABI に `bang_run_ts` を追加し、Go CLI は拡張子 `.ts/.mts/.cts` で振り分け。`run_file` も同じ規則に統一。
+- debug 4件: ParenthesizedExpression 未対応 (JS/TS両側)、ForOfStatement の二重定義、oxc API差異 (TSDeclareFunction/TSModuleDeclaration 無し)、`unsafe fn` 境界の付け忘れ。
+- 検証: cargo test 65/65 (unit 37 / parse 17 / ts 7 / capi 3 / fib 1)、scripts/spec.sh 3件PASS、e2e で examples 5例 (JS4+TS1) の両経路一致。
+- 次: Phase 5 続 (enum 対応・型注釈の静的検査は否) → その後 Phase 2 (VM/GC強化) → Phase 3 (Host ABI: fs/process/http) → Phase 4 (ES2022深化・Test262対応) → Phase 5 (ARM64実機)。
+
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。

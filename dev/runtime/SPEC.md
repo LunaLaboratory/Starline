@@ -62,7 +62,10 @@
 ## 10. モジュール・TS対応
 
 - モジュール: CommonJS/ESMの方針を Phase 4で確定。
-- TS: 独自実装。型剥がし+TS固有構文の正規化をBang内部AST相当へ。Phase 5。
+- TS (実装済): `parser::parse_ts` が TS構文を解析し、型を自前で消去してBang内部ASTへ変換する。
+  - 消去対象: 型注釈 (変数/引数/戻り値)、`interface`、`type` alias、`as`、`satisfies`、非NULL `!`、`<T>expr` 型アサーション、`f<T>()` の型引数。
+  - 未対応 (明示エラー): `enum`、`namespace`/`module` 宣言、private フィールド、satisfies 以外の型演算。
+  - 入口: C ABI `bang_run_ts` / Go CLI は拡張子 `.ts/.mts/.cts` で振り分け。
 
 ## 11. エラー・例外
 

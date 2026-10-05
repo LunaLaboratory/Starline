@@ -37,6 +37,13 @@ pub enum Stmt {
         object: Expr,
         body: Vec<Stmt>,
     },
+    /// `for (v of iterable) body` (配列・文字列・オブジェクトの値)
+    ForOf {
+        decl: VarKind,
+        name: String,
+        iterable: Expr,
+        body: Vec<Stmt>,
+    },
     /// `switch (x) { case 1: ... default: ... }`
     Switch {
         discriminant: Expr,
@@ -136,6 +143,12 @@ pub enum Expr {
     Arrow {
         params: Vec<String>,
         body: Vec<Stmt>,
+    },
+    /// 三項演算子 `test ? cons : alt`
+    Conditional {
+        test: Box<Expr>,
+        cons: Box<Expr>,
+        alt: Box<Expr>,
     },
 }
 

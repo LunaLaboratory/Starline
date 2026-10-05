@@ -18,7 +18,8 @@ go build -o bang .
 
 cd "$root"
 fail=0
-for f in examples/*.js; do
+for f in examples/*.js examples/*.ts; do
+  [ -e "$f" ] || continue
   echo "=== $f ==="
   a=$(crates/bang-engine/target/debug/examples/run_file "$f" 2>&1) || fail=1
   b=$(go/bang-host/bang run "$f" 2>&1) || fail=1

@@ -11,7 +11,8 @@ cargo build --example run_file 2>&1 | tail -1
 run="$(pwd)/target/debug/examples/run_file"
 cd "$root"
 fail=0
-for f in tests/local/*.js; do
+for f in tests/local/*.js tests/local/*.ts; do
+  [ -e "$f" ] || continue
   expected=$(sed -n 's|^//> ||p' "$f")
   actual=$("$run" "$f" 2>&1) || fail=1
   if [ "$expected" = "$actual" ]; then

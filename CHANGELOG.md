@@ -62,6 +62,7 @@
 - 2026-10-06: Phase 4着手: if/else・while・break/continue・関数宣言/再帰・代入・論理短絡・レキシカルスコープを実装。cargo test 24/24、Rust/Go両経路E2E一致。scripts/ (test.sh, e2e.sh) とREADMEを追加
 - 2026-10-06: Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレートリテラル・===/typeof/単項演算・Array/String組み込みを実装。cargo test 45/45、examples/objects.js で両経路一致
 - 2026-10-06: Phase 4続2: 例外処理(throw/try-catch)・関数式/アロー関数・Math/Array/String組み込み拡張を実装。scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262段階導入の土台) を追加
+- 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
