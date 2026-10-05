@@ -30,6 +30,7 @@
 - `agents/temp/` は一時ファイル用。commit不要、再生成可能に保つ。
 - `agents/docs/` はドキュメント系。旧 `docs/` から移行済み。
 - `agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。
+- LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `wsl -- sh agents/tools/lang-wsl-e2e.sh`。詳細は `agents/tools/README.md`。
 
 ## 環境 (2026-10-04確認)
 
@@ -38,3 +39,4 @@
 - 実機NW管理: netplan + systemd-networkd。hostapd/dnsmasq/NM/`iw`未導入
 - 実機ユーザー: tester (sudo可。パスワード必須)
 - 定型実行: `agents/tools/rpi-exec.py` (RPI_PASS環境変数、秘密のファイル保存禁止)
+- WSL: rustup 1.99.0 (ユーザー空間 ~/.cargo)、llvmlite 0.50.0 (pip --user)、gcc 13.3。LangのテストはWSL内で実行 (2026/10/06〜)

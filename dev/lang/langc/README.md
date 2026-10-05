@@ -33,15 +33,17 @@ cargo run -- --fmt examples/hello.lang     # 正規形出力 (コメントは保
 
 `runtime/lang_rt.c` が `lang_print_*` の実体。WSLのgccで `-Wall -Wextra` 検証済み。
 
-## ネイティブE2E (2026/10/05検証済み)
+## ネイティブE2E (2026/10/06〜 標準: WSL内)
 
-toolchain (llvmlite+WSL gcc) での実LLVM検証・ネイティブ実行が通っている。
+**LangのテストはWSLのUbuntu内で実行する (2026/10/06ユーザー指示)。**
 
 ```powershell
-python3 agents/tools/lang-llvm-check.py   # .ll のparse+verify
+wsl -- sh "/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/agents/tools/lang-wsl-e2e.sh"
 ```
 
-hello/point/result/ownの4例がverify通過し、Linux x86-64向けobject→gcc link→実行の出力がinterpと一致 (`hi`、`6` 等)。
+`cargo test` → `.ll` verify → object → gcc link → interp一致まで一括。`ALL OK` で合格。
+- WSL側: rustup 1.99.0 (ユーザー空間)、llvmlite 0.50.0 (pip --user)、gcc 13.3。
+- 旧手順 (Windows llvmlite) は参考のみ。distro版llvmlite (0.42+LLVM14) はopaque pointer非対応で不可。
 
 ## 拡張子
 

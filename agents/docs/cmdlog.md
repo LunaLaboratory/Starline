@@ -50,7 +50,10 @@
 | 2026/10/05/(utc)/18/00/00 | suzune | SPEC初版・fib例・codegen修正、test49/49・5例一致を確認しcommit | ok |
 | 2026/10/05/(utc)/18/30/00 | suzune | 耐性テスト・ARM64検証、test52/52・AArch64 ELF確認しcommit | ok |
 | 2026/10/05/(utc)/19/00/00 | suzune | print拡張・show例追加、6例一致を確認しcommit | ok |
+| 2026/10/06/(utc)/02/30/00 | suzune | WSLへrustup1.99・llvmlite0.50導入 (ユーザー空間)、lang-wsl-e2e.sh追加、フルE2E全合格、AGENTS/README更新 | ok |
 | 2026/10/05/(utc)/12/20/00 | suzune | 残論点をgrepで洗い出し回答、cmdlogのみgit addしcommit | ok |
 | 2026/10/05/(utc)/17/21/00 | natsune | AGENTS.md再読・agentslist/agents-log/MEMORY/CHANGELOGへ追記、dev/runtime空確認 | ok |
 | 2026/10/05/(utc)/17/25/00 | natsune | language.md精読・PLAN草案v0.1作成 (dev/runtime/PLAN.md)、確認事項8件を提示 | ok |
 | 2026/10/05/(utc)/17/30/00 | natsune | 要件確定反映・PLAN v0.2・ES2022.md・SPEC.md作成 | ok |
+| 2026/10/06/(utc)/00/00/00 | natsune | 実裝開始指示を受領。環境確認: Windows cargo1.98.1/go1.27.0あり、WSL Ubuntu24.04稼働中・Rust/Go未導入。WSL/Ubuntu最優先のためsudo不要のuser-localにRust(rustup)とGo(tarball)を導入する計画をcmdlogに記録 | ok |
+| 2026/10/06/(utc)/00/45/00 | natsune | WSLにRust(rustc1.99.0)+Go1.27.0をuser-local導入。bang-engine crate scaffold、oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過 | ok |

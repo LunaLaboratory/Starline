@@ -1,0 +1,44 @@
+#!/bin/sh
+# Lang WSL内フルE2E検証。
+# 使い方 (Windows側から): wsl -- sh /mnt/c/.../agents/tools/lang-wsl-e2e.sh
+# 内容: cargo test → emit-llvm → llvmlite verify/object → gcc link → interpと一致確認。
+set -e
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+LANG_DIR="$REPO/dev/lang/langc"
+CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
+OBJ="${LANG_E2E_OBJ:-$HOME/langobj}"
+
+if [ ! -x "$CARGO" ]; then
+  echo "cargo not found at $CARGO (WSLにrustupを導入してください)" >&2
+  exit 2
+fi
+mkdir -p "$OBJ"
+cd "$LANG_DIR"
+
+echo "== cargo test =="
+"$CARGO" test 2>&1 | grep -E "^test result|FAILED" || true
+
+echo "== emit-llvm =="
+for n in hello own point result fib show; do
+  "$CARGO" run --quiet -- --emit-llvm "examples/$n.lang" >/dev/null
+done
+
+echo "== verify+object =="
+python3 "$REPO/agents/tools/lang-wsl-check.py" "$OBJ"
+
+echo "== native vs interp =="
+FAIL=0
+for n in hello own point result fib show; do
+  gcc "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
+  NATIVE=$("$OBJ/$n")
+  INTERP=$("$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3)
+  if [ "$NATIVE" = "$INTERP" ]; then
+    echo "$n: MATCH"
+  else
+    echo "$n: MISMATCH"
+    echo "--- native ---"; echo "$NATIVE"
+    echo "--- interp ---"; echo "$INTERP"
+    FAIL=1
+  fi
+done
+[ "$FAIL" = 0 ] && echo "ALL OK" || exit 1

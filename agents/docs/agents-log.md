@@ -155,6 +155,13 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 副産物: 戻り値位置の型伝播漏れ (ResultのT/Unit不一致) を検出・修正。`agents/tools/lang-llvm-check.py` を整備。
 - 残: ldのTEXTREL警告 (将来対応)。Windows向けネイティブlinkはlinker不在のためWSL経由継続。
 
+## 2026/10/06/(utc)/02/30/00 [suzune] WSL内テスト標準化
+
+- ユーザー指示「次からテストはWSLのUbuntu内で」を受け、WSLへrustup 1.99.0とllvmlite 0.50.0をユーザー空間導入 (sudo不要)。
+- `agents/tools/lang-wsl-e2e.sh` 追加: cargo test → emit-llvm → verify/object → gcc link → interp一致を一括実行。
+- 結果: 52/52テスト・6例ネイティブ一致 (`ALL OK`)。AGENTS環境節と各READMEを更新。
+- 注意: distro版python3-llvmlite (0.42+LLVM14) はopaque pointer非対応で使用不可。pip版を使う。
+
 ## 2026/10/05/(utc)/16/50/00 [suzune] fmt完成・test46件通過
 
 - `src/fmt.rs` (AST正規形出力) + `--fmt` を実装。字下げ4・優先順位括弧・4例で冪等。
