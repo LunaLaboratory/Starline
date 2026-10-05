@@ -196,6 +196,7 @@ langに取り込む独自機能の方向性 (ユーザー決定):
 - codegen (2026/10/05実装): Lang IR→LLVM IRテキスト先行。toolchainなしで検証可能な形にし、ネイティブ化 (clang/LLVM導入・runtime.c作成) は後段。
 - runtime・build連携 (2026/10/05実装): `runtime/lang_rt.c` 作成・gcc検証済み。`--build` はclang自動検出、なければ手動コマンド表示。clang導入 (winget要管理者/WSL apt要sudo) はユーザー確認待ち。
 - ネイティブE2E (2026/10/05検証): llvmlite導入 (管理者・sudo不要)。4例の `.ll` が実LLVMでverify通過し、Linux x86-64向けobject→WSL gcc link→実行の出力がinterpと一致。ldのTEXTREL警告は残る (将来対応)。
+- formatter (2026/10/05実装): `langc --fmt` でAST正規形出力 (字下げ4・優先順位括弧・冪等)。コメント保持は将来対応。
 - v0.2: 純粋関数・ループの自動並列 (`par` 注釈 + 単純な自動分割)。スレッドプールのランタイム。
 - v0.3+: 法則の静的証明の拡大、自動並列の適用範囲拡大。GPU・セルフホストと並行検討。
 - 非ゴール (v0.1): 完全な証明検査器・GPU実行は作らない。

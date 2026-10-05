@@ -10,6 +10,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] Lang IR (`src/ir.rs`): 型確定の構造化IR。`cargo test` で検証。
 - [x] interp (`src/interp.rs`): ツリーウォーク実行器。`langc --run` でhello等が実行できる。`cargo test` で検証。
 - [x] codegen (`src/codegen.rs`): Lang IR→LLVM IRテキスト。`langc --emit-llvm` で `.ll` を出す。`cargo test` で検証。
+- [x] fmt (`src/fmt.rs`): AST正規形出力。`langc --fmt`。冪等性をテスト。コメント保持は将来対応。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行
@@ -20,6 +21,7 @@ cargo run -- examples/hello.lang
 cargo run -- --run examples/hello.lang
 cargo run -- --emit-llvm examples/hello.lang
 cargo run -- --build examples/hello.lang   # clangがあればネイティブ化、なければ手順表示
+cargo run -- --fmt examples/hello.lang     # 正規形出力 (コメントは保持しない・将来対応)
 ```
 
 ## ランタイム

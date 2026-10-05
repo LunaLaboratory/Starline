@@ -6,6 +6,7 @@ mod ast;
 mod build;
 mod checker;
 mod codegen;
+mod fmt;
 mod interp;
 mod ir;
 mod lexer;
@@ -18,6 +19,7 @@ fn main() {
     let mut run = false;
     let mut emit_llvm = false;
     let mut build_only = false;
+    let mut do_fmt = false;
     let mut rt_path: Option<String> = None;
     let mut it = args.peekable();
     while let Some(a) = it.next() {
@@ -29,6 +31,8 @@ fn main() {
             emit_llvm = true;
         } else if a == "--build" {
             build_only = true;
+        } else if a == "--fmt" {
+            do_fmt = true;
         } else if a == "--rt" {
             rt_path = it.next();
         } else if file.is_none() {
@@ -36,7 +40,7 @@ fn main() {
         }
     }
     let path = file.unwrap_or_else(|| {
-        eprintln!("usage: langc [--ast] [--run] [--emit-llvm] [--build [--rt <lang_rt.c>]] <file.lang>");
+        eprintln!("usage: langc [--ast] [--run] [--emit-llvm] [--build [--rt <lang_rt.c>]] [--fmt] <file.lang>");
         std::process::exit(2);
     });
     let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {
@@ -57,6 +61,10 @@ fn main() {
                 for it in &items {
                     println!("{it:#?}");
                 }
+                return;
+            }
+            if do_fmt {
+                print!("{}", fmt::format(&items));
                 return;
             }
             match checker::check(&items) {

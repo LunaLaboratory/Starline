@@ -39,3 +39,4 @@
 - 2026-10-05: codegen完成 (LLVM IRテキスト)・test40件通過・`--emit-llvm`で4例出力
 - 2026-10-05: runtime・--build連携完成・test41件通過 (clang導入は確認待ち)
 - 2026-10-05: ネイティブE2E達成 (llvmlite検証・WSL実行・4例一致)
+- 2026-10-05: fmt完成 (`--fmt`・正規形・冪等)・test46件通過

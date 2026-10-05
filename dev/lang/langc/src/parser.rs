@@ -294,14 +294,17 @@ impl Parser {
                 Ok(mk(Stmt::Unsafe(b)))
             }
             Tok::Par => {
+                let (pline, pcol) = (line, col);
                 self.bump();
                 if matches!(self.peek_tok(), Tok::For) {
-                    let fcol = self.peek().col;
+                    let f = self.peek().clone();
                     self.bump();
                     let (var, _, _) = self.expect_ident("loop variable")?;
                     self.expect(Tok::In, "`in`")?;
                     let range = self.parse_expr(0)?;
-                    let body = self.parse_block(fcol)?;
+                    // `par for` が同行ならparの列、別行ならforの列を基準にする。
+                    let hcol = if f.line == pline { pcol } else { f.col };
+                    let body = self.parse_block(hcol)?;
                     Ok(mk(Stmt::ParFor { var, range, body }))
                 } else {
                     let b = self.parse_block(col)?;

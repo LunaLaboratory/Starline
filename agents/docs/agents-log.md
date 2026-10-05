@@ -154,3 +154,10 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - Linux x86-64向けobject化→WSL gcc link→実行で4例の出力がinterpと一致 (`hi`、`6` 等)。
 - 副産物: 戻り値位置の型伝播漏れ (ResultのT/Unit不一致) を検出・修正。`agents/tools/lang-llvm-check.py` を整備。
 - 残: ldのTEXTREL警告 (将来対応)。Windows向けネイティブlinkはlinker不在のためWSL経由継続。
+
+## 2026/10/05/(utc)/16/50/00 [suzune] fmt完成・test46件通過
+
+- `src/fmt.rs` (AST正規形出力) + `--fmt` を実装。字下げ4・優先順位括弧・4例で冪等。
+- debug: 静的関数化 (借用整理)、`par for` 複合ヘッダの列基準修正。
+- 制限: コメントは保持しない (字句段階で破棄)。将来対応として記録。
+- `cargo test` 46/46、警告なし。
