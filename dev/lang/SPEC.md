@@ -260,7 +260,43 @@ fn value(x: Option[i32]) -> Result[i32, Error] {
 ```
 
 `Result[T, E]` と `Option[T]` を揃えることで、Lang の標準的な sum type として
-確立する。
+確立する。どちらも**同一の ADT 機構**から生成され、runtime representation も
+`tag` + inline payload で同じものを使う。`Option[i32]` と `Result[i32, Error]` を
+特別扱いする必要はない。
+
+#### `Result` は特殊な組込み型にしない (2026/10/06 確定)
+
+`Result[T, E]` は通常の ADT である。`Ok(value)` / `Err(error)` は enum variant であり、
+`match` で普通に使える。**`Result` だけが特別な runtime representation を持つ、
+という設計は採らない。** 二重体系を残さないため。
+
+```lang
+enum Result[T, E] {
+    Ok(T)
+    Err(E)
+}
+
+match result {
+    Ok(value) => ...
+    Err(error) => ...
+}
+```
+
+#### `?` は `Result` ADT の上に構築された言語構文
+
+`?` 自体は残す。単なる enum 操作の糖衣というより Lang のエラー伝播構文なので、
+AST/IR では専用の `Propagate` として持つ。意味は次と同等:
+
+```
+foo()?
+  ≡  match foo() {
+        Ok(v) => v
+        Err(e) => return Err(e)
+     }
+```
+
+- v0.2 では **`Result[T, E]` に対してのみ許可**。`some_option?` はエラー。
+  独自の error-propagation protocol を許す余地は将来に残すが v0.2 では不要。
 
 ## 7. 式・演算子優先順位 (弱→強)
 

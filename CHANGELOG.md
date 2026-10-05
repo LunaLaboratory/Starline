@@ -71,3 +71,4 @@
 - 2026-10-06: par cost model (Phase 4) を保留し、次の順序を enum + match に決定。PLAN に実装順序節と §10.0 参照モデル (言語レベルの確定事項) を追加、SPEC §11 に列挙型・match の未決 questions を展開。
 - 2026-10-06: 列挙型/match の仕様を確定 (SPEC §3 EBNF・§4 型・§6.1 新規)。payload付きADT・型パラメータ対応・tag+inline union・直接再帰禁止/Box で間接化・match は式 (enum/bool/整数)・網羅と到達不能 arm はともにコンパイル時 error (Pattern matrix)・所有権は既存 move/borrow に統一。SPEC §11 の未決項目を解決済みへ。
 - 2026-10-06: enum + match の構文細目を確定 (SPEC §6.1)。arm 内束縛は arm 単位スコープ、全 arm の型統一、構築は `Shape.Circle(...)` と修飾し pattern は `Circle(...)` と修飾しない、arm は改行区切り、`Option[T]` を v0.2 に採用 (stdlib 側の型)。SPEC §4 の Option も v0.2 正式に更新。enum + match の仕様が閉じた。
+- 2026-10-06: `Result[T,E]` を特殊組込み型にせず通常 ADT として再定義する方針を確定 (SPEC §6.1)。`?` は専用 `Propagate` を保持したまま Result ADT の上に構築 (意味は match と同値)、v0.2 では Result[T,E] にのみ許可。`Option[T]` も同一 ADT 機構・同一 representation。実装は Phase A-F の段階移行 (enum基盤→generic→Result登録→?接続→旧Result撤去→全回帰)。

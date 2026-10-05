@@ -131,3 +131,10 @@
 | 2026/10/06/(utc)/06/32/00 | suzune | SPEC §4 の Option[T] を「将来」から v0.2 正式に更新 | ok |
 | 2026/10/06/(utc)/06/35/00 | suzune | PLAN の「未確認の細目」を確定表に差し替え、実装順序 B 段の注記を更新 | ok |
 | 2026/10/06/(utc)/06/40/00 | suzune | agents-log に確定内容を追記、enum+match 仕様完了として記録、commit | ok |
+| 2026/10/06/(utc)/05/00/00 | haru | ドライバーインストール着手。apt installは /var/lib/apt/lists/lock を02:58開始の apt update 4プロセス(PID 131477/131513/131514/131767, pts/3 nekomakura, state=T サスペンド)が保持していて実行不可。ユーザー承認のうえサスペンドを終了する方針 | ok |
+| 2026/10/06/(utc)/06/50/00 | suzune | Result の扱い (a)差異/(b)ADT再定義/(c)次段階 をユーザーに確認 | ok |
+| 2026/10/06/(utc)/06/55/00 | suzune | ユーザー回答: (b) 採用。Result は通常ADT・? は専用構文のまま・Option も同一機構・? は Result[T,E] のみ許可 | ok |
+| 2026/10/06/(utc)/07/00/00 | suzune | SPEC §6.1 に「Result は特殊な組込み型にしない」「? は Result ADT の上に構築」の2節を追加 | ok |
+| 2026/10/06/(utc)/07/02/00 | suzune | PLAN の実装順序 B 段に段階移行表 (Phase A-F) を追加 | ok |
+| 2026/10/06/(utc)/07/03/00 | suzune | PLAN の決定事項に Result/Option の位置づけを明記 | ok |
+| 2026/10/06/(utc)/07/05/00 | suzune | agents-log に確定内容を追記、commit | ok |

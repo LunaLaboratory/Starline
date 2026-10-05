@@ -504,3 +504,55 @@ interpreter (tag dispatch) → LLVM lowering (tag dispatch + payload destructuri
 
 着手前に作業が Od分割できることを確認してから実装に入る。
 
+## 2026/10/06/(utc)/07/05/00 [suzune] Result を通常 ADT として再定義する方針を確定
+
+`Result[T,E]` の扱いを (a) 差異あり / (b) ADT として再定義 / (c) 次段階 の3択で確認し、
+**(b)** を採用。
+
+### 確定内容
+
+- `Result[T, E]` は**特殊な組込み型にしない**。通常の ADT として扱い、`Ok(value)` /
+  `Err(error)` は enum variant、`match` で普通に使える。
+  `Result` だけが特別な runtime representation を持つ設計は採らない (二重体系を残さない)。
+- `?` は残す。単なる enum 操作の糖衣というより Lang のエラー伝播構文なので、
+  AST/IR では専用の `Propagate` として持つ。意味は同値:
+  ```
+  foo()?
+    ≡  match foo() {
+          Ok(v) => v
+          Err(e) => return Err(e)
+       }
+  ```
+- `Option[T]` も同一の ADT 機構から生成し、runtime representation も
+  `tag` + inline payload で同じ。`Option[i32]` と `Result[i32, Error]` を特別扱いしない。
+- v0.2 では `?` は **`Result[T, E]` にのみ許可**。`some_option?` はエラー。
+  独自の error-propagation protocol を許す余地は将来に残すが v0.2 では不要。
+
+### 実装は段階移行する (ユーザー指定)
+
+一気に旧組込みを消すと、動いている `result.lang` と `?` の E2E を同時に壊す恐れがある。
+以下のように分割する:
+
+| Phase | 内容 |
+| --- | --- |
+| A | enum / ADT 基盤を実装 |
+| B | generic enum を実装 |
+| C | `Result[T, E]` を通常の enum として登録 |
+| D | 既存 `?` が新 `Result` を生成・判定できるようにする |
+| E | 旧 builtin `Result` 表現を削除 |
+| F | `result.lang` / E2E を全回帰 |
+
+Phase D では既存の `Propagate` IR を残してよい。これは「`?` が Result を特別扱いして
+いる」のではなく、**「`?` という言語機能を enum 操作へ lowering する途中段階」** として
+位置づける。
+
+### 反映した文書
+
+- SPEC §6.1 に「`Result` は特殊な組込み型にしない」「`?` は `Result` ADT の上に構築された
+  言語構文」の2節を追加。`Option`/`Result` の representation 共通性と `?` の
+  同値変形・型制約を明記。
+- PLAN の実装順序 B 段: `Result` の位置づけと段階移行表 (A〜F) を追加。
+- PLAN の決定事項セクション: `Result` / `Option` の位置づけを明記。
+
+この時点で enum + match + Result 化の仕様が揃った。次は実装。
+

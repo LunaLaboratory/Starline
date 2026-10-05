@@ -90,6 +90,28 @@ B. enum + match (次の作業・仕様確定済み)
    仕様 (grammar・型・match 規則・構文細目・Option) は 2026/10/06 に確定済み。
    残るは実装論のみ。
 
+   `Result[T, E]` は特殊組込み型にせず通常の ADT として実装する (2026/10/06 確定)。
+   `?` は `Result` ADT の上に構築された言語構文で、意味は
+   `foo()? ≡ match foo() { Ok(v) => v  Err(e) => return Err(e) }`。
+   AST/IR では専用 `Propagate` を保持し、v0.2 では `Result[T, E]` にのみ許可する。
+
+   実装は一気に書き換えず、段階移行する:
+
+   | Phase | 内容 |
+   | --- | --- |
+   | A | enum / ADT 基盤を実装 |
+   | B | generic enum を実装 |
+   | C | `Result[T, E]` を通常の enum として登録 |
+   | D | 既存 `?` が新 `Result` を生成・判定できるようにする |
+   | E | 旧 builtin `Result` 表現を削除 |
+   | F | `result.lang` / E2E を全回帰 |
+
+   Phase D では既存の `Propagate` IR を残してよい。これは「`?` が Result を特別扱い
+   している」のではなく、「`?` という言語機能を enum 操作へ lowering する途中段階」
+   として位置づける。旧 builtin を一度に消すと、動いている `result.lang` や `?` の
+   E2E を同時に壊す恐れがあるため。
+
+
 C. par cost model (B の後)
    iteration cost
      ↓
@@ -138,6 +160,19 @@ C. par cost model (B の後)
 
 これで enum + match の仕様は閉じた。残りは実装論 (parser・型検査・pattern coverage・
 ownership/move・LLVM lowering)。
+
+**`Result` / `Option` の位置づけ (2026/10/06 ユーザー確定)**
+
+- `Result[T, E]` は**特殊な組込み型にしない**。通常の ADT であり、`Ok(value)` /
+  `Err(error)` は enum variant で、`match` で普通に使える。
+  `Result` だけが特別な runtime representation を持つ設計は採らない (二重体系を残さない)。
+- `Option[T]` も同じ ADT 機構から生成され、runtime representation も
+  `tag` + inline payload で同一。`Option[i32]` / `Result[i32, Error]` を特別扱いしない。
+- `?` は残す。単なる糖衣というより Lang のエラー伝播構文なので AST/IR では専用
+  `Propagate` として持つ。意味は
+  `foo()? ≡ match foo() { Ok(v) => v  Err(e) => return Err(e) }`。
+- v0.2 では `?` は **`Result[T, E]` にのみ許可**。`some_option?` はエラー。
+  独自の error-propagation protocol は将来に残す余地があるが v0.2 では不要。
 
 
 ### Phase 4: 意味解析・型 (v0.2)
