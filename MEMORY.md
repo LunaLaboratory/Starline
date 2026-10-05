@@ -20,3 +20,4 @@
 - 2026-10-05: lang方針確定。用途=C-likeシステム言語(汎用・高速・低レイヤー)、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。PLAN.mdに反映。[suzune]
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録。[suzune]
 - 2026-10-05: 根幹9項目確定 (所有権Rust型・LLVM+Citrus IR・par意味論・Result正式・手書きparser・推論規則・ターゲット順序等)。[suzune]
+- 2026-10-05: Citrus実装開始。`dev/lang/citrusc` (Rust bin crate) 作成、lexer完成・test8件通過。LLVMはWin/WSLとも未導入のためbackendは後段。[suzune]

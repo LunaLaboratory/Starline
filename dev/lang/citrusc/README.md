@@ -1,0 +1,26 @@
+# citrusc
+
+CitrusコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく。
+
+## 進捗
+
+- [x] lexer (`src/lexer.rs`): 改行終端・行継続・`//` コメント・独自記号 (`^`、`..`)。`cargo test` で検証。
+- [ ] parser (再帰下降 + Pratt): 次の作業。
+- [ ] AST・型検査・所有権検査・Citrus IR。
+- [ ] LLVM backend (toolchain未導入のため後段。Win/WSLとも `llvm-config` なしを2026/10/05確認)。
+
+## ビルド・実行
+
+```sh
+cargo test
+cargo run -- examples/hello.ctr
+```
+
+## 拡張子
+
+`.ctr` を使う (Citrus source)。
+
+## 再開用
+
+- 仕様: `../SYNTAX.md`、`../PLAN.md`
+- 記録: `../../../agents/docs/agents-log.md`、`git log`

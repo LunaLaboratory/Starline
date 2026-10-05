@@ -103,3 +103,10 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - ユーザーが9項目を理由付きで確定: 所有権Rust型・GCなし、LLVM+Citrus IR、par意味論、`Result`+`?` 正式、手書きparser+Pratt、リテラルカンマ正式、推論規則、ターゲット順序、小項目。
 - SYNTAXに所有権・推論節を追加し例6/7/8と決定事項を更新。PLANの未決を決定済みに書換え、表・Phaseを確定内容に修正。
+
+## 2026/10/05/(utc)/12/30/00 [suzune] AGENTS制約12・citrusc lexer完成
+
+- AGENTS制約12 (長期実装の継続方式: 継続合図・記録から復帰・実装→debug→報告) を追加。
+- toolchain確認: cargo/rustc 1.98.1あり、llvm-configはWin/WSLともなし。backendは後段にし frontend先行。
+- `dev/lang/citrusc` (bin crate、--vcs none) を作成。lexer実装 (改行終端・行継続・独自記号) + test8件。
+- debug: 文字列閉じ引用符漏れを修正し `cargo test` 8/8通過、`hello.ctr` の字句出し確認。次はparser (再帰下降+Pratt)。
