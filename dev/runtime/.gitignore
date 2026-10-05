@@ -1,0 +1,10 @@
+# Rust
+/target
+**/target/
+
+# Go
+/bin/
+*.test
+
+# 一時
+*.log
