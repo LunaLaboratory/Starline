@@ -6,16 +6,16 @@
 
 | 系 | 役割 | 技術 | 配置 |
 |---|---|---|---|
-| GPIO | 低レイヤーIO・高速応答 | C++(libgpiod) | 未定(要件待ち: spec-open.md A2) |
-| LAN | AP提供・STA上流・DHCP・NAT | hostapd/wpa_supplicant/netplan | internet/ |
-| DNS | 内部権威+転送・強制仲介・cache | Rust(自作) | internet/dns/ |
+| GPIO | 低レイヤーIO・高速応答 | C++(libgpiod) | ports/gpio/ |
+| LAN | AP提供・STA上流・DHCP(自作)・NAT | hostapd/wpa_supplicant/iw(例外許可)+自作 | internet/ |
+| DNS | 内部権威+転送・強制仲介・cache | Rust(自作) | internet/ (DomainNetworkService) |
 | WEB | 公開系 | React TSX+Next.js+Tailwind+Node.js | web/ |
 | news | 静的系 | Astro+React | news/ |
-| API | 高性能処理 | Go(並列)/Rust(内部) | 各系内 |
+| API | 高性能処理 | Rust | 各系内 |
 | プロキシ | 秘匿用独自暗号channel (方向: RPI→開発PC) | 未定 | 保留 |
 | 管理 | 統括・UI・storage API・監視UI(/management/webui) | TS(Node.js) | management/ |
-| 認証 | 統合アカウント | TS(Node.js) | sign/ |
-| 共有メモリ | プロセス間共有 | Rust(expressway supervisor) | management/expressway/ |
+| 認証 | 統合アカウント | TS(Node.js) | sign/ (保留) |
+| 共有メモリ | プロセス間共有 | Rust(expressway supervisor + napi-rs) | management/expressway/ |
 | desktop | Webデスクトップ | 未定 | desktop/ (保留) |
 
 ## 通信概要

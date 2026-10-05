@@ -27,6 +27,7 @@
 | 2026/10/06/(utc)/00/05/00 | hirune | handoff-wifi.md作成、WiFi実装を別セッションへ引継ぎ | ok |
 | 2026/10/06/(utc)/00/10/00 | hirune | spec-decisions.md(決定済集約)+spec-open.md(未決定清单)作成、overview参照更新 | ok |
 | 2026/10/06/(utc)/00/15/00 | hirune | research-notes.md作成 (napi-rs・ap0方式の調査)、spec-open更新 | ok |
+| 2026/10/06/(utc)/00/25/00 | hirune | 決定反映: allowed-binaries(napi-rs/LAN系)、spec-decisions/overview/open、MEMORY更新 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
@@ -115,3 +116,4 @@
 | 2026/10/06/(utc)/05/20/00 | suzune | agents-log に決定事項と反映内容を追記、enum/match の仕様はユーザーに確認中として引き継ぎ | ok |
 | 2026/10/06/(utc)/03/30/00 | haru | RPi4ドライバー網羅性調査の開始。read-only調査から入る(実機変更なし) | ok |
 | 2026/10/06/(utc)/04/00/00 | haru | RPi4ドライバー調査 (read-only)。kernel 6.8.0-1065-raspi / firmware 2024-02-29 (start_db) / DTB bcm2711-rpi-4-b (Rev 1.5)。vc4・v3d・bcm2835_v4l2・bcm2835_codec・rpivid_hevc・bcmgenet・brcmfmac・dwc2・xhci_pci(renesas/VL805)・spi_bcm2835・i2c_bcm2835/i2c_brcmstb・raspberrypi_hwmon・bcm2835_mmc はロード済み。upgradable=0 | ok |
+| 2026/10/06/(utc)/04/40/00 | haru | RPi4ドライバー調査 追加確認。vc4/v3d/bcm2835_v4l2/bcm2835_codec/bcm2835_isp/rpivid_hevc/dwc2/xhci_pci/brcmfmac/bluetooth/hci_uart/spi_bcm2835/i2c_bcm2835/i2c_brcmstb/raspberrypi_gpiomem/hwmon/vc_sm_cma=LOADED。bcmgenet/amba_pl011/8250/vchiq/pwm_bcm2835/w1_gpio=builtinまたは未ロード(正常)。upgradable=0 | ok |

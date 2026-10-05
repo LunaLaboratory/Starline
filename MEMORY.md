@@ -56,3 +56,6 @@
 - 2026-10-06: internet/ 方針確定。NW管理=**NetworkManager** (実測でactive。systemd-networkd は inactive/disabled で旧AGENTS/MEMORYの記載と不一致)、DNS+DoH対策=**1つのRustコンポーネント** (DomainNetworkService)、AP網=**192.168.0.0/24** (DHCP .10～.255.255)、DNS=**10.10.10.10 別IP**、フェイルオーバー=**wlan0が全機能を自動カバー+管理UIで手動切替**。eth0=デバイス一般用途+管理+SSH専用、wlan0=サービス用。[tsukuyomi]
 - 2026-10-06: RPI実機調査 (internet担当)。kernel 6.8.0-1065-raspi aarch64 / brcmfmac BCM4345,6 FWID 01-996384e2 / regdom=JP / wlan0 DOWN・eth0 192.168.0.14/24 routable / hostapd無し・dnsmasq-base 2.91のみ・iw無し・wpasupplicant 2.10あり / NetworkManager active (netplan-eth0) / iptables v1.8.10 nf_tables + nft / ip_forward=0・disable_ipv6=0 / 上流SSID 6件 (ch2/4/5/11/11/104) / mem 3784MB・disk 18G。[tsukuyomi]
 - 2026-10-06: 許可バイナリ台帳に wpa_supplicant・hostapd・iw・rfkill を追記 (internet/実装で必要・ユーザー承認済)。[tsukuyomi]
+- 2026/10/06: [hirune] 決定: GPIO系C++配置先=ports/gpio、napi-rs例外許可、AP隔離=最強レベル、cache自動更新=週2回+DNSログ統計から自動登録/解除、LAN系=hostapd/wpa_supplicant/iw例外許可+自作バランス。Goは保留(必要性再評価)。sign=保留。
+  - [hirune] Go判断理由: Rust(tokio等)で高並列は十分。4言語混在はビルド/CI/保守コスト増。負荷特性確定後に必要性再評価。[hirune]
+  - [hirune] AP隔離=最強レベル: AP内端末どうし遮断、AP→10.10.10.10のみ例外許可。[hirune]
