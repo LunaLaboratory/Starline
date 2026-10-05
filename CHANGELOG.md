@@ -18,6 +18,7 @@
 - 2026-10-05: 許可バイナリ台帳新設(cloudflared)、要件追補2(同名内外ドメイン・expressway supervisor・外部利用可・Rust DNS・storage quota)をMEMORYに記録
 - 2026-10-05: spec群5件を書き出し、サブエージェント監査2件実施、指摘の自担当分を修正
 - 2026-10-05: DoH多層対策・DHCP自作・Rust shmコネクタをspec/MEMORYに記録
+- 2026-10-05: 内部DNS=10.10.10.10確定、canary検証・UX影響整理を記録
 - 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
 - 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
 - 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
