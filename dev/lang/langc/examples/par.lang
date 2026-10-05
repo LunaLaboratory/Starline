@@ -1,12 +1,29 @@
 fn work(i: i32) -> i32
     (i * 3) + 1
 
+struct P
+    x: i32
+
+fn readp(p: &P) -> i32
+    p.x
+
 fn main()
-    // 1) キャプチャなし -> 並列化 (スレッドプールへ渡る)。
+    // 1) キャプチャなし -> 並列化。
     par for i in 0..1000
         print(work(i))
 
-    // 2) 外側変数をキャプチャ -> 安全側として逐次フォールバック。
+    // 2) Copy型 (i32) の読み取りキャプチャ -> ctx で渡し並列化。
     let k = 7
     par for i in 0..1000
         print(k + work(i))
+
+    // 3) 共有参照 &T のキャプチャ -> ctx で渡し並列化 (PLAN 10.1)。
+    let pt = P { x: 5 }
+    par for i in 0..1000
+        print(readp(&pt))
+
+    // 4) 排他参照 &mut のキャプチャ -> 安全側で逐次フォールバック (PLAN 10.1)。
+    let mut q = P { x: 9 }
+    let r = &mut q
+    par for i in 0..1000
+        r.x = i

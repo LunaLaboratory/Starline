@@ -266,3 +266,13 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - checker修正: ループ変数の型が未解決 (InferInt) のまま束縛されていたため Copy判定が誤り move誤検出が出ていた。`resolve_default_int` で i32 に確定させてから束縛。
 - 検証: WSL内で test 54/54、par example (並列 + キャプチャ時逐次) がネイティブ実行でinterpと一致 (並列分は順序不定のためsort比較)。E2E `ALL OK`。
 - テスト2件追加: par_no_capture_parallel_ll / par_with_capture_falls_back_sequential_ll。
+
+## 2026/10/06/(utc)/03:20:00 [suzune] par Phase 2: ctx でキャプチャ渡し (&T 併列化)
+
+- `collect_free_vars` を導入し、par 本体が外側スコープ変数を参照する場合を列挙。
+- キャプチャは `%S.par_ctx_N` 構造体 (ptr の配列) に元の alloca アドレスを格納し hoisted fn に渡す。hoisted fn ではそのアドレスをその変数のスロットとして使う (型も元のまま)。
+- 判定: 共有参照 `&T` と Copy型は並列化許可。排他参照 `&mut T` のキャプチャは PLAN 10.1 に従い逐次フォールバック。
+- 型定義の出力位置を修正 (関数生成時に ctx 型を作るため head の型定義直後に配置)。
+- Phase 1 のテスト「キャプチャあれば逐次」は Phase 2 仕様と矛盾したため `par_copy_capture_still_parallel_ll` に改変。
+- 検証: WSL内 test 56/56、par example 4ケース (並列3 + 逐次1) がネイティブ実行でinterpと一致。E2E `ALL OK`。
+

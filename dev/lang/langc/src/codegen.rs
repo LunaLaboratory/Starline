@@ -96,6 +96,7 @@ pub struct Codegen {
     label: u32,
     str_n: u32,
     par_n: u32,
+    extra_types: Vec<String>,
     structs: HashMap<String, Vec<(String, SemTy)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
 }
@@ -120,6 +121,7 @@ impl Codegen {
             label: 0,
             str_n: 0,
             par_n: 0,
+            extra_types: Vec::new(),
             structs: prog.structs.clone(),
             sigs,
         }
@@ -918,12 +920,12 @@ impl Codegen {
     /// par for を実装する。
     ///
     /// 方針 (SPEC 6節 / PLAN 10節): 本体は別関数 `void @par_body_N(i32, ptr)` に
-    /// 引き上げ、`lang_par_for(lo, hi, @par_body_N, null)` に渡す。安全性は通常の
-    /// borrow checker が担保済みで、runtime 側は実行のみ。逐次実行へのフォールバック
-    /// (キャプチャあり / コストモデルで逐次 chosen) は runtime と呼び出し側の責務。
+    /// 引き上げ、`lang_par_for(lo, hi, @par_body_N, ctx)` に渡す。安全性は通常の
+    /// borrow checker が担保し、runtime は実行のみ擔う。
     ///
-    /// v0.2 Phase 1 の制約: 本体が外側スコープの変数をキャプチャしない場合のみ
-    /// paralleled  並列化する。キャプチャがあれば安全側として逐次にフォールバックする。
+    /// v0.2 Phase 2: キャプチャは ctx 構造体で渡す。共有参照 `&T` と Copy型の読み取りは
+    /// 並列化を許可する。排他参照 `&mut T` のキャプチャはPLAN 10.1に従い安全側で
+    /// 逐次フォールバックする。
     fn emit_par_for(
         &mut self,
         var: &str,
@@ -943,17 +945,39 @@ impl Codegen {
         };
         let llt = val_ty(&lt).map_err(|e| CodegenError { line, col, msg: e.msg })?;
 
-        // 外側スコープの変数を参照 있다면安全側として逐次フォールバック。
-        if self.block_has_free_vars(body, var, ctx) {
+        // キャプチャされた外側変数を (名前, 型) で列挙する。
+        let names = self.collect_free_vars(body, var, ctx);
+        let mut caps: Vec<(String, SemTy)> = Vec::new();
+        let mut has_excl = false;
+        for n in &names {
+            if let Some((ty, _)) = ctx.vars.get(n).cloned() {
+                if matches!(ty, SemTy::Ref { exclusive: true, .. }) {
+                    has_excl = true;
+                }
+                caps.push((n.clone(), ty));
+            }
+        }
+        // 排他参照のキャプチャは安全側として逐次フォールバック。
+        if has_excl {
             return self.emit_for(var, range, body, ctx);
         }
 
-        // 反復値を引数に取る引き上げ関数を生成する。
         let n = self.par_n;
         self.par_n += 1;
         let fname = format!("@par_body_{n}");
 
-        // 親関数の出力を退避し、本体だけを別のバッファで組み立てる。
+        // ctx 構造体の型定義 (キャプチャ個の ptr)。
+        let ctx_ty = if caps.is_empty() {
+            String::new()
+        } else {
+            let tag = format!("%S.par_ctx_{n}");
+            let fields = vec!["ptr"; caps.len()].join(", ");
+            self.extra_types
+                .push(format!("{tag} = type {{ {fields} }}\n"));
+            tag
+        };
+
+        // 本体を別のバッファで組み立てる。
         let saved_out = std::mem::take(&mut self.out);
         let mut inner = FnCtx {
             vars: HashMap::new(),
@@ -961,17 +985,36 @@ impl Codegen {
             ret: SemTy::Unit,
             is_main: false,
         };
-        self.out.push_str(&format!("define void {fname}(i32 %par_i, ptr %par_ctx) {{\n"));
+        self.out
+            .push_str(&format!("define void {fname}(i32 %par_i, ptr %par_ctx) {{\n"));
         self.emit_label("%par_entry");
-        // 反復変数を引数に束縛する (alloca + store)。
-        let islot = self.tmp();
-        self.emit(&format!("{islot} = alloca {llt}"), &mut inner);
-        self.emit(&format!("store {llt} %par_i, ptr {islot}"), &mut inner);
-        inner
-            .vars
-            .insert(var.to_string(), (lt.clone(), islot.clone()));
 
-        let r = self.emit_block(body, None, "", &mut inner);
+        let r = (|| -> Result<(), CodegenError> {
+            // 反復変数を引数に束縛する。
+            let islot = self.tmp();
+            self.emit(&format!("{islot} = alloca {llt}"), &mut inner);
+            self.emit(&format!("store {llt} %par_i, ptr {islot}"), &mut inner);
+            inner.vars.insert(var.to_string(), (lt.clone(), islot));
+
+            // キャプチャ変数を ctx から復元する。ctx の各要素は元のallocaのアドレス。
+            for (i, (cname, cty)) in caps.iter().enumerate() {
+                let p = self.tmp();
+                self.emit(
+                    &format!(
+                        "{p} = getelementptr inbounds {ctx_ty}, ptr %par_ctx, i32 0, i32 {i}"
+                    ),
+                    &mut inner,
+                );
+                let addr = self.tmp();
+                self.emit(&format!("{addr} = load ptr, ptr {p}"), &mut inner);
+                // addr をそのまま変数のスロットとして使う (型は元のもの)。
+                inner
+                    .vars
+                    .insert(cname.clone(), (cty.clone(), addr));
+            }
+            self.emit_block(body, None, "", &mut inner)
+        })();
+
         if !inner.terminated {
             self.emit("ret void", &mut inner);
         }
@@ -983,96 +1026,137 @@ impl Codegen {
         }
         self.pending.push_str(&body_txt);
 
-        // 呼び出し側: lang_par_for(lo, hi, @par_body_N, null)
+        // 呼び出し側で ctx を構築する。
+        let ctx_val = if caps.is_empty() {
+            "null".to_string()
+        } else {
+            let slot = self.tmp();
+            self.emit(&format!("{slot} = alloca {ctx_ty}"), ctx);
+            for (i, (cname, _)) in caps.iter().enumerate() {
+                let addr = ctx.vars.get(cname).cloned().map(|(_, a)| a);
+                if let Some(addr) = addr {
+                    let p = self.tmp();
+                    self.emit(
+                        &format!(
+                            "{p} = getelementptr inbounds {ctx_ty}, ptr {slot}, i32 0, i32 {i}"
+                        ),
+                        ctx,
+                    );
+                    self.emit(&format!("store ptr {addr}, ptr {p}"), ctx);
+                }
+            }
+            slot
+        };
         self.emit(
-            &format!("call void @lang_par_for({llt} {lv}, {llt} {hv}, ptr {fname}, ptr null)"),
+            &format!(
+                "call void @lang_par_for({llt} {lv}, {llt} {hv}, ptr {fname}, ptr {ctx_val})"
+            ),
             ctx,
         );
         Ok(())
     }
 
-    /// ブロックが `except` 以外の外側スコープ変数を参照するか (キャプチャ判定)。
-    fn block_has_free_vars(&self, b: &IrBlock, bound: &str, ctx: &FnCtx) -> bool {
-        fn scan_s(
-            s: &IrS,
-            bound: &str,
-            outer: &HashMap<String, (SemTy, String)>,
-            f: &mut dyn FnMut(&str) -> bool,
-        ) -> bool {
-            match &s.node {
-                IrSNode::Let { init, .. } => scan_e(init, bound, outer, f),
-                IrSNode::Assign { target, value } => {
-                    scan_e(target, bound, outer, f) || scan_e(value, bound, outer, f)
-                }
-                IrSNode::Law { cond, .. } => scan_e(cond, bound, outer, f),
-                IrSNode::Unsafe(b)
-                | IrSNode::ParBlock(b)
-                | IrSNode::Block(b) => scan_b(b, bound, outer, f),
-                IrSNode::While { cond, body } => {
-                    scan_e(cond, bound, outer, f) || scan_b(body, bound, outer, f)
-                }
-                IrSNode::If { cond, then, els } => {
-                    scan_e(cond, bound, outer, f)
-                        || scan_b(then, bound, outer, f)
-                        || els.as_ref().is_some_and(|b| scan_b(b, bound, outer, f))
-                }
-                IrSNode::For { body, .. } | IrSNode::ParFor { body, .. } => {
-                    scan_b(body, bound, outer, f)
-                }
-                IrSNode::Return(v) => v.as_ref().is_some_and(|e| scan_e(e, bound, outer, f)),
-                IrSNode::Expr(e) => scan_e(e, bound, outer, f),
-            }
-        }
+    /// ブロックが束縛変数以外で外側スコープの変数を参照する場合、その名前一覧を返す。
+    fn collect_free_vars(&self, b: &IrBlock, bound: &str, ctx: &FnCtx) -> Vec<String> {
         fn scan_e(
             e: &IrE,
             bound: &str,
             outer: &HashMap<String, (SemTy, String)>,
-            f: &mut dyn FnMut(&str) -> bool,
-        ) -> bool {
+            out: &mut Vec<String>,
+        ) {
             match &e.node {
-                IrENode::Var(n) => n != bound && f(n),
-                IrENode::Field { base, .. } => scan_e(base, bound, outer, f),
-                IrENode::Deref(x) | IrENode::Propagate(x) => scan_e(x, bound, outer, f),
-                IrENode::Unary { expr, .. } => scan_e(expr, bound, outer, f),
+                IrENode::Var(n) => {
+                    if n != bound && outer.contains_key(n) && !out.contains(n) {
+                        out.push(n.clone());
+                    }
+                }
+                IrENode::Field { base, .. } => scan_e(base, bound, outer, out),
+                IrENode::Deref(x) | IrENode::Propagate(x) => scan_e(x, bound, outer, out),
+                IrENode::Unary { expr, .. } => scan_e(expr, bound, outer, out),
                 IrENode::Binary { lhs, rhs, .. } => {
-                    scan_e(lhs, bound, outer, f) || scan_e(rhs, bound, outer, f)
+                    scan_e(lhs, bound, outer, out);
+                    scan_e(rhs, bound, outer, out);
                 }
                 IrENode::Call { args, .. } | IrENode::Print(args) => {
-                    args.iter().any(|a| scan_e(a, bound, outer, f))
+                    for a in args {
+                        scan_e(a, bound, outer, out);
+                    }
                 }
                 IrENode::StructLit { fields, .. } => {
-                    fields.iter().any(|(_, v)| scan_e(v, bound, outer, f))
+                    for (_, v) in fields {
+                        scan_e(v, bound, outer, out);
+                    }
                 }
                 IrENode::Range { lo, hi } => {
-                    scan_e(lo, bound, outer, f) || scan_e(hi, bound, outer, f)
+                    scan_e(lo, bound, outer, out);
+                    scan_e(hi, bound, outer, out);
                 }
-                IrENode::Borrow { expr, .. } => scan_e(expr, bound, outer, f),
-                _ => false,
+                IrENode::Borrow { expr, .. } => scan_e(expr, bound, outer, out),
+                IrENode::Ok(x) | IrENode::Err(x) => scan_e(x, bound, outer, out),
+                _ => {}
+            }
+        }
+        fn scan_s(
+            s: &IrS,
+            bound: &str,
+            outer: &HashMap<String, (SemTy, String)>,
+            shadow: &mut Vec<String>,
+            out: &mut Vec<String>,
+        ) {
+            match &s.node {
+                IrSNode::Let { name, init, .. } => {
+                    scan_e(init, bound, outer, out);
+                    shadow.push(name.clone());
+                }
+                IrSNode::Assign { target, value } => {
+                    scan_e(target, bound, outer, out);
+                    scan_e(value, bound, outer, out);
+                }
+                IrSNode::Law { cond, .. } => scan_e(cond, bound, outer, out),
+                IrSNode::Unsafe(b) | IrSNode::ParBlock(b) | IrSNode::Block(b) => {
+                    scan_b(b, bound, outer, shadow, out)
+                }
+                IrSNode::While { cond, body } => {
+                    scan_e(cond, bound, outer, out);
+                    scan_b(body, bound, outer, shadow, out);
+                }
+                IrSNode::If { cond, then, els } => {
+                    scan_e(cond, bound, outer, out);
+                    scan_b(then, bound, outer, shadow, out);
+                    if let Some(b) = els {
+                        scan_b(b, bound, outer, shadow, out);
+                    }
+                }
+                IrSNode::For { body, .. } | IrSNode::ParFor { body, .. } => {
+                    scan_b(body, bound, outer, shadow, out)
+                }
+                IrSNode::Return(v) => {
+                    if let Some(e) = v {
+                        scan_e(e, bound, outer, out);
+                    }
+                }
+                IrSNode::Expr(e) => scan_e(e, bound, outer, out),
             }
         }
         fn scan_b(
             b: &IrBlock,
             bound: &str,
             outer: &HashMap<String, (SemTy, String)>,
-            _f: &mut dyn FnMut(&str) -> bool,
-        ) -> bool {
-            // ブロック内で定義される名前は外と区別するので、逐次的に判定する。
-            let mut local: Vec<String> = Vec::new();
+            shadow: &mut Vec<String>,
+            out: &mut Vec<String>,
+        ) {
+            let mut local = shadow.clone();
             for s in &b.stmts {
-                if let IrSNode::Let { name, .. } = &s.node {
-                    local.push(name.clone());
-                }
-                let hit = scan_s(s, bound, outer, &mut |n| {
-                    !local.iter().any(|l| l == n) && outer.contains_key(n)
-                });
-                if hit {
-                    return true;
-                }
+                scan_s(s, bound, outer, &mut local, out);
             }
-            false
         }
         let outer = ctx.vars.clone();
-        scan_b(b, bound, &outer, &mut |n| outer.contains_key(n))
+        let mut out = Vec::new();
+        let mut shadow = Vec::new();
+        scan_b(b, bound, &outer, &mut shadow, &mut out);
+        // ブロック内で束縛された名前を外側候補から除く (シャドーイング)。
+        out.retain(|n| !shadow.contains(n));
+        out
     }
 
     fn emit_for(
@@ -1252,6 +1336,11 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
     for f in &prog.fns {
         g.emit_fn(f)?;
     }
+    // par の ctx 構造体定義は関数生成時に作られるため、型定義の直後・関数の前に置く。
+    head.push('\n');
+    for t in &g.extra_types {
+        head.push_str(t);
+    }
     let mut full = head;
     for glob in &g.globals {
         full.push_str(glob);
@@ -1333,14 +1422,39 @@ mod tests {
     }
 
     #[test]
-    fn par_with_capture_falls_back_sequential_ll() {
-        // 外側変数をキャプチャ -> 安全側で逐次フォールバック (lang_par_for を出さない)。
-        let s = ll("fn work(i: i32) -> i32\n    i * 3\nfn main()\n    let k = 7\n    par for i in 0..1000\n        print(k + work(i))\n");
+    fn par_shared_ref_capture_parallel_ll() {
+        // 共有参照 &T と Copy型の読み取りキャプチャは ctx で渡し並列化できる。
+        let s = ll("struct P\n    x: i32\nfn readp(p: &P) -> i32\n    p.x\nfn work(i: i32) -> i32\n    i * 3\nfn main()\n    let k = 7\n    let pt = P { x: 5 }\n    par for i in 0..1000\n        print(k + work(i) + readp(&pt))\n");
+        assert!(
+            s.contains("call void @lang_par_for"),
+            "shared-ref capture should stay parallel"
+        );
+        // ctx 構造体が定義され、渡されていること。
+        assert!(s.contains("%S.par_ctx_0 = type { ptr, ptr }"), "ctx type missing");
+        assert!(s.contains("i32 0, i32 0"), "ctx field 0 missing");
+        assert!(s.contains("i32 0, i32 1"), "ctx field 1 missing");
+    }
+
+    #[test]
+    fn par_exclusive_ref_capture_falls_back_sequential_ll() {
+        // 排他参照 &mut のキャプチャはPLAN 10.1に従い逐次フォールバックする。
+        let s = ll("struct P\n    x: i32\nfn main()\n    let mut pt = P { x: 9 }\n    let r = &mut pt\n    par for i in 0..1000\n        r.x = i\n");
         assert!(
             !s.contains("call void @lang_par_for"),
-            "should fall back to sequential"
+            "exclusive-ref capture must fall back to sequential"
         );
-        assert!(!s.contains("define void @par_body_"), "should not hoist body");
+    }
+
+    #[test]
+    fn par_copy_capture_still_parallel_ll() {
+        // Phase 2: Copy型 (i32) の読み取りキャプチャは ctx で渡し並列化できる。
+        // (Phase 1 の「キャプチャがあれば逐次」から仕様を改めた)
+        let s = ll("fn work(i: i32) -> i32\n    i * 3\nfn main()\n    let k = 7\n    par for i in 0..1000\n        print(k + work(i))\n");
+        assert!(
+            s.contains("call void @lang_par_for"),
+            "Copy capture should stay parallel"
+        );
+        assert!(s.contains("%S.par_ctx_0 = type { ptr }"), "ctx type missing");
     }
 
     #[test]
