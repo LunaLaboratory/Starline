@@ -12,3 +12,4 @@
 - 2026-10-05: タイムスタンプ形式をyyyy/mm/dd/(utc)/hh/mm/ssに統一、check-encoding.py作成、文字化け3件を復旧
 - 2026-10-05: check-encoding.pyのcp932出力落ち・自己検出を修正
 - 2026-10-05: エージェント固有名制度を追加、[main](v1)→[hirune](v2)を登録
+- 2026-10-05: 技術スタック決定 (C++/Go/Rust/TS) をMEMORYに記録

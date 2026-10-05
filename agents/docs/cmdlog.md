@@ -14,3 +14,4 @@
 | 2026/10/05/(utc)/03/35/00 | main | timestamp形式統一、check-encoding.py作成、文字化け3件をHEADから復旧しUTF-8で再変換 | ok |
 | 2026/10/05/(utc)/03/40/00 | main | check-encoding.pyのcp932出力落ち・自己検出を修正、全件OK確認 | ok |
 | 2026/10/05/(utc)/03/45/00 | hirune | AGENTS制約11追加、agentslistに[hirune](v2)登録 | ok |
+| 2026/10/05/(utc)/03/50/00 | hirune | GPIO言語比較調査、技術スタック決定(C++/Go/Rust/TS)をMEMORY記録 | ok |
