@@ -49,3 +49,5 @@
 - 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`dev/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
 - 2026-10-05: 確認事項8件の回答受領。Bang!/bang・C ABI・最初からVM・Mark-Sweep・既存crate+Bang内部AST・TS独自・Test262段階必須・WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md草案を作成
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入、bang-engine scaffold・AST変換層実装、cargo test 3/3通過
+- 2026-10-06: target/誤コミットをmisslog報告、.gitignore+rm --cachedで復旧
+- 2026-10-06: Phase 2最小実装 (Mark-Sweep GC/compiler/値スタックVM/Hostトレイト)、cargo test 6/6通過

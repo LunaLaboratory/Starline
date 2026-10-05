@@ -41,3 +41,5 @@
 - 2026-10-05: 要件確定: language.md準拠 (Rust=Engine/Go=Host・Host ABI・Handle渡し・初期同一プロセス+FFI)、JS先行・TS後続、ES2022→最新ES追従、初期目標=JS基礎構文動作。`dev/runtime/PLAN.md` v0.1作成、確認事項8件を提示。[natsune]
 - 2026-10-05: 確認事項8件の回答受領。名称=Bang!/cli=bang、C ABI接続、最初からVM、GC=Mark-Sweep、既存crate+Bang内部AST、TS独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md 草案を作成。[natsune]
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入 (sudo不使用)。`crates/bang-engine` scaffold・oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過。[natsune]
+- 2026-10-06: target/誤コミットをmisslog報告、復旧 (gitignore追加+rm --cached) 完了。[natsune]
+- 2026-10-06: Phase 2最小実装 (gc.rs Mark-Sweep / compiler.rs / vm.rs 値スタック+Hostトレイト)。cargo test 6/6通過。`let x = 1 + 2; console.log(x);` がVMで動作。[natsune]

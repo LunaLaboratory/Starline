@@ -215,6 +215,8 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 初版で未対応の構文・式は明示エラーで返す方針 (段階拡張)。
 - 検証: WSLで `cargo build` 成功、`cargo test` 3/3通過 (parse_hello_call / parse_var_decl / parse_block)。
 - 次: Phase 2 (バイトコード・VM・Mark-Sweep GC) の設計・実装へ。
+- ミス報告: Phase 1 の `git add` で cargo 成果物 `target/**` (~400ファイル) を誤commit → ユーザー指示後に復旧 (gitignore追加+rm --cached)。misslog記録済み。
+- Phase 2 最小実装完了: `src/gc.rs` (Mark-Sweep Heap + Value)、`src/compiler.rs` (AST→Op列)、`src/vm.rs` (値スタックVM + Host トレイト + StdHost)。`let x = 1 + 2; console.log(x);` がVMで動作。cargo test 6/6通過。
 
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 

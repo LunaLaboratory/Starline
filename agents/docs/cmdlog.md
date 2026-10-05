@@ -57,3 +57,6 @@
 | 2026/10/05/(utc)/17/30/00 | natsune | 要件確定反映・PLAN v0.2・ES2022.md・SPEC.md作成 | ok |
 | 2026/10/06/(utc)/00/00/00 | natsune | 実裝開始指示を受領。環境確認: Windows cargo1.98.1/go1.27.0あり、WSL Ubuntu24.04稼働中・Rust/Go未導入。WSL/Ubuntu最優先のためsudo不要のuser-localにRust(rustup)とGo(tarball)を導入する計画をcmdlogに記録 | ok |
 | 2026/10/06/(utc)/00/45/00 | natsune | WSLにRust(rustc1.99.0)+Go1.27.0をuser-local導入。bang-engine crate scaffold、oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過 | ok |
+| 2026/10/06/(utc)/01/00/00 | natsune | target/誤コミットをmisslogに記録・AGENTS指示待ち | ok |
+| 2026/10/06/(utc)/01/10/00 | natsune | .gitignore追加+git rm --cachedでtarget/除去コミット、復旧完了 | ok |
+| 2026/10/06/(utc)/01/30/00 | natsune | Phase 2最小実装: gc.rs(Mark-Sweep)・compiler.rs・vm.rs(値スタック+Hostトレイト)を追加、cargo test 6/6通過 | ok |
