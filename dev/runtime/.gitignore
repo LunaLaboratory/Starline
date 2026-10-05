@@ -5,6 +5,7 @@
 # Go
 /bin/
 *.test
+go/bang-host/bang
 
 # 一時
 *.log

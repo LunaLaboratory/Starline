@@ -43,3 +43,4 @@
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入 (sudo不使用)。`crates/bang-engine` scaffold・oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過。[natsune]
 - 2026-10-06: target/誤コミットをmisslog報告、復旧 (gitignore追加+rm --cached) 完了。[natsune]
 - 2026-10-06: Phase 2最小実装 (gc.rs Mark-Sweep / compiler.rs / vm.rs 値スタック+Hostトレイト)。cargo test 6/6通過。`let x = 1 + 2; console.log(x);` がVMで動作。[natsune]
+- 2026-10-06: Phase 3最小実装。Rust capi.rs(C ABI bang_run) + [lib]crate-type静的lib、Go bang-host(cgo)。`bang run examples/hello.js` → `3`。cargo test 6/6維持。[natsune]

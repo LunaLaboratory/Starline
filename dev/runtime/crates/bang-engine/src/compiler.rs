@@ -1,6 +1,6 @@
 //! Bang内部AST → バイトコードへのコンパイラ (初版は最小命令セット)。
 
-use crate::ast::{BinOp, Expr, Stmt, VarKind};
+use crate::ast::{BinOp, Expr, Stmt};
 use crate::vm::Op;
 
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {

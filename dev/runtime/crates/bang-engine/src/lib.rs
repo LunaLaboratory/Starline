@@ -1,4 +1,5 @@
 pub mod ast;
+pub mod capi;
 pub mod compiler;
 pub mod gc;
 pub mod parser;

@@ -51,4 +51,5 @@
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入、bang-engine scaffold・AST変換層実装、cargo test 3/3通過
 - 2026-10-06: target/誤コミットをmisslog報告、.gitignore+rm --cachedで復旧
 - 2026-10-06: Phase 2最小実装 (Mark-Sweep GC/compiler/値スタックVM/Hostトレイト)、cargo test 6/6通過
+- 2026-10-06: Phase 3最小実装 (C ABI capi.rs + Go bang-host cgo)、`bang run hello.js`→3、cargo test 6/6
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
