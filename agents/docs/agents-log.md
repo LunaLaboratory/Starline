@@ -167,3 +167,10 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - lowering時に定数式を畳み込み: 真なら消去、偽ならコンパイルエラー (`law never holds`)。
 - 違反メッセージに条件式の正規形を表示 (`law violated: b != 0`)。LLVM側にもコメント出力。
 - debug: replaceAll巻き込みによる括弧崩れをclosure包摂で解消。`cargo test` 48/48、警告なし。law demoを実行・LLVM検証済み。
+
+## 2026/10/05/(utc)/18/00/00 [suzune] SPEC初版・fib例・if/else merge修正・test49件通過
+
+- `dev/lang/SPEC.md` 初版作成 (v0.1実装準拠・要追認7件つき)。
+- `examples/fib.lang` 追加。再帰・for・whileを含み、interp・ネイティブ両実行が一致。
+- 実検証がelse側merge分岐漏れを検出→修正。回帰テスト追加。
+- `cargo test` 49/49、警告なし。5例がLLVM verify・ネイティブ実行通過。

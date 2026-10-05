@@ -12,6 +12,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] codegen (`src/codegen.rs`): Lang IR→LLVM IRテキスト。`langc --emit-llvm` で `.ll` を出す。`cargo test` で検証。
 - [x] fmt (`src/fmt.rs`): AST正規形出力。`langc --fmt`。冪等性をテスト。コメント保持は将来対応。
 - [x] law静的検査 (`src/ir.rs` const_eval): 定数式は畳み込み、真なら消去、偽ならコンパイルエラー。違反時は条件式を表示。
+- [x] SPEC (`dev/lang/SPEC.md`): v0.1仕様書。未決・要追認つき。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行

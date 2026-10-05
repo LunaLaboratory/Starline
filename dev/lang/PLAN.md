@@ -37,6 +37,7 @@
 - 構文 (EBNFまたはPEG記法)、意味論、組み込み型、エラーモデル。
 - サンプルコード 5〜10件を先に書く (spec-first)。
 - 成果物: `SPEC.md`、`examples/`。
+- SPEC.md初版作成済み (2026/10/05)。example5件 (hello/point/result/own/fib)。
 
 ### Phase 2: フロントエンド
 

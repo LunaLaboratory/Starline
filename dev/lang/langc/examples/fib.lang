@@ -1,0 +1,16 @@
+fn fib(n: i32) -> i32
+    if n < 2
+        n
+    else
+        fib(n - 1) + fib(n - 2)
+
+fn main()
+    print(fib(10))
+    let mut s = 0
+    for i in 0..10
+        s = s + i
+    print(s)
+    let mut i = 3
+    while i > 0
+        print(i)
+        i = i - 1

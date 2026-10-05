@@ -737,7 +737,12 @@ impl Codegen {
                         self.emit_label(&els_l);
                         ctx.terminated = false;
                         self.emit_block(b, dest, ret_llvm, ctx)?;
-                        ctx.terminated
+                        let t = ctx.terminated;
+                        if !t {
+                            self.emit(&format!("br label %{}", &merge_l[1..]), ctx);
+                            ctx.terminated = true;
+                        }
+                        t
                     }
                     None => false,
                 };
@@ -1011,5 +1016,12 @@ mod tests {
         let s = ll("fn main()\n    print(42)\n");
         assert!(s.contains("@lang_print_i64"));
         assert!(s.contains("sext"));
+    }
+
+    #[test]
+    fn if_else_merge_ll() {
+        // else側にもmerge分岐が必要 (fib.llの不具合の回帰)。
+        let s = ll("fn f(x: i32) -> i32\n    if x > 0\n        1\n    else\n        2\nfn main()\n    print(f(1))\n");
+        assert!(s.matches("br label").count() >= 2);
     }
 }
