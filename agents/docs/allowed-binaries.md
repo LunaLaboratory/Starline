@@ -5,3 +5,7 @@
 | 名称 | 用途 | 許可日 | 備考 |
 |---|---|---|---|
 | cloudflare/cloudflared | Cloudflare Tunnel (内外ページ公開) | 2026/10/05/(utc)/04/05/00 | 公開対象はなし、順次追加 |
+| wpa_supplicant | STA (上流WiFi) 接続制御 | 2026/10/06/(utc)/02/05/00 | 実機に導入済 (2:2.10)。internet/Station が使用 |
+| hostapd | AP (内部WiFi) モード提供 | 2026/10/06/(utc)/02/05/00 | internet/AccessPoint が使用。実機未導入 (Phase 1 で apt 導入) |
+| iw | チャネル・regdomain・無線状態制御 | 2026/10/06/(utc)/02/05/00 | 実機未導入 (Phase 1 で apt 導入)。wireless-tools とは別 pkg |
+| rfkill | 無線 soft/hard block 制御 | 2026/10/06/(utc)/02/05/00 | 実機 rfkill コマンドは既に使える |

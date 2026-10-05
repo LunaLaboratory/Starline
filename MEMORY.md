@@ -48,3 +48,7 @@
 - 2026-10-06: Phase 4着手。if/else・while・break/continue・関数/再帰・代入・論理短絡・レキシカルスコープ(Rc<RefCell>スコープ連鎖)を実装。fib.js 相当の再帰が動作。cargo test 24/24、Rust/Go両経路のE2E一致を確認。検証は `dev/runtime/scripts/test.sh` / `e2e.sh`。[natsune]
 - 注意: Go(cgo)のビルドキャッシュは Rust静的libの更新を検知しない。`bang` を作り直す際は `go clean -cache` が必須。[natsune]
 - 2026-10-06: par意味論確定 (安全側固定)。キャプチャ=&T許可/&mut共有変更禁止、副作用は証明不能時順次フォールバック、4段階判定 (安全性→可能性→コスト→要否)、runtimeはスレッドプール。v0.2はpar並列から着手、列挙型/matchもv0.2入り。[suzune]
+- 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` 実装担当。引き継ぎは agents/docs/handoff-wifi.md。[tsukuyomi]
+- 2026-10-06: internet/ 方針確定。NW管理=**NetworkManager** (実測でactive。systemd-networkd は inactive/disabled で旧AGENTS/MEMORYの記載と不一致)、DNS+DoH対策=**1つのRustコンポーネント** (DomainNetworkService)、AP網=**192.168.0.0/24** (DHCP .10～.255.255)、DNS=**10.10.10.10 別IP**、フェイルオーバー=**wlan0が全機能を自動カバー+管理UIで手動切替**。eth0=デバイス一般用途+管理+SSH専用、wlan0=サービス用。[tsukuyomi]
+- 2026-10-06: RPI実機調査 (internet担当)。kernel 6.8.0-1065-raspi aarch64 / brcmfmac BCM4345,6 FWID 01-996384e2 / regdom=JP / wlan0 DOWN・eth0 192.168.0.14/24 routable / hostapd無し・dnsmasq-base 2.91のみ・iw無し・wpasupplicant 2.10あり / NetworkManager active (netplan-eth0) / iptables v1.8.10 nf_tables + nft / ip_forward=0・disable_ipv6=0 / 上流SSID 6件 (ch2/4/5/11/11/104) / mem 3784MB・disk 18G。[tsukuyomi]
+- 2026-10-06: 許可バイナリ台帳に wpa_supplicant・hostapd・iw・rfkill を追記 (internet/実装で必要・ユーザー承認済)。[tsukuyomi]

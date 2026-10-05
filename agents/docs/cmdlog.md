@@ -76,4 +76,12 @@
 | 2026/10/06/(utc)/01:47/00 | tsukuyomi | RPI read-only調査②: dpkg -l/systemctl/nmcli → hostapd無し・dnsmasq-base 2.91のみ・wireless-tools/wpasupplicant 2.10有り・systemd-resolved active・NetworkManager active(systemd-networkdはinactive/disabled)。AGENTS.md记载と差異あり | noted |
 | 2026/10/06/(utc)/01:48/00 | tsukuyomi | RPI read-only調査③: iptables v1.8.10(nf_tables backend)/nft/ip6tables有り・ip_forward=0・disable_ipv6=0・mem 3784MB・disk 18G avail | ok |
 | 2026/10/06/(utc)/01:50/00 | tsukuyomi | RPI read-only調査④: iwlist wlan0 scan → 上流SSID 6件検出 (ch2/4/5/11/11/104)。regdom=JP (cmdlineで指定)。debugfs/sysfsの一部は権限拒否 | ok |
+| 2026/10/06/(utc)/02:00/00 | tsukuyomi | ユーザー確認2回目 (NW管理の主系/DNS責務境界/AP網サブネット) → NM主系・DNS+DoHを一Rustコンポーネント・AP網192.168.0.0/24+DNS 10.10.10.10別IP に確定 | ok |
+| 2026/10/06/(utc)/02:05/00 | tsukuyomi | ユーザー確認3回目 (上流目的/サブネット切分け/フェイルオーバー) → eth0=一般用途+管理+SSH、wlan0=サービス用+eth0切断時カバー。AP網は上流から完全分離。フェイルオーバー=自動+手動UI | ok |
+| 2026/10/06/(utc)/02:10/00 | tsukuyomi | ユーザー確認4回目 (AP網サブネット最終) → 192.168.0.0/24 + DNS 10.10.10.10別IP で確定 | ok |
+| 2026/10/06/(utc)/02:15/00 | tsukuyomi | internet/PLAN.md v0.1 作成 (目的・4ディレクトリ構成・NW設計・技術選定・実機調査記録・Phase 0-7・未決5件)。check-encoding OK | ok |
+| 2026/10/06/(utc)/02:20/00 | tsukuyomi | allowed-binaries.md に wpa_supplicant/hostapd/iw/rfkill を追記 (ユーザー承認済)。agents-log/MEMORY/CHANGELOG にセッション開始を追記 | ok |
+| 2026/10/06/(utc)/02:25/00 | tsukuyomi | check-encoding.py で PLAN/agentslist/cmdlog/agents-log/MEMORY/CHANGELOG/allowed-binaries を検査。internet/と自分のログのみ git add してcommit | ok |
 | 2026/10/06/(utc)/02:40:00 | suzune | par CPU並列実装 (lang_par_for+スレッドプール・本体引き上げ・キャプチャ時逐次フォールバック)、checkerのループ変数型確定修正、test54/54・E2E ALL OK | ok |
+| 2026/10/06/(utc)/02/15/00 | haru | firefox日本語文字化けの原因特定。/var/lib/snapd/hostfsが未mount(空ディレクトリ)でsnap内のhostフォントbind mountが失敗 → fc-listがja=0。syslogにupdate.go「would affect the host in /var/lib/snapd」 | ok |
+| 2026/10/06/(utc)/03:20:00 | suzune | par Phase 2 (ctx でキャプチャ渡し・&T 併列化・&mut は逐次)、型定義出力位置修正、test56/56・E2E ALL OK | ok |

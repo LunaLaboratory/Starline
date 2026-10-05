@@ -20,3 +20,7 @@
 ## 2026/10/06/(utc)/01/01/38 [haru](v1) 新規
 
 - [haru](v1): RPIメンテナンス担当。natsune(v4)とは別セッションで作業。以降この名で記録する。
+
+## 2026/10/06/(utc)/01/40/00 [tsukuyomi](v1) 新規
+
+- [tsukuyomi](v1): `internet/` 実装担当 (LAN=STA+AP/DHCP/NAT と DNS=DomainNetworkService)。haru(v1)とは別セッションで作業。以降この名で記録する。

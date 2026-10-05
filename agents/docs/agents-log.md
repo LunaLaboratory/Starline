@@ -276,3 +276,23 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - Phase 1 のテスト「キャプチャあれば逐次」は Phase 2 仕様と矛盾したため `par_copy_capture_still_parallel_ll` に改変。
 - 検証: WSL内 test 56/56、par example 4ケース (並列3 + 逐次1) がネイティブ実行でinterpと一致。E2E `ALL OK`。
 
+## 2026/10/06/(utc)/01:40/00 [tsukuyomi](v1) 新規セッション開始 (internet/)
+
+- 新規固有名 [tsukuyomi](v1) をagentslistに登録。作業領域は `internet/`。haru(v1)とは別セッション。
+- 引き継ぎ: agents/docs/handoff-wifi.md (仕様策定セッション) + spec-network/dns/observability/overview/auth/web。
+- 実機調査 (read-only, rpi-exec.py経由)。RPI_PASSはユーザー作成の agents/docs/rpi-testpassword-key.md から読み込み環境変数へ投入 (値は記録しない)。
+- ユーザー確認を5回行い、以下を確定:
+  1. 仕様矛盾 (spec-overviewのhostapd/dnsmasq/netplan vs handoff-wifiの自作DHCP/Rust DNS) → **handoff-wifi.md を正**
+  2. 外部バイナリ → hostapd/wpa_supplicant/iw/rfkill を **許可** (allowed-binaries.md に追記済)
+  3. ディレクトリ構成 → 既存4ディレクトリ (AccessPoint/Station/DomainNetworkService/Proxy) を **尊重**
+  4. 到達点 → 本ターンは **PLAN.md + 実機調査まで**
+  5. NW管理の主系 → **NetworkManager** (実測でactive/enabled。systemd-networkd は inactive/disabled でAGENTS.md/MEMORY.mdの記載と不一致だった)
+  6. DNS責務境界 → **DNS+DoH対策を1つのRustコンポーネント** (DomainNetworkService)
+  7. AP網サブネット → **192.168.0.0/24** (DHCP .10～.255.255 のまま)、DNSは **10.10.10.10 別IP**
+  8. フェイルオーバー → **wlan0 が全機能を自動カバー + 管理UIで手動切替手段を残す**
+- NIC役割 (ユーザー説明): eth0=デバイス一般用途+管理+SSH専用。wlan0=サービス用。eth0切断時はwlan0がeth0の機能をカバー。
+- 実機調査で判明した要点: kernel 6.8.0-1065-raspi / brcmfmac BCM4345,6 (FWID 01-996384e2) / wlan0 DOWN・eth0 192.168.0.14/24 routable / hostapd無し・dnsmasq-baseのみ・iw無し / ip_forward=0・disable_ipv6=0 / 上流SSID 6件検出 (ch2/4/5/11/11/104) / regdom=JP。
+- AGENTS.md/MEMORY.md 記載との差異を PLAN 6.5節に記録 (networkd→NM、hostapd/dnsmasq/NM/iw未導入の記述が不正確)。
+- `internet/PLAN.md` v0.1 作成 (Phase 0-7 分割・未決5件・実機調査記録込み)。実機のNW設定変更はしていない。
+- 相談: (1) 上流STAのSSID/passphrase未提示 (2) 上流とAP網が同サブネット192.168.0.0/24になる場合の扱い (3) hostapd/iwのapt導入はsudo+事前確認要 (4) 10.10.10.10 をAP網(192.168.0.0/24)にどう到達させるか。
+
