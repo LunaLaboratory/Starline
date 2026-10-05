@@ -18,6 +18,7 @@
 - 追補2: 外部バイナリ許可制(cloudflared許可・Tunnel公開なし)、内外同名ドメイン・表示内容差異、expressway=supervisor型shm(占有/共有/通知領域、割当後は直接通信)、外部システム利用可に緩和、DNS=Rust確定、/storageは直結/storage/storage/v1/closed/[username]/・quota 5GB+月5GB
 - 追補3: DoH多層対策(53 DNAT・853 DROP・既知DoH IP/SNI・SVCB除去・検出)、DHCP自作・一般192.168.0.10～192.168.255.255、Node用Rust shmコネクタ、ログ監視仕様化はDoH後
 - 追補4: 内部DNS=10.10.10.10確定、canary検証済み(手動DoH層は別対応)、UX影響は手動設定層のみ
+- 追補5: AP→DNSは10.10.10.10のみ例外到達、IPv6一律ブロック、DNSSEC自前検証
 - 2026-10-05: 独自言語lang構築開始。`dev/lang/` は空であることを確認。`dev/lang/PLAN.md` 草案v0.1作成、用途A/B/C候補を提示しユーザー確認待ち。[suzune]
 - 2026-10-05: lang方針確定。用途=C-likeシステム言語(汎用・高速・低レイヤー)、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。PLAN.mdに反映。[suzune]
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録。[suzune]
