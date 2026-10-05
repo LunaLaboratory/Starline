@@ -125,3 +125,9 @@
 | 2026/10/06/(utc)/06/04/00 | suzune | SPEC §11 未決3を解決済みに更新 | ok |
 | 2026/10/06/(utc)/06/05/00 | suzune | PLAN の enum/match 仕様要約と実装順序 B 段を確定版に更新、未確認細目を明示 | ok |
 | 2026/10/06/(utc)/06/06/00 | suzune | agents-log に確定内容と反映先を追記、commit | ok |
+| 2026/10/06/(utc)/06/15/00 | suzune | 構文細目5項目 (arm内束縛/arm型統一/構築修飾/arm区切り/Option) についてユーザーに確認 | ok |
+| 2026/10/06/(utc)/06/25/00 | suzune | ユーザー回答: arm単位スコープ・全arm型統一・構築はShape.Circle修飾・patternはCircle無修飾・改行区切り・Option は v0.2 採用 | ok |
+| 2026/10/06/(utc)/06/30/00 | suzune | SPEC §6.1 に5項目の詳細 (コード例付き) と Option/Result の sum type 節を追加 | ok |
+| 2026/10/06/(utc)/06/32/00 | suzune | SPEC §4 の Option[T] を「将来」から v0.2 正式に更新 | ok |
+| 2026/10/06/(utc)/06/35/00 | suzune | PLAN の「未確認の細目」を確定表に差し替え、実装順序 B 段の注記を更新 | ok |
+| 2026/10/06/(utc)/06/40/00 | suzune | agents-log に確定内容を追記、enum+match 仕様完了として記録、commit | ok |

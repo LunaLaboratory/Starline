@@ -69,7 +69,8 @@ field_pats = ident { "," ident } ;
 - 構造体: `struct` 宣言。リテラルは `Point { x: 1, y: 2 }` (カンマ区切り正式、末尾カンマ可、改行は区切りにならない)。
 - 参照: `&T` 共有参照、`&mut T` 可変参照。
 - 生ポインタ: `ptr T`。参照外しは後置 `^` (`p^`)。`unsafe` 外での参照外しは禁止。
-- 総称型: 括弧は `[]` に統一。`Result[T, E]` (正式)、`Array[T]` `Map[K, V]` `Option[T]` (将来)。
+- 総称型: 括弧は `[]` に統一。`Result[T, E]` と `Option[T]` は v0.2 で正式 (どちらも ADT、
+  §6.1)。`Array[T]` `Map[K, V]` は将来。
 - 列挙型 (v0.2): **payload 付き代数的データ型 (ADT)**。 Details は §6.1。
   - variant は名前付き。payload は有無どちらでも可、複数可。
   - 型パラメータが使える: `enum Result[T, E] { Ok(T)  Err(E) }`。
@@ -184,6 +185,82 @@ enum Result[T, E] {
 
   pattern 側に参照 pattern (binding mode) は導入しない。v0.2 では上表の基本形で
   足りる。
+
+- **arm 内束縛は arm 単位のローカルスコープ**。その arm の body 内だけで有効で、
+  `match` 全体の後にはリークしない。所有権・借用とも自然に統合される
+  (arm 内で束縛した値を move するなら、その arm の所有権状態として処理される)。
+
+  ```lang
+  match x {
+      Some(v) => consume(v)
+      None => {
+          // v は存在しない
+      }
+  }
+  ```
+
+- **全 arm の結果型は統一する**。`match` は式なので、値として使う場合は全 arm が
+  同じ型を返す。`()` を返す文相当の `match` も同じ型規則に従う。
+
+  ```lang
+  let x = match value {
+      A => 10
+      B => 20
+  }                          // x: i32
+
+  let y = match value {
+      A => 10
+      B => "hello"
+  }                          // 型エラー
+  ```
+
+- **構築は修飾あり、pattern は修飾なし**。役割を分けることで、variant 名が
+  異なる enum 間で衝突しても構築側が曖昧にならない。pattern 側では match 対象の型が
+  既に分かっているため、毎回 `Shape.Circle` と書かせる必要がない。
+
+  ```
+  構築     Shape.Circle(1.0) / Shape.Rect { w: 10.0, h: 20.0 } / Shape.Point
+  pattern  Circle(r) / Rect { w, h } / Point
+  ```
+
+- **arm は改行区切り**。セミコロンは使わない。Lang の「改行による文の区切り」と
+  既存方針を揃える。1行形式や trailing comma は将来的必要なら追加するが、
+  v0.2 では不要。
+
+  ```lang
+  match shape {
+      Point => 0
+      Circle(r) => r
+      Rect { w, h } => w * h
+  }
+  ```
+
+#### 標準的な sum type (v0.2)
+
+`Option[T]` を v0.2 に含める。`Result[T, E]` と同じく、**enum 機構そのものの特別扱いでは
+なく、標準ライブラリ側の型**として、通常の enum 機構で表現する。
+
+```lang
+enum Option[T] {
+    Some(T)
+    None
+}
+
+enum Result[T, E] {
+    Ok(T)
+    Err(E)
+}
+
+fn value(x: Option[i32]) -> Result[i32, Error] {
+    match x {
+        Some(v) => Ok(v)
+        None => Err(Error.Missing)
+    }
+}
+```
+
+`Result[T, E]` と `Option[T]` を揃えることで、Lang の標準的な sum type として
+確立する。
 
 ## 7. 式・演算子優先順位 (弱→強)
 

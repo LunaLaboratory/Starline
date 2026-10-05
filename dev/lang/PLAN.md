@@ -87,6 +87,9 @@ B. enum + match (次の作業・仕様確定済み)
      ↓
    E2E / 回帰
 
+   仕様 (grammar・型・match 規則・構文細目・Option) は 2026/10/06 に確定済み。
+   残るは実装論のみ。
+
 C. par cost model (B の後)
    iteration cost
      ↓
@@ -116,12 +119,25 @@ C. par cost model (B の後)
 - 所有権は既存の move/borrow に統一 (`match x` / `match &x` / `match &mut x`)。
   match 独自的所有権ルールは作らない。pattern 側の binding mode は v0.2 では導入しない。
 
-**未確認の細目** (実装時に確認する。確定していない)
-- arm 内束縛のスコープは arm 単位か
-- 各 arm の型を統一するか (式として使う場合)
-- variant の構築を `Shape.Circle(1.0)` と修飾するか
-- arm の区切りは改行かカンマか
-- `Option`/`Some` の ADT 化時期
+**構文と型の細目 (2026/10/06 ユーザー確定)**
+
+| 論点 | Lang v0.2 |
+| --- | --- |
+| arm 内束縛 | arm 単位のローカルスコープ (非リーク) |
+| arm の結果型 | 全 arm で統一 (`()` を返す文相当の match も同規則) |
+| variant 構築 | `Shape.Circle(...)` と修飾する |
+| variant pattern | `Circle(...)` と修飾しない |
+| arm の区切り | 改行 (セミコロンなし。既存の「改行による文の区切り」と揃える) |
+| `Option[T]` | v0.2 に含める。enum 機構の特別扱いではなく stdlib 側の型 |
+
+- arm 内束縛の非リークは所有権・借用と自然に統合される。arm 内で束縛した値を move するなら
+  その arm の所有権状態として処理される。
+- 構築と pattern で修飾の有無を分けるのは、variant 名が別 enum 間で衝突しても構築側が
+  曖昧にならないため。pattern 側は match 対象の型が既知なので修飾不要。
+- 1行形式・trailing comma は将来的必要なら追加するが v0.2 では不要。
+
+これで enum + match の仕様は閉じた。残りは実装論 (parser・型検査・pattern coverage・
+ownership/move・LLVM lowering)。
 
 
 ### Phase 4: 意味解析・型 (v0.2)

@@ -465,3 +465,42 @@ ADT とするか、payload有無、match の式/文、網羅の強制有無、`_
 
 これらは実装時に.usersに確認してから着手する。
 
+## 2026/10/06/(utc)/06/40/00 [suzune] enum + match 構文細目5項目を確定・仕様完了
+
+ユーザー確認で未確認だった5点をすべて確定。enum + match の仕様は閉じた。
+
+### 確定した5点
+
+| 論点 | Lang v0.2 |
+| --- | --- |
+| arm 内束縛 | arm 単位のローカルスコープ (非リーク) |
+| arm の結果型 | 全 arm で統一 (`()` を返す文相当の match も同規則) |
+| variant 構築 | `Shape.Circle(...)` と修飾する |
+| variant pattern | `Circle(...)` と修飾しない |
+| arm の区切り | 改行 (セミコロンなし) |
+| `Option[T]` | v0.2 に含める (enum 機構の特別扱いではなく stdlib 側の型) |
+
+- arm 内束縛の非リークは所有権・借用と自然に統合される。arm 内で束縛した値を move するなら
+  その arm の所有権状態として処理される。
+- 構築と pattern で修飾の有無を分ける理由: variant 名が別 enum 間で衝突しても構築側が
+  曖昧にならない。pattern 側は match 対象の型が既知なので修飾不要。
+- arm を改行区切りにした理由: Lang の既存方針 (newline statement termination) と揃える。
+  ここだけ comma-separated にする理由が薄い。1行形式・trailing comma は将来的必要なら追加。
+
+### 反映した文書
+
+- SPEC §6.1: arm内束縛のスコープ、arm の型統一、構築/pattern の修飾分け、改行区切り、
+  `Option[T]`・`Result[T,E]` の sum type 節を明記。コード例付き。
+- SPEC §4: `Option[T]` を「将来」から v0.2 正式に更新。
+- PLAN: 「未確認の細目」を確定表に差し替え、実装順序 B 段へ「仕様確定済み・残りは実装論」
+  を注記。
+
+### 次の状態
+
+enum + match の仕様は完成。残るは実装論:
+parser (enum_def / match_expr / pattern の EBNF 化) → 型検査 (ADT 型・型パラメータ) →
+pattern coverage analysis (未網羅・到達不能の検出) → ownership/move (arm 内束縛) →
+interpreter (tag dispatch) → LLVM lowering (tag dispatch + payload destructuring) → E2E/回帰。
+
+着手前に作業が Od分割できることを確認してから実装に入る。
+
