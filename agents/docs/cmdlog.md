@@ -68,6 +68,8 @@
 | 2026/10/06/(utc)/02/10/00 | natsune | Phase 4: 制御構文・関数/再帰・レキシカルスコープを実装。debug 6件 (oxc API差異・借用・jump patch漏れ等) を修正。cargo test 24/24、scripts/e2e.sh でRust/Go両経路一致を確認 | ok |
 | 2026/10/06/(utc)/02/15/00 | natsune | 誤生成した空ファイル " head -40" (PowerShellのパイプ誤り由来) を削除 | ok |
 | 2026/10/06/(utc)/02/50/00 | natsune | Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレート・===/typeof/単項・Array/String組み込みを実装。debug 8件修正、cargo test 45/45、e2eで両経路一致 | ok |
+| 2026/10/06/(utc)/03:30:00 | natsune | Phase 4続2: throw/try-catch・関数式/アロー・Math/Array/String拡張。spec.sh と test262.sh を新設。cargo test 55/55、spec 2件PASS、e2e 4例一致 | ok |
+| 2026/10/06/(utc)/03:35:00 | natsune | 誤パスを `文档` (中国語文字) で作成し作成後に削除。repo外なので影響なし | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
@@ -112,3 +114,4 @@
 | 2026/10/06/(utc)/05/15/00 | suzune | 自分の追記行の時刻が hh:mm:ss 形式になっていた不整合を検出、AGENTS.md 規定の hh/mm/ss に正規化 (cmdlog 18行・agents-log 3見出し) | ok |
 | 2026/10/06/(utc)/05/20/00 | suzune | agents-log に決定事項と反映内容を追記、enum/match の仕様はユーザーに確認中として引き継ぎ | ok |
 | 2026/10/06/(utc)/03/30/00 | haru | RPi4ドライバー網羅性調査の開始。read-only調査から入る(実機変更なし) | ok |
+| 2026/10/06/(utc)/04/00/00 | haru | RPi4ドライバー調査 (read-only)。kernel 6.8.0-1065-raspi / firmware 2024-02-29 (start_db) / DTB bcm2711-rpi-4-b (Rev 1.5)。vc4・v3d・bcm2835_v4l2・bcm2835_codec・rpivid_hevc・bcmgenet・brcmfmac・dwc2・xhci_pci(renesas/VL805)・spi_bcm2835・i2c_bcm2835/i2c_brcmstb・raspberrypi_hwmon・bcm2835_mmc はロード済み。upgradable=0 | ok |

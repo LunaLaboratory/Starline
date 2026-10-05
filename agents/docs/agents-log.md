@@ -237,6 +237,17 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 検証: cargo test 45/45 (unit 27 / parse 14 / capi 3 / fib 1)。examples/objects.js を追加し両経路一致を確認。
 - 次: Phase 4 残り (例外処理・関数式/arrow・組み込みオブジェクト拡張) → Test262 段階導入 → Phase 5 (TS独自実装)。
 
+## 2026/10/06/(utc)/03/30/00 [natsune](v4) Phase 4 続2 (例外・関数式/arrow・組み込み拡張)
+
+- 例外処理: `throw` / `try { } catch (e) { }` を実装。フレームごとにハンドラ列 (捕获先IP, スタック位置) を持ち、例外時はスタックを巻き戻してcatch本文へ。関数外への伝播・未捕捉例外のErr化も対応。`finally` は明示エラー。
+- 関数式とアロー関数 (式本体も `return` に正規化) を実装。クロージャ生成は既存スコープ連鎖を利用。
+- 組み込み拡張: Math (abs/floor/ceil/round/sqrt/min/max/pow)、Array (indexOf/includes)、String (indexOf/slice/charAt/includes/trim/split)。
+- 検証基盤: `scripts/spec.sh` + `tests/local/*.js` (期待出力は `//> ` 行)、`scripts/test262.sh` (frontmatter の negative/parse-only/includes を判定しログを `test262-log.md` に出力)。
+- debug 5件: patch() が PushHandler  未対応 → try系が全滅、oxc API差異 (throw引数は Expression、CatchParameter.pattern、ArrowFunctionBody::as_expression)、Stringメソッドテストの期待値誤り、loop内tryの期待値誤り。
+- 検証: cargo test 55/55 (unit 37 / parse 17 / capi 3 / fib 1 想定)、spec.sh 2件PASS、e2eで examples 全4件一致。examples/errors.js を追加。
+- 相談: Test262 本体の clone は大容量 (数百MB) のため未実施。実施可否をユーザーに確認したい。
+- 次: Phase 5 (TS独自実装) → その後 Phase 2/3/4/5 の強化順 (ユーザー指示順)。
+
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。
@@ -268,7 +279,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 反映: PLAN.mdに10節を追加、SPEC.md §6とSYNTAX.md 例8を更新。いずれも「確定」と明記。
 - 前回ミス (01:25報告) の:afterwards、正当なユーザー指示に基づく記載として整理。
 
-## 2026/10/06/(utc)/02:40/00 [suzune] par CPU並列 v0.2 Phase 1 実装
+## 2026/10/06/(utc)/02/40/00 [suzune] par CPU並列 v0.2 Phase 1 実装
 
 - runtime: `lang_par_for` / `lang_par_for_seq` を lang_rt.c に追加。pthreadスレッドプール + atomic counterで反復を分散、コストモデル (LANG_PAR_MIN_ITERS=256未満は逐次) で逐次フォールバック。
 - codegen: `ParFor` を実装。本体を `void @par_body_N(i32, ptr)` へ引き上げ `lang_par_for` に渡す。`block_has_free_vars` で外側変数のキャプチャを検出し、安全側として逐次フォールバック (PLAN 10.1/10.2)。
@@ -358,3 +369,42 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - ユーザーデータはbackupから復元し `chown -R nekomakura:nekomakura` で権限修正。firefox起動・窓IsViewable、ユーザー確認で日本語も正常。
 - 副産物: `agents/tools/rpi-exec.py` に `--stdin` (sudo -S 用にRPI_PASSを標準入力から送る) と cp932コンソール対策 (sys.stdout.buffer 経由のバイト出力) を追加。`echo pass | sudo -S` のハードコードを回避。
 - 早期検出の着眼点: `/var/lib/snapd/mount/snap.<name>.fstab` に `hostfs/usr/share/fonts` の行が無ければ、そのsnapはホストフォントを一切見られない。同時刻に導入されたthunderbird も同じmount spec欠落の恐れあり (未検証)。
+
+## 2026/10/06/(utc)/05/20/00 [suzune] par Phase 4 保留・次の順序を enum + match に決定
+
+### ユーザー確定事項 (2026/10/06)
+
+- `par` の Phase 区切りを維持する。Phase 4 (cost model) は**保留**。
+- 次の作業は **enum + match**。順序は
+  `enum → match → exhaustiveness check → interpreter → LLVM codegen → E2E/回帰`。
+- 理由 (ユーザー): cost model は最適化機能だが、enum/match は意味論・型システム・AST・
+  parser・interpreter・codegen に跨る基礎機能。exhaustiveness check は Lang の
+  「コンパイル時検出重視」思想に合致する。cost model は実コードの処理量を見てから
+  設計する方が合理的。
+- SPEC §6 の「参照型変数 `p` の読み取りは参照そのものを返す」は `par` の修正ではなく
+  **Lang の参照モデルそのものの確定事項**。以降の `&mut`・関数引数・capture・
+  borrow checker の全実装がこれに従う。
+
+### 反映した文書変更
+
+- PLAN.md に「実装順序 (2026/10/06 決定)」節を追加 (par の Phase 1-3 完了 /
+  Phase 4 保留 / enum+match を次 / cost model はその後)。
+- PLAN.md に §10.0「参照モデル (確定・言語レベル)」を新設。§10.1 より前に置き、
+  `par` 固有の規則と区別して言語レベルの制約であることを明示。
+- PLAN.md §10.5 のコストモデルの行を「保留」に更新。
+- SPEC.md §11 の未決3を「列挙型・`match` の仕様」に展開。確定していないので
+  §3/§4/§6 にはまだ書かない方針を明記。
+
+### enum / match の仕様は未決 → ユーザーに確認中
+
+単独では決めず、提案を添えてユーザーに確認する。
+ADT とするか、payload有無、match の式/文、網羅の強制有無、`_` の扱い、
+到達不能 arm の扱い、payload の move/borrow、束縛スコープ、arm の型統一。
+
+### 自分の手順ミス (軽微・記録)
+
+直前のターンのログ追記で時刻を `hh:mm:ss` と書いたが、AGENTS.md の規定は
+`yyyy/mm/dd/(utc)/hh(24h)/mm/ss` (区切りは `/`)。PLAN.md の既存行が `/` 形式だった
+のを確認せずコロンを用いていた。自分の追記行 (cmdlog 18行・agents-log 3見出し) を
+`/` 形式に正規化して訂正した。他エージェントの行は変更していない。
+

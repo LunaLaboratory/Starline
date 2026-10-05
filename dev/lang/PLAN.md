@@ -5,6 +5,8 @@
 - 関連: `dev/runtime/` (空)、技術スタックは MEMORY 記録 (C++/Go/Rust/TS)、実機 RPi4 あり。
 - 作成: 2026/10/05/(utc)/11/24/00 [suzune]
 - 更新: 2026/10/05/(utc)/11/37/00 [suzune] 方針確定・書きやすさ提案を反映
+- 更新: 2026/10/06/(utc)/05/10/00 [suzune] par 実装状況 (Phase 1-3 完了・Phase 4 保留) と
+  次の実施順序を enum + match に決定。参照モデル (SPEC §6) を言語レベルの確定事項に格上げ。
 
 ## 0. 前提・決定事項 (2026/10/05 確定)
 
@@ -51,6 +53,47 @@
 - バックエンド (確定): LLVM。Lang IRを挟む (AST → 型/所有権検査 → Lang IR → LLVM IR → ネイティブ)。
 - セルフホストは v0.3以降。先にRust実装を安定させる。
 - 成果物: `src/lexer.*`、`src/parser.*`、`src/check.*`、`src/codegen.*`、`tests/`。
+
+### 実装順序 (2026/10/06 決定)
+
+元の Phase 0〜6 は計画当初のもの。以下が実際の進行順序。
+`par` の Phase 1〜3 は完了、Phase 4 (cost model) は保留し、enum + match を先に進める。
+
+理由 (ユーザー判断): cost model は最適化機能だが、enum/match は意味論・型システム・
+AST・parser・interpreter・LLVM codegen の全部に影響する基礎機能。さらに
+exhaustiveness check は Lang の「コンパイル時検出重視」という設計思想に合致する。
+cost model は実際の Lang コードで生成される処理量を見てから設計する方が合理的。
+
+```
+A. par (PLAN §10)
+   Phase 1  capture           完了
+   Phase 2  ctx               完了
+   Phase 3  effect            完了
+   Phase 4  cost model        保留 ← enum/match 後に実測して設計
+
+B. enum + match (次の作業)
+   enum 宣言
+     ↓
+   match 式
+     ↓
+   exhaustiveness check
+     ↓
+   interpreter
+     ↓
+   LLVM codegen
+     ↓
+   E2E / 回帰
+
+C. par cost model (B の後)
+   iteration cost
+     ↓
+   threshold
+     ↓
+   runtime scheduling
+```
+
+enum / match の仕様は未決のため SPEC.md には記載しない。
+ユーザー確認ののち §11 (未決一覧) から確定事項へ移す。
 
 ### Phase 4: 意味解析・型 (v0.2)
 
@@ -207,6 +250,20 @@ langに取り込む独自機能の方向性 (ユーザー決定):
 
 参照: https://bend-lang.org/ (BendRTの自動並列・GPU実行の考え方)。LangのparはBendに倣いつつ、証明不能時は安全側に倒す。
 
+### 10.0 参照モデル (2026/10/06 確定・言語レベル)
+
+以下は `par` 固有ではなく **Lang の参照意味論そのもの** の確定事項である
+(SPEC §6)。`&mut`、関数引数、`par` のキャプチャ、borrow checker の
+すべての実装がこれに従う。
+
+- 参照型変数 `p` の読み取りは、参照そのものを返す (Rust と同じ)。
+  不透明に deref して値のコピーを返してはならない。
+- 根拠: `fn g(p: &mut T) { h(p) }` のように参照を引数として転送した場合、
+  コピーになると `h` 内の更新が呼び出し元に届かない。Lang の参照が
+  本物の借用 (aliasing を追跡可能) であることを保証するため必須。
+- interpreter と LLVM backend は同じ意味論で実装する。
+  (両者が別々の誤り方をしていた past incident あり → `agents/docs/misslog.md` 参照)
+
 ### 10.1 キャプチャ (Rustの借用検査を基礎にする)
 
 - parループ内から外側の変数を参照する場合、&T (共有参照) は許可。
@@ -253,7 +310,7 @@ I/O が標準ライブラリに追加された際は、並行安全でない分�
 | 1 | `lang_par_for` スレッドプール、本体の引き上げ、キャプチャあれば逐次 | 完了 |
 | 2 | `ctx` 構造体でキャプチャを渡す。`&T`/Copy型は並列化、`&mut T` は逐次 (10.1) | 完了 |
 | 3 | 効果解析 (上表) による並列安全性ゲート。逐次フォールバック (10.2) | 完了 |
-| — | コストモデル (10.3) | 未着手。現状 runtime 側の固定閾値 (256反復) |
+| 4 | コストモデル (10.3) | **保留** (2026/10/06 決定)。enum/match 後に実測してから設計 |
 | — | 「並列化してほしい」構文 (10.2 末尾の将来設計) | 未着手 |
 
 並列化判断の可視化: `LANG_PAR_TRACE=1` を付けると、安全性段階の判定理由
