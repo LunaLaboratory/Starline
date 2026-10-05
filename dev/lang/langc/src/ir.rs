@@ -28,6 +28,7 @@ impl std::error::Error for IrError {}
 #[derive(Debug, Clone, PartialEq)]
 pub struct IrE {
     pub node: IrENode,
+    pub ty: SemTy,
     pub line: usize,
     pub col: usize,
 }
@@ -221,6 +222,7 @@ impl Lower {
             (
                 IrE {
                     node,
+                    ty: ty.clone(),
                     line,
                     col,
                 },

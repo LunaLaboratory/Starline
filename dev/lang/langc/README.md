@@ -9,7 +9,8 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] checker (`src/checker.rs`): 型検査・所有権・借用検査 (基本)。`cargo test` で検証。
 - [x] Lang IR (`src/ir.rs`): 型確定の構造化IR。`cargo test` で検証。
 - [x] interp (`src/interp.rs`): ツリーウォーク実行器。`langc --run` でhello等が実行できる。`cargo test` で検証。
-- [ ] LLVM backend (toolchain未導入のため後段)。
+- [x] codegen (`src/codegen.rs`): Lang IR→LLVM IRテキスト。`langc --emit-llvm` で `.ll` を出す。`cargo test` で検証。
+- [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行
 
@@ -17,6 +18,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 cargo test
 cargo run -- examples/hello.lang
 cargo run -- --run examples/hello.lang
+cargo run -- --emit-llvm examples/hello.lang
 ```
 
 ## 拡張子

@@ -4,6 +4,7 @@
 
 mod ast;
 mod checker;
+mod codegen;
 mod interp;
 mod ir;
 mod lexer;
@@ -14,17 +15,20 @@ fn main() {
     let mut file = None;
     let mut dump_ast = false;
     let mut run = false;
+    let mut emit_llvm = false;
     for a in args {
         if a == "--ast" {
             dump_ast = true;
         } else if a == "--run" {
             run = true;
+        } else if a == "--emit-llvm" {
+            emit_llvm = true;
         } else if file.is_none() {
             file = Some(a);
         }
     }
     let path = file.unwrap_or_else(|| {
-        eprintln!("usage: langc [--ast] [--run] <file.lang>");
+        eprintln!("usage: langc [--ast] [--run] [--emit-llvm] <file.lang>");
         std::process::exit(2);
     });
     let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {
@@ -56,21 +60,39 @@ fn main() {
                     std::process::exit(1);
                 }
             }
-            if !run {
+            if !run && !emit_llvm {
                 return;
             }
-            match ir::lower(&items) {
-                Ok(prog) => match interp::run(&prog) {
-                    Ok(out) => {
-                        for line in out.printed {
-                            println!("{line}");
+            let prog = match ir::lower(&items) {
+                Ok(p) => p,
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            };
+            if emit_llvm {
+                match codegen::emit_llvm(&prog) {
+                    Ok(ll) => {
+                        let out = std::path::Path::new(&path).with_extension("ll");
+                        if let Err(e) = std::fs::write(&out, &ll) {
+                            eprintln!("cannot write {}: {e}", out.display());
+                            std::process::exit(1);
                         }
+                        println!("wrote {}", out.display());
                     }
                     Err(e) => {
                         eprintln!("{e}");
                         std::process::exit(1);
                     }
-                },
+                }
+                return;
+            }
+            match interp::run(&prog) {
+                Ok(out) => {
+                    for line in out.printed {
+                        println!("{line}");
+                    }
+                }
                 Err(e) => {
                     eprintln!("{e}");
                     std::process::exit(1);

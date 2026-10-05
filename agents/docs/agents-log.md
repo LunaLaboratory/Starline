@@ -134,3 +134,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `src/ir.rs` (型確定の構造化IR) + `src/interp.rs` (ツリーウォーク実行) を実装。`langc --run` でhello/point/result/ownが実行できる。
 - debug 5件: Flow型整理、field経路・書込経路の単純化、for変数の同frame束縛、単一化の同値クラス対応、ExecOutcome警告。
 - `cargo test` 34/34、`cargo build` 警告なし。生ポインタ実行は対象外 (LLVM backendまで)。次はLLVM backendのtoolchain準備。
+
+## 2026/10/05/(utc)/15/10/00 [suzune] codegen完成・test40件通過
+
+- `src/codegen.rs` (Lang IR→LLVM IRテキスト) を実装。alloca方式・借用=ポインタ・短絡評価・law trap。`--emit-llvm` で4例の `.ll` を出す。
+- toolchain調査: LLVMはWin/WSLともになし。テキストIR先行で検証可能にし、ネイティブ化は後段とした。
+- debug: 括弧対応・emit整理・短絡評価の正規化・global hoist。`cargo test` 40/40、警告なし。hello.llの構造を目視検証。

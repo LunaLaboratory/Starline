@@ -26,3 +26,4 @@
 - 2026-10-05: Citrus実装開始。`dev/lang/citrusc` (Rust bin crate) 作成、lexer完成・test8件通過。LLVMはWin/WSLとも未導入のためbackendは後段。[suzune]
 - 2026-10-05: 言語名をCitrusからLangに改名。`dev/lang/citrusc`→`dev/lang/langc`、拡張子`.ctr`→`.lang`、IR名もLang IRに統一。[suzune]
 - 2026-10-05: Lang IR・実行器完成。`langc --run` でhello等4例が実行できる。[suzune]
+- 2026-10-05: codegen完成。LLVM IRテキストを出し、toolchainなしで検証可能にした。ネイティブ化は後段。[suzune]
