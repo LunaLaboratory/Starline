@@ -31,3 +31,4 @@
 | 2026/10/05/(utc)/12/05/00 | suzune | SYNTAX.md草案v0.1作成、PLAN・ログ追記しdev/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/12/10/00 | suzune | 参照表記確定をSYNTAX・PLAN・ログに記録しdev/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/12/15/00 | suzune | 構文5項目確定・言語名Citrusを記録しdev/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/12/20/00 | suzune | 残論点をgrepで洗い出し回答、cmdlogのみgit addしcommit | ok |
