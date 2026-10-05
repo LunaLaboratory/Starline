@@ -42,3 +42,8 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 形式をyyyy/mm/dd/(utc)/hh/mm/ssに統一。既存分を変換、新規分は+9(JST)で記録。
 - PowerShell Set-Contentで3件文字化け→misslogに報告→HEADから復旧→Python UTF-8で再変換。
 - agents/tools/check-encoding.py作成。commit前の検査に使用。
+
+## 2026/10/05/(utc)/03/45/00 [hirune](v2) 固有名取得
+
+- AGENTS制約11(固有名・agentslist・引継ぎ形式)を追加。
+- [main](v1) → [hirune](v2) をagentslistに登録。以降は[hirune]で記録。

@@ -13,3 +13,4 @@
 | 2026/10/04/(utc)/01/10/00 | main | sudo付与確認(sudo -S true rc=0、要パスワード)、AGENTS制約9-10追加、MEMORY更新 | ok |
 | 2026/10/05/(utc)/03/35/00 | main | timestamp形式統一、check-encoding.py作成、文字化け3件をHEADから復旧しUTF-8で再変換 | ok |
 | 2026/10/05/(utc)/03/40/00 | main | check-encoding.pyのcp932出力落ち・自己検出を修正、全件OK確認 | ok |
+| 2026/10/05/(utc)/03/45/00 | hirune | AGENTS制約11追加、agentslistに[hirune](v2)登録 | ok |
