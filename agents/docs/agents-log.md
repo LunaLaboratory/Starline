@@ -147,3 +147,10 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `src/build.rs` + `--build`/`--rt` を実装。clang自動検出、なければ手動コマンド表示。fallback動作と警告なしを確認。
 - toolchain調査: WSL sudo要パスワード・Docker停止中・MSVCなし。clang導入は重量級のため独断せずユーザー確認待ち。
 - `cargo test` 41/41、警告なし。
+
+## 2026/10/05/(utc)/16/20/00 [suzune] ネイティブE2E達成・test41件通過
+
+- llvmlite 0.50.0導入 (pip・管理者/sudo不要)。実LLVMで4例の `.ll` がparse+verify通過。
+- Linux x86-64向けobject化→WSL gcc link→実行で4例の出力がinterpと一致 (`hi`、`6` 等)。
+- 副産物: 戻り値位置の型伝播漏れ (ResultのT/Unit不一致) を検出・修正。`agents/tools/lang-llvm-check.py` を整備。
+- 残: ldのTEXTREL警告 (将来対応)。Windows向けネイティブlinkはlinker不在のためWSL経由継続。

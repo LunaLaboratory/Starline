@@ -20,3 +20,13 @@ python agents/tools/check-encoding.py <file...>
 ```
 
 NG(非UTF-8・代替文字・改行混在)を検出したらcommitしない。PowerShellでの書き込みは既定エンコーディングに注意し、テキスト変換はPython UTF-8明示で行う。
+
+## lang-llvm-check.py
+
+LangのLLVM IR検証+オブジェクト化 (要llvmlite)。
+
+```powershell
+python3 agents/tools/lang-llvm-check.py [outdir]
+```
+
+`dev/lang/langc/examples/*.ll` をparse+verifyする。outdir指定時はx86-64 Linux用objectを出す (WSLのgccで `lang_rt.c` とlink可能)。

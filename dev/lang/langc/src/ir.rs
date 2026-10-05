@@ -150,6 +150,7 @@ struct Lower {
     structs: HashMap<String, Vec<(String, SemTy)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
     scopes: Vec<HashMap<String, SemTy>>,
+    ret: SemTy,
 }
 
 impl Lower {
@@ -158,6 +159,7 @@ impl Lower {
             structs: HashMap::new(),
             sigs: HashMap::new(),
             scopes: vec![HashMap::new()],
+            ret: SemTy::Unit,
         }
     }
 
@@ -434,17 +436,19 @@ impl Lower {
         }
     }
 
-    fn lower_block(&mut self, b: &Block) -> Result<IrBlock, IrError> {
+    fn lower_block(&mut self, b: &Block, expected: Option<&SemTy>) -> Result<IrBlock, IrError> {
         self.scopes.push(HashMap::new());
         let mut stmts = Vec::new();
-        for s in &b.stmts {
-            stmts.push(self.lower_stmt(s)?);
+        let n = b.stmts.len();
+        for (i, s) in b.stmts.iter().enumerate() {
+            let exp = if i + 1 == n { expected } else { None };
+            stmts.push(self.lower_stmt(s, exp)?);
         }
         self.scopes.pop();
         Ok(IrBlock { stmts })
     }
 
-    fn lower_stmt(&mut self, s: &Sp<Stmt>) -> Result<IrS, IrError> {
+    fn lower_stmt(&mut self, s: &Sp<Stmt>, expected: Option<&SemTy>) -> Result<IrS, IrError> {
         let line = s.line;
         let col = s.col;
         let mk = |node: IrSNode| IrS { node, line, col };
@@ -480,13 +484,13 @@ impl Lower {
                 let (ie, _) = self.lower_expr(e, Some(&SemTy::Bool))?;
                 Ok(mk(IrSNode::Law(ie)))
             }
-            Stmt::Unsafe(b) => Ok(mk(IrSNode::Unsafe(self.lower_block(b)?))),
-            Stmt::ParBlock(b) => Ok(mk(IrSNode::ParBlock(self.lower_block(b)?))),
+            Stmt::Unsafe(b) => Ok(mk(IrSNode::Unsafe(self.lower_block(b, expected)?))),
+            Stmt::ParBlock(b) => Ok(mk(IrSNode::ParBlock(self.lower_block(b, expected)?))),
             Stmt::ParFor { var, range, body } => {
                 let (ir, _) = self.lower_expr(range, None)?;
                 self.scopes.push(HashMap::new());
                 self.bind(var.clone(), SemTy::I32);
-                let ib = self.lower_block(body)?;
+                let ib = self.lower_block(body, None)?;
                 self.scopes.pop();
                 Ok(mk(IrSNode::ParFor {
                     var: var.clone(),
@@ -496,9 +500,9 @@ impl Lower {
             }
             Stmt::If { cond, then, els } => {
                 let (ic, _) = self.lower_expr(cond, Some(&SemTy::Bool))?;
-                let it = self.lower_block(then)?;
+                let it = self.lower_block(then, expected)?;
                 let ie = match els {
-                    Some(b) => Some(self.lower_block(b)?),
+                    Some(b) => Some(self.lower_block(b, expected)?),
                     None => None,
                 };
                 Ok(mk(IrSNode::If {
@@ -509,14 +513,14 @@ impl Lower {
             }
             Stmt::While { cond, body } => {
                 let (ic, _) = self.lower_expr(cond, Some(&SemTy::Bool))?;
-                let ib = self.lower_block(body)?;
+                let ib = self.lower_block(body, None)?;
                 Ok(mk(IrSNode::While { cond: ic, body: ib }))
             }
             Stmt::For { var, range, body } => {
                 let (ir, _) = self.lower_expr(range, None)?;
                 self.scopes.push(HashMap::new());
                 self.bind(var.clone(), SemTy::I32);
-                let ib = self.lower_block(body)?;
+                let ib = self.lower_block(body, None)?;
                 self.scopes.pop();
                 Ok(mk(IrSNode::For {
                     var: var.clone(),
@@ -526,14 +530,14 @@ impl Lower {
             }
             Stmt::Return(v) => {
                 let iv = match v {
-                    Some(e) => Some(self.lower_expr(e, None)?.0),
+                    Some(e) => Some(self.lower_expr(e, Some(&self.ret.clone()))?.0),
                     None => None,
                 };
                 Ok(mk(IrSNode::Return(iv)))
             }
-            Stmt::Block(b) => Ok(mk(IrSNode::Block(self.lower_block(b)?))),
+            Stmt::Block(b) => Ok(mk(IrSNode::Block(self.lower_block(b, expected)?))),
             Stmt::Expr(e) => {
-                let (ie, _) = self.lower_expr(e, None)?;
+                let (ie, _) = self.lower_expr(e, expected)?;
                 Ok(mk(IrSNode::Expr(ie)))
             }
         }
@@ -575,11 +579,12 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
     for it in items {
         if let Item::Fn(f) = it {
             let (ps_t, ret) = l.sigs.get(&f.name).cloned().unwrap();
+            l.ret = ret.clone();
             l.scopes.push(HashMap::new());
             for (p, pt) in f.params.iter().zip(ps_t.iter()) {
                 l.bind(p.name.clone(), pt.clone());
             }
-            let body = l.lower_block(&f.body)?;
+            let body = l.lower_block(&f.body, Some(&ret))?;
             l.scopes.pop();
             let params = f
                 .params

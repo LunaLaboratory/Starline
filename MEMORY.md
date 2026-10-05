@@ -29,3 +29,4 @@
 - 2026-10-05: Lang IR・実行器完成。`langc --run` でhello等4例が実行できる。[suzune]
 - 2026-10-05: codegen完成。LLVM IRテキストを出し、toolchainなしで検証可能にした。ネイティブ化は後段。[suzune]
 - 2026-10-05: runtime・--build連携完成。clang導入は重量級のため確認待ち。[suzune]
+- 2026-10-05: ネイティブE2E達成。llvmlite+WSL gccで4例の出力がinterpと一致。[suzune]

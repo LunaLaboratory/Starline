@@ -26,6 +26,16 @@ cargo run -- --build examples/hello.lang   # clangがあればネイティブ化
 
 `runtime/lang_rt.c` が `lang_print_*` の実体。WSLのgccで `-Wall -Wextra` 検証済み。
 
+## ネイティブE2E (2026/10/05検証済み)
+
+toolchain (llvmlite+WSL gcc) での実LLVM検証・ネイティブ実行が通っている。
+
+```powershell
+python3 agents/tools/lang-llvm-check.py   # .ll のparse+verify
+```
+
+hello/point/result/ownの4例がverify通過し、Linux x86-64向けobject→gcc link→実行の出力がinterpと一致 (`hi`、`6` 等)。
+
 ## 拡張子
 
 `.lang` を使う (Lang source)。
