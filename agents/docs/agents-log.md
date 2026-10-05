@@ -408,3 +408,60 @@ ADT とするか、payload有無、match の式/文、網羅の強制有無、`_
 のを確認せずコロンを用いていた。自分の追記行 (cmdlog 18行・agents-log 3見出し) を
 `/` 形式に正規化して訂正した。他エージェントの行は変更していない。
 
+## 2026/10/06/(utc)/06/05/00 [suzune] enum + match 仕様確定 (SPEC §6.1 / PLAN)
+
+ユーザー確認を受けて enum + match の仕様を確定した。単独決定はしていない。
+
+### 質問して確定した項目
+
+1. **enum の範囲** → payload 付き ADT。理由: Lang は既に `Result[T,E]` + `?` を
+   エラー処理モデルに採用しているため、C風整数enum だと相性が悪い。
+   `enum Result[T, E] { Ok(T)  Err(E) }` を言語レベルADT として持つことで `?` の
+   意味が明確に定義できる。
+   - C風固定整数enum は**基本仕様にしない**。FFI・プロトコル・HWレジスタ・
+     ファイルフォーマット用に、**将来の `repr`/ABI 指定機能として別軸で導入**する。
+     意味論 (ADT) と表現 (ABI) を分離する。
+2. **到達不能 arm** → **エラー**。ただし単純な重複検出ではなく
+   **pattern coverage analysis (pattern matrix)** として実装する。
+   `_` を先に書いた場合／同一 variant の重複も error。完全網羅は OK。
+   将来ネスト pattern や `Some(x)` に拡張できる構造にする。
+   「冗長だが到達可能」のような警告は将来、到達不能とは別の lint 領域に分離。
+3. **match の消費** → move/copy と borrow の**両方**を許す。ただし
+   **match 独自の所有権ルールは作らない**。既存の意味論に統一:
+   `match x`=move、`match &x`=共有借用、`match &mut x`=排他借用、Copy 型=copy。
+   pattern 側の binding mode は v0.2 では導入しない。
+4. **ジェネリック enum** → v0.2 で実装。`Result[T,E]` は v0.2 に含める。
+   enum と Result の設計が二段階になり型システムの組み直しが必要になるため。
+   ただし汎用型システムの完成は別。v0.2 の範囲は型パラメータ・payload への型パラメータ
+   利用・match での型解決・Result + ?・基本的な型検査まで。
+   trait/typeclass・associated type・高度な specialization・複雑な型推論は後回し。
+5. **enum の表現** → `tag` + 最大 payload の inline union。直接再帰は禁止し、
+   再帰する型は `Box[T]` 等の明示 indirection で間接化。`Box[T]` は所有 heap allocation。
+   **variant ごとの個別 heap allocation はしない** (通常は値型)。
+6. **match の対象** → enum / bool / 整数型の3系統。
+   整数範囲 pattern (`0..10`) は v0.2 では見送り (既存の `0..n` は range *expression*
+   であり pattern とは別物)。
+
+### 反映した文書
+
+- SPEC §3 文法: `enum_def` / `variants` / `variant` / `type_params` と
+  `match_expr` / `match_arm` / `pattern` の EBNF を追加。
+- SPEC §4 型: 列挙型 (ADT) を追加。表現・再帰禁止・`repr` 分離の規約を明記。
+- SPEC §6.1「列挙型と `match` (v0.2)」: 全文追加 (ADT 規則・表現図・match 規則・
+  coverage analysis フロー・所有権表)。
+- SPEC §11 未決3: 解決済みにして要点を要約、§6.1 への参照に置いた。
+- PLAN: enum/match の仕様要約を「未決」節から差し替え、実装順序 B 段を確定版に更新。
+  未確認の細目 (arm 内束縛スコープ・arm の型統一・構築時の修飾・arm 区切り・
+  `Option` ADT 化時期) は「未確認」として明示。
+
+### 実装に進める状態
+
+仕様は確定済み。ただし以下は未確認のまま残タスクに含める:
+- arm 内束縛のスコープ (arm 単位か)
+- 各 arm の型を統一するか
+- variant 構築の修飾 (`Shape.Circle(1.0)` か)
+- arm の区切り (改行かカンマか)
+- `Option`/`Some` の ADT 化時期
+
+これらは実装時に.usersに確認してから着手する。
+

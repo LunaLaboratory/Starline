@@ -117,3 +117,11 @@
 | 2026/10/06/(utc)/03/30/00 | haru | RPi4ドライバー網羅性調査の開始。read-only調査から入る(実機変更なし) | ok |
 | 2026/10/06/(utc)/04/00/00 | haru | RPi4ドライバー調査 (read-only)。kernel 6.8.0-1065-raspi / firmware 2024-02-29 (start_db) / DTB bcm2711-rpi-4-b (Rev 1.5)。vc4・v3d・bcm2835_v4l2・bcm2835_codec・rpivid_hevc・bcmgenet・brcmfmac・dwc2・xhci_pci(renesas/VL805)・spi_bcm2835・i2c_bcm2835/i2c_brcmstb・raspberrypi_hwmon・bcm2835_mmc はロード済み。upgradable=0 | ok |
 | 2026/10/06/(utc)/04/40/00 | haru | RPi4ドライバー調査 追加確認。vc4/v3d/bcm2835_v4l2/bcm2835_codec/bcm2835_isp/rpivid_hevc/dwc2/xhci_pci/brcmfmac/bluetooth/hci_uart/spi_bcm2835/i2c_bcm2835/i2c_brcmstb/raspberrypi_gpiomem/hwmon/vc_sm_cma=LOADED。bcmgenet/amba_pl011/8250/vchiq/pwm_bcm2835/w1_gpio=builtinまたは未ロード(正常)。upgradable=0 | ok |
+| 2026/10/06/(utc)/05/25/00 | suzune | enum/match 仕様についてユーザーに質問 (ADT有無・到達不能arm・match の消費・ジェネリック・表現・対象型) | ok |
+| 2026/10/06/(utc)/05/40/00 | suzune | ユーザー回答を受領: payload付きADT・到達不能armはerror(Pattern matrix)・matchはmove/borrow両方・ジェネリックenumはv0.2・tag+inline union・対象はenum/bool/整数 | ok |
+| 2026/10/06/(utc)/06/00/00 | suzune | SPEC §3 文法に enum_def / match_expr / pattern の EBNF を追加 | ok |
+| 2026/10/06/(utc)/06/02/00 | suzune | SPEC §4 型に列挙型 (ADT・表現・再帰禁止・repr分離) を追加 | ok |
+| 2026/10/06/(utc)/06/03/00 | suzune | SPEC §6.1「列挙型と match (v0.2)」を全文追加 | ok |
+| 2026/10/06/(utc)/06/04/00 | suzune | SPEC §11 未決3を解決済みに更新 | ok |
+| 2026/10/06/(utc)/06/05/00 | suzune | PLAN の enum/match 仕様要約と実装順序 B 段を確定版に更新、未確認細目を明示 | ok |
+| 2026/10/06/(utc)/06/06/00 | suzune | agents-log に確定内容と反映先を追記、commit | ok |

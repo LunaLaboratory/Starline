@@ -71,16 +71,19 @@ A. par (PLAN §10)
    Phase 3  effect            完了
    Phase 4  cost model        保留 ← enum/match 後に実測して設計
 
-B. enum + match (次の作業)
-   enum 宣言
+B. enum + match (次の作業・仕様確定済み)
+   enum 宣言 (ADT + 型パラメータ)
      ↓
-   match 式
+   match 式 (enum / bool / 整数)
      ↓
-   exhaustiveness check
+   pattern coverage analysis
+     ├─ 未網羅      → error
+     ├─ 到達不能arm → error
+     └─ 完全網羅    → OK
      ↓
    interpreter
      ↓
-   LLVM codegen
+   LLVM codegen (tag dispatch + payload destructuring)
      ↓
    E2E / 回帰
 
@@ -92,8 +95,34 @@ C. par cost model (B の後)
    runtime scheduling
 ```
 
-enum / match の仕様は未決のため SPEC.md には記載しない。
-ユーザー確認ののち §11 (未決一覧) から確定事項へ移す。
+### enum + match の仕様 (2026/10/06 ユーザー確定)
+
+詳細は `SPEC.md` §6.1。決定の要点:
+
+**列挙型**
+- payload 付き代数的データ型 (ADT)。C風整数enum は基本仕様にしない。
+- 固定整数表現 (C ABI・プロトコル・HWレジスタ) は `repr`/ABI 指定として別軸で将来導入。
+- v0.2 は型パラメータ対応 (`enum Result[T, E]`) まで。trait/typeclass、associated type、
+  高度な specialization、複雑な型推論は後回し。
+- 表現は `tag` + 最大 payload の inline union。直接再帰は禁止、`Box[T]` で間接化。
+  variant ごとの個別 heap allocation はしない。
+
+**match**
+- 式 (文の位置にも置ける)。対象は enum / bool / 整数型。
+- pattern は enum variant / `true`・`false` / 整数リテラル / `_`。整数範囲は v0.2 では見送り。
+- 網羅検査はコンパイル時 error。到達不能 arm もコンパイル error。
+  **単純な重複検出ではなく pattern coverage analysis (pattern matrix) で実装する**
+  (将来ネスト pattern や `Some(x)` に拡張できる構造にする)。
+- 所有権は既存の move/borrow に統一 (`match x` / `match &x` / `match &mut x`)。
+  match 独自的所有権ルールは作らない。pattern 側の binding mode は v0.2 では導入しない。
+
+**未確認の細目** (実装時に確認する。確定していない)
+- arm 内束縛のスコープは arm 単位か
+- 各 arm の型を統一するか (式として使う場合)
+- variant の構築を `Shape.Circle(1.0)` と修飾するか
+- arm の区切りは改行かカンマか
+- `Option`/`Some` の ADT 化時期
+
 
 ### Phase 4: 意味解析・型 (v0.2)
 

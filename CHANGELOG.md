@@ -69,3 +69,4 @@
 - 2026-10-06: par v0.2 Phase 3 — 効果解析 (`src/effect.rs`, 効果6分類) による並列安全性ゲート、`LANG_PAR_TRACE` で判定可視化。加えて codegen の参照転送時の多重 deref (segfault) と interpreter の不透明 deref (変更消失) を修正、回帰テスト4件追加。cargo test 69/69、ネイティブE2E 全7例 ALL OK。
 - 2026-10-06: [haru](v1) firefox snap 文字化けを解消。原因はsnapdのmount specにホストフォントbindが不在 (snap install時のIsDirectoryゲート)。firefox snapを再インストールしmount spec再生成、snap内 fc-list:lang=ja が0件→81件に。`rpi-exec.py` に `--stdin` とcp932出力対策を追加
 - 2026-10-06: par cost model (Phase 4) を保留し、次の順序を enum + match に決定。PLAN に実装順序節と §10.0 参照モデル (言語レベルの確定事項) を追加、SPEC §11 に列挙型・match の未決 questions を展開。
+- 2026-10-06: 列挙型/match の仕様を確定 (SPEC §3 EBNF・§4 型・§6.1 新規)。payload付きADT・型パラメータ対応・tag+inline union・直接再帰禁止/Box で間接化・match は式 (enum/bool/整数)・網羅と到達不能 arm はともにコンパイル時 error (Pattern matrix)・所有権は既存 move/borrow に統一。SPEC §11 の未決項目を解決済みへ。
