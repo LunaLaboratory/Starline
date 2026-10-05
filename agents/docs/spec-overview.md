@@ -1,6 +1,6 @@
 # spec-overview: システム全体構成
 
-関連: spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / allowed-binaries.md
+関連: spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / spec-observability.md / allowed-binaries.md
 
 ## 系分担
 
@@ -13,7 +13,7 @@
 | news | 静的系 | Astro+React | news/ |
 | API | 高性能処理 | Go(並列)/Rust(内部) | 各系内 |
 | プロキシ | 秘匿用独自暗号channel (方向: RPI→開発PC) | 未定 | 保留 |
-| 管理 | 統括・UI・storage API | TS(Node.js) | management/ |
+| 管理 | 統括・UI・storage API・監視UI(/management/webui) | TS(Node.js) | management/ |
 | 認証 | 統合アカウント | TS(Node.js) | sign/ |
 | 共有メモリ | プロセス間共有 | Rust(expressway supervisor) | management/expressway/ |
 | desktop | Webデスクトップ | 未定 | desktop/ (保留) |
@@ -28,4 +28,4 @@
 
 1. 土台 2. LAN 3. DNS 4. sign 5. expressway 6. management・storage 7. web・news 8. Tunnel配線
 
-注: LAN技術(hostapd/dnsmasq/netplan)は計画。実機未導入。web/・news/は未作成。internet/配下の詳細配置は担当分担と調整中。
+注: LAN技術(hostapd/dnsmasq/netplan)は計画。実機未導入。web/・news/は未作成。internet/配下の詳細配置は担当分担と調整中。ログ・監視はspec-observability.md参照。

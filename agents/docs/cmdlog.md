@@ -23,6 +23,7 @@
 | 2026/10/05/(utc)/04/20/00 | hirune | 内部DNS=10.10.10.10確定、canary検証・UX影響整理を記録 | ok |
 | 2026/10/05/(utc)/04/25/00 | hirune | DNS例外到達・IPv6 block・DNSSEC自前検証を記録 | ok |
 | 2026/10/05/(utc)/04/30/00 | hirune | PTR拒否・cache階層・不達時fallbackを記録 | ok |
+| 2026/10/06/(utc)/00/00/00 | hirune | spec-observability.md作成、overview/webへ反映、記録のみ方針を確定 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
@@ -62,3 +63,6 @@
 | 2026/10/06/(utc)/01/30/00 | natsune | Phase 2最小実装: gc.rs(Mark-Sweep)・compiler.rs・vm.rs(値スタック+Hostトレイト)を追加、cargo test 6/6通過 | ok |
 | 2026/10/06/(utc)/01/45/00 | natsune | Phase 3最小実装: capi.rs(C ABI bang_run)・[lib]crate-type静的lib・Go bang-host(cgo)を構築。bang run hello.js で "3" 出力、cargo test 6/6維持 | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
+| 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
+| 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
+| 2026/10/06/(utc)/01:50:00 | suzune | par意味論4項目をユーザー指示としてPLAN.md 10節・SPEC.md・SYNTAX.md例8へ確定記録 | ok |
