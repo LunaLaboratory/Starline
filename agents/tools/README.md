@@ -26,7 +26,7 @@ NG(非UTF-8・代替文字・改行混在)を検出したらcommitしない。Po
 LangのLLVM IR検証+オブジェクト化 (要llvmlite)。
 
 ```powershell
-python3 agents/tools/lang-llvm-check.py [outdir]
+python3 agents/tools/lang-llvm-check.py [outdir] [--triple <triple>]
 ```
 
-`dev/lang/langc/examples/*.ll` をparse+verifyする。outdir指定時はx86-64 Linux用objectを出す (WSLのgccで `lang_rt.c` とlink可能)。
+`dev/lang/langc/examples/*.ll` をparse+verifyする。outdir指定時はobjectを出す (既定x86-64 Linux。WSLのgccで `lang_rt.c` とlink可能)。`--triple aarch64-unknown-linux-gnu` でARM64向けを確認できる。

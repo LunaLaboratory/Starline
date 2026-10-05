@@ -48,4 +48,5 @@
 | 2026/10/05/(utc)/16/50/00 | suzune | fmt実装、test46/46・冪等を確認しcommit | ok |
 | 2026/10/05/(utc)/17/20/00 | suzune | law静的検査実装、test48/48・demo検証を確認しcommit | ok |
 | 2026/10/05/(utc)/18/00/00 | suzune | SPEC初版・fib例・codegen修正、test49/49・5例一致を確認しcommit | ok |
+| 2026/10/05/(utc)/18/30/00 | suzune | 耐性テスト・ARM64検証、test52/52・AArch64 ELF確認しcommit | ok |
 | 2026/10/05/(utc)/12/20/00 | suzune | 残論点をgrepで洗い出し回答、cmdlogのみgit addしcommit | ok |

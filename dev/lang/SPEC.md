@@ -109,3 +109,8 @@ return_stmt = "return" [ expr ] ;
 5. コメント保持 (formatter)。
 6. ldのTEXTREL警告。
 7. Windows向けネイティブlink (linker不在のためWSL経由)。
+
+## 12. ターゲット (PLAN準拠)
+
+- v0.1: x86-64 Linux。v0.2: x86-64+ARM64。以降RPi4実機、将来Stella等。
+- ARM64検証 (2026/10/05実施): 5例のobject化が成功しAArch64 ELF (e_machine=183) を確認。実機実行は次段階。

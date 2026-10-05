@@ -174,3 +174,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `examples/fib.lang` 追加。再帰・for・whileを含み、interp・ネイティブ両実行が一致。
 - 実検証がelse側merge分岐漏れを検出→修正。回帰テスト追加。
 - `cargo test` 49/49、警告なし。5例がLLVM verify・ネイティブ実行通過。
+
+## 2026/10/05/(utc)/18/30/00 [suzune] 耐性テスト・ARM64検証・test52件通過
+
+- `src/fuzz.rs` 追加: 破壊的入力300種・境界ケース22種・深いネストでpanicなし。
+- ARM64: `lang-llvm-check.py --triple aarch64-unknown-linux-gnu` で5例がAArch64 ELF object化 (e_machine=183確認)。
+- `cargo test` 52/52、警告なし。

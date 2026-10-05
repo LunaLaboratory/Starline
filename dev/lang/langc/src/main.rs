@@ -7,6 +7,8 @@ mod build;
 mod checker;
 mod codegen;
 mod fmt;
+#[cfg(test)]
+mod fuzz;
 mod interp;
 mod ir;
 mod lexer;
