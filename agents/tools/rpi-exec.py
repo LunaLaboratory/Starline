@@ -25,6 +25,11 @@ def main() -> int:
     ap.add_argument("--user", default="tester")
     ap.add_argument("--cmd", required=True, help="実行コマンド")
     ap.add_argument("--timeout", type=int, default=15)
+    ap.add_argument(
+        "--stdin",
+        action="store_true",
+        help="実行前にRPI_PASSを標準入力へ送る (sudo -S 向け。秘密をコマンドラインに出さない)",
+    )
     args = ap.parse_args()
 
     password = os.environ.get("RPI_PASS")
@@ -35,12 +40,19 @@ def main() -> int:
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     c.connect(args.host, username=args.user, password=password, timeout=8)
-    _, sout, serr = c.exec_command(args.cmd, timeout=args.timeout)
+    sin, sout, serr = c.exec_command(args.cmd, timeout=args.timeout)
+    if args.stdin:
+        sin.write(password + "\n")
+        sin.flush()
+    sin.channel.shutdown_write()
     out = sout.read().decode(errors="replace")
     err = serr.read().decode(errors="replace")
-    print(out, end="")
+    # Windows(cp932)コンソールでUnicodeEncodeErrorにならないよう、バイト列で出力する。
+    sys.stdout.buffer.write(out.encode("utf-8", errors="replace"))
+    sys.stdout.buffer.flush()
     if err.strip():
-        print("STDERR:" + err, file=sys.stderr)
+        sys.stderr.buffer.write(("STDERR:" + err).encode("utf-8", errors="replace"))
+        sys.stderr.buffer.flush()
     c.close()
     return 0
 

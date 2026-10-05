@@ -63,3 +63,4 @@
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
 - 2026-10-06: par CPU並列 v0.2 Phase 2 (ctx でキャプチャ渡し・共有参照/Copy型は並列化・&mut は逐次フォールバック) + 型定義出力位置修正、test56/56
 - 2026-10-06: par v0.2 Phase 3 — 効果解析 (`src/effect.rs`, 効果6分類) による並列安全性ゲート、`LANG_PAR_TRACE` で判定可視化。加えて codegen の参照転送時の多重 deref (segfault) と interpreter の不透明 deref (変更消失) を修正、回帰テスト4件追加。cargo test 69/69、ネイティブE2E 全7例 ALL OK。
+- 2026-10-06: [haru](v1) firefox snap 文字化けを解消。原因はsnapdのmount specにホストフォントbindが不在 (snap install時のIsDirectoryゲート)。firefox snapを再インストールしmount spec再生成、snap内 fc-list:lang=ja が0件→81件に。`rpi-exec.py` に `--stdin` とcp932出力対策を追加

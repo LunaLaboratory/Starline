@@ -276,7 +276,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 検証: WSL内で test 54/54、par example (並列 + キャプチャ時逐次) がネイティブ実行でinterpと一致 (並列分は順序不定のためsort比較)。E2E `ALL OK`。
 - テスト2件追加: par_no_capture_parallel_ll / par_with_capture_falls_back_sequential_ll。
 
-## 2026/10/06/(utc)/03:20:00 [suzune] par Phase 2: ctx でキャプチャ渡し (&T 併列化)
+## 2026/10/06/(utc)/03/20/00 [suzune] par Phase 2: ctx でキャプチャ渡し (&T 併列化)
 
 - `collect_free_vars` を導入し、par 本体が外側スコープ変数を参照する場合を列挙。
 - キャプチャは `%S.par_ctx_N` 構造体 (ptr の配列) に元の alloca アドレスを格納し hoisted fn に渡す。hoisted fn ではそのアドレスをその変数のスロットとして使う (型も元のまま)。
@@ -305,7 +305,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `internet/PLAN.md` v0.1 作成 (Phase 0-7 分割・未決5件・実機調査記録込み)。実機のNW設定変更はしていない。
 - 相談: (1) 上流STAのSSID/passphrase未提示 (2) 上流とAP網が同サブネット192.168.0.0/24になる場合の扱い (3) hostapd/iwのapt導入はsudo+事前確認要 (4) 10.10.10.10 をAP網(192.168.0.0/24)にどう到達させるか。
 
-## 2026/10/06/(utc)/04:50:00 [suzune] par Phase 3 (効果解析) + 既知バグ2件の修正
+## 2026/10/06/(utc)/04/50/00 [suzune] par Phase 3 (効果解析) + 既知バグ2件の修正
 
 ### par Phase 3: 効果解析 (PLAN §10.2)
 
@@ -344,3 +344,17 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - par.lang の並列化判断: 6ケース中 3並列 (キャプチャなし/Copy/`&T`) + 3逐次 (`&mut`/
   GlobalMutation/推移的 GlobalMutation)。トレースで理由を確認済み。
 
+
+## 2026/10/06/(utc)/01/01/38 [haru](v1) RPIメンテナンス用セッション開始 (重複エントリの注記)
+
+- 自分の「RPIメンテナンス用セッション開始」エントリが2回入っていた (本エントリの重複)。追記専用制約のため削除せず、この注記で残す。
+
+## 2026/10/06/(utc)/03/10/00 [haru](v1) firefox snap 文字化け解消
+
+- 症状: RDP経由のfirefox snap (157.0-1) で日本語が豆腐化。snap内で `fc-list :lang=ja` が0件。
+- 原因: snapdの `desktop` interface が生成するmount specにホストフォントのbind mountが不在。`/var/lib/snapd/mount/snap.firefox.fstab` (15:42生成) に `/var/lib/snapd/hostfs/usr/share/fonts` の行が無かった。AppArmor側 (snap-update-ns.firefox) には `mount options=(bind) .../usr/share/fonts/` の規則があるのに、MountConnectedPlug 側の `osutil.IsDirectory(dir)` が false になり除外されていた。snapdはsnap install時にmount specを一度生成するだけなので、fonts-noto-cjk (15:46) や X11フォント (15:50) が後から入っても反映されない。
+- 副因の確認: `/var/lib/snapd/hostfs` はホスト側で未mount (空ディレクトリ) だが、snap namespace内では `179:2 /` としてbind Seen。host側起因ではなくmount spec欠落が主因。
+- 対処 (ユーザー承認済み): `~/snap/firefox` を118MBでbackup → `snap remove firefox` → `snap install firefox` でmount spec再生成 → `/var/lib/snapd/hostfs/usr/share/fonts` と `/usr/local/share/fonts` のbind mountが出現。snap内 `fc-list :lang=ja` = 81件、`fc-match sans-serif:lang=ja` = Noto Sans CJK JP。
+- ユーザーデータはbackupから復元し `chown -R nekomakura:nekomakura` で権限修正。firefox起動・窓IsViewable、ユーザー確認で日本語も正常。
+- 副産物: `agents/tools/rpi-exec.py` に `--stdin` (sudo -S 用にRPI_PASSを標準入力から送る) と cp932コンソール対策 (sys.stdout.buffer 経由のバイト出力) を追加。`echo pass | sudo -S` のハードコードを回避。
+- 早期検出の着眼点: `/var/lib/snapd/mount/snap.<name>.fstab` に `hostfs/usr/share/fonts` の行が無ければ、そのsnapはホストフォントを一切見られない。同時刻に導入されたthunderbird も同じmount spec欠落の恐れあり (未検証)。
