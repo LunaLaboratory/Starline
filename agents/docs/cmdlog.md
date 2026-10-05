@@ -17,6 +17,7 @@
 | 2026/10/05/(utc)/03/50/00 | hirune | GPIO言語比較調査、技術スタック決定(C++/Go/Rust/TS)をMEMORY記録 | ok |
 | 2026/10/05/(utc)/03/55/00 | hirune | NW/Web要件(STA+AP・NAT・DNS・Next.js/Astro・sign・/management・/storage)をMEMORY記録 | ok |
 | 2026/10/05/(utc)/04/00/00 | hirune | 要件追補6件をMEMORY記録(DNS言語選択・expressway等は次回設計) | ok |
+| 2026/10/05/(utc)/04/05/00 | hirune | allowed-binaries.md新設(cloudflared)、要件追補2をMEMORY記録 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
