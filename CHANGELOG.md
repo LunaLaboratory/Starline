@@ -53,3 +53,4 @@
 - 2026-10-06: Phase 2最小実装 (Mark-Sweep GC/compiler/値スタックVM/Hostトレイト)、cargo test 6/6通過
 - 2026-10-06: Phase 3最小実装 (C ABI capi.rs + Go bang-host cgo)、`bang run hello.js`→3、cargo test 6/6
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
+- 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
