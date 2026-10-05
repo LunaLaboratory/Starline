@@ -16,3 +16,4 @@
 - 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
 - 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
 - 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
+- 2026-10-05: 構文ベース比較 (C/Rust/TS/Python) をPLANに追加、推奨=C骨格+Rust安全装置
