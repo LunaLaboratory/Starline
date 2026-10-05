@@ -14,6 +14,7 @@
 - 2026-10-05: エージェント固有名制度を追加、[main](v1)→[hirune](v2)を登録
 - 2026-10-05: 技術スタック決定 (C++/Go/Rust/TS) をMEMORYに記録
 - 2026-10-05: NW/Web要件(STA+AP同時・NAT隠蔽・DNS強制cache・Next.js/Astro・sign認証・/management・/storage)をMEMORYに記録
+- 2026-10-05: 要件追補(STA制約許容・Ethernet管理専用・DNS全面仲介・nekomakura.space+CF Tunnel・全自作・shm共有)をMEMORYに記録
 - 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
 - 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
 - 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
