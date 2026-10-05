@@ -20,3 +20,4 @@
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/11/34/00 | suzune | lang方針確定を受けPLAN.md確定内容に更新、MEMORY・CHANGELOG・agents-log追記 | ok |
 | 2026/10/05/(utc)/11/34/01 | suzune | dev/lang+ログのみgit addしcommit (他者変更に不干渉) | ok |
+| 2026/10/05/(utc)/11/37/00 | suzune | 書きやすさ方針をPLAN v0.2に追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
