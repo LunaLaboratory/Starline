@@ -36,3 +36,4 @@
 - 2026-10-05: 耐性テスト・ARM64 object検証 (AArch64 ELF) 完成。[suzune]
 - 2026-10-05: [natsune](v4) 新規開始。Rust+GoでJS・TSランタイムを `dev/runtime/` に構築予定。要件確認後にPLAN草案を作成する。[natsune]
 - 2026-10-05: 要件確定: language.md準拠 (Rust=Engine/Go=Host・Host ABI・Handle渡し・初期同一プロセス+FFI)、JS先行・TS後続、ES2022→最新ES追従、初期目標=JS基礎構文動作。`dev/runtime/PLAN.md` v0.1作成、確認事項8件を提示。[natsune]
+- 2026-10-05: 確認事項8件の回答受領。名称=Bang!/cli=bang、C ABI接続、最初からVM、GC=Mark-Sweep、既存crate+Bang内部AST、TS独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md 草案を作成。[natsune]

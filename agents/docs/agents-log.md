@@ -188,3 +188,8 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 現時点で要件未定のため、まず要件をユーザーに確認してから `dev/runtime/PLAN.md` 草案を作成する方針。
 - 要件回答: language.md準拠 (Rust=Engine/Go=Host)、JS先行、ES2022→最新ES、初期目標=JS基礎構文動作、PLAN整理後に実装。`dev/runtime/PLAN.md` v0.1を作成。
 - 注: 前回セッションの記録タイムスタンプと実時刻にズレあり。本セッションはシステム時計 (+9 JST) に従う。
+
+## 2026/10/05/(utc)/17/30/00 [natsune](v4) 要件確定・PLAN v0.2
+
+- 確認事項8件の回答受領: 名称=Bang!/CLI=bang、C ABI接続、初版=最初からVM、GC=Mark-Sweep、パーサ=既存crate(→Bang内部AST変換)、TS=独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。
+- `dev/runtime/PLAN.md` をv0.2に更新 (決定事項0.1表を反映)、`ES2022.md`・`SPEC.md` (章立て) を作成。Phase 0完了見込み、次はPhase 1 (既存crate導入・Bang内部AST変換層)。
