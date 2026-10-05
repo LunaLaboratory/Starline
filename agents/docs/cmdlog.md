@@ -22,6 +22,7 @@
 | 2026/10/05/(utc)/04/15/00 | hirune | DoH対策立案・DHCP範囲・shmコネクタをspec/MEMORY記録 | ok |
 | 2026/10/05/(utc)/04/20/00 | hirune | 内部DNS=10.10.10.10確定、canary検証・UX影響整理を記録 | ok |
 | 2026/10/05/(utc)/04/25/00 | hirune | DNS例外到達・IPv6 block・DNSSEC自前検証を記録 | ok |
+| 2026/10/05/(utc)/04/30/00 | hirune | PTR拒否・cache階層・不達時fallbackを記録 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
