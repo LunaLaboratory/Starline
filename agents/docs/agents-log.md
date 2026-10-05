@@ -305,3 +305,42 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `internet/PLAN.md` v0.1 作成 (Phase 0-7 分割・未決5件・実機調査記録込み)。実機のNW設定変更はしていない。
 - 相談: (1) 上流STAのSSID/passphrase未提示 (2) 上流とAP網が同サブネット192.168.0.0/24になる場合の扱い (3) hostapd/iwのapt導入はsudo+事前確認要 (4) 10.10.10.10 をAP網(192.168.0.0/24)にどう到達させるか。
 
+## 2026/10/06/(utc)/04:50:00 [suzune] par Phase 3 (効果解析) + 既知バグ2件の修正
+
+### par Phase 3: 効果解析 (PLAN §10.2)
+
+- `src/effect.rs` を新設。効果分類 `Pure`/`ReadOnly`/`LocalMutation`/`Io`/`GlobalMutation`/`Unknown`
+  (review-01 の指定どおり)。合成は「軽→重」の max。
+- AST 上で各関数の効果要約を計算し、`IrFn.effect` に埋め込む。再帰は cycle → `Unknown` (安全側)。
+- `&mut` パラメータへの代入は型注釈 (`Ty::Ref{exclusive:true}`) から `GlobalMutation` と判定
+  (AST に型情報がないため)。`&T` パラメータのフィールド読みは `ReadOnly`。
+- codegen の `body_effect` が本体が呼ぶ関数すべての効果を推移的に合算。
+  並列安全でなければ逐次フォールバック (PLAN 10.2 の「証明不能は逐次」)。
+- `Io` は v0.2 で並列安全とclassificationした (`print` のみ、stdio が直列化)。
+  ファイル/ネット I/O 追加時は分割が必要 — PLAN §10.2 に明記。
+- `LANG_PAR_TRACE=1` で判定理由 (効果名 / キャプチャ種別) を stderr に出 Upsert。
+  4段階判定のうち安全性段階のみを可視化している点を doc に明記。
+
+### 発見した既存バグ2件 (par と無関係)
+
+1. **codegen の多重 deref** → segfault。`eval` が `Var`(参照型) に対して
+   `addr_of` が既に解いた参照を再度 `load` していた。参照を引数として転送すると
+   `P*` を ptr-to-ptr と誤読し、4バイト構造体では領域外読みになり落ちる。
+2. **interp の不透明 deref** → 変更の消失。参照型 `Var` の読み取りが参照そのものではなく
+   **値コピー**を返していたため、`fn g(p: &mut T) { h(p) }` の転送で暗黙コピーになり
+   `h` 内の更新が呼び出し元に伝わらない。
+
+両者とも interpreter と LLVM backend が別々の誤り方をしていたため既存 examples では
+露見せず、E2E が通っていた。par.lang のケース6 (推移的効果) を足事发覚。
+両方を修正し回帰テスト4件を追加。詳細は `agents/docs/misslog.md`。
+
+- 副次的な spec 追記: 参照型変数の読み取りは参照そのものを返す (Rust と同じ) を
+  SPEC §6 に明記。interp / codegen で同じ方針に揃えた。
+
+### 検証
+
+- WSL内 `cargo test` 69/69 (前回 56 → 効果解析テスト6 + 回帰テスト4 + 他3)。
+- `lang-wsl-e2e.sh` で全7例 VERIFY OK + ネイティブ実行が interp と一致 → `ALL OK`。
+- par.lang の並列化判断: 6ケース中 3並列 (キャプチャなし/Copy/`&T`) + 3逐次 (`&mut`/
+  GlobalMutation/推移的 GlobalMutation)。トレースで理由を確認済み。
+

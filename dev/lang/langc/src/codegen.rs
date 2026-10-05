@@ -7,6 +7,7 @@
 
 use crate::ast::{BinOp, UnOp};
 use crate::checker::SemTy;
+use crate::effect::Effect;
 use crate::ir::*;
 use std::collections::HashMap;
 use std::fmt;
@@ -97,6 +98,8 @@ pub struct Codegen {
     str_n: u32,
     par_n: u32,
     extra_types: Vec<String>,
+    /// 関数名 -> 副作用分類 (Phase 3)。par の並列安全性判定に使う。
+    fn_effects: HashMap<String, Effect>,
     structs: HashMap<String, Vec<(String, SemTy)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
 }
@@ -122,6 +125,11 @@ impl Codegen {
             str_n: 0,
             par_n: 0,
             extra_types: Vec::new(),
+            fn_effects: prog
+                .fns
+                .iter()
+                .map(|f| (f.name.clone(), f.effect))
+                .collect(),
             structs: prog.structs.clone(),
             sigs,
         }
@@ -278,6 +286,14 @@ impl Codegen {
             IrENode::Bool(b) => Ok((if *b { "true".into() } else { "false".into() }, t)),
             IrENode::Var(_) | IrENode::Field { .. } => {
                 let a = self.addr_of(e, ctx)?;
+                // `Var` の参照型は addr_of が既に間接参照を解いてポインタを返す。
+                // ここで再度 load すると多重 deref になり、構造体の先頭を
+                // 「ポインタへのポインタ」として読んでしまう (4バイト構造体なら
+                // 領域外読みで segfault する)。したがって load しない。
+                // `Field` は素のフィールド値なのでこの除外に該当しない。
+                if matches!(e.node, IrENode::Var(_)) && matches!(t, SemTy::Ref { .. }) {
+                    return Ok((a, t));
+                }
                 let lt = val_ty(&t).map_err(|e| CodegenError { line, col, msg: e.msg })?;
                 let r = self.tmp();
                 self.emit(&format!("{r} = load {lt}, ptr {a}"), ctx);
@@ -957,10 +973,31 @@ impl Codegen {
                 caps.push((n.clone(), ty));
             }
         }
-        // 排他参照のキャプチャは安全側として逐次フォールバック。
+        // 排他参照のキャプチャは安全側として逐次フォールバック (PLAN 10.1)。
         if has_excl {
+            self.par_trace(&format!(
+                "par for {}: sequential (排他参照 &mut をキャプチャ)",
+                var
+            ));
             return self.emit_for(var, range, body, ctx);
         }
+
+        // Phase 3: 副作用解析 (PLAN 10.2)。並列安全と証明できなければ逐次に落とす。
+        // 「並列化できる」と「実際に並列化する」は別 (PLAN 10.3)。ここが安全性側の関門。
+        let eff = self.body_effect(body);
+        if !eff.parallel_safe() {
+            self.par_trace(&format!(
+                "par for {}: sequential (効果 {} は並列安全でない)",
+                var,
+                eff.label()
+            ));
+            return self.emit_for(var, range, body, ctx);
+        }
+        self.par_trace(&format!(
+            "par for {}: parallel (効果 {} は並列安全)",
+            var,
+            eff.label()
+        ));
 
         let n = self.par_n;
         self.par_n += 1;
@@ -1054,6 +1091,112 @@ impl Codegen {
             ctx,
         );
         Ok(())
+    }
+
+    /// 並列化判断の診断を stderr に出す (LANG_PAR_TRACE=1 で有効)。
+    ///
+    /// PLAN 10.3「並列化できる」=「実際に並列化する」にあたらず、4段階判定の
+    /// うち安全性段階がどの判定だったか可視化できるようにする。
+    fn par_trace(&self, msg: &str) {
+        if std::env::var("LANG_PAR_TRACE").as_deref() == Ok("1") {
+            eprintln!("[par] {msg}");
+        }
+    }
+
+    /// par 本体全体の副作用を合成する (Phase 3)。
+    ///
+    /// 直接の式だけでなく、本体が呼ぶ関数すべての効果を推移的に合算する。
+    /// 判定は安全側: 合算結果が並列安全でなければ逐次フォールバックする。
+    fn body_effect(&self, b: &IrBlock) -> Effect {
+        fn scan_e(e: &IrE, effs: &HashMap<String, Effect>, acc: &mut Effect) {
+            match &e.node {
+                IrENode::Call { func, args } => {
+                    for a in args {
+                        scan_e(a, effs, acc);
+                    }
+                    // 未知の関数は並列安全とみなさない (安全側)。
+                    let e = if func == "print" {
+                        Effect::Io
+                    } else {
+                        effs.get(func).copied().unwrap_or(Effect::Unknown)
+                    };
+                    *acc = acc.merge(e);
+                }
+                IrENode::Print(_) => *acc = acc.merge(Effect::Io),
+                IrENode::Field { base, .. } => scan_e(base, effs, acc),
+                IrENode::Deref(_) | IrENode::Propagate(_) => {
+                    *acc = acc.merge(Effect::ReadOnly)
+                }
+                IrENode::Unary { expr, .. } => scan_e(expr, effs, acc),
+                IrENode::Binary { lhs, rhs, .. } => {
+                    scan_e(lhs, effs, acc);
+                    scan_e(rhs, effs, acc);
+                }
+                IrENode::StructLit { fields, .. } => {
+                    for (_, v) in fields {
+                        scan_e(v, effs, acc);
+                    }
+                }
+                IrENode::Range { lo, hi } => {
+                    scan_e(lo, effs, acc);
+                    scan_e(hi, effs, acc);
+                }
+                IrENode::Borrow { expr, .. } => scan_e(expr, effs, acc),
+                IrENode::Ok(x) | IrENode::Err(x) => scan_e(x, effs, acc),
+                _ => {}
+            }
+        }
+        fn scan_s(s: &IrS, effs: &HashMap<String, Effect>, acc: &mut Effect) {
+            match &s.node {
+                IrSNode::Let { init, .. } => scan_e(init, effs, acc),
+                IrSNode::Assign { target, value } => {
+                    // 生ポインタ/参照外しへの書き込みは GlobalMutation。
+                    if target_root_is_deref(target) {
+                        *acc = acc.merge(Effect::GlobalMutation);
+                    }
+                    scan_e(target, effs, acc);
+                    scan_e(value, effs, acc);
+                }
+                IrSNode::Law { cond, .. } => scan_e(cond, effs, acc),
+                IrSNode::Unsafe(_) => *acc = acc.merge(Effect::GlobalMutation),
+                IrSNode::Block(b) | IrSNode::ParBlock(b) => scan_b(b, effs, acc),
+                IrSNode::For { body, .. } | IrSNode::ParFor { body, .. } => {
+                    scan_b(body, effs, acc)
+                }
+                IrSNode::While { cond, body } => {
+                    scan_e(cond, effs, acc);
+                    scan_b(body, effs, acc);
+                }
+                IrSNode::If { cond, then, els } => {
+                    scan_e(cond, effs, acc);
+                    scan_b(then, effs, acc);
+                    if let Some(b) = els {
+                        scan_b(b, effs, acc);
+                    }
+                }
+                IrSNode::Return(v) => {
+                    if let Some(e) = v {
+                        scan_e(e, effs, acc);
+                    }
+                }
+                IrSNode::Expr(e) => scan_e(e, effs, acc),
+            }
+        }
+        fn scan_b(b: &IrBlock, effs: &HashMap<String, Effect>, acc: &mut Effect) {
+            for s in &b.stmts {
+                scan_s(s, effs, acc);
+            }
+        }
+        fn target_root_is_deref(e: &IrE) -> bool {
+            match &e.node {
+                IrENode::Deref(_) => true,
+                IrENode::Field { base, .. } => target_root_is_deref(base),
+                _ => false,
+            }
+        }
+        let mut acc = Effect::Pure;
+        scan_b(b, &self.fn_effects, &mut acc);
+        acc
     }
 
     /// ブロックが束縛変数以外で外側スコープの変数を参照する場合、その名前一覧を返す。
@@ -1433,6 +1576,67 @@ mod tests {
         assert!(s.contains("%S.par_ctx_0 = type { ptr, ptr }"), "ctx type missing");
         assert!(s.contains("i32 0, i32 0"), "ctx field 0 missing");
         assert!(s.contains("i32 0, i32 1"), "ctx field 1 missing");
+    }
+
+    #[test]
+    fn ref_param_forwarded_no_double_deref_ll() {
+        // 参照パラメータをそのまま別の関数へ渡す場合、eval が load を重ねてはいけない。
+        // (addr_of が既に load 済み。重ねると P* を ptr-to-ptr と誤読し segfault する)
+        let s = ll("struct P\n    x: i32\nfn writep(p: &mut P)\n    p.x = p.x + 1\nfn bumpwrap(p: &mut P)\n    writep(p)\nfn main()\n    let mut loc = P { x: 1 }\n    bumpwrap(&mut loc)\n    print(loc.x)\n");
+        // bumpwrap の中で writep へ渡す値は、alloca からの load 一回だけ。
+        let body = s
+            .split("define void @bumpwrap")
+            .nth(1)
+            .and_then(|r| r.split("define").next())
+            .expect("bumpwrap body");
+        let loads = body.matches("load ptr").count();
+        assert_eq!(
+            loads, 1,
+            "bumpwrap should load the ref exactly once, got:\n{body}"
+        );
+        assert!(
+            !body.contains("load ptr, ptr %t8"),
+            "no chained load expected"
+        );
+    }
+
+    #[test]
+    fn ref_field_read_still_loads_ll() {
+        // 参照フィールドの値は依然 load される (Var と Field を区別すること)。
+        let s = ll("struct P\n    x: i32\nfn readp(p: &P) -> i32\n    p.x\nfn main()\n    let q = P { x: 1 }\n    print(readp(&q))\n");
+        assert!(s.contains("getelementptr inbounds %S.P"), "gep expected");
+        assert!(s.contains("load i32"), "field value must be loaded");
+    }
+
+    #[test]
+    fn par_global_mutation_body_falls_back_ll() {
+        // Phase 3: &mut に書き込む関数 (GlobalMutation) を呼ぶ本体は並列化しない。
+        let s = ll("struct P\n    x: i32\nfn bump(p: &mut P)\n    p.x = 1\nfn main()\n    par for i in 0..1000\n        let mut loc = P { x: i }\n        bump(&mut loc)\n        print(loc.x)\n");
+        assert!(
+            !s.contains("call void @lang_par_for"),
+            "GlobalMutation body must fall back to sequential"
+        );
+        assert!(!s.contains("define void @par_body_"), "should not hoist body");
+    }
+
+    #[test]
+    fn par_transitive_global_mutation_falls_back_ll() {
+        // Phase 3: 推移的效应。g が GlobalMutation、f が g を呼ぶので f も不可並列。
+        let s = ll("struct P\n    x: i32\nfn g(p: &mut P)\n    p.x = 1\nfn f(p: &mut P)\n    g(p)\nfn main()\n    par for i in 0..1000\n        let mut loc = P { x: i }\n        f(&mut loc)\n        print(loc.x)\n");
+        assert!(
+            !s.contains("call void @lang_par_for"),
+            "transitive GlobalMutation must fall back"
+        );
+    }
+
+    #[test]
+    fn par_pure_body_still_parallel_ll() {
+        // Phase 3: 純粋関数のみ呼ぶ本体は引き続き並列化される。
+        let s = ll("fn work(i: i32) -> i32\n    i * 3\nfn main()\n    par for i in 0..1000\n        print(work(i))\n");
+        assert!(
+            s.contains("call void @lang_par_for"),
+            "pure body must stay parallel"
+        );
     }
 
     #[test]

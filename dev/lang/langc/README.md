@@ -17,6 +17,9 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] ARM64検証: `lang-llvm-check.py --triple aarch64-unknown-linux-gnu` で5例がAArch64 ELF object化 (e_machine=183確認)。
 - [x] print拡張: 構造体・Resultのネイティブ表示 (raw系runtime関数)。6例でinterpと完全一致。
 - [x] par CPU並列 (v0.2 Phase 2): 本体を引き上げて `lang_par_for` に渡す。スレッドプール (pthread) + コストモデルで逐次フォールバック。キャプチャは ctx 構造体で渡す。`&T` / Copy型は並列化、`&mut T` は安全側で逐次 (PLAN 10.1)。
+- [x] par 副作用解析 (v0.2 Phase 3, `src/effect.rs`): 効果分類 `Pure`/`ReadOnly`/`LocalMutation`/`Io`/`GlobalMutation`/`Unknown`。並列安全と証明できなければ逐次フォールバック (PLAN 10.2)。分類表は PLAN §10.2。
+- [x] par 判定の可視化: `LANG_PAR_TRACE=1` で安全性段階の判定理由を stderr に出力。
+- [x] ネイティブE2E (WSL): `agents/tools/lang-wsl-check.py` で llvmlite verify + object 化 → gcc link。examples 7例で `--run` (interp) とネイティブ実行の出力が一致。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行

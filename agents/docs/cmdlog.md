@@ -86,3 +86,20 @@
 | 2026/10/06/(utc)/02:40:00 | suzune | par CPU並列実装 (lang_par_for+スレッドプール・本体引き上げ・キャプチャ時逐次フォールバック)、checkerのループ変数型確定修正、test54/54・E2E ALL OK | ok |
 | 2026/10/06/(utc)/02/15/00 | haru | firefox日本語文字化けの原因特定。/var/lib/snapd/hostfsが未mount(空ディレクトリ)でsnap内のhostフォントbind mountが失敗 → fc-listがja=0。syslogにupdate.go「would affect the host in /var/lib/snapd」 | ok |
 | 2026/10/06/(utc)/03:20:00 | suzune | par Phase 2 (ctx でキャプチャ渡し・&T 併列化・&mut は逐次)、型定義出力位置修正、test56/56・E2E ALL OK | ok |
+| 2026/10/06/(utc)/02/45/00 | haru | 原因確定。firefox snapのmount spec(/var/lib/snapd/mount/snap.firefox.fstab, 15:42生成)に/usr/share/fonts・/usr/local/share/fontsのbind mountが存在しない。AppArmorには perplexあるがMountConnectedPlugのIsDirectoryゲートで除外されたため。snap内ではfc-list:lang=ja=0件 | ok |
+| 2026/10/06/(utc)/02/50/00 | haru | ユーザー承認のうえfirefox snap再インストールを選択。手順: (1)~/snap/firefoxをbackup (2)snap remove firefox (3)snap install firefox (4)mount specにhostfs/usr/share/fontsが現れるか検証。NW/電源/認証には触れない | ok |
+| 2026/10/06/(utc)/04:05:00 | suzune | par Phase 3 実装開始: src/effect.rs 新設 (効果分類6種) | ok |
+| 2026/10/06/(utc)/04:12:00 | suzune | IrFn に effect フィールド追加、lower() で AST 効果要約を埋め込み | ok |
+| 2026/10/06/(utc)/04:18:00 | suzune | codegen に fn_effects と body_effect を追加、emit_par_for に安全性ゲート挿入 | ok |
+| 2026/10/06/(utc)/04:22:00 | suzune | cargo test 61→65 通過 (effect テスト6件追加) | ok |
+| 2026/10/06/(utc)/04:28:00 | suzune | LANG_PAR_TRACE を追加、par.lang にケース5/6 (GlobalMutation) を追加 | ok |
+| 2026/10/06/(utc)/04:30:00 | suzune | E2E 実行 → par: MISMATCH + Segmentation fault | ok |
+| 2026/10/06/(utc)/04:33:00 | suzune | par 無関係な最小ケースで再現、codegen の多重 deref を特定 | ok |
+| 2026/10/06/(utc)/04:36:00 | suzune | misslog 記録、codegen 修正 (Var+参照型は load しない) | ok |
+| 2026/10/06/(utc)/04:38:00 | suzune | cargo test 67/70、E2E 再実行 → segfault 解消・MISMATCH 残存 | ok |
+| 2026/10/06/(utc)/04:42:00 | suzune | 残る MISMATCH を par 無関係な c7 で再現、interp の不透明 deref を特定 | ok |
+| 2026/10/06/(utc)/04:45:00 | suzune | interp 修正 (参照型 Var は参照そのものを返す) + 回帰テスト2件 | ok |
+| 2026/10/06/(utc)/04:47:00 | suzune | cargo test 69/69 通過 | ok |
+| 2026/10/06/(utc)/04:48:00 | suzune | lang-wsl-e2e.sh 全7例 ALL OK (verify+object+ネイティブ/interp 一致) | ok |
+| 2026/10/06/(utc)/04:50:00 | suzune | PLAN §10.2 効果分類表・§10.5 実装状況・SPEC §6 参照透過を追記、README 更新 | ok |
+| 2026/10/06/(utc)/04:52:00 | suzune | agents-log/misslog/CHANGELOG 追記、commit | ok |

@@ -5,6 +5,7 @@
 //! 制限: 生ポインタの実行は未対応 (LLVM backendまでの暫定)。
 
 use crate::ast::{BinOp, UnOp};
+use crate::checker::SemTy;
 use crate::ir::*;
 use std::collections::HashMap;
 use std::fmt;
@@ -326,6 +327,22 @@ impl<'a> Interp<'a> {
             IrENode::Str(s) => Ok(Val::Str(s.clone())),
             IrENode::Char(c) => Ok(Val::Char(*c)),
             IrENode::Bool(b) => Ok(Val::Bool(*b)),
+            IrENode::Var(n) if matches!(e.ty, SemTy::Ref { .. }) => {
+                // 参照型変数の読み取りは「参照そのの」を返す (Rust と同じ)。
+                // ここで不透明に deref すると `fn g(p: &mut T) { h(p) }` のような
+                // 参照の転送が暗黙のコピーになり、`h` 内の変更が呼び出し元に
+                // 伝わらない。codegen も同じ (多重 deref しない) 方針。
+                match self.frame().names.get(n) {
+                    Some(&i) => {
+                        let fr = self.frames.len() - 1;
+                        match self.frames[fr].slots[i].val.clone() {
+                            Val::Ref { .. } => Ok(self.frames[fr].slots[i].val.clone()),
+                            _ => self.rerr(line, col, format!("`{n}` is not a reference")),
+                        }
+                    }
+                    None => self.rerr(line, col, format!("unknown variable `{n}`")),
+                }
+            }
             IrENode::Var(_) | IrENode::Field { .. } => self.read_place(e),
             IrENode::Deref(inner) => {
                 let v = self.eval(inner)?;
@@ -727,6 +744,26 @@ mod tests {
         })?;
         let prog = lower(&items).unwrap();
         run(&prog).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn ref_param_forward_propagates_mutation() {
+        // 参照パラメータをそのまま渡しても変更が呼び出し元に伝播すること。
+        // (参照型変数の読み取りが不透明に deref すると暗黙コピーになり、
+        //  転送先関数内の更新が失われる)
+        let o = run_src("struct P\n    x: i32\nfn writep(p: &mut P)\n    p.x = p.x + 1\nfn bumpwrap(p: &mut P)\n    writep(p)\nfn main()\n    let mut loc = P { x: 1 }\n    bumpwrap(&mut loc)\n    print(loc.x)\n").expect("run");
+        assert_eq!(
+            o.printed,
+            vec!["2".to_string()],
+            "mutation must reach the caller"
+        );
+    }
+
+    #[test]
+    fn shared_ref_param_forward_reads_through() {
+        // 共有参照を転送してフィールドを読めること。
+        let o = run_src("struct P\n    x: i32\nfn readp(p: &P) -> i32\n    p.x\nfn readwrap(p: &P) -> i32\n    readp(p)\nfn main()\n    let q = P { x: 42 }\n    print(readwrap(&q))\n").expect("run");
+        assert_eq!(o.printed, vec!["42".to_string()]);
     }
 
     #[test]

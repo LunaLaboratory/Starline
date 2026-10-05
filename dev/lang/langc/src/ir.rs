@@ -6,6 +6,7 @@
 
 use crate::ast::*;
 use crate::checker::SemTy;
+use crate::effect::Effect;
 use std::collections::HashMap;
 use std::fmt;
 
@@ -53,6 +54,8 @@ pub struct IrFn {
     #[allow(dead_code)]
     pub ret: SemTy,
     pub body: IrBlock,
+    /// 副作用分類 (Phase 3)。par の並列安全性判定に使う。
+    pub effect: Effect,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -665,6 +668,8 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
                 .insert(f.name.clone(), (ps, ret));
         }
     }
+    // Phase 3: 副作用解析は AST 上で行い、その結果を IrFn に埋め込む。
+    let effs = crate::effect::EffectAnalyzer::analyze(items);
     let mut fns = Vec::new();
     for it in items {
         if let Item::Fn(f) = it {
@@ -682,11 +687,16 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
                 .zip(ps_t.iter())
                 .map(|(p, t)| (p.name.clone(), t.clone()))
                 .collect();
+            let effect = effs
+                .get(&f.name)
+                .copied()
+                .unwrap_or(Effect::Unknown);
             fns.push(IrFn {
                 name: f.name.clone(),
                 params,
                 ret,
                 body,
+                effect,
             });
         }
     }

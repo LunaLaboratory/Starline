@@ -6,6 +6,7 @@ mod ast;
 mod build;
 mod checker;
 mod codegen;
+mod effect;
 mod fmt;
 #[cfg(test)]
 mod fuzz;

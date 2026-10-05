@@ -26,3 +26,64 @@
 - 原因: 設計案を「確定」と誤解して記載した。ユーザーの「相談継続」を「構文/型レベルの確定」と勝手に読み替えた。
 - 復旧: 作業ツリー・HEADとも不正記述が残っていないことを確認済 (2026/10/06/(utc)/01:20)。PLAN.mdへの具体案記載は保留し、ユーザーに提示して判断を仰ぐ方針へ変更。
 - 再発防止: 「確定」と記載する内容は、ユーザーが明示的に承認した内容に限る。承認のない設計案は必ず「提案」「未決」と明記し、質問で確認する。
+
+## 2026/10/06/(utc)/04:10:00 [suzune] 発見: 参照パラメータの転送時に多重 deref (LLVM backend segfault)
+
+- 契機: par Phase 3 (副作用解析) のテストケースを(par.lang に)追加し、E2E で
+  `par: MISMATCH` + `Segmentation fault` が発生。
+- 切り分け: `par` を介さない最小プログラムでも再現することを確認。
+  ```
+  struct P
+      x: i32
+
+  fn writep(p: &mut P)
+      p.x = p.x + 1
+
+  fn bumpwrap(p: &mut P)
+      writep(p)
+
+  fn main()
+      let mut loc = P { x: 1 }
+      bumpwrap(&mut loc)
+      print(loc.x)
+  ```
+  interpreter は正しく `1` を出すが、ネイティブ実行は segfault。
+- 原因 (codegen.rs `eval`) の `IrENode::Var | IrENode::Field` _arm:
+  `addr_of()` は参照型 `Var` に対して既に `load ptr` で間接参照を解いて Liechtenstein ポインタを
+  返すが、`eval` がそのアドレスに対して再度 `load` を発行していた。二重 deref になり
+  `P*` を「ptr へのポインタ」扱いして構造体の先頭8バイトを読むため、4バイトの
+  `P` では領域外読みになって segfault する。
+- 影響範囲: 参照パラメータを別の関数へ引数として渡すコード (v0.1 の時点で未発見だった)。
+  par とは無関係のSequential コード。既存examples では該当組合が無いため E2E は通っていた。
+- 対処: `Var` + 参照型のみ `load` を省略する修正 + 回帰テスト追加。
+
+## 2026/10/06/(utc)/04:35:00 [suzune] 発見: interpreter が参照型変数を不透明に deref (参照転送で変更が失われる)
+
+- 契機: 上記の segfault 修正後、再検証すると残っていた MISMATCH。
+  `par` を一切含まない最小プログラムで再現:
+  ```
+  struct P
+      x: i32
+
+  fn writep(p: &mut P)
+      p.x = p.x + 1
+
+  fn bumpwrap(p: &mut P)
+      writep(p)
+
+  fn main()
+      let mut loc = P { x: 1 }
+      bumpwrap(&mut loc)
+      print(loc.x)
+  ```
+  ネイティブは正しく `2`、interpreter は誤って `1`。
+- 原因 (interp.rs `eval` の `IrENode::Var` arm): 参照型変数の読み取りが
+  `read_place` を通り、`fetch_path` が参照を自動的に解いて**値のコピー**を返していた。
+  そのため `fn g(p: &mut T) { h(p) }` のように参照を引数として転送すると
+  暗黙のコピーになり、`h` 内の変更が呼び出し元に伝わらない。
+- 対処: 参照型 `Var` の eval は参照そのものを返すようにした (Rust と同じ)。
+  codegen も同じ方針に揃えている (多重 deref しない)。
+- 注意: interpreter と LLVM backend で同じ結果を返すという E2E の不変条件が
+  守られていなかった。両者が別の誤り方をしていたため、既存 examples では
+  露見せず E2E が通っていた。今回の.par.lang のケース6 で初めて露見した。
+

@@ -7,6 +7,13 @@ struct P
 fn readp(p: &P) -> i32
     p.x
 
+fn writep(p: &mut P)
+    p.x = p.x + 1
+
+// 推移的効果の確認用ラッパ (GlobalMutation を呼ぶ)。
+fn bumpwrap(p: &mut P)
+    writep(p)
+
 fn main()
     // 1) キャプチャなし -> 並列化。
     par for i in 0..1000
@@ -27,3 +34,17 @@ fn main()
     let r = &mut q
     par for i in 0..1000
         r.x = i
+
+    // 5) 副作用解析: GlobalMutation を呼ぶ本体 -> 逐次フォールバック (PLAN 10.2)。
+    //    本体内のローカル変数は反復ごとに独立だが、v0.2 の効果要約では
+    //    GlobalMutation は並列安全と証明できないため安全側に落とす。
+    par for i in 0..1000
+        let mut loc = P { x: i }
+        writep(&mut loc)
+        print(loc.x)
+
+    // 6) 推移的効果: 中間関数が GlobalMutation を呼ぶ場合も逐次。
+    par for i in 0..1000
+        let mut loc2 = P { x: i }
+        bumpwrap(&mut loc2)
+        print(loc2.x)
