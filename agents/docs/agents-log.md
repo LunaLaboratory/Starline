@@ -186,4 +186,5 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - [suzune](v3) → [natsune](v4) で引継ぎ。作業領域は `dev/runtime/` (現状空)。
 - 依頼内容: RustとGoを使用したJS・TSランタイムの構築。
 - 現時点で要件未定のため、まず要件をユーザーに確認してから `dev/runtime/PLAN.md` 草案を作成する方針。
+- 要件回答: language.md準拠 (Rust=Engine/Go=Host)、JS先行、ES2022→最新ES、初期目標=JS基礎構文動作、PLAN整理後に実装。`dev/runtime/PLAN.md` v0.1を作成。
 - 注: 前回セッションの記録タイムスタンプと実時刻にズレあり。本セッションはシステム時計 (+9 JST) に従う。

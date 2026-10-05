@@ -35,3 +35,4 @@
 - 2026-10-05: SPEC初版作成。fib例追加。5例がネイティブ実行まで一致。[suzune]
 - 2026-10-05: 耐性テスト・ARM64 object検証 (AArch64 ELF) 完成。[suzune]
 - 2026-10-05: [natsune](v4) 新規開始。Rust+GoでJS・TSランタイムを `dev/runtime/` に構築予定。要件確認後にPLAN草案を作成する。[natsune]
+- 2026-10-05: 要件確定: language.md準拠 (Rust=Engine/Go=Host・Host ABI・Handle渡し・初期同一プロセス+FFI)、JS先行・TS後続、ES2022→最新ES追従、初期目標=JS基礎構文動作。`dev/runtime/PLAN.md` v0.1作成、確認事項8件を提示。[natsune]

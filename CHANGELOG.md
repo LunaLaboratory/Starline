@@ -44,3 +44,4 @@
 - 2026-10-05: SPEC初版・fib例・codegen修正・test49件通過・5例ネイティブ一致
 - 2026-10-05: 耐性テスト・ARM64 object検証・test52件通過
 - 2026-10-05: [natsune](v4) セッション開始。dev/runtime でRust+GoによるJS・TSランタイム構築を担当 (要件確認中)
+- 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`dev/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
