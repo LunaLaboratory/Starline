@@ -1,0 +1,13 @@
+/* Lang runtime (v0.1)。codegenが出す lang_print_* の実体。 */
+#ifndef LANG_RT_H
+#define LANG_RT_H
+
+#include <stdint.h>
+
+void lang_print_i64(int64_t v);
+void lang_print_f64(double v);
+void lang_print_bool(int v);
+void lang_print_char(int32_t v);
+void lang_print_str(const char *p, int64_t len);
+
+#endif

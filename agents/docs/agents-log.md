@@ -140,3 +140,10 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `src/codegen.rs` (Lang IR→LLVM IRテキスト) を実装。alloca方式・借用=ポインタ・短絡評価・law trap。`--emit-llvm` で4例の `.ll` を出す。
 - toolchain調査: LLVMはWin/WSLともになし。テキストIR先行で検証可能にし、ネイティブ化は後段とした。
 - debug: 括弧対応・emit整理・短絡評価の正規化・global hoist。`cargo test` 40/40、警告なし。hello.llの構造を目視検証。
+
+## 2026/10/05/(utc)/15/40/00 [suzune] runtime・--build連携完成・test41件通過
+
+- `runtime/lang_rt.{c,h}` を作成。WSL gcc 13.3で `-Wall -Wextra` 検証済み。
+- `src/build.rs` + `--build`/`--rt` を実装。clang自動検出、なければ手動コマンド表示。fallback動作と警告なしを確認。
+- toolchain調査: WSL sudo要パスワード・Docker停止中・MSVCなし。clang導入は重量級のため独断せずユーザー確認待ち。
+- `cargo test` 41/41、警告なし。

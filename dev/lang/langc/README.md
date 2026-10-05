@@ -19,7 +19,12 @@ cargo test
 cargo run -- examples/hello.lang
 cargo run -- --run examples/hello.lang
 cargo run -- --emit-llvm examples/hello.lang
+cargo run -- --build examples/hello.lang   # clangがあればネイティブ化、なければ手順表示
 ```
+
+## ランタイム
+
+`runtime/lang_rt.c` が `lang_print_*` の実体。WSLのgccで `-Wall -Wextra` 検証済み。
 
 ## 拡張子
 

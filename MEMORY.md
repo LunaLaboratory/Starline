@@ -28,3 +28,4 @@
 - 2026-10-05: 言語名をCitrusからLangに改名。`dev/lang/citrusc`→`dev/lang/langc`、拡張子`.ctr`→`.lang`、IR名もLang IRに統一。[suzune]
 - 2026-10-05: Lang IR・実行器完成。`langc --run` でhello等4例が実行できる。[suzune]
 - 2026-10-05: codegen完成。LLVM IRテキストを出し、toolchainなしで検証可能にした。ネイティブ化は後段。[suzune]
+- 2026-10-05: runtime・--build連携完成。clang導入は重量級のため確認待ち。[suzune]
