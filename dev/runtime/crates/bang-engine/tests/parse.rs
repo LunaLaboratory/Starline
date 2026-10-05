@@ -101,6 +101,44 @@ fn parse_switch() {
 }
 
 #[test]
+fn parse_function_expression_and_arrow() {
+    let ast = bang_engine::parse("const f = function (x) { return x; }; const g = (x) => x * 2;")
+        .unwrap();
+    assert!(matches!(
+        &ast[0],
+        Stmt::VarDecl {
+            init: Some(Expr::Function { .. }),
+            ..
+        }
+    ));
+    assert!(matches!(
+        &ast[1],
+        Stmt::VarDecl {
+            init: Some(Expr::Arrow { .. }),
+            ..
+        }
+    ));
+}
+
+#[test]
+fn parse_try_catch_and_throw() {
+    let ast = bang_engine::parse("try { throw 1; } catch (e) { f(e); }").unwrap();
+    match &ast[0] {
+        Stmt::Try { body, param, handler } => {
+            assert!(matches!(body[0], Stmt::Throw(_)));
+            assert_eq!(param.as_deref(), Some("e"));
+            assert_eq!(handler.len(), 1);
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn finally_is_not_supported_yet() {
+    assert!(bang_engine::parse("try { f(); } finally { g(); }").is_err());
+}
+
+#[test]
 fn parse_array_object_template() {
     let ast = bang_engine::parse("let a = [1, 2]; let o = { k: 1 }; let s = `v=${a[0]}`;").unwrap();
     assert!(matches!(&ast[0], Stmt::VarDecl { init: Some(Expr::Array(_)), .. }));

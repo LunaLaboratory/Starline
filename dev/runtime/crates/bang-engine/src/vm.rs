@@ -67,6 +67,12 @@ pub enum Op {
     ForInNext,
     /// for-in の反復子を解放する。
     ForInEnd,
+    /// try のハンドラを登録する (捕获先のIP)。
+    PushHandler(usize),
+    /// try のハンドラを取り除く (空なら何もしない)。
+    PopHandler,
+    /// スタック値を投げる。
+    Throw,
     Call(usize),
     MakeFunction {
         name: String,
@@ -139,6 +145,8 @@ struct Frame {
     env: Env,
     /// レキシカルな親スコープの連鎖 (クロージャで捕捉)。
     parents: Vec<Env>,
+    /// try のハンドラ (捕获先IP, 捕获時のスタック位置)。
+    handlers: Vec<(usize, usize)>,
 }
 
 pub struct Vm<H: Host> {
@@ -148,6 +156,8 @@ pub struct Vm<H: Host> {
     frames: Vec<Frame>,
     /// for-in の反復子スタック。
     forin: Vec<std::vec::IntoIter<String>>,
+    /// 投げられた例外 (まだcatchされていない)。
+    exception: Option<Value>,
     host: H,
 }
 
@@ -159,6 +169,7 @@ impl<H: Host> Vm<H> {
             stack: Vec::new(),
             frames: Vec::new(),
             forin: Vec::new(),
+            exception: None,
             host,
         };
         vm.install_builtins();
@@ -172,6 +183,23 @@ impl<H: Host> Vm<H> {
         self.globals
             .borrow_mut()
             .insert("console".to_string(), obj);
+
+        // Math: Rust側で計算する (Hostは介在しない)。
+        let mut math = BTreeMap::new();
+        for (name, b) in [
+            ("abs", Builtin::MathAbs),
+            ("floor", Builtin::MathFloor),
+            ("ceil", Builtin::MathCeil),
+            ("round", Builtin::MathRound),
+            ("sqrt", Builtin::MathSqrt),
+            ("min", Builtin::MathMin),
+            ("max", Builtin::MathMax),
+            ("pow", Builtin::MathPow),
+        ] {
+            math.insert(name.to_string(), Value::Builtin(b));
+        }
+        let math_obj = self.heap.alloc_obj(math);
+        self.globals.borrow_mut().insert("Math".into(), math_obj);
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -187,8 +215,18 @@ impl<H: Host> Vm<H> {
             ip: 0,
             env,
             parents: vec![self.globals.clone()],
+            handlers: Vec::new(),
         });
         loop {
+            // 投げられた例外がある場合はcatch可能かを探索してから実行を再開する。
+            if self.exception.is_some() {
+                if !self.unwind_exception() {
+                    let exc = self.exception.take().unwrap_or(Value::Undefined);
+                    let text = self.to_js_string(&exc).unwrap_or_else(|_| "?".into());
+                    return Err(format!("捕捉されなかった例外: {text}"));
+                }
+                continue;
+            }
             let fi = match self.frames.len().checked_sub(1) {
                 Some(i) => i,
                 None => return Ok(()),
@@ -342,6 +380,19 @@ impl<H: Host> Vm<H> {
                 Op::ForInEnd => {
                     self.forin.pop();
                 }
+                Op::PushHandler(ip) => {
+                    let slen = self.stack.len();
+                    self.frames[fi].handlers.push((ip, slen));
+                }
+                Op::PopHandler => {
+                    if let Some(f) = self.frames.last_mut() {
+                        f.handlers.pop();
+                    }
+                }
+                Op::Throw => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    self.exception = Some(v);
+                }
                 Op::JumpIfFalse(t) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     if !self.truthy(&v) {
@@ -412,6 +463,22 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// 例外を unwind する。catch できればスタックへ積んで再開、できなければ false。
+    fn unwind_exception(&mut self) -> bool {
+        let exc = self.exception.clone().unwrap_or(Value::Undefined);
+        while let Some(fr) = self.frames.last_mut() {
+            if let Some((ip, stack_len)) = fr.handlers.pop() {
+                self.stack.truncate(stack_len);
+                self.exception = None;
+                self.stack.push(exc);
+                fr.ip = ip;
+                return true;
+            }
+            self.frames.pop();
+        }
+        false
+    }
+
     /// スタックから n 個を取り出す (順序を保つ)。
     fn pop_n(&mut self, n: usize) -> Result<Vec<Value>, String> {
         let mut v = Vec::with_capacity(n);
@@ -448,6 +515,8 @@ impl<H: Host> Vm<H> {
                     "push" => Ok(Value::Method(Builtin::ArrayPush, Box::new(obj.clone()))),
                     "pop" => Ok(Value::Method(Builtin::ArrayPop, Box::new(obj.clone()))),
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
+                    "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
+                    "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
                     other => Err(format!("未対応のArrayプロパティ: {other}")),
                 }
             }
@@ -469,6 +538,12 @@ impl<H: Host> Vm<H> {
                 match name.as_str() {
                     "toUpperCase" => Ok(Value::Method(Builtin::StrToUpper, Box::new(obj.clone()))),
                     "toLowerCase" => Ok(Value::Method(Builtin::StrToLower, Box::new(obj.clone()))),
+                    "indexOf" => Ok(Value::Method(Builtin::StrIndexOf, Box::new(obj.clone()))),
+                    "slice" => Ok(Value::Method(Builtin::StrSlice, Box::new(obj.clone()))),
+                    "charAt" => Ok(Value::Method(Builtin::StrCharAt, Box::new(obj.clone()))),
+                    "includes" => Ok(Value::Method(Builtin::StrIncludes, Box::new(obj.clone()))),
+                    "trim" => Ok(Value::Method(Builtin::StrTrim, Box::new(obj.clone()))),
+                    "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
                     other => Err(format!("未対応のStringプロパティ: {other}")),
                 }
             }
@@ -587,6 +662,11 @@ impl<H: Host> Vm<H> {
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
             Value::Builtin(b) => {
+                // Math 系はRust内で計算し、それ以外はHost ABIへ渡す。
+                if let Some(v) = self.math_builtin(b, &args)? {
+                    self.stack.push(v);
+                    return Ok(());
+                }
                 let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
                 let ret = self.host.call(b.module(), b.operation(), &host_args);
                 self.stack.push(ret);
@@ -616,6 +696,7 @@ impl<H: Host> Vm<H> {
                     ip: 0,
                     env,
                     parents: data.env.clone(),
+                    handlers: Vec::new(),
                 });
                 Ok(())
             }
@@ -626,6 +707,48 @@ impl<H: Host> Vm<H> {
             }
             other => Err(format!("呼出不可: {other:?}")),
         }
+    }
+
+    /// Math.* の計算。対象外のBuiltinなら None を返す (Hostへ委譲)。
+    fn math_builtin(&self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        let num = |v: &Value| -> Result<f64, String> {
+            match v {
+                Value::Number(n) => Ok(*n),
+                other => Err(format!("数値が必要: {other:?}")),
+            }
+        };
+        let first = || -> Result<f64, String> {
+            args.first().map(num).unwrap_or_else(|| Err("引数不足".into()))
+        };
+        let v = match b {
+            Builtin::MathAbs => Value::Number(first()?.abs()),
+            Builtin::MathFloor => Value::Number(first()?.floor()),
+            Builtin::MathCeil => Value::Number(first()?.ceil()),
+            Builtin::MathRound => Value::Number(first()?.round()),
+            Builtin::MathSqrt => Value::Number(first()?.sqrt()),
+            Builtin::MathMin => {
+                let mut m = f64::INFINITY;
+                for a in args {
+                    m = m.min(num(a)?);
+                }
+                Value::Number(m)
+            }
+            Builtin::MathMax => {
+                let mut m = f64::NEG_INFINITY;
+                for a in args {
+                    m = m.max(num(a)?);
+                }
+                Value::Number(m)
+            }
+            Builtin::MathPow => {
+                if args.len() != 2 {
+                    return Err("Math.pow は引数2つ".into());
+                }
+                Value::Number(num(&args[0])?.powf(num(&args[1])?))
+            }
+            _ => return Ok(None),
+        };
+        Ok(Some(v))
     }
 
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
@@ -671,11 +794,110 @@ impl<H: Host> Vm<H> {
                 };
                 Ok(Value::StrHost(out))
             }
+            Builtin::StrIndexOf => {
+                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
+                let needle = args.first().map(|a| self.to_js_string(a)).transpose()?.unwrap_or_default();
+                Ok(Value::Number(match s.find(&needle) {
+                    Some(byte) => s[..byte].chars().count() as f64,
+                    None => -1.0,
+                }))
+            }
+            Builtin::StrIncludes => {
+                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
+                let needle = args.first().map(|a| self.to_js_string(a)).transpose()?.unwrap_or_default();
+                Ok(Value::Bool(s.contains(&needle)))
+            }
+            Builtin::StrSlice => {
+                let s: Vec<char> = self.heap.get_str(&recv).unwrap_or("").chars().collect();
+                let num = |i: usize| -> Result<i64, String> {
+                    match args.get(i) {
+                        Some(Value::Number(n)) => Ok(*n as i64),
+                        _ => Err("slice の引数は数値".into()),
+                    }
+                };
+                let len = s.len() as i64;
+                let mut start = if args.is_empty() { 0 } else { num(0)? };
+                if start < 0 {
+                    start = (len + start).max(0);
+                }
+                let mut end = if args.len() < 2 { len } else { num(1)? };
+                if end < 0 {
+                    end = (len + end).max(0);
+                }
+                let start = start.clamp(0, len) as usize;
+                let end = end.clamp(0, len) as usize;
+                let sub: String = if start < end { s[start..end].iter().collect() } else { String::new() };
+                Ok(Value::StrHost(sub))
+            }
+            Builtin::StrCharAt => {
+                let s: Vec<char> = self.heap.get_str(&recv).unwrap_or("").chars().collect();
+                let i = match args.first() {
+                    Some(Value::Number(n)) => *n as i64,
+                    _ => return Err("charAt の引数は数値".into()),
+                };
+                let ch = if i < 0 {
+                    None
+                } else {
+                    s.get(i as usize).copied()
+                };
+                Ok(Value::StrHost(ch.map(String::from).unwrap_or_default()))
+            }
+            Builtin::StrTrim => {
+                let s = self.heap.get_str(&recv).unwrap_or("").trim().to_string();
+                Ok(Value::StrHost(s))
+            }
+            Builtin::StrSplit => {
+                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
+                let sep = args
+                    .first()
+                    .map(|a| self.to_js_string(a))
+                    .transpose()?
+                    .unwrap_or_default();
+                let parts: Vec<Value> = if sep.is_empty() {
+                    s.chars().map(|c| Value::StrHost(c.to_string())).collect()
+                } else {
+                    s.split(sep.as_str())
+                        .map(|p| Value::StrHost(p.to_string()))
+                        .collect()
+                };
+                Ok(self.heap.alloc_arr(parts))
+            }
+            Builtin::ArrayIndexOf => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                let mut found: f64 = -1.0;
+                for (i, it) in items.iter().enumerate() {
+                    let same = match (it, &needle) {
+                        (Value::Number(a), Value::Number(b)) => a == b,
+                        (Value::Bool(a), Value::Bool(b)) => a == b,
+                        (Value::StrHost(a), Value::StrHost(b)) => a == b,
+                        _ => false,
+                    };
+                    if same {
+                        found = i as f64;
+                        break;
+                    }
+                }
+                Ok(Value::Number(found))
+            }
+            Builtin::ArrayIncludes => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                let hit = items.iter().any(|it| match (it, &needle) {
+                    (Value::Number(a), Value::Number(b)) => a == b,
+                    (Value::StrHost(a), Value::StrHost(b)) => a == b,
+                    (Value::Bool(a), Value::Bool(b)) => a == b,
+                    _ => false,
+                });
+                Ok(Value::Bool(hit))
+            }
             Builtin::ConsoleLog => {
                 let parts: Vec<String> = args.iter().map(display_host_value).collect();
                 println!("{}", parts.join(" "));
                 Ok(Value::Undefined)
             }
+            // Math系は do_call で処理されるため、ここには来ない。
+            other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
     }
 
@@ -972,5 +1194,99 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("console.log(2 <= 2); console.log(3 >= 4);").unwrap();
         assert_eq!(vm.host.lines, vec!["true", "false"]);
+    }
+
+    #[test]
+    fn try_catch_catches_throw() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { throw \"boom\"; } catch (e) { console.log(e); } console.log(\"after\");")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["boom", "after"]);
+    }
+
+    #[test]
+    fn try_without_throw_is_noop() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { console.log(\"ok\"); } catch (e) { console.log(\"bad\"); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["ok"]);
+    }
+
+    #[test]
+    fn exception_propagates_out_of_function() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function f() { throw 1; }\ntry { f(); } catch (e) { console.log(e); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn uncaught_exception_is_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm.run_source("throw \"nope\";").is_err());
+    }
+
+    #[test]
+    fn try_catch_inside_loop_continues() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let n = 0; for (let i = 0; i < 3; i = i + 1) { try { if (i == 1) { throw 0; } n = n + 1; } catch (e) { n = n + 10; } } console.log(n);",
+        )
+        .unwrap();
+        // i=0 と i=2 で +1、例外を捕捉した i=1 で +10 → 12
+        assert_eq!(vm.host.lines, vec!["12"]);
+    }
+
+    #[test]
+    fn function_expression_and_arrow() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const dbl = function (x) { return x * 2; };\nconst sq = (x) => x * x;\nconsole.log(dbl(3)); console.log(sq(4));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["6", "16"]);
+    }
+
+    #[test]
+    fn closure_captures_environment() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function make(n) { return (x) => x + n; }\nconst add5 = make(5);\nconsole.log(add5(2));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn math_builtins() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(Math.abs(-3)); console.log(Math.floor(2.7)); console.log(Math.max(1, 9)); console.log(Math.min(4, 2)); console.log(Math.pow(2, 10));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "2", "9", "2", "1024"]);
+    }
+
+    #[test]
+    fn string_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const s = \"  Hello Bang  \";\nconsole.log(s.trim());\nconsole.log(s.indexOf(\"Bang\"));\nconsole.log(s.slice(2, 7));\nconsole.log(s.includes(\"ell\"));\nconsole.log(s.charAt(2));\nconsole.log(\"a,b,c\".split(\",\")[1]);",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["Hello Bang", "8", "Hello", "true", "H", "b"]
+        );
+    }
+
+    #[test]
+    fn array_search_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const a = [4, 5, 6]; console.log(a.indexOf(5)); console.log(a.includes(9));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "false"]);
     }
 }

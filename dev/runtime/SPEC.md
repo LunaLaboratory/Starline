@@ -26,6 +26,7 @@
   - 変数: `LoadVar` / `StoreVar` (探索順 = フレーム env → レキシカル親スコープ → グローバル)
   - 算術・比較: `Add` / `Sub` / `Mul` / `Div` / `Eq` / `Ne` / `Lt` / `Gt`
   - 制御: `Jump` / `JumpIfFalse` / `JumpIfTrue` / `JumpIfFalseKeep` / `JumpIfTrueKeep` / `Return` / `Pop` / `Halt`
+  - 例外: `PushHandler(ip)` / `PopHandler` / `Throw` (フレームごとにハンドラ列を持ち、例外時はスタック位置を巻き戻してcatch本文へ)
   - for-in: `ForInInit` / `ForInNext` / `ForInEnd` (反復子はVM側のスタックで保持)
   - オブジェクト・配列: `Peek` / `PushKey` / `SetProp` / `SetIndex` / `GetIndex` / `NewArray` / `NewObject` / `Concat`
   - 単項・比較: `Not` / `Neg` / `Typeof` / `Le` / `Ge` / `StrictEq` / `StrictNe`
@@ -66,6 +67,8 @@
 ## 11. エラー・例外
 
 - 構文エラー/実行時エラー/Hostエラーの分類。JS例外への変換規則。
+- 実装済: `throw` と `try/catch` (catch パラメータ任意、finally は未実装 → パース時エラー)。捕捉されない例外は `Err` として返す。
+- 未実装: Error オブジェクト階層 (Error/TypeError 等)、プロパティ `message`。
 
 ## 12. Test262
 

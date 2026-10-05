@@ -45,7 +45,8 @@ fn patch(ops: &mut [Op], targets: &[usize], target: usize) {
             | Op::JumpIfFalse(t2)
             | Op::JumpIfTrue(t2)
             | Op::JumpIfFalseKeep(t2)
-            | Op::JumpIfTrueKeep(t2) => *t2 = target,
+            | Op::JumpIfTrueKeep(t2)
+            | Op::PushHandler(t2) => *t2 = target,
             other => panic!("ジャンプ命令のみパッチ対象: {other:?}"),
         }
     }
@@ -217,17 +218,40 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::Function { name, params, body } => {
-            let mut fops = Vec::new();
-            for s2 in body {
-                compile_stmt(s2, &mut fops, &mut LoopCtx::none())?;
-            }
-            fops.push(Op::Return(None));
+            let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
-                code: std::rc::Rc::new(fops),
+                code: std::rc::Rc::new(code),
             });
             ops.push(Op::StoreVar(name.clone()));
+        }
+        Stmt::Throw(e) => {
+            compile_expr(e, ops, loop_ctx)?;
+            ops.push(Op::Throw);
+        }
+        Stmt::Try { body, param, handler } => {
+            // 正常系: PushHandler → body → PopHandler。例外系: ハンドラが捕获してcatch本文へ。
+            let catch_ip = ops.len();
+            ops.push(Op::PushHandler(0));
+            for s2 in body {
+                compile_stmt(s2, ops, loop_ctx)?;
+            }
+            ops.push(Op::PopHandler);
+            let j = ops.len();
+            ops.push(Op::Jump(0));
+            let catch_at = ops.len();
+            patch(ops, &[catch_ip], catch_at);
+            ops.push(Op::PopHandler);
+            match param {
+                Some(name) => ops.push(Op::StoreVar(name.clone())),
+                None => ops.push(Op::Pop),
+            }
+            for s2 in handler {
+                compile_stmt(s2, ops, loop_ctx)?;
+            }
+            let end = ops.len();
+            patch(ops, &[j], end);
         }
         Stmt::Return(arg) => {
             match arg {
@@ -274,6 +298,16 @@ fn case_indices(cases: &[SwitchCase], i: usize) -> usize {
         .nth(i)
         .map(|(idx, _)| idx)
         .unwrap_or(0)
+}
+
+/// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
+fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
+    let mut fops = Vec::new();
+    for s in body {
+        compile_stmt(s, &mut fops, &mut LoopCtx::none())?;
+    }
+    fops.push(Op::Return(None));
+    Ok(fops)
 }
 
 fn compile_assign(
@@ -391,6 +425,22 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             ops.push(Op::NewObject(props.len()));
+        }
+        Expr::Function { name, params, body } => {
+            let code = compile_function_body(body)?;
+            ops.push(Op::MakeFunction {
+                name: name.clone(),
+                params: params.clone(),
+                code: std::rc::Rc::new(code),
+            });
+        }
+        Expr::Arrow { params, body } => {
+            let code = compile_function_body(body)?;
+            ops.push(Op::MakeFunction {
+                name: "<arrow>".to_string(),
+                params: params.clone(),
+                code: std::rc::Rc::new(code),
+            });
         }
         Expr::Assign { target, value } => {
             compile_assign(target, value, ops, loop_ctx)?;

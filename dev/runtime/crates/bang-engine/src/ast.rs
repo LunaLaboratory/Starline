@@ -50,6 +50,14 @@ pub enum Stmt {
     Return(Option<Expr>),
     Break,
     Continue,
+    /// `throw expr;`
+    Throw(Expr),
+    /// `try { ... } catch (e) { ... }` (finally は未実装)。
+    Try {
+        body: Vec<Stmt>,
+        param: Option<String>,
+        handler: Vec<Stmt>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -117,6 +125,17 @@ pub enum Expr {
     Assign {
         target: AssignTarget,
         value: Box<Expr>,
+    },
+    /// 関数式 (`function f(a) { ... }` / 無名関数)。
+    Function {
+        name: String,
+        params: Vec<String>,
+        body: Vec<Stmt>,
+    },
+    /// アロー関数 (`(a, b) => { ... }` / `x => x * 2`)。
+    Arrow {
+        params: Vec<String>,
+        body: Vec<Stmt>,
     },
 }
 

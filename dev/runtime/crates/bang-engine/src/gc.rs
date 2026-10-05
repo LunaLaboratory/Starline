@@ -31,16 +31,44 @@ pub enum Builtin {
     ArrayPush,
     ArrayPop,
     ArrayJoin,
+    ArrayIndexOf,
+    ArrayIncludes,
     StrToUpper,
     StrToLower,
+    StrIndexOf,
+    StrSlice,
+    StrCharAt,
+    StrIncludes,
+    StrTrim,
+    StrSplit,
+    MathAbs,
+    MathFloor,
+    MathCeil,
+    MathRound,
+    MathSqrt,
+    MathMin,
+    MathMax,
+    MathPow,
 }
 
 impl Builtin {
     pub fn module(&self) -> &'static str {
         match self {
             Builtin::ConsoleLog => "console",
-            Builtin::ArrayPush | Builtin::ArrayPop | Builtin::ArrayJoin => "array",
-            Builtin::StrToUpper | Builtin::StrToLower => "string",
+            Builtin::ArrayPush
+            | Builtin::ArrayPop
+            | Builtin::ArrayJoin
+            | Builtin::ArrayIndexOf
+            | Builtin::ArrayIncludes => "array",
+            Builtin::StrToUpper
+            | Builtin::StrToLower
+            | Builtin::StrIndexOf
+            | Builtin::StrSlice
+            | Builtin::StrCharAt
+            | Builtin::StrIncludes
+            | Builtin::StrTrim
+            | Builtin::StrSplit => "string",
+            _ => "math",
         }
     }
 
@@ -50,8 +78,24 @@ impl Builtin {
             Builtin::ArrayPush => "push",
             Builtin::ArrayPop => "pop",
             Builtin::ArrayJoin => "join",
+            Builtin::ArrayIndexOf => "indexOf",
+            Builtin::ArrayIncludes => "includes",
             Builtin::StrToUpper => "toUpperCase",
             Builtin::StrToLower => "toLowerCase",
+            Builtin::StrIndexOf => "indexOf",
+            Builtin::StrSlice => "slice",
+            Builtin::StrCharAt => "charAt",
+            Builtin::StrIncludes => "includes",
+            Builtin::StrTrim => "trim",
+            Builtin::StrSplit => "split",
+            Builtin::MathAbs => "abs",
+            Builtin::MathFloor => "floor",
+            Builtin::MathCeil => "ceil",
+            Builtin::MathRound => "round",
+            Builtin::MathSqrt => "sqrt",
+            Builtin::MathMin => "min",
+            Builtin::MathMax => "max",
+            Builtin::MathPow => "pow",
         }
     }
 }

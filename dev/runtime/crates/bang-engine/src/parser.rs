@@ -148,6 +148,34 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             }
             Ok(Stmt::Switch { discriminant, cases })
         }
+        Statement::ThrowStatement(t) => Ok(Stmt::Throw(convert_expr(&t.argument)?)),
+        Statement::TryStatement(t) => {
+            if t.finalizer.is_some() {
+                return Err("try の finally は未対応".into());
+            }
+            let body = convert_body(&t.block.body)?;
+            let (param, handler) = match &t.handler {
+                Some(h) => {
+                    let name = match &h.param {
+                        Some(p) => match &p.pattern {
+                            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
+                                id.name.to_string()
+                            }
+                            _ => return Err("catch パラメータは識別子のみ対応".into()),
+                        },
+                        None => "__bang_exc".to_string(),
+                    };
+                    let handler_body = convert_body(&h.body.body)?;
+                    (Some(name), handler_body)
+                }
+                None => (None, Vec::new()),
+            };
+            Ok(Stmt::Try {
+                body,
+                param,
+                handler,
+            })
+        }
         Statement::BreakStatement(_) => Ok(Stmt::Break),
         Statement::ContinueStatement(_) => Ok(Stmt::Continue),
         other => Err(format!("未対応の文: {other:?}")),
@@ -173,6 +201,29 @@ fn convert_assign_target(
         }
         other => Err(format!("未対応の代入先: {other:?}")),
     }
+}
+
+fn convert_params(params: &oxc_ast::ast::FormalParameters) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for p in &params.items {
+        match &p.pattern {
+            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => out.push(id.name.to_string()),
+            _ => return Err("引数の非識別子パターンは未対応".into()),
+        }
+    }
+    Ok(out)
+}
+
+/// アロー関数の引数 (`x` / `(a, b)` の両形式)。
+fn arrow_params(a: &oxc_ast::ast::ArrowFunctionExpression) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for p in &a.params.items {
+        match &p.pattern {
+            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => out.push(id.name.to_string()),
+            _ => return Err("アロー関数の引数は識別子のみ対応".into()),
+        }
+    }
+    Ok(out)
 }
 
 fn convert_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, String> {
@@ -296,6 +347,33 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             object: Box::new(convert_expr(&m.object)?),
             index: Box::new(convert_expr(&m.expression)?),
         }),
+        Expression::FunctionExpression(f) => {
+            let name = match &f.id {
+                Some(id) => id.name.to_string(),
+                None => "<anonymous>".to_string(),
+            };
+            let params = convert_params(&f.params)?;
+            let body = match &f.body {
+                Some(b) => convert_body(&b.statements)?,
+                None => return Err("関数ボディ無しは未対応".into()),
+            };
+            Ok(Expr::Function {
+                name,
+                params,
+                body,
+            })
+        }
+        Expression::ArrowFunctionExpression(a) => {
+            let params = arrow_params(a)?;
+            let body = match &a.body {
+                oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => convert_body(&b.statements)?,
+                other => match other.as_expression() {
+                    Some(e) => vec![Stmt::Return(Some(convert_expr(e)?))],
+                    None => return Err("アロー関数の本体は未対応".into()),
+                },
+            };
+            Ok(Expr::Arrow { params, body })
+        }
         Expression::AssignmentExpression(a) => {
             if a.operator != oxc_ast::ast::AssignmentOperator::Assign {
                 return Err(format!("未対応の代入演算子: {:?}", a.operator));
