@@ -128,3 +128,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - ユーザー指示により改名。`dev/lang/citrusc`→`dev/lang/langc` (git mv)、拡張子`.ctr`→`.lang`、IR名→Lang IR。
 - PLAN・SYNTAX・crate名・README・srcコメントを統一。履歴表記 (旧Citrus) は残す。ログ類の過去分は書換えない。
 - debug: `cargo test` 25/25、example4件がcheck通過。次はLang IR。
+
+## 2026/10/05/(utc)/14/40/00 [suzune] Lang IR・実行器完成・test34件通過
+
+- `src/ir.rs` (型確定の構造化IR) + `src/interp.rs` (ツリーウォーク実行) を実装。`langc --run` でhello/point/result/ownが実行できる。
+- debug 5件: Flow型整理、field経路・書込経路の単純化、for変数の同frame束縛、単一化の同値クラス対応、ExecOutcome警告。
+- `cargo test` 34/34、`cargo build` 警告なし。生ポインタ実行は対象外 (LLVM backendまで)。次はLLVM backendのtoolchain準備。

@@ -33,3 +33,4 @@
 - 2026-10-05: citrusc parser完成 (AST+再帰下降/Pratt)・test15件通過・build警告なし
 - 2026-10-05: citrusc checker完成 (型・所有権・借用)・test25件通過・example4件check通過
 - 2026-10-05: 言語名Citrus→Langに改名 (langc・.lang・Lang IRに統一)
+- 2026-10-05: Lang IR・実行器完成・test34件通過・`--run`で4例実行

@@ -224,6 +224,26 @@ impl Checker {
         self.subst.insert(id, t.clone());
     }
 
+    /// substのInfer辺りをたどり、targetに到達可能か調べる (循環検出用)。
+    fn reaches(&self, mut cur: u32, target: u32) -> bool {
+        let mut n = 0;
+        loop {
+            if cur == target {
+                return true;
+            }
+            match self.subst.get(&cur) {
+                Some(SemTy::InferInt(x)) | Some(SemTy::InferGen(x)) => {
+                    cur = *x;
+                }
+                _ => return false,
+            }
+            n += 1;
+            if n > 10_000 {
+                return true;
+            }
+        }
+    }
+
     /// 単一化。失敗時はエラーを記録しfalse。
     fn unify(&mut self, a: &SemTy, b: &SemTy, line: usize, col: usize) -> bool {
         let a = self.resolve(a);
@@ -235,6 +255,12 @@ impl Checker {
                 let id = *id;
                 if t.is_int() || t.is_float() || matches!(t, SemTy::InferInt(_) | SemTy::InferGen(_))
                 {
+                    // 既に同値クラスなら何もしない (循環bindの回避)。
+                    if let SemTy::InferInt(o) | SemTy::InferGen(o) = &t {
+                        if self.reaches(*o, id) {
+                            return true;
+                        }
+                    }
                     self.bind(id, &t, line, col);
                     true
                 } else {
@@ -244,6 +270,11 @@ impl Checker {
             }
             (SemTy::InferGen(id), t) | (t, SemTy::InferGen(id)) => {
                 let id = *id;
+                if let SemTy::InferInt(o) | SemTy::InferGen(o) = &t {
+                    if self.reaches(*o, id) {
+                        return true;
+                    }
+                }
                 self.bind(id, &t, line, col);
                 true
             }

@@ -39,4 +39,5 @@
 | 2026/10/05/(utc)/13/10/00 | suzune | citrusc parser実装、test15/15・build警告なしを確認しcommit | ok |
 | 2026/10/05/(utc)/13/40/00 | suzune | langc checker実装、test25/25・example4件通過を確認しcommit | ok |
 | 2026/10/05/(utc)/14/10/00 | suzune | Citrus→Lang改名を全域に反映、test25/25・example4件通過を確認しcommit | ok |
+| 2026/10/05/(utc)/14/40/00 | suzune | Lang IR・実行器実装、test34/34・--run4例通過を確認しcommit | ok |
 | 2026/10/05/(utc)/12/20/00 | suzune | 残論点をgrepで洗い出し回答、cmdlogのみgit addしcommit | ok |
