@@ -1,0 +1,42 @@
+# Bang!
+
+Rust製JSエンジン + Go製HostのJS/TSランタイム (作業中)。
+
+## 構成
+
+```text
+dev/runtime/
+├── language.md          アーキテクチャ (Rust=Engine / Go=Host)
+├── PLAN.md              構築計画
+├── SPEC.md              仕様
+├── ES2022.md            ES2022対応チェックリスト
+├── crates/bang-engine/  Rustエンジン (parser / compiler / vm / gc / capi)
+├── go/bang-host/        Go Host CLI (`bang`)
+├── examples/            実行サンプル
+└── scripts/             test.sh / e2e.sh (WSLで実行)
+```
+
+## ビルドと実行 (WSL/Ubuntu)
+
+前提: rustup (`~/.cargo/env`)、Go (`~/go120dist/go/bin`)。
+
+```bash
+wsl -- bash dev/runtime/scripts/test.sh   # Rust側テスト
+wsl -- bash dev/runtime/scripts/e2e.sh     # Rust/Go 両経路のE2E一致検証
+```
+
+`bang` の使い方:
+
+```bash
+cd dev/runtime/go/bang-host
+./bang run ../../examples/hello.js
+```
+
+## 実装状況 (2026/10/06)
+
+- 構文: 変数宣言/代入/ブロック/if-else/while/break/continue/関数宣言/return
+- 式: 数値/文字列/bool/null/識別子/二項演算/論理演算(短絡)/プロパティアクセス/呼出
+- 実行系: 値スタック+フレームスタックVM、レキシカルスコープ(クロージャ)、再帰、Mark-Sweep GC
+- Host ABI: `host.call(module, operation, args)`。console.log を実装
+- CLI: `bang run <file.js>` (Go cgo → Rust staticlib)
+- 未実装は明示エラー (黙って無視しない)

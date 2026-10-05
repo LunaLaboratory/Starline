@@ -20,14 +20,22 @@
 
 ## 4. バイトコード・命令セット
 
-- 形式: 関数ごとに命令列 + 定数プール + ローカル数。
-- 命令群 (叩き台): ロード/ストア (ローカル/グローバル/プロパティ)、算術/比較/論理、分岐/ループ、呼出/戻り、オブジェクト/配列生成、例外、async/await、モジュール。
-- 値表現: タグ付きJSValue (undefined/null/boolean/number/bigint/string/symbol/object)。
+- 形式: 関数ごとに命令列 (`Rc<Vec<Op>>`)。定数プール・ローカル数配列は未導入 (値をスタックに積む方式)。
+- 実装済み命令 (2026/10/06, `src/vm.rs` の `Op`):
+  - 値 push: `ConstNumber` / `ConstString` / `ConstBool` / `ConstNull` / `ConstUndefined`
+  - 変数: `LoadVar` / `StoreVar` (探索順 = フレーム env → レキシカル親スコープ → グローバル)
+  - 算術・比較: `Add` / `Sub` / `Mul` / `Div` / `Eq` / `Ne` / `Lt` / `Gt`
+  - 制御: `Jump` / `JumpIfFalse` / `JumpIfFalseKeep` / `JumpIfTrueKeep` / `Return` / `Pop` / `Halt`
+  - オブジェクト・呼出: `GetProp` / `Call` / `MakeFunction`
+- 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、try/catch、async/await、モジュール解決、for 系。
+- 値表現: `Value` = Undefined/Null/Bool/Number/Str(ヒープidx)/Obj(ヒープidx)/Func(ヒープidx)/Builtin/StrHost。`StrHost` は Host ABI 境界専用 (GC管理外)。
 
 ## 5. VM
 
-- 値スタック + コールフレーム。関数呼出/クロージャ/this/apply/arguments の規則を定める。
-- Promise/microtaskはVMのジョブキューで駆動。
+- 値スタック + フレームスタック。フレームは 命令列・IP・ローカル環境・レキシカル親スコープ連鎖 を持つ。
+- クロージャは生成時点のスコープ連鎖 (innermost → globals) を `Rc<RefCell<HashMap>>` で捕捉する。
+- 関数呼出は引数数を検証し不一致はエラー。`return` はスタック値を呼出元へ返す。
+- 未実装: this/apply/arguments、Promise/microtask ジョブキュー。
 
 ## 6. オブジェクトモデル
 

@@ -45,4 +45,6 @@
 - 2026-10-06: target/誤コミットをmisslog報告、復旧 (gitignore追加+rm --cached) 完了。[natsune]
 - 2026-10-06: Phase 2最小実装 (gc.rs Mark-Sweep / compiler.rs / vm.rs 値スタック+Hostトレイト)。cargo test 6/6通過。`let x = 1 + 2; console.log(x);` がVMで動作。[natsune]
 - 2026-10-06: Phase 3最小実装。Rust capi.rs(C ABI bang_run) + [lib]crate-type静的lib、Go bang-host(cgo)。`bang run examples/hello.js` → `3`。cargo test 6/6維持。[natsune]
+- 2026-10-06: Phase 4着手。if/else・while・break/continue・関数/再帰・代入・論理短絡・レキシカルスコープ(Rc<RefCell>スコープ連鎖)を実装。fib.js 相当の再帰が動作。cargo test 24/24、Rust/Go両経路のE2E一致を確認。検証は `dev/runtime/scripts/test.sh` / `e2e.sh`。[natsune]
+- 注意: Go(cgo)のビルドキャッシュは Rust静的libの更新を検知しない。`bang` を作り直す際は `go clean -cache` が必須。[natsune]
 - 2026-10-06: par意味論確定 (安全側固定)。キャプチャ=&T許可/&mut共有変更禁止、副作用は証明不能時順次フォールバック、4段階判定 (安全性→可能性→コスト→要否)、runtimeはスレッドプール。v0.2はpar並列から着手、列挙型/matchもv0.2入り。[suzune]

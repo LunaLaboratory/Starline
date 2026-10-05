@@ -4,7 +4,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 
-use crate::ast::{BinOp, Expr, Stmt, VarKind};
+use crate::ast::{BinOp, Expr, LogicOp, Stmt, VarKind};
 
 pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
@@ -23,7 +23,21 @@ pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
 fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
     use oxc_ast::ast::Statement;
     match s {
-        Statement::ExpressionStatement(es) => Ok(Stmt::Expression(convert_expr(&es.expression)?)),
+        Statement::ExpressionStatement(es) => {
+            // `x = expr;` は代入文として扱う。
+            if let oxc_ast::ast::Expression::AssignmentExpression(a) = &es.expression {
+                if a.operator == oxc_ast::ast::AssignmentOperator::Assign {
+                    if let oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) = &a.left {
+                        let value = convert_expr(&a.right)?;
+                        return Ok(Stmt::Assign {
+                            name: id.name.to_string(),
+                            value,
+                        });
+                    }
+                }
+            }
+            Ok(Stmt::Expression(convert_expr(&es.expression)?))
+        }
         Statement::VariableDeclaration(vd) => {
             if vd.declarations.len() != 1 {
                 return Err("宣言子が1個でないものは未対応".into());
@@ -45,15 +59,71 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             };
             Ok(Stmt::VarDecl { kind, name, init })
         }
-        Statement::BlockStatement(b) => {
-            let mut v = Vec::new();
-            for s2 in &b.body {
-                v.push(convert_stmt(s2)?);
-            }
-            Ok(Stmt::Block(v))
+        Statement::BlockStatement(b) => Ok(Stmt::Block(convert_body(&b.body)?)),
+        Statement::IfStatement(i) => {
+            let test = convert_expr(&i.test)?;
+            let cons = match &i.consequent {
+                Statement::BlockStatement(b) => convert_body(&b.body)?,
+                other => vec![convert_stmt(other)?],
+            };
+            let alt = match &i.alternate {
+                Some(Statement::BlockStatement(b)) => convert_body(&b.body)?,
+                Some(other) => vec![convert_stmt(other)?],
+                None => Vec::new(),
+            };
+            Ok(Stmt::If { test, cons, alt })
         }
+        Statement::WhileStatement(w) => {
+            let test = convert_expr(&w.test)?;
+            let body = match &w.body {
+                oxc_ast::ast::Statement::BlockStatement(b) => convert_body(&b.body)?,
+                other => vec![convert_stmt(other)?],
+            };
+            Ok(Stmt::While { test, body })
+        }
+        Statement::FunctionDeclaration(f) => {
+            let name = match &f.id {
+                Some(id) => id.name.to_string(),
+                None => return Err("無名関数宣言は未対応".into()),
+            };
+            let mut params = Vec::new();
+            for p in &f.params.items {
+                match &p.pattern {
+                    oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
+                        params.push(id.name.to_string())
+                    }
+                    _ => return Err("引数の非識別子パターンは未対応".into()),
+                }
+            }
+            let body = match &f.body {
+                Some(b) => convert_body(&b.statements)?,
+                None => return Err("関数ボディ無しは未対応".into()),
+            };
+            Ok(Stmt::Function {
+                name,
+                params,
+                body,
+            })
+        }
+        Statement::ReturnStatement(r) => {
+            let arg = match &r.argument {
+                Some(e) => Some(convert_expr(e)?),
+                None => None,
+            };
+            Ok(Stmt::Return(arg))
+        }
+        Statement::BreakStatement(_) => Ok(Stmt::Break),
+        Statement::ContinueStatement(_) => Ok(Stmt::Continue),
         other => Err(format!("未対応の文: {other:?}")),
     }
+}
+
+fn convert_body(body: &[oxc_ast::ast::Statement]) -> Result<Vec<Stmt>, String> {
+    let mut v = Vec::new();
+    for s in body {
+        v.push(convert_stmt(s)?);
+    }
+    Ok(v)
 }
 
 fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
@@ -72,12 +142,26 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 oxc_ast::ast::BinaryOperator::Division => BinOp::Div,
                 oxc_ast::ast::BinaryOperator::Equality => BinOp::Eq,
                 oxc_ast::ast::BinaryOperator::Inequality => BinOp::Ne,
+                oxc_ast::ast::BinaryOperator::LessThan => BinOp::Lt,
+                oxc_ast::ast::BinaryOperator::GreaterThan => BinOp::Gt,
                 other => return Err(format!("未対応の二項演算子: {other:?}")),
             };
             Ok(Expr::Binary {
                 op,
                 left: Box::new(convert_expr(&b.left)?),
                 right: Box::new(convert_expr(&b.right)?),
+            })
+        }
+        Expression::LogicalExpression(l) => {
+            let op = match l.operator {
+                oxc_ast::ast::LogicalOperator::And => LogicOp::And,
+                oxc_ast::ast::LogicalOperator::Or => LogicOp::Or,
+                other => return Err(format!("未対応の論理演算子: {other:?}")),
+            };
+            Ok(Expr::Logical {
+                op,
+                left: Box::new(convert_expr(&l.left)?),
+                right: Box::new(convert_expr(&l.right)?),
             })
         }
         Expression::CallExpression(c) => {

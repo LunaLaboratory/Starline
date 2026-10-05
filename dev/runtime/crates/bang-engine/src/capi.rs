@@ -4,6 +4,11 @@ use std::os::raw::c_int;
 
 use crate::vm::{StdHost, Vm};
 
+/// Rust内部から使う実行入口 (C ABI と同じ処理)。
+pub fn run_source_stdhost(src: &str) -> Result<(), String> {
+    Vm::new(StdHost).run_source(src)
+}
+
 /// JSソースを実行する。戻り値: 0=成功, 1=エラー (メッセージはstderr)。
 /// # Safety
 /// ptr/len は有効な UTF-8 領域を指すこと。
@@ -17,8 +22,7 @@ pub unsafe extern "C" fn bang_run(ptr: *const u8, len: usize) -> c_int {
         Ok(s) => s,
         Err(_) => return 1,
     };
-    let mut vm = Vm::new(StdHost);
-    match vm.run_source(src) {
+    match run_source_stdhost(src) {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("bang error: {e}");

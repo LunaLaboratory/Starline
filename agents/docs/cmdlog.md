@@ -63,7 +63,17 @@
 | 2026/10/06/(utc)/01/10/00 | natsune | .gitignore追加+git rm --cachedでtarget/除去コミット、復旧完了 | ok |
 | 2026/10/06/(utc)/01/30/00 | natsune | Phase 2最小実装: gc.rs(Mark-Sweep)・compiler.rs・vm.rs(値スタック+Hostトレイト)を追加、cargo test 6/6通過 | ok |
 | 2026/10/06/(utc)/01/45/00 | natsune | Phase 3最小実装: capi.rs(C ABI bang_run)・[lib]crate-type静的lib・Go bang-host(cgo)を構築。bang run hello.js で "3" 出力、cargo test 6/6維持 | ok |
+| 2026/10/06/(utc)/02/10/00 | natsune | Phase 4: 制御構文・関数/再帰・レキシカルスコープを実装。debug 6件 (oxc API差異・借用・jump patch漏れ等) を修正。cargo test 24/24、scripts/e2e.sh でRust/Go両経路一致を確認 | ok |
+| 2026/10/06/(utc)/02/15/00 | natsune | 誤生成した空ファイル " head -40" (PowerShellのパイプ誤り由来) を削除 | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
 | 2026/10/06/(utc)/01:50:00 | suzune | par意味論4項目をユーザー指示としてPLAN.md 10節・SPEC.md・SYNTAX.md例8へ確定記録 | ok |
+| 2026/10/06/(utc)/01/40/00 | tsukuyomi | agentslist.mdへ[tsukuyomi](v1)追記 (internet/実装担当・haru別セッション) | ok |
+| 2026/10/06/(utc)/01/42/00 | tsukuyomi | 引き継ぎ資料精読 (handoff-wifi/spec-network/spec-dns/spec-observability/spec-overview/allowed-binaries/skills-rpi-ssh) | ok |
+| 2026/10/06/(utc)/01/43/00 | tsukuyomi | ユーザー確認4件 → 仕様矛盾はhandoff-wifi.md正・hostapd/wpa_supplicant/iw/rfkillを許可・既存4ディレクトリ尊重・到達点はPLAN+実機調査に確定 | ok |
+| 2026/10/06/(utc)/01:45/00 | tsukuyomi | RPI read-only調査①: uname/os-release/ip -br link/route/rfkill/lsmod → kernel 6.8.0-1065-raspi aarch64・brcmfmac(BCM4345/6 FWID 01-996384e2)・wlan0 DOWN(no carrier)・eth0 UP routable | ok |
+| 2026/10/06/(utc)/01:47/00 | tsukuyomi | RPI read-only調査②: dpkg -l/systemctl/nmcli → hostapd無し・dnsmasq-base 2.91のみ・wireless-tools/wpasupplicant 2.10有り・systemd-resolved active・NetworkManager active(systemd-networkdはinactive/disabled)。AGENTS.md记载と差異あり | noted |
+| 2026/10/06/(utc)/01:48/00 | tsukuyomi | RPI read-only調査③: iptables v1.8.10(nf_tables backend)/nft/ip6tables有り・ip_forward=0・disable_ipv6=0・mem 3784MB・disk 18G avail | ok |
+| 2026/10/06/(utc)/01:50/00 | tsukuyomi | RPI read-only調査④: iwlist wlan0 scan → 上流SSID 6件検出 (ch2/4/5/11/11/104)。regdom=JP (cmdlineで指定)。debugfs/sysfsの一部は権限拒否 | ok |
+| 2026/10/06/(utc)/02:40:00 | suzune | par CPU並列実装 (lang_par_for+スレッドプール・本体引き上げ・キャプチャ時逐次フォールバック)、checkerのループ変数型確定修正、test54/54・E2E ALL OK | ok |

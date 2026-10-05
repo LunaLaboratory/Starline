@@ -8,7 +8,28 @@ pub enum Stmt {
         name: String,
         init: Option<Expr>,
     },
+    Assign {
+        name: String,
+        value: Expr,
+    },
     Block(Vec<Stmt>),
+    If {
+        test: Expr,
+        cons: Vec<Stmt>,
+        alt: Vec<Stmt>,
+    },
+    While {
+        test: Expr,
+        body: Vec<Stmt>,
+    },
+    Function {
+        name: String,
+        params: Vec<String>,
+        body: Vec<Stmt>,
+    },
+    Return(Option<Expr>),
+    Break,
+    Continue,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +51,11 @@ pub enum Expr {
         left: Box<Expr>,
         right: Box<Expr>,
     },
+    Logical {
+        op: LogicOp,
+        left: Box<Expr>,
+        right: Box<Expr>,
+    },
     Member {
         object: Box<Expr>,
         property: String,
@@ -48,4 +74,12 @@ pub enum BinOp {
     Div,
     Eq,
     Ne,
+    Lt,
+    Gt,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogicOp {
+    And,
+    Or,
 }

@@ -219,6 +219,15 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - Phase 2 最小実装完了: `src/gc.rs` (Mark-Sweep Heap + Value)、`src/compiler.rs` (AST→Op列)、`src/vm.rs` (値スタックVM + Host トレイト + StdHost)。`let x = 1 + 2; console.log(x);` がVMで動作。cargo test 6/6通過。
 - Phase 3 最小実装完了: `src/capi.rs` (`bang_run` C ABI)、`[lib]crate-type=["rlib","staticlib"]`、`go/bang-host` (cgoで静的libリンク、`bang run <file>`)。WSLで `./bang run examples/hello.js` → `3`。cargo test 6/6維持。
 
+## 2026/10/06/(utc)/02/10/00 [natsune](v4) Phase 4 実装 (制御構文・関数・スコープ)
+
+- AST/パーサに if-else / while / break / continue / 関数宣言 / return / 代入 (`x = v`) / 論理演算 (短絡) を追加。未対応構文は明示エラーのまま。
+- コンパイラにジャンプパッチ (Jump/JumpIfFalse/JumpIfFalseKeep/JumpIfTrueKeep) とループ内 break/continue のネスト対応を追加。
+- VM: フレームスタック、`Rc<RefCell<HashMap>>` のスコープ連鎖によるレキシカルスコープ/クロージャ/再帰、引数数検証、Host ABI 境界用の `StrHost` 値を追加。
+- debug 6件: oxc 0.153 API差異 (AssignmentExpression.left / FunctionBody.statements / diagnostics)、jump patch漏れの panic 化、借用エラー、再帰テストの期待値誤り、cgo静的libのGoキャッシュ不更新。
+- 検証: cargo test 24/24。新設 `scripts/test.sh`・`scripts/e2e.sh` で Rust(staticlib経路)と Go Host の両経路が examples/*.js で一致。README/SPEC §4/§5/ES2022.md を更新。
+- 次: Phase 4 継続 (for/switch/配列/オブジェクトリテラル/組み込みオブジェクト)、テストの Test262 段階導入。
+
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。

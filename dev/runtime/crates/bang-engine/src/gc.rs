@@ -1,10 +1,14 @@
 //! Mark-Sweep GC ヒープと JS値表現。
-//! JSValue のうち文字列・オブジェクトはヒープ上に管理し、ルート (VMスタック・環境) から
-//! 到達性で回収する。
+//! JSValue のうち文字列・オブジェクト・関数はヒープ上に管理し、ルート (VMスタック・
+/// フレーム環境・グローバル環境) から到達性で回収する。
 
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
-/// GC管理下のJS値。Str/Obj はヒープインデックス。
+use crate::vm::{Env, Op};
+
+/// GC管理下のJS値。Str/Obj/Func はヒープインデックス。
+/// StrHost は Host ABI 境界専用 (GC管理外) のRust側文字列。
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Undefined,
@@ -13,7 +17,9 @@ pub enum Value {
     Number(f64),
     Str(u32),
     Obj(u32),
+    Func(u32),
     Builtin(Builtin),
+    StrHost(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,9 +27,33 @@ pub enum Builtin {
     ConsoleLog,
 }
 
+impl Builtin {
+    pub fn module(&self) -> &'static str {
+        match self {
+            Builtin::ConsoleLog => "console",
+        }
+    }
+
+    pub fn operation(&self) -> &'static str {
+        match self {
+            Builtin::ConsoleLog => "log",
+        }
+    }
+}
+
+/// ユーザー関数。クロージャは生成時のスコープ連鎖 (innermost → globals) を保持する。
+#[derive(Debug)]
+pub struct FuncData {
+    pub name: String,
+    pub params: Vec<String>,
+    pub code: Rc<Vec<Op>>,
+    pub env: Vec<Env>,
+}
+
 enum Cell {
     Str(String),
     Obj(BTreeMap<String, Value>),
+    Func(Rc<FuncData>),
 }
 
 struct GcCell {
@@ -48,6 +78,10 @@ impl Heap {
         self.alloc(Cell::Obj(fields))
     }
 
+    pub fn alloc_func(&mut self, f: Rc<FuncData>) -> Value {
+        self.alloc(Cell::Func(f))
+    }
+
     fn alloc(&mut self, val: Cell) -> Value {
         let idx = self
             .cells
@@ -57,13 +91,13 @@ impl Heap {
                 self.cells.push(None);
                 self.cells.len() - 1
             });
-        let is_str = matches!(val, Cell::Str(_));
+        let v = match &val {
+            Cell::Str(_) => Value::Str(idx as u32),
+            Cell::Obj(_) => Value::Obj(idx as u32),
+            Cell::Func(_) => Value::Func(idx as u32),
+        };
         self.cells[idx] = Some(GcCell { marked: false, val });
-        if is_str {
-            Value::Str(idx as u32)
-        } else {
-            Value::Obj(idx as u32)
-        }
+        v
     }
 
     pub fn get_str(&self, v: &Value) -> Option<&str> {
@@ -86,19 +120,45 @@ impl Heap {
         }
     }
 
+    pub fn get_func(&self, v: &Value) -> Option<Rc<FuncData>> {
+        match v {
+            Value::Func(i) => match &self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Func(f),
+                    ..
+                }) => Some(f.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     pub fn mark_value(&mut self, v: &Value) {
         match v {
-            Value::Str(i) | Value::Obj(i) => {
+            Value::Str(i) | Value::Obj(i) | Value::Func(i) => {
                 if let Some(cell) = &mut self.cells[*i as usize] {
                     if cell.marked {
                         return;
                     }
                     cell.marked = true;
-                    if let Cell::Obj(fields) = &cell.val {
-                        let refs: Vec<Value> = fields.values().cloned().collect();
-                        for r in refs {
-                            self.mark_value(&r);
+                    match &cell.val {
+                        Cell::Obj(fields) => {
+                            let refs: Vec<Value> = fields.values().cloned().collect();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
                         }
+                        Cell::Func(f) => {
+                            let refs: Vec<Value> = f
+                                .env
+                                .iter()
+                                .flat_map(|env| env.borrow().values().cloned().collect::<Vec<_>>())
+                                .collect();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
+                        }
+                        Cell::Str(_) => {}
                     }
                 }
             }
