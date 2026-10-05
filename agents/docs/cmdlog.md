@@ -25,6 +25,7 @@
 | 2026/10/05/(utc)/04/30/00 | hirune | PTR拒否・cache階層・不達時fallbackを記録 | ok |
 | 2026/10/06/(utc)/00/00/00 | hirune | spec-observability.md作成、overview/webへ反映、記録のみ方針を確定 | ok |
 | 2026/10/06/(utc)/00/05/00 | hirune | handoff-wifi.md作成、WiFi実装を別セッションへ引継ぎ | ok |
+| 2026/10/06/(utc)/00/10/00 | hirune | spec-decisions.md(決定済集約)+spec-open.md(未決定清单)作成、overview参照更新 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
@@ -104,3 +105,9 @@
 | 2026/10/06/(utc)/04/50/00 | suzune | PLAN §10.2 効果分類表・§10.5 実装状況・SPEC §6 参照透過を追記、README 更新 | ok |
 | 2026/10/06/(utc)/04/52/00 | suzune | agents-log/misslog/CHANGELOG 追記、commit | ok |
 | 2026/10/06/(utc)/03/05/00 | haru | firefox snap再インストール完了。~snap/firefoxを118MBでbackup→snap remove→snap install→mount spec再生成でhostfs/usr/share/fontsのbind mountが出現→snap内 fc-list:lang=ja=81件。backupからユーザーデータ復元・chown。firefox起動し窓IsViewable、ユーザー確認で日本語も正常 | ok |
+| 2026/10/06/(utc)/05/05/00 | suzune | PLAN.md に「実装順序 (2026/10/06 決定)」節を追加 (par Phase4 保留・enum+match を次) | ok |
+| 2026/10/06/(utc)/05/08/00 | suzune | PLAN.md に §10.0「参照モデル (確定・言語レベル)」を新設 | ok |
+| 2026/10/06/(utc)/05/12/00 | suzune | SPEC.md §11 未決3を列挙型・match の仕様質問項目に展開 (未決のため本文には書かない) | ok |
+| 2026/10/06/(utc)/05/15/00 | suzune | 自分の追記行の時刻が hh:mm:ss 形式になっていた不整合を検出、AGENTS.md 規定の hh/mm/ss に正規化 (cmdlog 18行・agents-log 3見出し) | ok |
+| 2026/10/06/(utc)/05/20/00 | suzune | agents-log に決定事項と反映内容を追記、enum/match の仕様はユーザーに確認中として引き継ぎ | ok |
+| 2026/10/06/(utc)/03/30/00 | haru | RPi4ドライバー網羅性調査の開始。read-only調査から入る(実機変更なし) | ok |

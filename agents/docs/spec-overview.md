@@ -1,13 +1,13 @@
 # spec-overview: システム全体構成
 
-関連: spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / spec-observability.md / allowed-binaries.md
+関連: **spec-decisions.md (決定済の集約・最優先)** / spec-open.md (未決定) / spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / spec-observability.md / allowed-binaries.md
 
 ## 系分担
 
 | 系 | 役割 | 技術 | 配置 |
 |---|---|---|---|
-| GPIO | 低レイヤーIO・高速応答 | C++(libgpiod) | 未定(要件待ち) |
-| LAN | AP提供・STA上流・DHCP・NAT | hostapd/dnsmasq/netplan | internet/ |
+| GPIO | 低レイヤーIO・高速応答 | C++(libgpiod) | 未定(要件待ち: spec-open.md A2) |
+| LAN | AP提供・STA上流・DHCP・NAT | hostapd/wpa_supplicant/netplan | internet/ |
 | DNS | 内部権威+転送・強制仲介・cache | Rust(自作) | internet/dns/ |
 | WEB | 公開系 | React TSX+Next.js+Tailwind+Node.js | web/ |
 | news | 静的系 | Astro+React | news/ |
@@ -24,8 +24,13 @@
 - 内部プロセス間は共有メモリ原則 (expresswayが割当管理)。
 - 実機: RPI4 4GB / Ubuntu 24.04.5 aarch64 / alice-server / 192.168.0.14。
 
+## 決定済み/未決定の参照先
+
+- 決定済み要件の集約: agents/docs/spec-decisions.md (最優先)
+- 未決定清单: agents/docs/spec-open.md
+
 ## 開発順序
 
 1. 土台 2. LAN 3. DNS 4. sign 5. expressway 6. management・storage 7. web・news 8. Tunnel配線
 
-注: LAN技術(hostapd/dnsmasq/netplan)は計画。実機未導入。web/・news/は未作成。internet/配下の詳細配置は担当分担と調整中。ログ・監視はspec-observability.md参照。
+注: LAN技術(hostapd/wpa_supplicant/netplan)は計画。実機未導入。web/・news/は未作成。internet/配下の詳細配置は担当分担と調整中。ログ・監視はspec-observability.md参照。未決定はspec-open.md参照。
