@@ -207,3 +207,11 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - 確認事項8件の回答受領: 名称=Bang!/CLI=bang、C ABI接続、初版=最初からVM、GC=Mark-Sweep、パーサ=既存crate(→Bang内部AST変換)、TS=独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。
 - `dev/runtime/PLAN.md` をv0.2に更新 (決定事項0.1表を反映)、`ES2022.md`・`SPEC.md` (章立て) を作成。Phase 0完了見込み、次はPhase 1 (既存crate導入・Bang内部AST変換層)。
+
+## 2026/10/06/(utc)/00/45/00 [natsune](v4) Phase 1 実装開始
+
+- WSLにrustup (rustc 1.99.0 stable) と Go 1.27.0 をuser-local導入 (sudo不使用・cmdlogに記録済み)。
+- `crates/bang-engine` を scaffold: oxc_parser で解析し Bang 内部 AST (`ast.rs`) へ正規化する層 (`parser.rs`) を実装。
+- 初版で未対応の構文・式は明示エラーで返す方針 (段階拡張)。
+- 検証: WSLで `cargo build` 成功、`cargo test` 3/3通過 (parse_hello_call / parse_var_decl / parse_block)。
+- 次: Phase 2 (バイトコード・VM・Mark-Sweep GC) の設計・実装へ。

@@ -1,0 +1,10 @@
+[package]
+name = "bang-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+oxc_parser = "0"
+oxc_allocator = "0"
+oxc_span = "0"
+oxc_ast = "0"

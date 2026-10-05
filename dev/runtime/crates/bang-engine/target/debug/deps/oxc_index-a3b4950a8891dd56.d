@@ -1,0 +1,10 @@
+/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/runtime/crates/bang-engine/target/debug/deps/oxc_index-a3b4950a8891dd56.d: /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/lib.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/idxslice.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/indexing.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/macros.rs
+
+/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/runtime/crates/bang-engine/target/debug/deps/liboxc_index-a3b4950a8891dd56.rlib: /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/lib.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/idxslice.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/indexing.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/macros.rs
+
+/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/runtime/crates/bang-engine/target/debug/deps/liboxc_index-a3b4950a8891dd56.rmeta: /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/lib.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/idxslice.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/indexing.rs /home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/macros.rs
+
+/home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/lib.rs:
+/home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/idxslice.rs:
+/home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/indexing.rs:
+/home/nekomakura/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/oxc_index-5.0.0/src/macros.rs:
