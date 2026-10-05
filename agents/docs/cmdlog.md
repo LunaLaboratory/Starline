@@ -60,3 +60,4 @@
 | 2026/10/06/(utc)/01/00/00 | natsune | target/誤コミットをmisslogに記録・AGENTS指示待ち | ok |
 | 2026/10/06/(utc)/01/10/00 | natsune | .gitignore追加+git rm --cachedでtarget/除去コミット、復旧完了 | ok |
 | 2026/10/06/(utc)/01/30/00 | natsune | Phase 2最小実装: gc.rs(Mark-Sweep)・compiler.rs・vm.rs(値スタック+Hostトレイト)を追加、cargo test 6/6通過 | ok |
+| 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |

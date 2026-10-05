@@ -222,3 +222,17 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。
 - 復旧案: `.gitignore` に `/target` 追加 → `git rm -r --cached` で target を除去 → commit。ユーザー指示後に実施する。misslogにも記録済み。
+
+## 2026/10/06/(utc)/01/01/38 [haru](v1) RPIメンテナンス用セッション開始
+
+- 新規固有名 [haru](v1) を agentslist に登録。作業領域はRPIメンテナンス (`agents/tools/rpi-exec.py` 経由の実機確認・整備)。
+- 直近状況: natsune(v4)がdev/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
+- ユーザー確認: 今回のメンテナンス範囲 (稼働確認のみ/apt更新/サービス確認/netplan確認等) を確認してから作業開始。
+- 未コミット状態: `skills/rpi-ssh/SKILL.md` のユーザー追記と `.gitignore` 新規が残っている (ユーザー領域のため haru は add しない)。
+
+## 2026/10/06/(utc)/01/01/38 [haru](v1) RPIメンテナンス用セッション開始
+
+- 新規固有名 [haru](v1) を agentslist に登録。作業領域はRPIメンテナンス (`agents/tools/rpi-exec.py` 経由の実機確認・整備)。
+- 直近状況: natsune(v4)がdev/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
+- ユーザー確認: 今回のメンテナンス範囲 (稼働確認のみ/apt更新/サービス確認/netplan確認等) を確認してから作業開始。
+- 未コミット状態: `skills/rpi-ssh/SKILL.md` のユーザー追記と `.gitignore` 新規が残っている (ユーザー領域のため haru は add しない)。
