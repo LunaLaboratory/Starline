@@ -73,7 +73,11 @@ pub enum IrSNode {
         target: IrE,
         value: IrE,
     },
-    Law(IrE),
+    Law {
+        cond: IrE,
+        /// 条件式の正規形 (違反メッセージ用)。
+        src: String,
+    },
     Unsafe(IrBlock),
     ParBlock(IrBlock),
     ParFor {
@@ -442,16 +446,18 @@ impl Lower {
         let n = b.stmts.len();
         for (i, s) in b.stmts.iter().enumerate() {
             let exp = if i + 1 == n { expected } else { None };
-            stmts.push(self.lower_stmt(s, exp)?);
+            if let Some(ls) = self.lower_stmt(s, exp)? {
+                stmts.push(ls);
+            }
         }
         self.scopes.pop();
         Ok(IrBlock { stmts })
     }
 
-    fn lower_stmt(&mut self, s: &Sp<Stmt>, expected: Option<&SemTy>) -> Result<IrS, IrError> {
+    fn lower_stmt(&mut self, s: &Sp<Stmt>, expected: Option<&SemTy>) -> Result<Option<IrS>, IrError> {
         let line = s.line;
         let col = s.col;
-        let mk = |node: IrSNode| IrS { node, line, col };
+        let mk = |node: IrSNode| Some(IrS { node, line, col });
         match &s.node {
             Stmt::Let {
                 mutable,
@@ -482,7 +488,22 @@ impl Lower {
             }
             Stmt::Law(e) => {
                 let (ie, _) = self.lower_expr(e, Some(&SemTy::Bool))?;
-                Ok(mk(IrSNode::Law(ie)))
+                // v0.1静的検査: 定数式は畳み込む。真なら消去、偽ならコンパイルエラー。
+                match const_eval(&ie) {
+                    Some(Const::Bool(true)) => return Ok(None),
+                    Some(Const::Bool(false)) => {
+                        return self.err(
+                            e.line,
+                            e.col,
+                            format!("law never holds: {}", crate::fmt::format_expr(e)),
+                        );
+                    }
+                    _ => {}
+                }
+                Ok(mk(IrSNode::Law {
+                    cond: ie,
+                    src: crate::fmt::format_expr(e),
+                }))
             }
             Stmt::Unsafe(b) => Ok(mk(IrSNode::Unsafe(self.lower_block(b, expected)?))),
             Stmt::ParBlock(b) => Ok(mk(IrSNode::ParBlock(self.lower_block(b, expected)?))),
@@ -546,6 +567,75 @@ impl Lower {
     /// 代入対象の下ろし (型は値側とcheckerが一致保証済み)。
     fn lower_expr_place(&mut self, e: &Sp<Expr>) -> Result<(IrE, SemTy), IrError> {
         self.lower_expr(e, None)
+    }
+}
+
+/// 定数値 (law静的検査用)。
+#[derive(Debug, Clone, PartialEq)]
+enum Const {
+    Int(i64),
+    Float(f64),
+    Bool(bool),
+}
+
+/// IR式の定数畳み込み。非定数ならNone。
+fn const_eval(e: &IrE) -> Option<Const> {
+    match &e.node {
+        IrENode::Int(v) => Some(Const::Int(*v)),
+        IrENode::Float(v) => Some(Const::Float(*v)),
+        IrENode::Bool(b) => Some(Const::Bool(*b)),
+        IrENode::Unary { op, expr } => {
+            let v = const_eval(expr)?;
+            match (op, v) {
+                (UnOp::Neg, Const::Int(i)) => Some(Const::Int(-i)),
+                (UnOp::Neg, Const::Float(f)) => Some(Const::Float(-f)),
+                (UnOp::Not, Const::Bool(b)) => Some(Const::Bool(!b)),
+                _ => None,
+            }
+        }
+        IrENode::Binary { op, lhs, rhs } => {
+            let oc = (*op).clone();
+            let l = const_eval(lhs)?;
+            let r = const_eval(rhs)?;
+            let num = |c: &Const| match c {
+                Const::Int(i) => Some(*i as f64),
+                Const::Float(f) => Some(*f),
+                _ => None,
+            };
+            match (oc, l, r) {
+                (BinOp::Add, Const::Int(a), Const::Int(b)) => Some(Const::Int(a + b)),
+                (BinOp::Sub, Const::Int(a), Const::Int(b)) => Some(Const::Int(a - b)),
+                (BinOp::Mul, Const::Int(a), Const::Int(b)) => Some(Const::Int(a * b)),
+                (BinOp::Div, Const::Int(a), Const::Int(b)) => {
+                    if b == 0 {
+                        None
+                    } else {
+                        Some(Const::Int(a / b))
+                    }
+                }
+                (BinOp::Mod, Const::Int(a), Const::Int(b)) => {
+                    if b == 0 {
+                        None
+                    } else {
+                        Some(Const::Int(a % b))
+                    }
+                }
+                (BinOp::Add, l, r) => Some(Const::Float(num(&l)? + num(&r)?)),
+                (BinOp::Sub, l, r) => Some(Const::Float(num(&l)? - num(&r)?)),
+                (BinOp::Mul, l, r) => Some(Const::Float(num(&l)? * num(&r)?)),
+                (BinOp::Div, l, r) => Some(Const::Float(num(&l)? / num(&r)?)),
+                (BinOp::Eq, l, r) => Some(Const::Bool(l == r)),
+                (BinOp::Ne, l, r) => Some(Const::Bool(l != r)),
+                (BinOp::Lt, l, r) => Some(Const::Bool(num(&l)? < num(&r)?)),
+                (BinOp::Gt, l, r) => Some(Const::Bool(num(&l)? > num(&r)?)),
+                (BinOp::Le, l, r) => Some(Const::Bool(num(&l)? <= num(&r)?)),
+                (BinOp::Ge, l, r) => Some(Const::Bool(num(&l)? >= num(&r)?)),
+                (BinOp::Or, Const::Bool(a), Const::Bool(b)) => Some(Const::Bool(a || b)),
+                (BinOp::And, Const::Bool(a), Const::Bool(b)) => Some(Const::Bool(a && b)),
+                _ => None,
+            }
+        }
+        _ => None,
     }
 }
 
@@ -629,5 +719,19 @@ mod tests {
     fn result_lower() {
         let p = ir("struct E\n    c: i32\nfn f(x: i32) -> Result[i32, E]\n    if x == 0\n        return Err(E { c: 1 })\n    Ok(x)\n");
         assert_eq!(p.fns.len(), 1);
+    }
+
+    #[test]
+    fn law_const_true_erased() {
+        let p = ir("fn f()\n    law 10 > 0\n    print(1)\n");
+        assert!(p.fns[0].body.stmts.len() == 1);
+    }
+
+    #[test]
+    fn law_const_false_rejected() {
+        let items = parse(lex("fn f()\n    law 1 > 2\n    print(1)\n").unwrap()).unwrap();
+        check(&items).unwrap();
+        let e = lower(&items).unwrap_err();
+        assert!(e.to_string().contains("law never holds"));
     }
 }

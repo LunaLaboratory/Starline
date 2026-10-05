@@ -665,10 +665,11 @@ impl Codegen {
                 self.emit(&format!("store {lt} {v}, ptr {a}"), ctx);
                 Ok(())
             }
-            IrSNode::Law(e) => {
-                let (v, _) = self.eval(e, ctx)?;
+            IrSNode::Law { cond, src } => {
+                let (v, _) = self.eval(cond, ctx)?;
                 let ok_l = self.lbl();
                 let trap_l = self.lbl();
+                self.emit(&format!("; law: {src}"), ctx);
                 self.emit(&format!("br i1 {v}, label %{}, label %{}", &ok_l[1..], &trap_l[1..]), ctx);
                 self.emit_label(&trap_l);
                 self.emit("call void @llvm.trap()", ctx);

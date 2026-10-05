@@ -161,3 +161,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - debug: 静的関数化 (借用整理)、`par for` 複合ヘッダの列基準修正。
 - 制限: コメントは保持しない (字句段階で破棄)。将来対応として記録。
 - `cargo test` 46/46、警告なし。
+
+## 2026/10/05/(utc)/17/20/00 [suzune] law静的検査完成・test48件通過
+
+- lowering時に定数式を畳み込み: 真なら消去、偽ならコンパイルエラー (`law never holds`)。
+- 違反メッセージに条件式の正規形を表示 (`law violated: b != 0`)。LLVM側にもコメント出力。
+- debug: replaceAll巻き込みによる括弧崩れをclosure包摂で解消。`cargo test` 48/48、警告なし。law demoを実行・LLVM検証済み。

@@ -536,11 +536,11 @@ impl<'a> Interp<'a> {
                 self.write_place(target, v)?;
                 Ok(None)
             }
-            IrSNode::Law(e) => {
-                let v = self.eval(e)?;
+            IrSNode::Law { cond, src } => {
+                let v = self.eval(cond)?;
                 match v {
                     Val::Bool(true) => Ok(None),
-                    Val::Bool(false) => Err(rt("law violated".into())),
+                    Val::Bool(false) => Err(rt(format!("law violated: {src}"))),
                     _ => Err(rt("law must be bool".into())),
                 }
             }
@@ -763,7 +763,9 @@ mod tests {
     fn law_violation() {
         let r = run_src("fn div(a: i32, b: i32) -> i32\n    law b != 0\n    a / b\nfn main()\n    print(div(10, 0))\n");
         assert!(r.is_err());
-        assert!(r.unwrap_err().contains("law violated"));
+        let msg = r.unwrap_err();
+        assert!(msg.contains("law violated"), "{msg}");
+        assert!(msg.contains("b != 0"), "{msg}");
     }
 
     #[test]

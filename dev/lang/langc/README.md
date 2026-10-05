@@ -11,6 +11,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] interp (`src/interp.rs`): ツリーウォーク実行器。`langc --run` でhello等が実行できる。`cargo test` で検証。
 - [x] codegen (`src/codegen.rs`): Lang IR→LLVM IRテキスト。`langc --emit-llvm` で `.ll` を出す。`cargo test` で検証。
 - [x] fmt (`src/fmt.rs`): AST正規形出力。`langc --fmt`。冪等性をテスト。コメント保持は将来対応。
+- [x] law静的検査 (`src/ir.rs` const_eval): 定数式は畳み込み、真なら消去、偽ならコンパイルエラー。違反時は条件式を表示。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行

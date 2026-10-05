@@ -311,6 +311,11 @@ pub fn format(items: &[Item]) -> String {
     f.out
 }
 
+/// 式1つの正規形 (law条件の表示用)。
+pub fn format_expr(e: &Sp<Expr>) -> String {
+    Fmt::expr(e, 0, false)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
