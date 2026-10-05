@@ -28,3 +28,4 @@
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録
 - 2026-10-05: 根幹9項目確定 (所有権・LLVM・par・Result・parser等) をSYNTAX v0.3・PLANに記録
 - 2026-10-05: AGENTS制約12追加 (長期実装の継続方式)。citrusc着手: lexer完成・test8件通過
+- 2026-10-05: citrusc parser完成 (AST+再帰下降/Pratt)・test15件通過・build警告なし

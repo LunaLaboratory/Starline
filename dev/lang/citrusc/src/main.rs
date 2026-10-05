@@ -1,22 +1,44 @@
 //! citrusc: Citrusコンパイラ (Rust実装 v0.1作製中)。
 //!
-//! 進捗: lexer完成。次はparser (再帰下降+Pratt)。
+//! 進捗: lexer・parser完成。次は型検査・所有権検査。
 
+mod ast;
 mod lexer;
+mod parser;
 
 fn main() {
-    let path = std::env::args().nth(1).unwrap_or_else(|| {
-        eprintln!("usage: citrusc <file.ctr>");
+    let args = std::env::args().skip(1);
+    let mut file = None;
+    let mut dump_ast = false;
+    for a in args {
+        if a == "--ast" {
+            dump_ast = true;
+        } else if file.is_none() {
+            file = Some(a);
+        }
+    }
+    let path = file.unwrap_or_else(|| {
+        eprintln!("usage: citrusc [--ast] <file.ctr>");
         std::process::exit(2);
     });
     let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {
         eprintln!("cannot read {path}: {e}");
         std::process::exit(1);
     });
-    match lexer::lex(&src) {
-        Ok(toks) => {
-            for t in toks {
-                println!("{}:{} {:?}", t.line, t.col, t.tok);
+    let toks = match lexer::lex(&src) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("{e}");
+            std::process::exit(1);
+        }
+    };
+    match parser::parse(toks) {
+        Ok(items) => {
+            println!("ok: {} items", items.len());
+            if dump_ast {
+                for it in &items {
+                    println!("{it:#?}");
+                }
             }
         }
         Err(e) => {

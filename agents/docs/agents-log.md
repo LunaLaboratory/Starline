@@ -110,3 +110,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - toolchain確認: cargo/rustc 1.98.1あり、llvm-configはWin/WSLともなし。backendは後段にし frontend先行。
 - `dev/lang/citrusc` (bin crate、--vcs none) を作成。lexer実装 (改行終端・行継続・独自記号) + test8件。
 - debug: 文字列閉じ引用符漏れを修正し `cargo test` 8/8通過、`hello.ctr` の字句出し確認。次はparser (再帰下降+Pratt)。
+
+## 2026/10/05/(utc)/13/10/00 [suzune] citrusc parser完成・test15件通過
+
+- `src/ast.rs` (AST・位置付き) + `src/parser.rs` (再帰下降+Pratt) を実装。例8件相当・優先順位・`law`/`par`/`unsafe`・Result/`?`・構造体リテラル対応。
+- 実装上の確定: 波括弧なしブロックは字下げ列で区切る (SYNTAX原則2の厳密化、要追認)。
+- debug: 警告1件 (`mut` 不要) を修正。`cargo test` 15/15、`cargo build` 警告なし・exit 0。hello/point両例がparse通過。次は型検査・所有権検査。
