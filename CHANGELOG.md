@@ -14,3 +14,4 @@
 - 2026-10-05: エージェント固有名制度を追加、[main](v1)→[hirune](v2)を登録
 - 2026-10-05: 技術スタック決定 (C++/Go/Rust/TS) をMEMORYに記録
 - 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
+- 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映

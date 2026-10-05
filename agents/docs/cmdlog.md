@@ -18,3 +18,5 @@
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/34/00 | suzune | lang方針確定を受けPLAN.md確定内容に更新、MEMORY・CHANGELOG・agents-log追記 | ok |
+| 2026/10/05/(utc)/11/34/01 | suzune | dev/lang+ログのみgit addしcommit (他者変更に不干渉) | ok |

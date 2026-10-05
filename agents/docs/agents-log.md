@@ -53,3 +53,8 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - [hirune](v2) → [suzune](v3) で引継ぎ。作業領域は `dev/lang/`。
 - `dev/lang/` は空、`dev/runtime/` も空、README空を確認。要件未定のため、まず `dev/lang/PLAN.md` に計画草案を作成し、ユーザーに未決事項を確認する。
 - 技術スタック(MEMORY: C++/Go/Rust/TS、RPi4実機あり)を前提に、実装言語・ターゲット・パーサ方針を候補提示する。
+
+## 2026/10/05/(utc)/11/34/00 [suzune] lang方針確定・PLAN反映
+
+- ユーザー回答: 用途=C-likeシステム言語、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。
+- `dev/lang/PLAN.md` の前提・ゴール・Phase 3/5・技術選定・確認事項を確定内容に更新。次はPhase 0 (SPEC章立て・バックエンド選定)。
