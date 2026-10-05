@@ -26,6 +26,7 @@
 | 2026/10/06/(utc)/00/00/00 | hirune | spec-observability.md作成、overview/webへ反映、記録のみ方針を確定 | ok |
 | 2026/10/06/(utc)/00/05/00 | hirune | handoff-wifi.md作成、WiFi実装を別セッションへ引継ぎ | ok |
 | 2026/10/06/(utc)/00/10/00 | hirune | spec-decisions.md(決定済集約)+spec-open.md(未決定清单)作成、overview参照更新 | ok |
+| 2026/10/06/(utc)/00/15/00 | hirune | research-notes.md作成 (napi-rs・ap0方式の調査)、spec-open更新 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
 | 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
 | 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |

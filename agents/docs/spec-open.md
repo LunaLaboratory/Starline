@@ -4,10 +4,10 @@ decision-spec 编写后的待决清单。优先级按影响范围排序。
 
 ## A. 阻塞实现(需尽快决定)
 
-1. expresswayの言語binding: Rust製コネクタをNode/Go/C++へどう公開するか (C ABI + FFI / gRPC over Unix socket / napi)。現状Node.jsからの直接shm利用は非自明で、実質socketかFFI経由になる見込み
+1. expresswayの言語binding: Rust製コネクタをNode/Go/C++へどう公開するか。調査済み → research-notes.md 参照。推奨は napi-rs addon (主) + Unix socket (fallback)。要ユーザーの確定
 2. GPIO系の要件: 何resco什么をどの速度で駆動するか。未確定のためC++の配置先が未決
 3. Go 並列処理系の担当領域: DNSの転送並列か、storage転送か。API系の役割分担が未定義
-4. LAN系コンポーネントの線): hostapd + wpa_supplicant + netplan を使うか、自作AwardsAWifi実装か。spec-overviewは hostapd/dnsmasq/netplan を前提にしているが、自作方針との整合が未確認
+4. LAN系コンポーネントの線): hostapd + wpa_supplicant + netplan を使うか、自作AwardsAWifi実装か。spec-overviewは hostapd/dnsmasq/netplan を前提にしているが、自作方針との整合が未確認。WiFiは hostapd+ap0 仮想インターフェース方式が標準 (research-notes.md §2)。DHCP自作は確定済
 
 ## B. DNS詳細
 

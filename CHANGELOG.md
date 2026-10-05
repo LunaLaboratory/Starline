@@ -26,6 +26,7 @@
 - 2026-10-06: spec-observability.md 作成(ログ・監視)、/management/webui をspec，反映
 - 2026-10-06: handoff-wifi.md 作成、WiFi実装を別セッションへ引継ぎ。本セッションは意思決定・仕様策定に専念
 - 2026-10-06: spec-decisions.md (決定済集約) と spec-open.md (未決定清单) を作成。overview から参照
+- 2026-10-06: research-notes.md 作成 (napi-rs推奨・ap0方式)、spec-open/spec-overview から参照
 - 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
 - 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
 - 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
