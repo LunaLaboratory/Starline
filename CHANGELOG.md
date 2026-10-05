@@ -43,6 +43,7 @@
 - 2026-10-05: law静的検査完成 (定数畳み込み・消去・条件表示)・test48件通過
 - 2026-10-05: SPEC初版・fib例・codegen修正・test49件通過・5例ネイティブ一致
 - 2026-10-05: 耐性テスト・ARM64 object検証・test52件通過
+- 2026-10-05: print拡張 (構造体・Resultネイティブ表示)・6例interp/ネイティブ一致
 - 2026-10-05: [natsune](v4) セッション開始。dev/runtime でRust+GoによるJS・TSランタイム構築を担当 (要件確認中)
 - 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`dev/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
 - 2026-10-05: 確認事項8件の回答受領。Bang!/bang・C ABI・最初からVM・Mark-Sweep・既存crate+Bang内部AST・TS独自・Test262段階必須・WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md草案を作成

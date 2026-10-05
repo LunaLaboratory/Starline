@@ -15,6 +15,7 @@ LangコンパイラのRust実装。SYNTAX.md・PLAN.mdに基づく (旧Citrusか
 - [x] SPEC (`dev/lang/SPEC.md`): v0.1仕様書。未決・要追認つき。
 - [x] 耐性テスト (`src/fuzz.rs`): 破壊的入力300種・深いネストでpanicなしを検証。
 - [x] ARM64検証: `lang-llvm-check.py --triple aarch64-unknown-linux-gnu` で5例がAArch64 ELF object化 (e_machine=183確認)。
+- [x] print拡張: 構造体・Resultのネイティブ表示 (raw系runtime関数)。6例でinterpと完全一致。
 - [ ] ネイティブコンパイル (LLVM toolchain未導入のため後段。runtime.cも要作成)。
 
 ## ビルド・実行

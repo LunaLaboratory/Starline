@@ -1,0 +1,17 @@
+struct P
+    x: i32
+    y: i32
+
+struct E
+    c: i32
+
+fn f(x: i32) -> Result[i32, E]
+    if x == 0
+        return Err(E { c: 7 })
+    Ok(x)
+
+fn main()
+    let p = P { x: 1, y: 2 }
+    print(p)
+    print(f(3))
+    print(f(0))

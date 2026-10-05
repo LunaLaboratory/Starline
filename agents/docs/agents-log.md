@@ -181,6 +181,13 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - ARM64: `lang-llvm-check.py --triple aarch64-unknown-linux-gnu` で5例がAArch64 ELF object化 (e_machine=183確認)。
 - `cargo test` 52/52、警告なし。
 
+## 2026/10/05/(utc)/19/00/00 [suzune] print拡張 (構造体・Result)・examples/show
+
+- ネイティブprintを構造体 (`Name { f: v }`)・Result (`Ok(v)`/`Err(e)`) に拡張。raw系runtime関数 (`lang_print_*_raw`・`lang_print_nl`) を追加。
+- `examples/show.lang` 追加。6例 (hello/own/point/result/fib/show) でネイティブ・interp出力が完全一致。
+- 副産物: 宣言漏れ (`lang_print_nl`) とraw/改行関数の取り違えを実検証が検出・修正。
+- `cargo test` 52/52、警告なし。ARM64 object化も継続確認。
+
 ## 2026/10/05/(utc)/17/21/00 [natsune](v4) 新規セッション開始 (dev/runtime)
 
 - [suzune](v3) → [natsune](v4) で引継ぎ。作業領域は `dev/runtime/` (現状空)。

@@ -446,6 +446,132 @@ impl Codegen {
         }
     }
 
+    fn emit_raw_literal(&mut self, s: &str, ctx: &mut FnCtx) {
+        let (g, len) = self.str_global_bytes(s);
+        let p = self.tmp();
+        self.emit(
+            &format!("{p} = getelementptr inbounds [{l} x i8], ptr {g}, i32 0, i32 0", l = len + 1),
+            ctx,
+        );
+        self.emit(
+            &format!("call void @lang_print_raw(ptr {p}, i64 {len})"),
+            ctx,
+        );
+    }
+
+    /// 改行なし文字列用のglobalを積む。
+    fn str_global_bytes(&mut self, s: &str) -> (String, usize) {
+        let bytes = s.as_bytes().to_vec();
+        let n = self.str_n;
+        self.str_n += 1;
+        let name = format!("@.str.{n}");
+        let len = bytes.len() + 1;
+        let mut with_nul = bytes.clone();
+        with_nul.push(0);
+        self.globals.push(format!(
+            "{name} = private unnamed_addr constant [{len} x i8] c\"{}\"\n",
+            llvm_escape(&with_nul)
+        ));
+        (name, bytes.len())
+    }
+
+    /// 改行なしで値を表示する (構造体表示の内側用)。
+    fn print_value(&mut self, v: &str, ty: &SemTy, ctx: &mut FnCtx) -> Result<(), CodegenError> {
+        let line = 0;
+        let col = 0;
+        match ty {
+            SemTy::I32 => {
+                let r = self.tmp();
+                self.emit(&format!("{r} = sext i32 {v} to i64"), ctx);
+                self.emit(&format!("call void @lang_print_i64_raw(i64 {r})"), ctx);
+            }
+            SemTy::U32 => {
+                let r = self.tmp();
+                self.emit(&format!("{r} = zext i32 {v} to i64"), ctx);
+                self.emit(&format!("call void @lang_print_i64_raw(i64 {r})"), ctx);
+            }
+            SemTy::I64 | SemTy::U64 => {
+                self.emit(&format!("call void @lang_print_i64_raw(i64 {v})"), ctx);
+            }
+            SemTy::F64 => {
+                self.emit(&format!("call void @lang_print_f64_raw(double {v})"), ctx);
+            }
+            SemTy::Bool => {
+                self.emit(&format!("call void @lang_print_bool_raw(i1 {v})"), ctx);
+            }
+            SemTy::Char => {
+                self.emit(&format!("call void @lang_print_char_raw(i32 {v})"), ctx);
+            }
+            SemTy::Str => {
+                let p = self.tmp();
+                self.emit(&format!("{p} = extractvalue {{ ptr, i64 }} {v}, 0"), ctx);
+                let l = self.tmp();
+                self.emit(&format!("{l} = extractvalue {{ ptr, i64 }} {v}, 1"), ctx);
+                self.emit(&format!("call void @lang_print_raw(ptr {p}, i64 {l})"), ctx);
+            }
+            SemTy::Ptr(_) | SemTy::Ref { .. } => {
+                self.emit_raw_literal("<ref>", ctx);
+            }
+            SemTy::Struct(n) => {
+                let fields = self.structs.get(n).cloned().unwrap_or_default();
+                self.emit_raw_literal(&format!("{n} {{ "), ctx);
+                for (i, (fname, fty)) in fields.iter().enumerate() {
+                    if i > 0 {
+                        self.emit_raw_literal(", ", ctx);
+                    }
+                    self.emit_raw_literal(&format!("{fname}: "), ctx);
+                    let fv = self.tmp();
+                    self.emit(
+                        &format!("{fv} = extractvalue {} {v}, {i}", struct_tag(n)),
+                        ctx,
+                    );
+                    self.print_value(&fv, fty, ctx)?;
+                }
+                self.emit_raw_literal(" }", ctx);
+            }
+            SemTy::Generic(n, gs) if n == "Result" && gs.len() == 2 => {
+                let (tt, et) = (
+                    val_ty(&gs[0]).map_err(|e| CodegenError { line, col, msg: e.msg })?,
+                    val_ty(&gs[1]).map_err(|e| CodegenError { line, col, msg: e.msg })?,
+                );
+                let sty = format!("{{ i1, {tt}, {et} }}");
+                let tag = self.tmp();
+                self.emit(&format!("{tag} = extractvalue {sty} {v}, 0"), ctx);                let ok_l = self.lbl();
+                let err_l = self.lbl();
+                let end_l = self.lbl();
+                self.emit(
+                    &format!("br i1 {tag}, label %{}, label %{}", &ok_l[1..], &err_l[1..]),
+                    ctx,
+                );
+                ctx.terminated = true;
+                self.emit_label(&ok_l);
+                ctx.terminated = false;
+                self.emit_raw_literal("Ok(", ctx);
+                let ov = self.tmp();
+                self.emit(&format!("{ov} = extractvalue {sty} {v}, 1"), ctx);
+                self.print_value(&ov, &gs[0], ctx)?;
+                self.emit_raw_literal(")", ctx);
+                self.emit(&format!("br label %{}", &end_l[1..]), ctx);
+                ctx.terminated = true;
+                self.emit_label(&err_l);
+                ctx.terminated = false;
+                self.emit_raw_literal("Err(", ctx);
+                let ev = self.tmp();
+                self.emit(&format!("{ev} = extractvalue {sty} {v}, 2"), ctx);
+                self.print_value(&ev, &gs[1], ctx)?;
+                self.emit_raw_literal(")", ctx);
+                self.emit(&format!("br label %{}", &end_l[1..]), ctx);
+                ctx.terminated = true;
+                self.emit_label(&end_l);
+                ctx.terminated = false;
+            }
+            _ => {
+                return self.err(line, col, "print of this type unsupported in v0.1".into());
+            }
+        }
+        Ok(())
+    }
+
     fn emit_print(&mut self, a: &IrE, ctx: &mut FnCtx) -> Result<(), CodegenError> {
         let line = a.line;
         let col = a.col;
@@ -484,6 +610,10 @@ impl Codegen {
                 let l = self.tmp();
                 self.emit(&format!("{l} = extractvalue {{ ptr, i64 }} {v}, 1"), ctx);
                 self.emit(&format!("call void @lang_print_str(ptr {p}, i64 {l})"), ctx);
+            }
+            SemTy::Struct(_) | SemTy::Generic(..) | SemTy::Ptr(_) | SemTy::Ref { .. } => {
+                self.print_value(&v, &a.ty, ctx)?;
+                self.emit(&format!("call void @lang_print_nl()"), ctx);
             }
             _ => return self.err(line, col, "print of this type unsupported in v0.1".into()),
         }
@@ -932,6 +1062,12 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
     head.push_str("declare void @lang_print_bool(i1)\n");
     head.push_str("declare void @lang_print_char(i32)\n");
     head.push_str("declare void @lang_print_str(ptr, i64)\n");
+    head.push_str("declare void @lang_print_raw(ptr, i64)\n");
+    head.push_str("declare void @lang_print_nl()\n");
+    head.push_str("declare void @lang_print_i64_raw(i64)\n");
+    head.push_str("declare void @lang_print_f64_raw(double)\n");
+    head.push_str("declare void @lang_print_bool_raw(i1)\n");
+    head.push_str("declare void @lang_print_char_raw(i32)\n");
     head.push_str("declare void @llvm.trap()\n\n");
     let mut names: Vec<&String> = prog.structs.keys().collect();
     names.sort();

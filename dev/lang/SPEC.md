@@ -88,7 +88,7 @@ return_stmt = "return" [ expr ] ;
 
 ## 9. ビルトイン
 
-- `print(...)`: 任意引数を表示。構造体・Result等の表示は実行器のみ (codegenは整数・浮動・bool・char・str)。
+- print(...): 任意引数を表示。構造体は `Name { f: v, g: v }`、Resultは `Ok(v)`/`Err(e)` 形式 (interp・ネイティブ共通)。
 - `Ok(v)` / `Err(e)`: `Result` 構築子。型は文脈 (戻り値注釈等) から推論。
 
 ## 10. toolchain (langc)
