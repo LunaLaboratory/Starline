@@ -9,9 +9,9 @@
 
 ## 記憶
 
-- 2026-10-04: 環境再確認。Win11/Python3.14.7/Docker29.8.1、WSL Ubuntu24.04 x86_64、実機RPi4/alice-server/aarch64/eth0のみroutable/wlan0 DOWN/netplan系/tester sudo不可。定型ツール agents/tools/rpi-exec.py 作成
+- 2026-10-04: 環境再確認。Win11/Python3.14.7/Docker29.8.1、WSL Ubuntu24.04 x86_64、実機RPi4/alice-server/aarch64/eth0のみroutable/wlan0 DOWN/netplan系/tester sudo不可(当時。後にsudo付与済み)。定型ツール agents/tools/rpi-exec.py 作成
 - 技術スタック決定: 低レイヤーIO・高速応答=C++、並列処理=Go、サーバー内部高性能部=Rust、メイン管理系=TS(Node.js)
-- NW要件: RPI4単一無線でSTA+AP同時、AP分離・上流へNAT(上流からは1台に見える)、EthernetはAP/STA不使用の直結分離、AP内DNS強制・内部ドメイン優先・未登録は1.1.1.1直問・人気ドメイン永続cache+定期更新
+- NW要件: RPI4単一無線でSTA+AP同時、AP分離・上流へNAT(上流からは1台に見える)、EthernetはAP/STA不使用の直結分離、AP内DNS強制・内部ドメイン優先・未登録は1.1.1.1直問・人気ドメイン永続cache+定期更新(※内部ドメインは後に内外同名に確定)
 - プロキシ: nginx系ではなく秘匿用独自暗号channel(RPI→開発PC)。保留
 - Web: React TSX+Next.js+Tailwind+Node.js、静的系はAstro+React、sign=統合認証、desktop保留、管理UI=/management、/storage=API型クラウドドライブ
 - 追補: STA+AP制約許容、Ethernet=管理SSH専用、DNSはDoT/DoH含め全面仲介、内部ドメイン=nekomakura.space(外部確保済)+Cloudflare Tunnel組込、DNS含め基本全自作(言語は適材選択)、DB共有はRust共有メモリchannel(management/expressway、内部はshm原則、OAuth保留)

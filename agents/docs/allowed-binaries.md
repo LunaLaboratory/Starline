@@ -4,4 +4,4 @@
 
 | 名称 | 用途 | 許可日 | 備考 |
 |---|---|---|---|
-| cloudflare/cloudflared | Cloudflare Tunnel (内外ページ公開) | 2026/10/05 | 公開対象はなし、順次追加 |
+| cloudflare/cloudflared | Cloudflare Tunnel (内外ページ公開) | 2026/10/05/(utc)/04/05/00 | 公開対象はなし、順次追加 |
