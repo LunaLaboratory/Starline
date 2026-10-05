@@ -19,3 +19,4 @@
 - 2026-10-05: 独自言語lang構築開始。`dev/lang/` は空であることを確認。`dev/lang/PLAN.md` 草案v0.1作成、用途A/B/C候補を提示しユーザー確認待ち。[suzune]
 - 2026-10-05: lang方針確定。用途=C-likeシステム言語(汎用・高速・低レイヤー)、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。PLAN.mdに反映。[suzune]
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録。[suzune]
+- 2026-10-05: 根幹9項目確定 (所有権Rust型・LLVM+Citrus IR・par意味論・Result正式・手書きparser・推論規則・ターゲット順序等)。[suzune]

@@ -25,3 +25,4 @@
 - 2026-10-05: 構文たたき台 `dev/lang/SYNTAX.md` 草案v0.1作成
 - 2026-10-05: 参照・ポインタ表記を確定 (`&T`/`&mut T`/`ptr T`/`p^`)
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録
+- 2026-10-05: 根幹9項目確定 (所有権・LLVM・par・Result・parser等) をSYNTAX v0.3・PLANに記録
