@@ -22,3 +22,4 @@
 | 2026/10/05/(utc)/11/34/01 | suzune | dev/lang+ログのみgit addしcommit (他者変更に不干渉) | ok |
 | 2026/10/05/(utc)/11/37/00 | suzune | 書きやすさ方針をPLAN v0.2に追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/11/41/00 | suzune | 構文ベース4案を比較しPLANに追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/49/00 | suzune | 独自構文の検討をPLANに追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
