@@ -1,4 +1,4 @@
-//! citrusc: Citrusコンパイラ (Rust実装 v0.1作製中)。
+//! langc: Langコンパイラ (Rust実装 v0.1作製中)。
 //!
 //! 進捗: lexer・parser完成。次は型検査・所有権検査。
 
@@ -19,7 +19,7 @@ fn main() {
         }
     }
     let path = file.unwrap_or_else(|| {
-        eprintln!("usage: citrusc [--ast] <file.ctr>");
+        eprintln!("usage: langc [--ast] <file.lang>");
         std::process::exit(2);
     });
     let src = std::fs::read_to_string(&path).unwrap_or_else(|e| {

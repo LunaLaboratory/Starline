@@ -1,10 +1,10 @@
-//! Citrus型検査・所有権・借用検査 (v0.1: 基本検査)。
+//! Lang型検査・所有権・借用検査 (v0.1: 基本検査)。
 //!
 //! - 型: プリミティブ・構造体・参照・`ptr`・総称 (`[]`)。整数リテラル既定i32。
 //! - 所有権: move意味論 (非Copy型)、Copy型は整数・浮動・bool・char・unit・共有参照・生ポインタ。
 //! - 借用: 共有×複数または排他×1。loan範囲はholder最終使用までの基本解析。
 //! - `unsafe` 外での生ポインタ参照外しを拒否。ローカル借用のreturnを拒否。
-//! - 戻り値省略は `()` と解釈する (hello.ctr対応。要追認)。
+//! - 戻り値省略は `()` と解釈する (hello.lang対応。要追認)。
 
 use crate::ast::*;
 use std::collections::HashMap;
@@ -1091,7 +1091,7 @@ impl Checker {
         for it in items {
             if let Item::Fn(f) = it {
                 let params = f.params.iter().map(|p| self.from_ast_ty(&p.ty)).collect();
-                // 戻り値省略は `()` と解釈する (hello.ctr対応。要追認)。
+                // 戻り値省略は `()` と解釈する (hello.lang対応。要追認)。
                 let ret = f
                     .ret
                     .as_ref()

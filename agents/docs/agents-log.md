@@ -122,3 +122,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - `src/checker.rs` を実装: 型検査 (単一化・整数既定i32・`Ok`/`Err` 推論) + 所有権 (move/Copy) + 借用検査 (loan範囲・排他/共有) + `unsafe`/`return` 検査。
 - debug 4件: `&mut` 越し読取の自動デeref、`let` holderのretarget順序、借用引数のMove誤認、フィールドCopy性遡及、`&mut` 越し書込許可。`cargo test` 25/25、`cargo build` 警告なし。example4件 (hello/point/result/own) がcheck通過。
 - 要追認2件追加: 戻り値省略=`()` 解釈、列挙型・バリアント未定義。SYNTAX残り確認に記録。
+
+## 2026/10/05/(utc)/14/10/00 [suzune] 言語名Citrus→Langに改名・全域反映
+
+- ユーザー指示により改名。`dev/lang/citrusc`→`dev/lang/langc` (git mv)、拡張子`.ctr`→`.lang`、IR名→Lang IR。
+- PLAN・SYNTAX・crate名・README・srcコメントを統一。履歴表記 (旧Citrus) は残す。ログ類の過去分は書換えない。
+- debug: `cargo test` 25/25、example4件がcheck通過。次はLang IR。
