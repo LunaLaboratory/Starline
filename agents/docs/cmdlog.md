@@ -15,3 +15,6 @@
 | 2026/10/05/(utc)/03/40/00 | main | check-encoding.pyのcp932出力落ち・自己検出を修正、全件OK確認 | ok |
 | 2026/10/05/(utc)/03/45/00 | hirune | AGENTS制約11追加、agentslistに[hirune](v2)登録 | ok |
 | 2026/10/05/(utc)/03/50/00 | hirune | GPIO言語比較調査、技術スタック決定(C++/Go/Rust/TS)をMEMORY記録 | ok |
+| 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
+| 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
+| 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |

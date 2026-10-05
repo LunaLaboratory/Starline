@@ -47,3 +47,9 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - AGENTS制約11(固有名・agentslist・引継ぎ形式)を追加。
 - [main](v1) → [hirune](v2) をagentslistに登録。以降は[hirune]で記録。
+
+## 2026/10/05/(utc)/11/24/00 [suzune] lang構築セッション開始・計画着手
+
+- [hirune](v2) → [suzune](v3) で引継ぎ。作業領域は `dev/lang/`。
+- `dev/lang/` は空、`dev/runtime/` も空、README空を確認。要件未定のため、まず `dev/lang/PLAN.md` に計画草案を作成し、ユーザーに未決事項を確認する。
+- 技術スタック(MEMORY: C++/Go/Rust/TS、RPi4実機あり)を前提に、実装言語・ターゲット・パーサ方針を候補提示する。
