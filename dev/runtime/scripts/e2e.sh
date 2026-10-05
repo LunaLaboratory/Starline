@@ -24,6 +24,7 @@ for f in examples/*.js; do
   b=$(go/bang-host/bang run "$f" 2>&1) || fail=1
   if [ "$a" = "$b" ]; then
     echo "OK (両経路一致)"
+    echo "$a" | sed 's/^/    /'
   else
     echo "MISMATCH"
     echo "--- cargo ---"; echo "$a"

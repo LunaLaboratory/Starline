@@ -65,6 +65,7 @@
 | 2026/10/06/(utc)/01/45/00 | natsune | Phase 3最小実装: capi.rs(C ABI bang_run)・[lib]crate-type静的lib・Go bang-host(cgo)を構築。bang run hello.js で "3" 出力、cargo test 6/6維持 | ok |
 | 2026/10/06/(utc)/02/10/00 | natsune | Phase 4: 制御構文・関数/再帰・レキシカルスコープを実装。debug 6件 (oxc API差異・借用・jump patch漏れ等) を修正。cargo test 24/24、scripts/e2e.sh でRust/Go両経路一致を確認 | ok |
 | 2026/10/06/(utc)/02/15/00 | natsune | 誤生成した空ファイル " head -40" (PowerShellのパイプ誤り由来) を削除 | ok |
+| 2026/10/06/(utc)/02/50/00 | natsune | Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレート・===/typeof/単項・Array/String組み込みを実装。debug 8件修正、cargo test 45/45、e2eで両経路一致 | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |

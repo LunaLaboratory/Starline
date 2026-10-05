@@ -34,9 +34,11 @@ cd dev/runtime/go/bang-host
 
 ## 実装状況 (2026/10/06)
 
-- 構文: 変数宣言/代入/ブロック/if-else/while/break/continue/関数宣言/return
-- 式: 数値/文字列/bool/null/識別子/二項演算/論理演算(短絡)/プロパティアクセス/呼出
+- 構文: 変数宣言/代入(識別子・プロパティ・添字)/ブロック/if-else/while/for/for-in/switch/break/continue/関数宣言/return
+- 式: 数値/文字列/bool/null/識別子/二項演算(算術・比較・===)/論理演算(短絡)/単項(! - typeof)/配列リテラル/オブジェクトリテラル/テンプレートリテラル/プロパティ・添字アクセス/呼出
 - 実行系: 値スタック+フレームスタックVM、レキシカルスコープ(クロージャ)、再帰、Mark-Sweep GC
+- 組み込み: console.log / Array (length・push・pop・join) / String (length・toUpperCase・toLowerCase)
 - Host ABI: `host.call(module, operation, args)`。console.log を実装
 - CLI: `bang run <file.js>` (Go cgo → Rust staticlib)
+- テスト: `cargo test` 45件 (unit 27 + parse 14 + capi 3 + fib例 1)、`scripts/e2e.sh` で Rust/Go 両経路の一致を検証
 - 未実装は明示エラー (黙って無視しない)

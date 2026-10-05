@@ -17,27 +17,64 @@ pub enum Value {
     Number(f64),
     Str(u32),
     Obj(u32),
+    Arr(u32),
     Func(u32),
     Builtin(Builtin),
+    /// レシーバ付きメソッド (this 相当)。配列/文字列の組み込みが使う。
+    Method(Builtin, Box<Value>),
     StrHost(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Builtin {
     ConsoleLog,
+    ArrayPush,
+    ArrayPop,
+    ArrayJoin,
+    StrToUpper,
+    StrToLower,
 }
 
 impl Builtin {
     pub fn module(&self) -> &'static str {
         match self {
             Builtin::ConsoleLog => "console",
+            Builtin::ArrayPush | Builtin::ArrayPop | Builtin::ArrayJoin => "array",
+            Builtin::StrToUpper | Builtin::StrToLower => "string",
         }
     }
 
     pub fn operation(&self) -> &'static str {
         match self {
             Builtin::ConsoleLog => "log",
+            Builtin::ArrayPush => "push",
+            Builtin::ArrayPop => "pop",
+            Builtin::ArrayJoin => "join",
+            Builtin::StrToUpper => "toUpperCase",
+            Builtin::StrToLower => "toLowerCase",
         }
+    }
+}
+
+/// JS の配列/オブジェクト添字のキー表現 (整数はそのまま、それ以外は文字列)。
+pub fn number_to_index_key(n: f64) -> String {
+    if n.fract() == 0.0 && n.is_finite() {
+        format!("{}", n as i64)
+    } else {
+        number_to_js_string(n)
+    }
+}
+
+/// JS の Number→String 変換 (整数表記になる場合は小数点以下の .0 を落とす)。
+pub fn number_to_js_string(n: f64) -> String {
+    if n.is_nan() {
+        "NaN".into()
+    } else if n.is_infinite() {
+        if n > 0.0 { "Infinity".into() } else { "-Infinity".into() }
+    } else if n.fract() == 0.0 && n.abs() < 1e21 {
+        format!("{}", n as i64)
+    } else {
+        format!("{n}")
     }
 }
 
@@ -53,6 +90,7 @@ pub struct FuncData {
 enum Cell {
     Str(String),
     Obj(BTreeMap<String, Value>),
+    Arr(Vec<Value>),
     Func(Rc<FuncData>),
 }
 
@@ -78,6 +116,81 @@ impl Heap {
         self.alloc(Cell::Obj(fields))
     }
 
+    pub fn alloc_arr(&mut self, items: Vec<Value>) -> Value {
+        self.alloc(Cell::Arr(items))
+    }
+
+    /// 配列の内容を取り出す可変参照 (pop などの破壊的更新用)。
+    pub fn cell_mut_arr(&mut self, idx: u32) -> Option<&mut Vec<Value>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Arr(items),
+                ..
+            }) => Some(items),
+            _ => None,
+        }
+    }
+
+    /// オブジェクトのフィールドを破壊的に更新するための可変参照を取り出す。
+    pub fn cell_mut_obj(&mut self, idx: u32) -> Option<&mut BTreeMap<String, Value>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj(m), ..
+            }) => Some(m),
+            _ => None,
+        }
+    }
+
+    /// 配列の要素を破壊的に更新する (index は範囲外なら拡張しない)。
+    pub fn arr_set(&mut self, v: &Value, index: usize, item: Value) -> bool {
+        match v {
+            Value::Arr(i) => match &mut self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => {
+                    if index < items.len() {
+                        items[index] = item;
+                        true
+                    } else {
+                        false
+                    }
+                }
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    pub fn arr_push(&mut self, v: &Value, item: Value) -> bool {
+        match v {
+            Value::Arr(i) => match &mut self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => {
+                    items.push(item);
+                    true
+                }
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    pub fn as_array(&self, v: &Value) -> Option<Vec<Value>> {
+        match v {
+            Value::Arr(i) => match &self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => Some(items.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     pub fn alloc_func(&mut self, f: Rc<FuncData>) -> Value {
         self.alloc(Cell::Func(f))
     }
@@ -94,6 +207,7 @@ impl Heap {
         let v = match &val {
             Cell::Str(_) => Value::Str(idx as u32),
             Cell::Obj(_) => Value::Obj(idx as u32),
+            Cell::Arr(_) => Value::Arr(idx as u32),
             Cell::Func(_) => Value::Func(idx as u32),
         };
         self.cells[idx] = Some(GcCell { marked: false, val });
@@ -134,8 +248,13 @@ impl Heap {
     }
 
     pub fn mark_value(&mut self, v: &Value) {
+        if let Value::Method(_, recv) = v {
+            let recv = (**recv).clone();
+            self.mark_value(&recv);
+            return;
+        }
         match v {
-            Value::Str(i) | Value::Obj(i) | Value::Func(i) => {
+            Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) => {
                 if let Some(cell) = &mut self.cells[*i as usize] {
                     if cell.marked {
                         return;
@@ -144,6 +263,12 @@ impl Heap {
                     match &cell.val {
                         Cell::Obj(fields) => {
                             let refs: Vec<Value> = fields.values().cloned().collect();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
+                        }
+                        Cell::Arr(items) => {
+                            let refs: Vec<Value> = items.clone();
                             for r in refs {
                                 self.mark_value(&r);
                             }

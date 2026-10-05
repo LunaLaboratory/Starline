@@ -25,10 +25,13 @@
   - 値 push: `ConstNumber` / `ConstString` / `ConstBool` / `ConstNull` / `ConstUndefined`
   - 変数: `LoadVar` / `StoreVar` (探索順 = フレーム env → レキシカル親スコープ → グローバル)
   - 算術・比較: `Add` / `Sub` / `Mul` / `Div` / `Eq` / `Ne` / `Lt` / `Gt`
-  - 制御: `Jump` / `JumpIfFalse` / `JumpIfFalseKeep` / `JumpIfTrueKeep` / `Return` / `Pop` / `Halt`
-  - オブジェクト・呼出: `GetProp` / `Call` / `MakeFunction`
+  - 制御: `Jump` / `JumpIfFalse` / `JumpIfTrue` / `JumpIfFalseKeep` / `JumpIfTrueKeep` / `Return` / `Pop` / `Halt`
+  - for-in: `ForInInit` / `ForInNext` / `ForInEnd` (反復子はVM側のスタックで保持)
+  - オブジェクト・配列: `Peek` / `PushKey` / `SetProp` / `SetIndex` / `GetIndex` / `NewArray` / `NewObject` / `Concat`
+  - 単項・比較: `Not` / `Neg` / `Typeof` / `Le` / `Ge` / `StrictEq` / `StrictNe`
+  - 呼出: `GetProp` / `Call` / `MakeFunction` (組み込みメソッドは `Value::Method` でレシーバ保持)
 - 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、try/catch、async/await、モジュール解決、for 系。
-- 値表現: `Value` = Undefined/Null/Bool/Number/Str(ヒープidx)/Obj(ヒープidx)/Func(ヒープidx)/Builtin/StrHost。`StrHost` は Host ABI 境界専用 (GC管理外)。
+- 値表現: `Value` = Undefined/Null/Bool/Number/Str(ヒープidx)/Obj(ヒープidx)/Arr(ヒープidx)/Func(ヒープidx)/Builtin/Method/StrHost。`StrHost` は Host ABI 境界とリテラルキー生成専用 (GC管理外)。
 
 ## 5. VM
 

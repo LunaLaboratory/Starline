@@ -8,8 +8,9 @@ pub enum Stmt {
         name: String,
         init: Option<Expr>,
     },
+    /// 代入 (`x = v` / `o.p = v` / `a[0] = v`)。
     Assign {
-        name: String,
+        target: AssignTarget,
         value: Expr,
     },
     Block(Vec<Stmt>),
@@ -22,6 +23,25 @@ pub enum Stmt {
         test: Expr,
         body: Vec<Stmt>,
     },
+    /// `for (init; test; update) body` (各要素は省略可)。
+    For {
+        init: Option<Box<Stmt>>,
+        test: Option<Expr>,
+        update: Option<Expr>,
+        body: Vec<Stmt>,
+    },
+    /// `for (k in obj) body`
+    ForIn {
+        decl: VarKind,
+        name: String,
+        object: Expr,
+        body: Vec<Stmt>,
+    },
+    /// `switch (x) { case 1: ... default: ... }`
+    Switch {
+        discriminant: Expr,
+        cases: Vec<SwitchCase>,
+    },
     Function {
         name: String,
         params: Vec<String>,
@@ -30,6 +50,21 @@ pub enum Stmt {
     Return(Option<Expr>),
     Break,
     Continue,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AssignTarget {
+    Var(String),
+    /// `o.p`
+    Member {
+        object: Box<Expr>,
+        property: String,
+    },
+    /// `a[expr]`
+    Index {
+        object: Box<Expr>,
+        index: Box<Expr>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,13 +91,32 @@ pub enum Expr {
         left: Box<Expr>,
         right: Box<Expr>,
     },
+    Unary {
+        op: UnaryOp,
+        expr: Box<Expr>,
+    },
     Member {
         object: Box<Expr>,
         property: String,
     },
+    Index {
+        object: Box<Expr>,
+        index: Box<Expr>,
+    },
     Call {
         callee: Box<Expr>,
         args: Vec<Expr>,
+    },
+    /// 配列リテラル `[a, b]`
+    Array(Vec<Expr>),
+    /// オブジェクトリテラル `{ a: 1 }`
+    Object(Vec<ObjectProp>),
+    /// テンプレートリテラル `` `a${x}b` ``
+    Template(Vec<TemplatePart>),
+    /// 代入式 (`x = v`)。式位置 (for の更新部など) でも現れる。
+    Assign {
+        target: AssignTarget,
+        value: Box<Expr>,
     },
 }
 
@@ -76,10 +130,48 @@ pub enum BinOp {
     Ne,
     Lt,
     Gt,
+    Le,
+    Ge,
+    /// `===` (型も比較)
+    StrictEq,
+    StrictNe,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LogicOp {
     And,
     Or,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnaryOp {
+    /// `!`
+    Not,
+    /// `-`
+    Neg,
+    /// `typeof`
+    Typeof,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SwitchCase {
+    /// `case <式>:`
+    Case(Expr, Vec<Stmt>),
+    /// `default:`
+    Default(Vec<Stmt>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ObjectProp {
+    /// `name: value`
+    KeyValue(String, Expr),
+    /// `[expr]: value`
+    Computed(Expr, Expr),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum TemplatePart {
+    Str(String),
+    /// `${expr}`
+    Expr(Expr),
 }

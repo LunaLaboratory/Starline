@@ -228,6 +228,15 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 検証: cargo test 24/24。新設 `scripts/test.sh`・`scripts/e2e.sh` で Rust(staticlib経路)と Go Host の両経路が examples/*.js で一致。README/SPEC §4/§5/ES2022.md を更新。
 - 次: Phase 4 継続 (for/switch/配列/オブジェクトリテラル/組み込みオブジェクト)、テストの Test262 段階導入。
 
+## 2026/10/06/(utc)/02/50/00 [natsune](v4) Phase 4 続 (for/switch/配列/オブジェクト/組み込み)
+
+- 追加構文: for / for-in / switch(case/default)、式位置の代入 (`i = i + 1` は Expr::Assign として扱う)。
+- 追加式: 配列リテラル、オブジェクトリテラル、テンプレートリテラル、`[]` 添字アクセス、`===`/`!==`/`<=`/`>=`、`!`/`-`/`typeof`。
+- VM: Value に Arr/Method を追加。for-in 反復子スタック、SetProp/SetIndex/GetIndex、NewArray/NewObject/Concat、組み込みメソッド (Array push/pop/join、String toUpperCase/toLowerCase) を実装。JSの Number→String 変換 (整数に .0 を付けない) も用意。
+- debug 8件: switch の no-match 跳转欠落 → default が実行されない不具合、テンプレート parts の並び崩れ、oxc 0.153 の API名差異 (SwitchCase.test が Option<Expression>、PropertyKey::StringLiteral、as_expression/as_assignment_target、GreaterEqualThan)、代入式の式位置表現、二重借用など。
+- 検証: cargo test 45/45 (unit 27 / parse 14 / capi 3 / fib 1)。examples/objects.js を追加し両経路一致を確認。
+- 次: Phase 4 残り (例外処理・関数式/arrow・組み込みオブジェクト拡張) → Test262 段階導入 → Phase 5 (TS独自実装)。
+
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。

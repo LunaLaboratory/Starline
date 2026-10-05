@@ -57,6 +57,7 @@
 - 2026-10-06: Phase 2最小実装 (Mark-Sweep GC/compiler/値スタックVM/Hostトレイト)、cargo test 6/6通過
 - 2026-10-06: Phase 3最小実装 (C ABI capi.rs + Go bang-host cgo)、`bang run hello.js`→3、cargo test 6/6
 - 2026-10-06: Phase 4着手: if/else・while・break/continue・関数宣言/再帰・代入・論理短絡・レキシカルスコープを実装。cargo test 24/24、Rust/Go両経路E2E一致。scripts/ (test.sh, e2e.sh) とREADMEを追加
+- 2026-10-06: Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレートリテラル・===/typeof/単項演算・Array/String組み込みを実装。cargo test 45/45、examples/objects.js で両経路一致
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
