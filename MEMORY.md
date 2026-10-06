@@ -69,3 +69,4 @@
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
 - 2026-10-07: [yukine](v4) が suzune(v3) から lang を引継ぎ、enum Phase A-1 (フロントエンド) を実装。lexer/AST/parser/fmt + parser テスト7件、cargo test 76/76、E2E 全7例 ALL OK。checker/IR/interp/codegen は Phase A-2/A-3。[yukine]
+- 2026/10/07: [hirune] ユーザーOS=Alpine魔改造方向・Linuxカーネル・Docker Engineテスト検討。spec-os.md更新。[hirune]

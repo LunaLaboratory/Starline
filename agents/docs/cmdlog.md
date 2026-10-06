@@ -167,3 +167,4 @@
 | 2026/10/07/(utc)/03/20/00 | yukine | cargo test で parser 3件失敗 → match の { の誤認と行列取違えを特定、brace 先読みと fl 修正 | ok |
 | 2026/10/07/(utc)/03/21/00 | yukine | cargo test 76/76 通過、lang-wsl-e2e.sh 全7例 ALL OK | ok |
 | 2026/10/07/(utc)/03/22/01 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
+| 2026/10/07/(utc)/00/25/00 | hirune | Alpine方向・Dockerテスト検討をspec-os/MEMORY記録 | ok |
