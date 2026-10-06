@@ -190,8 +190,14 @@ SSID は開く AP・上流 AP ともユーザーから受領済み。passphrase 
 - kernel: `6.8.0-1065-raspi` aarch64
 - OS: Ubuntu 24.04.5 LTS
 - WiFi: `brcmfmac` + `brcmfmac_wcc`, BCM4345/6, FWID 01-996384e2
+- Bluetooth: `hci_uart` + `btbcm`/`btrtl`/`btintel`/`btqca` ロード済み。
+  `bluetooth.service` active/enabled。hci0 は UART 接続で正常
+  (HCI/LMP 5.0、`<LE support>` 有り → Classic BT + BLE ともに使用可)。
+  ツールは bluetoothctl / hciconfig / btmgmt が存在
+- Ethernet: `bcmgenet` (Broadcom GENET v5、組込みドライバ)。
+  1000Mb/s Full duplex、auto-neg on、link yes
 - regdom: JP (cmdline で `cfg80211.ieee80211_regdom=JP` 指定済)
-- memory: 3784 MB / disk: 18G avail
+- memory: 3784 MB / disk: 18G avail (hostapd 導入後は 17G free)
 
 ### 7.2 ネットワーク状態
 

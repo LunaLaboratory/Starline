@@ -65,5 +65,6 @@
 - 2026-10-07: ミス報告。前ターン受領のWiFi passphraseをPLAN.md §6.2に平文記載 (未commit)。misslog記録後に§6.2から削除。以降の資格情報は値をファイルに書き写さない。[tsukuyomi]
 - 2026-10-07: sudo許可範囲の再確認。AP関連の操作のみ。それ以外は事前申請。[tsukuyomi]
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 を実機にapt導入 (serviceはmasked/inactive)。iw 6.7/rfkill/nftables 1.0.9/wpasupplicantは導入済みを確認。brcmfmac43455 firmwareはRPi4用が存在しロード済みのためドライバ導入不要。副次作用としてneedrestartがxrdp.serviceをrestart (事後確認でactive)。[tsukuyomi]
+- 2026-10-07: RPIのBT/BLE/eth0ドライバを確認 (read-only)。BTはhci_uart系ロード済み・bluetooth.service active・hci0 UART正常 (HCI/LMP 5.0・LE support有り→Classic+BLE可)。eth0はbcmgenet組込み (1000M Full・link yes)。ドライバ追加導入は不要。[tsukuyomi]
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
