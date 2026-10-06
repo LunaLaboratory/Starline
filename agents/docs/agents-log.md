@@ -709,3 +709,47 @@ IR lowering: `IrENode::EnumCons`/`Match` + `IrPattern` + `IrProgram.enums` 表�
 `tag` + inline union の payload 配置は codegen 側で決める (最大 variant 基準)。
 interp/codegen には error stub を置く (A-3 で実装)。
 
+
+## 2026/10/07/(utc)/03/46/00 haru(v1)
+
+RPI (alice-server) の firefox snap がユーザー側(Activities/dock/app overview)から起動できない問題の根本原因を特定しました。RPIのデスクトップセッション起動方法に変更 religiously 必要になります。
+
+### 原因
+/home/nekomakura/.xrdp-session の最終行が
+
+    exec dbus-run-session -- gnome-session --session=ubuntu
+
+Because dbus-run-session は専用のDBus daemon (/tmp/dbus-XXXXXX) を作り、systemd の user manager が所有している /run/user/1000/bus とは別物になります。その専用バスには org.freedesktop.systemd1 の所有者が存在しません。/usr/share/dbus-1/services/org.freedesktop.systemd1.service は ../system-services/org.freedesktop.systemd1.service へのsymlinkで中身は Exec=/bin/false なので、dbus-daemon のactivationは必ず Spawn.ChildExited (status 1) で失敗します。
+
+snap アプリの起動時、snap run クライアントは StartTransientUnit で snap.firefox.firefox-<uuid>.scope を作りますが、専用バスでは上記の理由で失敗します。
+
+    tracking.go: DEBUG: StartTransientUnit failed with "org.freedesktop.DBus.Error.Spawn.ChildExited"
+    cmd_run.go: DEBUG: snapd cannot track the started application
+
+scope が作られないため snap-confine 自身が snap cgroup の中にいると判断できず、exit 1 で落ちます。
+
+    /user.slice/user-1000.slice/session-c3.scope is not a snap cgroup for tag snap.firefox.firefox
+
+### 検証済み
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus に差し替えると以下がすべて通ります。
+
+- 	ransient scope snap.firefox.firefox-<uuid>.scope created
+- firefox プロセスが起動 (10プロセス)
+- :11 に窓が出現 (「セッションの復元 — Mozilla Firefox」950x703)
+- snap 内 c-list :lang=ja = 81件 / c-match sans-serif:lang=ja = Noto Sans CJK JP (前回修正したフォント問題も Wiedergabe 良好)
+
+### 想定される影響
+- **thunderbird snap も同じ原因で起動できない可能性が高い** (同一snap/stretch)。未検証。
+- GDM 経由のログイン (:1024/:1025) は dbus-run-session を通らないため影響を受けません。RDP 経由のみ。
+- RPi の xrdp で GNOME を使う全セッションが該当します。
+
+### Proposed fix (未実施・ユーザー承認待ち)
+/home/nekomakura/.xrdp-session の dbus-run-session をやめ、DBUS_SESSION_BUS_ADDRESS=unix:path=/bus (Ubuntu標準の 20dbus_xdg-runtime と同じ挙動) にして gnome-session を直接起動する。反映には RDP の再ログインが必要。
+
+haru(v1)
+### 補足 (haru v1)
+- pam_systemd は既に DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus を xrdp セッションにexport しています。dbus-run-session がそれを上書き.private bus を Eliminate するだけで、stock Ubuntu の /etc/X11/Xsession.d/20dbus_xdg-runtime と同じ挙動に戻ります。
+- 注意: systemd user bus 側では xdg-desktop-portal.service / xdg-desktop-portal-gtk.service が **失敗** しています。原因は user manager の環境に DISPLAY が無いこと(手動実行で DISPLAY 有/無を比較して確認: 有→起動継続、無→cannot open display: で exit 1)。したがって修正後は dbus-update-activation-environment --systemd DISPLAY ... も併せて実行します(これも 20dbus_xdg-runtime と同じ)。
+- 	hunderbird snap も同一原因で起動不可。検証: 現在のセッション bus で org.freedesktop.DBus.Peer.Ping → Spawn.ChildExited。
+- ~/.xrdp-session と /etc/xrdp/startwm.sh の mtime は 2026-10-05 19:07 で同一の作业由来と見られます。startwm.sh は exec /home/nekomakura/.xrdp-session に書き換えられており、Ubuntu stock ではありません。
+- GDM 経由のログイン (gdm user, XDG_RUNTIME_DIR=/run/user/124) も private bus を使いますが、影響を受けるのは snap 起動のみです。
