@@ -46,6 +46,7 @@ fn patch(ops: &mut [Op], targets: &[usize], target: usize) {
             | Op::JumpIfTrue(t2)
             | Op::JumpIfFalseKeep(t2)
             | Op::JumpIfTrueKeep(t2)
+            | Op::JumpIfNullish(t2)
             | Op::PushHandler(t2) => *t2 = target,
             other => panic!("ジャンプ命令のみパッチ対象: {other:?}"),
         }
@@ -246,6 +247,22 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             patch(ops, &inner.breaks, end);
             *loop_ctx = *inner.parent.unwrap();
         }
+        Stmt::Enum { name, props } => {
+            for p in props {
+                match p {
+                    crate::ast::ObjectProp::KeyValue(k, v) => {
+                        ops.push(Op::PushKey(k.clone()));
+                        compile_expr(v, ops, loop_ctx)?;
+                    }
+                    crate::ast::ObjectProp::Computed(k, v) => {
+                        compile_expr(k, ops, loop_ctx)?;
+                        compile_expr(v, ops, loop_ctx)?;
+                    }
+                }
+            }
+            ops.push(Op::NewObject(props.len()));
+            ops.push(Op::StoreVar(name.clone()));
+        }
         Stmt::Function { name, params, body } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
@@ -408,6 +425,18 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     let end = ops.len();
                     patch(ops, &[jt], end);
                 }
+                LogicOp::Nullish => {
+                    // null/undefined のときだけ右辺へ (falsy をMiss扱いしない)。
+                    let jnull = ops.len();
+                    ops.push(Op::JumpIfNullish(0));
+                    let jend = ops.len();
+                    ops.push(Op::Jump(0));
+                    let right_at = ops.len();
+                    patch(ops, &[jnull], right_at);
+                    compile_expr(right, ops, loop_ctx)?;
+                    let end = ops.len();
+                    patch(ops, &[jend], end);
+                }
             }
         }
         Expr::Unary { op, expr } => {
@@ -454,6 +483,37 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             ops.push(Op::NewObject(props.len()));
+        }
+        Expr::OptionalMember { object, property } => {
+            // `obj?.p`: obj が null/undefined なら undefined を返す。
+            // JumpIfNullish は「nullishなら捨てて飛ぶ、非nullishなら戻す」ので Peek は不要。
+            compile_expr(object, ops, loop_ctx)?;
+            let jnull = ops.len();
+            ops.push(Op::JumpIfNullish(0));
+            ops.push(Op::GetProp(property.clone()));
+            let jend = ops.len();
+            ops.push(Op::Jump(0));
+            let null_at = ops.len();
+            patch(ops, &[jnull], null_at);
+            ops.push(Op::ConstUndefined);
+            let end = ops.len();
+            patch(ops, &[jend], end);
+        }
+        Expr::OptionalCall { callee, args } => {
+            compile_expr(callee, ops, loop_ctx)?;
+            let jnull = ops.len();
+            ops.push(Op::JumpIfNullish(0));
+            for a in args {
+                compile_expr(a, ops, loop_ctx)?;
+            }
+            ops.push(Op::Call(args.len()));
+            let jend = ops.len();
+            ops.push(Op::Jump(0));
+            let null_at = ops.len();
+            patch(ops, &[jnull], null_at);
+            ops.push(Op::ConstUndefined);
+            let end = ops.len();
+            patch(ops, &[jend], end);
         }
         Expr::Conditional { test, cons, alt } => {
             compile_expr(test, ops, loop_ctx)?;

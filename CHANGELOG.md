@@ -66,6 +66,7 @@
 - 2026-10-06: Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレートリテラル・===/typeof/単項演算・Array/String組み込みを実装。cargo test 45/45、examples/objects.js で両経路一致
 - 2026-10-06: Phase 4続2: 例外処理(throw/try-catch)・関数式/アロー関数・Math/Array/String組み込み拡張を実装。scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262段階導入の土台) を追加
 - 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
+- 2026-10-07: Phase 5続: TS enum (自動採番+逆引き) と `??`/`?.`/`?.()` を実装。オブジェクトの未定義プロパティをJS仕様どおり undefined に修正、Go側は `go build -a` 必須と判明。arm64-check.sh を追加 (aarch64 check 通過)。cargo test 77/77
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
@@ -77,3 +78,4 @@
 - 2026-10-06: enum + match の構文細目を確定 (SPEC §6.1)。arm 内束縛は arm 単位スコープ、全 arm の型統一、構築は `Shape.Circle(...)` と修飾し pattern は `Circle(...)` と修飾しない、arm は改行区切り、`Option[T]` を v0.2 に採用 (stdlib 側の型)。SPEC §4 の Option も v0.2 正式に更新。enum + match の仕様が閉じた。
 - 2026-10-06: `Result[T,E]` を特殊組込み型にせず通常 ADT として再定義する方針を確定 (SPEC §6.1)。`?` は専用 `Propagate` を保持したまま Result ADT の上に構築 (意味は match と同値)、v0.2 では Result[T,E] にのみ許可。`Option[T]` も同一 ADT 機構・同一 representation。実装は Phase A-F の段階移行 (enum基盤→generic→Result登録→?接続→旧Result撤去→全回帰)。
 - 2026-10-07: enum Phase A-1 — フロントエンド (lexer の enum/match/=>、AST の EnumDef/Pattern/Match、parser の enum 宣言・match 式・pattern、fmt 対応)。parser/lexer テスト7件追加、cargo test 76/76、E2E 全7例 ALL OK。意味論 (checker/IR/interp/codegen) は Phase A-2/A-3。下流には予告付き error stub。
+- 2026-10-07: enum Phase A-2a — checker (SemTy::Enum・enums 表・構築3形式の検査・match 検査 with pattern coverage・arm 型統一・move 記録・match &x の deref と借用越し束縛制限)。テスト9件追加、cargo test 85/85、E2E 全7例 ALL OK。IR lowering は A-2b。既存の二重 move 検出漏れを SPEC §11.8 に記録 (v0.2 では見送り)。

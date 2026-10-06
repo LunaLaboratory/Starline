@@ -32,9 +32,51 @@ fn convert_ts_stmt(s: &oxc_ast::ast::Statement) -> Result<Option<Stmt>, String> 
     use oxc_ast::ast::Statement;
     match s {
         Statement::TSInterfaceDeclaration(_) | Statement::TSTypeAliasDeclaration(_) => Ok(None),
-        Statement::TSEnumDeclaration(_) => Err("enum は未対応".into()),
+        Statement::TSEnumDeclaration(e) => convert_ts_enum(e).map(Some),
         other => convert_ts_stmt_inner(other).map(Some),
     }
+}
+
+/// `enum E { A, B = 5, C = "x" }` をオブジェクトリテラルへ展開する。
+/// 数値 member には逆引き (value → name) も作る (TypeScript と同じ挙動)。
+fn convert_ts_enum(decl: &oxc_ast::ast::TSEnumDeclaration) -> Result<Stmt, String> {
+    let mut props: Vec<ObjectProp> = Vec::new();
+    let mut reverse: Vec<(String, String)> = Vec::new();
+    let mut next_value = 0f64;
+    for m in &decl.body.members {
+        let name = match &m.id {
+            oxc_ast::ast::TSEnumMemberName::Identifier(id) => id.name.to_string(),
+            oxc_ast::ast::TSEnumMemberName::String(s) => s.value.to_string(),
+            oxc_ast::ast::TSEnumMemberName::ComputedString(s) => s.value.to_string(),
+            other => return Err(format!("未対応のenumキー: {other:?}")),
+        };
+        match &m.initializer {
+            Some(oxc_ast::ast::Expression::NumericLiteral(n)) => {
+                next_value = n.value;
+                props.push(ObjectProp::KeyValue(name.clone(), Expr::Number(next_value)));
+                reverse.push((crate::gc::number_to_index_key(next_value), name));
+            }
+            Some(oxc_ast::ast::Expression::StringLiteral(s)) => {
+                props.push(ObjectProp::KeyValue(
+                    name.clone(),
+                    Expr::String(s.value.to_string()),
+                ));
+            }
+            None => {
+                props.push(ObjectProp::KeyValue(name.clone(), Expr::Number(next_value)));
+                reverse.push((crate::gc::number_to_index_key(next_value), name));
+            }
+            Some(other) => return Err(format!("未対応のenum初期値: {other:?}")),
+        }
+        next_value += 1.0;
+    }
+    for (value, name) in reverse {
+        props.push(ObjectProp::KeyValue(value, Expr::String(name)));
+    }
+    Ok(Stmt::Enum {
+        name: decl.id.name.to_string(),
+        props,
+    })
 }
 
 /// TS文のうちJS文と同じ形的东西を処理する (式はTS版変換器を使う)。
@@ -213,7 +255,37 @@ fn convert_ts_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, S
     })
 }
 
-/// TS式の変換。型注釈onsense( `as` / `satisfies` / `!` / `<T>expr` / `f<T>()` ) は内側だけを残す。
+/// 任意チェーン (`a?.b`) の内側要素。JS/TS どちらの入口からでも同じ規則を使う。
+fn convert_chain(c: &oxc_ast::ast::ChainElement) -> Result<Expr, String> {
+    match c {
+        oxc_ast::ast::ChainElement::CallExpression(call) => {
+            let mut args = Vec::new();
+            for a in &call.arguments {
+                match a.as_expression() {
+                    Some(e) => args.push(convert_ts_expr(e)?),
+                    None => return Err("スプレッド等の引数は未対応".into()),
+                }
+            }
+            Ok(Expr::OptionalCall {
+                callee: Box::new(convert_ts_expr(&call.callee)?),
+                args,
+            })
+        }
+        oxc_ast::ast::ChainElement::TSNonNullExpression(n) => convert_ts_expr(&n.expression),
+        oxc_ast::ast::ChainElement::StaticMemberExpression(m) => Ok(Expr::OptionalMember {
+            object: Box::new(convert_ts_expr(&m.object)?),
+            property: m.property.name.to_string(),
+        }),
+        oxc_ast::ast::ChainElement::ComputedMemberExpression(_) => {
+            Err("計算プロパティの任意チェーンは未対応".into())
+        }
+        oxc_ast::ast::ChainElement::PrivateFieldExpression(_) => {
+            Err("private フィールドは未対応".into())
+        }
+    }
+}
+
+/// TS式の変換。型注釈の消去 ( `as` / `satisfies` / `!` / `<T>expr` / `f<T>()` ) は内側だけを残す。
 fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
     use oxc_ast::ast::Expression;
     match e {
@@ -223,6 +295,7 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::TSTypeAssertion(a) => convert_ts_expr(&a.expression),
         Expression::TSInstantiationExpression(a) => convert_ts_expr(&a.expression),
         Expression::ParenthesizedExpression(p) => convert_ts_expr(&p.expression),
+        Expression::ChainExpression(c) => convert_chain(&c.expression),
         Expression::FunctionExpression(f) => {
             let name = f
                 .id
@@ -261,10 +334,12 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("スプレッド等の引数は未対応".into()),
                 }
             }
-            Ok(Expr::Call {
-                callee: Box::new(convert_ts_expr(&c.callee)?),
-                args,
-            })
+            let callee = Box::new(convert_ts_expr(&c.callee)?);
+            if c.optional {
+                Ok(Expr::OptionalCall { callee, args })
+            } else {
+                Ok(Expr::Call { callee, args })
+            }
         }
         Expression::BinaryExpression(b) => {
             let op = match b.operator {
@@ -292,7 +367,7 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let op = match l.operator {
                 oxc_ast::ast::LogicalOperator::And => LogicOp::And,
                 oxc_ast::ast::LogicalOperator::Or => LogicOp::Or,
-                other => return Err(format!("未対応の論理演算子: {other:?}")),
+                oxc_ast::ast::LogicalOperator::Coalesce => LogicOp::Nullish,
             };
             Ok(Expr::Logical {
                 op,
@@ -331,10 +406,19 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::BooleanLiteral(b) => Ok(Expr::Bool(b.value)),
         Expression::NullLiteral(_) => Ok(Expr::Null),
         Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
-        Expression::StaticMemberExpression(m) => Ok(Expr::Member {
-            object: Box::new(convert_ts_expr(&m.object)?),
-            property: m.property.name.to_string(),
-        }),
+        Expression::StaticMemberExpression(m) => {
+            if m.optional {
+                Ok(Expr::OptionalMember {
+                    object: Box::new(convert_ts_expr(&m.object)?),
+                    property: m.property.name.to_string(),
+                })
+            } else {
+                Ok(Expr::Member {
+                    object: Box::new(convert_ts_expr(&m.object)?),
+                    property: m.property.name.to_string(),
+                })
+            }
+        }
         Expression::ComputedMemberExpression(m) => Ok(Expr::Index {
             object: Box::new(convert_ts_expr(&m.object)?),
             index: Box::new(convert_ts_expr(&m.expression)?),
@@ -684,6 +768,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::NullLiteral(_) => Ok(Expr::Null),
         Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
         Expression::ParenthesizedExpression(p) => convert_expr(&p.expression),
+        Expression::ChainExpression(c) => convert_chain(&c.expression),
         Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
             test: Box::new(convert_expr(&c.test)?),
             cons: Box::new(convert_expr(&c.consequent)?),
@@ -715,7 +800,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let op = match l.operator {
                 oxc_ast::ast::LogicalOperator::And => LogicOp::And,
                 oxc_ast::ast::LogicalOperator::Or => LogicOp::Or,
-                other => return Err(format!("未対応の論理演算子: {other:?}")),
+                oxc_ast::ast::LogicalOperator::Coalesce => LogicOp::Nullish,
             };
             Ok(Expr::Logical {
                 op,
@@ -731,15 +816,26 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("スプレッド等の引数は未対応".into()),
                 }
             }
-            Ok(Expr::Call {
-                callee: Box::new(convert_expr(&c.callee)?),
-                args,
-            })
+            let callee = Box::new(convert_expr(&c.callee)?);
+            if c.optional {
+                Ok(Expr::OptionalCall { callee, args })
+            } else {
+                Ok(Expr::Call { callee, args })
+            }
         }
-        Expression::StaticMemberExpression(m) => Ok(Expr::Member {
-            object: Box::new(convert_expr(&m.object)?),
-            property: m.property.name.to_string(),
-        }),
+        Expression::StaticMemberExpression(m) => {
+            if m.optional {
+                Ok(Expr::OptionalMember {
+                    object: Box::new(convert_expr(&m.object)?),
+                    property: m.property.name.to_string(),
+                })
+            } else {
+                Ok(Expr::Member {
+                    object: Box::new(convert_expr(&m.object)?),
+                    property: m.property.name.to_string(),
+                })
+            }
+        }
         Expression::ComputedMemberExpression(m) => Ok(Expr::Index {
             object: Box::new(convert_expr(&m.object)?),
             index: Box::new(convert_expr(&m.expression)?),

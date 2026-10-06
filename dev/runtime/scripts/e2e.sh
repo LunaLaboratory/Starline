@@ -12,9 +12,10 @@ cargo build --release
 cargo build --example run_file
 
 cd "$root/go/bang-host"
-# cgo でリンクする静的libはGo側のキャッシュに反映されないため、毎回ビルドキャッシュを捨てる。
+# cgo でリンクする静的libの変更がGoのビルドキャッシュに反映されないことがあるため、
+# 毎回フルリビルド (-a) する。go clean -cache だけでは追従しないケースがあった。
 go clean -cache
-go build -o bang .
+go build -a -o bang .
 
 cd "$root"
 fail=0

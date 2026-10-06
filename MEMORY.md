@@ -52,6 +52,8 @@
 - 2026-10-06: Phase 4続。for/for-in/switch・配列/オブジェクト/テンプレートリテラル・`===`/typeof/単項演算・Array(length,push,pop,join)/String(length,toUpperCase,toLowerCase)を実装。cargo test 45/45、両経路E2E一致。[natsune]
 - 2026-10-06: Phase 4続2。throw/try-catch (フレーム内ハンドラ列で伝播)・関数式/アロー・Math/Array/String拡張。検証は scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262土台、test262 clone は未実施=大容量なので要確認)。[natsune]
 - 2026-10-06: ユーザー承認のうえ test262 を `~/test262` にclone (274MB・repo外)。Phase 5着手: TS独自実装 (型消去: 型注釈/interface/type alias/as/非NULL/ジェネリク)、for-of、三項演算子。`bang run x.ts` でTS実行。cargo test 65/65、test262 baseline 12 pass/1708 fail。[natsune]
+- 2026-10-07: Phase 5続。TS enum (自動採番+逆引き)、`??`・`?.`・`?.()` を実装。JS仕様どおり未定義オブジェクトプロパティは undefined に修正。arm64-check.sh (aarch64 cargo check 通過) を追加。cargo test 77/77。[natsune]
+- 重要: Go(cgo) はRust静的libの差分をキャッシュから検知しないことがある。`go clean -cache` だけだと旧コードがリンクされた → **`go build -a`** を使う (e2e.sh に記載)。[natsune]
 - 2026-10-06: par意味論確定 (安全側固定)。キャプチャ=&T許可/&mut共有変更禁止、副作用は証明不能時順次フォールバック、4段階判定 (安全性→可能性→コスト→要否)、runtimeはスレッドプール。v0.2はpar並列から着手、列挙型/matchもv0.2入り。[suzune]
 - 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` 実装担当。引き継ぎは agents/docs/handoff-wifi.md。[tsukuyomi]
 - 2026-10-06: internet/ 方針確定。NW管理=**NetworkManager** (実測でactive。systemd-networkd は inactive/disabled で旧AGENTS/MEMORYの記載と不一致)、DNS+DoH対策=**1つのRustコンポーネント** (DomainNetworkService)、AP網=**192.168.0.0/24** (DHCP .10～.255.255)、DNS=**10.10.10.10 別IP**、フェイルオーバー=**wlan0が全機能を自動カバー+管理UIで手動切替**。eth0=デバイス一般用途+管理+SSH専用、wlan0=サービス用。[tsukuyomi]
@@ -70,3 +72,4 @@
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
 - 2026-10-07: [yukine](v4) が suzune(v3) から lang を引継ぎ、enum Phase A-1 (フロントエンド) を実装。lexer/AST/parser/fmt + parser テスト7件、cargo test 76/76、E2E 全7例 ALL OK。checker/IR/interp/codegen は Phase A-2/A-3。[yukine]
 - 2026/10/07: [hirune] ユーザーOS=Alpine魔改造方向・Linuxカーネル・Docker Engineテスト検討。spec-os.md更新。[hirune]
+- 2026-10-07: [yukine](v4) enum Phase A-2a (checker) 完了。SemTy::Enum・構築3形式・match 検査 (coverage・arm 型統一・move)・テスト9件、cargo test 85/85、E2E 全7例 ALL OK。IR lowering は A-2b。既存の二重 move 検出漏れを発見 (SPEC §11.8 に記録、v0.2 では見送り)。[yukine]

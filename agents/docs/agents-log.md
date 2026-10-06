@@ -258,6 +258,18 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 検証: cargo test 65/65 (unit 37 / parse 17 / ts 7 / capi 3 / fib 1)、scripts/spec.sh 3件PASS、e2e で examples 5例 (JS4+TS1) の両経路一致。
 - 次: Phase 5 続 (enum 対応・型注釈の静的検査は否) → その後 Phase 2 (VM/GC強化) → Phase 3 (Host ABI: fs/process/http) → Phase 4 (ES2022深化・Test262対応) → Phase 5 (ARM64実機)。
 
+## 2026/10/07/(utc)/03:45/00 [natsune](v4) Phase 5 続 (TS enum / ?? / ?.) + aarch64 確認
+
+- TS `enum` を実装。数値 member は自動採番し、逆引き (value → name) も生成。文字列 member は順引きのみ。`namespace` は明示エラー。
+- ES2020 の `??` (nullish のみMISS扱い) と任意チェーン `?.` / `?.()` を実装。命令は `JumpIfNullish` 1種に集約 (nullishなら値を捨てて飛 laced光)。
+- JS仕様準拠の修正: 存在しないオブジェクトプロパティは例外にせず `undefined` を返す (未定義識別子は従来どおり Err)。
+- 検証基盤: `scripts/arm64-check.sh` を追加 (aarch64-unknown-linux-gnu の `cargo check` 通過・RPi4向け)。テストは一時的な `dump_ops` でバイトコードを観察して原因特定後に削除。
+- debug 5件: `Peek`+`JumpIfNullish` の二重コピーでスタックがずれる問題 (optional系)、`??` の判定方向が逆、ChainExpression の内側型が ChainElement、enum の AST が `body.members`、TSEnumMemberName のバリアント名。
+- 重大な発見: **Go(cgo) は Rust静的libの差分をキャッシュから検知しない**。`go clean -cache` のみでは旧実装がリンクされ続け、`go build -a` で解消。`e2e.sh` を `-a` 付きに変更し、README/MEMORY に明記。
+- 検証: cargo test 77/77、spec.sh 3件PASS、e2e で examples 6例 (JS4+TS2) の両経路一致、aarch64 check OK。
+- 補足: 存在しないオブジェクトプロパティは `undefined` を返す (JS仕様)。未定義識別子は `Err` のまま。`??` は nullish のみをMISS扱い (`0`/`false` は通さない)。
+- 次: Phase 2 強化 (VM/GC) → Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022/Test262対応) → Phase 5 強化 (ARM64実機動作)。
+
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
 - Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。
@@ -642,4 +654,58 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
 
 checker (ADT 型・`SemTy::Enum`・Name 解決・pattern coverage・arm 型統一・move 検査) →
 IR lowering (`tag` + inline union)。その後 A-3 (interp/codegen/E2E)。
+## 2026/10/07/(utc)/03/37/33 [yukine](v4) enum Phase A-2a 完了 (checker: ADT 型・coverage・move)
+
+Phase A-2 を checker (A-2a) と IR lowering (A-2b) に分割した。
+理由: checker だけで build+test が緑になるため。IR は次ターン。
+
+### 実装内容 (checker.rs)
+
+- `SemTy::Enum(String)` を追加。非Copy (move 型)。`resolve`/`occurs`/`unify` は
+  既存の汎用 arm (`_`・`a == b`) で扱えるため変更なし。
+- `enums` 表 (variant 名→payload 型) を `check_program` で登録。struct 解決の後に
+  payload を解決するため struct 参照可。enum 間の前方参照可。struct との重複名は error。
+- 直接再帰 (`Cons(i32, L)`) は error (`ty_mentions_enum`。`&` 越しも再帰扱い)。
+- 構築3形式: `E.V` (Field 傍受・unit のみ)、`E.V(args)` (Call 傍受・tuple のみ)、
+  `E.V { ... }` (EnumStruct・struct のみ、全フィールド必須・順序不問)。
+  形式違いは誘導付き error (例: unit に引数→「`E.V` を使え」)。
+- `E.V` は変数名前空間を優先する (同名変数があれば field access 扱い)。
+  型名の誤認を避けるため。
+- `match` 検査: scrutinee 検査→`use_value` (move 記録)→参照越し deref→
+  arm 単位スコープで pattern 解決+本体検査→arm 型統一→網羅検査。
+- pattern 解決: `Name` は unit variant か束縛かに解決する。tuple/struct の形状違い・
+  arity・不明フィールド・不足フィールドは error。
+- coverage: enum (variant 集合) / bool (true/false) / int (literal + `_` 必須)。
+  重複・`_` 以降は到達不能 error。未網羅は error (不足 variant 名を列挙)。
+  新規 error が出た arm/match では mark/網羅を skip し cascade を抑える。
+- `match &x` は scrutinee 型を deref して検査する。借用越しの非Copy payload 束縛は
+  error (move-out 防止)。`Name` 束縛は irrefutable なので coverage 上は Wild 扱い。
+- 到達不能 arm の本体も検査する (型エラーを見逃さない)。
+
+### デバッグで修正2件 (同ターン内)
+
+1. `use_value` が `E.V` の Field をたどって型名 `E` を「unknown variable」と誤認。
+   `is_enum_cons` で enum 構築を place 扱いから除外した。
+2. テスト前提の誤り: `match x` 後の `print(x)` は error にならない。
+   原因は既存 checker の仕様で、Move の連続 (間に Read/Borrow なし) は検出されない。
+   テストは borrow-after-move (`&x` → borrow of moved) で観測する形に直した。
+   `match` 自体の Move 記録は正しく動いている (borrow 検査が発火した)。
+
+### 所見: 既存の二重 move 検出漏れ (今回の修正対象外・SPEC §11.8 に記録)
+
+- `print(pt)` ×2 (非Copy struct) が検査を通り実行まで通る。Move;Move の間に
+  Read/Borrow が無いと検出されない。borrow/checker のイベントモデルの既存の穴で、
+  `match` とは無関係。修正は move 検査の再設計になるため v0.2 では見送る。
+- SPEC §11 に未決8として追記した (決定ではなく観測記録)。
+
+### 検証
+
+- WSL内 `cargo test` 85/85 (前回 76 → checker テスト9件新規)。
+- `lang-wsl-e2e.sh` 全7例 ALL OK。enum プログラムは IR stub で error のまま (A-2b で開通)。
+
+### 次 (Phase A-2b)
+
+IR lowering: `IrENode::EnumCons`/`Match` + `IrPattern` + `IrProgram.enums` 表。
+`tag` + inline union の payload 配置は codegen 側で決める (最大 variant 基準)。
+interp/codegen には error stub を置く (A-3 で実装)。
 

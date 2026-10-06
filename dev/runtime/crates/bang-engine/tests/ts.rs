@@ -40,6 +40,21 @@ fn ts_ternary_and_try() {
 }
 
 #[test]
-fn enum_is_not_supported_yet() {
-    assert!(run_source_ts_stdhost("enum E { A, B }").is_err());
+fn numeric_enum_expands_with_reverse_mapping() {
+    run("enum Color { Red, Green, Blue }\nconsole.log(Color.Red);\nconsole.log(Color.Green);\nconsole.log(Color[1]);");
+}
+
+#[test]
+fn enum_with_explicit_values() {
+    run("enum E { A = 5, B, C = 10 }\nconsole.log(E.A);\nconsole.log(E.B);\nconsole.log(E[10]);");
+}
+
+#[test]
+fn string_enum_has_no_reverse_mapping() {
+    run("enum S { A = \"a\", B = \"b\" }\nconsole.log(S.A);\nconsole.log(S.B);");
+}
+
+#[test]
+fn enum_inside_namespace_like_usage() {
+    run("enum Level { Low = 1, High = 2 }\nlet l = Level.High;\nconsole.log(l);");
 }

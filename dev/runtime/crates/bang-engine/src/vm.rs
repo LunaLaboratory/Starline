@@ -37,6 +37,8 @@ pub enum Op {
     JumpIfTrue(usize),
     JumpIfFalseKeep(usize),
     JumpIfTrueKeep(usize),
+    /// null/undefined なら値を捨てて飛び、そうでなければ値を戻す。
+    JumpIfNullish(usize),
     GetProp(String),
     /// スタック先頭を複製する (switch の case 判定用)。
     Peek,
@@ -462,6 +464,14 @@ impl<H: Host> Vm<H> {
                         self.frames[fi].ip = t;
                     }
                 }
+                Op::JumpIfNullish(t) => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    if self.nullish(&v) {
+                        self.frames[fi].ip = t;
+                    } else {
+                        self.stack.push(v);
+                    }
+                }
                 Op::GetProp(name) => {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let v = self.get_member(&obj, &Value::StrHost(name.clone()))?;
@@ -590,14 +600,9 @@ impl<H: Host> Vm<H> {
                 }
             }
             Value::Obj(_) => {
-                let fields = self
-                    .heap
-                    .get_obj(obj)
-                    .ok_or("オブジェクトでない値")?;
-                fields
-                    .get(&name)
-                    .cloned()
-                    .ok_or_else(|| format!("未定義のプロパティ: {name}"))
+                // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
+                let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
+                Ok(fields.get(&name).cloned().unwrap_or(Value::Undefined))
             }
             Value::Str(_) => {
                 let s = self.heap.get_str(obj).unwrap_or("").to_string();
@@ -995,6 +1000,11 @@ impl<H: Host> Vm<H> {
         None
     }
 
+    /// null/undefined 判定 (`??` と `?.` の基準)。
+    fn nullish(&self, v: &Value) -> bool {
+        matches!(v, Value::Null | Value::Undefined)
+    }
+
     fn truthy(&self, v: &Value) -> bool {
         match v {
             Value::Undefined | Value::Null => false,
@@ -1357,5 +1367,55 @@ mod tests {
         vm.run_source("const a = [4, 5, 6]; console.log(a.indexOf(5)); console.log(a.includes(9));")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["1", "false"]);
+    }
+
+    #[test]
+    fn for_of_iterates_values() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let s = 0; for (const v of [1, 2, 3]) { s = s + v; } console.log(s);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["6"]);
+    }
+
+    #[test]
+    fn for_of_over_string() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let n = 0; for (const c of \"abc\") { n = n + 1; } console.log(n);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn nullish_coalescing_only_on_nullish() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const a = null; const b = 0; const c = \"x\";\nconsole.log(a ?? \"fallback\");\nconsole.log(b ?? \"fallback\");\nconsole.log(c ?? \"fallback\");",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["fallback", "0", "x"]);
+    }
+
+    #[test]
+    fn optional_chaining_short_circuits() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = { a: { b: 7 } }; const nil = null;\nconsole.log(o?.a?.b);\nconsole.log(nil?.a?.b);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["7", "undefined"]);
+    }
+
+    #[test]
+    fn optional_call_short_circuits() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const f = null; console.log(f?.());").unwrap();
+        assert_eq!(vm.host.lines, vec!["undefined"]);
+    }
+
+    #[test]
+    fn ternary_operator() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(1 > 0 ? \"yes\" : \"no\");").unwrap();
+        assert_eq!(vm.host.lines, vec!["yes"]);
     }
 }

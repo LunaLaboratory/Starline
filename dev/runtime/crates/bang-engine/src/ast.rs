@@ -49,6 +49,12 @@ pub enum Stmt {
         discriminant: Expr,
         cases: Vec<SwitchCase>,
     },
+    /// `enum` 展開 (TS): 実行時はオブジェクトリテラルへ落ちる。
+    /// 数値enumはJS側の逆引き (0 → "Red") も含めて生成する。
+    Enum {
+        name: String,
+        props: Vec<ObjectProp>,
+    },
     Function {
         name: String,
         params: Vec<String>,
@@ -150,6 +156,16 @@ pub enum Expr {
         cons: Box<Expr>,
         alt: Box<Expr>,
     },
+    /// 任意チェーン `obj?.prop`
+    OptionalMember {
+        object: Box<Expr>,
+        property: String,
+    },
+    /// 任意チェーン呼出 `fn?.()`
+    OptionalCall {
+        callee: Box<Expr>,
+        args: Vec<Expr>,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -173,6 +189,8 @@ pub enum BinOp {
 pub enum LogicOp {
     And,
     Or,
+    /// `??` (null/undefined のときだけ右辺へ)
+    Nullish,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

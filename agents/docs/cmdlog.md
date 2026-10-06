@@ -73,6 +73,7 @@
 | 2026/10/06/(utc)/03:35:00 | natsune | 誤パスを `文档` (中国語文字) で作成し作成後に削除。repo外なので影響なし | ok |
 | 2026/10/06/(utc)/03:38/00 | natsune | ユーザー承認のうえ test262 を ~/test262 にclone (274MB・repo外・成果物なので個別に記録)。test262.sh を再帰走査対応にし、ベースライン (12 pass/1708 fail) を test262-log.md に記録 | ok |
 | 2026/10/06/(utc)/03:50/00 | natsune | Phase 5: TS独自実装 (型消去) + for-of + 三項演算子。bang_run_ts 追加・Go CLI で拡張子判定。cargo test 65/65、spec 3件PASS、e2e 5例一致 | ok |
+| 2026/10/07/(utc)/03/45/00 | natsune | Phase 5続: TS enum・`??`・`?.`/`?.()` を実装、undefinedプロパティをJS仕様化。Goは `go build -a` 必須と判明 (e2e.sh 反映)。scripts/arm64-check.sh 追加し aarch64 check 通過。cargo test 77/77、spec 3件PASS、e2e 6例一致 | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
@@ -154,6 +155,8 @@
 | 2026/10/07/(utc)/03/21/00 | tsukuyomi | sudo実行: `sudo -S apt-get install -y hostapd` (RPI_PASSは--stdin経由。コマンドライン・ファイルに残さず)。結果=hostapd 2:2.10-21ubuntu0.4を新規導入 (890kB)。副次作用=needrestartがxrdp.serviceをrestart (事後確認でactive。RDPセッション影響なし)。hostapd.serviceはmasked/inactiveのためAPは起動しない | ok |
 | 2026/10/07/(utc)/03/22/00 | tsukuyomi | 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。基礎プログラム (hostapd/iw/rfkill/nftables/wpasupplicant) が全て揃った。次は上流STA接続の実測 | ok |
 | 2026/10/07/(utc)/03/40/00 | tsukuyomi | RPI read-only調査 (BT/BLE/eth0ドライバ): BTはhci_uart+btbcm等ロード済み・bluetooth.service active/enabled・hci0 UART正常 (BD 98:FE:54:37:0D:66・HCI/LMP 5.0・<LE support>有り→Classic+BLE可)。eth0はbcmgenet組込み (1000Mb/s Full・link yes)。ドライバ追加導入は不要 | ok |
+| 2026/10/07/(utc)/03/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=wlan0の上流STA接続確立。理由=internet/ Phase 1の上流実測 (上流サブネット・経路・chの確定に必要)。影響範囲=wlan0のみ (現状DOWN・未使用)。eth0 (SSH経路・default route) には触れない。passphraseはstdin経由のみでコマンドライン・ファイルに残さない。sudo許可はAP関連のみ取得済み・ユーザー指示「Phase1実装に進んで」を受けて実施 | planned |
+| 2026/10/07/(utc)/03/50/00 | tsukuyomi | RPI調査: 既存NMプロファイル netplan-wlan0-Nyan (STA/SSID=Nyan/autoconnect=yes) を発見。NM rescanで上流SSIDは検出されず (AP側が停止中か範囲外)。STA接続は一旦停止しユーザー確認へ | noted |
 | 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
 | 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
@@ -168,3 +171,14 @@
 | 2026/10/07/(utc)/03/21/00 | yukine | cargo test 76/76 通過、lang-wsl-e2e.sh 全7例 ALL OK | ok |
 | 2026/10/07/(utc)/03/22/01 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/00/25/00 | hirune | Alpine方向・Dockerテスト検討をspec-os/MEMORY記録 | ok |
+| 2026/10/07/(utc)/03/25/01 | yukine | Phase A-2 着手、作業ツリークリーンを確認、checker 内部規約 (use_value/place_ty/unify) を読解 | ok |
+| 2026/10/07/(utc)/03/30/00 | yukine | SemTy::Enum・enums 表・from_ast_ty・ty_mentions_enum・enum_variant 検索を追加 | ok |
+| 2026/10/07/(utc)/03/33/00 | yukine | check_program に enum 登録 (名前先行・payload 解決・再帰拒否・重複名 error)、A-1 stub 撤去 | ok |
+| 2026/10/07/(utc)/03/36/00 | yukine | Field/Call 傍受 (E.V/E.V(args)) と EnumStruct 本実装 | ok |
+| 2026/10/07/(utc)/03/42/00 | yukine | Match 本実装 (pattern 解決・coverage・arm 型統一・match &x の deref・借用越し束縛制限) | ok |
+| 2026/10/07/(utc)/03/45/00 | yukine | fmt sem_ty・codegen val_ty stub・ir enum 名テーブルを追加、初回 build 通過 | ok |
+| 2026/10/07/(utc)/03/47/00 | yukine | checker テスト9件追加、2件失敗 → use_value の型名誤認とテスト前提誤りを特定 | ok |
+| 2026/10/07/(utc)/03/50/00 | yukine | is_enum_cons で enum 構築を place 扱いから除外、テストは borrow-after-move で観測 | ok |
+| 2026/10/07/(utc)/03/52/00 | yukine | cargo test 85/85 通過、既存の二重 move 検出漏れを確認 (修正対象外・SPEC §11.8 に記録) | ok |
+| 2026/10/07/(utc)/03/54/00 | yukine | lang-wsl-e2e.sh 全7例 ALL OK | ok |
+| 2026/10/07/(utc)/03/37/33 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
