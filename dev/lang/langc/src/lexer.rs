@@ -21,6 +21,8 @@ pub enum Tok {
     Law,
     Unsafe,
     Par,
+    Enum,
+    Match,
     Ident(String),
     IntLit(i64),
     FloatLit(f64),
@@ -37,6 +39,7 @@ pub enum Tok {
     DotDot,
     Colon,
     Arrow,
+    FatArrow,
     Assign,
     Eq,
     BangEq,
@@ -95,6 +98,8 @@ fn keyword(word: &str) -> Option<Tok> {
         "in" => Tok::In,
         "return" => Tok::Return,
         "struct" => Tok::Struct,
+        "enum" => Tok::Enum,
+        "match" => Tok::Match,
         "law" => Tok::Law,
         "unsafe" => Tok::Unsafe,
         "par" => Tok::Par,
@@ -127,6 +132,7 @@ fn continues_line(t: &Tok) -> bool {
             | Tok::Comma
             | Tok::Colon
             | Tok::Arrow
+            | Tok::FatArrow
             | Tok::Question
     )
 }
@@ -383,6 +389,9 @@ impl<'a> Lexer<'a> {
                     if self.peek() == Some('=') {
                         self.bump();
                         self.push(Tok::Eq, line, col);
+                    } else if self.peek() == Some('>') {
+                        self.bump();
+                        self.push(Tok::FatArrow, line, col);
                     } else {
                         self.push(Tok::Assign, line, col);
                     }
@@ -462,6 +471,14 @@ mod tests {
 
     fn toks(src: &str) -> Vec<Tok> {
         lex(src).unwrap().into_iter().map(|t| t.tok).collect()
+    }
+
+    #[test]
+    fn fat_arrow_and_keywords() {
+        let v = toks("enum Shape\nmatch x {\n    Point => 0\n}\n");
+        assert!(v.contains(&Tok::Enum), "{v:?}");
+        assert!(v.contains(&Tok::Match), "{v:?}");
+        assert!(v.contains(&Tok::FatArrow), "{v:?}");
     }
 
     #[test]

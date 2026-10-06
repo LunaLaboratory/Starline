@@ -661,6 +661,10 @@ impl Checker {
                     SemTy::Error
                 }
             }
+            Expr::Match { .. } | Expr::EnumStruct { .. } => {
+                self.err(line, col, "enum/match: parsed; semantic checking lands in Phase A-2".into());
+                SemTy::Error
+            }
             Expr::StructLit { name, fields } => {
                 let def = match self.structs.get(name).cloned() {
                     Some(d) => d,
@@ -1153,6 +1157,10 @@ impl Checker {
         for it in items {
             if let Item::Fn(f) = it {
                 self.check_fn(f);
+            }
+            // enum 宣言自体は Phase A-2 で検査する。ここでは存在だけ受理する。
+            if let Item::Enum(e) = it {
+                self.err(e.line, e.col, "enum declarations are parsed; semantic checking lands in Phase A-2".into());
             }
         }
         self.verify_loans();

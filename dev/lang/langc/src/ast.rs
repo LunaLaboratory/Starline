@@ -52,10 +52,60 @@ pub struct StructDef {
     pub fields: Vec<(String, Sp<Ty>)>,
 }
 
+/// enum variant の payload 形状 (v0.2: 型パラメータなし。Phase B で追加)。
+#[derive(Debug, Clone, PartialEq)]
+pub enum VariantPayload {
+    Unit,
+    Tuple(Vec<Sp<Ty>>),
+    Struct(Vec<(String, Sp<Ty>)>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct EnumVariant {
+    pub name: String,
+    pub payload: VariantPayload,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct EnumDef {
+    pub name: String,
+    pub variants: Vec<EnumVariant>,
+    pub line: usize,
+    pub col: usize,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Item {
     Fn(FnDef),
     Struct(StructDef),
+    Enum(EnumDef),
+}
+
+/// `match` の pattern (v0.2: enum variant / bool / 整数リテラル / `_`)。
+#[derive(Debug, Clone, PartialEq)]
+pub enum Pattern {
+    Wild,
+    Bool(bool),
+    Int(i64),
+    /// 未解決の素名。checker が unit variant か束縛かを解決する。
+    /// (`Circle` 単体は variant 参照、`Circle(r)` の `r` は束縛、等)
+    Name(String),
+    /// `Circle(r)` / `Point` (sub が空なら unit variant 参照)。
+    Variant {
+        name: String,
+        sub: Vec<Sp<Pattern>>,
+    },
+    /// `Rect { w, h }` / `Rect { w: pat }`。
+    StructVariant {
+        name: String,
+        fields: Vec<(String, Sp<Pattern>)>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MatchArm {
+    pub pat: Sp<Pattern>,
+    pub body: Block,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -158,6 +208,18 @@ pub enum Expr {
     StructLit {
         name: String,
         fields: Vec<(String, Sp<Expr>)>,
+    },
+    /// `Shape.Rect { w: 1.0, h: 2.0 }`。tuple/unit の構築は
+    /// `Call(Field)` / `Field` で表現する (parser がそう作る)。
+    EnumStruct {
+        enum_name: String,
+        variant: String,
+        fields: Vec<(String, Sp<Expr>)>,
+    },
+    /// `match` 式。文位置にも置ける (値は破棄)。
+    Match {
+        scrutinee: Box<Sp<Expr>>,
+        arms: Vec<MatchArm>,
     },
     /// `0..n` (終端を含まない)。
     Range {

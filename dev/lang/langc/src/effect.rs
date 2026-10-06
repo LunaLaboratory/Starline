@@ -219,6 +219,20 @@ impl EffectAnalyzer {
                 }
                 eff
             }
+            Expr::EnumStruct { fields, .. } => {
+                let mut eff = Effect::Pure;
+                for (_, v) in fields {
+                    eff = eff.merge(self.expr_effect(v));
+                }
+                eff
+            }
+            Expr::Match { scrutinee, arms } => {
+                let mut eff = self.expr_effect(scrutinee);
+                for a in arms {
+                    eff = eff.merge(self.block_effect(&a.body));
+                }
+                eff
+            }
             Expr::Call { func, args } => {
                 let mut eff = Effect::Pure;
                 for a in args {

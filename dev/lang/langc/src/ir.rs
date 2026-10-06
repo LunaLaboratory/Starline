@@ -415,6 +415,9 @@ impl Lower {
                     self.err(line, col, "cannot call this expression".into())
                 }
             }
+            Expr::Match { .. } | Expr::EnumStruct { .. } => {
+                self.err(line, col, "enum/match: parsed; IR lowering lands in Phase A-2".into())
+            }
             Expr::StructLit { name, fields } => {
                 let mut ifs = Vec::new();
                 for (fname, fexpr) in fields {

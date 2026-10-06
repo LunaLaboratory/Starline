@@ -593,4 +593,53 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
   計画時の「起動中サービスに触れない」から外れたため cmdlog に明記。
 - 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。
 - 次は上流 STA 接続の実測 (wlan0 での接続確立)。STA 接続は NW 変更を伴うため、実行前に手順を提示して確認を取る。
+## 2026/10/07/(utc)/03/22/01 [yukine](v4) enum Phase A-1 着手 (フロントエンド: lexer/AST/parser/fmt)
+
+前回までの確定 (suzune): enum=payload付きADT・match は式・網羅と到達不能arm は error・
+所有権は既存規則に統一・Result は通常ADT (Phase A-F で段階移行)。
+今回は Phase A の1歩目としてフロントエンドを実装した。
+
+### verification-planning に沿った evidence path
+
+- 主張: enum 宣言と match 式が構文として受理され、正しい AST になる。
+- evidence: `cargo test` の parser/lexer 単体テスト (7件新規) + 既存 E2E の全回帰。
+- 下流 (checker/IR/interp/codegen) は次スライスで実装するため、今回は明示的な
+  error stub でコンパイルを通す。stub は「parsed; ... lands in Phase A-2」と
+  名指しし、黙って無視しない (Item::Enum の黙殺はしない)。
+
+### 実装内容
+
+- lexer: `enum`/`match` キーワード、`=>` (FatArrow)。`=` の次が `>` なら FatArrow。
+  arm 本体が次行に来る場合のため FatArrow は行継続扱い。
+- AST: `EnumDef`/`EnumVariant`/`VariantPayload` (Unit/Tuple/Struct。型パラメータは Phase B)、
+  `Item::Enum`、`Pattern` (Wild/Bool/Int/Name/Variant/StructVariant)、
+  `MatchArm`、`Expr::Match`、`Expr::EnumStruct`。
+  素の Ident pattern は未解決名 `Name` として残し、unit variant か束縛かは
+  checker が期待型から解決する (Phase A-2)。
+- parser: `parse_enum` (字下げレイアウト、重複 variant と空 enum は error)、
+  `parse_match` (arm は改行区切り、カンマ区切りは error)、`parse_pattern`
+  (負整数・`f: pat` 形式を含む)、`Shape.Rect { ... }` の構築。
+  構築の tuple/unit 形式は既存の `Call(Field)` / `Field` で表現する (AST 追加なし)。
+- fmt: enum 宣言・match (複数行)・pattern に対応。match の arm 字下げは暫定で付けない
+  (将来整形。`{}` 内は列を見ないため再パースできる)。
+- effect.rs は stub にせず正規走査 (scrutinee + arm 本体) を実装。
+
+### デバッグで見つけた parser の既存の落とし穴2件 (同ターン内で修正)
+
+1. `match x {` の `{` を構造体リテラルと誤認 (Ident+同行 `{` のヒューリスティクスが
+   原因)。`brace_opens_struct_fields` 先読み (`}` または `name:` の後追い) を導入。
+   従来誤りコード (`foo { bar }` 等) のみ挙動が変わる。正常系は不変。
+2. enum struct-literal の postfix 判定で行・列を取り違え (`fc` ではなく `fl`)。
+   修正後は `Shape.Rect { w: 1.0, h: 2.0 }` が `EnumStruct` になる。
+
+### 検証
+
+- WSL内 `cargo test` 76/76 (前回 69 → lexer 1 + parser 6 の新規テスト)。
+- `lang-wsl-e2e.sh` 全7例 ALL OK (verify+object+ネイティブ/interp 一致)。
+  既存 examples に `match`/`enum` 識別子は無いことを事前確認済み。
+
+### 次 (Phase A-2)
+
+checker (ADT 型・`SemTy::Enum`・Name 解決・pattern coverage・arm 型統一・move 検査) →
+IR lowering (`tag` + inline union)。その後 A-3 (interp/codegen/E2E)。
 

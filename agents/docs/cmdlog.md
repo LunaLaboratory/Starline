@@ -158,3 +158,12 @@
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
 | 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
 | 2026/10/07/(utc)/04:10/00 | haru | 前ターンのdnsmasq-base「hold」報告は誤りだったことを訂正。apt-mark showholdは空、apt-cache policy で「phased 10%」段階適用のため保留されていた。ユーザー指示「holdのまま残す」は結果として同じ状態になるので追加対応不要。vscode.list無効化後に追加で8件(librsvg2-2/libsoup系、noble-security)の升级が可能になった | ok |
+| 2026/10/07/(utc)/03/14/00 | yukine | 固有名 [yukine](v4) を登録 (suzune(v3) から lang 引継ぎ)、agents-log に着手記録 | ok |
+| 2026/10/07/(utc)/03/15/00 | yukine | verification-planning に沿って evidence path を決定 (parser 単体テスト + E2E 全回帰、下流は次スライス) | ok |
+| 2026/10/07/(utc)/03/16/00 | yukine | lexer に enum/match キーワードと => (FatArrow) を追加 | ok |
+| 2026/10/07/(utc)/03/17/00 | yukine | AST に EnumDef/VariantPayload/Pattern/MatchArm/Expr::Match/EnumStruct を追加 | ok |
+| 2026/10/07/(utc)/03/18/00 | yukine | parser に parse_enum/parse_match/parse_pattern/parse_enum_struct_lit を追加、fmt 対応、effect は正規走査 | ok |
+| 2026/10/07/(utc)/03/19/00 | yukine | checker/ir に Phase A-2 予告の error stub を追加 (黙殺なし) | ok |
+| 2026/10/07/(utc)/03/20/00 | yukine | cargo test で parser 3件失敗 → match の { の誤認と行列取違えを特定、brace 先読みと fl 修正 | ok |
+| 2026/10/07/(utc)/03/21/00 | yukine | cargo test 76/76 通過、lang-wsl-e2e.sh 全7例 ALL OK | ok |
+| 2026/10/07/(utc)/03/22/01 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |

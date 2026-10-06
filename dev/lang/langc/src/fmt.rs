@@ -190,7 +190,83 @@ impl Fmt {
                     .join(", ");
                 format!("{name} {{ {fs} }}")
             }
+            Expr::EnumStruct {
+                enum_name,
+                variant,
+                fields,
+            } => {
+                let fs = fields
+                    .iter()
+                    .map(|(f, v)| format!("{f}: {}", Self::expr(v, 0, false)))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("{enum_name}.{variant} {{ {fs} }}")
+            }
+            // match は複数行で出す。arm の字下げは付けない (暫定。将来整形)。
+            // `{}` ブレース内は列を見ないため再パースできる。
+            Expr::Match { scrutinee, arms } => {
+                let mut o = format!("match {} {{", Self::expr(scrutinee, 0, false));
+                for a in arms {
+                    o.push_str(&format!(
+                        "\n{} => {}",
+                        Self::pat(&a.pat.node),
+                        Self::block_one(&a.body)
+                    ));
+                }
+                o.push_str("\n}");
+                o
+            }
         }
+    }
+
+    fn pat(p: &Pattern) -> String {
+        match p {
+            Pattern::Wild => "_".into(),
+            Pattern::Bool(b) => format!("{b}"),
+            Pattern::Int(v) => format!("{v}"),
+            Pattern::Name(n) => n.clone(),
+            Pattern::Variant { name, sub } => {
+                if sub.is_empty() {
+                    name.clone()
+                } else {
+                    let ss = sub
+                        .iter()
+                        .map(|x| Self::pat(&x.node))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("{name}({ss})")
+                }
+            }
+            Pattern::StructVariant { name, fields } => {
+                let fs = fields
+                    .iter()
+                    .map(|(f, v)| {
+                        if matches!(&v.node, Pattern::Name(n) if n == f) {
+                            f.clone()
+                        } else {
+                            format!("{f}: {}", Self::pat(&v.node))
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                format!("{name} {{ {fs} }}")
+            }
+        }
+    }
+
+    /// arm 本体ブロックを1要素化 (単一式なら式だけ、複文なら `{}` で包む)。
+    fn block_one(b: &Block) -> String {
+        if b.stmts.len() == 1 {
+            if let Stmt::Expr(e) = &b.stmts[0].node {
+                return Self::expr(e, 0, false);
+            }
+        }
+        let mut f = Fmt::new();
+        for s in &b.stmts {
+            f.stmt(s);
+        }
+        let inner = f.out.trim_end_matches('\n').replace('\n', "\n");
+        format!("{{ {inner} }}")
     }
 
     fn block(&mut self, b: &Block) {
@@ -293,6 +369,33 @@ impl Fmt {
                 self.indent += 1;
                 for (fname, fty) in &s.fields {
                     self.line(&format!("{fname}: {}", Self::ty(&fty.node)));
+                }
+                self.indent -= 1;
+            }
+            Item::Enum(e) => {
+                self.line(&format!("enum {}", e.name));
+                self.indent += 1;
+                for v in &e.variants {
+                    let p = match &v.payload {
+                        VariantPayload::Unit => String::new(),
+                        VariantPayload::Tuple(tys) => {
+                            let ts = tys
+                                .iter()
+                                .map(|t| Self::ty(&t.node))
+                                .collect::<Vec<_>>()
+                                .join(", ");
+                            format!("({ts})")
+                        }
+                        VariantPayload::Struct(fs) => {
+                            let ss = fs
+                                .iter()
+                                .map(|(f, t)| format!("{f}: {}", Self::ty(&t.node)))
+                                .collect::<Vec<_>>()
+                                .join(", ");
+                            format!(" {{ {ss} }}")
+                        }
+                    };
+                    self.line(&format!("{}{}", v.name, p));
                 }
                 self.indent -= 1;
             }

@@ -106,7 +106,8 @@ impl Parser {
         match self.peek_tok() {
             Tok::Fn => Ok(Item::Fn(self.parse_fn()?)),
             Tok::Struct => Ok(Item::Struct(self.parse_struct()?)),
-            _ => self.err("expected `fn` or `struct`".into()),
+            Tok::Enum => Ok(Item::Enum(self.parse_enum()?)),
+            _ => self.err("expected `fn`, `struct` or `enum`".into()),
         }
     }
 
@@ -169,6 +170,93 @@ impl Parser {
             }
         }
         Ok(StructDef { name, fields })
+    }
+
+    /// enum 宣言。variant は字下げレイアウトで並べる (struct と同じ流儀)。
+    /// struct-variant の payload は `{ f: T, ... }` の inline 形式のみ
+    /// (v0.2。複数行レイアウトは将来)。
+    fn parse_enum(&mut self) -> Result<EnumDef, ParseError> {
+        let head = self.bump(); // enum
+        let (name, _, _) = self.expect_ident("enum name")?;
+        let mut variants = Vec::new();
+        loop {
+            self.skip_nl();
+            match self.peek().clone() {
+                SpTok {
+                    tok: Tok::Ident(_),
+                    line: vline,
+                    col,
+                } if col > head.col => {
+                    let (vname, _, _) = self.expect_ident("variant name")?;
+                    if variants.iter().any(|v: &EnumVariant| v.name == vname) {
+                        return self.err(format!("duplicate variant `{vname}`"));
+                    }
+                    let payload = if matches!(self.peek_tok(), Tok::LParen) {
+                        self.bump();
+                        let mut tys = Vec::new();
+                        loop {
+                            self.skip_nl();
+                            if matches!(self.peek_tok(), Tok::RParen) {
+                                self.bump();
+                                break;
+                            }
+                            tys.push(self.parse_ty()?);
+                            match self.peek_tok() {
+                                Tok::Comma => {
+                                    self.bump();
+                                }
+                                Tok::RParen => {}
+                                _ => return self.err("expected `,` or `)`".into()),
+                            }
+                        }
+                        VariantPayload::Tuple(tys)
+                    } else if matches!(self.peek_tok(), Tok::LBrace)
+                        && self.peek().line == vline
+                    {
+                        self.bump();
+                        let mut fs = Vec::new();
+                        loop {
+                            self.skip_nl();
+                            if matches!(self.peek_tok(), Tok::RBrace) {
+                                self.bump();
+                                break;
+                            }
+                            let (fname, _, _) = self.expect_ident("field name")?;
+                            self.expect(Tok::Colon, "`:`")?;
+                            let ty = self.parse_ty()?;
+                            fs.push((fname, ty));
+                            match self.peek_tok() {
+                                Tok::Comma => {
+                                    self.bump();
+                                }
+                                Tok::RBrace => {}
+                                _ => return self.err("expected `,` or `}`".into()),
+                            }
+                        }
+                        VariantPayload::Struct(fs)
+                    } else {
+                        VariantPayload::Unit
+                    };
+                    variants.push(EnumVariant {
+                        name: vname,
+                        payload,
+                    });
+                    if matches!(self.peek_tok(), Tok::Comma) {
+                        self.bump();
+                    }
+                }
+                _ => break,
+            }
+        }
+        if variants.is_empty() {
+            return self.err("enum needs at least one variant".into());
+        }
+        Ok(EnumDef {
+            name,
+            variants,
+            line: head.line,
+            col: head.col,
+        })
     }
 
     /// ブロック。`{}` 式または字下げレイアウト。
@@ -448,12 +536,16 @@ impl Parser {
             Tok::Ident(name) => {
                 if name == "true" || name == "false" {
                     Sp::new(Expr::Bool(name == "true"), t.line, t.col)
-                } else if matches!(self.peek_tok(), Tok::LBrace) && self.peek().line == t.line {
+                } else if matches!(self.peek_tok(), Tok::LBrace)
+                    && self.peek().line == t.line
+                    && self.brace_opens_struct_fields()
+                {
                     self.parse_struct_lit(name.clone(), t.line, t.col)?
                 } else {
                     Sp::new(Expr::Ident(name.clone()), t.line, t.col)
                 }
             }
+            Tok::Match => self.parse_match(t.line, t.col)?,
             _ => {
                 return Err(ParseError {
                     line: t.line,
@@ -515,6 +607,26 @@ impl Parser {
                         fl,
                         fc,
                     );
+                    // `Shape.Rect { w: .., h: .. }` は enum struct-variant の構築。
+                    // 素の field access (`p.x {`) との衝突を避けるため、
+                    // 根が大文字始まりの Ident の単段 `E.V` に限定する
+                    // (Lang の型名は大文字始まりの約束)。
+                    if matches!(self.peek_tok(), Tok::LBrace) && self.peek().line == fl {
+                        if let Expr::Field { base, field: vname } = &lhs.node {
+                            if let Expr::Ident(ename) = &base.node {
+                                if ename.starts_with(|c: char| c.is_ascii_uppercase()) {
+                                    let es = self.parse_enum_struct_lit(
+                                        ename.clone(),
+                                        vname.clone(),
+                                        lhs.line,
+                                        lhs.col,
+                                    )?;
+                                    lhs = es;
+                                    continue;
+                                }
+                            }
+                        }
+                    }
                     continue;
                 }
                 _ => {}
@@ -565,6 +677,211 @@ impl Parser {
             };
         }
         Ok(lhs)
+    }
+
+    /// `E.V { f: v, ... }` (同行 `{}`)。呼び出し側で条件を確認済み。
+    fn parse_enum_struct_lit(
+        &mut self,
+        enum_name: String,
+        variant: String,
+        line: usize,
+        col: usize,
+    ) -> Result<Sp<Expr>, ParseError> {
+        self.bump(); // {
+        let mut fields = Vec::new();
+        loop {
+            self.skip_nl();
+            if matches!(self.peek_tok(), Tok::RBrace) {
+                self.bump();
+                break;
+            }
+            let (fname, _, _) = self.expect_ident("field name")?;
+            self.expect(Tok::Colon, "`:`")?;
+            let v = self.parse_expr(0)?;
+            fields.push((fname, v));
+            match self.peek_tok() {
+                Tok::Comma => {
+                    self.bump();
+                }
+                Tok::RBrace => {}
+                _ => return self.err("expected `,` or `}`".into()),
+            }
+        }
+        Ok(Sp::new(
+            Expr::EnumStruct {
+                enum_name,
+                variant,
+                fields,
+            },
+            line,
+            col,
+        ))
+    }
+
+    /// `match` 式。arm 本体は `{}` ブロックか単一式 (後者は1文ブロックに包む)。
+    /// arm は改行区切り。カンマ区切りは拒否する (SPEC §6.1)。
+    fn parse_match(&mut self, line: usize, col: usize) -> Result<Sp<Expr>, ParseError> {
+        let scrutinee = self.parse_expr(0)?;
+        self.skip_nl();
+        self.expect(Tok::LBrace, "`{`")?;
+        let mut arms = Vec::new();
+        loop {
+            self.skip_nl();
+            if matches!(self.peek_tok(), Tok::RBrace) {
+                self.bump();
+                break;
+            }
+            if matches!(self.peek_tok(), Tok::Eof) {
+                return self.err("unclosed `match`".into());
+            }
+            let p = self.peek().clone();
+            let pat = self.parse_pattern()?;
+            self.skip_nl();
+            self.expect(Tok::FatArrow, "`=>`")?;
+            self.skip_nl();
+            let body = if matches!(self.peek_tok(), Tok::LBrace) {
+                self.parse_block(p.col)?
+            } else {
+                let e = self.parse_expr(0)?;
+                let (node, el, ec) = (e.node, e.line, e.col);
+                Block {
+                    stmts: vec![Sp::new(Stmt::Expr(Sp::new(node, el, ec)), el, ec)],
+                }
+            };
+            arms.push(MatchArm { pat, body });
+            if matches!(self.peek_tok(), Tok::Comma) {
+                return self.err("match arms are newline-separated, not comma-separated".into());
+            }
+        }
+        if arms.is_empty() {
+            return self.err("match needs at least one arm".into());
+        }
+        Ok(Sp::new(
+            Expr::Match {
+                scrutinee: Box::new(scrutinee),
+                arms,
+            },
+            line,
+            col,
+        ))
+    }
+
+    /// pattern。素の Ident は未解決名 (`Name`) として残し、
+    /// unit variant か束縛かは checker が期待型から解決する (Phase A-2)。
+    fn parse_pattern(&mut self) -> Result<Sp<Pattern>, ParseError> {
+        let t = self.peek().clone();
+        match &t.tok {
+            Tok::Ident(name) if name == "_" => {
+                self.bump();
+                Ok(Sp::new(Pattern::Wild, t.line, t.col))
+            }
+            Tok::Ident(name) if name == "true" || name == "false" => {
+                let b = name == "true";
+                self.bump();
+                Ok(Sp::new(Pattern::Bool(b), t.line, t.col))
+            }
+            Tok::Ident(name) => {
+                let name = name.clone();
+                self.bump();
+                if matches!(self.peek_tok(), Tok::LParen) {
+                    self.bump();
+                    let mut sub = Vec::new();
+                    loop {
+                        self.skip_nl();
+                        if matches!(self.peek_tok(), Tok::RParen) {
+                            self.bump();
+                            break;
+                        }
+                        sub.push(self.parse_pattern()?);
+                        match self.peek_tok() {
+                            Tok::Comma => {
+                                self.bump();
+                            }
+                            Tok::RParen => {}
+                            _ => return self.err("expected `,` or `)`".into()),
+                        }
+                    }
+                    Ok(Sp::new(Pattern::Variant { name, sub }, t.line, t.col))
+                } else if matches!(self.peek_tok(), Tok::LBrace) && self.peek().line == t.line {
+                    self.bump();
+                    let mut fields = Vec::new();
+                    loop {
+                        self.skip_nl();
+                        if matches!(self.peek_tok(), Tok::RBrace) {
+                            self.bump();
+                            break;
+                        }
+                        let (fname, fl, fc) = self.expect_ident("field pattern")?;
+                        if fname == "_" || fname == "true" || fname == "false" {
+                            return self.err(
+                                "struct pattern field needs a name (`f` or `f: pat`)".into(),
+                            );
+                        }
+                        let pat = if matches!(self.peek_tok(), Tok::Colon) {
+                            self.bump();
+                            self.parse_pattern()?
+                        } else {
+                            Sp::new(Pattern::Name(fname.clone()), fl, fc)
+                        };
+                        fields.push((fname, pat));
+                        match self.peek_tok() {
+                            Tok::Comma => {
+                                self.bump();
+                            }
+                            Tok::RBrace => {}
+                            _ => return self.err("expected `,` or `}`".into()),
+                        }
+                    }
+                    Ok(Sp::new(
+                        Pattern::StructVariant { name, fields },
+                        t.line,
+                        t.col,
+                    ))
+                } else {
+                    Ok(Sp::new(Pattern::Name(name), t.line, t.col))
+                }
+            }
+            Tok::IntLit(v) => {
+                let v = *v;
+                self.bump();
+                Ok(Sp::new(Pattern::Int(v), t.line, t.col))
+            }
+            Tok::Minus => {
+                self.bump();
+                match self.peek().clone() {
+                    SpTok {
+                        tok: Tok::IntLit(v),
+                        ..
+                    } => {
+                        self.bump();
+                        Ok(Sp::new(Pattern::Int(-v), t.line, t.col))
+                    }
+                    _ => self.err("expected integer after `-` in pattern".into()),
+                }
+            }
+            _ => self.err("expected a pattern".into()),
+        }
+    }
+
+    /// `{` の後が `}` または `name:` なら構造体フィールドとみなす。
+    /// (`match x {` の `{` を構造体リテラルと誤認しないための先読み)
+    fn brace_opens_struct_fields(&self) -> bool {
+        let mut i = self.pos + 1;
+        while i < self.toks.len() {
+            match &self.toks[i].tok {
+                Tok::Newline => i += 1,
+                Tok::RBrace => return true,
+                Tok::Ident(_) => {
+                    let mut j = i + 1;
+                    while j < self.toks.len() && matches!(self.toks[j].tok, Tok::Newline) {
+                        j += 1;
+                    }
+                    return j < self.toks.len() && matches!(self.toks[j].tok, Tok::Colon);
+                }
+                _ => return false,
+            }
+        }
+        false
     }
 
     fn parse_struct_lit(
@@ -669,6 +986,120 @@ mod tests {
                         assert!(matches!(rhs.node, Expr::Binary { .. }));
                     }
                     e => panic!("expected add, got {e:?}"),
+                },
+                s => panic!("expected expr, got {s:?}"),
+            },
+            _ => panic!("expected fn"),
+        }
+    }
+
+    #[test]
+    fn enum_decl_shapes() {
+        let src = "enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\n";
+        let v = items(src);
+        assert_eq!(v.len(), 1);
+        match &v[0] {
+            Item::Enum(e) => {
+                assert_eq!(e.name, "Shape");
+                assert_eq!(e.variants.len(), 3);
+                assert!(matches!(&e.variants[0].payload, VariantPayload::Unit));
+                match &e.variants[1].payload {
+                    VariantPayload::Tuple(tys) => assert_eq!(tys.len(), 1),
+                    p => panic!("expected tuple payload, got {p:?}"),
+                }
+                match &e.variants[2].payload {
+                    VariantPayload::Struct(fs) => assert_eq!(fs.len(), 2),
+                    p => panic!("expected struct payload, got {p:?}"),
+                }
+            }
+            _ => panic!("expected enum"),
+        }
+    }
+
+    #[test]
+    fn enum_rejects_empty_and_duplicates() {
+        assert!(parse(lex("enum E\n").unwrap()).is_err());
+        assert!(parse(lex("enum E\n    A\n    A\n").unwrap()).is_err());
+    }
+
+    #[test]
+    fn match_expr_shapes() {
+        let src = "fn f(x: i32) -> i32\n    match x {\n        0 => 10\n        1 => 20\n        _ => 30\n    }\n";
+        let v = items(src);
+        match &v[0] {
+            Item::Fn(f) => match &f.body.stmts[0].node {
+                Stmt::Expr(e) => match &e.node {
+                    Expr::Match { arms, .. } => {
+                        assert_eq!(arms.len(), 3);
+                        assert!(matches!(&arms[0].pat.node, Pattern::Int(0)));
+                        assert!(matches!(&arms[2].pat.node, Pattern::Wild));
+                    }
+                    e => panic!("expected match, got {e:?}"),
+                },
+                s => panic!("expected expr, got {s:?}"),
+            },
+            _ => panic!("expected fn"),
+        }
+    }
+
+    #[test]
+    fn match_variant_and_struct_patterns() {
+        let src = "fn f(s: Shape) -> f64\n    match s {\n        Point => 0\n        Circle(r) => r\n        Rect { w, h } => w\n    }\n";
+        let v = items(src);
+        match &v[0] {
+            Item::Fn(f) => match &f.body.stmts[0].node {
+                Stmt::Expr(e) => match &e.node {
+                    Expr::Match { arms, .. } => {
+                        assert_eq!(arms.len(), 3);
+                        // 素の `Point` は未解決名 (checker が unit variant と解決する)。
+                        assert!(matches!(&arms[0].pat.node, Pattern::Name(n) if n == "Point"));
+                        match &arms[1].pat.node {
+                            Pattern::Variant { name, sub } => {
+                                assert_eq!(name, "Circle");
+                                assert_eq!(sub.len(), 1);
+                                assert!(matches!(&sub[0].node, Pattern::Name(n) if n == "r"));
+                            }
+                            p => panic!("expected variant pattern, got {p:?}"),
+                        }
+                        match &arms[2].pat.node {
+                            Pattern::StructVariant { name, fields } => {
+                                assert_eq!(name, "Rect");
+                                assert_eq!(fields.len(), 2);
+                            }
+                            p => panic!("expected struct pattern, got {p:?}"),
+                        }
+                    }
+                    e => panic!("expected match, got {e:?}"),
+                },
+                s => panic!("expected expr, got {s:?}"),
+            },
+            _ => panic!("expected fn"),
+        }
+    }
+
+    #[test]
+    fn match_rejects_comma_separated_arms() {
+        let src = "fn f(x: i32) -> i32\n    match x {\n        0 => 1,\n        _ => 2\n    }\n";
+        assert!(parse(lex(src).unwrap()).is_err());
+    }
+
+    #[test]
+    fn enum_struct_construction() {
+        let src = "fn f()\n    Shape.Rect { w: 1.0, h: 2.0 }\n";
+        let v = items(src);
+        match &v[0] {
+            Item::Fn(f) => match &f.body.stmts[0].node {
+                Stmt::Expr(e) => match &e.node {
+                    Expr::EnumStruct {
+                        enum_name,
+                        variant,
+                        fields,
+                    } => {
+                        assert_eq!(enum_name, "Shape");
+                        assert_eq!(variant, "Rect");
+                        assert_eq!(fields.len(), 2);
+                    }
+                    e => panic!("expected enum struct lit, got {e:?}"),
                 },
                 s => panic!("expected expr, got {s:?}"),
             },

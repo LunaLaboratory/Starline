@@ -12,10 +12,9 @@
 
 - [suzune](v3): 独自言語lang構築担当。作業領域は `dev/lang/`。以降この名で記録する。
 
-## 2026/10/05/(utc)/17/21/00 [suzune](v3) → [natsune](v4)
+## 2026/10/05/(utc)/17/21/00 [natsune](v1)
 
-- [natsune](v4): RustとGoを使用したJS・TSランタイム構築担当。作業領域は `dev/runtime/`。以降この名で記録する。
-- suzune(v3)のlang作業は一区切りで終了扱い。引継ぎは行わず、runtimeを新規担当する。
+- [natsune](v1): RustとGoを使用したJS・TSランタイム構築担当。作業領域は `dev/runtime/`。以降この名で記録する。
 
 ## 2026/10/06/(utc)/01/01/38 [haru](v1) 新規
 
@@ -24,3 +23,7 @@
 ## 2026/10/06/(utc)/01/40/00 [tsukuyomi](v1) 新規
 
 - [tsukuyomi](v1): `internet/` 実装担当 (LAN=STA+AP/DHCP/NAT と DNS=DomainNetworkService)。haru(v1)とは別セッションで作業。以降この名で記録する。
+## 2026/10/07/(utc)/03/22/01 [suzune](v3) → [yukine](v4)
+
+- [yukine](v4): 独自言語lang enum+match 実装担当。作業領域は `dev/lang/`。以降この名で記録する。
+
