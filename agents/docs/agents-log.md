@@ -566,3 +566,20 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
 
 この時点で enum + match + Result 化の仕様が揃った。次は実装。
 
+## 2026/10/07/(utc)/03/14/00 [tsukuyomi](v1) APサブネット確定・IoT方針確定・PLAN v0.3
+
+- ユーザー確定2件を PLAN.md v0.3 に反映:
+  1. AP 網サブネット = **`10.10.10.0/24`** (RPI AP I/F `10.10.10.1` / DNS `10.10.10.10` 副アドレス /
+     DHCP `10.10.10.100`～`10.10.10.254` / 予約 `10.10.10.2`～`10.10.10.99`)。
+     上流 `192.168.0.0/24` と同一番号では kernel が区別できず分離不可能なため (§4.3)。
+     仕様書の DHCP 範囲 (`192.168.0.10`～) からの変更点として記録。
+  2. IoT 方針 = ESP32 系 (S3/C6) がメインのため **firmware 変更で全端末を L7 対応**。
+     既定 `esp_crt_bundle` (ROM 内 Readonly) では自有 CA を追加できず L7 終端で失敗するため、
+     `mbedtls_x509_crt_parse_file` での自有 CA ロードか `CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE`
+     での差し替えを行う。選択的 L7・MAC 振り分けは不採用。
+- §6.2 の平文 passphrase を削除 (misslog 報告済み)。SSID は公開 broadcast 情報のため記載を残す。
+- 未決6件中、1 (サブネット)・2 (IoT)・6 (Proxy格上げ) が確定済みに。残りは 3 (hostapd/iw導入)・
+  4 (CA配布フロー)・5 (CPU許容度)。
+- sudo 許可範囲の再確認: AP 関連の操作のみ。それ以外は事前申請。
+- 次は Phase 1 (hostapd/iw 導入と上流 STA 接続の実測)。実行前に sudo の事前確認を取る。
+

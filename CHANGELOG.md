@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-10-07: internet/PLAN.md v0.3。AP網サブネット=10.10.10.0/24に確定、IoT方針=firmware変更で全端末L7対応に確定。§6.2の平文passphraseを削除 (misslog報告済み)
 - 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` (LAN=STA+AP/DHCP/NAT と DNS) の実装担当
 - 2026-10-06: internet/PLAN.md v0.1 作成 (Phase 0-7・実機調査記録・未決5件)。許可バイナリ台帳に hostapd/wpa_supplicant/iw/rfkill を追記
 - 2026-10-04: AGENTS.mdに運用制約を追加 (cmdlog記録、不可逆変更禁止、確認優先、skills/agents-log/MEMORY運用、1ターン1commit、CHANGELOG記録)

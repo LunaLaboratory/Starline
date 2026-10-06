@@ -60,3 +60,7 @@
 - 2026/10/06: [hirune] 決定: GPIO系C++配置先=ports/gpio、napi-rs例外許可、AP隔離=最強レベル、cache自動更新=週2回+DNSログ統計から自動登録/解除、LAN系=hostapd/wpa_supplicant/iw例外許可+自作バランス。Goは保留(必要性再評価)。sign=保留。
   - [hirune] Go判断理由: Rust(tokio等)で高並列は十分。4言語混在はビルド/CI/保守コスト増。負荷特性確定後に必要性再評価。[hirune]
   - [hirune] AP隔離=最強レベル: AP内端末同士遮断、AP→10.10.10.10のみ例外許可。[hirune]
+- 2026-10-07: internet/ PLAN v0.3。AP網サブネット=**10.10.10.0/24** に確定 (上流192.168.0.0/24と同一番号ではkernelが区別できず分離不可能なため。10/06の「AP網=192.168.0.0/24」は破棄)。RPI AP I/F=10.10.10.1 / DNS=10.10.10.10副アドレス / DHCP=10.10.10.100～.254。[tsukuyomi]
+- 2026-10-07: internet/ IoT方針確定。ESP32系(S3/C6)がメインのため **firmware変更で全端末をL7対応** (選択的L7・MAC振り分けは不採用)。既定esp_crt_bundleでは自有CA追加不可のため自有CAロード/独自バンドル差し替えが必要。[tsukuyomi]
+- 2026-10-07: ミス報告。前ターン受領のWiFi passphraseをPLAN.md §6.2に平文記載 (未commit)。misslog記録後に§6.2から削除。以降の資格情報は値をファイルに書き写さない。[tsukuyomi]
+- 2026-10-07: sudo許可範囲の再確認。AP関連の操作のみ。それ以外は事前申請。[tsukuyomi]
