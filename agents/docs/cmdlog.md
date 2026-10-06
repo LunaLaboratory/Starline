@@ -155,3 +155,4 @@
 | 2026/10/07/(utc)/03/22/00 | tsukuyomi | 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。基礎プログラム (hostapd/iw/rfkill/nftables/wpasupplicant) が全て揃った。次は上流STA接続の実測 | ok |
 | 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
+| 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
