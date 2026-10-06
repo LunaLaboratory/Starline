@@ -147,3 +147,4 @@
 | 2026/10/07/(utc)/03/13/00 | tsukuyomi | ミス報告: 前ターンに受領した WiFi passphrase を internet/PLAN.md §6.2 に平文記載 (未commit)。misslog に記録し、§6.2 から passphrase を削除 | reported |
 | 2026/10/07/(utc)/03/14/00 | tsukuyomi | ユーザー確定2件を PLAN.md v0.3 に反映: (1) AP 網サブネット = 10.10.10.0/24 (DHCP .100～.254 / DNS 10.10.10.10 副アドレス) (2) IoT = ESP32 系がメイン・firmware 変更で全端末を L7 対応。未決6件中4件が確定済みに | ok |
 | 2026/10/07/(utc)/03/15/00 | tsukuyomi | check-encoding.py で PLAN/Proxy-README/misslog/cmdlog/agents-log/MEMORY/CHANGELOG を検査。internet/ と自分のログのみ git add してcommit | ok |
+| 2026/10/07/(utc)/00/10/00 | hirune | spec-os.md作成(ユーザーOS計画)、Web系再保留を記録 | ok |

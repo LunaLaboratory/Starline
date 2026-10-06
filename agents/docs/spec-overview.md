@@ -1,6 +1,6 @@
 # spec-overview: システム全体構成
 
-関連: **spec-decisions.md (決定済の集約・最優先)** / spec-open.md (未決定) / research-notes.md (技術調査) / spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / spec-observability.md / allowed-binaries.md
+関連: **spec-decisions.md (決定済の集約・最優先)** / spec-open.md (未決定) / research-notes.md (技術調査) / spec-os.md (ユーザーOS・計画中) / spec-network.md / spec-dns.md / spec-web.md / spec-auth.md / spec-observability.md / allowed-binaries.md
 
 ## 系分担
 
