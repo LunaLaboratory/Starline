@@ -148,3 +148,10 @@
 | 2026/10/07/(utc)/03/14/00 | tsukuyomi | ユーザー確定2件を PLAN.md v0.3 に反映: (1) AP 網サブネット = 10.10.10.0/24 (DHCP .100～.254 / DNS 10.10.10.10 副アドレス) (2) IoT = ESP32 系がメイン・firmware 変更で全端末を L7 対応。未決6件中4件が確定済みに | ok |
 | 2026/10/07/(utc)/03/15/00 | tsukuyomi | check-encoding.py で PLAN/Proxy-README/misslog/cmdlog/agents-log/MEMORY/CHANGELOG を検査。internet/ と自分のログのみ git add してcommit | ok |
 | 2026/10/07/(utc)/00/10/00 | hirune | spec-os.md作成(ユーザーOS計画)、Web系再保留を記録 | ok |
+| 2026/10/07/(utc)/03:35/00 | haru | ユーザー判断: dnsmasq-baseのholdは「そのまま残す」(tsukuyomiセッションがAP側で利用予定のため)。vscode.listのmicrosoft repo 404は「修正する」 | ok |
+| 2026/10/07/(utc)/03/19/00 | tsukuyomi | sudo事前記録 (制約9): 対象=RPI実機へのhostapd導入可否のread-only調査+不足分のapt導入。理由=internet/ Phase 1基盤 (AP制御にhostapd必須)。影響範囲=パッケージ導入のみ。NW設定・起動中サービス・再起動・認証基盤には触れない。hostapdは設定なしではAPを起動しない。sudo許可はAP関連のみ取得済み | planned |
+| 2026/10/07/(utc)/03/20/00 | tsukuyomi | RPI read-only調査: iw 6.7/rfkill/nftables 1.0.9/wpasupplicant導入済み (iwはharuのバッチで導入済み)。hostapdのみ未導入 (候補2:2.10-21ubuntu0.4)。brcmfmac43455 firmwareはRPi4用が存在しロード済みのためドライバ導入は不要。disk 17G free | ok |
+| 2026/10/07/(utc)/03/21/00 | tsukuyomi | sudo実行: `sudo -S apt-get install -y hostapd` (RPI_PASSは--stdin経由。コマンドライン・ファイルに残さず)。結果=hostapd 2:2.10-21ubuntu0.4を新規導入 (890kB)。副次作用=needrestartがxrdp.serviceをrestart (事後確認でactive。RDPセッション影響なし)。hostapd.serviceはmasked/inactiveのためAPは起動しない | ok |
+| 2026/10/07/(utc)/03/22/00 | tsukuyomi | 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。基礎プログラム (hostapd/iw/rfkill/nftables/wpasupplicant) が全て揃った。次は上流STA接続の実測 | ok |
+| 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
+| 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |

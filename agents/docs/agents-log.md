@@ -583,3 +583,14 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
 - sudo 許可範囲の再確認: AP 関連の操作のみ。それ以外は事前申請。
 - 次は Phase 1 (hostapd/iw 導入と上流 STA 接続の実測)。実行前に sudo の事前確認を取る。
 
+## 2026/10/07/(utc)/03/22/00 [tsukuyomi](v1) Phase 1 基盤導入完了 (hostapd)
+
+- `sudo -S apt-get install -y hostapd` を実行 (RPI_PASS は --stdin 経由。制約9の事前記録済み、AP関連のsudo許可範囲内)。
+- 結果: hostapd 2:2.10-21ubuntu0.4 を新規導入。service は masked/inactive のため AP は起動しない。
+- 既導入を確認: iw 6.7 (haruのバッチで導入済み) / rfkill / nftables 1.0.9 / wpasupplicant。
+  brcmfmac43455 firmware は RPi4 用が存在しロード済みのためドライバ導入は不要。
+- 副次作用: needrestart が xrdp.service を restart。事後確認で active のため RDP セッション影響なし。
+  計画時の「起動中サービスに触れない」から外れたため cmdlog に明記。
+- 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。
+- 次は上流 STA 接続の実測 (wlan0 での接続確立)。STA 接続は NW 変更を伴うため、実行前に手順を提示して確認を取る。
+

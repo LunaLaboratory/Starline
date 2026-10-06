@@ -240,12 +240,14 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 
 ### Phase 1: 基盤導入と実測
 
-- hostapd / `iw` を apt で導入 (sudo は AP 関連のみ許可済)
-- 上流 STA 接続を確立して上流サブネットを実測 (上流 `192.168.0.0/24` は確定済み)
-- AP 網 `10.10.10.0/24` の到達性確認 (RPI 自身の AP I/F + DNS 副アドレス)
-- CA 配布機構の設計 (AP クライアントへの自動配布)
-- ESP32 向け CA ロード手順の文書化 (firmware 変更用)
-- 成果物: `internet/Station/PLAN.md` に実測値を反映
+- [x] hostapd を apt で導入 (2026/10/07: 2:2.10-21ubuntu0.4。sudo は AP 関連のみ許可済み。
+  `iw` 6.7 / rfkill / nftables 1.0.9 / wpasupplicant は導入済みを確認。
+  brcmfmac43455 firmware は RPi4 用が存在しロード済みのためドライバ導入は不要)
+- [ ] 上流 STA 接続を確立して上流サブネットを実測 (上流 `192.168.0.0/24` は確定済み)
+- [x] AP 網 `10.10.10.0/24` の到達性確認 → 設計上は確定。実機割当は Phase 2 で実施
+- [ ] CA 配布機構の設計 (AP クライアントへの自動配布)
+- [ ] ESP32 向け CA ロード手順の文書化 (firmware 変更用)
+- 成果物: `internet/Station/PLAN.md` に実測値を反映 (未着手)
 
 ### Phase 2: AP Bringing-up
 
