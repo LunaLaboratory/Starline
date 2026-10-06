@@ -341,6 +341,10 @@ foo()?
 5. コメント保持 (formatter)。
 6. ldのTEXTREL警告。
 7. Windows向けネイティブlink (linker不在のためWSL経由)。
+8. 非Copy値の二重 move 検出漏れ (2026/10/07 発見・v0.2既知制限)。
+   `print(pt)` を2回書いても通る。Move イベントが連続し間に Read/Borrow が無いと
+   検出されない (borrow/checker のイベントモデルの既存の穴。`match` とは無関係)。
+   修正は move 検査の再設計になるため v0.2 では見送り、ここに記録する。
 
 ## 12. ターゲット (PLAN準拠)
 

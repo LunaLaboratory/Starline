@@ -7,7 +7,7 @@
 //! - 戻り値省略は `()` と解釈する (hello.lang対応。要追認)。
 
 use crate::ast::*;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 /// 検査エラー。
@@ -40,6 +40,9 @@ pub enum SemTy {
     Str,
     Unit,
     Struct(String),
+    /// ユーザ enum (v0.2: 型パラメータなし。Phase B で拡張)。
+    /// move 型 (非Copy)。payload が Copy でも enum 値は移動する。
+    Enum(String),
     Ref {
         exclusive: bool,
         inner: Box<SemTy>,
@@ -120,8 +123,40 @@ struct FnSig {
     ret: SemTy,
 }
 
+#[derive(Debug, Clone)]
+struct EnumVariantSem {
+    name: String,
+    /// Tuple payload は (None, ty)、struct payload は (Some(field), ty)。
+    fields: Vec<(Option<String>, SemTy)>,
+}
+
+/// `match` 対象の種別 (v0.2: enum / bool / 整数)。
+#[derive(Debug, Clone)]
+enum MatchOn {
+    Enum(String),
+    Bool,
+    Int,
+}
+
+/// coverage 用 pattern キー。束縛は irrefutable なので Wild 扱い。
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum PatKey {
+    Wild,
+    Variant(usize),
+    Bool(bool),
+    Int(i64),
+}
+
+/// 網羅・到達不能の追跡 (pattern coverage analysis)。
+enum Coverage {
+    Enum { seen: Vec<bool>, wild: bool },
+    Bool { t: bool, f: bool, wild: bool },
+    Int { seen: HashSet<i64>, wild: bool },
+}
+
 pub struct Checker {
     structs: HashMap<String, Vec<(String, SemTy)>>,
+    enums: HashMap<String, Vec<EnumVariantSem>>,
     fns: HashMap<String, FnSig>,
     scopes: Vec<HashMap<String, SlotId>>,
     slots: HashMap<SlotId, Slot>,
@@ -142,6 +177,7 @@ impl Checker {
     fn new() -> Self {
         Self {
             structs: HashMap::new(),
+            enums: HashMap::new(),
             fns: HashMap::new(),
             scopes: vec![HashMap::new()],
             slots: HashMap::new(),
@@ -318,6 +354,28 @@ impl Checker {
         }
     }
 
+    /// 型が enum `name` 自体に言及するか (直接再帰の検出用)。
+    /// 参照越し (`&List`) も再帰とみなす (Phase A の規則。`Box` は将来)。
+    fn ty_mentions_enum(t: &SemTy, name: &str) -> bool {
+        match t {
+            SemTy::Enum(n) => n == name,
+            SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => Self::ty_mentions_enum(inner, name),
+            SemTy::Generic(_, args) => args.iter().any(|a| Self::ty_mentions_enum(a, name)),
+            SemTy::Range(a, b) => {
+                Self::ty_mentions_enum(a, name) || Self::ty_mentions_enum(b, name)
+            }
+            _ => false,
+        }
+    }
+
+    /// enum の variant を名前で引く。
+    fn enum_variant(&self, ename: &str, vname: &str) -> Option<(usize, EnumVariantSem)> {
+        self.enums
+            .get(ename)
+            .and_then(|vs| vs.iter().position(|v| v.name == vname))
+            .and_then(|i| Some((i, self.enums.get(ename)?.get(i)?.clone())))
+    }
+
     fn lookup(&self, name: &str) -> Option<SlotId> {
         for scope in self.scopes.iter().rev() {
             if let Some(id) = scope.get(name) {
@@ -352,6 +410,8 @@ impl Checker {
                 _ => {
                     if self.structs.contains_key(n) {
                         SemTy::Struct(n.clone())
+                    } else if self.enums.contains_key(n) {
+                        SemTy::Enum(n.clone())
                     } else {
                         self.err(t.line, t.col, format!("unknown type `{n}`"));
                         SemTy::Error
@@ -366,6 +426,23 @@ impl Checker {
             Ty::Generic(n, args) => {
                 SemTy::Generic(n.clone(), args.iter().map(|a| self.from_ast_ty(a)).collect())
             }
+        }
+    }
+
+    /// `E.V` / `E.V(..)` / `E.V {..}` (E が enum 名で同名変数束縛がない) か。
+    fn is_enum_cons(&self, e: &Sp<Expr>) -> bool {
+        match &e.node {
+            Expr::EnumStruct { .. } => true,
+            Expr::Field { base, .. } => {
+                matches!(&base.node, Expr::Ident(n) if self.enums.contains_key(n) && self.lookup(n).is_none())
+            }
+            Expr::Call { func, .. } => match &func.node {
+                Expr::Field { base, .. } => {
+                    matches!(&base.node, Expr::Ident(n) if self.enums.contains_key(n) && self.lookup(n).is_none())
+                }
+                _ => false,
+            },
+            _ => false,
         }
     }
 
@@ -452,11 +529,220 @@ impl Checker {
         if matches!(e.node, Expr::Borrow { .. }) {
             return;
         }
+        // enum 構築 (`E.V` / `E.V(..)` / `E.V {..}`) は place ではない。
+        // (`E.V` の Field をたどると型名 `E` を変数と誤認する)
+        if self.is_enum_cons(e) {
+            return;
+        }
         if let Some(s) = self.place_root(e) {
             if self.resolve(accessed).is_copy() {
                 self.events.push((self.stmt_idx, Ev::Read(s)));
             } else {
                 self.events.push((self.stmt_idx, Ev::Move(s)));
+            }
+        }
+    }
+
+    /// coverage に arm を記録する。到達不能なら error。
+    fn mark_cover(&mut self, cov: &mut Coverage, key: PatKey, line: usize, col: usize) {
+        let dup = match (cov, key) {
+            (Coverage::Enum { seen, wild }, PatKey::Variant(i)) => {
+                if *wild || seen[i] {
+                    true
+                } else {
+                    seen[i] = true;
+                    false
+                }
+            }
+            (Coverage::Bool { t, f, wild }, PatKey::Bool(b)) => {
+                let s = if b { t } else { f };
+                if *wild || *s {
+                    true
+                } else {
+                    *s = true;
+                    false
+                }
+            }
+            (Coverage::Int { seen, wild }, PatKey::Int(v)) => {
+                if *wild || seen.contains(&v) {
+                    true
+                } else {
+                    seen.insert(v);
+                    false
+                }
+            }
+            (c, PatKey::Wild) => {
+                let w = match c {
+                    Coverage::Enum { wild, .. }
+                    | Coverage::Bool { wild, .. }
+                    | Coverage::Int { wild, .. } => wild,
+                };
+                if *w {
+                    true
+                } else {
+                    *w = true;
+                    false
+                }
+            }
+            // 型とキーの不一致は check_pattern 側で error 済み。coverage は進めない。
+            _ => return,
+        };
+        if dup {
+            self.err(line, col, "unreachable match arm".into());
+        }
+    }
+
+    /// pattern を期待型に対して検査し、束縛を現在のスコープに入れる。
+    /// `borrowed` が真 (match &x) の場合、非Copy payload の束縛は拒否する
+    /// (借用内容の move-out 防止)。
+    fn check_pattern(
+        &mut self,
+        pat: &Sp<Pattern>,
+        expected: &SemTy,
+        on: Option<&MatchOn>,
+        borrowed: bool,
+    ) -> PatKey {
+        let line = pat.line;
+        let col = pat.col;
+        match &pat.node {
+            Pattern::Wild => PatKey::Wild,
+            Pattern::Bool(b) => {
+                if matches!(on, Some(_)) && !matches!(on, Some(MatchOn::Bool)) {
+                    self.err(line, col, "bool pattern for non-bool".into());
+                }
+                PatKey::Bool(*b)
+            }
+            Pattern::Int(v) => {
+                if matches!(on, Some(_)) && !matches!(on, Some(MatchOn::Int)) {
+                    self.err(line, col, "integer pattern for non-integer".into());
+                }
+                PatKey::Int(*v)
+            }
+            Pattern::Name(n) => {
+                // 期待型が enum で unit variant なら variant 参照、否则束縛。
+                if let Some(MatchOn::Enum(e)) = on {
+                    if let Some((i, v)) = self.enum_variant(e, n) {
+                        if !v.fields.is_empty() {
+                            self.err(
+                                line,
+                                col,
+                                format!("variant `{e}.{n}` takes arguments"),
+                            );
+                            return PatKey::Wild;
+                        }
+                        return PatKey::Variant(i);
+                    }
+                }
+                let r = self.resolve(expected);
+                if borrowed && !(r.is_copy() || r.is_int() || r.is_float()) {
+                    self.err(line, col, "cannot bind non-Copy payload through borrow".into());
+                }
+                self.bind_slot(n.clone(), expected.clone(), false);
+                PatKey::Wild
+            }
+            Pattern::Variant { name, sub } => {
+                let (e, idx, fields) = match on {
+                    Some(MatchOn::Enum(e)) => match self.enum_variant(e, name) {
+                        Some((i, v)) => (e.clone(), i, v.fields),
+                        None => {
+                            self.err(line, col, format!("unknown variant `{e}.{name}`"));
+                            return PatKey::Wild;
+                        }
+                    },
+                    Some(_) => {
+                        self.err(line, col, "variant pattern for non-enum".into());
+                        return PatKey::Wild;
+                    }
+                    None => {
+                        // 回復系: 中身だけ検査する。
+                        for s in sub {
+                            self.check_pattern(s, &SemTy::Error, None, borrowed);
+                        }
+                        return PatKey::Wild;
+                    }
+                };
+                let is_unit = fields.is_empty();
+                let is_tuple = !is_unit && fields.iter().all(|(n, _)| n.is_none());
+                if is_unit {
+                    if !sub.is_empty() {
+                        self.err(line, col, format!("unit variant `{e}.{name}` takes no sub-patterns"));
+                    }
+                } else if is_tuple {
+                    if sub.len() != fields.len() {
+                        self.err(
+                            line,
+                            col,
+                            format!(
+                                "variant `{e}.{name}` takes {} sub-patterns, got {}",
+                                fields.len(),
+                                sub.len()
+                            ),
+                        );
+                    }
+                    for (s, (_, t)) in sub.iter().zip(fields.iter()) {
+                        self.check_pattern(s, t, on, borrowed);
+                    }
+                } else {
+                    self.err(line, col, format!("use `{name} {{ ... }}` form for struct variant"));
+                }
+                PatKey::Variant(idx)
+            }
+            Pattern::StructVariant { name, fields } => {
+                let (e, idx, decl) = match on {
+                    Some(MatchOn::Enum(e)) => match self.enum_variant(e, name) {
+                        Some((i, v)) => {
+                            if v.fields.is_empty()
+                                || !v.fields.iter().all(|(n, _)| n.is_some())
+                            {
+                                self.err(
+                                    line,
+                                    col,
+                                    format!("variant `{e}.{name}` is not a struct variant"),
+                                );
+                                return PatKey::Wild;
+                            }
+                            (e.clone(), i, v.fields)
+                        }
+                        None => {
+                            self.err(line, col, format!("unknown variant `{e}.{name}`"));
+                            return PatKey::Wild;
+                        }
+                    },
+                    Some(_) => {
+                        self.err(line, col, "variant pattern for non-enum".into());
+                        return PatKey::Wild;
+                    }
+                    None => {
+                        for (_, s) in fields {
+                            self.check_pattern(s, &SemTy::Error, None, borrowed);
+                        }
+                        return PatKey::Wild;
+                    }
+                };
+                // struct-variant pattern は全フィールド必須 (構築と同じ規則)。
+                let mut seen_names: Vec<String> = Vec::new();
+                for (fname, sub) in fields {
+                    if seen_names.contains(fname) {
+                        self.err(line, col, format!("duplicate field `{fname}` in pattern"));
+                        continue;
+                    }
+                    seen_names.push(fname.clone());
+                    match decl.iter().find(|(n, _)| n.as_ref() == Some(fname)) {
+                        Some((_, ft)) => {
+                            self.check_pattern(sub, ft, on, borrowed);
+                        }
+                        None => {
+                            self.err(line, col, format!("unknown field `{fname}`"));
+                        }
+                    }
+                }
+                for (dname, _) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
+                    if !seen_names.contains(dname) {
+                        self.err(line, col, format!("missing field `{dname}` in pattern"));
+                    }
+                }
+                let _ = e;
+                PatKey::Variant(idx)
             }
         }
     }
@@ -540,6 +826,35 @@ impl Checker {
                 SemTy::Range(Box::new(lt), Box::new(rt))
             }
             Expr::Field { base, field } => {
+                // `E.V` (E が enum 名で同名変数束縛がない) は unit variant の構築。
+                // 変数名前空間を優先し、同名変数がある場合は field access 扱いにする。
+                if let Expr::Ident(ename) = &base.node {
+                    if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
+                        let t = match self.enum_variant(ename, field) {
+                            Some((_, v)) if v.fields.is_empty() => SemTy::Enum(ename.clone()),
+                            Some(_) => {
+                                self.err(
+                                    line,
+                                    col,
+                                    format!("variant `{ename}.{field}` takes arguments"),
+                                );
+                                SemTy::Error
+                            }
+                            None => {
+                                self.err(
+                                    line,
+                                    col,
+                                    format!("unknown variant `{ename}.{field}`"),
+                                );
+                                SemTy::Error
+                            }
+                        };
+                        if let Some(exp) = expected {
+                            self.unify(&t, exp, line, col);
+                        }
+                        return t;
+                    }
+                }
                 let mark = self.events.len();
                 let bt = self.check_expr(base, None);
                 // 参照越しは自動でたどる (`p.x` where p: `&mut P`)。
@@ -656,14 +971,247 @@ impl Checker {
                     } else {
                         self.check_call(n, line, col, args)
                     }
+                } else if let Expr::Field { base, field } = &func.node {
+                    // `E.V(args)` (E が enum 名で同名変数束縛がない) は tuple variant の構築。
+                    if let Expr::Ident(ename) = &base.node {
+                        if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
+                            let en = ename.clone();
+                            let vn = field.clone();
+                            match self.enum_variant(&en, &vn) {
+                                Some((_, v)) => {
+                                    let is_unit = v.fields.is_empty();
+                                    let is_tuple =
+                                        !is_unit && v.fields.iter().all(|(n, _)| n.is_none());
+                                    if is_unit {
+                                        self.err(
+                                            line,
+                                            col,
+                                            format!(
+                                                "unit variant `{en}.{vn}` takes no arguments; use `{en}.{vn}`"
+                                            ),
+                                        );
+                                        SemTy::Error
+                                    } else if !is_tuple {
+                                        self.err(
+                                            line,
+                                            col,
+                                            format!(
+                                                "struct variant `{en}.{vn}` needs `{{ ... }}`; use `{en}.{vn} {{ ... }}`"
+                                            ),
+                                        );
+                                        SemTy::Error
+                                    } else {
+                                        let pts: Vec<SemTy> =
+                                            v.fields.iter().map(|(_, t)| t.clone()).collect();
+                                        if args.len() != pts.len() {
+                                            self.err(
+                                                line,
+                                                col,
+                                                format!(
+                                                    "variant `{en}.{vn}` takes {} arguments, got {}",
+                                                    pts.len(),
+                                                    args.len()
+                                                ),
+                                            );
+                                        }
+                                        for (a, pt) in args.iter().zip(pts.iter()) {
+                                            let at = self.check_expr(a, Some(pt));
+                                            self.use_value(a, &at);
+                                            self.unify(&at, pt, a.line, a.col);
+                                        }
+                                        SemTy::Enum(en)
+                                    }
+                                }
+                                None => {
+                                    self.err(
+                                        line,
+                                        col,
+                                        format!("unknown variant `{en}.{vn}`"),
+                                    );
+                                    SemTy::Error
+                                }
+                            }
+                        } else {
+                            self.err(line, col, "cannot call this expression".into());
+                            SemTy::Error
+                        }
+                    } else {
+                        self.err(line, col, "cannot call this expression".into());
+                        SemTy::Error
+                    }
                 } else {
                     self.err(line, col, "cannot call this expression".into());
                     SemTy::Error
                 }
             }
-            Expr::Match { .. } | Expr::EnumStruct { .. } => {
-                self.err(line, col, "enum/match: parsed; semantic checking lands in Phase A-2".into());
-                SemTy::Error
+            Expr::Match { scrutinee, arms } => {
+                let st = self.check_expr(scrutinee, None);
+                let rst = self.resolve(&st);
+                // `match x` は x を消費する (Copy なら Read)。Borrow は移動ではない。
+                self.use_value(scrutinee, &st);
+                // 参照越しは自動でたどる (`match &x`)。借用越しの束縛は move-out しない。
+                let (match_ty, borrowed) = match &rst {
+                    SemTy::Ref { inner, .. } => (self.resolve(inner), true),
+                    other => (other.clone(), false),
+                };
+                let on: Option<MatchOn> = match &match_ty {
+                    SemTy::Enum(n) => {
+                        if self.enums.contains_key(n) {
+                            Some(MatchOn::Enum(n.clone()))
+                        } else {
+                            self.err(line, col, format!("unknown enum `{n}`"));
+                            None
+                        }
+                    }
+                    SemTy::Bool => Some(MatchOn::Bool),
+                    t if t.is_int() => Some(MatchOn::Int),
+                    SemTy::Error => None,
+                    _ => {
+                        self.err(line, col, format!("cannot match on {rst:?}"));
+                        None
+                    }
+                };
+                let errs_before = self.errors.len();
+                let mut cov = on.as_ref().map(|o| match o {
+                    MatchOn::Enum(n) => Coverage::Enum {
+                        seen: vec![false; self.enums.get(n).map_or(0, |v| v.len())],
+                        wild: false,
+                    },
+                    MatchOn::Bool => Coverage::Bool {
+                        t: false,
+                        f: false,
+                        wild: false,
+                    },
+                    MatchOn::Int => Coverage::Int {
+                        seen: HashSet::new(),
+                        wild: false,
+                    },
+                });
+                let mut result_ty: Option<SemTy> = None;
+                for arm in arms.iter() {
+                    // arm 単位スコープ (非リーク)。check_block が内側スコープを作る。
+                    self.scopes.push(HashMap::new());
+                    let eb = self.errors.len();
+                    let key = self.check_pattern(&arm.pat, &match_ty, on.as_ref(), borrowed);
+                    if self.errors.len() == eb {
+                        if let Some(c) = cov.as_mut() {
+                            self.mark_cover(c, key, arm.pat.line, arm.pat.col);
+                        }
+                    }
+                    // 到達不能 arm の本体も検査する (型エラーを見逃さない)。
+                    let bt = self.check_block(&arm.body);
+                    self.scopes.pop();
+                    match &result_ty {
+                        None => result_ty = Some(bt),
+                        Some(rt) => {
+                            self.unify(&bt, &rt.clone(), arm.pat.line, arm.pat.col);
+                        }
+                    }
+                }
+                // 網羅検査 (新規 error が無ければ)。
+                if self.errors.len() == errs_before {
+                    if let (Some(c), Some(o)) = (cov.as_ref(), on.as_ref()) {
+                        match (c, o) {
+                            (Coverage::Enum { seen, wild }, MatchOn::Enum(n)) => {
+                                if !wild {
+                                    let missing: Vec<String> = self
+                                        .enums
+                                        .get(n)
+                                        .map_or(Vec::new(), |vs| {
+                                            vs.iter()
+                                                .zip(seen.iter())
+                                                .filter(|(_, s)| !**s)
+                                                .map(|(v, _)| v.name.clone())
+                                                .collect()
+                                        });
+                                    if !missing.is_empty() {
+                                        self.err(
+                                            line,
+                                            col,
+                                            format!(
+                                                "non-exhaustive match, missing: {}",
+                                                missing.join(", ")
+                                            ),
+                                        );
+                                    }
+                                }
+                            }
+                            (Coverage::Bool { t, f, wild }, _) => {
+                                if !wild && (!t || !f) {
+                                    self.err(line, col, "non-exhaustive match on bool".into());
+                                }
+                            }
+                            (Coverage::Int { wild, .. }, _) => {
+                                if !wild {
+                                    self.err(
+                                        line,
+                                        col,
+                                        "non-exhaustive match on integer (needs `_`)".into(),
+                                    );
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                result_ty.unwrap_or(SemTy::Error)
+            }
+            Expr::EnumStruct {
+                enum_name,
+                variant,
+                fields,
+            } => {
+                let en = enum_name.clone();
+                let vn = variant.clone();
+                // 宣言フィールド (struct payload のみ有効)。
+                let mut decl: Vec<(String, SemTy)> = Vec::new();
+                let mut shape_ok = true;
+                match self.enum_variant(&en, &vn) {
+                    Some((_, v)) => {
+                        if v.fields.iter().all(|(n, _)| n.is_some()) && !v.fields.is_empty() {
+                            decl = v
+                                .fields
+                                .iter()
+                                .map(|(n, t)| (n.clone().unwrap(), t.clone()))
+                                .collect();
+                        } else {
+                            self.err(
+                                line,
+                                col,
+                                format!("variant `{en}.{vn}` is not a struct variant"),
+                            );
+                            shape_ok = false;
+                        }
+                    }
+                    None => {
+                        if self.enums.contains_key(&en) {
+                            self.err(line, col, format!("unknown variant `{en}.{vn}`"));
+                        } else {
+                            self.err(line, col, format!("unknown enum `{en}`"));
+                        }
+                        shape_ok = false;
+                    }
+                }
+                if shape_ok {
+                    for (fname, fexpr) in fields {
+                        match decl.iter().find(|(f, _)| f == fname) {
+                            Some((_, ft)) => {
+                                let vt = self.check_expr(fexpr, Some(ft));
+                                self.use_value(fexpr, &vt);
+                                self.unify(&vt, ft, fexpr.line, fexpr.col);
+                            }
+                            None => {
+                                self.err(line, col, format!("unknown field `{fname}`"));
+                            }
+                        }
+                    }
+                    for (fname, _) in &decl {
+                        if !fields.iter().any(|(f, _)| f == fname) {
+                            self.err(line, col, format!("missing field `{fname}`"));
+                        }
+                    }
+                }
+                SemTy::Enum(en)
             }
             Expr::StructLit { name, fields } => {
                 let def = match self.structs.get(name).cloned() {
@@ -1136,6 +1684,61 @@ impl Checker {
                 self.structs.insert(s.name.clone(), fields);
             }
         }
+        // enum 名を先に集める (前方参照のため)。
+        for it in items {
+            if let Item::Enum(e) = it {
+                if self.enums.contains_key(&e.name) || self.structs.contains_key(&e.name) {
+                    self.err(e.line, e.col, format!("duplicate type name `{}`", e.name));
+                } else {
+                    self.enums.insert(e.name.clone(), Vec::new());
+                }
+            }
+        }
+        // enum payload を解決する (struct 解決の後なので struct 参照可)。
+        // 空Vecが未処理の印 (parser が空 enum を拒否するため、非空=処理済み)。
+        for it in items {
+            if let Item::Enum(e) = it {
+                let pending = self.enums.get(&e.name).is_some_and(|v| v.is_empty());
+                if !pending {
+                    continue;
+                }
+                let mut vs = Vec::new();
+                for v in &e.variants {
+                    let mut fs = Vec::new();
+                    match &v.payload {
+                        VariantPayload::Unit => {}
+                        VariantPayload::Tuple(tys) => {
+                            for t in tys {
+                                fs.push((None, self.from_ast_ty(t)));
+                            }
+                        }
+                        VariantPayload::Struct(flds) => {
+                            for (n, t) in flds {
+                                fs.push((Some(n.clone()), self.from_ast_ty(t)));
+                            }
+                        }
+                    }
+                    for (_, pt) in &fs {
+                        if Self::ty_mentions_enum(pt, &e.name) {
+                            self.err(
+                                e.line,
+                                e.col,
+                                format!(
+                                    "recursive enum `{}` needs indirection (`Box`, later)",
+                                    e.name
+                                ),
+                            );
+                            break;
+                        }
+                    }
+                    vs.push(EnumVariantSem {
+                        name: v.name.clone(),
+                        fields: fs,
+                    });
+                }
+                self.enums.insert(e.name.clone(), vs);
+            }
+        }
         for it in items {
             if let Item::Fn(f) = it {
                 let params = f.params.iter().map(|p| self.from_ast_ty(&p.ty)).collect();
@@ -1157,10 +1760,6 @@ impl Checker {
         for it in items {
             if let Item::Fn(f) = it {
                 self.check_fn(f);
-            }
-            // enum 宣言自体は Phase A-2 で検査する。ここでは存在だけ受理する。
-            if let Item::Enum(e) = it {
-                self.err(e.line, e.col, "enum declarations are parsed; semantic checking lands in Phase A-2".into());
             }
         }
         self.verify_loans();
@@ -1213,6 +1812,88 @@ mod tests {
         // Ok/Errの型推論: 戻り値注釈からE/Tが定まる。
         let src = "struct E\n    c: i32\nfn f(x: i32) -> Result[i32, E]\n    if x == 0\n        return Err(E { c: 1 })\n    Ok(x)\n";
         assert!(check_src(src).is_ok());
+    }
+
+    const SHAPE: &str = "enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\n";
+
+    #[test]
+    fn enum_construction_ok() {
+        let src = "enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\nfn area(s: Shape) -> f64\n    match s {\n        Point => 0\n        Circle(r) => r\n        Rect { w, h } => w\n    }\nfn main()\n    let c = Shape.Circle(1.0)\n    let p = Shape.Point\n    let r = Shape.Rect { w: 1.0, h: 2.0 }\n    print(area(c))\n    print(area(p))\n    print(area(r))\n";
+        assert!(check_src(src).is_ok());
+    }
+
+    #[test]
+    fn enum_bad_construction() {
+        // arity 不一致。
+        assert!(check_src("enum E\n    A(i32)\nfn main()\n    let x = E.A(1, 2)\n    print(x)\n").is_err());
+        // 未知 variant。
+        assert!(check_src("enum E\n    A\nfn main()\n    let x = E.Nope\n    print(x)\n").is_err());
+        // tuple variant を引数なしで参照。
+        assert!(check_src("enum E\n    A(i32)\nfn main()\n    let x = E.A\n    print(x)\n").is_err());
+        // unit variant に引数。
+        assert!(check_src("enum E\n    A\nfn main()\n    let x = E.A(1)\n    print(x)\n").is_err());
+        // struct variant のフィールド不足。
+        assert!(check_src("enum E\n    R { w: f64, h: f64 }\nfn main()\n    let x = E.R { w: 1.0 }\n    print(x)\n").is_err());
+        // struct variant を tuple 形式で構築。
+        assert!(check_src("enum E\n    R { w: f64 }\nfn main()\n    let x = E.R(1.0)\n    print(x)\n").is_err());
+    }
+
+    #[test]
+    fn enum_decl_errors() {
+        // 直接再帰は拒否。
+        assert!(check_src("enum L\n    Nil\n    Cons(i32, L)\nfn main()\n    print(1)\n").is_err());
+        // struct との重複名。
+        assert!(check_src("struct E\n    x: i32\nenum E\n    A\nfn main()\n    print(1)\n").is_err());
+    }
+
+    #[test]
+    fn match_bool_and_int() {
+        assert!(check_src("fn f(b: bool) -> i32\n    match b {\n        true => 1\n        false => 0\n    }\nfn main()\n    print(f(true))\n").is_ok());
+        // bool の片方欠けは非網羅。
+        assert!(check_src("fn f(b: bool) -> i32\n    match b {\n        true => 1\n    }\nfn main()\n    print(f(true))\n").is_err());
+        // 整数は `_` が必須。
+        assert!(check_src("fn f(x: i32) -> i32\n    match x {\n        0 => 1\n        _ => 2\n    }\nfn main()\n    print(f(0))\n").is_ok());
+        assert!(check_src("fn f(x: i32) -> i32\n    match x {\n        0 => 1\n        1 => 2\n    }\nfn main()\n    print(f(0))\n").is_err());
+    }
+
+    #[test]
+    fn match_exhaustiveness_and_unreachable() {
+        let base = "enum E\n    A\n    B\n    C\n";
+        // 未網羅。
+        assert!(check_src(&format!("{base}fn f(x: E) -> i32\n    match x {{\n        A => 1\n        B => 2\n    }}\nfn main()\n    print(1)\n")).is_err());
+        // 重複 variant は到達不能。
+        assert!(check_src(&format!("{base}fn f(x: E) -> i32\n    match x {{\n        A => 1\n        A => 2\n        _ => 3\n    }}\nfn main()\n    print(1)\n")).is_err());
+        // `_` の後ろは到達不能。
+        assert!(check_src(&format!("{base}fn f(x: E) -> i32\n    match x {{\n        _ => 1\n        A => 2\n    }}\nfn main()\n    print(1)\n")).is_err());
+        // 完全網羅は通る。
+        assert!(check_src(&format!("{base}fn f(x: E) -> i32\n    match x {{\n        A => 1\n        B => 2\n        C => 3\n    }}\nfn main()\n    print(1)\n")).is_ok());
+    }
+
+    #[test]
+    fn match_arm_types_unified() {
+        assert!(check_src("fn f(x: i32) -> i32\n    match x {\n        0 => 10\n        _ => \"s\"\n    }\nfn main()\n    print(f(0))\n").is_err());
+    }
+
+    #[test]
+    fn match_moves_scrutinee() {
+        // `match x` は x を消費する。借用残しは error (borrow of moved)。
+        let src = "enum E\n    A\n    B\nfn f(x: E) -> i32\n    let a = match x {\n        A => 1\n        B => 2\n    }\n    let r = &x\n    print(r)\n    a\nfn main()\n    print(1)\n";
+        let e = check_src(src).expect_err("borrow-after-move must fail");
+        assert!(e.iter().any(|x| x.msg.contains("moved")), "{e:?}");
+    }
+
+    #[test]
+    fn match_borrow_keeps_usable() {
+        // `match &x` は借用。x は使える。
+        let src = "enum E\n    A(f64)\n    B\nfn f(x: E) -> f64\n    let a = match &x {\n        A(v) => v\n        B => 0\n    }\n    print(x)\n    a\nfn main()\n    print(1)\n";
+        assert!(check_src(src).is_ok());
+    }
+
+    #[test]
+    fn match_borrow_rejects_noncopy_bind() {
+        // 借用越しに非Copy payload を束縛したら error。
+        let src = "struct P\n    x: i32\nenum E\n    A(P)\n    B\nfn f(x: E) -> i32\n    match &x {\n        A(p) => 1\n        B => 2\n    }\nfn main()\n    print(1)\n";
+        assert!(check_src(src).is_err());
     }
 
     #[test]

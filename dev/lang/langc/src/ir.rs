@@ -155,6 +155,8 @@ pub enum IrENode {
 
 struct Lower {
     structs: HashMap<String, Vec<(String, SemTy)>>,
+    /// enum 名の集合 (Phase A-2b で variant 表へ拡張する)。
+    enum_names: Vec<String>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
     scopes: Vec<HashMap<String, SemTy>>,
     ret: SemTy,
@@ -164,6 +166,7 @@ impl Lower {
     fn new() -> Self {
         Self {
             structs: HashMap::new(),
+            enum_names: Vec::new(),
             sigs: HashMap::new(),
             scopes: vec![HashMap::new()],
             ret: SemTy::Unit,
@@ -203,6 +206,8 @@ impl Lower {
                 _ => {
                     if self.structs.contains_key(n) {
                         Ok(SemTy::Struct(n.clone()))
+                    } else if self.enum_names.contains(n) {
+                        Ok(SemTy::Enum(n.clone()))
                     } else {
                         self.err(t.line, t.col, format!("unknown type `{n}`"))
                     }
@@ -655,6 +660,12 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
                 fs.push((n.clone(), l.resolve_ty(t)?));
             }
             l.structs.insert(s.name.clone(), fs);
+        }
+        // enum 名だけ先に集める (型注釈の前方参照のため。variant 表は A-2b)。
+        if let Item::Enum(e) = it {
+            if !l.enum_names.contains(&e.name) {
+                l.enum_names.push(e.name.clone());
+            }
         }
     }
     for it in items {

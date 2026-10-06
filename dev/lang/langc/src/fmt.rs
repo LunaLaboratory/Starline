@@ -58,6 +58,7 @@ impl Fmt {
             SemTy::Str => "str".into(),
             SemTy::Unit => "()".into(),
             SemTy::Struct(n) => n.clone(),
+            SemTy::Enum(n) => n.clone(),
             SemTy::Ref { exclusive, inner } => {
                 if *exclusive {
                     format!("&mut {}", self.sem_ty(inner))

@@ -49,6 +49,8 @@ fn val_ty(t: &SemTy) -> Result<String, CodegenError> {
         SemTy::Str => Ok("{ ptr, i64 }".into()),
         SemTy::Unit => Ok("i8".into()),
         SemTy::Struct(n) => Ok(struct_tag(n)),
+        // enum の LLVM 表現 (tag + inline union) は Phase A-3 で実装する。
+        SemTy::Enum(_) => Err(bad("enum lowering lands in Phase A-3")),
         SemTy::Ref { .. } | SemTy::Ptr(_) => Ok("ptr".into()),
         SemTy::Generic(n, args) if n == "Result" && args.len() == 2 => Ok(format!(
             "{{ i1, {}, {} }}",
