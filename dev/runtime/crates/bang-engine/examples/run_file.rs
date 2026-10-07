@@ -58,10 +58,12 @@ fn main() {
             std::process::exit(2);
         }
     };
+    // Go Host と同じく process.argv = ["run_file", <file>, extra...] として渡す。
+    let argv_vec = vec!["run_file".to_string(), path.clone()];
     let result = if path.ends_with(".ts") || path.ends_with(".mts") || path.ends_with(".cts") {
-        bang_engine::capi::run_source_ts_stdhost(&src)
+        bang_engine::capi::run_source_ts_argv_stdhost(&src, &argv_vec)
     } else {
-        bang_engine::capi::run_source_stdhost(&src)
+        bang_engine::capi::run_source_argv_stdhost(&src, &argv_vec)
     };
     if let Err(e) = result {
         eprintln!("bang error: {e}");

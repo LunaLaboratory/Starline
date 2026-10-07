@@ -21,8 +21,9 @@ cd "$root"
 fail=0
 for f in examples/*.js examples/*.ts; do
   [ -e "$f" ] || continue
-  # hostfs.js は Go Host 経由の platform 呼び出し (fs/process/http) を使うため、
-  # Rust 側 StdHost との挙動一致を取る対象から外す (Rust側では Undefined になる)。
+  # hostfs.js は別セッションの Host API (process.argv() 関数 / process.env(KEY) 関数 /
+  # グローバル fetch) を使うため、当セッションの実装 (argv=Array / env=Object / fetch無し)
+  # では両経路一致を取れない。除外する (設計統合は保留)。
   if [ "$f" = "examples/hostfs.js" ]; then
     continue
   fi

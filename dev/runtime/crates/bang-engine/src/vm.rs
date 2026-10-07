@@ -224,25 +224,44 @@ impl<H: Host> Vm<H> {
         let math_obj = self.heap.alloc_obj(math);
         self.globals.borrow_mut().insert("Math".into(), math_obj);
 
-        // process: argv() / env(KEY) / exit(code)
-        let mut process = BTreeMap::new();
-        process.insert("argv".into(), Value::Builtin(Builtin::ProcessArgv));
-        process.insert("env".into(), Value::Builtin(Builtin::ProcessEnvVar));
-        process.insert("exit".into(), Value::Builtin(Builtin::ProcessExit));
-        let process_obj = self.heap.alloc_obj(process);
-        self.globals.borrow_mut().insert("process".into(), process_obj);
-
-        // fs: readFile(path) / writeFile(path, data)
+        // fs: 同一プロセス内の std::fs で実装する (Host ABI 経由の最小形)。
+        // 将来 Go Host / IPC へ差し替える際は Host trait の呼び先だけを変える。
         let mut fs = BTreeMap::new();
-        fs.insert("readFile".into(), Value::Builtin(Builtin::FsReadFile));
-        fs.insert("writeFile".into(), Value::Builtin(Builtin::FsWriteFile));
+        fs.insert("readFile".to_string(), Value::Builtin(Builtin::FsReadFile));
+        fs.insert("writeFile".to_string(), Value::Builtin(Builtin::FsWriteFile));
         let fs_obj = self.heap.alloc_obj(fs);
         self.globals.borrow_mut().insert("fs".into(), fs_obj);
 
-        // fetch(url)
+        // process: argv は set_argv で上書きされる (既定は ["bang"] のみ)。
+        // env は起動時の OS 環境変数をそのまま載せる。
+        let bang_name = self.heap.alloc_str("bang");
+        let argv_arr = self.heap.alloc_arr(vec![bang_name]);
+        let mut env_map = BTreeMap::new();
+        for (k, v) in std::env::vars() {
+            env_map.insert(k, Value::StrHost(v));
+        }
+        let env_obj = self.heap.alloc_obj(env_map);
+        let mut process = BTreeMap::new();
+        process.insert("argv".to_string(), argv_arr);
+        process.insert("env".to_string(), env_obj);
+        process.insert("exit".to_string(), Value::Builtin(Builtin::ProcessExit));
+        let process_obj = self.heap.alloc_obj(process);
         self.globals
             .borrow_mut()
-            .insert("fetch".into(), Value::Builtin(Builtin::HttpFetch));
+            .insert("process".into(), process_obj);
+    }
+
+    /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
+    pub fn set_argv(&mut self, argv: &[String]) {
+        let items: Vec<Value> = argv.iter().map(|s| Value::StrHost(s.clone())).collect();
+        let arr = self.heap.alloc_arr(items);
+        if let Some(proc) = self.globals.borrow().get("process").cloned() {
+            if let Value::Obj(i) = proc {
+                if let Some(fields) = self.heap.cell_mut_obj(i) {
+                    fields.insert("argv".to_string(), arr);
+                }
+            }
+        }
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -760,17 +779,17 @@ impl<H: Host> Vm<H> {
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
             Value::Builtin(b) => {
-                // Math 系はRust内で計算し、それ以外はHost ABIへ渡す。
+                // Math 系はRust内で計算、fs/process 系は同一プロセスの std で実行し、
+                // それ以外 (console.log 等) はHost ABIへ渡す。
                 if let Some(v) = self.math_builtin(b, &args)? {
                     self.stack.push(v);
                     return Ok(());
                 }
-                // Go Host が登録されていればそちらに委譲する (C ABI 経由)。
-                let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
-                if let Some(v) = crate::capi::host_call(b.module(), b.operation(), &host_args) {
+                if let Some(v) = self.system_builtin(b, &args)? {
                     self.stack.push(v);
                     return Ok(());
                 }
+                let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
                 let ret = self.host.call(b.module(), b.operation(), &host_args);
                 self.stack.push(ret);
                 Ok(())
@@ -852,6 +871,47 @@ impl<H: Host> Vm<H> {
             _ => return Ok(None),
         };
         Ok(Some(v))
+    }
+
+    /// fs.* / process.exit の実行。対象外のBuiltinなら None を返す。
+    fn system_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        let path_arg = |i: usize| -> Result<String, String> {
+            match args.get(i) {
+                Some(v) => self.to_js_string(v),
+                None => Err("ファイルパスの引数不足".into()),
+            }
+        };
+        match b {
+            Builtin::FsReadFile => {
+                let path = path_arg(0)?;
+                match std::fs::read(&path) {
+                    Ok(bytes) => {
+                        let text = String::from_utf8_lossy(&bytes).into_owned();
+                        Ok(Some(self.heap.alloc_str(&text)))
+                    }
+                    Err(e) => Err(format!("fs.readFile 失敗 ({path}): {e}")),
+                }
+            }
+            Builtin::FsWriteFile => {
+                let path = path_arg(0)?;
+                let data = match args.get(1) {
+                    Some(v) => self.to_js_string(v)?,
+                    None => return Err("fs.writeFile のデータ引数不足".into()),
+                };
+                match std::fs::write(&path, data.as_bytes()) {
+                    Ok(()) => Ok(Some(Value::Undefined)),
+                    Err(e) => Err(format!("fs.writeFile 失敗 ({path}): {e}")),
+                }
+            }
+            Builtin::ProcessExit => {
+                let code = match args.first() {
+                    Some(Value::Number(n)) => *n as i32,
+                    _ => 0,
+                };
+                std::process::exit(code);
+            }
+            _ => Ok(None),
+        }
     }
 
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
@@ -1450,8 +1510,7 @@ mod tests {
     }
 
     #[test]
-    fn gc_auto_triggers_and_dead_objects_collected() {
-        let mut vm = Vm::new(RecordHost::new());
+    fn gc_auto_triggers_and_dead_objects_collected() {        let mut vm = Vm::new(RecordHost::new());
         // 400回の f(i) 呼び出しで各回オブジェクトを作る。GCは自動で走り、
         // 不要なオブジェクトは回収される (ルートに残らないため)。
         vm.run_source(
@@ -1462,5 +1521,49 @@ mod tests {
         let live = vm.heap_live();
         // 400個作ったオブジェクトが数十個まで回収されているはず。
         assert!(live < 50, "too many live objects: {live}");
+    }
+
+    #[test]
+    fn process_argv_is_visible() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.set_argv(&[
+            "bang".to_string(),
+            "script.js".to_string(),
+            "hello".to_string(),
+        ]);
+        vm.run_source("console.log(process.argv.length); console.log(process.argv[1]); console.log(process.argv[2]);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "script.js", "hello"]);
+    }
+
+    #[test]
+    fn process_env_is_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(typeof process.env);").unwrap();
+        assert_eq!(vm.host.lines, vec!["object"]);
+    }
+
+    #[test]
+    fn fs_write_and_read_roundtrip() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static N: AtomicU64 = AtomicU64::new(0);
+        let id = N.fetch_add(1, Ordering::SeqCst);
+        let path = std::env::temp_dir().join(format!("bang-fs-test-{}-{id}.txt", std::process::id()));
+        let path_s = path.to_string_lossy().replace('\\', "/");
+        let mut vm = Vm::new(RecordHost::new());
+        let src = format!(
+            "fs.writeFile(\"{path_s}\", \"ping\");\nconsole.log(fs.readFile(\"{path_s}\"));"
+        );
+        vm.run_source(&src).unwrap();
+        assert_eq!(vm.host.lines, vec!["ping"]);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn fs_read_missing_file_is_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm
+            .run_source("fs.readFile(\"/no/such/bang-file-xyz.txt\");")
+            .is_err());
     }
 }
