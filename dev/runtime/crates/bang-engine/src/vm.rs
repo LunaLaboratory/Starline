@@ -223,6 +223,26 @@ impl<H: Host> Vm<H> {
         }
         let math_obj = self.heap.alloc_obj(math);
         self.globals.borrow_mut().insert("Math".into(), math_obj);
+
+        // process: argv() / env(KEY) / exit(code)
+        let mut process = BTreeMap::new();
+        process.insert("argv".into(), Value::Builtin(Builtin::ProcessArgv));
+        process.insert("env".into(), Value::Builtin(Builtin::ProcessEnvVar));
+        process.insert("exit".into(), Value::Builtin(Builtin::ProcessExit));
+        let process_obj = self.heap.alloc_obj(process);
+        self.globals.borrow_mut().insert("process".into(), process_obj);
+
+        // fs: readFile(path) / writeFile(path, data)
+        let mut fs = BTreeMap::new();
+        fs.insert("readFile".into(), Value::Builtin(Builtin::FsReadFile));
+        fs.insert("writeFile".into(), Value::Builtin(Builtin::FsWriteFile));
+        let fs_obj = self.heap.alloc_obj(fs);
+        self.globals.borrow_mut().insert("fs".into(), fs_obj);
+
+        // fetch(url)
+        self.globals
+            .borrow_mut()
+            .insert("fetch".into(), Value::Builtin(Builtin::HttpFetch));
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -745,7 +765,12 @@ impl<H: Host> Vm<H> {
                     self.stack.push(v);
                     return Ok(());
                 }
+                // Go Host が登録されていればそちらに委譲する (C ABI 経由)。
                 let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
+                if let Some(v) = crate::capi::host_call(b.module(), b.operation(), &host_args) {
+                    self.stack.push(v);
+                    return Ok(());
+                }
                 let ret = self.host.call(b.module(), b.operation(), &host_args);
                 self.stack.push(ret);
                 Ok(())

@@ -55,6 +55,7 @@
 - 2026-10-07: Phase 5続。TS enum (自動採番+逆引き)、`??`・`?.`・`?.()` を実装。JS仕様どおり未定義オブジェクトプロパティは undefined に修正。arm64-check.sh (aarch64 cargo check 通過) を追加。cargo test 77/77。[natsune]
 - 重要: Go(cgo) はRust静的libの差分をキャッシュから検知しないことがある。`go clean -cache` だけだと旧コードがリンクされた → **`go build -a`** を使う (e2e.sh に記載)。[natsune]
 - 2026-10-07: Phase 2強化。GCにアロケーション閾値による自動sweepを追加、循環参照回収テストを追加、`run_file --dump-bc` でバイトコードを可観測に。cargo test 76/76。[natsune]
+- 2026-10-07: Phase 3強化。Rust→Go Host 逆コール (`bang_set_host` + `bridge.c`) を実装。JS側に `process` (argv/env/exit), `fs` (readFile/writeFile), `fetch` を組み込みとして追加。fs errors は "ERR:" 文字列。`go build -a` 必須、cgo preamble の多重定義回避のため bridge.c を分離。cargo test 76/76。[natsune]
 - 2026-10-06: par意味論確定 (安全側固定)。キャプチャ=&T許可/&mut共有変更禁止、副作用は証明不能時順次フォールバック、4段階判定 (安全性→可能性→コスト→要否)、runtimeはスレッドプール。v0.2はpar並列から着手、列挙型/matchもv0.2入り。[suzune]
 - 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` 実装担当。引き継ぎは agents/docs/handoff-wifi.md。[tsukuyomi]
 - 2026-10-06: internet/ 方針確定。NW管理=**NetworkManager** (実測でactive。systemd-networkd は inactive/disabled で旧AGENTS/MEMORYの記載と不一致)、DNS+DoH対策=**1つのRustコンポーネント** (DomainNetworkService)、AP網=**192.168.0.0/24** (DHCP .10～.255.255)、DNS=**10.10.10.10 別IP**、フェイルオーバー=**wlan0が全機能を自動カバー+管理UIで手動切替**。eth0=デバイス一般用途+管理+SSH専用、wlan0=サービス用。[tsukuyomi]

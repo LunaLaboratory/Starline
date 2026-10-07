@@ -70,6 +70,7 @@
 - 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
 - 2026-10-07: Phase 5続: TS enum (自動採番+逆引き) と `??`/`?.`/`?.()` を実装。オブジェクトの未定義プロパティをJS仕様どおり undefined に修正、Go側は `go build -a` 必須と判明。arm64-check.sh を追加 (aarch64 check 通過)。cargo test 77/77
 - 2026-10-07: Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測。cargo test 76/76
+- 2026-10-07: Phase 3強化: Rust→Go Host 逆コールを実装 (`bang_set_host` + `bridge.c`)。process/fs/fetch を JS の組み込みから呼べる。Rust側 StdHost は console/Math のみ。fs errorsは "ERR:" 文字列で返す (例外化は未実装)。cargo test 76/76、e2e の両経路一致は hostfs.js は対象外
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54

@@ -49,6 +49,13 @@ pub enum Builtin {
     MathMin,
     MathMax,
     MathPow,
+    // Host ABI拡張: process/fs/http をGo Hostに委譲。
+    ProcessArgv,
+    ProcessEnvVar,
+    ProcessExit,
+    FsReadFile,
+    FsWriteFile,
+    HttpFetch,
 }
 
 impl Builtin {
@@ -68,6 +75,9 @@ impl Builtin {
             | Builtin::StrIncludes
             | Builtin::StrTrim
             | Builtin::StrSplit => "string",
+            Builtin::ProcessArgv | Builtin::ProcessEnvVar | Builtin::ProcessExit => "process",
+            Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
+            Builtin::HttpFetch => "http",
             _ => "math",
         }
     }
@@ -96,6 +106,12 @@ impl Builtin {
             Builtin::MathMin => "min",
             Builtin::MathMax => "max",
             Builtin::MathPow => "pow",
+            Builtin::ProcessArgv => "argv",
+            Builtin::ProcessEnvVar => "env",
+            Builtin::ProcessExit => "exit",
+            Builtin::FsReadFile => "readFile",
+            Builtin::FsWriteFile => "writeFile",
+            Builtin::HttpFetch => "fetch",
         }
     }
 }

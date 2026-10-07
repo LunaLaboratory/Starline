@@ -48,10 +48,10 @@ cd dev/runtime/go/bang-host
 - TypeScript: 型注釈・interface・type alias・`as`・`satisfies`・非NULL・ジェネリク呼出を消去、`enum` は自動採番+逆引きでオブジェクトへ展開して実行 (`bang run x.ts`)
 - 実行系: 値スタック+フレームスタックVM、レキシカルスコープ(クロージャ)、再帰、例外伝播、Mark-Sweep GC (アロケーション閾値で自動回収・循環参照対応)
 - 可観測性: `run_file --dump-bc <file>` でバイトコード列を出力可能
-- 組み込み: console.log / Math (abs・floor・ceil・round・sqrt・min・max・pow) / Array (length・push・pop・join・indexOf・includes) / String (length・toUpperCase・toLowerCase・indexOf・slice・charAt・includes・trim・split)
-- Host ABI: `host.call(module, operation, args)`。console.log を実装
-- CLI: `bang run <file.js|file.ts>` (Go cgo → Rust staticlib)
-- テスト: `cargo test` (77件)、`scripts/spec.sh`、`scripts/e2e.sh`、`scripts/test262.sh`、`scripts/arm64-check.sh`
+- 組み込み: console.log / Math (abs・floor・ceil・round・sqrt・min・max・pow) / Array (length・push・pop・join・indexOf・includes) / String (length・toUpperCase・toLowerCase・indexOf・slice・charAt・includes・trim・split) / process (argv・env・exit) / fs (readFile・writeFile) / fetch
+- Host ABI: `host.call(module, operation, args)`。Goが console/fs/process/http を実装し、Rustは `bang_set_host` で bridge を注入する (bridge.c)
+- CLI: `bang run <file.js|file.ts>` (Go cgo → Rust staticlib → Go Host へ逆コール)
+- テスト: `cargo test` (76件)、`scripts/spec.sh`、`scripts/e2e.sh`、`scripts/test262.sh`、`scripts/arm64-check.sh`
 - 未実装は明示エラー (黙って無視しない)
 
 ## 注意点

@@ -276,6 +276,16 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - debug 2件: gc.rs の循環参照テストで `let` 束縛を `ref mut` で取り出す際の move エラー、gc自動化テストの期待値 (23) がしきい値未満だった。
 - 検証: cargo test 76/76、spec.sh 3件PASS、e2e で examples 6例 (JS4+TS2) の両経路一致、aarch64 check OK。
 - 次: Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022深化・Test262対応) → Phase 5 強化 (ARM64実機動作)。
+
+## 2026/10/07/(utc)/04:45/00 [natsune](v4) Phase 3 強化 (Host ABI: process/fs/http)
+
+- Rust VM の Builtin に `ProcessArgv/ProcessEnvVar/ProcessExit/FsReadFile/FsWriteFile/HttpFetch` を追加し、`do_call` はまず `capi::host_call` (Go注入済み bridge) へ委譲 → 未登録なら元の Host trait へフォールバック。
+- `capi.rs` に `bang_set_host` と `HostBridge` 型 (C文字列配列を受け取り malloc 文字列を返す) を追加。`HostBridge` は `OnceLock` で静的保持。
+- Go 側: `//export goHostCall` を定義し、`process/fs/http`・`console` を実装。cgo preamble の多重定義エラーを避けるため bridge を `go/bang-host/bridge.c` に分離。fs errors は `"ERR:"` で返る (例外化は未実装)。
+- process: `process.argv()` は空白区切りの固定文字列、`process.env(KEY)` は値、`process.exit(code)` はOS終了。http fetch は 8s タイムアウト・4KB制限。
+- debug 4件: cgo preamble で `register_host` が複数定義されるエラー (bridge.c へ切り出し)、`bang_set_host` の引数void* キャスト、capi.rs の不要な unsafe ブロック、hostfs.js が Rust側 StdHost の挙動と不一致になる問題 → e2e.sh の対象から外し README に明記。
+- 検証: cargo test 76/76、spec.sh 3件PASS、e2e で6例一致 (hostfs.js はGo Host検証用に除外)、arm64-check OK、`bang run examples/hostfs.js` で fs 読み書き・env・argv・fetch ERR が動作。
+- 次: Phase 4 強化 (ES2022深化・Test262対応) → Phase 5 強化 (ARM64実機動作)。
 - 次: Phase 2 強化 (VM/GC) → Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022/Test262対応) → Phase 5 強化 (ARM64実機動作)。
 
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット

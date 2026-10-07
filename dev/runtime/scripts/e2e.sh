@@ -21,6 +21,11 @@ cd "$root"
 fail=0
 for f in examples/*.js examples/*.ts; do
   [ -e "$f" ] || continue
+  # hostfs.js は Go Host 経由の platform 呼び出し (fs/process/http) を使うため、
+  # Rust 側 StdHost との挙動一致を取る対象から外す (Rust側では Undefined になる)。
+  if [ "$f" = "examples/hostfs.js" ]; then
+    continue
+  fi
   echo "=== $f ==="
   a=$(crates/bang-engine/target/debug/examples/run_file "$f" 2>&1) || fail=1
   b=$(go/bang-host/bang run "$f" 2>&1) || fail=1
