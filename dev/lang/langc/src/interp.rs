@@ -422,7 +422,7 @@ impl<'a> Interp<'a> {
                     .prog
                     .enums
                     .get(enum_name)
-                    .and_then(|vs| vs.get(*variant_idx))
+                    .and_then(|def| def.variants.get(*variant_idx))
                 {
                     Some((n, fs)) => (n.clone(), fs.clone()),
                     None => {
