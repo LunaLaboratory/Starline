@@ -5,6 +5,7 @@
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
+- 2026-10-07: internet/ Phase 1完了。AGENTS.mdに制約13 (sudoと秘密stdinの分離) を追記。`internet/Proxy/CA-DESIGN.md`・`ESP32-CA.md` v0.1を作成
 - 2026-10-07: internet/PLAN.md v0.3。AP網サブネット=10.10.10.0/24に確定、IoT方針=firmware変更で全端末L7対応に確定。§6.2の平文passphraseを削除 (misslog報告済み)
 - 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` (LAN=STA+AP/DHCP/NAT と DNS) の実装担当
 - 2026-10-06: internet/PLAN.md v0.1 作成 (Phase 0-7・実機調査記録・未決5件)。許可バイナリ台帳に hostapd/wpa_supplicant/iw/rfkill を追記

@@ -253,8 +253,10 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
   実測: 上流 192.168.137.0/24 (申告と異なる。DHCP のため変動しうる)、wlan0 .124、GW .1、
   信号 -46dBm/ch11。eth0 の default route (metric 100) を維持し、wlan0 は待機系 (metric 20600)
 - [x] AP 網 `10.10.10.0/24` の到達性確認 → 設計上は確定。実機割当は Phase 2 で実施
-- [ ] CA 配布機構の設計 (AP クライアントへの自動配布)
-- [ ] ESP32 向け CA ロード手順の文書化 (firmware 変更用)
+- [x] CA 配布機構の設計 (2026/10/07: `internet/Proxy/CA-DESIGN.md` v0.1 を作成。
+  単層 CA・手動配布先行・自動配布は承認後。承認フロー自体は未決事項4として残る)
+- [x] ESP32 向け CA ロード手順の文書化 (2026/10/07: `internet/Proxy/ESP32-CA.md` v0.1 を作成。
+  独自バンドル差し替えを推奨、pinning・OTA の注意つき)
 - 成果物: `internet/Station/PLAN.md` に実測値を反映 (2026/10/07 作成済み)
 
 ### Phase 2: AP Bringing-up
@@ -324,7 +326,9 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 1. ~~**AP 網サブネットの最終確定**~~ — **確定済み (2026/10/07)**: `10.10.10.0/24` を採用。
 2. ~~**AP に IoT 端末を載せるか**~~ — **確定済み (2026/10/07)**: ESP32 系 (S3/C6) がメイン。
    **firmware 変更で全端末を L7 対応**にする。選択的 L7・MAC 振り分けは不採用。
-3. **hostapd / `iw` の apt 導入** — sudo は AP 関連のみ許可済。実行時に事前確認。
-4. **CA 配布の承認フロー** — 自-signed CA を AP クライアントに自動配布してよいか。Certification pinning を潰す件を許容するか。
+3. ~~**hostapd / `iw` の apt 導入**~~ — **導入済み (2026/10/07)**: hostapd 2:2.10-21ubuntu0.4 を新規導入。
+   `iw` 6.7 は導入済みを確認。
+4. **CA 配布の承認フロー** — 設計は `internet/Proxy/CA-DESIGN.md` で提案済み (手動配布先行・自動配布は承認後)。
+   自-signed CA を AP クライアントに自動配布してよいか。Certification pinning を潰す件を許容するか。
 5. **CPU 許容度** — L7 TLS 終端は RPi4 で数十〜数百 Mbps が限界。速度低下を許容するか。
 6. ~~**Proxy ディレクトリ**~~ — v0.2 で中核组件に格上げ済み。README 更新済み。

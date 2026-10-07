@@ -628,6 +628,13 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
 - `internet/Station/PLAN.md` v0.1 を作成 (接続方式・実測値・残作業)。
 - AP 網 `10.10.10.0/24` は上流・eth0 のいずれとも重ならないため、DHCP 変動の影響を受けない設計で正しかった。
 - passphrase はリポジトリ・ログに残していない。一時スクリプトは削除済み。
+
+## 2026/10/07/(utc)/16/58/00 [tsukuyomi](v1) AGENTS制約13追記・Phase 1 完了
+
+- ユーザー指示で sudo+秘密stdin の分離ノウハウを AGENTS.md 制約13として全体共有した。
+- 上流サブネット相違の理由 (テスト用に隔離された AP) を Station/PLAN.md に記録した。
+- Phase 1 残件を完了: `internet/Proxy/CA-DESIGN.md` v0.1 と `internet/Proxy/ESP32-CA.md` v0.1 を作成。
+  Phase 1 の実装項目は全て完了。残りは未決2件 (CA承認フロー・CPU許容度)。
 ## 2026/10/07/(utc)/03/22/01 [yukine](v4) enum Phase A-1 着手 (フロントエンド: lexer/AST/parser/fmt)
 
 前回までの確定 (suzune): enum=payload付きADT・match は式・網羅と到達不能arm は error・

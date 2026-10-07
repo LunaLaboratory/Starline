@@ -162,6 +162,8 @@
 | 2026/10/07/(utc)/04/00/00 | tsukuyomi | netplan-wlan0-Nyan を `nmcli connection delete` で削除 (正常終了)。残りは netplan-eth0/lo のみ | ok |
 | 2026/10/07/(utc)/04/05/00 | tsukuyomi | STA接続 v1失敗: keyfile書込みに `sudo -S tee` を使い、sudoがstdinを消費しなかったため先頭行にパスワードが混入しNMがload拒否。原因=当該hostではsudoがpassword不要 (sudo -n trueがrc=0) のため-Sの読取りが発生しない。混入行は後段の上書きで除去済み・一時ファイルも削除済み。診断出力に1回パスワードが表示された (ファイル・リポジトリ残留なし。以降は内容表示でなく行数・md5で検証) | reported |
 | 2026/10/07/(utc)/04/10/00 | tsukuyomi | STA接続 v2成功: sudoと秘密stdinを分離 (素のteeで/tmp staging→sudo cpで配置)。wlan0 UP・192.168.137.124/24・GW .1・信号-46dBm/ch11。eth0のdefault維持 (metric 100)、wlan0は待機系 (20600)。wlan0 -I pingでGWへ2/2到達。上流サブネット実測は192.168.137.0/24 (申告と異なる・DHCP変動しうる)。internet/Station/PLAN.md を作成 | ok |
+| 2026/10/07/(utc)/16/57/00 | tsukuyomi | AGENTS.mdに制約13を追記 (sudoと秘密stdinの分離ノウハウを全体共有。ユーザー指示)。Station/PLAN.mdにテスト用隔離APの旨を追記 | ok |
+| 2026/10/07/(utc)/16/58/00 | tsukuyomi | Phase 1残件を完了: internet/Proxy/CA-DESIGN.md v0.1 (単層CA・手動配布先行) と internet/Proxy/ESP32-CA.md v0.1 (独自バンドル差し替え推奨) を作成。Phase 1の実装項目は全て完了。残りは未決2件 (CA承認フロー・CPU許容度)。check-encoding OKを確認してcommit | ok |
 | 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
 | 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
