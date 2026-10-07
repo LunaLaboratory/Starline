@@ -209,3 +209,4 @@
 | 2026/10/07/(utc)/17/00/00 | yukine | E2E で print 振り分け漏れ・Int/Float リテラル・匿名型混在の3件を修正 | ok |
 | 2026/10/07/(utc)/17/05/00 | yukine | enum: MATCH を含め全8例 ALL OK、未使用 enum_layout_string を削除、test 94/94 | ok |
 | 2026/10/07/(utc)/16/51/09 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
+| 2026/10/07/(utc)/00/40/00 | hirune | amd64実行+HAL方針をMEMORY記録 | ok |
