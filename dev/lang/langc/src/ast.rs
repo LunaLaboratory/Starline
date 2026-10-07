@@ -69,6 +69,8 @@ pub struct EnumVariant {
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnumDef {
     pub name: String,
+    /// 型パラメータ (Phase B。`enum Option[T]` の `T`)。
+    pub type_params: Vec<String>,
     pub variants: Vec<EnumVariant>,
     pub line: usize,
     pub col: usize,

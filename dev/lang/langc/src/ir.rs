@@ -58,11 +58,18 @@ pub struct IrFn {
     pub effect: Effect,
 }
 
+/// 下ろし済み enum 定義。payload 型は `Param` を含みうる (generic)。
+#[derive(Debug, Clone, PartialEq)]
+pub struct IrEnumDef {
+    pub params: Vec<String>,
+    pub variants: Vec<(String, Vec<(Option<String>, SemTy)>)>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct IrProgram {
     pub structs: HashMap<String, Vec<(String, SemTy)>>,
-    /// enum 名 → variant 一覧 (名前、payload [(field名?, 型)] の宣言順)。
-    pub enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
+    /// enum 名 → 定義。
+    pub enums: HashMap<String, IrEnumDef>,
     pub fns: Vec<IrFn>,
 }
 
@@ -179,8 +186,10 @@ pub enum IrENode {
 
 struct Lower {
     structs: HashMap<String, Vec<(String, SemTy)>>,
-    /// enum 名 → variant 一覧 (checker と同じ形)。
-    enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
+    /// enum 名 → 定義 (checker と同じ形)。
+    enums: HashMap<String, IrEnumDef>,
+    /// 型パラメータのスコープ (enum payload 解決中に設定)。
+    ty_params: Vec<String>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
     scopes: Vec<HashMap<String, SemTy>>,
     ret: SemTy,
@@ -191,6 +200,7 @@ impl Lower {
         Self {
             structs: HashMap::new(),
             enums: HashMap::new(),
+            ty_params: Vec::new(),
             sigs: HashMap::new(),
             scopes: vec![HashMap::new()],
             ret: SemTy::Unit,
@@ -231,7 +241,24 @@ impl Lower {
                     if self.structs.contains_key(n) {
                         Ok(SemTy::Struct(n.clone()))
                     } else if self.enums.contains_key(n) {
-                        Ok(SemTy::Enum(n.clone()))
+                        let arity = self
+                            .enums
+                            .get(n)
+                            .map(|d| d.params.len())
+                            .unwrap_or(0);
+                        if arity == 0 {
+                            Ok(SemTy::Enum(n.clone(), Vec::new()))
+                        } else {
+                            self.err(
+                                t.line,
+                                t.col,
+                                format!(
+                                    "enum `{n}` expects {arity} type arguments; use `{n}[...]`"
+                                ),
+                            )
+                        }
+                    } else if self.ty_params.contains(n) {
+                        Ok(SemTy::Param(n.clone()))
                     } else {
                         self.err(t.line, t.col, format!("unknown type `{n}`"))
                     }
@@ -243,11 +270,32 @@ impl Lower {
             }),
             Ty::Ptr(inner) => Ok(SemTy::Ptr(Box::new(self.resolve_ty(inner)?))),
             Ty::Generic(n, args) => {
-                let mut r = Vec::new();
-                for a in args {
-                    r.push(self.resolve_ty(a)?);
+                // enum の総称使用 (`Option[i32]`)。arity を検査する。
+                if self.enums.contains_key(n) {
+                    let arity =
+                        self.enums.get(n).map(|d| d.params.len()).unwrap_or(0);
+                    if args.len() != arity {
+                        return self.err(
+                            t.line,
+                            t.col,
+                            format!(
+                                "enum `{n}` expects {arity} type arguments, got {}",
+                                args.len()
+                            ),
+                        );
+                    }
+                    let mut r = Vec::new();
+                    for a in args {
+                        r.push(self.resolve_ty(a)?);
+                    }
+                    Ok(SemTy::Enum(n.clone(), r))
+                } else {
+                    let mut r = Vec::new();
+                    for a in args {
+                        r.push(self.resolve_ty(a)?);
+                    }
+                    Ok(SemTy::Generic(n.clone(), r))
                 }
-                Ok(SemTy::Generic(n.clone(), r))
             }
         }
     }
@@ -334,13 +382,35 @@ impl Lower {
                     if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
                         match self.enum_variant(ename, field) {
                             Some((idx, fs)) if fs.is_empty() => {
+                                // 値がないため注釈からのみ決定できる。
+                                let targs = match expected {
+                                    Some(SemTy::Enum(n, eargs)) if n == ename => {
+                                        eargs.clone()
+                                    }
+                                    _ => {
+                                        let generic = self
+                                            .enums
+                                            .get(ename)
+                                            .is_some_and(|d| !d.params.is_empty());
+                                        if generic {
+                                            return self.err(
+                                                line,
+                                                col,
+                                                format!(
+                                                    "cannot infer type arguments of `{ename}`; add a type annotation"
+                                                ),
+                                            );
+                                        }
+                                        Vec::new()
+                                    }
+                                };
                                 return Ok(mk(
                                     IrENode::EnumCons {
                                         enum_name: ename.clone(),
                                         variant_idx: idx,
                                         args: Vec::new(),
                                     },
-                                    SemTy::Enum(ename.clone()),
+                                    SemTy::Enum(ename.clone(), targs),
                                 ));
                             }
                             _ => {
@@ -469,7 +539,7 @@ impl Lower {
                     // `E.V(args)`: tuple variant の構築 (checker が形状保証)。
                     if let Expr::Ident(ename) = &base.node {
                         if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
-                            let (idx, pts) = match self.enum_variant(ename, field) {
+                            let (idx, def_fields) = match self.enum_variant(ename, field) {
                                 Some((i, fs)) => (i, fs),
                                 None => {
                                     return self.err(
@@ -479,17 +549,22 @@ impl Lower {
                                     )
                                 }
                             };
-                            let mut ia = Vec::new();
-                            for (a, (_, pt)) in args.iter().zip(pts.iter()) {
-                                ia.push(self.lower_expr(a, Some(pt))?.0);
-                            }
+                            let refs: Vec<&Sp<Expr>> = args.iter().collect();
+                            let (ia, targs) = self.lower_enum_args(
+                                ename,
+                                expected,
+                                &def_fields,
+                                &refs,
+                                line,
+                                col,
+                            )?;
                             return Ok(mk(
                                 IrENode::EnumCons {
                                     enum_name: ename.clone(),
                                     variant_idx: idx,
                                     args: ia,
                                 },
-                                SemTy::Enum(ename.clone()),
+                                SemTy::Enum(ename.clone(), targs),
                             ));
                         }
                     }
@@ -506,12 +581,25 @@ impl Lower {
                     SemTy::Ref { inner, .. } => (**inner).clone(),
                     other => other.clone(),
                 };
+                // pattern 用の置換表 (generic scrutinee の具体化)。
+                let pmap: Vec<(String, SemTy)> = match &match_ty {
+                    SemTy::Enum(n, args) => match self.enums.get(n).cloned() {
+                        Some(def) if def.params.len() == args.len() => def
+                            .params
+                            .iter()
+                            .cloned()
+                            .zip(args.iter().cloned())
+                            .collect(),
+                        _ => Vec::new(),
+                    },
+                    _ => Vec::new(),
+                };
                 let mut iarms = Vec::new();
                 let mut mty: Option<SemTy> = None;
                 for arm in arms {
                     // arm 単位スコープ (非リーク)。lower_block が内側を作る。
                     self.scopes.push(HashMap::new());
-                    let ipat = self.lower_pattern(&arm.pat, &match_ty)?;
+                    let ipat = self.lower_pattern(&arm.pat, &match_ty, &pmap)?;
                     let ib = self.lower_block(&arm.body, expected)?;
                     self.scopes.pop();
                     if mty.is_none() {
@@ -544,8 +632,8 @@ impl Lower {
                         )
                     }
                 };
-                let mut ifs = Vec::new();
-                for (dname, dt) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
+                let mut fexprs = Vec::new();
+                for (dname, _) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
                     let (_, fe) = fields
                         .iter()
                         .find(|(f, _)| f == dname)
@@ -554,15 +642,23 @@ impl Lower {
                             col,
                             msg: format!("missing field `{dname}` (checker bug)"),
                         })?;
-                    ifs.push(self.lower_expr(fe, Some(dt))?.0);
+                    fexprs.push(fe);
                 }
+                let (ifs, targs) = self.lower_enum_args(
+                    enum_name,
+                    expected,
+                    &decl,
+                    &fexprs,
+                    line,
+                    col,
+                )?;
                 Ok(mk(
                     IrENode::EnumCons {
                         enum_name: enum_name.clone(),
                         variant_idx: idx,
                         args: ifs,
                     },
-                    SemTy::Enum(enum_name.clone()),
+                    SemTy::Enum(enum_name.clone(), targs),
                 ))
             }
             Expr::StructLit { name, fields } => {
@@ -594,15 +690,17 @@ impl Lower {
     }
 
     /// enum の variant を名前で引く (idx、payload [(field名?, 型)])。
+    /// payload 型は定義のまま (`Param` を含みうる)。呼び出し側で置換する。
     fn enum_variant(
         &self,
         ename: &str,
         vname: &str,
     ) -> Option<(usize, Vec<(Option<String>, SemTy)>)> {
-        self.enums.get(ename).and_then(|vs| {
-            vs.iter()
+        self.enums.get(ename).and_then(|d| {
+            d.variants
+                .iter()
                 .position(|(n, _)| n == vname)
-                .and_then(|i| Some((i, vs.get(i)?.1.clone())))
+                .and_then(|i| Some((i, d.variants.get(i)?.1.clone())))
         })
     }
 
@@ -613,6 +711,7 @@ impl Lower {
         &mut self,
         pat: &Sp<Pattern>,
         expected: &SemTy,
+        map: &[(String, SemTy)],
     ) -> Result<IrPattern, IrError> {
         let line = pat.line;
         let col = pat.col;
@@ -621,7 +720,7 @@ impl Lower {
             Pattern::Bool(b) => Ok(IrPattern::Bool(*b)),
             Pattern::Int(v) => Ok(IrPattern::Int(*v)),
             Pattern::Name(n) => {
-                if let SemTy::Enum(e) = expected {
+                if let SemTy::Enum(e, _) = expected {
                     if let Some((i, fs)) = self.enum_variant(e, n) {
                         if fs.is_empty() {
                             return Ok(IrPattern::Variant {
@@ -636,7 +735,7 @@ impl Lower {
             }
             Pattern::Variant { name, sub } => {
                 let (idx, fields) = match expected {
-                    SemTy::Enum(e) => match self.enum_variant(e, name) {
+                    SemTy::Enum(e, _) => match self.enum_variant(e, name) {
                         Some((i, fs)) => (i, fs),
                         None => {
                             return self.err(line, col, format!("unknown variant `{e}.{name}`"))
@@ -644,16 +743,17 @@ impl Lower {
                     },
                     _ => return self.err(line, col, "variant pattern for non-enum".into()),
                 };
-                // tuple payload のみ (checker が形状保証)。
+                // tuple payload のみ (checker が形状保証)。型を置換して再帰する。
                 let mut isub = Vec::new();
                 for (s, (_, t)) in sub.iter().zip(fields.iter()) {
-                    isub.push(self.lower_pattern(s, t)?);
+                    let st = crate::checker::Checker::subst_ty_params(t, map);
+                    isub.push(self.lower_pattern(s, &st, map)?);
                 }
                 Ok(IrPattern::Variant { idx, sub: isub })
             }
             Pattern::StructVariant { name, fields } => {
                 let (idx, decl) = match expected {
-                    SemTy::Enum(e) => match self.enum_variant(e, name) {
+                    SemTy::Enum(e, _) => match self.enum_variant(e, name) {
                         Some((i, fs)) => (i, fs),
                         None => {
                             return self.err(line, col, format!("unknown variant `{e}.{name}`"))
@@ -662,6 +762,7 @@ impl Lower {
                     _ => return self.err(line, col, "variant pattern for non-enum".into()),
                 };
                 // 宣言順に並べ替える (checker が全フィールド存在を保証)。
+                // 型を置換して再帰する。
                 let mut isub = Vec::new();
                 for (dname, dt) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
                     let (_, s) = fields
@@ -672,7 +773,8 @@ impl Lower {
                             col,
                             msg: format!("missing field `{dname}` in pattern (checker bug)"),
                         })?;
-                    isub.push(self.lower_pattern(s, dt)?);
+                    let st = crate::checker::Checker::subst_ty_params(dt, map);
+                    isub.push(self.lower_pattern(s, &st, map)?);
                 }
                 Ok(IrPattern::Variant { idx, sub: isub })
             }
@@ -689,6 +791,114 @@ impl Lower {
             },
             None => SemTy::Unit,
         }
+    }
+
+    /// 定義 payload 型と値の型から型引数を推論する。
+    /// (`Param(T)` → 値の具象型。checker が一致保証済みのため抽出のみ)
+    fn match_infer_args(
+        def_ty: &SemTy,
+        val_ty: &SemTy,
+        map: &mut Vec<(String, Option<SemTy>)>,
+    ) -> Result<(), String> {
+        match (def_ty, val_ty) {
+            (SemTy::Param(p), vt) => {
+                match map.iter_mut().find(|(k, _)| k == p) {
+                    Some((_, slot)) => {
+                        if slot.is_none() {
+                            *slot = Some(vt.clone());
+                        }
+                        Ok(())
+                    }
+                    None => Err(format!("unknown type parameter `{p}`")),
+                }
+            }
+            (SemTy::Ref { inner: a, .. }, SemTy::Ref { inner: b, .. })
+            | (SemTy::Ptr(a), SemTy::Ptr(b)) => Self::match_infer_args(a, b, map),
+            (SemTy::Generic(n1, a1), SemTy::Generic(n2, a2))
+            | (SemTy::Enum(n1, a1), SemTy::Enum(n2, a2)) => {
+                if n1 != n2 || a1.len() != a2.len() {
+                    return Err("type shape mismatch (checker bug)".into());
+                }
+                for (x, y) in a1.iter().zip(a2.iter()) {
+                    Self::match_infer_args(x, y, map)?;
+                }
+                Ok(())
+            }
+            (SemTy::Range(a1, b1), SemTy::Range(a2, b2)) => {
+                Self::match_infer_args(a1, a2, map)?;
+                Self::match_infer_args(b1, b2, map)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// tuple payload 値の2-phase lowering。
+    /// phase1 (expected なし) → 型引数推論 → phase2 (置換型で再lower)。
+    /// (リテラルの既定型を正しく付けるため。`Some(1)` の `1` 等)
+    /// 戻り値: (値の IrE, 型引数)。
+    fn lower_enum_args(
+        &mut self,
+        ename: &str,
+        expected: Option<&SemTy>,
+        def_fields: &[(Option<String>, SemTy)],
+        args: &[&Sp<Expr>],
+        line: usize,
+        col: usize,
+    ) -> Result<(Vec<IrE>, Vec<SemTy>), IrError> {
+        let def = self.enums.get(ename).ok_or_else(|| IrError {
+            line,
+            col,
+            msg: format!("unknown enum `{ename}` (checker bug)"),
+        })?.clone();
+        // 1) 型引数の決定。注釈があればそれを使い、なければ値から推論する。
+        let map: Vec<(String, SemTy)> = match expected {
+            Some(SemTy::Enum(n, eargs)) if n == ename && eargs.len() == def.params.len() => {
+                def.params.iter().cloned().zip(eargs.iter().cloned()).collect()
+            }
+            _ if def.params.is_empty() => Vec::new(),
+            _ => {
+                let mut vtys = Vec::new();
+                for a in args {
+                    vtys.push(self.lower_expr(a, None)?.1);
+                }
+                let mut imap: Vec<(String, Option<SemTy>)> = def
+                    .params
+                    .iter()
+                    .map(|p| (p.clone(), None))
+                    .collect();
+                for ((_, dt), vt) in def_fields.iter().zip(vtys.iter()) {
+                    Self::match_infer_args(dt, vt, &mut imap).map_err(|msg| IrError {
+                        line,
+                        col,
+                        msg,
+                    })?;
+                }
+                let mut out = Vec::new();
+                for (p, o) in imap {
+                    match o {
+                        Some(t) => out.push((p, t)),
+                        None => {
+                            return self.err(
+                                line,
+                                col,
+                                format!(
+                                    "cannot infer type argument `{p}` of `{ename}`; add a type annotation"
+                                ),
+                            )
+                        }
+                    }
+                }
+                out
+            }
+        };
+        // 2) 置換型で下ろす。
+        let mut ias = Vec::new();
+        for ((_, dt), a) in def_fields.iter().zip(args.iter()) {
+            let st = crate::checker::Checker::subst_ty_params(dt, &map);
+            ias.push(self.lower_expr(a, Some(&st))?.0);
+        }
+        let targs = map.iter().map(|(_, t)| t.clone()).collect();
+        Ok((ias, targs))
     }
 
     fn lower_block(&mut self, b: &Block, expected: Option<&SemTy>) -> Result<IrBlock, IrError> {
@@ -904,18 +1114,29 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
         // enum 名を先に集める (前方参照のため)。
         if let Item::Enum(e) = it {
             if !l.enums.contains_key(&e.name) {
-                l.enums.insert(e.name.clone(), Vec::new());
+                l.enums.insert(
+                    e.name.clone(),
+                    IrEnumDef {
+                        params: e.type_params.clone(),
+                        variants: Vec::new(),
+                    },
+                );
             }
         }
     }
     // enum payload を解決する (struct 解決の後なので struct 参照可)。
-    // 空Vecが未処理の印 (parser が空 enum を拒否するため、非空=処理済み)。
+    // 空 variants が未処理の印。解決中は型パラメータをスコープに入れる。
     for it in items {
         if let Item::Enum(e) = it {
-            let pending = l.enums.get(&e.name).is_some_and(|v| v.is_empty());
+            let pending = l
+                .enums
+                .get(&e.name)
+                .is_some_and(|d| d.variants.is_empty());
             if !pending {
                 continue;
             }
+            let saved = std::mem::take(&mut l.ty_params);
+            l.ty_params = e.type_params.clone();
             let mut vs = Vec::new();
             for v in &e.variants {
                 let mut fs = Vec::new();
@@ -934,7 +1155,10 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
                 }
                 vs.push((v.name.clone(), fs));
             }
-            l.enums.insert(e.name.clone(), vs);
+            l.ty_params = saved;
+            if let Some(d) = l.enums.get_mut(&e.name) {
+                d.variants = vs;
+            }
         }
     }
     for it in items {
@@ -1015,8 +1239,8 @@ mod tests {
         let p = ir(src);
         // enums 表。
         let sh = p.enums.get("Shape").expect("enums table");
-        assert_eq!(sh.len(), 3);
-        assert_eq!(sh[0].0, "Point");
+        assert_eq!(sh.variants.len(), 3);
+        assert_eq!(sh.variants[0].0, "Point");
         let main = p.fns.iter().find(|f| f.name == "main").unwrap();
         let init = |i: usize| -> &IrE {
             match &main.body.stmts[i].node {
@@ -1101,6 +1325,29 @@ mod tests {
                     assert!(matches!(&scrutinee.node, IrENode::Borrow { .. }));
                     assert_eq!(arms.len(), 2);
                 }
+                n => panic!("expected Match, got {n:?}"),
+            },
+            s => panic!("expected expr, got {s:?}"),
+        }
+    }
+
+    #[test]
+    fn generic_enum_lower() {
+        // 型引数は使用側で具体化される (Bind の型が i32)。
+        let src = "enum Option[T]\n    Some(T)\n    None\nfn f(x: Option[i32]) -> i32\n    match x {\n        Some(v) => v\n        None => 0\n    }\nfn main()\n    let y: Option[i32] = Option.Some(5)\n    print(f(y))\n";
+        let p = ir(src);
+        let def = p.enums.get("Option").expect("enums table");
+        assert_eq!(def.params, vec!["T".to_string()]);
+        let f = p.fns.iter().find(|f| f.name == "f").unwrap();
+        match &f.body.stmts[0].node {
+            IrSNode::Expr(e) => match &e.node {
+                IrENode::Match { arms, .. } => match &arms[0].0 {
+                    IrPattern::Variant { idx, sub } => {
+                        assert_eq!(*idx, 0);
+                        assert!(matches!(sub[0], IrPattern::Bind(_, _)));
+                    }
+                    q => panic!("expected variant pattern, got {q:?}"),
+                },
                 n => panic!("expected Match, got {n:?}"),
             },
             s => panic!("expected expr, got {s:?}"),

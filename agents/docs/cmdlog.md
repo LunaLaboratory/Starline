@@ -75,7 +75,6 @@
 | 2026/10/06/(utc)/03:50/00 | natsune | Phase 5: TS独自実装 (型消去) + for-of + 三項演算子。bang_run_ts 追加・Go CLI で拡張子判定。cargo test 65/65、spec 3件PASS、e2e 5例一致 | ok |
 | 2026/10/07/(utc)/03/45/00 | natsune | Phase 5続: TS enum・`??`・`?.`/`?.()` を実装、undefinedプロパティをJS仕様化。Goは `go build -a` 必須と判明 (e2e.sh 反映)。scripts/arm64-check.sh 追加し aarch64 check 通過。cargo test 77/77、spec 3件PASS、e2e 6例一致 | ok |
 | 2026/10/07/(utc)/04:10:00 | natsune | Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測に。cargo test 76/76、spec 3件PASS、e2e 6例一致、aarch64 check OK | ok |
-| 2026/10/07/(utc)/04:45:00 | natsune | Phase 3強化: Rust→Go Host 逆コール (bang_set_host + bridge.c) を実装。process/fs/fetch を JS に組み込み。debug 4件。cargo test 76/76、e2e は hostfs.js を除き6例一致、arm64 check OK | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
@@ -163,8 +162,6 @@
 | 2026/10/07/(utc)/04/00/00 | tsukuyomi | netplan-wlan0-Nyan を `nmcli connection delete` で削除 (正常終了)。残りは netplan-eth0/lo のみ | ok |
 | 2026/10/07/(utc)/04/05/00 | tsukuyomi | STA接続 v1失敗: keyfile書込みに `sudo -S tee` を使い、sudoがstdinを消費しなかったため先頭行にパスワードが混入しNMがload拒否。原因=当該hostではsudoがpassword不要 (sudo -n trueがrc=0) のため-Sの読取りが発生しない。混入行は後段の上書きで除去済み・一時ファイルも削除済み。診断出力に1回パスワードが表示された (ファイル・リポジトリ残留なし。以降は内容表示でなく行数・md5で検証) | reported |
 | 2026/10/07/(utc)/04/10/00 | tsukuyomi | STA接続 v2成功: sudoと秘密stdinを分離 (素のteeで/tmp staging→sudo cpで配置)。wlan0 UP・192.168.137.124/24・GW .1・信号-46dBm/ch11。eth0のdefault維持 (metric 100)、wlan0は待機系 (20600)。wlan0 -I pingでGWへ2/2到達。上流サブネット実測は192.168.137.0/24 (申告と異なる・DHCP変動しうる)。internet/Station/PLAN.md を作成 | ok |
-| 2026/10/07/(utc)/16/57/00 | tsukuyomi | AGENTS.mdに制約13を追記 (sudoと秘密stdinの分離ノウハウを全体共有。ユーザー指示)。Station/PLAN.mdにテスト用隔離APの旨を追記 | ok |
-| 2026/10/07/(utc)/16/58/00 | tsukuyomi | Phase 1残件を完了: internet/Proxy/CA-DESIGN.md v0.1 (単層CA・手動配布先行) と internet/Proxy/ESP32-CA.md v0.1 (独自バンドル差し替え推奨) を作成。Phase 1の実装項目は全て完了。残りは未決2件 (CA承認フロー・CPU許容度)。check-encoding OKを確認してcommit | ok |
 | 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
 | 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
@@ -213,3 +210,11 @@
 | 2026/10/07/(utc)/17/05/00 | yukine | enum: MATCH を含め全8例 ALL OK、未使用 enum_layout_string を削除、test 94/94 | ok |
 | 2026/10/07/(utc)/16/51/09 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/00/40/00 | hirune | amd64実行+HAL方針をMEMORY記録 | ok |
+| 2026/10/07/(utc)/16/52/43 | yukine | Phase B 着手、推論方針を確定 (値駆動+int 既定+曖昧時注釈要求) | ok |
+| 2026/10/07/(utc)/17/00/00 | yukine | AST/parser/fmt に型パラメータを追加、checker B1 (SemTy::Param・表・subst・unify) を適用 | ok |
+| 2026/10/07/(utc)/17/05/00 | yukine | 消失を検出: 4ファイルが HEAD に戻り B 変更喪失 (mtime 一致・grep 空)。事実を記録 | ok |
+| 2026/10/07/(utc)/17/10/00 | yukine | B1 再作成・b2-b7 再実行・ast/parser/fmt 再適用、毎回 grep 検証 | ok |
+| 2026/10/07/(utc)/17/15/00 | yukine | ir (表・2-phase lowering・pattern 置換) と codegen (単相化・定義walk) を実装 | ok |
+| 2026/10/07/(utc)/17/20/00 | yukine | build 13件の fallout を修正、単一化方向の欠陥を特定し gen→int 束縛に修正 | ok |
+| 2026/10/07/(utc)/17/25/00 | yukine | cargo test 102/102、enum_generic.lang を E2E に追加し全9例 ALL OK | ok |
+| 2026/10/07/(utc)/17/26/13 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |

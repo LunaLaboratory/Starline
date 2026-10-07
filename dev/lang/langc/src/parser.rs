@@ -178,6 +178,30 @@ impl Parser {
     fn parse_enum(&mut self) -> Result<EnumDef, ParseError> {
         let head = self.bump(); // enum
         let (name, _, _) = self.expect_ident("enum name")?;
+        // 型パラメータ (`enum Option[T]`)。使用側の `[]` と同じ括弧。
+        let mut type_params = Vec::new();
+        if matches!(self.peek_tok(), Tok::LBracket) {
+            self.bump();
+            loop {
+                self.skip_nl();
+                if matches!(self.peek_tok(), Tok::RBracket) {
+                    self.bump();
+                    break;
+                }
+                let (p, _, _) = self.expect_ident("type parameter name")?;
+                if type_params.contains(&p) {
+                    return self.err(format!("duplicate type parameter `{p}`"));
+                }
+                type_params.push(p);
+                match self.peek_tok() {
+                    Tok::Comma => {
+                        self.bump();
+                    }
+                    Tok::RBracket => {}
+                    _ => return self.err("expected `,` or `]`".into()),
+                }
+            }
+        }
         let mut variants = Vec::new();
         loop {
             self.skip_nl();
@@ -253,6 +277,7 @@ impl Parser {
         }
         Ok(EnumDef {
             name,
+            type_params,
             variants,
             line: head.line,
             col: head.col,
@@ -1011,6 +1036,19 @@ mod tests {
                     VariantPayload::Struct(fs) => assert_eq!(fs.len(), 2),
                     p => panic!("expected struct payload, got {p:?}"),
                 }
+            }
+            _ => panic!("expected enum"),
+        }
+    }
+
+    #[test]
+    fn generic_enum_decl() {
+        let v = items("enum Option[T]\n    Some(T)\n    None\n");
+        match &v[0] {
+            Item::Enum(e) => {
+                assert_eq!(e.name, "Option");
+                assert_eq!(e.type_params, vec!["T".to_string()]);
+                assert_eq!(e.variants.len(), 2);
             }
             _ => panic!("expected enum"),
         }

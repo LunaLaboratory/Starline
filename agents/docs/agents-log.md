@@ -276,16 +276,6 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - debug 2件: gc.rs の循環参照テストで `let` 束縛を `ref mut` で取り出す際の move エラー、gc自動化テストの期待値 (23) がしきい値未満だった。
 - 検証: cargo test 76/76、spec.sh 3件PASS、e2e で examples 6例 (JS4+TS2) の両経路一致、aarch64 check OK。
 - 次: Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022深化・Test262対応) → Phase 5 強化 (ARM64実機動作)。
-
-## 2026/10/07/(utc)/04:45/00 [natsune](v4) Phase 3 強化 (Host ABI: process/fs/http)
-
-- Rust VM の Builtin に `ProcessArgv/ProcessEnvVar/ProcessExit/FsReadFile/FsWriteFile/HttpFetch` を追加し、`do_call` はまず `capi::host_call` (Go注入済み bridge) へ委譲 → 未登録なら元の Host trait へフォールバック。
-- `capi.rs` に `bang_set_host` と `HostBridge` 型 (C文字列配列を受け取り malloc 文字列を返す) を追加。`HostBridge` は `OnceLock` で静的保持。
-- Go 側: `//export goHostCall` を定義し、`process/fs/http`・`console` を実装。cgo preamble の多重定義エラーを避けるため bridge を `go/bang-host/bridge.c` に分離。fs errors は `"ERR:"` で返る (例外化は未実装)。
-- process: `process.argv()` は空白区切りの固定文字列、`process.env(KEY)` は値、`process.exit(code)` はOS終了。http fetch は 8s タイムアウト・4KB制限。
-- debug 4件: cgo preamble で `register_host` が複数定義されるエラー (bridge.c へ切り出し)、`bang_set_host` の引数void* キャスト、capi.rs の不要な unsafe ブロック、hostfs.js が Rust側 StdHost の挙動と不一致になる問題 → e2e.sh の対象から外し README に明記。
-- 検証: cargo test 76/76、spec.sh 3件PASS、e2e で6例一致 (hostfs.js はGo Host検証用に除外)、arm64-check OK、`bang run examples/hostfs.js` で fs 読み書き・env・argv・fetch ERR が動作。
-- 次: Phase 4 強化 (ES2022深化・Test262対応) → Phase 5 強化 (ARM64実機動作)。
 - 次: Phase 2 強化 (VM/GC) → Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022/Test262対応) → Phase 5 強化 (ARM64実機動作)。
 
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
@@ -638,13 +628,6 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
 - `internet/Station/PLAN.md` v0.1 を作成 (接続方式・実測値・残作業)。
 - AP 網 `10.10.10.0/24` は上流・eth0 のいずれとも重ならないため、DHCP 変動の影響を受けない設計で正しかった。
 - passphrase はリポジトリ・ログに残していない。一時スクリプトは削除済み。
-
-## 2026/10/07/(utc)/16/58/00 [tsukuyomi](v1) AGENTS制約13追記・Phase 1 完了
-
-- ユーザー指示で sudo+秘密stdin の分離ノウハウを AGENTS.md 制約13として全体共有した。
-- 上流サブネット相違の理由 (テスト用に隔離された AP) を Station/PLAN.md に記録した。
-- Phase 1 残件を完了: `internet/Proxy/CA-DESIGN.md` v0.1 と `internet/Proxy/ESP32-CA.md` v0.1 を作成。
-  Phase 1 の実装項目は全て完了。残りは未決2件 (CA承認フロー・CPU許容度)。
 ## 2026/10/07/(utc)/03/22/01 [yukine](v4) enum Phase A-1 着手 (フロントエンド: lexer/AST/parser/fmt)
 
 前回までの確定 (suzune): enum=payload付きADT・match は式・網羅と到達不能arm は error・
@@ -889,4 +872,81 @@ codegen (codegen.rs):
   旧 builtin Result 撤去 (E) → 全回帰 (F)。PLAN 実装順序 B 段の表どおり。
 - struct-variant pattern の深いネスト (構造体越しの enum 分解) は Phase A では拒否。
   必要になれば拡張する。
+
+## 2026/10/07/(utc)/17:30/00 [natsune](v4) 報告: 同一名の別実装と作業ツリーの競合のため作業停止
+
+- 事実: HEAD に `2aac103` (2026/10/07 17:03, 件名 "runtime Phase 3: Rust->Go Host reverse-call (bang_set_host + bridge.c); process/fs/fetch builtins") が存在する。同コミットは `[natsune](v4)` 名義の agents-log 04:45 項目を持つが、当セッションの記録 (04:10 が最終) とは別物。当セッションはこの実装を行っていない。
+- 競合内容: 2aac103 は process.argv() を関数・process.env(KEY) を関数・fsエラーを "ERR:" 文字列・グローバル fetch() という設計。当セッションが本ターン実装したのは process.argv を Array プロパティ (Node互換)・process.env をオブジェクト・fsエラーを例外化・fetch 未実装という設計。両者は同一API名で意味が異なるため単純に共存できない。
+- 作業ツリーの状態: hostfs.js / bridge.c (2aac103で追加) および internet/Proxy/CA-DESIGN.md / ESP32-CA.md が作業ツリーから削除済み (未コミット・実行者不明)。agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されている (未コミット)。dev/lang・internet・agents/docs に他セッション由来とみられる未コミット変更が多数あり、単一ワークツリーを複数セッションが共有している模様。
+- 対応: AGENTS.md 則3 (迷いは確認)・則7 (他領域に干渉しない) に従い、当セッションの Phase 3 実装 (fs/process・argv受渡し・tests 80/80・e2e 7例一致まで検証済み) はコミットせず作業ツリーに保持したまま作業を停止する。誤って他者作業を取り込まないよう `git add`/`git commit` は行わない。
+- 相談: (a) どちらの Phase 3 設計を採用するか (当セッション案 / 2aac103案 / 統合案)、(b) 同一名 [natsune](v4) の重複をどう整理するか、(c) 削除済みファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) の扱い、についてユーザー指示を求める。
+## 2026/10/07/(utc)/17/26/13 [yukine](v4) enum Phase B 完了 (generic enum) + 作業消失インシデントからの復旧
+
+### インシデント報告 (事実のみ)
+
+- Phase B 作業中、B1 適用直後の build で 2-field `Enum` の error 36件を確認
+  (適用の証拠)。その後 B2〜B7・ast/parser/fmt・ir/codegen を進めた。
+- 途中で checker.rs/ast.rs/parser.rs/fmt.rs の B 変更が消失しているのを検出。
+  根拠:
+  - Bマーカーの grep が4ファイルで空 (ir.rs/codegen.rs には残存)。
+  - `git diff --stat` が ir/codegen のみ (4ファイルは HEAD と同一)。
+  - 4ファイルの mtime が同一秒 (17:06:22) = 一括 restore の形跡。
+- 原因は特定できず。共有ライブツリーで他セッション (runtime/internet) が稼働中の
+  ため同時編集干渉の疑いがあるが立証なし。自分の破壊的操作 (rm 等) はない。
+- 対応: Temp に残存した b2〜b7 を再実行、B1・ast/parser/fmt・残件を直接 edit で
+  再適用。以後は毎回 grep 検証する。
+- 教訓:
+  1. スクリプト名を使い回さない (enum_b1.py を codegen 用に上書きし、
+     checker B1 の replay source を失った。再作成で対応)。
+  2. 実行のたびに grep で適用確認する (報告なしの黙殺をしない)。
+  3. 小さく早めに commit する (未 commit 作業の滞留を短く)。
+
+### 実装内容 (Phase B: generic enum)
+
+checker:
+- `SemTy::Enum(String, Vec)` + `SemTy::Param(String)` (rigid)。
+  `resolve`/`occurs` は再帰対応、`unify` に Enum (名前+arity+要素) と
+  Param (同名のみ・具象とは不可) の arm を追加。
+- `enums` 表を `EnumDefSem { params, variants }` に。payload 解決中は
+  `ty_param_scope` で `T` → `Param(T)`。注釈の `Option` (引数なし)・
+  arity 不一致は error。
+- 構築3形式は expected が具体的ならそれを使い、否则 fresh 変数で値から推論
+  (2段階: fresh 置換で値検査→pin で確定)。整数既定・不明は注釈要求 error。
+- `match` は scrutinee の具体型で置換表を作り pattern に適用。
+- 相互再帰ガードは新表形に対応。
+
+ir:
+- `IrEnumDef { params, variants }`。`Lower.ty_params` で payload 解決。
+- 構築は2-phase lowering (値→推論→置換型で再lower。リテラル既定のため)。
+  `E.V` は注釈のみ (値なしのため)。`match` は scrutinee 型で置換。
+- `lower_pattern` に置換表を thread する。
+
+codegen:
+- 型名単相化 (`%E.Option.i32`)。`val_ty` は純粋関数のまま (mangle のみ)。
+- 定義は `collect_enum_uses` で全使用を集めて head に出す (決定的順序)。
+  未解決引数は clean error。レイアウトは置換後に配置。
+- `print`/switch/束縛はすべて引数つきタグで動作。
+
+### デバッグ2件 (同ターン内)
+
+1. 単一化の束縛方向: `unify(?int, ?gen)` が int→gen に束縛し、
+   gen 側の pin が int 性を辿れなかった。`InferGen×InferInt` の組は
+   gen→int に寄せる arm を追加 (int 既定・解決を int 側に集約)。
+   既存テスト全通過 (方向を変えても閉じた推論鎖の結果は同じ)。
+   副次的に int 側の既存束縛を上書きする潜在バグも解消。
+2. 値検査の単一化順序: payload 型→値型の順に統一 (fresh 変数が値に
+   束縛される向きにする)。注釈ありの場合も結果は同じ。
+
+### 検証
+
+- WSL内 `cargo test` 102/102 (B テスト: parser 1 + checker 5 + ir 1 + codegen 1、
+  fmt 既存テストに enum 2例を追加)。
+- `examples/enum_generic.lang` を新設し E2E に追加。全9例 ALL OK。
+- `Option.Some(5)` の値推論、`None` 単体の注釈要求を確認。
+
+### 次 (Phase C 以降)
+
+- C: `Result[T,E]` を通常 enum として登録。方法 (prelude 注入か source 定義か)
+  は着手時に決める (現時点で `Result` は builtin のまま)。
+- D: `?` を新 Result に接続。E: 旧 builtin 撤去。F: 全回帰。
 

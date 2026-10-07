@@ -40,9 +40,11 @@ pub enum SemTy {
     Str,
     Unit,
     Struct(String),
-    /// ユーザ enum (v0.2: 型パラメータなし。Phase B で拡張)。
+    /// ユーザ enum。Phase B: 型引数を持つ。
     /// move 型 (非Copy)。payload が Copy でも enum 値は移動する。
-    Enum(String),
+    Enum(String, Vec<SemTy>),
+    /// enum 型パラメータ。宣言内の rigid な変数。具象型との単一化は不可。
+    Param(String),
     Ref {
         exclusive: bool,
         inner: Box<SemTy>,
@@ -130,6 +132,12 @@ struct EnumVariantSem {
     fields: Vec<(Option<String>, SemTy)>,
 }
 
+#[derive(Debug, Clone)]
+struct EnumDefSem {
+    params: Vec<String>,
+    variants: Vec<EnumVariantSem>,
+}
+
 /// `match` 対象の種別 (v0.2: enum / bool / 整数)。
 #[derive(Debug, Clone)]
 enum MatchOn {
@@ -156,7 +164,9 @@ enum Coverage {
 
 pub struct Checker {
     structs: HashMap<String, Vec<(String, SemTy)>>,
-    enums: HashMap<String, Vec<EnumVariantSem>>,
+    enums: HashMap<String, EnumDefSem>,
+    /// 型パラメータのスコープ (enum payload 解決中に設定)。
+    ty_param_scope: Vec<String>,
     fns: HashMap<String, FnSig>,
     scopes: Vec<HashMap<String, SlotId>>,
     slots: HashMap<SlotId, Slot>,
@@ -178,6 +188,7 @@ impl Checker {
         Self {
             structs: HashMap::new(),
             enums: HashMap::new(),
+            ty_param_scope: Vec::new(),
             fns: HashMap::new(),
             scopes: vec![HashMap::new()],
             slots: HashMap::new(),
@@ -235,6 +246,9 @@ impl Checker {
             SemTy::Generic(n, args) => {
                 SemTy::Generic(n.clone(), args.iter().map(|a| self.resolve(a)).collect())
             }
+            SemTy::Enum(n, args) => {
+                SemTy::Enum(n.clone(), args.iter().map(|a| self.resolve(a)).collect())
+            }
             SemTy::Range(a, b) => {
                 SemTy::Range(Box::new(self.resolve(a)), Box::new(self.resolve(b)))
             }
@@ -247,6 +261,7 @@ impl Checker {
             SemTy::InferInt(i) | SemTy::InferGen(i) => i == id,
             SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => self.occurs(id, &inner),
             SemTy::Generic(_, args) => args.iter().any(|a| self.occurs(id, a)),
+            SemTy::Enum(_, args) => args.iter().any(|a| self.occurs(id, a)),
             SemTy::Range(a, b) => self.occurs(id, &a) || self.occurs(id, &b),
             _ => false,
         }
@@ -287,6 +302,17 @@ impl Checker {
         match (&a, &b) {
             (SemTy::Error, _) | (_, SemTy::Error) => true,
             (SemTy::Never, _) | (_, SemTy::Never) => true,
+            // gen と int 変数の組は int 側に寄せる。int 既定・解決を int 側に
+            // 集約するため (逆向きだと int 側の束縛が失われ、pin 時に辿れない)。
+            (SemTy::InferGen(id), SemTy::InferInt(oid))
+            | (SemTy::InferInt(oid), SemTy::InferGen(id)) => {
+                let (id, oid) = (*id, *oid);
+                if self.reaches(oid, id) {
+                    return true;
+                }
+                self.bind(id, &SemTy::InferInt(oid), line, col);
+                true
+            }
             (SemTy::InferInt(id), t) | (t, SemTy::InferInt(id)) => {
                 let id = *id;
                 if t.is_int() || t.is_float() || matches!(t, SemTy::InferInt(_) | SemTy::InferGen(_))
@@ -343,6 +369,31 @@ impl Checker {
             (SemTy::Range(a1, b1), SemTy::Range(a2, b2)) => {
                 self.unify(a1, a2, line, col) && self.unify(b1, b2, line, col)
             }
+            (SemTy::Enum(n1, a1), SemTy::Enum(n2, a2)) => {
+                if n1 != n2 || a1.len() != a2.len() {
+                    self.err(line, col, format!("type mismatch: {a:?} vs {b:?}"));
+                    return false;
+                }
+                a1.iter()
+                    .zip(a2.iter())
+                    .all(|(x, y)| self.unify(x, y, line, col))
+            }
+            (SemTy::Param(p1), SemTy::Param(p2)) => {
+                if p1 == p2 {
+                    true
+                } else {
+                    self.err(line, col, format!("type mismatch: {a:?} vs {b:?}"));
+                    false
+                }
+            }
+            (SemTy::Param(p), t) | (t, SemTy::Param(p)) => {
+                self.err(
+                    line,
+                    col,
+                    format!("type parameter `{p}` does not match {t:?}"),
+                );
+                false
+            }
             _ => {
                 if a == b {
                     true
@@ -354,11 +405,43 @@ impl Checker {
         }
     }
 
+    /// 型パラメータ置換 ([(T, 実際型)] を適用)。定義表の `Param` を具体化する。
+    /// ir.rs の lowering も使う。
+    pub fn subst_ty_params(ty: &SemTy, map: &[(String, SemTy)]) -> SemTy {
+        match ty {
+            SemTy::Param(n) => map
+                .iter()
+                .find(|(k, _)| k == n)
+                .map(|(_, t)| t.clone())
+                .unwrap_or_else(|| ty.clone()),
+            SemTy::Ref { exclusive, inner } => SemTy::Ref {
+                exclusive: *exclusive,
+                inner: Box::new(Self::subst_ty_params(inner, map)),
+            },
+            SemTy::Ptr(inner) => SemTy::Ptr(Box::new(Self::subst_ty_params(inner, map))),
+            SemTy::Generic(n, args) => SemTy::Generic(
+                n.clone(),
+                args.iter().map(|a| Self::subst_ty_params(a, map)).collect(),
+            ),
+            SemTy::Range(a, b) => SemTy::Range(
+                Box::new(Self::subst_ty_params(a, map)),
+                Box::new(Self::subst_ty_params(b, map)),
+            ),
+            SemTy::Enum(n, args) => SemTy::Enum(
+                n.clone(),
+                args.iter().map(|a| Self::subst_ty_params(a, map)).collect(),
+            ),
+            _ => ty.clone(),
+        }
+    }
+
     /// 型が enum `name` 自体に言及するか (直接再帰の検出用)。
     /// 参照越し (`&List`) も再帰とみなす (Phase A の規則。`Box` は将来)。
     fn ty_mentions_enum(t: &SemTy, name: &str) -> bool {
         match t {
-            SemTy::Enum(n) => n == name,
+            SemTy::Enum(n, args) => {
+                n == name || args.iter().any(|a| Self::ty_mentions_enum(a, name))
+            }
             SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => Self::ty_mentions_enum(inner, name),
             SemTy::Generic(_, args) => args.iter().any(|a| Self::ty_mentions_enum(a, name)),
             SemTy::Range(a, b) => {
@@ -370,18 +453,94 @@ impl Checker {
 
     /// enum の variant を名前で引く。
     fn enum_variant(&self, ename: &str, vname: &str) -> Option<(usize, EnumVariantSem)> {
-        self.enums
-            .get(ename)
-            .and_then(|vs| vs.iter().position(|v| v.name == vname))
-            .and_then(|i| Some((i, self.enums.get(ename)?.get(i)?.clone())))
+        self.enums.get(ename).and_then(|d| {
+            d.variants
+                .iter()
+                .position(|v| v.name == vname)
+                .and_then(|i| Some((i, d.variants.get(i)?.clone())))
+        })
+    }
+
+    /// enum 構築・match 時の型引数を決める。expected が同 enum の具体型なら
+    /// それを使い、否则 fresh な推論変数で埋める (値からの推論用)。
+    fn enum_type_args(&mut self, ename: &str, expected: Option<&SemTy>) -> Vec<SemTy> {
+        let arity = self.enums.get(ename).map(|d| d.params.len()).unwrap_or(0);
+        if arity == 0 {
+            return Vec::new();
+        }
+        if let Some(e) = expected {
+            if let SemTy::Enum(n, args) = self.resolve(e) {
+                if n == ename && args.len() == arity {
+                    return args;
+                }
+            }
+        }
+        (0..arity).map(|_| self.fresh_gen()).collect()
+    }
+
+    /// 型引数を確定させる。値から定まるものは使い、定まらない整数は i32 既定、
+    /// 本当に不明なものは注釈要求 error (v0.2 の正直な制限)。
+    /// 戻り値: 確定した引数列。error 時は空で呼び出し側が型を Error にする。
+    fn pin_enum_args(
+        &mut self,
+        ename: &str,
+        args: Vec<SemTy>,
+        line: usize,
+        col: usize,
+    ) -> Option<Vec<SemTy>> {
+        let mut out = Vec::new();
+        for (i, a) in args.iter().enumerate() {
+            match self.resolve(a) {
+                SemTy::InferInt(_) => out.push(SemTy::I32),
+                SemTy::InferGen(_) => {
+                    self.err(
+                        line,
+                        col,
+                        format!(
+                            "cannot infer type argument {} of `{ename}`; add a type annotation",
+                            i
+                        ),
+                    );
+                    return None;
+                }
+                SemTy::Param(p) => {
+                    self.err(
+                        line,
+                        col,
+                        format!("unresolved type parameter `{p}` for `{ename}`"),
+                    );
+                    return None;
+                }
+                t => out.push(t),
+            }
+        }
+        Some(out)
+    }
+
+    /// 構築・match 用の置換表を作り、引数を確定させる。
+    /// 戻り値 None = error 済み (呼び出し側は Error 型で継続する)。
+    fn enum_subst_map(
+        &mut self,
+        ename: &str,
+        expected: Option<&SemTy>,
+        line: usize,
+        col: usize,
+    ) -> Option<Vec<(String, SemTy)>> {
+        let params = self.enums.get(ename).map(|d| d.params.clone()).unwrap_or_default();
+        let args = self.enum_type_args(ename, expected);
+        let pinned = self.pin_enum_args(ename, args, line, col)?;
+        Some(params.into_iter().zip(pinned.into_iter()).collect())
     }
 
     /// 型が言及する enum 名を集める (相互再帰検出用)。
     fn mentioned_enums(t: &SemTy, out: &mut Vec<String>) {
         match t {
-            SemTy::Enum(n) => {
+            SemTy::Enum(n, args) => {
                 if !out.contains(n) {
                     out.push(n.clone());
+                }
+                for a in args {
+                    Self::mentioned_enums(a, out);
                 }
             }
             SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => Self::mentioned_enums(inner, out),
@@ -402,7 +561,7 @@ impl Checker {
     /// ならないため error (直接再帰は登録時に拒否済み)。
     fn check_enum_cycles(&mut self, items: &[Item]) {
         fn reaches(
-            enums: &HashMap<String, Vec<EnumVariantSem>>,
+            enums: &HashMap<String, EnumDefSem>,
             cur: &str,
             target: &str,
             seen: &mut Vec<String>,
@@ -415,9 +574,9 @@ impl Checker {
             }
             seen.push(cur.to_string());
             match enums.get(cur) {
-                Some(vs) => {
+                Some(def) => {
                     let mut ds = Vec::new();
-                    for v in vs {
+                    for v in &def.variants {
                         for (_, pt) in &v.fields {
                             Checker::mentioned_enums(pt, &mut ds);
                         }
@@ -430,8 +589,8 @@ impl Checker {
         for it in items {
             if let Item::Enum(e) = it {
                 let mut ds = Vec::new();
-                if let Some(vs) = self.enums.get(&e.name) {
-                    for v in vs {
+                if let Some(def) = self.enums.get(&e.name) {
+                    for v in &def.variants {
                         for (_, pt) in &v.fields {
                             Self::mentioned_enums(pt, &mut ds);
                         }
@@ -492,7 +651,22 @@ impl Checker {
                     if self.structs.contains_key(n) {
                         SemTy::Struct(n.clone())
                     } else if self.enums.contains_key(n) {
-                        SemTy::Enum(n.clone())
+                        let arity =
+                            self.enums.get(n).map(|d| d.params.len()).unwrap_or(0);
+                        if arity == 0 {
+                            SemTy::Enum(n.clone(), Vec::new())
+                        } else {
+                            self.err(
+                                t.line,
+                                t.col,
+                                format!(
+                                    "enum `{n}` expects {arity} type arguments; use `{n}[...]`"
+                                ),
+                            );
+                            SemTy::Error
+                        }
+                    } else if self.ty_param_scope.contains(n) {
+                        SemTy::Param(n.clone())
                     } else {
                         self.err(t.line, t.col, format!("unknown type `{n}`"));
                         SemTy::Error
@@ -505,7 +679,27 @@ impl Checker {
             },
             Ty::Ptr(inner) => SemTy::Ptr(Box::new(self.from_ast_ty(inner))),
             Ty::Generic(n, args) => {
-                SemTy::Generic(n.clone(), args.iter().map(|a| self.from_ast_ty(a)).collect())
+                // enum の総称使用 (`Option[i32]`)。arity を検査する。
+                if self.enums.contains_key(n) {
+                    let arity = self.enums.get(n).map(|d| d.params.len()).unwrap_or(0);
+                    if args.len() != arity {
+                        self.err(
+                            t.line,
+                            t.col,
+                            format!(
+                                "enum `{n}` expects {arity} type arguments, got {}",
+                                args.len()
+                            ),
+                        );
+                        return SemTy::Error;
+                    }
+                    SemTy::Enum(
+                        n.clone(),
+                        args.iter().map(|a| self.from_ast_ty(a)).collect(),
+                    )
+                } else {
+                    SemTy::Generic(n.clone(), args.iter().map(|a| self.from_ast_ty(a)).collect())
+                }
             }
         }
     }
@@ -682,6 +876,7 @@ impl Checker {
         expected: &SemTy,
         on: Option<&MatchOn>,
         borrowed: bool,
+        map: &[(String, SemTy)],
     ) -> PatKey {
         let line = pat.line;
         let col = pat.col;
@@ -737,7 +932,7 @@ impl Checker {
                     None => {
                         // 回復系: 中身だけ検査する。
                         for s in sub {
-                            self.check_pattern(s, &SemTy::Error, None, borrowed);
+                            self.check_pattern(s, &SemTy::Error, None, borrowed, map);
                         }
                         return PatKey::Wild;
                     }
@@ -761,7 +956,8 @@ impl Checker {
                         );
                     }
                     for (s, (_, t)) in sub.iter().zip(fields.iter()) {
-                        self.check_pattern(s, t, on, borrowed);
+                        let st = Self::subst_ty_params(t, map);
+                        self.check_pattern(s, &st, on, borrowed, map);
                     }
                 } else {
                     self.err(line, col, format!("use `{name} {{ ... }}` form for struct variant"));
@@ -795,7 +991,7 @@ impl Checker {
                     }
                     None => {
                         for (_, s) in fields {
-                            self.check_pattern(s, &SemTy::Error, None, borrowed);
+                            self.check_pattern(s, &SemTy::Error, None, borrowed, map);
                         }
                         return PatKey::Wild;
                     }
@@ -810,7 +1006,8 @@ impl Checker {
                     seen_names.push(fname.clone());
                     match decl.iter().find(|(n, _)| n.as_ref() == Some(fname)) {
                         Some((_, ft)) => {
-                            self.check_pattern(sub, ft, on, borrowed);
+                            let st = Self::subst_ty_params(ft, map);
+                            self.check_pattern(sub, &st, on, borrowed, map);
                         }
                         None => {
                             self.err(line, col, format!("unknown field `{fname}`"));
@@ -912,7 +1109,15 @@ impl Checker {
                 if let Expr::Ident(ename) = &base.node {
                     if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
                         let t = match self.enum_variant(ename, field) {
-                            Some((_, v)) if v.fields.is_empty() => SemTy::Enum(ename.clone()),
+                            Some((_, v)) if v.fields.is_empty() => {
+                                match self.enum_subst_map(ename, expected, line, col) {
+                                    Some(map) => {
+                                        let args = map.iter().map(|(_, t)| t.clone()).collect();
+                                        SemTy::Enum(ename.clone(), args)
+                                    }
+                                    None => SemTy::Error,
+                                }
+                            }
                             Some(_) => {
                                 self.err(
                                     line,
@@ -1082,8 +1287,48 @@ impl Checker {
                                         );
                                         SemTy::Error
                                     } else {
-                                        let pts: Vec<SemTy> =
-                                            v.fields.iter().map(|(_, t)| t.clone()).collect();
+                                        // expected が具体的ならそれを使い、
+                                        // 否则 fresh 変数で値から推論する (2段階)。
+                                        let arity = self
+                                            .enums
+                                            .get(&en)
+                                            .map(|d| d.params.len())
+                                            .unwrap_or(0);
+                                        let (map, inferred) = match expected {
+                                            Some(SemTy::Enum(n, eargs))
+                                                if n == &en && eargs.len() == arity =>
+                                            {
+                                                let m = self
+                                                    .enums
+                                                    .get(&en)
+                                                    .map(|d| {
+                                                        d.params
+                                                            .clone()
+                                                            .into_iter()
+                                                            .zip(eargs.iter().cloned())
+                                                            .collect()
+                                                    })
+                                                    .unwrap_or_default();
+                                                (m, false)
+                                            }
+                                            _ => {
+                                                let eparams = self
+                                                    .enums
+                                                    .get(&en)
+                                                    .map(|d| d.params.clone())
+                                                    .unwrap_or_default();
+                                                let m: Vec<(String, SemTy)> = eparams
+                                                    .into_iter()
+                                                    .map(|p| (p, self.fresh_gen()))
+                                                    .collect();
+                                                (m, true)
+                                            }
+                                        };
+                                        let pts: Vec<SemTy> = v
+                                            .fields
+                                            .iter()
+                                            .map(|(_, t)| Self::subst_ty_params(t, &map))
+                                            .collect();
                                         if args.len() != pts.len() {
                                             self.err(
                                                 line,
@@ -1096,11 +1341,29 @@ impl Checker {
                                             );
                                         }
                                         for (a, pt) in args.iter().zip(pts.iter()) {
-                                            let at = self.check_expr(a, Some(pt));
+                                            // expected を付けずに検査し、payload 型→値型の
+                                            // 順で単一化する。逆順だと値のリテラル型変数が
+                                            // fresh 変数に束縛され、pin 時に具体化できない。
+                                            // (具体型同士・注釈ありの場合も結果は同じ)
+                                            let at = self.check_expr(a, None);
                                             self.use_value(a, &at);
-                                            self.unify(&at, pt, a.line, a.col);
+                                            self.unify(pt, &at, a.line, a.col);
                                         }
-                                        SemTy::Enum(en)
+                                        // 推論した型引数を確定させる (整数既定・不明は注釈要求)。
+                                        let eargs = if inferred {
+                                            match self.pin_enum_args(
+                                                &en,
+                                                map.into_iter().map(|(_, t)| t).collect(),
+                                                line,
+                                                col,
+                                            ) {
+                                                Some(p) => p,
+                                                None => return SemTy::Error,
+                                            }
+                                        } else {
+                                            map.into_iter().map(|(_, t)| t).collect()
+                                        };
+                                        SemTy::Enum(en, eargs)
                                     }
                                 }
                                 None => {
@@ -1135,13 +1398,38 @@ impl Checker {
                     SemTy::Ref { inner, .. } => (self.resolve(inner), true),
                     other => (other.clone(), false),
                 };
+                // generic enum の pattern payload は具体化して使う。
+                let mut pmap: Vec<(String, SemTy)> = Vec::new();
                 let on: Option<MatchOn> = match &match_ty {
-                    SemTy::Enum(n) => {
-                        if self.enums.contains_key(n) {
-                            Some(MatchOn::Enum(n.clone()))
-                        } else {
-                            self.err(line, col, format!("unknown enum `{n}`"));
-                            None
+                    SemTy::Enum(n, args) => {
+                        match self.enums.get(n).cloned() {
+                            Some(def) => {
+                                if args.len() != def.params.len() {
+                                    self.err(
+                                        line,
+                                        col,
+                                        format!("enum `{n}` arity mismatch (checker bug)"),
+                                    );
+                                    None
+                                } else {
+                                    match self.pin_enum_args(n, args.clone(), line, col) {
+                                        Some(pinned) => {
+                                            pmap = def
+                                                .params
+                                                .iter()
+                                                .cloned()
+                                                .zip(pinned.into_iter())
+                                                .collect();
+                                            Some(MatchOn::Enum(n.clone()))
+                                        }
+                                        None => None,
+                                    }
+                                }
+                            }
+                            None => {
+                                self.err(line, col, format!("unknown enum `{n}`"));
+                                None
+                            }
                         }
                     }
                     SemTy::Bool => Some(MatchOn::Bool),
@@ -1155,7 +1443,10 @@ impl Checker {
                 let errs_before = self.errors.len();
                 let mut cov = on.as_ref().map(|o| match o {
                     MatchOn::Enum(n) => Coverage::Enum {
-                        seen: vec![false; self.enums.get(n).map_or(0, |v| v.len())],
+                        seen: vec![
+                            false;
+                            self.enums.get(n).map_or(0, |d| d.variants.len())
+                        ],
                         wild: false,
                     },
                     MatchOn::Bool => Coverage::Bool {
@@ -1173,7 +1464,7 @@ impl Checker {
                     // arm 単位スコープ (非リーク)。check_block が内側スコープを作る。
                     self.scopes.push(HashMap::new());
                     let eb = self.errors.len();
-                    let key = self.check_pattern(&arm.pat, &match_ty, on.as_ref(), borrowed);
+                    let key = self.check_pattern(&arm.pat, &match_ty, on.as_ref(), borrowed, &pmap);
                     if self.errors.len() == eb {
                         if let Some(c) = cov.as_mut() {
                             self.mark_cover(c, key, arm.pat.line, arm.pat.col);
@@ -1198,8 +1489,9 @@ impl Checker {
                                     let missing: Vec<String> = self
                                         .enums
                                         .get(n)
-                                        .map_or(Vec::new(), |vs| {
-                                            vs.iter()
+                                        .map_or(Vec::new(), |def| {
+                                            def.variants
+                                                .iter()
                                                 .zip(seen.iter())
                                                 .filter(|(_, s)| !**s)
                                                 .map(|(v, _)| v.name.clone())
@@ -1245,15 +1537,57 @@ impl Checker {
                 let en = enum_name.clone();
                 let vn = variant.clone();
                 // 宣言フィールド (struct payload のみ有効)。
+                // expected が具体的ならそれを使い、否则 fresh 変数で推論する。
                 let mut decl: Vec<(String, SemTy)> = Vec::new();
                 let mut shape_ok = true;
+                let mut emap: Vec<(String, SemTy)> = Vec::new();
+                let mut inferred = false;
                 match self.enum_variant(&en, &vn) {
                     Some((_, v)) => {
                         if v.fields.iter().all(|(n, _)| n.is_some()) && !v.fields.is_empty() {
+                            let arity = self
+                                .enums
+                                .get(&en)
+                                .map(|d| d.params.len())
+                                .unwrap_or(0);
+                            match expected {
+                                Some(SemTy::Enum(n, eargs))
+                                    if n == &en && eargs.len() == arity =>
+                                {
+                                    emap = self
+                                        .enums
+                                        .get(&en)
+                                        .map(|d| {
+                                            d.params
+                                                .clone()
+                                                .into_iter()
+                                                .zip(eargs.iter().cloned())
+                                                .collect()
+                                        })
+                                        .unwrap_or_default();
+                                }
+                                _ => {
+                                    let eparams = self
+                                        .enums
+                                        .get(&en)
+                                        .map(|d| d.params.clone())
+                                        .unwrap_or_default();
+                                    emap = eparams
+                                        .into_iter()
+                                        .map(|p| (p, self.fresh_gen()))
+                                        .collect();
+                                    inferred = true;
+                                }
+                            }
                             decl = v
                                 .fields
                                 .iter()
-                                .map(|(n, t)| (n.clone().unwrap(), t.clone()))
+                                .map(|(n, t)| {
+                                    (
+                                        n.clone().unwrap(),
+                                        Self::subst_ty_params(t, &emap),
+                                    )
+                                })
                                 .collect();
                         } else {
                             self.err(
@@ -1277,9 +1611,10 @@ impl Checker {
                     for (fname, fexpr) in fields {
                         match decl.iter().find(|(f, _)| f == fname) {
                             Some((_, ft)) => {
-                                let vt = self.check_expr(fexpr, Some(ft));
+                                // Call 側と同じく payload 型→値型の順で単一化する。
+                                let vt = self.check_expr(fexpr, None);
                                 self.use_value(fexpr, &vt);
-                                self.unify(&vt, ft, fexpr.line, fexpr.col);
+                                self.unify(ft, &vt, fexpr.line, fexpr.col);
                             }
                             None => {
                                 self.err(line, col, format!("unknown field `{fname}`"));
@@ -1292,7 +1627,25 @@ impl Checker {
                         }
                     }
                 }
-                SemTy::Enum(en)
+                if shape_ok {
+                    // 推論した型引数を確定させる (整数既定・不明は注釈要求)。
+                    let eargs = if inferred {
+                        match self.pin_enum_args(
+                            &en,
+                            emap.into_iter().map(|(_, t)| t).collect(),
+                            line,
+                            col,
+                        ) {
+                            Some(p) => p,
+                            None => return SemTy::Error,
+                        }
+                    } else {
+                        emap.into_iter().map(|(_, t)| t).collect()
+                    };
+                    SemTy::Enum(en, eargs)
+                } else {
+                    SemTy::Error
+                }
             }
             Expr::StructLit { name, fields } => {
                 let def = match self.structs.get(name).cloned() {
@@ -1771,18 +2124,30 @@ impl Checker {
                 if self.enums.contains_key(&e.name) || self.structs.contains_key(&e.name) {
                     self.err(e.line, e.col, format!("duplicate type name `{}`", e.name));
                 } else {
-                    self.enums.insert(e.name.clone(), Vec::new());
+                    self.enums.insert(
+                        e.name.clone(),
+                        EnumDefSem {
+                            params: e.type_params.clone(),
+                            variants: Vec::new(),
+                        },
+                    );
                 }
             }
         }
         // enum payload を解決する (struct 解決の後なので struct 参照可)。
-        // 空Vecが未処理の印 (parser が空 enum を拒否するため、非空=処理済み)。
+        // 空 variants が未処理の印 (parser が空 enum を拒否するため)。
+        // 解決中は型パラメータをスコープに入れる (`T` → `Param(T)`)。
         for it in items {
             if let Item::Enum(e) = it {
-                let pending = self.enums.get(&e.name).is_some_and(|v| v.is_empty());
+                let pending = self
+                    .enums
+                    .get(&e.name)
+                    .is_some_and(|d| d.variants.is_empty());
                 if !pending {
                     continue;
                 }
+                let saved_scope = std::mem::take(&mut self.ty_param_scope);
+                self.ty_param_scope = e.type_params.clone();
                 let mut vs = Vec::new();
                 for v in &e.variants {
                     let mut fs = Vec::new();
@@ -1817,7 +2182,15 @@ impl Checker {
                         fields: fs,
                     });
                 }
-                self.enums.insert(e.name.clone(), vs);
+                self.ty_param_scope = saved_scope;
+                let params = e.type_params.clone();
+                self.enums.insert(
+                    e.name.clone(),
+                    EnumDefSem {
+                        params,
+                        variants: vs,
+                    },
+                );
             }
         }
         // enum 依存の循環検出 (相互再帰は有限サイズにならない)。
@@ -1979,6 +2352,41 @@ mod tests {
         // 借用越しに非Copy payload を束縛したら error。
         let src = "struct P\n    x: i32\nenum E\n    A(P)\n    B\nfn f(x: E) -> i32\n    match &x {\n        A(p) => 1\n        B => 2\n    }\nfn main()\n    print(1)\n";
         assert!(check_src(src).is_err());
+    }
+
+    #[test]
+    fn generic_enum_ok() {
+        // 注釈あり構築 + match。型引数は注釈から決まる。
+        let src = "enum Option[T]\n    Some(T)\n    None\nfn f(x: Option[i32]) -> i32\n    match x {\n        Some(v) => v\n        None => 0\n    }\nfn main()\n    let y: Option[i32] = Option.Some(5)\n    let z: Option[i32] = Option.None\n    print(f(y))\n    print(f(z))\n";
+        assert!(check_src(src).is_ok());
+    }
+
+    #[test]
+    fn generic_enum_value_inference_ok() {
+        // 値から定まる型引数は推論される (5 → i32)。`None` 単体は注釈が必要。
+        let ok = "enum Option[T]\n    Some(T)\n    None\nfn main()\n    let y = Option.Some(5)\n    print(1)\n";
+        assert!(check_src(ok).is_ok());
+        let ng = "enum Option[T]\n    Some(T)\n    None\nfn main()\n    let y = Option.None\n    print(1)\n";
+        assert!(check_src(ng).is_err());
+    }
+
+    #[test]
+    fn generic_enum_arity_mismatch() {
+        assert!(check_src("enum Option[T]\n    Some(T)\n    None\nfn f(x: Option[i32, i32])\n    print(1)\nfn main()\n    print(1)\n").is_err());
+        assert!(check_src("enum Option[T]\n    Some(T)\n    None\nfn f(x: Option)\n    print(1)\nfn main()\n    print(1)\n").is_err());
+    }
+
+    #[test]
+    fn generic_enum_mismatch() {
+        // Option[i32] に Option[str]...ではなく型違いの値: f64 を i32 位置に。
+        let src = "enum Option[T]\n    Some(T)\n    None\nfn main()\n    let y: Option[i32] = Option.Some(1.5)\n    print(1)\n";
+        assert!(check_src(src).is_err());
+    }
+
+    #[test]
+    fn generic_struct_variant_ok() {
+        let src = "enum R[T]\n    P { v: T }\n    Q\nfn f(x: R[i32]) -> i32\n    match x {\n        P { v } => v\n        Q => 0\n    }\nfn main()\n    let r: R[i32] = R.P { v: 7 }\n    print(f(r))\n";
+        assert!(check_src(src).is_ok());
     }
 
     #[test]

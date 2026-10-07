@@ -32,9 +32,64 @@ fn struct_tag(name: &str) -> String {
     format!("%S.{name}")
 }
 
+/// SemTy の名前断片 (enum 単相化の型名用)。`[]` を使わない。
+fn mangle_ty(t: &SemTy) -> String {
+    match t {
+        SemTy::I32 => "i32".into(),
+        SemTy::U32 => "u32".into(),
+        SemTy::I64 => "i64".into(),
+        SemTy::U64 => "u64".into(),
+        SemTy::F32 => "f32".into(),
+        SemTy::F64 => "f64".into(),
+        SemTy::Bool => "bool".into(),
+        SemTy::Char => "char".into(),
+        SemTy::Str => "str".into(),
+        SemTy::Unit => "unit".into(),
+        SemTy::Struct(n) | SemTy::Param(n) => n.clone(),
+        SemTy::Ref { exclusive, inner } => format!(
+            "{}ref{}",
+            if *exclusive { "mut" } else { "" },
+            mangle_ty(inner)
+        ),
+        SemTy::Ptr(inner) => format!("ptr{}", mangle_ty(inner)),
+        SemTy::Generic(n, args) => format!(
+            "{n}_{}_",
+            args.iter().map(mangle_ty).collect::<Vec<_>>().join(".")
+        ),
+        SemTy::Enum(n, args) => {
+            if args.is_empty() {
+                n.clone()
+            } else {
+                format!(
+                    "{n}.{}",
+                    args.iter().map(mangle_ty).collect::<Vec<_>>().join(".")
+                )
+            }
+        }
+        SemTy::Range(..) => "range".into(),
+        SemTy::InferInt(id) => format!("inferi{id}"),
+        SemTy::InferGen(id) => format!("infer{id}"),
+        SemTy::Never => "never".into(),
+        SemTy::Error => "err".into(),
+    }
+}
+
 /// enum の LLVM 名前付き型。SPEC §6.1: tag + inline union。
+/// ジェネリックは型引数で単相化 (`%E.Option.i32`)。引数なしは `%E.Name`。
 fn enum_tag(name: &str) -> String {
     format!("%E.{name}")
+}
+
+/// 型引数つき enum の LLVM 型名。
+fn enum_ty_name(name: &str, args: &[SemTy]) -> String {
+    if args.is_empty() {
+        enum_tag(name)
+    } else {
+        format!(
+            "%E.{name}.{}",
+            args.iter().map(mangle_ty).collect::<Vec<_>>().join(".")
+        )
+    }
 }
 
 /// 値位置の型 (Unitはi8に写す)。
@@ -54,8 +109,8 @@ fn val_ty(t: &SemTy) -> Result<String, CodegenError> {
         SemTy::Str => Ok("{ ptr, i64 }".into()),
         SemTy::Unit => Ok("i8".into()),
         SemTy::Struct(n) => Ok(struct_tag(n)),
-        // enum は名前付き型 `%E.Name` で参照する (定義は head に出す)。
-        SemTy::Enum(n) => Ok(enum_tag(n)),
+        // enum は単相化した名前付き型で参照する (定義は head に出す)。
+        SemTy::Enum(n, args) => Ok(enum_ty_name(n, args)),
         SemTy::Ref { .. } | SemTy::Ptr(_) => Ok("ptr".into()),
         SemTy::Generic(n, args) if n == "Result" && args.len() == 2 => Ok(format!(
             "{{ i1, {}, {} }}",
@@ -66,6 +121,7 @@ fn val_ty(t: &SemTy) -> Result<String, CodegenError> {
         SemTy::Generic(..) => Err(bad("generic unsupported in v0.1")),
         SemTy::Never => Ok("void".into()),
         SemTy::InferInt(_) | SemTy::InferGen(_) => Err(bad("unresolved type")),
+        SemTy::Param(_) => Err(bad("unresolved type parameter")),
         SemTy::Error => Err(bad("error type")),
     }
 }
@@ -108,8 +164,8 @@ pub struct Codegen {
     /// 関数名 -> 副作用分類 (Phase 3)。par の並列安全性判定に使う。
     fn_effects: HashMap<String, Effect>,
     structs: HashMap<String, Vec<(String, SemTy)>>,
-    /// enum 名 → variant 一覧 (IrProgram.enums と同じ形)。
-    enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
+    /// enum 名 → 定義 (IrProgram.enums と同じ形)。
+    enums: HashMap<String, IrEnumDef>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
 }
 
@@ -167,19 +223,34 @@ impl Codegen {
                 seen.pop();
                 Some(s)
             }
-            SemTy::Enum(n) => {
+            SemTy::Enum(n, args) => {
                 if seen.contains(n) {
                     return None;
                 }
                 seen.push(n.clone());
-                let vs = self.enums.get(n)?.clone();
-                let npos = vs.iter().map(|(_, fs)| fs.len()).max().unwrap_or(0);
+                let def = self.enums.get(n)?.clone();
+                if def.params.len() != args.len() {
+                    return None;
+                }
+                let map: Vec<(String, SemTy)> = def
+                    .params
+                    .iter()
+                    .cloned()
+                    .zip(args.iter().cloned())
+                    .collect();
+                let sub = |t: &SemTy| crate::checker::Checker::subst_ty_params(t, &map);
+                let npos = def
+                    .variants
+                    .iter()
+                    .map(|(_, fs)| fs.len())
+                    .max()
+                    .unwrap_or(0);
                 let mut s = 4; // tag
                 for k in 0..npos {
                     let mut m = 0;
-                    for (_, fs) in &vs {
+                    for (_, fs) in &def.variants {
                         if let Some((_, pt)) = fs.get(k) {
-                            m = m.max(self.sem_size(pt, seen)?);
+                            m = m.max(self.sem_size(&sub(pt), seen)?);
                         }
                     }
                     s += m;
@@ -192,25 +263,46 @@ impl Codegen {
     }
 
     /// enum の payload スロット型 (位置ごとに最大バイトの payload 型)。
+    /// 型引数で定義 payload を具体化してから配置する (単相化)。
     /// 戻り値: (LLVM型文字列, 元SemTy) の位置順。読書は bitcast + align 1 で行う。
-    fn enum_layout(&self, name: &str) -> Result<Vec<(String, SemTy)>, String> {
-        let vs = self
+    fn enum_layout(
+        &self,
+        name: &str,
+        args: &[SemTy],
+    ) -> Result<Vec<(String, SemTy)>, String> {
+        let def = self
             .enums
             .get(name)
             .ok_or_else(|| format!("unknown enum `{name}`"))?
             .clone();
-        let npos = vs.iter().map(|(_, fs)| fs.len()).max().unwrap_or(0);
+        if def.params.len() != args.len() {
+            return Err(format!("enum `{name}` arity mismatch"));
+        }
+        let map: Vec<(String, SemTy)> = def
+            .params
+            .iter()
+            .cloned()
+            .zip(args.iter().cloned())
+            .collect();
+        let sub = |t: &SemTy| crate::checker::Checker::subst_ty_params(t, &map);
+        let npos = def
+            .variants
+            .iter()
+            .map(|(_, fs)| fs.len())
+            .max()
+            .unwrap_or(0);
         let mut slots = Vec::new();
         for k in 0..npos {
             let mut best: Option<(usize, String, SemTy)> = None;
-            for (_, fs) in &vs {
+            for (_, fs) in &def.variants {
                 if let Some((_, pt)) = fs.get(k) {
+                    let st = sub(pt);
                     let sz = self
-                        .sem_size(pt, &mut Vec::new())
+                        .sem_size(&st, &mut Vec::new())
                         .ok_or_else(|| format!("unsupported payload layout in `{name}`"))?;
-                    let lt = val_ty(pt).map_err(|e| e.msg)?;
+                    let lt = val_ty(&st).map_err(|e| e.msg)?;
                     if best.as_ref().is_none_or(|(bs, _, _)| sz > *bs) {
-                        best = Some((sz, lt, pt.clone()));
+                        best = Some((sz, lt, st));
                     }
                 }
             }
@@ -221,12 +313,41 @@ impl Codegen {
         Ok(slots)
     }
 
-    /// (enum, variant idx) の payload 型列。
-    fn enum_payload_tys(&self, ename: &str, idx: usize) -> Option<Vec<SemTy>> {
-        self.enums
-            .get(ename)?
-            .get(idx)
-            .map(|(_, fs)| fs.iter().map(|(_, t)| t.clone()).collect())
+    /// (enum, variant idx) の payload 型列 (型引数で具体化済み)。
+    fn enum_payload_tys(
+        &self,
+        ename: &str,
+        args: &[SemTy],
+        idx: usize,
+    ) -> Option<Vec<SemTy>> {
+        let def = self.enums.get(ename)?;
+        if def.params.len() != args.len() {
+            return None;
+        }
+        let map: Vec<(String, SemTy)> = def
+            .params
+            .iter()
+            .cloned()
+            .zip(args.iter().cloned())
+            .collect();
+        def.variants.get(idx).map(|(_, fs)| {
+            fs.iter()
+                .map(|(_, t)| crate::checker::Checker::subst_ty_params(t, &map))
+                .collect()
+        })
+    }
+
+    /// 未解決の型変数を含むか (単相化不可)。
+    fn has_open_ty(t: &SemTy) -> bool {
+        match t {
+            SemTy::InferInt(_) | SemTy::InferGen(_) | SemTy::Param(_) => true,
+            SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => Self::has_open_ty(inner),
+            SemTy::Generic(_, args) | SemTy::Enum(_, args) => {
+                args.iter().any(Self::has_open_ty)
+            }
+            SemTy::Range(a, b) => Self::has_open_ty(a) || Self::has_open_ty(b),
+            _ => false,
+        }
     }
 
     fn err<T>(&self, line: usize, col: usize, msg: String) -> Result<T, CodegenError> {
@@ -393,10 +514,10 @@ impl Codegen {
                 let (sv, st) = self.eval(scrutinee, ctx)?;
                 // 判別子と payload 基準ポインタ。
                 // Ref越し (`match &x`) は sv が記憶域への ptr。値は spill して使う。
-                let (disc_ty, disc, base, ename) = match &st {
+                let (disc_ty, disc, base, einfo) = match &st {
                     SemTy::Ref { inner, .. } => match inner.as_ref() {
-                        SemTy::Enum(n) => {
-                            let lt = enum_tag(n);
+                        SemTy::Enum(n, eargs) => {
+                            let lt = enum_ty_name(n, eargs);
                             let tp = self.tmp();
                             self.emit(
                                 &format!(
@@ -406,14 +527,19 @@ impl Codegen {
                             );
                             let tag = self.tmp();
                             self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
-                            ("i32".to_string(), tag, Some(sv.clone()), Some(n.clone()))
+                            (
+                                "i32".to_string(),
+                                tag,
+                                Some(sv.clone()),
+                                Some((n.clone(), eargs.clone())),
+                            )
                         }
                         _ => {
                             return self.err(line, col, "match on non-enum reference".into());
                         }
                     },
-                    SemTy::Enum(n) => {
-                        let lt = enum_tag(n);
+                    SemTy::Enum(n, eargs) => {
+                        let lt = enum_ty_name(n, eargs);
                         let slot = self.tmp();
                         self.emit(&format!("{slot} = alloca {lt}"), ctx);
                         self.emit(&format!("store {lt} {sv}, ptr {slot}"), ctx);
@@ -426,7 +552,7 @@ impl Codegen {
                         );
                         let tag = self.tmp();
                         self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
-                        ("i32".to_string(), tag, Some(slot), Some(n.clone()))
+                        ("i32".to_string(), tag, Some(slot), Some((n.clone(), eargs.clone())))
                     }
                     SemTy::Bool => ("i1".to_string(), sv.clone(), None, None),
                     t if matches!(
@@ -519,10 +645,10 @@ impl Codegen {
                     let saved = ctx.vars.clone();
                     match pat {
                         IrPattern::Variant { idx, sub } => {
-                            match (&ename, &base) {
-                                (Some(en), Some(bp)) => {
+                            match (&einfo, &base) {
+                                (Some((en, eargs)), Some(bp)) => {
                                     self.bind_variant_sub(
-                                        sub, en, *idx, bp, line, col, ctx,
+                                        sub, en, eargs, *idx, bp, line, col, ctx,
                                     )?;
                                 }
                                 _ => {
@@ -545,21 +671,21 @@ impl Codegen {
                             self.emit(&format!("{sp} = alloca {vt}"), ctx);
                             match &base {
                                 Some(bp) => {
-                                    let en = ename.clone().ok_or(CodegenError {
+                                    let (en, eargs) = einfo.clone().ok_or(CodegenError {
                                         line,
                                         col,
                                         msg: "enum context missing (checker bug)".into(),
                                     })?;
+                                    let et = enum_ty_name(&en, &eargs);
                                     let lv = self.tmp();
                                     self.emit(
                                         &format!(
-                                            "{lv} = load {}, ptr {bp}",
-                                            enum_tag(&en)
+                                            "{lv} = load {et}, ptr {bp}"
                                         ),
                                         ctx,
                                     );
                                     self.emit(
-                                        &format!("store {} {lv}, ptr {sp}", enum_tag(&en)),
+                                        &format!("store {et} {lv}, ptr {sp}"),
                                         ctx,
                                     );
                                 }
@@ -753,14 +879,19 @@ impl Codegen {
                 Ok((s2, t))
             }
             IrENode::EnumCons {
-                enum_name,
+                enum_name: _,
                 variant_idx,
                 args,
             } => {
                 // alloca + tag/payload store + load の first-class 値。
                 // payload は bitcast + align 1 (スロット型と実型が違っても sound)。
                 // 全体値の型は名前付きタグに統一する (匿名リテラル型との混在は不可)。
-                let lt = enum_tag(enum_name);
+                let lt = match &t {
+                    SemTy::Enum(n, eargs) => enum_ty_name(n, eargs),
+                    _ => {
+                        return self.err(line, col, "enum cons type mismatch (checker bug)".into());
+                    }
+                };
                 let slot = self.tmp();
                 self.emit(&format!("{slot} = alloca {lt}"), ctx);
                 let tp = self.tmp();
@@ -829,25 +960,27 @@ impl Codegen {
     }
 
     /// Variant 中身の束縛。base_ptr はその階層の enum 値への ptr。
-    /// ネストした enum payload は再帰する (1段のみ有効。深いネストは checker が
-    /// 構造体越しを拒否するため現れない)。
+    /// ネストした enum payload は再帰する。
     #[allow(clippy::too_many_arguments)]
     fn bind_variant_sub(
         &mut self,
         sub: &[IrPattern],
         outer_enum: &str,
+        outer_args: &[SemTy],
         outer_idx: usize,
         base_ptr: &str,
         line: usize,
         col: usize,
         ctx: &mut FnCtx,
     ) -> Result<(), CodegenError> {
-        let pts = self.enum_payload_tys(outer_enum, outer_idx).ok_or(CodegenError {
-            line,
-            col,
-            msg: format!("unknown enum `{outer_enum}`"),
-        })?;
-        let lt = enum_tag(outer_enum);
+        let pts = self
+            .enum_payload_tys(outer_enum, outer_args, outer_idx)
+            .ok_or(CodegenError {
+                line,
+                col,
+                msg: format!("unknown enum `{outer_enum}`"),
+            })?;
+        let lt = enum_ty_name(outer_enum, outer_args);
         for (k, s) in sub.iter().enumerate() {
             match s {
                 IrPattern::Bind(n, ty) => {
@@ -867,8 +1000,8 @@ impl Codegen {
                         col,
                         msg: "pattern arity mismatch (checker bug)".into(),
                     })?;
-                    let f = match pt {
-                        SemTy::Enum(f) => f.clone(),
+                    let (f, fargs) = match pt {
+                        SemTy::Enum(f, fargs) => (f.clone(), fargs.clone()),
                         _ => {
                             return self.err(
                                 line,
@@ -886,8 +1019,11 @@ impl Codegen {
                         ctx,
                     );
                     let q = self.tmp();
-                    self.emit(&format!("{q} = bitcast ptr {p} to {}*", enum_tag(&f)), ctx);
-                    self.bind_variant_sub(nsub, &f, *ni, &q, line, col, ctx)?;
+                    self.emit(
+                        &format!("{q} = bitcast ptr {p} to {}*", enum_ty_name(&f, &fargs)),
+                        ctx,
+                    );
+                    self.bind_variant_sub(nsub, &f, &fargs, *ni, &q, line, col, ctx)?;
                 }
                 _ => {}
             }
@@ -1005,11 +1141,11 @@ impl Codegen {
                 }
                 self.emit_raw_literal(" }", ctx);
             }
-            SemTy::Enum(n) => {
+            SemTy::Enum(n, eargs) => {
                 // v は first-class enum 値。temp に置いて tag で分岐表示する。
                 // interp Display と同一形式 (unit: `Point` / tuple: `Circle(1)` /
-                // struct: `Rect { w: 1, h: 2 }`)。
-                let lt = enum_tag(n);
+                // struct: `Rect { w: 1, h: 2 }`)。payload 型は具体化する。
+                let lt = enum_ty_name(n, eargs);
                 let slot = self.tmp();
                 self.emit(&format!("{slot} = alloca {lt}"), ctx);
                 self.emit(&format!("store {lt} {v}, ptr {slot}"), ctx);
@@ -1020,7 +1156,18 @@ impl Codegen {
                 );
                 let tag = self.tmp();
                 self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
-                let variants = self.enums.get(n).cloned().unwrap_or_default();
+                let def = self.enums.get(n).cloned().unwrap_or(IrEnumDef {
+                    params: Vec::new(),
+                    variants: Vec::new(),
+                });
+                let map: Vec<(String, SemTy)> = def
+                    .params
+                    .iter()
+                    .cloned()
+                    .zip(eargs.iter().cloned())
+                    .collect();
+                let sub = |t: &SemTy| crate::checker::Checker::subst_ty_params(t, &map);
+                let variants = def.variants;
                 let end_l = self.lbl();
                 let trap_l = self.lbl();
                 let mut arm_ls = Vec::new();
@@ -1050,8 +1197,9 @@ impl Codegen {
                             if k > 0 {
                                 self.emit_raw_literal(", ", ctx);
                             }
-                            let pv = self.load_payload(&lt, &slot, k, pt, line, col, ctx)?;
-                            self.print_value(&pv, pt, ctx)?;
+                            let st = sub(pt);
+                            let pv = self.load_payload(&lt, &slot, k, &st, line, col, ctx)?;
+                            self.print_value(&pv, &st, ctx)?;
                         }
                         self.emit_raw_literal(")", ctx);
                     } else {
@@ -1064,8 +1212,9 @@ impl Codegen {
                                 &format!("{}: ", fname.as_deref().unwrap_or("?")),
                                 ctx,
                             );
-                            let pv = self.load_payload(&lt, &slot, k, pt, line, col, ctx)?;
-                            self.print_value(&pv, pt, ctx)?;
+                            let st = sub(pt);
+                            let pv = self.load_payload(&lt, &slot, k, &st, line, col, ctx)?;
+                            self.print_value(&pv, &st, ctx)?;
                         }
                         self.emit_raw_literal(" }", ctx);
                     }
@@ -1162,7 +1311,7 @@ impl Codegen {
                 self.emit(&format!("call void @lang_print_str(ptr {p}, i64 {l})"), ctx);
             }
             SemTy::Struct(_)
-            | SemTy::Enum(_)
+            | SemTy::Enum(_, _)
             | SemTy::Generic(..)
             | SemTy::Ptr(_)
             | SemTy::Ref { .. } => {
@@ -2034,18 +2183,180 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
         }
         head.push_str(&format!("{} = type {{ {} }}\n", struct_tag(n), ts.join(", ")));
     }
-    // enum 定義 (`%E.Name = type { i32 tag, payload... }`)。前方参照可のため順序不問。
-    let mut enames: Vec<&String> = prog.enums.keys().collect();
-    enames.sort();
-    for n in enames {
-        let slots = g.enum_layout(n).map_err(|msg| CodegenError {
+    // enum 単相化: プログラム中の全 Enum 使用を集め、具象ごとに定義を出す。
+    // 非ジェネリック (引数なし) も同一経路。
+    fn collect_enum_uses(prog: &IrProgram) -> Vec<(String, Vec<SemTy>)> {
+        fn collect_ty(t: &SemTy, out: &mut Vec<(String, Vec<SemTy>)>) {
+            match t {
+                SemTy::Enum(n, args) => {
+                    if !out.iter().any(|(m, a)| m == n && a == args) {
+                        out.push((n.clone(), args.clone()));
+                    }
+                    for a in args {
+                        collect_ty(a, out);
+                    }
+                }
+                SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => collect_ty(inner, out),
+                SemTy::Generic(_, args) => {
+                    for a in args {
+                        collect_ty(a, out);
+                    }
+                }
+                SemTy::Range(a, b) => {
+                    collect_ty(a, out);
+                    collect_ty(b, out);
+                }
+                _ => {}
+            }
+        }
+        fn walk_pat(p: &IrPattern, out: &mut Vec<(String, Vec<SemTy>)>) {
+            match p {
+                IrPattern::Bind(_, t) => collect_ty(t, out),
+                IrPattern::Variant { sub, .. } => {
+                    for s in sub {
+                        walk_pat(s, out);
+                    }
+                }
+                _ => {}
+            }
+        }
+        fn walk_e(e: &IrE, out: &mut Vec<(String, Vec<SemTy>)>) {
+            collect_ty(&e.ty, out);
+            match &e.node {
+                IrENode::Call { args, .. } | IrENode::Print(args) => {
+                    for a in args {
+                        walk_e(a, out);
+                    }
+                }
+                IrENode::Field { base, .. }
+                | IrENode::Deref(base)
+                | IrENode::Propagate(base)
+                | IrENode::Unary { expr: base, .. } => walk_e(base, out),
+                IrENode::Binary { lhs, rhs, .. } | IrENode::Range { lo: lhs, hi: rhs } => {
+                    walk_e(lhs, out);
+                    walk_e(rhs, out);
+                }
+                IrENode::StructLit { fields, .. } => {
+                    for (_, v) in fields {
+                        walk_e(v, out);
+                    }
+                }
+                IrENode::EnumCons { args, .. } => {
+                    for a in args {
+                        walk_e(a, out);
+                    }
+                }
+                IrENode::Match { scrutinee, arms } => {
+                    walk_e(scrutinee, out);
+                    for (pat, body) in arms {
+                        walk_pat(pat, out);
+                        walk_b(body, out);
+                    }
+                }
+                IrENode::Borrow { expr, .. } | IrENode::Ok(expr) | IrENode::Err(expr) => {
+                    walk_e(expr, out);
+                }
+                _ => {}
+            }
+        }
+        fn walk_b(b: &IrBlock, out: &mut Vec<(String, Vec<SemTy>)>) {
+            for s in &b.stmts {
+                match &s.node {
+                    IrSNode::Let { ty, init, .. } => {
+                        collect_ty(ty, out);
+                        walk_e(init, out);
+                    }
+                    IrSNode::Assign { target, value } => {
+                        walk_e(target, out);
+                        walk_e(value, out);
+                    }
+                    IrSNode::Law { cond, .. } => walk_e(cond, out),
+                    IrSNode::Unsafe(b) | IrSNode::ParBlock(b) | IrSNode::Block(b) => {
+                        walk_b(b, out)
+                    }
+                    IrSNode::ParFor { range, body, .. } | IrSNode::For { range, body, .. } => {
+                        walk_e(range, out);
+                        walk_b(body, out);
+                    }
+                    IrSNode::While { cond, body } => {
+                        walk_e(cond, out);
+                        walk_b(body, out);
+                    }
+                    IrSNode::If { cond, then, els } => {
+                        walk_e(cond, out);
+                        walk_b(then, out);
+                        if let Some(b) = els {
+                            walk_b(b, out);
+                        }
+                    }
+                    IrSNode::Return(v) => {
+                        if let Some(e) = v {
+                            walk_e(e, out);
+                        }
+                    }
+                    IrSNode::Expr(e) => walk_e(e, out),
+                }
+            }
+        }
+        let mut out = Vec::new();
+        for (_, fs) in &prog.structs {
+            for (_, t) in fs {
+                collect_ty(t, &mut out);
+            }
+        }
+        for def in prog.enums.values() {
+            for (_, fs) in &def.variants {
+                for (_, t) in fs {
+                    collect_ty(t, &mut out);
+                }
+            }
+        }
+        for f in &prog.fns {
+            for (_, t) in &f.params {
+                collect_ty(t, &mut out);
+            }
+            collect_ty(&f.ret, &mut out);
+            walk_b(&f.body, &mut out);
+        }
+        out
+    }
+
+    /// enum 定義 (`%E.Name... = type { i32 tag, payload... }`)。
+    /// 型引数で具体化した単相化定義。前方参照可のため順序不問。
+    fn emit_enum_def(
+        head: &mut String,
+        g: &Codegen,
+        n: &str,
+        args: &[SemTy],
+    ) -> Result<(), CodegenError> {
+        for a in args {
+            if Codegen::has_open_ty(a) {
+                return Err(CodegenError {
+                    line: 0,
+                    col: 0,
+                    msg: format!("cannot codegen enum `{n}` with unresolved type arguments"),
+                });
+            }
+        }
+        let slots = g.enum_layout(n, args).map_err(|msg| CodegenError {
             line: 0,
             col: 0,
             msg,
         })?;
         let mut ts = vec!["i32".to_string()];
         ts.extend(slots.iter().map(|(lt, _)| lt.clone()));
-        head.push_str(&format!("{} = type {{ {} }}\n", enum_tag(n), ts.join(", ")));
+        head.push_str(&format!("{} = type {{ {} }}\n", enum_ty_name(n, args), ts.join(", ")));
+        Ok(())
+    }
+
+    // enum 単相化定義を使用分だけ出す (決定的順序)。
+    let mut euses = collect_enum_uses(prog);
+    euses.sort_by(|a, b| {
+        a.0.cmp(&b.0)
+            .then_with(|| format!("{:?}", a.1).cmp(&format!("{:?}", b.1)))
+    });
+    for (n, args) in &euses {
+        emit_enum_def(&mut head, &g, n, args)?;
     }
     head.push('\n');
     for f in &prog.fns {
@@ -2218,6 +2529,20 @@ mod tests {
         assert!(
             !s.contains("call void @lang_par_for"),
             "exclusive-ref capture must fall back to sequential"
+        );
+    }
+
+    #[test]
+    fn generic_enum_monomorphized_ll() {
+        // 型引数ごとに単相化した定義が出る。
+        let s = ll("enum Option[T]\n    Some(T)\n    None\nfn f(x: Option[i32]) -> i32\n    match x {\n        Some(v) => v\n        None => 0\n    }\nfn g(x: Option[f64]) -> f64\n    match x {\n        Some(v) => v\n        None => 0\n    }\nfn main()\n    let a: Option[i32] = Option.Some(1)\n    print(f(a))\n");
+        assert!(
+            s.contains("%E.Option.i32 = type { i32, i32 }"),
+            "i32 monomorph missing"
+        );
+        assert!(
+            s.contains("%E.Option.f64 = type { i32, double }"),
+            "f64 monomorph missing"
         );
     }
 

@@ -58,7 +58,17 @@ impl Fmt {
             SemTy::Str => "str".into(),
             SemTy::Unit => "()".into(),
             SemTy::Struct(n) => n.clone(),
-            SemTy::Enum(n) => n.clone(),
+            SemTy::Enum(n, args) => {
+                if args.is_empty() {
+                    n.clone()
+                } else {
+                    format!(
+                        "{n}[{}]",
+                        args.iter().map(|x| self.sem_ty(x)).collect::<Vec<_>>().join(", ")
+                    )
+                }
+            }
+            SemTy::Param(p) => p.clone(),
             SemTy::Ref { exclusive, inner } => {
                 if *exclusive {
                     format!("&mut {}", self.sem_ty(inner))
@@ -374,7 +384,12 @@ impl Fmt {
                 self.indent -= 1;
             }
             Item::Enum(e) => {
-                self.line(&format!("enum {}", e.name));
+                let ps = if e.type_params.is_empty() {
+                    String::new()
+                } else {
+                    format!("[{}]", e.type_params.join(", "))
+                };
+                self.line(&format!("enum {}{}", e.name, ps));
                 self.indent += 1;
                 for v in &e.variants {
                     let p = match &v.payload {
@@ -469,7 +484,7 @@ mod tests {
 
     #[test]
     fn idempotent_on_examples() {
-        for name in ["hello", "point", "result", "own"] {
+        for name in ["hello", "point", "result", "own", "enum", "enum_generic"] {
             let src = std::fs::read_to_string(format!("examples/{name}.lang")).unwrap();
             let once = fmt_src(&src);
             let twice = fmt_src(&once);

@@ -1,0 +1,33 @@
+enum Option[T]
+    Some(T)
+    None
+
+enum Pair[A, B]
+    P(A, B)
+    Q { x: A, y: B }
+
+fn get_or(x: Option[i32], d: i32) -> i32
+    match x {
+        Some(v) => v
+        None => d
+    }
+
+fn first(p: Pair[i32, f64]) -> i32
+    match p {
+        P(a, b) => a
+        Q { x, y } => x
+    }
+
+fn main()
+    let a: Option[i32] = Option.Some(5)
+    let b: Option[i32] = Option.None
+    print(get_or(a, 0))
+    print(get_or(b, 7))
+    // 値から推論される (5 → i32)。
+    let c = Option.Some(5)
+    print(get_or(c, 0))
+    print(Option.Some(2.5))
+    let p: Pair[i32, f64] = Pair.P(1, 2.0)
+    print(first(p))
+    let q = Pair.Q { x: 3, y: 4.0 }
+    print(first(q))

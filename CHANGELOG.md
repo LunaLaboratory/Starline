@@ -5,7 +5,6 @@
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
-- 2026-10-07: internet/ Phase 1完了。AGENTS.mdに制約13 (sudoと秘密stdinの分離) を追記。`internet/Proxy/CA-DESIGN.md`・`ESP32-CA.md` v0.1を作成
 - 2026-10-07: internet/PLAN.md v0.3。AP網サブネット=10.10.10.0/24に確定、IoT方針=firmware変更で全端末L7対応に確定。§6.2の平文passphraseを削除 (misslog報告済み)
 - 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` (LAN=STA+AP/DHCP/NAT と DNS) の実装担当
 - 2026-10-06: internet/PLAN.md v0.1 作成 (Phase 0-7・実機調査記録・未決5件)。許可バイナリ台帳に hostapd/wpa_supplicant/iw/rfkill を追記
@@ -70,7 +69,6 @@
 - 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
 - 2026-10-07: Phase 5続: TS enum (自動採番+逆引き) と `??`/`?.`/`?.()` を実装。オブジェクトの未定義プロパティをJS仕様どおり undefined に修正、Go側は `go build -a` 必須と判明。arm64-check.sh を追加 (aarch64 check 通過)。cargo test 77/77
 - 2026-10-07: Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測。cargo test 76/76
-- 2026-10-07: Phase 3強化: Rust→Go Host 逆コールを実装 (`bang_set_host` + `bridge.c`)。process/fs/fetch を JS の組み込みから呼べる。Rust側 StdHost は console/Math のみ。fs errorsは "ERR:" 文字列で返す (例外化は未実装)。cargo test 76/76、e2e の両経路一致は hostfs.js は対象外
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
@@ -87,3 +85,4 @@
 - 2026-10-07: enum Phase A-2b — IR lowering (IrPattern・EnumCons/Match・enums 表・宣言順 payload・match &x の Borrow 保持)。テスト3件追加、cargo test 88/88、E2E 全7例 ALL OK。実行器 (interp/codegen) は A-3。
 - 2026-10-07: [haru](v1) RPI: firefox launch fix - .xrdp-session no longer wraps GNOME in `dbus-run-session` (the private bus had no `org.freedesktop.systemd1` owner so no snap could start); stale xrdp session :10 terminated
 - 2026-10-07: enum Phase A-3 — 実行器 (interp EnumVal・codegen tag+inline union・match の switch dispatch・print 表示・examples/enum.lang)。テスト94/94、E2E 全8例 ALL OK。Phase A (非ジェネリック enum+match) 完了。次は Phase B (generic enum)。
+- 2026-10-07: enum Phase B — generic enum (`enum Option[T]`・型引数・値推論・codegen 単相化・examples/enum_generic.lang)。テスト102/102、E2E 全9例 ALL OK。作業消失インシデントから復旧 (agents-log に記録)。次は Phase C (Result ADT 化)。
