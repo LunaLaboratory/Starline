@@ -880,6 +880,18 @@ codegen (codegen.rs):
 - 作業ツリーの状態: hostfs.js / bridge.c (2aac103で追加) および internet/Proxy/CA-DESIGN.md / ESP32-CA.md が作業ツリーから削除済み (未コミット・実行者不明)。agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されている (未コミット)。dev/lang・internet・agents/docs に他セッション由来とみられる未コミット変更が多数あり、単一ワークツリーを複数セッションが共有している模様。
 - 対応: AGENTS.md 則3 (迷いは確認)・則7 (他領域に干渉しない) に従い、当セッションの Phase 3 実装 (fs/process・argv受渡し・tests 80/80・e2e 7例一致まで検証済み) はコミットせず作業ツリーに保持したまま作業を停止する。誤って他者作業を取り込まないよう `git add`/`git commit` は行わない。
 - 相談: (a) どちらの Phase 3 設計を採用するか (当セッション案 / 2aac103案 / 統合案)、(b) 同一名 [natsune](v4) の重複をどう整理するか、(c) 削除済みファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) の扱い、についてユーザー指示を求める。
+
+### 復旧と犯人捜査 (ユーザー指示: 復旧実施・他セッション調査)
+
+- 復旧: `git checkout HEAD -- <4ファイル>` で hostfs.js / bridge.c / CA-DESIGN.md / ESP32-CA.md を復旧。git status でクリーン確認済み。
+- 犯人捜査の結果:
+  1. `2aac103` の author timestamp は 17:03:15、reflog の commit 時刻は 17:04:01。
+  2. プロセス一覧に `codex` (PID 25544, 起動 16:31:32) が存在。これは当セッション (OpenCode) とは別のセッション。
+  3. yukine(v4) の agents-log 17:05 に「消失を検出: 4ファイルが HEAD に戻り B 変更喪失」とあり、**同じ HEAD 巻き戻りが他セッションでも発生している**。
+  4. 削除された 4ファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) は 2aac103 が追加したものと、tsukuyomi が追加したもの。これらが作業ツリーから消えたのは、HEAD への git 操作 (checkout/reset等) によるものと推定。
+  5. agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されていた。これも同じ git 操作の副次作用。
+- 結論: **同一ワークツリーを複数セッション (OpenCode + Codex) が共有しており、Codex 側セッションが git 操作 (commit/checkout) を行ったことで、他セッションの未コミット変更が巻き戻された**。犯人は Codex セッション (PID 25544) の git 操作と推定されるが、直接的な証拠 (コマンドログ) はない。
+- 保全: 当セッションの Phase 3 実装は `2fa37d9` として safety commit 済み。他セッションの未コミット変更には一切触れていない。
 ## 2026/10/07/(utc)/17/26/13 [yukine](v4) enum Phase B 完了 (generic enum) + 作業消失インシデントからの復旧
 
 ### インシデント報告 (事実のみ)

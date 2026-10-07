@@ -75,6 +75,7 @@
 | 2026/10/06/(utc)/03:50/00 | natsune | Phase 5: TS独自実装 (型消去) + for-of + 三項演算子。bang_run_ts 追加・Go CLI で拡張子判定。cargo test 65/65、spec 3件PASS、e2e 5例一致 | ok |
 | 2026/10/07/(utc)/03/45/00 | natsune | Phase 5続: TS enum・`??`・`?.`/`?.()` を実装、undefinedプロパティをJS仕様化。Goは `go build -a` 必須と判明 (e2e.sh 反映)。scripts/arm64-check.sh 追加し aarch64 check 通過。cargo test 77/77、spec 3件PASS、e2e 6例一致 | ok |
 | 2026/10/07/(utc)/04:10:00 | natsune | Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測に。cargo test 76/76、spec 3件PASS、e2e 6例一致、aarch64 check OK | ok |
+| 2026/10/07/(utc)/17:35:00 | natsune | ユーザー指示により4ファイルを `git checkout HEAD --` で復旧 (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA)。犯人捜査: codex PID25544 (16:31起動) が別セッション、yukine 17:05 に同じHEAD巻き戻り記録。Phase3実装を safety commit `2fa37d9` で保全 | ok |
 | 2026/10/06/(utc)/01/01/38 | haru | RPIメンテナンス用新規セッション開始。agentslistへharu(v1)登録・agents-log/CHANGELOG追記 | ok |
 | 2026/10/06/(utc)/01/20/00 | haru | firefox開かない調査。RPIへSSH(rpi-exec.py)、snap版157.0確認・headless動作OK・xrdp active/RDP接続済(xrdp Xorg :10 + GNOME X11セッション nekomakura)・firefoxプロセス無しを確認 | ok |
 | 2026/10/06/(utc)/01/25/00 | suzune | par意味論を未確認のままPLAN.mdへ「確定」記載 → 作業停止・ユーザー報告、misslog/agents-logへ記録。HEAD/作業ツリーとも不正記述なしを確認 | reported |
