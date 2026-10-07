@@ -241,6 +241,10 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
         });
         loop {
+            // アロケーションが閾値を超えたらGC (手動呼出しを待たない)。
+            if self.heap.should_collect() {
+                self.gc();
+            }
             // 投げられた例外がある場合はcatch可能かを探索してから実行を再開する。
             if self.exception.is_some() {
                 if !self.unwind_exception() {
@@ -1048,6 +1052,7 @@ impl<H: Host> Vm<H> {
             self.heap.mark_value(&v);
         }
         self.heap.sweep();
+        self.heap.reset_alloc_count();
     }
 
     pub fn heap_live(&self) -> usize {
@@ -1417,5 +1422,20 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("console.log(1 > 0 ? \"yes\" : \"no\");").unwrap();
         assert_eq!(vm.host.lines, vec!["yes"]);
+    }
+
+    #[test]
+    fn gc_auto_triggers_and_dead_objects_collected() {
+        let mut vm = Vm::new(RecordHost::new());
+        // 400回の f(i) 呼び出しで各回オブジェクトを作る。GCは自動で走り、
+        // 不要なオブジェクトは回収される (ルートに残らないため)。
+        vm.run_source(
+            "function f(n){ const o = {v:n}; return o.v; } let s = 0; for (let i = 0; i < 400; i = i + 1) { s = s + f(i); } console.log(s);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["79800"]);
+        let live = vm.heap_live();
+        // 400個作ったオブジェクトが数十個まで回収されているはず。
+        assert!(live < 50, "too many live objects: {live}");
     }
 }

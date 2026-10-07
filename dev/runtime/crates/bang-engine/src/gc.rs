@@ -145,11 +145,25 @@ struct GcCell {
 
 pub struct Heap {
     cells: Vec<Option<GcCell>>,
+    /// アロケーション回数 (GC自動トリガーの判定に使う)。
+    alloc_count: usize,
 }
 
 impl Heap {
     pub fn new() -> Self {
-        Self { cells: Vec::new() }
+        Self {
+            cells: Vec::new(),
+            alloc_count: 0,
+        }
+    }
+
+    /// アロケーション回数のしきい値 (超えたらGCの合図)。
+    pub fn should_collect(&self) -> bool {
+        self.alloc_count >= 128
+    }
+
+    pub fn reset_alloc_count(&mut self) {
+        self.alloc_count = 0;
     }
 
     pub fn alloc_str(&mut self, s: &str) -> Value {
@@ -240,6 +254,7 @@ impl Heap {
     }
 
     fn alloc(&mut self, val: Cell) -> Value {
+        self.alloc_count += 1;
         let idx = self
             .cells
             .iter()
@@ -363,5 +378,40 @@ mod tests {
         heap.sweep();
         assert_eq!(heap.live_count(), 1);
         assert_eq!(heap.get_str(&keep), Some("keep"));
+    }
+
+    #[test]
+    fn mark_follows_reference_chain_and_cycles() {
+        let mut heap = Heap::new();
+        let mut a = std::collections::BTreeMap::new();
+        let mut b = std::collections::BTreeMap::new();
+        let b_ref = heap.alloc_obj(b.clone());
+        let a_ref = heap.alloc_obj(a);
+        // a → b → a の循環参照にする (marking が無限ループしないことを確認)。
+        // a → b → a の循環参照にする (marking が無限ループしないことを確認)。
+        let a_idx = match &a_ref {
+            Value::Obj(i) => *i,
+            _ => panic!("expected obj"),
+        };
+        let b_idx = match &b_ref {
+            Value::Obj(i) => *i,
+            _ => panic!("expected obj"),
+        };
+        if let Some(GcCell {
+            val: Cell::Obj(m), ..
+        }) = &mut heap.cells[a_idx as usize]
+        {
+            m.insert("b".to_string(), b_ref);
+        }
+        if let Some(GcCell {
+            val: Cell::Obj(m), ..
+        }) = &mut heap.cells[b_idx as usize]
+        {
+            m.insert("a".to_string(), a_ref.clone());
+        }
+        heap.mark_value(&a_ref);
+        heap.sweep();
+        // a と b は循環経由で到達可能 → 両方残る。
+        assert_eq!(heap.live_count(), 2);
     }
 }

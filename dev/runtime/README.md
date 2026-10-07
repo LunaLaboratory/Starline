@@ -46,7 +46,8 @@ cd dev/runtime/go/bang-host
 - 構文: 変数宣言/代入(識別子・プロパティ・添字)/ブロック/if-else/while/for/for-in/for-of/switch/break/continue/throw/try-catch/関数宣言/関数式/アロー/return
 - 式: 数値/文字列/bool/null/識別子/二項演算(算術・比較・===)/論理演算(&& || ??)/任意チェーン(?. ?())/単項(! - typeof)/三項/配列リテラル/オブジェクトリテラル/テンプレートリテラル/プロパティ・添字アクセス/呼出
 - TypeScript: 型注釈・interface・type alias・`as`・`satisfies`・非NULL・ジェネリク呼出を消去、`enum` は自動採番+逆引きでオブジェクトへ展開して実行 (`bang run x.ts`)
-- 実行系: 値スタック+フレームスタックVM、レキシカルスコープ(クロージャ)、再帰、例外伝播、Mark-Sweep GC
+- 実行系: 値スタック+フレームスタックVM、レキシカルスコープ(クロージャ)、再帰、例外伝播、Mark-Sweep GC (アロケーション閾値で自動回収・循環参照対応)
+- 可観測性: `run_file --dump-bc <file>` でバイトコード列を出力可能
 - 組み込み: console.log / Math (abs・floor・ceil・round・sqrt・min・max・pow) / Array (length・push・pop・join・indexOf・includes) / String (length・toUpperCase・toLowerCase・indexOf・slice・charAt・includes・trim・split)
 - Host ABI: `host.call(module, operation, args)`。console.log を実装
 - CLI: `bang run <file.js|file.ts>` (Go cgo → Rust staticlib)

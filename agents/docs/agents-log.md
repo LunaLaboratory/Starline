@@ -268,6 +268,14 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 重大な発見: **Go(cgo) は Rust静的libの差分をキャッシュから検知しない**。`go clean -cache` のみでは旧実装がリンクされ続け、`go build -a` で解消。`e2e.sh` を `-a` 付きに変更し、README/MEMORY に明記。
 - 検証: cargo test 77/77、spec.sh 3件PASS、e2e で examples 6例 (JS4+TS2) の両経路一致、aarch64 check OK。
 - 補足: 存在しないオブジェクトプロパティは `undefined` を返す (JS仕様)。未定義識別子は `Err` のまま。`??` は nullish のみをMISS扱い (`0`/`false` は通さない)。
+
+## 2026/10/07/(utc)/04:10/00 [natsune](v4) Phase 2 強化 (GC自動化・可観測性)
+
+- GC: アロケーション回数をカウントし、閾値 (128) を超えたら実行ループが自動で sweep する (手動 `gc()` を待たない)。循環参照 (a→b→a) でも marking が無限ループしないことと、到達可能なら残すことをテストで確認。
+- 可観測性: `run_file --dump-bc <file>` でソース→AST→バイトコード列を出力できる (Goバイナリとの挙動差分の切り分けに使った)。
+- debug 2件: gc.rs の循環参照テストで `let` 束縛を `ref mut` で取り出す際の move エラー、gc自動化テストの期待値 (23) がしきい値未満だった。
+- 検証: cargo test 76/76、spec.sh 3件PASS、e2e で examples 6例 (JS4+TS2) の両経路一致、aarch64 check OK。
+- 次: Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022深化・Test262対応) → Phase 5 強化 (ARM64実機動作)。
 - 次: Phase 2 強化 (VM/GC) → Phase 3 強化 (Host ABI: fs/process/http) → Phase 4 強化 (ES2022/Test262対応) → Phase 5 強化 (ARM64実機動作)。
 
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット

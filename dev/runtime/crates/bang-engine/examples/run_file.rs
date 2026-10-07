@@ -4,10 +4,50 @@
 use std::env;
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    // `--dump-bc <file>`: 実行せずバイトコードを出力する (VM可観測性)。
+    if args.get(1).map(|s| s.as_str()) == Some("--dump-bc") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --dump-bc <file.js|file.ts>");
+            std::process::exit(2);
+        };
+        let src = match std::fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("read error: {e}");
+                std::process::exit(2);
+            }
+        };
+        let ast = if path.ends_with(".ts") || path.ends_with(".mts") || path.ends_with(".cts") {
+            bang_engine::parser::parse_ts(&src)
+        } else {
+            bang_engine::parse(&src)
+        };
+        match ast {
+            Ok(a) => match bang_engine::compiler::compile(&a) {
+                Ok(ops) => {
+                    for (i, op) in ops.iter().enumerate() {
+                        println!("{i:4} {op:?}");
+                    }
+                }
+                Err(e) => {
+                    eprintln!("compile error: {e}");
+                    std::process::exit(1);
+                }
+            },
+            Err(e) => {
+                eprintln!("parse error: {e}");
+                std::process::exit(1);
+            }
+        }
+        return;
+    }
+
     let path = match env::args().nth(1) {
         Some(p) => p,
         None => {
             eprintln!("usage: run_file <file.js|file.ts>");
+            eprintln!("       run_file --dump-bc <file.js|file.ts>");
             std::process::exit(2);
         }
     };
