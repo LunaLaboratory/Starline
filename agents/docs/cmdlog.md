@@ -157,6 +157,7 @@
 | 2026/10/07/(utc)/03/40/00 | tsukuyomi | RPI read-only調査 (BT/BLE/eth0ドライバ): BTはhci_uart+btbcm等ロード済み・bluetooth.service active/enabled・hci0 UART正常 (BD 98:FE:54:37:0D:66・HCI/LMP 5.0・<LE support>有り→Classic+BLE可)。eth0はbcmgenet組込み (1000Mb/s Full・link yes)。ドライバ追加導入は不要 | ok |
 | 2026/10/07/(utc)/03/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=wlan0の上流STA接続確立。理由=internet/ Phase 1の上流実測 (上流サブネット・経路・chの確定に必要)。影響範囲=wlan0のみ (現状DOWN・未使用)。eth0 (SSH経路・default route) には触れない。passphraseはstdin経由のみでコマンドライン・ファイルに残さない。sudo許可はAP関連のみ取得済み・ユーザー指示「Phase1実装に進んで」を受けて実施 | planned |
 | 2026/10/07/(utc)/03/50/00 | tsukuyomi | RPI調査: 既存NMプロファイル netplan-wlan0-Nyan (STA/SSID=Nyan/autoconnect=yes) を発見。NM rescanで上流SSIDは検出されず (AP側が停止中か範囲外)。STA接続は一旦停止しユーザー確認へ | noted |
+| 2026/10/07/(utc)/03/55/00 | tsukuyomi | sudo事前記録 (制約9): (1) netplan-wlan0-Nyanの削除 (ユーザー承認「不要・削除してよい」。wlan0のみに影響)。(2) 上流STA接続の確立 (ユーザー再提示のSSID/PWを使用。passphraseはstdin経由のみ)。いずれもeth0 (SSH経路) には触れない | planned |
 | 2026/10/07/(utc)/03:50/00 | haru | vscode.list 無効化の事前調査。https://microsoft.com stable は存在しないURL。packages.microsoft.com/ubuntu/24.04/prod・22.04/prod・debian/12/prod 全て404。公式VS Code arm64 debは存在(code_1.140.0_arm64.deb HTTP200)だがapt repoにarm64は存在しない。keyring packages.microsoft.gpg は0バイトで破損。ユーザー承認で「源头を無効化」に决定 | ok |
 | 2026/10/07/(utc)/03:55/00 | haru | vscode.list無効化完了。vscode.list→vscode.list.bak(原本backup)+vscode.list.disabled(無効化)+.note(理由書込み)。apt-get update が rc=0 でE:/W:/404 ゼロになった | ok |
 | 2026/10/07/(utc)/00/20/00 | hirune | AP網10.10.10.0/24・DHCP pool同期をspec/MEMORY反映 | ok |
@@ -191,3 +192,4 @@
 | 2026/10/07/(utc)/16/50/00 | yukine | IR テスト3件追加、cargo test 88/88 通過 | ok |
 | 2026/10/07/(utc)/16/52/00 | yukine | lang-wsl-e2e.sh 全7例 ALL OK | ok |
 | 2026/10/07/(utc)/16/39/15 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
+| 2026/10/07/(utc)/00/35/00 | hirune | 実機Docker不在確認・実行基盤選択肢をMEMORY記録 | ok |
