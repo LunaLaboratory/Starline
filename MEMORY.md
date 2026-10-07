@@ -82,4 +82,3 @@
 - 2026/10/07: [hirune] テスト・実行は基本amd64。カーネル最下層にHAL構築で機種差吸収(RPiは無線/AP実働用)。[hirune]
 - 2026-10-07: [yukine](v4) enum Phase B (generic enum) 完了。型パラメータ・値推論・単相化 codegen、cargo test 102/102、E2E 全9例 ALL OK。作業中に4ファイルの未commit変更が消失するインシデント発生 (原因不明、復旧済み、agents-log に記録)。次は Phase C (Result ADT 化)。[yukine]
 - 2026/10/07: [hirune] Alpine未導入を確認(Docker daemon停止中・image確認不可)。導入時はDocker起動→alpine pullから。[hirune]
-- 2026/10/07: [hirune] OSビルドWF確定: 公式Alpine取得→ローカル魔改造→毎回ビルド→Docker検証。[hirune]
