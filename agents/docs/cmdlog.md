@@ -220,3 +220,4 @@
 | 2026/10/07/(utc)/17/26/13 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/17/28/00 | yukine | interp.rs の add 漏れに気づき追加commit (IrEnumDef ripple 修正)。以後 commit 前に status で残差分を確認する | ok |
 | 2026/10/07/(utc)/00/45/00 | hirune | Alpine導入状況確認(未導入・daemon停止)を記録 | ok |
+| 2026/10/07/(utc)/00/50/00 | hirune | OSビルドWF(公式取得→改造→毎回ビルド→Docker検証)をMEMORY記録 | ok |
