@@ -376,6 +376,87 @@ impl Checker {
             .and_then(|i| Some((i, self.enums.get(ename)?.get(i)?.clone())))
     }
 
+    /// 型が言及する enum 名を集める (相互再帰検出用)。
+    fn mentioned_enums(t: &SemTy, out: &mut Vec<String>) {
+        match t {
+            SemTy::Enum(n) => {
+                if !out.contains(n) {
+                    out.push(n.clone());
+                }
+            }
+            SemTy::Ref { inner, .. } | SemTy::Ptr(inner) => Self::mentioned_enums(inner, out),
+            SemTy::Generic(_, args) => {
+                for a in args {
+                    Self::mentioned_enums(a, out);
+                }
+            }
+            SemTy::Range(a, b) => {
+                Self::mentioned_enums(a, out);
+                Self::mentioned_enums(b, out);
+            }
+            _ => {}
+        }
+    }
+
+    /// enum 依存グラフの循環検出。A↔B のような相互再帰は有限サイズに
+    /// ならないため error (直接再帰は登録時に拒否済み)。
+    fn check_enum_cycles(&mut self, items: &[Item]) {
+        fn reaches(
+            enums: &HashMap<String, Vec<EnumVariantSem>>,
+            cur: &str,
+            target: &str,
+            seen: &mut Vec<String>,
+        ) -> bool {
+            if cur == target {
+                return true;
+            }
+            if seen.contains(&cur.to_string()) {
+                return false;
+            }
+            seen.push(cur.to_string());
+            match enums.get(cur) {
+                Some(vs) => {
+                    let mut ds = Vec::new();
+                    for v in vs {
+                        for (_, pt) in &v.fields {
+                            Checker::mentioned_enums(pt, &mut ds);
+                        }
+                    }
+                    ds.iter().any(|d| reaches(enums, d, target, seen))
+                }
+                None => false,
+            }
+        }
+        for it in items {
+            if let Item::Enum(e) = it {
+                let mut ds = Vec::new();
+                if let Some(vs) = self.enums.get(&e.name) {
+                    for v in vs {
+                        for (_, pt) in &v.fields {
+                            Self::mentioned_enums(pt, &mut ds);
+                        }
+                    }
+                }
+                // 自分に戻ってくる依存があれば循環。
+                // 直接自己言及 (d == 自分) は登録時に報告済みのため除外する。
+                let cyclic = ds
+                    .iter()
+                    .filter(|d| *d != &e.name)
+                    .any(|d| reaches(&self.enums, d, &e.name, &mut Vec::new()));
+                if cyclic {
+                    self.err(
+                        e.line,
+                        e.col,
+                        format!(
+                            "recursive enum cycle involving `{}` needs indirection (`Box`, later)",
+                            e.name
+                        ),
+                    );
+                }
+            }
+        }
+    }
+
     fn lookup(&self, name: &str) -> Option<SlotId> {
         for scope in self.scopes.iter().rev() {
             if let Some(id) = scope.get(name) {
@@ -1739,6 +1820,8 @@ impl Checker {
                 self.enums.insert(e.name.clone(), vs);
             }
         }
+        // enum 依存の循環検出 (相互再帰は有限サイズにならない)。
+        self.check_enum_cycles(items);
         for it in items {
             if let Item::Fn(f) = it {
                 let params = f.params.iter().map(|p| self.from_ast_ty(&p.ty)).collect();
@@ -1842,6 +1925,8 @@ mod tests {
     fn enum_decl_errors() {
         // 直接再帰は拒否。
         assert!(check_src("enum L\n    Nil\n    Cons(i32, L)\nfn main()\n    print(1)\n").is_err());
+        // 相互再帰も拒否。
+        assert!(check_src("enum A\n    X(B)\nenum B\n    Y(A)\nfn main()\n    print(1)\n").is_err());
         // struct との重複名。
         assert!(check_src("struct E\n    x: i32\nenum E\n    A\nfn main()\n    print(1)\n").is_err());
     }

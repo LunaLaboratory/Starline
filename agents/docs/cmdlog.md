@@ -202,3 +202,10 @@
 | 2026/10/07/(utc)/04:40/00 | haru | 古いRDPセッション c2(display :10、02:39開始)を loginctl terminate-session c2 で終了。Xorg:10 と dbus-run-session 2528 は gone。残りは c3(:11)とc4(:12)だが両方とも旧 .xrdp-session で起動済みのため修正未反映 | ok |
 | 2026/10/07/(utc)/04:42/00 | haru | 検証。書き換えた .xrdp-session を :12 のセッション環境で dry-run 実行し DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus / DISPLAY=:12.0 / XAUTHORITY=/home/nekomakura/.Xauthority が出ることを確認。sh -n もOK。firefox直接起動は user bus 指定で scope生成成功・窓表示・snap内 fc-list:lang=ja=81件 の前回検証済。反映にはRDP再ログインが必要 | ok |
 | 2026/10/07/(utc)/04:45/00 | haru | テスト中に起動したfirefox/snap portalプロセスを終了。user managerのfailed状態(xdg-desktop-portal.service等)をreset。RPI一時ファイル削除。snapd/xrdp/xrdp-sesman すべてactive | ok |
+| 2026/10/07/(utc)/16/34/44 | yukine | Phase A-3 着手、codegen 値生成規約 (StructLit/emit_block/dest) と interp 構造を読解 | ok |
+| 2026/10/07/(utc)/16/45/00 | yukine | IrPattern::Bind に型を持たせ、checker に相互再帰ガードを追加 | ok |
+| 2026/10/07/(utc)/16/50/00 | yukine | interp に EnumVal・EnumCons/Match eval・Display・テスト3件を追加、build 通過・test 91/91 | ok |
+| 2026/10/07/(utc)/16/55/00 | yukine | codegen に enums 表・レイアウト・EnumCons/Match eval・print 表示を追加 | ok |
+| 2026/10/07/(utc)/17/00/00 | yukine | E2E で print 振り分け漏れ・Int/Float リテラル・匿名型混在の3件を修正 | ok |
+| 2026/10/07/(utc)/17/05/00 | yukine | enum: MATCH を含め全8例 ALL OK、未使用 enum_layout_string を削除、test 94/94 | ok |
+| 2026/10/07/(utc)/16/51/09 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |

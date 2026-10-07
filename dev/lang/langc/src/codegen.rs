@@ -32,6 +32,11 @@ fn struct_tag(name: &str) -> String {
     format!("%S.{name}")
 }
 
+/// enum の LLVM 名前付き型。SPEC §6.1: tag + inline union。
+fn enum_tag(name: &str) -> String {
+    format!("%E.{name}")
+}
+
 /// 値位置の型 (Unitはi8に写す)。
 fn val_ty(t: &SemTy) -> Result<String, CodegenError> {
     let bad = |m: &str| CodegenError {
@@ -49,8 +54,8 @@ fn val_ty(t: &SemTy) -> Result<String, CodegenError> {
         SemTy::Str => Ok("{ ptr, i64 }".into()),
         SemTy::Unit => Ok("i8".into()),
         SemTy::Struct(n) => Ok(struct_tag(n)),
-        // enum の LLVM 表現 (tag + inline union) は Phase A-3 で実装する。
-        SemTy::Enum(_) => Err(bad("enum lowering lands in Phase A-3")),
+        // enum は名前付き型 `%E.Name` で参照する (定義は head に出す)。
+        SemTy::Enum(n) => Ok(enum_tag(n)),
         SemTy::Ref { .. } | SemTy::Ptr(_) => Ok("ptr".into()),
         SemTy::Generic(n, args) if n == "Result" && args.len() == 2 => Ok(format!(
             "{{ i1, {}, {} }}",
@@ -103,6 +108,8 @@ pub struct Codegen {
     /// 関数名 -> 副作用分類 (Phase 3)。par の並列安全性判定に使う。
     fn_effects: HashMap<String, Effect>,
     structs: HashMap<String, Vec<(String, SemTy)>>,
+    /// enum 名 → variant 一覧 (IrProgram.enums と同じ形)。
+    enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
 }
 
@@ -133,8 +140,93 @@ impl Codegen {
                 .map(|f| (f.name.clone(), f.effect))
                 .collect(),
             structs: prog.structs.clone(),
+            enums: prog.enums.clone(),
             sigs,
         }
+    }
+
+    /// SemTy のバイトサイズ (enum payload 配置用)。循環・不明は None。
+    /// struct↔enum の真の相互循環はここで None になり clean error になる。
+    fn sem_size(&self, t: &SemTy, seen: &mut Vec<String>) -> Option<usize> {
+        match t {
+            SemTy::I32 | SemTy::U32 | SemTy::F32 | SemTy::Char => Some(4),
+            SemTy::I64 | SemTy::U64 | SemTy::F64 => Some(8),
+            SemTy::Bool | SemTy::Unit => Some(1),
+            SemTy::Str => Some(16),
+            SemTy::Ref { .. } | SemTy::Ptr(_) => Some(8),
+            SemTy::Struct(n) => {
+                if seen.contains(n) {
+                    return None;
+                }
+                seen.push(n.clone());
+                let fs = self.structs.get(n)?.clone();
+                let mut s = 0;
+                for (_, ft) in &fs {
+                    s += self.sem_size(ft, seen)?;
+                }
+                seen.pop();
+                Some(s)
+            }
+            SemTy::Enum(n) => {
+                if seen.contains(n) {
+                    return None;
+                }
+                seen.push(n.clone());
+                let vs = self.enums.get(n)?.clone();
+                let npos = vs.iter().map(|(_, fs)| fs.len()).max().unwrap_or(0);
+                let mut s = 4; // tag
+                for k in 0..npos {
+                    let mut m = 0;
+                    for (_, fs) in &vs {
+                        if let Some((_, pt)) = fs.get(k) {
+                            m = m.max(self.sem_size(pt, seen)?);
+                        }
+                    }
+                    s += m;
+                }
+                seen.pop();
+                Some(s)
+            }
+            _ => None,
+        }
+    }
+
+    /// enum の payload スロット型 (位置ごとに最大バイトの payload 型)。
+    /// 戻り値: (LLVM型文字列, 元SemTy) の位置順。読書は bitcast + align 1 で行う。
+    fn enum_layout(&self, name: &str) -> Result<Vec<(String, SemTy)>, String> {
+        let vs = self
+            .enums
+            .get(name)
+            .ok_or_else(|| format!("unknown enum `{name}`"))?
+            .clone();
+        let npos = vs.iter().map(|(_, fs)| fs.len()).max().unwrap_or(0);
+        let mut slots = Vec::new();
+        for k in 0..npos {
+            let mut best: Option<(usize, String, SemTy)> = None;
+            for (_, fs) in &vs {
+                if let Some((_, pt)) = fs.get(k) {
+                    let sz = self
+                        .sem_size(pt, &mut Vec::new())
+                        .ok_or_else(|| format!("unsupported payload layout in `{name}`"))?;
+                    let lt = val_ty(pt).map_err(|e| e.msg)?;
+                    if best.as_ref().is_none_or(|(bs, _, _)| sz > *bs) {
+                        best = Some((sz, lt, pt.clone()));
+                    }
+                }
+            }
+            if let Some((_, lt, pt)) = best {
+                slots.push((lt, pt));
+            }
+        }
+        Ok(slots)
+    }
+
+    /// (enum, variant idx) の payload 型列。
+    fn enum_payload_tys(&self, ename: &str, idx: usize) -> Option<Vec<SemTy>> {
+        self.enums
+            .get(ename)?
+            .get(idx)
+            .map(|(_, fs)| fs.iter().map(|(_, t)| t.clone()).collect())
     }
 
     fn err<T>(&self, line: usize, col: usize, msg: String) -> Result<T, CodegenError> {
@@ -278,7 +370,15 @@ impl Codegen {
         let col = e.col;
         let t = e.ty.clone();
         match &e.node {
-            IrENode::Int(v) => Ok((format!("{v}"), t)),
+            IrENode::Int(v) => {
+                // 整数リテラルに Float 型が付く場合 (match arm の `0` 等)。
+                // LLVM の double/float リテラルにする (`0` は integer 型専用)。
+                let s = match &t {
+                    SemTy::F32 | SemTy::F64 => format!("{v}.0"),
+                    _ => format!("{v}"),
+                };
+                Ok((s, t))
+            }
             IrENode::Float(v) => Ok((format!("{v:?}"), t)),
             IrENode::Str(s) => {
                 let r = self.str_value(s, ctx);
@@ -286,8 +386,203 @@ impl Codegen {
             }
             IrENode::Char(c) => Ok((format!("{}", *c as u32), t)),
             IrENode::Bool(b) => Ok((if *b { "true".into() } else { "false".into() }, t)),
-            IrENode::EnumCons { .. } | IrENode::Match { .. } => {
-                return self.err(line, col, "enum lowering lands in Phase A-3".into())
+            IrENode::Match { scrutinee, arms } => {
+                if arms.is_empty() {
+                    return self.err(line, col, "match needs at least one arm".into());
+                }
+                let (sv, st) = self.eval(scrutinee, ctx)?;
+                // 判別子と payload 基準ポインタ。
+                // Ref越し (`match &x`) は sv が記憶域への ptr。値は spill して使う。
+                let (disc_ty, disc, base, ename) = match &st {
+                    SemTy::Ref { inner, .. } => match inner.as_ref() {
+                        SemTy::Enum(n) => {
+                            let lt = enum_tag(n);
+                            let tp = self.tmp();
+                            self.emit(
+                                &format!(
+                                    "{tp} = getelementptr inbounds {lt}, ptr {sv}, i32 0, i32 0"
+                                ),
+                                ctx,
+                            );
+                            let tag = self.tmp();
+                            self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
+                            ("i32".to_string(), tag, Some(sv.clone()), Some(n.clone()))
+                        }
+                        _ => {
+                            return self.err(line, col, "match on non-enum reference".into());
+                        }
+                    },
+                    SemTy::Enum(n) => {
+                        let lt = enum_tag(n);
+                        let slot = self.tmp();
+                        self.emit(&format!("{slot} = alloca {lt}"), ctx);
+                        self.emit(&format!("store {lt} {sv}, ptr {slot}"), ctx);
+                        let tp = self.tmp();
+                        self.emit(
+                            &format!(
+                                "{tp} = getelementptr inbounds {lt}, ptr {slot}, i32 0, i32 0"
+                            ),
+                            ctx,
+                        );
+                        let tag = self.tmp();
+                        self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
+                        ("i32".to_string(), tag, Some(slot), Some(n.clone()))
+                    }
+                    SemTy::Bool => ("i1".to_string(), sv.clone(), None, None),
+                    t if matches!(
+                        t,
+                        SemTy::I32 | SemTy::U32 | SemTy::I64 | SemTy::U64
+                    ) =>
+                    {
+                        let lt =
+                            val_ty(t).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+                        (lt, sv.clone(), None, None)
+                    }
+                    _ => {
+                        return self.err(line, col, "cannot codegen match on this type".into());
+                    }
+                };
+                // match-as-expression 用の結果スロット (Unit でも確保する)。
+                let rt =
+                    val_ty(&t).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+                let res = self.tmp();
+                self.emit(&format!("{res} = alloca {rt}"), ctx);
+                let ret_llvm = if ctx.is_main {
+                    "i32".to_string()
+                } else {
+                    match &ctx.ret {
+                        SemTy::Unit => "void".to_string(),
+                        _ => val_ty(&ctx.ret).map_err(|e| CodegenError {
+                            line,
+                            col,
+                            msg: e.msg,
+                        })?,
+                    }
+                };
+                let merge_l = self.lbl();
+                let mut arm_ls = Vec::new();
+                for _ in arms {
+                    arm_ls.push(self.lbl());
+                }
+                let mut cases = Vec::new();
+                let mut default_arm: Option<usize> = None;
+                for (k, (pat, _)) in arms.iter().enumerate() {
+                    match pat {
+                        IrPattern::Variant { idx, .. } => {
+                            cases.push(format!("i32 {idx}, label %{}", &arm_ls[k][1..]));
+                        }
+                        IrPattern::Bool(b) => {
+                            cases.push(format!("i1 {b}, label %{}", &arm_ls[k][1..]));
+                        }
+                        IrPattern::Int(v) => {
+                            cases.push(format!("{disc_ty} {v}, label %{}", &arm_ls[k][1..]));
+                        }
+                        IrPattern::Wild | IrPattern::Bind(_, _) => {
+                            if default_arm.is_none() {
+                                default_arm = Some(k);
+                            }
+                        }
+                    }
+                }
+                match default_arm {
+                    Some(k) => {
+                        self.emit(
+                            &format!(
+                                "switch {disc_ty} {disc}, label %{} [{}]",
+                                &arm_ls[k][1..],
+                                cases.join(" ")
+                            ),
+                            ctx,
+                        );
+                    }
+                    None => {
+                        // 到達不能 (checker が網羅保証)。defensive trap。
+                        let trap_l = self.lbl();
+                        self.emit(
+                            &format!(
+                                "switch {disc_ty} {disc}, label %{} [{}]",
+                                &trap_l[1..],
+                                cases.join(" ")
+                            ),
+                            ctx,
+                        );
+                        self.emit_label(&trap_l);
+                        self.emit("call void @llvm.trap()", ctx);
+                        self.emit("unreachable", ctx);
+                    }
+                }
+                ctx.terminated = true;
+                for (k, (pat, body)) in arms.iter().enumerate() {
+                    self.emit_label(&arm_ls[k]);
+                    ctx.terminated = false;
+                    // arm 単位スコープ (非リーク)。emit_block が内側を復元する。
+                    let saved = ctx.vars.clone();
+                    match pat {
+                        IrPattern::Variant { idx, sub } => {
+                            match (&ename, &base) {
+                                (Some(en), Some(bp)) => {
+                                    self.bind_variant_sub(
+                                        sub, en, *idx, bp, line, col, ctx,
+                                    )?;
+                                }
+                                _ => {
+                                    return self.err(
+                                        line,
+                                        col,
+                                        "variant pattern on non-enum (checker bug)".into(),
+                                    );
+                                }
+                            }
+                        }
+                        IrPattern::Bind(n, ty) => {
+                            // 全体値の束縛。値を spill して bind_one。
+                            let vt = val_ty(ty).map_err(|e| CodegenError {
+                                line,
+                                col,
+                                msg: e.msg,
+                            })?;
+                            let sp = self.tmp();
+                            self.emit(&format!("{sp} = alloca {vt}"), ctx);
+                            match &base {
+                                Some(bp) => {
+                                    let en = ename.clone().ok_or(CodegenError {
+                                        line,
+                                        col,
+                                        msg: "enum context missing (checker bug)".into(),
+                                    })?;
+                                    let lv = self.tmp();
+                                    self.emit(
+                                        &format!(
+                                            "{lv} = load {}, ptr {bp}",
+                                            enum_tag(&en)
+                                        ),
+                                        ctx,
+                                    );
+                                    self.emit(
+                                        &format!("store {} {lv}, ptr {sp}", enum_tag(&en)),
+                                        ctx,
+                                    );
+                                }
+                                None => {
+                                    self.emit(&format!("store {vt} {sv}, ptr {sp}"), ctx);
+                                }
+                            }
+                            ctx.vars.insert(n.clone(), (ty.clone(), sp));
+                        }
+                        _ => {}
+                    }
+                    self.emit_block(body, Some(&res), &ret_llvm, ctx)?;
+                    if !ctx.terminated {
+                        self.emit(&format!("br label %{}", &merge_l[1..]), ctx);
+                        ctx.terminated = true;
+                    }
+                    ctx.vars = saved;
+                }
+                self.emit_label(&merge_l);
+                ctx.terminated = false;
+                let r = self.tmp();
+                self.emit(&format!("{r} = load {rt}, ptr {res}"), ctx);
+                Ok((r, t))
             }
             IrENode::Var(_) | IrENode::Field { .. } => {
                 let a = self.addr_of(e, ctx)?;
@@ -457,6 +752,43 @@ impl Codegen {
                 self.emit(&format!("{s2} = insertvalue {sty} {s1}, {et} {v}, 2"), ctx);
                 Ok((s2, t))
             }
+            IrENode::EnumCons {
+                enum_name,
+                variant_idx,
+                args,
+            } => {
+                // alloca + tag/payload store + load の first-class 値。
+                // payload は bitcast + align 1 (スロット型と実型が違っても sound)。
+                // 全体値の型は名前付きタグに統一する (匿名リテラル型との混在は不可)。
+                let lt = enum_tag(enum_name);
+                let slot = self.tmp();
+                self.emit(&format!("{slot} = alloca {lt}"), ctx);
+                let tp = self.tmp();
+                self.emit(
+                    &format!("{tp} = getelementptr inbounds {lt}, ptr {slot}, i32 0, i32 0"),
+                    ctx,
+                );
+                self.emit(&format!("store i32 {variant_idx}, ptr {tp}"), ctx);
+                for (k, a) in args.iter().enumerate() {
+                    let (v, at) = self.eval(a, ctx)?;
+                    let aty =
+                        val_ty(&at).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+                    let p = self.tmp();
+                    self.emit(
+                        &format!(
+                            "{p} = getelementptr inbounds {lt}, ptr {slot}, i32 0, i32 {}",
+                            k + 1
+                        ),
+                        ctx,
+                    );
+                    let q = self.tmp();
+                    self.emit(&format!("{q} = bitcast ptr {p} to {aty}*"), ctx);
+                    self.emit(&format!("store {aty} {v}, ptr {q}, align 1"), ctx);
+                }
+                let r = self.tmp();
+                self.emit(&format!("{r} = load {lt}, ptr {slot}"), ctx);
+                Ok((r, t))
+            }
             IrENode::StructLit { name, fields } => {
                 let sty = struct_tag(name);
                 let mut cur = "undef".to_string();
@@ -471,6 +803,96 @@ impl Codegen {
                 Ok((cur, t))
             }
         }
+    }
+
+    /// 単一束縛: payload ptr から ty で load (align 1) して alloca に束縛。
+    /// スロット型と実型が違っても bitcast のため sound (SPEC §6.1 表現)。
+    fn bind_one(
+        &mut self,
+        name: &str,
+        ty: &SemTy,
+        payload_ptr: &str,
+        line: usize,
+        col: usize,
+        ctx: &mut FnCtx,
+    ) -> Result<(), CodegenError> {
+        let lt = val_ty(ty).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+        let q = self.tmp();
+        self.emit(&format!("{q} = bitcast ptr {payload_ptr} to {lt}*"), ctx);
+        let v = self.tmp();
+        self.emit(&format!("{v} = load {lt}, ptr {q}, align 1"), ctx);
+        let slot = self.tmp();
+        self.emit(&format!("{slot} = alloca {lt}"), ctx);
+        self.emit(&format!("store {lt} {v}, ptr {slot}"), ctx);
+        ctx.vars.insert(name.to_string(), (ty.clone(), slot));
+        Ok(())
+    }
+
+    /// Variant 中身の束縛。base_ptr はその階層の enum 値への ptr。
+    /// ネストした enum payload は再帰する (1段のみ有効。深いネストは checker が
+    /// 構造体越しを拒否するため現れない)。
+    #[allow(clippy::too_many_arguments)]
+    fn bind_variant_sub(
+        &mut self,
+        sub: &[IrPattern],
+        outer_enum: &str,
+        outer_idx: usize,
+        base_ptr: &str,
+        line: usize,
+        col: usize,
+        ctx: &mut FnCtx,
+    ) -> Result<(), CodegenError> {
+        let pts = self.enum_payload_tys(outer_enum, outer_idx).ok_or(CodegenError {
+            line,
+            col,
+            msg: format!("unknown enum `{outer_enum}`"),
+        })?;
+        let lt = enum_tag(outer_enum);
+        for (k, s) in sub.iter().enumerate() {
+            match s {
+                IrPattern::Bind(n, ty) => {
+                    let p = self.tmp();
+                    self.emit(
+                        &format!(
+                            "{p} = getelementptr inbounds {lt}, ptr {base_ptr}, i32 0, i32 {}",
+                            k + 1
+                        ),
+                        ctx,
+                    );
+                    self.bind_one(n, ty, &p, line, col, ctx)?;
+                }
+                IrPattern::Variant { idx: ni, sub: nsub } => {
+                    let pt = pts.get(k).ok_or(CodegenError {
+                        line,
+                        col,
+                        msg: "pattern arity mismatch (checker bug)".into(),
+                    })?;
+                    let f = match pt {
+                        SemTy::Enum(f) => f.clone(),
+                        _ => {
+                            return self.err(
+                                line,
+                                col,
+                                "nested enum pattern on non-enum payload (checker bug)".into(),
+                            )
+                        }
+                    };
+                    let p = self.tmp();
+                    self.emit(
+                        &format!(
+                            "{p} = getelementptr inbounds {lt}, ptr {base_ptr}, i32 0, i32 {}",
+                            k + 1
+                        ),
+                        ctx,
+                    );
+                    let q = self.tmp();
+                    self.emit(&format!("{q} = bitcast ptr {p} to {}*", enum_tag(&f)), ctx);
+                    self.bind_variant_sub(nsub, &f, *ni, &q, line, col, ctx)?;
+                }
+                _ => {}
+            }
+        }
+        Ok(())
     }
 
     fn emit_raw_literal(&mut self, s: &str, ctx: &mut FnCtx) {
@@ -500,6 +922,33 @@ impl Codegen {
             llvm_escape(&with_nul)
         ));
         (name, bytes.len())
+    }
+
+    /// payload スロット k の値を実型で load する (bitcast + align 1)。
+    fn load_payload(
+        &mut self,
+        layout: &str,
+        base_ptr: &str,
+        k: usize,
+        ty: &SemTy,
+        line: usize,
+        col: usize,
+        ctx: &mut FnCtx,
+    ) -> Result<String, CodegenError> {
+        let lt = val_ty(ty).map_err(|e| CodegenError { line, col, msg: e.msg })?;
+        let p = self.tmp();
+        self.emit(
+            &format!(
+                "{p} = getelementptr inbounds {layout}, ptr {base_ptr}, i32 0, i32 {}",
+                k + 1
+            ),
+            ctx,
+        );
+        let q = self.tmp();
+        self.emit(&format!("{q} = bitcast ptr {p} to {lt}*"), ctx);
+        let v = self.tmp();
+        self.emit(&format!("{v} = load {lt}, ptr {q}, align 1"), ctx);
+        Ok(v)
     }
 
     /// 改行なしで値を表示する (構造体表示の内側用)。
@@ -555,6 +1004,80 @@ impl Codegen {
                     self.print_value(&fv, fty, ctx)?;
                 }
                 self.emit_raw_literal(" }", ctx);
+            }
+            SemTy::Enum(n) => {
+                // v は first-class enum 値。temp に置いて tag で分岐表示する。
+                // interp Display と同一形式 (unit: `Point` / tuple: `Circle(1)` /
+                // struct: `Rect { w: 1, h: 2 }`)。
+                let lt = enum_tag(n);
+                let slot = self.tmp();
+                self.emit(&format!("{slot} = alloca {lt}"), ctx);
+                self.emit(&format!("store {lt} {v}, ptr {slot}"), ctx);
+                let tp = self.tmp();
+                self.emit(
+                    &format!("{tp} = getelementptr inbounds {lt}, ptr {slot}, i32 0, i32 0"),
+                    ctx,
+                );
+                let tag = self.tmp();
+                self.emit(&format!("{tag} = load i32, ptr {tp}"), ctx);
+                let variants = self.enums.get(n).cloned().unwrap_or_default();
+                let end_l = self.lbl();
+                let trap_l = self.lbl();
+                let mut arm_ls = Vec::new();
+                for _ in &variants {
+                    arm_ls.push(self.lbl());
+                }
+                let cases = variants
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| format!("i32 {i}, label %{}", &arm_ls[i][1..]))
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                self.emit(
+                    &format!("switch i32 {tag}, label %{} [{cases}]", &trap_l[1..]),
+                    ctx,
+                );
+                ctx.terminated = true;
+                for (i, (vname, fs)) in variants.iter().enumerate() {
+                    self.emit_label(&arm_ls[i]);
+                    ctx.terminated = false;
+                    let has_names = fs.iter().any(|(fname, _)| fname.is_some());
+                    if fs.is_empty() {
+                        self.emit_raw_literal(vname, ctx);
+                    } else if !has_names {
+                        self.emit_raw_literal(&format!("{vname}("), ctx);
+                        for (k, (_, pt)) in fs.iter().enumerate() {
+                            if k > 0 {
+                                self.emit_raw_literal(", ", ctx);
+                            }
+                            let pv = self.load_payload(&lt, &slot, k, pt, line, col, ctx)?;
+                            self.print_value(&pv, pt, ctx)?;
+                        }
+                        self.emit_raw_literal(")", ctx);
+                    } else {
+                        self.emit_raw_literal(&format!("{vname} {{ "), ctx);
+                        for (k, (fname, pt)) in fs.iter().enumerate() {
+                            if k > 0 {
+                                self.emit_raw_literal(", ", ctx);
+                            }
+                            self.emit_raw_literal(
+                                &format!("{}: ", fname.as_deref().unwrap_or("?")),
+                                ctx,
+                            );
+                            let pv = self.load_payload(&lt, &slot, k, pt, line, col, ctx)?;
+                            self.print_value(&pv, pt, ctx)?;
+                        }
+                        self.emit_raw_literal(" }", ctx);
+                    }
+                    self.emit(&format!("br label %{}", &end_l[1..]), ctx);
+                    ctx.terminated = true;
+                }
+                self.emit_label(&trap_l);
+                self.emit("call void @llvm.trap()", ctx);
+                self.emit("unreachable", ctx);
+                ctx.terminated = true;
+                self.emit_label(&end_l);
+                ctx.terminated = false;
             }
             SemTy::Generic(n, gs) if n == "Result" && gs.len() == 2 => {
                 let (tt, et) = (
@@ -638,7 +1161,11 @@ impl Codegen {
                 self.emit(&format!("{l} = extractvalue {{ ptr, i64 }} {v}, 1"), ctx);
                 self.emit(&format!("call void @lang_print_str(ptr {p}, i64 {l})"), ctx);
             }
-            SemTy::Struct(_) | SemTy::Generic(..) | SemTy::Ptr(_) | SemTy::Ref { .. } => {
+            SemTy::Struct(_)
+            | SemTy::Enum(_)
+            | SemTy::Generic(..)
+            | SemTy::Ptr(_)
+            | SemTy::Ref { .. } => {
                 self.print_value(&v, &a.ty, ctx)?;
                 self.emit(&format!("call void @lang_print_nl()"), ctx);
             }
@@ -1507,6 +2034,19 @@ pub fn emit_llvm(prog: &IrProgram) -> Result<String, CodegenError> {
         }
         head.push_str(&format!("{} = type {{ {} }}\n", struct_tag(n), ts.join(", ")));
     }
+    // enum 定義 (`%E.Name = type { i32 tag, payload... }`)。前方参照可のため順序不問。
+    let mut enames: Vec<&String> = prog.enums.keys().collect();
+    enames.sort();
+    for n in enames {
+        let slots = g.enum_layout(n).map_err(|msg| CodegenError {
+            line: 0,
+            col: 0,
+            msg,
+        })?;
+        let mut ts = vec!["i32".to_string()];
+        ts.extend(slots.iter().map(|(lt, _)| lt.clone()));
+        head.push_str(&format!("{} = type {{ {} }}\n", enum_tag(n), ts.join(", ")));
+    }
     head.push('\n');
     for f in &prog.fns {
         g.emit_fn(f)?;
@@ -1679,6 +2219,31 @@ mod tests {
             !s.contains("call void @lang_par_for"),
             "exclusive-ref capture must fall back to sequential"
         );
+    }
+
+    #[test]
+    fn enum_cons_match_ll() {
+        // tag + inline union のレイアウト、switch dispatch。
+        let s = ll("enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\nfn area(s: Shape) -> f64\n    match s {\n        Point => 0\n        Circle(r) => r\n        Rect { w, h } => w\n    }\nfn main()\n    print(area(Shape.Circle(2.0)))\n");
+        assert!(
+            s.contains("%E.Shape = type { i32, double, double }"),
+            "enum layout missing"
+        );
+        assert!(s.contains("switch i32"), "tag switch missing");
+        assert!(s.contains("store i32 1"), "tag store missing");
+    }
+
+    #[test]
+    fn match_bool_switch_ll() {
+        let s = ll("fn f(b: bool) -> i32\n    match b {\n        true => 1\n        false => 0\n    }\nfn main()\n    print(f(true))\n");
+        assert!(s.contains("switch i1"), "bool switch missing");
+    }
+
+    #[test]
+    fn match_int_wild_default_ll() {
+        // `_` は switch の default になる。
+        let s = ll("fn f(x: i32) -> i32\n    match x {\n        0 => 1\n        _ => 2\n    }\nfn main()\n    print(f(0))\n");
+        assert!(s.contains("switch i32"), "int switch missing");
     }
 
     #[test]

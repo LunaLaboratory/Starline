@@ -1,0 +1,55 @@
+enum Shape
+    Point
+    Circle(f64)
+    Rect { w: f64, h: f64 }
+
+fn area(s: Shape) -> f64
+    match s {
+        Point => 0
+        Circle(r) => r
+        Rect { w, h } => w
+    }
+
+fn describe(s: Shape) -> i32
+    match s {
+        Point => 0
+        Circle(r) => 1
+        Rect { w, h } => 2
+    }
+
+fn classify(n: i32) -> i32
+    match n {
+        0 => 10
+        1 => 20
+        _ => 30
+    }
+
+fn is_zero(b: bool) -> i32
+    match b {
+        true => 1
+        false => 0
+    }
+
+fn areaBorrow(s: &Shape) -> f64
+    match s {
+        Point => 0
+        Circle(r) => r
+        Rect { w, h } => w
+    }
+
+fn main()
+    print(area(Shape.Point))
+    print(area(Shape.Circle(2.0)))
+    print(area(Shape.Rect { w: 3.0, h: 4.0 }))
+    print(describe(Shape.Circle(2.0)))
+    print(describe(Shape.Point))
+    print(classify(0))
+    print(classify(1))
+    print(classify(7))
+    print(is_zero(true))
+    print(is_zero(false))
+    print(Shape.Point)
+    print(Shape.Circle(2.0))
+    print(Shape.Rect { w: 3.0, h: 4.0 })
+    let s = Shape.Circle(9.0)
+    print(areaBorrow(&s))

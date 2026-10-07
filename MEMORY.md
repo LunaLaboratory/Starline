@@ -78,3 +78,4 @@
 - 2026/10/07: [hirune] musl制約は魔改造で後日変更前提として受容。Docker位置づけ・ARMテスト方式は未決。[hirune]
 - 2026-10-07: [yukine](v4) enum Phase A-2b (IR lowering) 完了。IrPattern/EnumCons/Match/enums 表、テスト3件、cargo test 88/88、E2E 全7例 ALL OK。実行器は A-3。[yukine]
 - 2026/10/07: [hirune] 実機にDockerなしを確認(aarch64)。OS実行基盤の選択肢=実機へDocker導入(要許可)/LXC・systemd-nspawn/開発PCテスト専用。[hirune]
+- 2026-10-07: [yukine](v4) enum Phase A-3 (実行器) 完了。interp EnumVal・codegen tag+inline union・print 表示・examples/enum.lang、cargo test 94/94、E2E 全8例 ALL OK。次は Phase B (generic enum)。[yukine]

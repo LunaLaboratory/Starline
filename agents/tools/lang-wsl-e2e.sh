@@ -19,7 +19,7 @@ echo "== cargo test =="
 "$CARGO" test 2>&1 | grep -E "^test result|FAILED" || true
 
 echo "== emit-llvm =="
-for n in hello own point result fib show par; do
+for n in hello own point result fib show par enum; do
   "$CARGO" run --quiet -- --emit-llvm "examples/$n.lang" >/dev/null
 done
 
@@ -29,7 +29,7 @@ python3 "$REPO/agents/tools/lang-wsl-check.py" "$OBJ"
 echo "== native vs interp =="
 # 逐次の例は出力順まで比較する。par は並列実行のため順序不定なので sort して比較する。
 FAIL=0
-for n in hello own point result fib show; do
+for n in hello own point result fib show enum; do
   gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
   NATIVE=$("$OBJ/$n")
   INTERP=$("$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3)

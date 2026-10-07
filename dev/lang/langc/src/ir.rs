@@ -116,7 +116,8 @@ pub enum IrPattern {
     Bool(bool),
     Int(i64),
     Variant { idx: usize, sub: Vec<IrPattern> },
-    Bind(String),
+    /// 束縛 (名前、payload 型)。codegen/interp がスロット確保に使う。
+    Bind(String, SemTy),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -631,7 +632,7 @@ impl Lower {
                     }
                 }
                 self.bind(n.clone(), expected.clone());
-                Ok(IrPattern::Bind(n.clone()))
+                Ok(IrPattern::Bind(n.clone(), expected.clone()))
             }
             Pattern::Variant { name, sub } => {
                 let (idx, fields) = match expected {
@@ -1072,7 +1073,7 @@ mod tests {
                     match &arms[1].0 {
                         IrPattern::Variant { idx, sub } => {
                             assert_eq!(*idx, 1);
-                            assert!(matches!(sub[0], IrPattern::Bind(_)));
+                            assert!(matches!(sub[0], IrPattern::Bind(_, _)));
                         }
                         q => panic!("expected variant pattern, got {q:?}"),
                     }

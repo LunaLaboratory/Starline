@@ -823,3 +823,53 @@ ekomakura でログアウト → 再ログイン。ログイン後Activities か
 - 注意: user manager には試験的にインポートした DISPLAY=:12.0 が残っています。次回ログイン時に上書きされます。
 ### 追記訂正 (haru v1)
 上記 4 行目の「/run/user//bus」は書き込み時のシェル変数展開ミスです。正しくは「/run/user/ に id -u の値を連結して /bus を付ける」形式 (実行時は `id -u` の展開) で、実体は nekomakura なので /run/user/1000/bus になります。RPI 上の .xrdp-session 実ファイルにはこの形式が正しく入っていることを sh -n と diff で確認済みです。
+## 2026/10/07/(utc)/16/51/09 [yukine](v4) enum Phase A-3 完了 (interp/codegen/E2E)
+
+### 実装内容
+
+interp (interp.rs):
+- `Val::EnumVal { enum_name, variant_idx, variant, fields }` (field 名付き)。
+- `EnumCons` は表引きで variant 名・field 名を付けて構築。
+- `Match` は tag dispatch 的な逐次照合 (`pat_match`)。`match &x` は Ref をたどる。
+  arm 束縛は自前で退避・復元する (非リーク。`exec_block` の復元より外側)。
+- Display はネイティブと同一形式 (`Point` / `Circle(2)` / `Rect { w: 3, h: 4 }`)。
+codegen (codegen.rs):
+- `%E.Name` 名前付き型 + head に `{i32 tag, payload...}` 定義。
+  payload スロットは位置ごとに最大バイトの型 (element-wise max)。
+  LLVM 前方参照が通ることを実験確認済みのため定義順序は不問。
+- `val_ty(Enum)` は名前付きタグを返す。全体値の load/store/alloca/GEP は
+  タグに統一する (匿名リテラル型との混在は LLVM が拒否するため)。
+- `EnumCons`: alloca→tag store→payload は bitcast+align 1 store→load。
+- `Match`: tag switch (bool は `switch i1`、整数は値 switch、`_` は default)。
+  対応 arm が無い default は defensive trap。arm 本体は `emit_block` に結果
+  スロットを渡す (If と同じ dest 機構)。arm 単位で vars を退避・復元。
+- 束縛 (`bind_one`/`bind_variant_sub`): payload ptr→実型 bitcast→align 1 load→
+  alloca。ネスト enum payload は再帰。`IrPattern::Bind` に型を持たせた
+  (A-2b の `Bind(String)` から拡張。A-2b テストも更新)。
+- `print` は variant 名 + payload 再帰表示。interp と形式を一致させた。
+  `emit_print` の振り分けに `Enum` を追加。
+- 相互再帰ガード (checker): A↔B は有限サイズにならないため error。
+  直接再帰は従来どおり登録時 error。
+
+### デバッグ3件 (同ターン内修正)
+
+1. `print(Shape.Point)` が emit_print の振り分けで error → `Enum` を追加。
+2. `store double 0` が LLVM verify error (Int リテラルに F64 型)。
+   codegen の Int 表示を Float 型時は `0.0` 形式に (全位置に効く一般修正)。
+3. 匿名 `{i32,double,double}` と `%E.Shape` の混在が verify error。
+   全体値は名前付きタグに統一、具象文字列は型定義のみに使う。
+   未使用になった `enum_layout_string` は削除。
+
+### 検証
+
+- WSL内 `cargo test` 94/94 (91 → 94: codegen テスト3件。interp テストは先行追加済み)。
+- `lang-wsl-e2e.sh` に `enum` を追加 (逐次比較)。全8例 ALL OK (enum: MATCH)。
+- `examples/enum.lang`: area/describe/classify/is_zero/match &x・値表示の全系統。
+
+### 残り (Phase B 以降)
+
+- generic enum (`enum Result[T, E]`) → Result ADT 化 (Phase C) → `?` 接続 (D) →
+  旧 builtin Result 撤去 (E) → 全回帰 (F)。PLAN 実装順序 B 段の表どおり。
+- struct-variant pattern の深いネスト (構造体越しの enum 分解) は Phase A では拒否。
+  必要になれば拡張する。
+

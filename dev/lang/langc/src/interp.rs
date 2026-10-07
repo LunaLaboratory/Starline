@@ -36,6 +36,13 @@ pub enum Val {
     Bool(bool),
     Unit,
     StructVal(String, Vec<(String, Val)>),
+    /// enum 値 (variant 名、payload [(field名?, 値)] 宣言順)。
+    EnumVal {
+        enum_name: String,
+        variant_idx: usize,
+        variant: String,
+        fields: Vec<(Option<String>, Val)>,
+    },
     /// frame内slotへの参照 (field経路つき)。checkerが安全性を保証する。
     Ref {
         frame: usize,
@@ -62,6 +69,29 @@ impl fmt::Display for Val {
                     .collect::<Vec<_>>()
                     .join(", ");
                 write!(f, "{n} {{ {inner} }}")
+            }
+            Val::EnumVal { variant, fields, .. } => {
+                // ネイティブ表示と同一形式 (unit: `Point` / tuple: `Circle(1)` /
+                // struct: `Rect { w: 1, h: 2 }`)。
+                if fields.is_empty() {
+                    write!(f, "{variant}")
+                } else if fields.iter().all(|(n, _)| n.is_none()) {
+                    let inner = fields
+                        .iter()
+                        .map(|(_, v)| format!("{v}"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    write!(f, "{variant}({inner})")
+                } else {
+                    let inner = fields
+                        .iter()
+                        .map(|(k, v)| {
+                            format!("{}: {v}", k.as_deref().unwrap_or("?"))
+                        })
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    write!(f, "{variant} {{ {inner} }}")
+                }
             }
             Val::Ref { .. } => write!(f, "<ref>"),
             Val::RangeVal(a, b) => write!(f, "{a}..{b}"),
@@ -318,6 +348,46 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// pattern 照合。成功時は束縛 [(名前, 値)] を返す。
+    fn pat_match(pat: &IrPattern, val: &Val) -> Option<Vec<(String, Val)>> {
+        match (pat, val) {
+            (IrPattern::Wild, _) => Some(Vec::new()),
+            (IrPattern::Bind(n, _), v) => Some(vec![(n.clone(), v.clone())]),
+            (IrPattern::Bool(b), Val::Bool(v)) => {
+                if b == v {
+                    Some(Vec::new())
+                } else {
+                    None
+                }
+            }
+            (IrPattern::Int(i), Val::Int(v)) => {
+                if *i == *v {
+                    Some(Vec::new())
+                } else {
+                    None
+                }
+            }
+            (
+                IrPattern::Variant { idx, sub },
+                Val::EnumVal {
+                    variant_idx,
+                    fields,
+                    ..
+                },
+            ) => {
+                if idx != variant_idx || sub.len() != fields.len() {
+                    return None;
+                }
+                let mut binds = Vec::new();
+                for (s, (_, fv)) in sub.iter().zip(fields.iter()) {
+                    binds.extend(Self::pat_match(s, fv)?);
+                }
+                Some(binds)
+            }
+            _ => None,
+        }
+    }
+
     fn eval(&mut self, e: &IrE) -> EvalResult {
         let line = e.line;
         let col = e.col;
@@ -343,8 +413,69 @@ impl<'a> Interp<'a> {
                     None => self.rerr(line, col, format!("unknown variable `{n}`")),
                 }
             }
-            IrENode::EnumCons { .. } | IrENode::Match { .. } => {
-                self.rerr(line, col, "enum execution lands in Phase A-3".into())
+            IrENode::EnumCons {
+                enum_name,
+                variant_idx,
+                args,
+            } => {
+                let (vname, decl) = match self
+                    .prog
+                    .enums
+                    .get(enum_name)
+                    .and_then(|vs| vs.get(*variant_idx))
+                {
+                    Some((n, fs)) => (n.clone(), fs.clone()),
+                    None => {
+                        return self.rerr(line, col, "unknown enum variant (checker bug)".into())
+                    }
+                };
+                let mut fields = Vec::new();
+                for ((fname, _), a) in decl.iter().zip(args.iter()) {
+                    fields.push((fname.clone(), self.eval(a)?));
+                }
+                Ok(Val::EnumVal {
+                    enum_name: enum_name.clone(),
+                    variant_idx: *variant_idx,
+                    variant: vname,
+                    fields,
+                })
+            }
+            IrENode::Match { scrutinee, arms } => {
+                let sv = self.eval(scrutinee)?;
+                // Borrow 越しはたどる (match &x)。
+                let ev = match sv {
+                    Val::Ref { frame, slot, path } => {
+                        let v = self.frames[frame].slots[slot].val.clone();
+                        self.fetch_path(v, &path, e)?
+                    }
+                    other => other,
+                };
+                for (pat, body) in arms {
+                    if let Some(binds) = Self::pat_match(pat, &ev) {
+                        // arm 束縛は match を抜けたら消す (非リーク)。
+                        let (saved_names, saved_len) = {
+                            let f = self.frame();
+                            (f.names.clone(), f.slots.len())
+                        };
+                        for (name, val) in binds {
+                            let f = self.frame_mut();
+                            let i = f.slots.len();
+                            f.slots.push(SlotVal { val });
+                            f.names.insert(name, i);
+                        }
+                        let res = self.exec_block(body);
+                        {
+                            let f = self.frame_mut();
+                            f.names = saved_names;
+                            f.slots.truncate(saved_len);
+                        }
+                        return match res? {
+                            Some(v) => Ok(v),
+                            None => Ok(Val::Unit),
+                        };
+                    }
+                }
+                self.rerr(line, col, "non-exhaustive match (checker bug)".into())
             }
             IrENode::Var(_) | IrENode::Field { .. } => self.read_place(e),
             IrENode::Deref(inner) => {
@@ -747,6 +878,33 @@ mod tests {
         })?;
         let prog = lower(&items).unwrap();
         run(&prog).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn enum_match_runs() {
+        let src = "enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\nfn area(s: Shape) -> f64\n    match s {\n        Point => 0\n        Circle(r) => r\n        Rect { w, h } => w\n    }\nfn main()\n    print(area(Shape.Point))\n    print(area(Shape.Circle(2.0)))\n    print(area(Shape.Rect { w: 3.0, h: 4.0 }))\n    print(Shape.Circle(2.0))\n    print(Shape.Rect { w: 3.0, h: 4.0 })\n";
+        let o = run_src(src).expect("run");
+        // float 表示は既存 print と同じ (`{v}` 形式)。
+        assert_eq!(o.printed[0], "0");
+        assert_eq!(o.printed[1], "2");
+        assert_eq!(o.printed[2], "3");
+        assert_eq!(o.printed[3], "Circle(2)");
+        assert_eq!(o.printed[4], "Rect { w: 3, h: 4 }");
+    }
+
+    #[test]
+    fn match_borrow_runs() {
+        let src = "enum E\n    A(f64)\n    B\nfn f(x: E) -> f64\n    match &x {\n        A(v) => v\n        B => 0\n    }\nfn main()\n    print(f(E.A(5.0)))\n    print(f(E.B))\n";
+        let o = run_src(src).expect("run");
+        assert_eq!(o.printed, vec!["5".to_string(), "0".to_string()]);
+    }
+
+    #[test]
+    fn match_bind_does_not_leak() {
+        // arm 束縛が外側の同名変数を汚さないこと。
+        let src = "enum E\n    A(i32)\n    B\nfn f(e: E) -> i32\n    let r = 10\n    let a = match e {\n        A(r) => r\n        B => 0\n    }\n    r + a\nfn main()\n    print(f(E.A(3)))\n    print(f(E.B))\n";
+        let o = run_src(src).expect("run");
+        assert_eq!(o.printed, vec!["13".to_string(), "10".to_string()]);
     }
 
     #[test]
