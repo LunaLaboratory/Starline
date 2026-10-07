@@ -786,3 +786,17 @@ haru(v1)
 interp (`Val::EnumVal` + tag dispatch) → codegen (`tag` + inline union、
 最大 variant 基準レイアウト) → `examples/enum.lang` → E2E/回帰。
 
+
+### 修正適用と検証 (haru v1, 2026/10/07 16:38-16:45 JST)
+- /home/nekomakura/.xrdp-session.bak に原本を退避。
+- 新しい .xrdp-session は exec dbus-run-session -- gnome-session --session=ubuntu を exec gnome-session --session=ubuntu に変更。加えて:
+  - DBUS_SESSION_BUS_ADDRESS が空なら /run/user//bus を最大10秒待つフォールバック
+  - XAUTHORITY 未設定なら ~/.Xauthority を設定 (xrdp は Xorg -auth .Xauthority とするが環境変数を出さない)
+  - dbus-update-activation-environment --systemd で DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE を user manager へ公開 (= /etc/X11/Xsession.d/20dbus_xdg-runtime 相当)
+- 古い RDP セッション c2 (:10) は loginctl terminate-session c2 で終了。残りは c3(:11) と c4(:12) で、**両方とも旧ファイルで起動済み**なので再ログインまで修正は反映されません。
+- 検証: 新ファイルを :12 のセッション環境で dry-run し、unix:path=/run/user/1000/bus / :12.0 / ~/.Xauthority が正しく伝播することを確認。sh -n も通過。
+- **反映手順**: RDP から 
+ekomakura でログアウト → 再ログイン。ログイン後Activities から Firefox / Thunderbird を起動して確認。
+- 注意: user manager には試験的にインポートした DISPLAY=:12.0 が残っています。次回ログイン時に上書きされます。
+### 追記訂正 (haru v1)
+上記 4 行目の「/run/user//bus」は書き込み時のシェル変数展開ミスです。正しくは「/run/user/ に id -u の値を連結して /bus を付ける」形式 (実行時は `id -u` の展開) で、実体は nekomakura なので /run/user/1000/bus になります。RPI 上の .xrdp-session 実ファイルにはこの形式が正しく入っていることを sh -n と diff で確認済みです。

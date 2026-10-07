@@ -193,3 +193,8 @@
 | 2026/10/07/(utc)/16/52/00 | yukine | lang-wsl-e2e.sh 全7例 ALL OK | ok |
 | 2026/10/07/(utc)/16/39/15 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/00/35/00 | hirune | 実機Docker不在確認・実行基盤選択肢をMEMORY記録 | ok |
+
+| 2026/10/07/(utc)/04:38/00 | haru | firefox起動不能の修正を適用。/home/nekomakura/.xrdp-session を .xrdp-session.bak に退避のうえ書き換え: (1)dbus-run-session を廃止し pam_systemd が渡す DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus を使用 (2)未設定なら /run/user//bus を最大10秒待機するフォールバック (3)XAUTHORITYが未設定なら ~/.Xauthority を明示 (4)dbus-update-activation-environment --systemd でDISPLAY等をuser managerへ公開(Ubuntu標準 20dbus_xdg-runtime 相当)。NW/電源/認証基盤は変更なし | ok |
+| 2026/10/07/(utc)/04:40/00 | haru | 古いRDPセッション c2(display :10、02:39開始)を loginctl terminate-session c2 で終了。Xorg:10 と dbus-run-session 2528 は gone。残りは c3(:11)とc4(:12)だが両方とも旧 .xrdp-session で起動済みのため修正未反映 | ok |
+| 2026/10/07/(utc)/04:42/00 | haru | 検証。書き換えた .xrdp-session を :12 のセッション環境で dry-run 実行し DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus / DISPLAY=:12.0 / XAUTHORITY=/home/nekomakura/.Xauthority が出ることを確認。sh -n もOK。firefox直接起動は user bus 指定で scope生成成功・窓表示・snap内 fc-list:lang=ja=81件 の前回検証済。反映にはRDP再ログインが必要 | ok |
+| 2026/10/07/(utc)/04:45/00 | haru | テスト中に起動したfirefox/snap portalプロセスを終了。user managerのfailed状態(xdg-desktop-portal.service等)をreset。RPI一時ファイル削除。snapd/xrdp/xrdp-sesman すべてactive | ok |

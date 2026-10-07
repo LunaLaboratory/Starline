@@ -67,6 +67,7 @@
 - 2026-10-06: Phase 4続2: 例外処理(throw/try-catch)・関数式/アロー関数・Math/Array/String組み込み拡張を実装。scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262段階導入の土台) を追加
 - 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
 - 2026-10-07: Phase 5続: TS enum (自動採番+逆引き) と `??`/`?.`/`?.()` を実装。オブジェクトの未定義プロパティをJS仕様どおり undefined に修正、Go側は `go build -a` 必須と判明。arm64-check.sh を追加 (aarch64 check 通過)。cargo test 77/77
+- 2026-10-07: Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測。cargo test 76/76
 - 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
 - 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
 - 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
@@ -81,3 +82,4 @@
 - 2026-10-07: enum Phase A-2a — checker (SemTy::Enum・enums 表・構築3形式の検査・match 検査 with pattern coverage・arm 型統一・move 記録・match &x の deref と借用越し束縛制限)。テスト9件追加、cargo test 85/85、E2E 全7例 ALL OK。IR lowering は A-2b。既存の二重 move 検出漏れを SPEC §11.8 に記録 (v0.2 では見送り)。
 - 2026-10-07: [haru](v1) RPI: missing driver 7 packages installed (i2c-tools/raspi-config/v4l-utils/mesa-utils/python3-lgpio/python3-gpiozero/python3-rpi.gpio + deps), apt upgrade 9 items, vscode.list disabled; found the root cause of firefox not starting from the RDP session (`.xrdp-session` uses `dbus-run-session` so the private DBus has no org.freedesktop.systemd1 owner => snap tracking scope cannot be created)
 - 2026-10-07: enum Phase A-2b — IR lowering (IrPattern・EnumCons/Match・enums 表・宣言順 payload・match &x の Borrow 保持)。テスト3件追加、cargo test 88/88、E2E 全7例 ALL OK。実行器 (interp/codegen) は A-3。
+- 2026-10-07: [haru](v1) RPI: firefox launch fix - .xrdp-session no longer wraps GNOME in `dbus-run-session` (the private bus had no `org.freedesktop.systemd1` owner so no snap could start); stale xrdp session :10 terminated
