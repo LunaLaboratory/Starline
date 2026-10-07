@@ -613,6 +613,21 @@ Phase D では既存の `Propagate` IR を残してよい。これは「`?` が 
   計画時の「起動中サービスに触れない」から外れたため cmdlog に明記。
 - 検証: hostapd v2.10 / iw 6.7 / hostapd masked+inactive / xrdp active。
 - 次は上流 STA 接続の実測 (wlan0 での接続確立)。STA 接続は NW 変更を伴うため、実行前に手順を提示して確認を取る。
+
+## 2026/10/07/(utc)/04/10/00 [tsukuyomi](v1) 上流 STA 接続を確立・Station/PLAN.md を作成
+
+- 不要プロファイル `netplan-wlan0-Nyan` を削除 (ユーザー承認済み)。開く AP と同名のため残すと自己接続ループの恐れがあった。
+- STA 接続の v1 が失敗: `sudo -S tee` で keyfile を書いたが、当該 host では sudo が password 不要
+  (`sudo -n true` が rc=0) のため `-S` の stdin 読取りが発生せず、先頭行にパスワードが混入。
+  NM が load 拒否 (rc=10) したため接続できず。混入行は v2 の上書きで除去、一時ファイルも削除。
+  診断出力にパスワードが1回表示された (ファイル・リポジトリ残留なし)。miss相当として cmdlog に記録。
+- v2 (sudo と秘密 stdin を分離: 素の `tee` で /tmp staging → `sudo cp` で配置) で成功。
+- 実測値: 上流 **192.168.137.0/24** (申告の 192.168.0.0/24 と異なる。DHCP のため変動しうる)、
+  wlan0 .124、GW .1、ch11、信号 -46dBm。eth0 の default (metric 100) を維持し wlan0 は待機系 (20600)。
+  wlan0 -I ping で GW へ 2/2 到達。
+- `internet/Station/PLAN.md` v0.1 を作成 (接続方式・実測値・残作業)。
+- AP 網 `10.10.10.0/24` は上流・eth0 のいずれとも重ならないため、DHCP 変動の影響を受けない設計で正しかった。
+- passphrase はリポジトリ・ログに残していない。一時スクリプトは削除済み。
 ## 2026/10/07/(utc)/03/22/01 [yukine](v4) enum Phase A-1 着手 (フロントエンド: lexer/AST/parser/fmt)
 
 前回までの確定 (suzune): enum=payload付きADT・match は式・網羅と到達不能arm は error・

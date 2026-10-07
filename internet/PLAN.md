@@ -249,11 +249,13 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 - [x] hostapd を apt で導入 (2026/10/07: 2:2.10-21ubuntu0.4。sudo は AP 関連のみ許可済み。
   `iw` 6.7 / rfkill / nftables 1.0.9 / wpasupplicant は導入済みを確認。
   brcmfmac43455 firmware は RPi4 用が存在しロード済みのためドライバ導入は不要)
-- [ ] 上流 STA 接続を確立して上流サブネットを実測 (上流 `192.168.0.0/24` は確定済み)
+- [x] 上流 STA 接続を確立して上流サブネットを実測 (2026/10/07 完了。詳細は `internet/Station/PLAN.md`)。
+  実測: 上流 192.168.137.0/24 (申告と異なる。DHCP のため変動しうる)、wlan0 .124、GW .1、
+  信号 -46dBm/ch11。eth0 の default route (metric 100) を維持し、wlan0 は待機系 (metric 20600)
 - [x] AP 網 `10.10.10.0/24` の到達性確認 → 設計上は確定。実機割当は Phase 2 で実施
 - [ ] CA 配布機構の設計 (AP クライアントへの自動配布)
 - [ ] ESP32 向け CA ロード手順の文書化 (firmware 変更用)
-- 成果物: `internet/Station/PLAN.md` に実測値を反映 (未着手)
+- 成果物: `internet/Station/PLAN.md` に実測値を反映 (2026/10/07 作成済み)
 
 ### Phase 2: AP Bringing-up
 
