@@ -218,3 +218,4 @@
 | 2026/10/07/(utc)/17/20/00 | yukine | build 13件の fallout を修正、単一化方向の欠陥を特定し gen→int 束縛に修正 | ok |
 | 2026/10/07/(utc)/17/25/00 | yukine | cargo test 102/102、enum_generic.lang を E2E に追加し全9例 ALL OK | ok |
 | 2026/10/07/(utc)/17/26/13 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
+| 2026/10/07/(utc)/17/28/00 | yukine | interp.rs の add 漏れに気づき追加commit (IrEnumDef ripple 修正)。以後 commit 前に status で残差分を確認する | ok |
