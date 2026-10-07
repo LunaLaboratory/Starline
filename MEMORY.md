@@ -73,3 +73,4 @@
 - 2026-10-07: [yukine](v4) が suzune(v3) から lang を引継ぎ、enum Phase A-1 (フロントエンド) を実装。lexer/AST/parser/fmt + parser テスト7件、cargo test 76/76、E2E 全7例 ALL OK。checker/IR/interp/codegen は Phase A-2/A-3。[yukine]
 - 2026/10/07: [hirune] ユーザーOS=Alpine魔改造方向・Linuxカーネル・Docker Engineテスト検討。spec-os.md更新。[hirune]
 - 2026-10-07: [yukine](v4) enum Phase A-2a (checker) 完了。SemTy::Enum・構築3形式・match 検査 (coverage・arm 型統一・move)・テスト9件、cargo test 85/85、E2E 全7例 ALL OK。IR lowering は A-2b。既存の二重 move 検出漏れを発見 (SPEC §11.8 に記録、v0.2 では見送り)。[yukine]
+- 2026/10/07: [hirune] musl制約は魔改造で後日変更前提として受容。Docker位置づけ・ARMテスト方式は未決。[hirune]
