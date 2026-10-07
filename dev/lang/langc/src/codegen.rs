@@ -286,6 +286,9 @@ impl Codegen {
             }
             IrENode::Char(c) => Ok((format!("{}", *c as u32), t)),
             IrENode::Bool(b) => Ok((if *b { "true".into() } else { "false".into() }, t)),
+            IrENode::EnumCons { .. } | IrENode::Match { .. } => {
+                return self.err(line, col, "enum lowering lands in Phase A-3".into())
+            }
             IrENode::Var(_) | IrENode::Field { .. } => {
                 let a = self.addr_of(e, ctx)?;
                 // `Var` の参照型は addr_of が既に間接参照を解いてポインタを返す。
@@ -1145,6 +1148,17 @@ impl Codegen {
                 }
                 IrENode::Borrow { expr, .. } => scan_e(expr, effs, acc),
                 IrENode::Ok(x) | IrENode::Err(x) => scan_e(x, effs, acc),
+                IrENode::EnumCons { args, .. } => {
+                    for a in args {
+                        scan_e(a, effs, acc);
+                    }
+                }
+                IrENode::Match { scrutinee, arms } => {
+                    scan_e(scrutinee, effs, acc);
+                    for (_, body) in arms {
+                        scan_b(body, effs, acc);
+                    }
+                }
                 _ => {}
             }
         }
@@ -1238,6 +1252,22 @@ impl Codegen {
                 }
                 IrENode::Borrow { expr, .. } => scan_e(expr, bound, outer, out),
                 IrENode::Ok(x) | IrENode::Err(x) => scan_e(x, bound, outer, out),
+                IrENode::EnumCons { args, .. } => {
+                    for a in args {
+                        scan_e(a, bound, outer, out);
+                    }
+                }
+                // match arm の束縛は追跡しない。外側変数と同名なら ctx に余分に
+                // 入るだけ (hoisted fn 側で arm 束縛が shadow するため無害)。
+                IrENode::Match { scrutinee, arms } => {
+                    scan_e(scrutinee, bound, outer, out);
+                    for (_, body) in arms {
+                        // arm 内の束縛は専用 shadow に捨てる (外側 capture 判定に混ぜない)。
+                        // 余分な capture が残っても hoisted 先で shadow されるため無害。
+                        let mut dummy = Vec::new();
+                        scan_b(body, bound, outer, &mut dummy, out);
+                    }
+                }
                 _ => {}
             }
         }

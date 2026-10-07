@@ -184,3 +184,10 @@
 | 2026/10/07/(utc)/03/37/33 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/03/46/00 | haru | firefox起動不能(ユーザー側)的根本原因を特定(調査のみ・実機変更なし)。/home/nekomakura/.xrdp-session が exec dbus-run-session -- gnome-session --session=ubuntu で専用DBus(/tmp/dbus-XXXX)を生成するため、そのバスに org.freedesktop.systemd1 の所有者が居ない。/usr/share/dbus-1/services/org.freedesktop.systemd1.service は ../system-services/ へのsymlinkで Exec=/bin/false のためactivationは必ず Spawn.ChildExited(status 1) で失敗。結果 snap run のtransient scope作成が失敗し(	racking.go: StartTransientUnit failed -> snapd cannot track the started application)、snap-confine が is not a snap cgroup for tag snap.firefox.firefox でexit 1。DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus(systemd user bus、systemd --user PID2511がorg.freedesktop.systemd1を所有)に差し替えると scope作成成功・firefox起動・窓表示・snap内 fc-list:lang=ja=81件 を確認 | ok |
 | 2026/10/07/(utc)/00/30/00 | hirune | musl後日変更前提を受容・MEMORY記録 | ok |
+| 2026/10/07/(utc)/16/34/44 | yukine | Phase A-2b 着手、作業ツリークリーンを確認、ir lowering 規約 (lower_block/scope/expected) を読解 | ok |
+| 2026/10/07/(utc)/16/40/00 | yukine | IrPattern/IrENode::EnumCons/Match/IrProgram.enums/Lower.enums 表を追加 | ok |
+| 2026/10/07/(utc)/16/45/00 | yukine | lower() で enum 表を二周登録、E.V/E.V(args)/E.V{}/match の下ろしと lower_pattern を実装 | ok |
+| 2026/10/07/(utc)/16/48/00 | yukine | interp/codegen の eval に A-3 予告 stub、par walker 2件は正規走査 | ok |
+| 2026/10/07/(utc)/16/50/00 | yukine | IR テスト3件追加、cargo test 88/88 通過 | ok |
+| 2026/10/07/(utc)/16/52/00 | yukine | lang-wsl-e2e.sh 全7例 ALL OK | ok |
+| 2026/10/07/(utc)/16/39/15 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |

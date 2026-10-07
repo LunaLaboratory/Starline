@@ -61,6 +61,8 @@ pub struct IrFn {
 #[derive(Debug, Clone, PartialEq)]
 pub struct IrProgram {
     pub structs: HashMap<String, Vec<(String, SemTy)>>,
+    /// enum 名 → variant 一覧 (名前、payload [(field名?, 型)] の宣言順)。
+    pub enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
     pub fns: Vec<IrFn>,
 }
 
@@ -107,6 +109,16 @@ pub enum IrSNode {
     Expr(IrE),
 }
 
+/// 下ろし済み pattern。`Name` は解決済み (unit variant / 束縛)。
+#[derive(Debug, Clone, PartialEq)]
+pub enum IrPattern {
+    Wild,
+    Bool(bool),
+    Int(i64),
+    Variant { idx: usize, sub: Vec<IrPattern> },
+    Bind(String),
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum IrENode {
     Int(i64),
@@ -143,6 +155,17 @@ pub enum IrENode {
         name: String,
         fields: Vec<(String, IrE)>,
     },
+    /// enum 値の構築。args は宣言順の payload (struct-variant は並べ替え済み)。
+    EnumCons {
+        enum_name: String,
+        variant_idx: usize,
+        args: Vec<IrE>,
+    },
+    /// `match`。arm 本体は IrBlock。pattern 束縛は本体スコープで有効。
+    Match {
+        scrutinee: Box<IrE>,
+        arms: Vec<(IrPattern, IrBlock)>,
+    },
     Range {
         lo: Box<IrE>,
         hi: Box<IrE>,
@@ -155,8 +178,8 @@ pub enum IrENode {
 
 struct Lower {
     structs: HashMap<String, Vec<(String, SemTy)>>,
-    /// enum 名の集合 (Phase A-2b で variant 表へ拡張する)。
-    enum_names: Vec<String>,
+    /// enum 名 → variant 一覧 (checker と同じ形)。
+    enums: HashMap<String, Vec<(String, Vec<(Option<String>, SemTy)>)>>,
     sigs: HashMap<String, (Vec<SemTy>, SemTy)>,
     scopes: Vec<HashMap<String, SemTy>>,
     ret: SemTy,
@@ -166,7 +189,7 @@ impl Lower {
     fn new() -> Self {
         Self {
             structs: HashMap::new(),
-            enum_names: Vec::new(),
+            enums: HashMap::new(),
             sigs: HashMap::new(),
             scopes: vec![HashMap::new()],
             ret: SemTy::Unit,
@@ -206,7 +229,7 @@ impl Lower {
                 _ => {
                     if self.structs.contains_key(n) {
                         Ok(SemTy::Struct(n.clone()))
-                    } else if self.enum_names.contains(n) {
+                    } else if self.enums.contains_key(n) {
                         Ok(SemTy::Enum(n.clone()))
                     } else {
                         self.err(t.line, t.col, format!("unknown type `{n}`"))
@@ -304,6 +327,31 @@ impl Lower {
                 ))
             }
             Expr::Field { base, field } => {
+                // `E.V`: E が enum 名で同名変数束縛がなければ unit variant。
+                // (checker と同じ規則。変数名前空間を優先する)
+                if let Expr::Ident(ename) = &base.node {
+                    if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
+                        match self.enum_variant(ename, field) {
+                            Some((idx, fs)) if fs.is_empty() => {
+                                return Ok(mk(
+                                    IrENode::EnumCons {
+                                        enum_name: ename.clone(),
+                                        variant_idx: idx,
+                                        args: Vec::new(),
+                                    },
+                                    SemTy::Enum(ename.clone()),
+                                ));
+                            }
+                            _ => {
+                                return self.err(
+                                    line,
+                                    col,
+                                    "enum variant shape mismatch (checker bug)".into(),
+                                )
+                            }
+                        }
+                    }
+                }
                 let (ib, bt) = self.lower_expr(base, None)?;
                 let st = match bt {
                     SemTy::Ref { inner, .. } => (*inner).clone(),
@@ -416,12 +464,105 @@ impl Lower {
                         }
                         None => self.err(line, col, format!("unknown function `{n}`")),
                     }
+                } else if let Expr::Field { base, field } = &func.node {
+                    // `E.V(args)`: tuple variant の構築 (checker が形状保証)。
+                    if let Expr::Ident(ename) = &base.node {
+                        if self.enums.contains_key(ename) && self.lookup(ename).is_none() {
+                            let (idx, pts) = match self.enum_variant(ename, field) {
+                                Some((i, fs)) => (i, fs),
+                                None => {
+                                    return self.err(
+                                        line,
+                                        col,
+                                        "enum variant shape mismatch (checker bug)".into(),
+                                    )
+                                }
+                            };
+                            let mut ia = Vec::new();
+                            for (a, (_, pt)) in args.iter().zip(pts.iter()) {
+                                ia.push(self.lower_expr(a, Some(pt))?.0);
+                            }
+                            return Ok(mk(
+                                IrENode::EnumCons {
+                                    enum_name: ename.clone(),
+                                    variant_idx: idx,
+                                    args: ia,
+                                },
+                                SemTy::Enum(ename.clone()),
+                            ));
+                        }
+                    }
+                    self.err(line, col, "cannot call this expression".into())
                 } else {
                     self.err(line, col, "cannot call this expression".into())
                 }
             }
-            Expr::Match { .. } | Expr::EnumStruct { .. } => {
-                self.err(line, col, "enum/match: parsed; IR lowering lands in Phase A-2".into())
+            Expr::Match { scrutinee, arms } => {
+                let (is, it) = self.lower_expr(scrutinee, None)?;
+                // 参照越しはたどる (`match &x`)。束縛は値型で行う
+                // (checker が借用越しの非Copy束縛を拒否済み)。
+                let match_ty = match &it {
+                    SemTy::Ref { inner, .. } => (**inner).clone(),
+                    other => other.clone(),
+                };
+                let mut iarms = Vec::new();
+                let mut mty: Option<SemTy> = None;
+                for arm in arms {
+                    // arm 単位スコープ (非リーク)。lower_block が内側を作る。
+                    self.scopes.push(HashMap::new());
+                    let ipat = self.lower_pattern(&arm.pat, &match_ty)?;
+                    let ib = self.lower_block(&arm.body, expected)?;
+                    self.scopes.pop();
+                    if mty.is_none() {
+                        mty = Some(Self::block_tail_ty(&ib));
+                    }
+                    iarms.push((ipat, ib));
+                }
+                let t = mty.unwrap_or(SemTy::Unit);
+                Ok(mk(
+                    IrENode::Match {
+                        scrutinee: Box::new(is),
+                        arms: iarms,
+                    },
+                    t,
+                ))
+            }
+            Expr::EnumStruct {
+                enum_name,
+                variant,
+                fields,
+            } => {
+                // struct-variant を宣言順に並べ替える (checker が形状保証)。
+                let (idx, decl) = match self.enum_variant(enum_name, variant) {
+                    Some((i, fs)) => (i, fs),
+                    None => {
+                        return self.err(
+                            line,
+                            col,
+                            format!("unknown variant `{enum_name}.{variant}` (checker bug)"),
+                        )
+                    }
+                };
+                let mut ifs = Vec::new();
+                for (dname, dt) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
+                    let (_, fe) = fields
+                        .iter()
+                        .find(|(f, _)| f == dname)
+                        .ok_or_else(|| IrError {
+                            line,
+                            col,
+                            msg: format!("missing field `{dname}` (checker bug)"),
+                        })?;
+                    ifs.push(self.lower_expr(fe, Some(dt))?.0);
+                }
+                Ok(mk(
+                    IrENode::EnumCons {
+                        enum_name: enum_name.clone(),
+                        variant_idx: idx,
+                        args: ifs,
+                    },
+                    SemTy::Enum(enum_name.clone()),
+                ))
             }
             Expr::StructLit { name, fields } => {
                 let mut ifs = Vec::new();
@@ -448,6 +589,104 @@ impl Lower {
                     SemTy::Struct(name.clone()),
                 ))
             }
+        }
+    }
+
+    /// enum の variant を名前で引く (idx、payload [(field名?, 型)])。
+    fn enum_variant(
+        &self,
+        ename: &str,
+        vname: &str,
+    ) -> Option<(usize, Vec<(Option<String>, SemTy)>)> {
+        self.enums.get(ename).and_then(|vs| {
+            vs.iter()
+                .position(|(n, _)| n == vname)
+                .and_then(|i| Some((i, vs.get(i)?.1.clone())))
+        })
+    }
+
+    /// pattern の下ろし。`Name` は unit variant か束縛かに解決する
+    /// (checker と同じ規則)。束縛は現在のスコープに入れる。
+    /// expected は参照外し済みの match 対象型。
+    fn lower_pattern(
+        &mut self,
+        pat: &Sp<Pattern>,
+        expected: &SemTy,
+    ) -> Result<IrPattern, IrError> {
+        let line = pat.line;
+        let col = pat.col;
+        match &pat.node {
+            Pattern::Wild => Ok(IrPattern::Wild),
+            Pattern::Bool(b) => Ok(IrPattern::Bool(*b)),
+            Pattern::Int(v) => Ok(IrPattern::Int(*v)),
+            Pattern::Name(n) => {
+                if let SemTy::Enum(e) = expected {
+                    if let Some((i, fs)) = self.enum_variant(e, n) {
+                        if fs.is_empty() {
+                            return Ok(IrPattern::Variant {
+                                idx: i,
+                                sub: Vec::new(),
+                            });
+                        }
+                    }
+                }
+                self.bind(n.clone(), expected.clone());
+                Ok(IrPattern::Bind(n.clone()))
+            }
+            Pattern::Variant { name, sub } => {
+                let (idx, fields) = match expected {
+                    SemTy::Enum(e) => match self.enum_variant(e, name) {
+                        Some((i, fs)) => (i, fs),
+                        None => {
+                            return self.err(line, col, format!("unknown variant `{e}.{name}`"))
+                        }
+                    },
+                    _ => return self.err(line, col, "variant pattern for non-enum".into()),
+                };
+                // tuple payload のみ (checker が形状保証)。
+                let mut isub = Vec::new();
+                for (s, (_, t)) in sub.iter().zip(fields.iter()) {
+                    isub.push(self.lower_pattern(s, t)?);
+                }
+                Ok(IrPattern::Variant { idx, sub: isub })
+            }
+            Pattern::StructVariant { name, fields } => {
+                let (idx, decl) = match expected {
+                    SemTy::Enum(e) => match self.enum_variant(e, name) {
+                        Some((i, fs)) => (i, fs),
+                        None => {
+                            return self.err(line, col, format!("unknown variant `{e}.{name}`"))
+                        }
+                    },
+                    _ => return self.err(line, col, "variant pattern for non-enum".into()),
+                };
+                // 宣言順に並べ替える (checker が全フィールド存在を保証)。
+                let mut isub = Vec::new();
+                for (dname, dt) in decl.iter().filter_map(|(n, t)| n.as_ref().map(|x| (x, t))) {
+                    let (_, s) = fields
+                        .iter()
+                        .find(|(f, _)| f == dname)
+                        .ok_or_else(|| IrError {
+                            line,
+                            col,
+                            msg: format!("missing field `{dname}` in pattern (checker bug)"),
+                        })?;
+                    isub.push(self.lower_pattern(s, dt)?);
+                }
+                Ok(IrPattern::Variant { idx, sub: isub })
+            }
+        }
+    }
+
+    /// ブロック末尾式の型 (match 式全体の型付け用。空は Unit)。
+    fn block_tail_ty(b: &IrBlock) -> SemTy {
+        match b.stmts.last() {
+            Some(s) => match &s.node {
+                IrSNode::Expr(e) => e.ty.clone(),
+                IrSNode::Return(_) => SemTy::Never,
+                _ => SemTy::Unit,
+            },
+            None => SemTy::Unit,
         }
     }
 
@@ -661,11 +900,40 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
             }
             l.structs.insert(s.name.clone(), fs);
         }
-        // enum 名だけ先に集める (型注釈の前方参照のため。variant 表は A-2b)。
+        // enum 名を先に集める (前方参照のため)。
         if let Item::Enum(e) = it {
-            if !l.enum_names.contains(&e.name) {
-                l.enum_names.push(e.name.clone());
+            if !l.enums.contains_key(&e.name) {
+                l.enums.insert(e.name.clone(), Vec::new());
             }
+        }
+    }
+    // enum payload を解決する (struct 解決の後なので struct 参照可)。
+    // 空Vecが未処理の印 (parser が空 enum を拒否するため、非空=処理済み)。
+    for it in items {
+        if let Item::Enum(e) = it {
+            let pending = l.enums.get(&e.name).is_some_and(|v| v.is_empty());
+            if !pending {
+                continue;
+            }
+            let mut vs = Vec::new();
+            for v in &e.variants {
+                let mut fs = Vec::new();
+                match &v.payload {
+                    VariantPayload::Unit => {}
+                    VariantPayload::Tuple(tys) => {
+                        for t in tys {
+                            fs.push((None, l.resolve_ty(t)?));
+                        }
+                    }
+                    VariantPayload::Struct(flds) => {
+                        for (n, t) in flds {
+                            fs.push((Some(n.clone()), l.resolve_ty(t)?));
+                        }
+                    }
+                }
+                vs.push((v.name.clone(), fs));
+            }
+            l.enums.insert(e.name.clone(), vs);
         }
     }
     for it in items {
@@ -716,6 +984,7 @@ pub fn lower(items: &[Item]) -> Result<IrProgram, IrError> {
     }
     Ok(IrProgram {
         structs: l.structs,
+        enums: l.enums,
         fns,
     })
 }
@@ -737,6 +1006,104 @@ mod tests {
     fn hello_lower() {
         let p = ir("fn main()\n    print(\"hi\")\n");
         assert_eq!(p.fns.len(), 1);
+    }
+
+    #[test]
+    fn enum_cons_lower() {
+        let src = "enum Shape\n    Point\n    Circle(f64)\n    Rect { w: f64, h: f64 }\nfn main()\n    let c = Shape.Circle(1.0)\n    let p = Shape.Point\n    let r = Shape.Rect { h: 2.0, w: 1.0 }\n    print(1)\n";
+        let p = ir(src);
+        // enums 表。
+        let sh = p.enums.get("Shape").expect("enums table");
+        assert_eq!(sh.len(), 3);
+        assert_eq!(sh[0].0, "Point");
+        let main = p.fns.iter().find(|f| f.name == "main").unwrap();
+        let init = |i: usize| -> &IrE {
+            match &main.body.stmts[i].node {
+                IrSNode::Let { init, .. } => init,
+                s => panic!("expected let, got {s:?}"),
+            }
+        };
+        match &init(0).node {
+            IrENode::EnumCons {
+                enum_name,
+                variant_idx,
+                args,
+            } => {
+                assert_eq!(enum_name, "Shape");
+                assert_eq!(*variant_idx, 1);
+                assert_eq!(args.len(), 1);
+            }
+            n => panic!("expected EnumCons, got {n:?}"),
+        }
+        match &init(1).node {
+            IrENode::EnumCons {
+                variant_idx, args, ..
+            } => {
+                assert_eq!(*variant_idx, 0);
+                assert!(args.is_empty());
+            }
+            n => panic!("expected EnumCons, got {n:?}"),
+        }
+        // struct-variant は宣言順 (w, h) に並べ替えられる。値は 1.0, 2.0 の順。
+        match &init(2).node {
+            IrENode::EnumCons {
+                variant_idx, args, ..
+            } => {
+                assert_eq!(*variant_idx, 2);
+                assert_eq!(args.len(), 2);
+                assert!(matches!(&args[0].node, IrENode::Float(v) if *v == 1.0));
+                assert!(matches!(&args[1].node, IrENode::Float(v) if *v == 2.0));
+            }
+            n => panic!("expected EnumCons, got {n:?}"),
+        }
+    }
+
+    #[test]
+    fn match_lower() {
+        let src = "enum E\n    A\n    B(i32)\nfn f(x: E) -> i32\n    match x {\n        A => 1\n        B(v) => v\n    }\nfn main()\n    print(1)\n";
+        let p = ir(src);
+        let f = p.fns.iter().find(|f| f.name == "f").unwrap();
+        match &f.body.stmts[0].node {
+            IrSNode::Expr(e) => match &e.node {
+                IrENode::Match { scrutinee, arms } => {
+                    assert!(matches!(&scrutinee.node, IrENode::Var(_)));
+                    assert_eq!(arms.len(), 2);
+                    assert!(matches!(&arms[0].0, IrPattern::Variant { idx: 0, .. }));
+                    match &arms[1].0 {
+                        IrPattern::Variant { idx, sub } => {
+                            assert_eq!(*idx, 1);
+                            assert!(matches!(sub[0], IrPattern::Bind(_)));
+                        }
+                        q => panic!("expected variant pattern, got {q:?}"),
+                    }
+                    // B(v) => v の本体は束縛を読む。
+                    match &arms[1].1.stmts[0].node {
+                        IrSNode::Expr(b) => assert!(matches!(&b.node, IrENode::Var(_))),
+                        s => panic!("expected expr body, got {s:?}"),
+                    }
+                }
+                n => panic!("expected Match, got {n:?}"),
+            },
+            s => panic!("expected expr, got {s:?}"),
+        }
+    }
+
+    #[test]
+    fn match_borrow_lower() {
+        // `match &x` は scrutinee が Borrow のまま下りる (A-3 で参照越しに読む)。
+        let src = "enum E\n    A(f64)\n    B\nfn f(x: E) -> f64\n    match &x {\n        A(v) => v\n        B => 0\n    }\nfn main()\n    print(1)\n";
+        let p = ir(src);
+        let f = p.fns.iter().find(|f| f.name == "f").unwrap();
+        match &f.body.stmts[0].node {
+            IrSNode::Expr(e) => match &e.node {
+                IrENode::Match { scrutinee, arms } => {
+                    assert!(matches!(&scrutinee.node, IrENode::Borrow { .. }));
+                    assert_eq!(arms.len(), 2);
+                }
+                n => panic!("expected Match, got {n:?}"),
+            },
+            s => panic!("expected expr, got {s:?}"),
+        }
     }
 
     #[test]

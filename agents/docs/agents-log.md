@@ -753,3 +753,36 @@ haru(v1)
 - 	hunderbird snap も同一原因で起動不可。検証: 現在のセッション bus で org.freedesktop.DBus.Peer.Ping → Spawn.ChildExited。
 - ~/.xrdp-session と /etc/xrdp/startwm.sh の mtime は 2026-10-05 19:07 で同一の作业由来と見られます。startwm.sh は exec /home/nekomakura/.xrdp-session に書き換えられており、Ubuntu stock ではありません。
 - GDM 経由のログイン (gdm user, XDG_RUNTIME_DIR=/run/user/124) も private bus を使いますが、影響を受けるのは snap 起動のみです。
+## 2026/10/07/(utc)/16/39/15 [yukine](v4) enum Phase A-2b 完了 (IR lowering)
+
+### 実装内容 (ir.rs)
+
+- `IrPattern` (Wild/Bool/Int/Variant{idx,sub}/Bind) を新設。`Name` は下ろす側で
+  unit variant か束縛かに解決する (checker と同じ規則)。
+- `IrENode::EnumCons { enum_name, variant_idx, args }` と
+  `IrENode::Match { scrutinee, arms }` を新設。args は宣言順 payload
+  (struct-variant は並べ替え済み)。
+- `IrProgram.enums` 表 + `Lower.enums` 表。`lower()` で二周登録
+  (名前先行→payload 解決)。A-2a の `enum_names` は表に置換。
+- 下ろし: `E.V` (unit) / `E.V(args)` (tuple、payload 型を expected に渡す) /
+  `E.V { ... }` (struct、宣言順に並べ替え) / `match` (arm 単位スコープ、
+  本体に expected を通す)。`match &x` は scrutinee が Borrow のまま下りる。
+- match 式全体の型は先頭 arm の末尾式型 (`block_tail_ty`。空は Unit、return は Never)。
+  checker が全 arm 統一済みのため代表でよい。
+- 変数名前空間は checker と同じく優先する (`E.V` の E が変数なら field access 扱い)。
+- interp/codegen の eval には Phase A-3 予告の error stub。
+  codegen の par walker (`collect_free_vars`/`body_effect`) は正規走査。
+  match arm の束縛は専用 shadow に捨てる (余分な capture が残っても hoisted 先で
+  shadow されるため無害、と注記)。
+
+### 検証
+
+- WSL内 `cargo test` 85 → 88 (+3 IR テスト:
+  EnumCons 下ろしと宣言順並べ替え・Match 下ろしと束縛・Borrow scrutinee)。
+- `lang-wsl-e2e.sh` 全7例 ALL OK。enum プログラムは実行器 stub で止まる (A-3 で開通)。
+
+### 次 (Phase A-3)
+
+interp (`Val::EnumVal` + tag dispatch) → codegen (`tag` + inline union、
+最大 variant 基準レイアウト) → `examples/enum.lang` → E2E/回帰。
+

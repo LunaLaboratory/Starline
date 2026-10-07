@@ -343,6 +343,9 @@ impl<'a> Interp<'a> {
                     None => self.rerr(line, col, format!("unknown variable `{n}`")),
                 }
             }
+            IrENode::EnumCons { .. } | IrENode::Match { .. } => {
+                self.rerr(line, col, "enum execution lands in Phase A-3".into())
+            }
             IrENode::Var(_) | IrENode::Field { .. } => self.read_place(e),
             IrENode::Deref(inner) => {
                 let v = self.eval(inner)?;
