@@ -18,6 +18,7 @@ npx.cmd -y obsidian-mcp@2 doctor --vault alice=C:\Users\neko-\OneDrive\ドキュ
 
 MCP経由では `list_mcp_resources` / `read_mcp_resource` (server: `obsidian`) で読む。
 設定変更後はセッション再起動 (またはMCP再読込) が必要。
+記述規約は `.agents/skills/obsidian-md/SKILL.md` に従う。
 
 ## 注意
 
