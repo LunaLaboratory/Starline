@@ -72,6 +72,7 @@
 - 2026-10-07: 上流STA接続を確立 (wlan0: 192.168.137.124/24・GW .1・ch11・-46dBm)。上流サブネット実測は192.168.137.0/24 (当時はテスト用隔離APのため。本番では変わりうる)。eth0のdefault維持・wlan0は待機系。不要プロファイルnetplan-wlan0-Nyanは削除。`internet/Station/PLAN.md` v0.1を作成。[tsukuyomi]
 - 2026-10-07: AGENTS.mdに制約13を追記 (sudoと秘密stdinの分離ノウハウ。再編でAGENTS.md自体は更新されたが知見はcmdlog/misslogに残る)。Phase 1完了 (`internet/Proxy/CA-DESIGN.md`・`ESP32-CA.md` v0.1を作成)。[tsukuyomi]
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成。STA復帰時の同時稼働検証・ch追従・手動接続テストは残件。[tsukuyomi]
+- 2026-10-09: internet/ iPhone 16 実機テスト成功。WPA2認証・DHCP払い出し (.100/.101、MACローテーション)・ping 3/3応答 (TTL64) でL2+L3確認。「インターネット未接続」表示は想定内 (NAT/DNS未実装)。throwaway DHCPは継続稼働中。[tsukuyomi]
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
 - 2026-10-07: [yukine](v4) が suzune(v3) から lang を引継ぎ、enum Phase A-1 (フロントエンド) を実装。lexer/AST/parser/fmt + parser テスト7件、cargo test 76/76、E2E 全7例 ALL OK。checker/IR/interp/codegen は Phase A-2/A-3。[yukine]
@@ -85,3 +86,4 @@
 - 2026-10-07: [yukine](v4) enum Phase B (generic enum) 完了。型パラメータ・値推論・単相化 codegen、cargo test 102/102、E2E 全9例 ALL OK。作業中に4ファイルの未commit変更が消失するインシデント発生 (原因不明、復旧済み、agents-log に記録)。次は Phase C (Result ADT 化)。[yukine]
 - 2026/10/07: [hirune] Alpine未導入を確認(Docker daemon停止中・image確認不可)。導入時はDocker起動→alpine pullから。[hirune]
 - 2026/10/07: [hirune] alpine:3.21 pull済み(12.2MB・digest ce64758a)・起動確認(3.21.8/x86_64)。Docker daemonは既稼働。[hirune]
+- 2026-10-08: [yukine](v4) enum Phase C1 (prelude+登録検証) 完了。core/prelude.lang・driver 注入・sweep 推論・result/show 移行、cargo test 107/107、E2E 全9例 ALL OK。ユーザー再編 (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。[yukine]

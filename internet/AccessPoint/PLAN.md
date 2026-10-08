@@ -26,6 +26,15 @@ v0.1 / 2026/10/08/(utc)/23/45/00 / tsukuyomi(v1)
 | beacon | int 100、dtim 2 |
 | 接続端末数 | 0 (検証時点) |
 
+## 5. iPhone 実機テスト結果 (2026/10/09)
+
+- 端末: iPhone 16 / iOS 18。WPA2 認証成功、DHCP で IP 取得。
+- iOS の MAC ローテーションにより2リース (.100→stale、.101→使用中)。
+- `all_sta` で AUTH+ASSOC+AUTHORIZED、WPA2 CCMP、rx/tx 双方向パケットを確認。
+- RPi から 10.10.10.101 へ ping 3/3 応答 (TTL=64)。L2+L3 検証完了。
+- iPhone 側の「インターネット未接続」表示は想定内 (NAT/DNS 未実装のため)。
+- throwaway DHCP (`ap-dhcp-test` service) は継続稼働中。Phase 4 の Rust 実装時に停止・置換する。
+
 **注意**: 初回起動時は phy 残留状態で ch5 になっていた。hostapd 再起動で ch11 に正規化。
 起動直後に `iw dev ap0 info` でチャネルを確認すること。
 

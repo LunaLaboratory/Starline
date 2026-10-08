@@ -880,18 +880,6 @@ codegen (codegen.rs):
 - 作業ツリーの状態: hostfs.js / bridge.c (2aac103で追加) および internet/Proxy/CA-DESIGN.md / ESP32-CA.md が作業ツリーから削除済み (未コミット・実行者不明)。agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されている (未コミット)。dev/lang・internet・agents/docs に他セッション由来とみられる未コミット変更が多数あり、単一ワークツリーを複数セッションが共有している模様。
 - 対応: AGENTS.md 則3 (迷いは確認)・則7 (他領域に干渉しない) に従い、当セッションの Phase 3 実装 (fs/process・argv受渡し・tests 80/80・e2e 7例一致まで検証済み) はコミットせず作業ツリーに保持したまま作業を停止する。誤って他者作業を取り込まないよう `git add`/`git commit` は行わない。
 - 相談: (a) どちらの Phase 3 設計を採用するか (当セッション案 / 2aac103案 / 統合案)、(b) 同一名 [natsune](v4) の重複をどう整理するか、(c) 削除済みファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) の扱い、についてユーザー指示を求める。
-
-### 復旧と犯人捜査 (ユーザー指示: 復旧実施・他セッション調査)
-
-- 復旧: `git checkout HEAD -- <4ファイル>` で hostfs.js / bridge.c / CA-DESIGN.md / ESP32-CA.md を復旧。git status でクリーン確認済み。
-- 犯人捜査の結果:
-  1. `2aac103` の author timestamp は 17:03:15、reflog の commit 時刻は 17:04:01。
-  2. プロセス一覧に `codex` (PID 25544, 起動 16:31:32) が存在。これは当セッション (OpenCode) とは別のセッション。
-  3. yukine(v4) の agents-log 17:05 に「消失を検出: 4ファイルが HEAD に戻り B 変更喪失」とあり、**同じ HEAD 巻き戻りが他セッションでも発生している**。
-  4. 削除された 4ファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) は 2aac103 が追加したものと、tsukuyomi が追加したもの。これらが作業ツリーから消えたのは、HEAD への git 操作 (checkout/reset等) によるものと推定。
-  5. agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されていた。これも同じ git 操作の副次作用。
-- 結論: **同一ワークツリーを複数セッション (OpenCode + Codex) が共有しており、Codex 側セッションが git 操作 (commit/checkout) を行ったことで、他セッションの未コミット変更が巻き戻された**。犯人は Codex セッション (PID 25544) の git 操作と推定されるが、直接的な証拠 (コマンドログ) はない。
-- 保全: 当セッションの Phase 3 実装は `2fa37d9` として safety commit 済み。他セッションの未コミット変更には一切触れていない。
 ## 2026/10/07/(utc)/17/26/13 [yukine](v4) enum Phase B 完了 (generic enum) + 作業消失インシデントからの復旧
 
 ### インシデント報告 (事実のみ)
@@ -961,4 +949,76 @@ codegen:
 - C: `Result[T,E]` を通常 enum として登録。方法 (prelude 注入か source 定義か)
   は着手時に決める (現時点で `Result` は builtin のまま)。
 - D: `?` を新 Result に接続。E: 旧 builtin 撤去。F: 全回帰。
+
+## 2026/10/08/(utc)/23/45/00 [tsukuyomi](v1) Phase 2 AP 起動検証 (ap0 AP-ENABLED)
+
+- 再編後の新パスで復帰。internet/ 配下と .agents/docs/ の記録は保全されていた。
+- STA は切断中 (上流テスト AP が不在。NM rescan で該当 SSID なし)。AP 単体起動で検証。
+- ap0 仮想 I/F 方式で起動: `iw interface add ap0 type __ap` → link up → NM unmanaged →
+  hostapd.conf 配置 (stdin staging 分離パターン、root 600) → `hostapd -B`。全て rc=0。
+- 初回は phy 残留で ch5 になったため、ctrl_interface 追加版 conf で再起動し ch11 に正規化。
+  `hostapd_cli status` state=ENABLED、num_sta=0、beacon int 100。
+- `internet/AccessPoint/PLAN.md` v0.1 を作成。残りは STA 復帰時の同時稼働検証・
+  ch追従ロジック・ユーザー側の手動接続テスト。
+- passphrase はリポジトリ・ログに残していない。一時スクリプトは削除済み。
+## 2026/10/08/(utc)/23/42/37 [yukine](v4) Phase C1 完了 + 再編対応 (prelude・登録検証・移行・sweep)
+
+### ユーザー再編への追随
+
+- 作業中に `dev/lang/` → `dev/lang-language/`、`agents/` ⇄ `.agents/` が切り替わった。
+  ユーザー確認済み (再編はユーザー実施)。新パスで続行。
+- 消失なしを確認 (マーカー grep 全 OK)。E2E/単体テストのパスを新配置に更新。
+- AGENTS.md のパス規約はユーザー更新済み (2026/10/08再編の注記あり)。
+
+### 実装内容 (Phase C1: prelude + 登録検証)
+
+- `dev/lang-language/core/prelude.lang` を新設:
+  `enum Result[T, E] { Ok(T)  Err(E) }` を通常の generic enum として定義。
+- driver (main.rs) が prelude を `include_str!` で埋め込み、parse 後に Item 連結
+  して check 以降に渡す。`--ast`/`--fmt` は素通し (行番号ずれなし)。
+  `Result` の二重定義は既存の duplicate type name error で弾かれる。
+- テスト (checker/ir/codegen): prelude 連結ヘルパで `Result.Ok`/`Result.Err` の
+  構築・match・注釈・単相化レイアウト (`%E.Result.i32.E`) を検証。
+
+### 推論設計の確定 (sweep 方式)
+
+- 尾式 `Result.Ok(x)` が `expected=None` で来るため、構築時 pin では
+  後続単一化 (tail↔戻り値注釈) の前に誤って error になる。
+- 方針転換: 構築時は解決のみ (整数既定・未確定残し)、check_fn 末の
+  `sweep_free_generics` で残存 free InferGen を注釈要求 error にする。
+- 副次修正: `unify(?int, ?gen)` が int→gen に束縛して int 側の情報を失っていた。
+  `InferGen×InferInt` の組は gen→int に寄せる arm を追加 (既存テスト全通過)。
+- `None` 単体など本当に曖昧なものだけが sweep で error になる。
+
+### デバッグ2件 (同ターン内)
+
+1. show.lang も旧 builtin 使用者だった (注釈 Enum × 値 Generic の不一致)。
+   result.lang と同じく ADT 形に移行。
+2. result MISMATCH は stale object の phantom だった。`lang-wsl-check.py` が
+   旧パス (dev/lang) の glob 空振りで無言成功し、古い .o で link していた。
+   check.py の ROOT を新パスにし、0件時は loud failure にした。
+   (codegen バグはなし。E2E 全9例 ALL OK で確認)
+
+### 検証
+
+- WSL内 `cargo test` 107/107。E2E 全9例 ALL OK (result/show は ADT 移行後)。
+- `examples/result.lang` / `show.lang` を ADT 形に移行 (構築+match)。
+  `?` は旧 builtin のまま (C2 で接続)。
+
+### 次 (Phase C2)
+
+- checker/IR の Propagate を Enum-Result に拡張 (`?` の意味論検査)。
+- IR lowering で `match` への desugar
+  (`Ok(v) => v` / `Err(e) => return Err(e)`、後者は enclosing 戻り値型で構築)。
+- result.lang の `?` 使用例を追加し E2E。
+
+## 2026/10/09/(utc)/00/20/00 [tsukuyomi](v1) iPhone 実機テスト成功 (L2+L3)
+
+- iPhone 16/iOS 18 が AP に接続し、throwaway DHCP で IP を取得した。
+- DHCP ジャーナルで OFFER/ACK を確認 (.100 と .101 の2リース。iOS の MAC ローテーションによる)。
+- `all_sta` で AUTH+ASSOC+AUTHORIZED、WPA2 CCMP、rx/tx 双方向パケットを確認。
+- RPi から 10.10.10.101 へ ping 3/3 応答 (TTL=64)。.100 は stale (ARP FAILED)。
+- iPhone 側の「インターネット未接続」表示は想定内 (NAT/DNS 未実装のため)。
+- throwaway DHCP (`ap-dhcp-test` service) は継続稼働中。Phase 4 の Rust 実装時に停止・置換する。
+- Phase 2 の成果物「手動接続テスト成功」を達成。残りは STA 復帰時の同時稼働検証と ch追従ロジック。
 
