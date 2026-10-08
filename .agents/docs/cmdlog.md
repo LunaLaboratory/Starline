@@ -225,3 +225,4 @@
 | 2026/10/08/(utc)/23/35/00 | tsukuyomi | sudo事前記録 (制約9): 対象=Phase 2 AP bring-up (ap0仮想I/F作成・hostapd.conf配置・hostapd起動)。理由=internet/ Phase 2のAPモード起動検証。影響範囲=wlan0/ap0のみ (STAは現状切断中)。eth0 (SSH経路) には触れない。SSID/passphraseはstdin経由のみ。hostapdは手動daemon起動 (service化しない) | planned |
 | 2026/10/08/(utc)/23/40/00 | tsukuyomi | 上流AP不在を確認 (NM rescanに該当SSIDなし)。AP単体起動で検証する方針。ap0作成・link up・NM unmanaged・hostapd.conf配置 (staging分離パターン)・hostapd -B起動まで全てrc=0。ap0 type AP・SSID beacon・AP-ENABLED | ok |
 | 2026/10/08/(utc)/23/42/00 | tsukuyomi | 修正: 初回起動がch5 (phy残留) のため、ctrl_interface追加版confで再起動。hostapd_cli status state=ENABLED・ch11 (2462MHz)・num_sta=0を確認。一時スクリプトは削除済み。internet/AccessPoint/PLAN.md v0.1を作成 | ok |
+| 2026/10/08/(utc)/23/50/00 | hirune | Obsidian MCP接続: obsidian-mcp@2 doctor OK(vault alice読書可)、opencode.jsonにobsidian追加、.agents/skills/obsidian/SKILL.md作成 | ok |

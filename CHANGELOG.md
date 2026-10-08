@@ -3,6 +3,7 @@
 ## Unreleased
 
 - 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設 (comet.md)、`dev/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
+- 2026-10-08: [hirune] Obsidian保管庫AliceとMCP接続 (obsidian-mcp@2、vault id=alice)。`.agents/skills/obsidian/SKILL.md` を作成。設定反映には再起動が必要
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
@@ -88,3 +89,4 @@
 - 2026-10-07: [haru](v1) RPI: firefox launch fix - .xrdp-session no longer wraps GNOME in `dbus-run-session` (the private bus had no `org.freedesktop.systemd1` owner so no snap could start); stale xrdp session :10 terminated
 - 2026-10-07: enum Phase A-3 — 実行器 (interp EnumVal・codegen tag+inline union・match の switch dispatch・print 表示・examples/enum.lang)。テスト94/94、E2E 全8例 ALL OK。Phase A (非ジェネリック enum+match) 完了。次は Phase B (generic enum)。
 - 2026-10-07: enum Phase B — generic enum (`enum Option[T]`・型引数・値推論・codegen 単相化・examples/enum_generic.lang)。テスト102/102、E2E 全9例 ALL OK。作業消失インシデントから復旧 (agents-log に記録)。次は Phase C (Result ADT 化)。
+- 2026-10-08: enum Phase C1 — prelude (core/prelude.lang の Result[T,E] を通常 enum として注入) + 登録検証テスト。推論は sweep 方式に確定。result/show 例を ADT 形に移行。テスト107/107、E2E 全9例 ALL OK。ユーザー再編の新パス (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。

@@ -961,3 +961,10 @@ codegen:
 - `internet/AccessPoint/PLAN.md` v0.1 を作成。残りは STA 復帰時の同時稼働検証・
   ch追従ロジック・ユーザー側の手動接続テスト。
 - passphrase はリポジトリ・ログに残していない。一時スクリプトは削除済み。
+
+## 2026/10/08/(utc)/23/50/00 [hirune](v2) Obsidian MCP 接続
+
+- 保管庫 Alice (リポジトリルート) と MCP を接続。`obsidian-mcp@2` を採用 (ファイル直操作、Obsidian起動不要)。
+- `doctor` で読書可を確認。`opencode.json` に obsidian エントリ追加 (vault id=alice)。
+- `.agents/skills/obsidian/SKILL.md` を作成。設定反映にはセッション再起動が必要。
+- npx.ps1 は実行ポリシーで不可のため npx.cmd を使用 (skillに記録)。
