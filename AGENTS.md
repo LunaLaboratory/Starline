@@ -27,6 +27,13 @@
 - 独自言語 (Lang): `dev/lang-language/`
 - 独自OS (CometOS): `dev/cometos/`
 
+## Obsidian (保管庫 Alice)
+
+- 保管庫 = リポジトリルート (`.obsidian/` あり)。MCPサーバー `obsidian-mcp@2` で接続 (vault id=`alice`)。
+- 詳細は `.agents/skills/obsidian/SKILL.md`。設定は `~/.config/opencode/opencode.json` の `obsidian` エントリ。
+- 保管庫への書込は厳格運用: 秘密情報禁止、UTF-8(BOMなし)、commit前に文字化け検査、md記述規約に従う。
+- md記述規約はユーザーと協議して定め、`.agents/skills/obsidian/` にskillとして残す。
+
 ## agents領域
 
 - `.agents/` はエージェントが自由に使用可能な領域。

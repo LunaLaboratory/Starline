@@ -226,3 +226,4 @@
 | 2026/10/08/(utc)/23/40/00 | tsukuyomi | 上流AP不在を確認 (NM rescanに該当SSIDなし)。AP単体起動で検証する方針。ap0作成・link up・NM unmanaged・hostapd.conf配置 (staging分離パターン)・hostapd -B起動まで全てrc=0。ap0 type AP・SSID beacon・AP-ENABLED | ok |
 | 2026/10/08/(utc)/23/42/00 | tsukuyomi | 修正: 初回起動がch5 (phy残留) のため、ctrl_interface追加版confで再起動。hostapd_cli status state=ENABLED・ch11 (2462MHz)・num_sta=0を確認。一時スクリプトは削除済み。internet/AccessPoint/PLAN.md v0.1を作成 | ok |
 | 2026/10/08/(utc)/23/50/00 | hirune | Obsidian MCP接続: obsidian-mcp@2 doctor OK(vault alice読書可)、opencode.jsonにobsidian追加、.agents/skills/obsidian/SKILL.md作成 | ok |
+| 2026/10/08/(utc)/23/55/00 | hirune | AGENTS.mdにObsidian節追加、md規約の協議開始 | ok |
