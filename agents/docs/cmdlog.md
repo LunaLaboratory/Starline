@@ -238,6 +238,8 @@
 | 2026/10/09/(utc)/00/05/00 | tsukuyomi | iPhone接続失敗の調査: hostapdはENABLED・all_sta空。syslogに2回のassoc+WPA handshake completed (RSN) 成功後、35秒/131秒でdisassoc。L2/WPA2は成功、DHCP不在によるiOSの切断と特定。対策=throwaway DHCP (ap0限定) で先行検証、Phase 4のRust実装は別途 | noted |
 | 2026/10/09/(utc)/00/10/00 | tsukuyomi | throwaway DHCPを投入 (Python stdlibのみ・/tmp配置・リポジトリ外)。SO_BINDTODEVICEでap0:67に限定 (ssで0.0.0.0%ap0:67を確認)。pool .100-.199・GW/DNS 10.10.10.1。transient service ap-dhcp-testで起動・active確認。nohup方式はexec chで失敗したためsystemd-runに変更 | ok |
 | 2026/10/09/(utc)/00/15/00 | tsukuyomi | iPhone実機テスト成功。DHCPで.100/.101を払い出し (iOSのMACローテーションで2リース)。all_staでASSOC+AUTHORIZED・WPA2 CCMP・rx/tx双方向を確認。ping 10.10.10.101に3/3応答 (TTL64)。.100はstale (ARP FAILED)。「インターネット未接続」表示は想定内 (NAT/DNS未実装)。L2+L3検証完了 | ok |
+| 2026/10/09/(utc)/00/25/00 | tsukuyomi | sudo事前記録 (制約9): 対象=Phase 3 (ip_forward有効化・nft NAT+forward・ap_isolate)。理由=AP分離とNAT基盤の構築。影響範囲=転送系のみ。既存通信 (eth0管理・wlan0 STA・iPhone接続中) は維持される設計。hostapd再起動なし (ap_isolateはlive set)。iPhoneは接続中 (190秒経過) のため切断を伴う操作はしない | planned |
+| 2026/10/09/(utc)/00/30/00 | tsukuyomi | Phase 3適用: ap_isolate=1をlive set (getは非対応のため2端末検証は残件)。ip_forward=1 (sysctl.dで永続化)。nft table inet alice (forwardはestablished+ap0→wlan0のみ許可・他drop、postroutingでoifname wlan0にmasquerade)。hostapd.confにもap_isolate=1を反映 (staging分離パターン)。iPhoneは接続維持。ping不通は画面OFFと推定 (ARP REACHABLE・stationカウンタ増加中。OUTPUT経路のためforward規則の影響外) | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | 再編後の内容無事をgrep検証、全ファイル intact を確認 | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | cargo test 107/107、E2E 全9例 ALL OK (新パス) | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | result MISMATCH を調査 → stale object の phantom と確定、check.py 修正で解消 | ok |

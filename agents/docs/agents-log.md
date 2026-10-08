@@ -1022,3 +1022,12 @@ codegen:
 - throwaway DHCP (`ap-dhcp-test` service) は継続稼働中。Phase 4 の Rust 実装時に停止・置換する。
 - Phase 2 の成果物「手動接続テスト成功」を達成。残りは STA 復帰時の同時稼働検証と ch追従ロジック。
 
+## 2026/10/09/(utc)/00/35/00 [tsukuyomi](v1) Phase 3 ルール基盤を適用 (NAT+AP分離)
+
+- `ip_forward=1` (即時+永続化)、nft `table inet alice` (forward 制限 + wlan0 masquerade) を適用。
+  ルールは `/etc/alice-nftables.nft` に保存。再起動後の再現は手動 (Phase 9 で unit 化)。
+- `ap_isolate=1` を live set (再起動なし、iPhone 接続維持) + conf に反映。
+- iPhone は接続維持 (station dump で authorized・カウンタ増加)。ping 不通は画面 OFF と推定
+  (ARP REACHABLE のため L2 到達性あり。OUTPUT 経路なので forward 規則の影響外)。
+- 残り: IPv6 ブロック (eth0 は管理経路のため別途確認)、上流復帰後の E2E 疎通検証、2端末での AP 分離実証。
+

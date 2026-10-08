@@ -272,11 +272,13 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 
 ### Phase 3: NAT masquerade + AP 分離
 
-- `ip_forward=1` を sysctl で有効化
-- nftables NAT table (masquerade) を発行
-- AP 分離 (AP 内端末間の通信遮断) の nft rule
-- IPv6 の完全ブロック (eth0 の global IPv6 も対象)
-- 成果物: AP 内端末からインターネットへ出られる。
+- [x] `ip_forward=1` を sysctl で有効化 (2026/10/09。即時 + `/etc/sysctl.d/99-alice-ap.conf` で永続化)
+- [x] nftables NAT table を発行 (2026/10/09: `table inet alice`。`/etc/alice-nftables.nft` に保存。
+  forward は established + ap0→wlan0 のみ許可・他は drop。postrouting で oifname wlan0 に masquerade)
+- [x] AP 分離 (2026/10/09: hostapd `ap_isolate=1` を live set + conf に反映。2端末での実証は残件)
+- [ ] IPv6 の完全ブロック (ap0/wlan0 の無効化と forward drop。eth0 の global IPv6 は管理経路のため別途確認)
+- [ ] E2E 検証: AP 内端末からインターネットへ出られること (上流 STA 復帰後に実施)
+- 成果物: 途中。ルール基盤は構築済み、疎通検証は上流待ち。
 
 ### Phase 4: 自作 DHCP サーバ (AccessPoint/)
 

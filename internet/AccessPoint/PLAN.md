@@ -35,6 +35,16 @@ v0.1 / 2026/10/08/(utc)/23/45/00 / tsukuyomi(v1)
 - iPhone 側の「インターネット未接続」表示は想定内 (NAT/DNS 未実装のため)。
 - throwaway DHCP (`ap-dhcp-test` service) は継続稼働中。Phase 4 の Rust 実装時に停止・置換する。
 
+## 6. Phase 3 適用記録 (2026/10/09)
+
+- `net.ipv4.ip_forward=1` (即時 + sysctl.d 永続化)。
+- nft `table inet alice` (`/etc/alice-nftables.nft` に保存)。
+  forward chain (policy drop): established/related accept、ap0→wlan0 accept。
+  postrouting chain: oifname wlan0 に masquerade。
+- hostapd `ap_isolate=1` (live set + conf 反映)。`get` は非対応のため2端末実証は残件。
+- 再起動後の再現手順 (現状は全て手動): ap0 作成 → IP 割当 → hostapd 起動 → nft 適用。
+  永続化は Phase 9 で systemd unit 化する。
+
 **注意**: 初回起動時は phy 残留状態で ch5 になっていた。hostapd 再起動で ch11 に正規化。
 起動直後に `iw dev ap0 info` でチャネルを確認すること。
 
