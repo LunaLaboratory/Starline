@@ -1,0 +1,202 @@
+use bang_engine::ast::AssignTarget;
+use bang_engine::{BinOp, Expr, Stmt, VarKind};
+
+#[test]
+fn parse_hello_call() {
+    let ast = bang_engine::parse(r#"console.log("hello");"#).unwrap();
+    assert_eq!(ast.len(), 1);
+    match &ast[0] {
+        Stmt::Expression(Expr::Call { callee, args }) => {
+            assert!(matches!(**callee, Expr::Member { .. }));
+            assert_eq!(args, &vec![Expr::String("hello".to_string())]);
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_var_decl() {
+    let ast = bang_engine::parse("let x = 1 + 2;").unwrap();
+    match &ast[0] {
+        Stmt::VarDecl { kind, name, init } => {
+            assert_eq!(*kind, VarKind::Let);
+            assert_eq!(name, "x");
+            assert!(matches!(
+                init,
+                Some(Expr::Binary { op: BinOp::Add, .. })
+            ));
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_block() {
+    let ast = bang_engine::parse("{ const a = 1; }").unwrap();
+    assert!(matches!(&ast[0], Stmt::Block(v) if v.len() == 1));
+}
+
+#[test]
+fn parse_assignment() {
+    let ast = bang_engine::parse("x = 1;").unwrap();
+    assert!(matches!(
+        &ast[0],
+        Stmt::Assign {
+            target: AssignTarget::Var(n),
+            ..
+        } if n == "x"
+    ));
+}
+
+#[test]
+fn parse_member_and_index_assignment() {
+    let ast = bang_engine::parse("o.p = 1; a[0] = 2;").unwrap();
+    assert!(matches!(
+        &ast[0],
+        Stmt::Assign {
+            target: AssignTarget::Member { property, .. },
+            ..
+        } if property == "p"
+    ));
+    assert!(matches!(
+        &ast[1],
+        Stmt::Assign {
+            target: AssignTarget::Index { .. },
+            ..
+        }
+    ));
+}
+
+#[test]
+fn parse_for_statement() {
+    let ast = bang_engine::parse("for (let i = 0; i < 3; i = i + 1) { f(i); }").unwrap();
+    match &ast[0] {
+        Stmt::For { init, test, update, body } => {
+            assert!(init.is_some());
+            assert!(test.is_some());
+            assert!(update.is_some());
+            assert_eq!(body.len(), 1);
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_for_in() {
+    let ast = bang_engine::parse("for (const k in o) { f(k); }").unwrap();
+    assert!(matches!(&ast[0], Stmt::ForIn { name, .. } if name == "k"));
+}
+
+#[test]
+fn parse_switch() {
+    let ast = bang_engine::parse("switch (x) { case 1: f(); break; default: g(); }").unwrap();
+    match &ast[0] {
+        Stmt::Switch { cases, .. } => {
+            assert_eq!(cases.len(), 2);
+            assert!(matches!(cases[0], bang_engine::ast::SwitchCase::Case(_, _)));
+            assert!(matches!(cases[1], bang_engine::ast::SwitchCase::Default(_)));
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_function_expression_and_arrow() {
+    let ast = bang_engine::parse("const f = function (x) { return x; }; const g = (x) => x * 2;")
+        .unwrap();
+    assert!(matches!(
+        &ast[0],
+        Stmt::VarDecl {
+            init: Some(Expr::Function { .. }),
+            ..
+        }
+    ));
+    assert!(matches!(
+        &ast[1],
+        Stmt::VarDecl {
+            init: Some(Expr::Arrow { .. }),
+            ..
+        }
+    ));
+}
+
+#[test]
+fn parse_try_catch_and_throw() {
+    let ast = bang_engine::parse("try { throw 1; } catch (e) { f(e); }").unwrap();
+    match &ast[0] {
+        Stmt::Try { body, param, handler } => {
+            assert!(matches!(body[0], Stmt::Throw(_)));
+            assert_eq!(param.as_deref(), Some("e"));
+            assert_eq!(handler.len(), 1);
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn finally_is_not_supported_yet() {
+    assert!(bang_engine::parse("try { f(); } finally { g(); }").is_err());
+}
+
+#[test]
+fn parse_array_object_template() {
+    let ast = bang_engine::parse("let a = [1, 2]; let o = { k: 1 }; let s = `v=${a[0]}`;").unwrap();
+    assert!(matches!(&ast[0], Stmt::VarDecl { init: Some(Expr::Array(_)), .. }));
+    assert!(matches!(&ast[1], Stmt::VarDecl { init: Some(Expr::Object(_)), .. }));
+    assert!(matches!(&ast[2], Stmt::VarDecl { init: Some(Expr::Template(_)), .. }));
+}
+
+#[test]
+fn parse_if_else() {
+    let ast = bang_engine::parse("if (a) { b(); } else { c(); }").unwrap();
+    match &ast[0] {
+        Stmt::If { cons, alt, .. } => {
+            assert_eq!(cons.len(), 1);
+            assert_eq!(alt.len(), 1);
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_while() {
+    let ast = bang_engine::parse("while (a) { b(); }").unwrap();
+    assert!(matches!(&ast[0], Stmt::While { body, .. } if body.len() == 1));
+}
+
+#[test]
+fn parse_function_and_return() {
+    let ast = bang_engine::parse("function f(a, b) { return a + b; }").unwrap();
+    match &ast[0] {
+        Stmt::Function {
+            name,
+            params,
+            body,
+        } => {
+            assert_eq!(name, "f");
+            assert_eq!(params, &vec!["a".to_string(), "b".to_string()]);
+            assert!(matches!(&body[0], Stmt::Return(Some(_))));
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn parse_break_continue() {
+    let ast = bang_engine::parse("while (a) { break; continue; }").unwrap();
+    match &ast[0] {
+        Stmt::While { body, .. } => {
+            assert!(matches!(body[0], Stmt::Break));
+            assert!(matches!(body[1], Stmt::Continue));
+        }
+        other => panic!("unexpected: {other:?}"),
+    }
+}
+
+#[test]
+fn unsupported_syntax_is_error() {
+    // ES2022 の機能は未実装でも「明示エラー」になること (黙って無視しない)。
+    assert!(bang_engine::parse("class A {}").is_err());
+    assert!(bang_engine::parse("let a = [...b];").is_err());
+    assert!(bang_engine::parse("x += 1;").is_err());
+}

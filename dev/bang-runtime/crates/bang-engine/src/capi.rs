@@ -1,0 +1,148 @@
+//! C ABI 層。Go Host から cgo 経由で呼び出される。
+
+use std::ffi::CStr;
+use std::os::raw::{c_char, c_int};
+
+use crate::vm::{StdHost, Vm};
+
+/// C の argv (char* 配列) を Rust の Vec<String> へ変換する。
+/// # Safety
+/// argv は argc 個の有効な C 文字列ポインタを指すこと。
+unsafe fn read_argv(argc: c_int, argv: *const *const c_char) -> Vec<String> {
+    if argv.is_null() || argc <= 0 {
+        return vec!["bang".to_string()];
+    }
+    let slice = std::slice::from_raw_parts(argv, argc as usize);
+    slice
+        .iter()
+        .map(|p| {
+            if p.is_null() {
+                String::new()
+            } else {
+                CStr::from_ptr(*p).to_string_lossy().into_owned()
+            }
+        })
+        .collect()
+}
+
+/// Rust内部から使う実行入口 (C ABI と同じ処理)。
+pub fn run_source_stdhost(src: &str) -> Result<(), String> {
+    Vm::new(StdHost).run_source(src)
+}
+
+/// argv 付きの実行入口 (Go CLI / run_file が使う)。
+pub fn run_source_argv_stdhost(src: &str, argv: &[String]) -> Result<(), String> {
+    let ast = crate::parser::parse(src)?;
+    let ops = crate::compiler::compile(&ast)?;
+    let mut vm = Vm::new(StdHost);
+    vm.set_argv(argv);
+    vm.run(&ops)
+}
+
+/// TypeScript ソースの実行入口。型は剥がしてBang内部ASTへ変換する。
+pub fn run_source_ts_stdhost(src: &str) -> Result<(), String> {
+    let ast = crate::parser::parse_ts(src)?;
+    let ops = crate::compiler::compile(&ast)?;
+    Vm::new(StdHost).run(&ops)
+}
+
+/// TypeScript の argv 付き実行入口。
+pub fn run_source_ts_argv_stdhost(src: &str, argv: &[String]) -> Result<(), String> {
+    let ast = crate::parser::parse_ts(src)?;
+    let ops = crate::compiler::compile(&ast)?;
+    let mut vm = Vm::new(StdHost);
+    vm.set_argv(argv);
+    vm.run(&ops)
+}
+
+/// Test262用の実行入口。`assert` / `Test262Error` を導入してから実行する。
+/// harness の assert.js / sta.js を読む代わりに、同等の検査をRust側で行う。
+pub fn run_source_test262(src: &str) -> Result<(), String> {
+    let ast = crate::parser::parse(src)?;
+    let ops = crate::compiler::compile(&ast)?;
+    let mut vm = Vm::new(StdHost);
+    vm.install_test262();
+    vm.run(&ops)
+}
+
+/// 共通の実行処理 (C ABI 境界から呼ばれるため unsafe)。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域を指すこと。
+unsafe fn run_bytes(ptr: *const u8, len: usize, ts: bool) -> c_int {
+    if ptr.is_null() {
+        return 1;
+    }
+    let bytes = std::slice::from_raw_parts(ptr, len);
+    let src = match std::str::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(_) => return 1,
+    };
+    let result = if ts {
+        run_source_ts_stdhost(src)
+    } else {
+        run_source_stdhost(src)
+    };
+    match result {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("bang error: {e}");
+            1
+        }
+    }
+}
+
+/// JSソースを実行する。戻り値: 0=成功, 1=エラー (メッセージはstderr)。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域を指すこと。
+#[no_mangle]
+pub unsafe extern "C" fn bang_run(ptr: *const u8, len: usize) -> c_int {
+    unsafe { run_bytes(ptr, len, false) }
+}
+
+/// TypeScript ソースを実行する。戻り値は bang_run と同じ。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域を指すこと。
+#[no_mangle]
+pub unsafe extern "C" fn bang_run_ts(ptr: *const u8, len: usize) -> c_int {
+    unsafe { run_bytes(ptr, len, true) }
+}
+
+/// argv 付きの実行入口。Go Host が `process.argv` を渡すために使う。
+/// 2aac103互換の受皿でもある `bang_set_host` は現行の StdHost 経路では
+/// Host 注入を使わないため何もしない (bridge.c のリンクを通すための暫定措置)。
+/// (設計統合が決まるまで)
+#[no_mangle]
+pub unsafe extern "C" fn bang_set_host(_f: *const std::os::raw::c_void) {}
+/// is_ts: 0=JS, 0以外=TS。argc/argv は C の慣習どおり (argv[0] は実行名)。
+/// # Safety
+/// ptr/len は有効な UTF-8 領域、argv は argc 個の C 文字列を指すこと。
+#[no_mangle]
+pub unsafe extern "C" fn bang_run_with_argv(
+    ptr: *const u8,
+    len: usize,
+    is_ts: c_int,
+    argc: c_int,
+    argv: *const *const c_char,
+) -> c_int {
+    if ptr.is_null() {
+        return 1;
+    }
+    let bytes = std::slice::from_raw_parts(ptr, len);
+    let src = match std::str::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(_) => return 1,
+    };
+    let argv_vec = read_argv(argc, argv);
+    let result = if is_ts != 0 {
+        run_source_ts_argv_stdhost(src, &argv_vec)
+    } else {
+        run_source_argv_stdhost(src, &argv_vec)
+    };
+    match result {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("bang error: {e}");
+            1
+        }
+    }
+}

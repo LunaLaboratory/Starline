@@ -229,3 +229,5 @@
 | 2026/10/08/(utc)/23/55/00 | hirune | AGENTS.mdにObsidian節追加、md規約の協議開始 | ok |
 | 2026/10/08/(utc)/23/58/00 | hirune | mdlog/userlog/.trash新設、skill・AGENTSに厳格運用を反映 | ok |
 | 2026/10/09/(utc)/00/05/00 | hirune | md記述規約4件確定、obsidian-md skill作成 | ok |
+| 2026/10/09/(utc)/00/15/00 | natsune | Test262 harness対応を実装 (assert組込み8件・Test262Error・new desugar・undefined/NaN/Infinity常設・frontmatter正規解析・throws/module/async skip・timeout 10)。cargo test 87/87。test262 12/1708/0 → 450/785/485。Goビルドは bridge.c とのリンク不整合を互換受皿 (bang_set_host/goHostCall) で解消 | ok |
+| 2026/10/09/(utc)/00/16/00 | natsune | SPEC §12・README・ES2022.md・CHANGELOG.md を更新。dev/bang-runtime 全体+CHANGELOG+cmdlog をcommit (新パス再編に追随) | ok |

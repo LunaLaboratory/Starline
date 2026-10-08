@@ -1,0 +1,445 @@
+//! Mark-Sweep GC ヒープと JS値表現。
+//! JSValue のうち文字列・オブジェクト・関数はヒープ上に管理し、ルート (VMスタック・
+/// フレーム環境・グローバル環境) から到達性で回収する。
+
+use std::collections::BTreeMap;
+use std::rc::Rc;
+
+use crate::vm::{Env, Op};
+
+/// GC管理下のJS値。Str/Obj/Func はヒープインデックス。
+/// StrHost は Host ABI 境界専用 (GC管理外) のRust側文字列。
+#[derive(Debug, Clone, PartialEq)]
+pub enum Value {
+    Undefined,
+    Null,
+    Bool(bool),
+    Number(f64),
+    Str(u32),
+    Obj(u32),
+    Arr(u32),
+    Func(u32),
+    Builtin(Builtin),
+    /// レシーバ付きメソッド (this 相当)。配列/文字列の組み込みが使う。
+    Method(Builtin, Box<Value>),
+    StrHost(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Builtin {
+    ConsoleLog,
+    ArrayPush,
+    ArrayPop,
+    ArrayJoin,
+    ArrayIndexOf,
+    ArrayIncludes,
+    StrToUpper,
+    StrToLower,
+    StrIndexOf,
+    StrSlice,
+    StrCharAt,
+    StrIncludes,
+    StrTrim,
+    StrSplit,
+    FsReadFile,
+    FsWriteFile,
+    ProcessExit,
+    /// Test262用: `assert` オブジェクトのメソッド。
+    AssertCall,
+    AssertSameValue,
+    AssertStrictEqual,
+    AssertNotSameValue,
+    AssertCompareArray,
+    /// Test262用: `Test262Error(msg)` 呼出 (new は呼出に desugar される)。
+    Test262ErrorFn,
+    MathAbs,
+    MathFloor,
+    MathCeil,
+    MathRound,
+    MathSqrt,
+    MathMin,
+    MathMax,
+    MathPow,
+}
+
+impl Builtin {
+    pub fn module(&self) -> &'static str {
+        match self {
+            Builtin::ConsoleLog => "console",
+            Builtin::ArrayPush
+            | Builtin::ArrayPop
+            | Builtin::ArrayJoin
+            | Builtin::ArrayIndexOf
+            | Builtin::ArrayIncludes => "array",
+            Builtin::StrToUpper
+            | Builtin::StrToLower
+            | Builtin::StrIndexOf
+            | Builtin::StrSlice
+            | Builtin::StrCharAt
+            | Builtin::StrIncludes
+            | Builtin::StrTrim
+            | Builtin::StrSplit => "string",
+            Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
+            Builtin::ProcessExit => "process",
+            Builtin::AssertCall
+            | Builtin::AssertSameValue
+            | Builtin::AssertStrictEqual
+            | Builtin::AssertNotSameValue
+            | Builtin::AssertCompareArray => "assert",
+            Builtin::Test262ErrorFn => "Test262Error",
+            _ => "math",
+        }
+    }
+
+    pub fn operation(&self) -> &'static str {
+        match self {
+            Builtin::ConsoleLog => "log",
+            Builtin::ArrayPush => "push",
+            Builtin::ArrayPop => "pop",
+            Builtin::ArrayJoin => "join",
+            Builtin::ArrayIndexOf => "indexOf",
+            Builtin::ArrayIncludes => "includes",
+            Builtin::StrToUpper => "toUpperCase",
+            Builtin::StrToLower => "toLowerCase",
+            Builtin::StrIndexOf => "indexOf",
+            Builtin::StrSlice => "slice",
+            Builtin::StrCharAt => "charAt",
+            Builtin::StrIncludes => "includes",
+            Builtin::StrTrim => "trim",
+            Builtin::StrSplit => "split",
+            Builtin::FsReadFile => "readFile",
+            Builtin::FsWriteFile => "writeFile",
+            Builtin::ProcessExit => "exit",
+            Builtin::AssertCall => "__call",
+            Builtin::AssertSameValue => "sameValue",
+            Builtin::AssertStrictEqual => "strictEqual",
+            Builtin::AssertNotSameValue => "notSameValue",
+            Builtin::AssertCompareArray => "compareArray",
+            Builtin::Test262ErrorFn => "Test262Error",
+            Builtin::MathAbs => "abs",
+            Builtin::MathFloor => "floor",
+            Builtin::MathCeil => "ceil",
+            Builtin::MathRound => "round",
+            Builtin::MathSqrt => "sqrt",
+            Builtin::MathMin => "min",
+            Builtin::MathMax => "max",
+            Builtin::MathPow => "pow",
+        }
+    }
+}
+
+/// JS の配列/オブジェクト添字のキー表現 (整数はそのまま、それ以外は文字列)。
+pub fn number_to_index_key(n: f64) -> String {
+    if n.fract() == 0.0 && n.is_finite() {
+        format!("{}", n as i64)
+    } else {
+        number_to_js_string(n)
+    }
+}
+
+/// JS の Number→String 変換 (整数表記になる場合は小数点以下の .0 を落とす)。
+pub fn number_to_js_string(n: f64) -> String {
+    if n.is_nan() {
+        "NaN".into()
+    } else if n.is_infinite() {
+        if n > 0.0 { "Infinity".into() } else { "-Infinity".into() }
+    } else if n.fract() == 0.0 && n.abs() < 1e21 {
+        format!("{}", n as i64)
+    } else {
+        format!("{n}")
+    }
+}
+
+/// ユーザー関数。クロージャは生成時のスコープ連鎖 (innermost → globals) を保持する。
+#[derive(Debug)]
+pub struct FuncData {
+    pub name: String,
+    pub params: Vec<String>,
+    pub code: Rc<Vec<Op>>,
+    pub env: Vec<Env>,
+}
+
+enum Cell {
+    Str(String),
+    Obj(BTreeMap<String, Value>),
+    Arr(Vec<Value>),
+    Func(Rc<FuncData>),
+}
+
+struct GcCell {
+    marked: bool,
+    val: Cell,
+}
+
+pub struct Heap {
+    cells: Vec<Option<GcCell>>,
+    /// アロケーション回数 (GC自動トリガーの判定に使う)。
+    alloc_count: usize,
+}
+
+impl Heap {
+    pub fn new() -> Self {
+        Self {
+            cells: Vec::new(),
+            alloc_count: 0,
+        }
+    }
+
+    /// アロケーション回数のしきい値 (超えたらGCの合図)。
+    pub fn should_collect(&self) -> bool {
+        self.alloc_count >= 128
+    }
+
+    pub fn reset_alloc_count(&mut self) {
+        self.alloc_count = 0;
+    }
+
+    pub fn alloc_str(&mut self, s: &str) -> Value {
+        self.alloc(Cell::Str(s.to_string()))
+    }
+
+    pub fn alloc_obj(&mut self, fields: BTreeMap<String, Value>) -> Value {
+        self.alloc(Cell::Obj(fields))
+    }
+
+    pub fn alloc_arr(&mut self, items: Vec<Value>) -> Value {
+        self.alloc(Cell::Arr(items))
+    }
+
+    /// 配列の内容を取り出す可変参照 (pop などの破壊的更新用)。
+    pub fn cell_mut_arr(&mut self, idx: u32) -> Option<&mut Vec<Value>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Arr(items),
+                ..
+            }) => Some(items),
+            _ => None,
+        }
+    }
+
+    /// オブジェクトのフィールドを破壊的に更新するための可変参照を取り出す。
+    pub fn cell_mut_obj(&mut self, idx: u32) -> Option<&mut BTreeMap<String, Value>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj(m), ..
+            }) => Some(m),
+            _ => None,
+        }
+    }
+
+    /// 配列の要素を破壊的に更新する (index は範囲外なら拡張しない)。
+    pub fn arr_set(&mut self, v: &Value, index: usize, item: Value) -> bool {
+        match v {
+            Value::Arr(i) => match &mut self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => {
+                    if index < items.len() {
+                        items[index] = item;
+                        true
+                    } else {
+                        false
+                    }
+                }
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    pub fn arr_push(&mut self, v: &Value, item: Value) -> bool {
+        match v {
+            Value::Arr(i) => match &mut self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => {
+                    items.push(item);
+                    true
+                }
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
+    pub fn as_array(&self, v: &Value) -> Option<Vec<Value>> {
+        match v {
+            Value::Arr(i) => match &self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Arr(items),
+                    ..
+                }) => Some(items.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    pub fn alloc_func(&mut self, f: Rc<FuncData>) -> Value {
+        self.alloc(Cell::Func(f))
+    }
+
+    fn alloc(&mut self, val: Cell) -> Value {
+        self.alloc_count += 1;
+        let idx = self
+            .cells
+            .iter()
+            .position(|c| c.is_none())
+            .unwrap_or_else(|| {
+                self.cells.push(None);
+                self.cells.len() - 1
+            });
+        let v = match &val {
+            Cell::Str(_) => Value::Str(idx as u32),
+            Cell::Obj(_) => Value::Obj(idx as u32),
+            Cell::Arr(_) => Value::Arr(idx as u32),
+            Cell::Func(_) => Value::Func(idx as u32),
+        };
+        self.cells[idx] = Some(GcCell { marked: false, val });
+        v
+    }
+
+    pub fn get_str(&self, v: &Value) -> Option<&str> {
+        match v {
+            Value::Str(i) => match &self.cells[*i as usize] {
+                Some(GcCell { val: Cell::Str(s), .. }) => Some(s),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    pub fn get_obj(&self, v: &Value) -> Option<&BTreeMap<String, Value>> {
+        match v {
+            Value::Obj(i) => match &self.cells[*i as usize] {
+                Some(GcCell { val: Cell::Obj(m), .. }) => Some(m),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    pub fn get_func(&self, v: &Value) -> Option<Rc<FuncData>> {
+        match v {
+            Value::Func(i) => match &self.cells[*i as usize] {
+                Some(GcCell {
+                    val: Cell::Func(f),
+                    ..
+                }) => Some(f.clone()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    pub fn mark_value(&mut self, v: &Value) {
+        if let Value::Method(_, recv) = v {
+            let recv = (**recv).clone();
+            self.mark_value(&recv);
+            return;
+        }
+        match v {
+            Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) => {
+                if let Some(cell) = &mut self.cells[*i as usize] {
+                    if cell.marked {
+                        return;
+                    }
+                    cell.marked = true;
+                    match &cell.val {
+                        Cell::Obj(fields) => {
+                            let refs: Vec<Value> = fields.values().cloned().collect();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
+                        }
+                        Cell::Arr(items) => {
+                            let refs: Vec<Value> = items.clone();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
+                        }
+                        Cell::Func(f) => {
+                            let refs: Vec<Value> = f
+                                .env
+                                .iter()
+                                .flat_map(|env| env.borrow().values().cloned().collect::<Vec<_>>())
+                                .collect();
+                            for r in refs {
+                                self.mark_value(&r);
+                            }
+                        }
+                        Cell::Str(_) => {}
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    pub fn sweep(&mut self) {
+        for cell in self.cells.iter_mut() {
+            match cell {
+                Some(c) if c.marked => c.marked = false,
+                Some(_) => *cell = None,
+                None => {}
+            }
+        }
+    }
+
+    pub fn live_count(&self) -> usize {
+        self.cells.iter().filter(|c| c.is_some()).count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mark_sweep_keeps_reachable() {
+        let mut heap = Heap::new();
+        let keep = heap.alloc_str("keep");
+        let _drop = heap.alloc_str("drop");
+        heap.mark_value(&keep);
+        heap.sweep();
+        assert_eq!(heap.live_count(), 1);
+        assert_eq!(heap.get_str(&keep), Some("keep"));
+    }
+
+    #[test]
+    fn mark_follows_reference_chain_and_cycles() {
+        let mut heap = Heap::new();
+        let mut a = std::collections::BTreeMap::new();
+        let mut b = std::collections::BTreeMap::new();
+        let b_ref = heap.alloc_obj(b.clone());
+        let a_ref = heap.alloc_obj(a);
+        // a → b → a の循環参照にする (marking が無限ループしないことを確認)。
+        // a → b → a の循環参照にする (marking が無限ループしないことを確認)。
+        let a_idx = match &a_ref {
+            Value::Obj(i) => *i,
+            _ => panic!("expected obj"),
+        };
+        let b_idx = match &b_ref {
+            Value::Obj(i) => *i,
+            _ => panic!("expected obj"),
+        };
+        if let Some(GcCell {
+            val: Cell::Obj(m), ..
+        }) = &mut heap.cells[a_idx as usize]
+        {
+            m.insert("b".to_string(), b_ref);
+        }
+        if let Some(GcCell {
+            val: Cell::Obj(m), ..
+        }) = &mut heap.cells[b_idx as usize]
+        {
+            m.insert("a".to_string(), a_ref.clone());
+        }
+        heap.mark_value(&a_ref);
+        heap.sweep();
+        // a と b は循環経由で到達可能 → 両方残る。
+        assert_eq!(heap.live_count(), 2);
+    }
+}
