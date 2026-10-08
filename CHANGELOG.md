@@ -8,6 +8,7 @@
 - 2026-10-08: [hirune] mdlog/userlog/.trash新設、厳格運用をskill・AGENTSに反映
 - 2026-10-09: [hirune] md記述規約4件確定、obsidian-md skill作成
 - 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成
+- 2026-10-09: [hirune] CometOS命名確定・UwU IF案起草 (dev/comet nested)
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成
 - 2026-10-09: internet/ iPhone実機テスト成功 (L2+L3)。DHCP払い出し・ping 3/3応答。Phase 2の手動接続テスト達成
 - 2026-10-09: internet/ Phase 3ルール基盤を適用 (ip_forward・nft NAT+forward・ap_isolate)。残りはIPv6ブロック・E2E検証

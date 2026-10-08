@@ -88,3 +88,4 @@
 - 2026/10/07: [hirune] Alpine未導入を確認(Docker daemon停止中・image確認不可)。導入時はDocker起動→alpine pullから。[hirune]
 - 2026/10/07: [hirune] alpine:3.21 pull済み(12.2MB・digest ce64758a)・起動確認(3.21.8/x86_64)。Docker daemonは既稼働。[hirune]
 - 2026-10-08: [yukine](v4) enum Phase C1 (prelude+登録検証) 完了。core/prelude.lang・driver 注入・sweep 推論・result/show 移行、cargo test 107/107、E2E 全9例 ALL OK。ユーザー再編 (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。[yukine]
+- 2026/10/09: [hirune] CometOS命名確定: HAL=UwU/Kernel=Comet Fusion Kernel/OS=Comet/Web=StellaShip/ Shell=Slash/PKG=CAPS/FS=UFMS/組込=Comet-Asteroid。UwU IF切分案をdev/comet/hal-if.mdに起草。[hirune]
