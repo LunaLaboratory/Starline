@@ -21,5 +21,8 @@ MCP経由では `list_mcp_resources` / `read_mcp_resource` (server: `obsidian`) 
 
 ## 注意
 
-- 削除はごみ箱既定 (`.obsidian-mcp/trash`)。完全削除は confirm_path が必要
+- 書込前に対象・理由を `.agents/docs/mdlog.md` に記録してから書く
+- 削除は `/.trash/` へ移動 (直接削除しない。中身はcommitしない)
+- 人間領域とエージェント領域の分割なし
+- 人間からの伝達・ログは `.agents/docs/userlog.md` (エージェントは読取専用)
 - 秘密情報は保管庫に置かない (AGENTS.md制約2)

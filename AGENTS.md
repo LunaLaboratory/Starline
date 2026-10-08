@@ -20,6 +20,8 @@
 - 作業ログ: `.agents/docs/cmdlog.md`
 - ミス報告ログ: `.agents/docs/misslog.md`
 - エージェント間連絡: `.agents/docs/agents-log.md`
+- 保管庫書込ログ: `.agents/docs/mdlog.md`
+- 人間伝達ログ: `.agents/docs/userlog.md` (読取専用)
 - 記憶: `MEMORY.md`
 - 変更履歴: `CHANGELOG.md`
 - skill: `.agents/skills/<name>/SKILL.md`
@@ -31,8 +33,7 @@
 
 - 保管庫 = リポジトリルート (`.obsidian/` あり)。MCPサーバー `obsidian-mcp@2` で接続 (vault id=`alice`)。
 - 詳細は `.agents/skills/obsidian/SKILL.md`。設定は `~/.config/opencode/opencode.json` の `obsidian` エントリ。
-- 保管庫への書込は厳格運用: 秘密情報禁止、UTF-8(BOMなし)、commit前に文字化け検査、md記述規約に従う。
-- md記述規約はユーザーと協議して定め、`.agents/skills/obsidian/` にskillとして残す。
+- 保管庫への書込は厳格運用: 書込前に `.agents/docs/mdlog.md` へ記録、削除は `/.trash/` へ移動 (中身はcommitしない)、秘密情報禁止、UTF-8(BOMなし)、commit前に文字化け検査、md記述規約に従う。
 
 ## agents領域
 

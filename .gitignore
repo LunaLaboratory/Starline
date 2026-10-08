@@ -1,4 +1,8 @@
-git-sshkey
-git-sshkey.pub
-*key.md
-*key.jsonc
+#git-sshkey
+#git-sshkey.pub
+#*key.md
+#*key.jsonc
+#*inside.md
+#*inside.jsonc
+/.trash/*
+!/.trash/README.md
