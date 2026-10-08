@@ -222,3 +222,6 @@
 | 2026/10/07/(utc)/00/45/00 | hirune | Alpine導入状況確認(未導入・daemon停止)を記録 | ok |
 | 2026/10/08/(utc)/21/10/00 | natsune | ユーザー実施の再編を調査 (新旧パス対応表・comet.md・core/prelude.lang・root .gitignore差分を確認)。AGENTS.mdのパス規約・運用制約・agents領域・環境節を新パスに更新 | ok |
 | 2026/10/08/(utc)/21/12/00 | natsune | CHANGELOG.mdに再編エントリを追記。AGENTS.md+CHANGELOG.md+cmdlogのみgit addしcommit | ok |
+| 2026/10/08/(utc)/23/35/00 | tsukuyomi | sudo事前記録 (制約9): 対象=Phase 2 AP bring-up (ap0仮想I/F作成・hostapd.conf配置・hostapd起動)。理由=internet/ Phase 2のAPモード起動検証。影響範囲=wlan0/ap0のみ (STAは現状切断中)。eth0 (SSH経路) には触れない。SSID/passphraseはstdin経由のみ。hostapdは手動daemon起動 (service化しない) | planned |
+| 2026/10/08/(utc)/23/40/00 | tsukuyomi | 上流AP不在を確認 (NM rescanに該当SSIDなし)。AP単体起動で検証する方針。ap0作成・link up・NM unmanaged・hostapd.conf配置 (staging分離パターン)・hostapd -B起動まで全てrc=0。ap0 type AP・SSID beacon・AP-ENABLED | ok |
+| 2026/10/08/(utc)/23/42/00 | tsukuyomi | 修正: 初回起動がch5 (phy残留) のため、ctrl_interface追加版confで再起動。hostapd_cli status state=ENABLED・ch11 (2462MHz)・num_sta=0を確認。一時スクリプトは削除済み。internet/AccessPoint/PLAN.md v0.1を作成 | ok |

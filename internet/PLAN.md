@@ -261,11 +261,14 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 
 ### Phase 2: AP Bringing-up
 
-- hostapd 設定 (ユーザー指定 SSID / channel / WPA2-PSK) を AccessPoint/ に生成
-  (passphrase は平文保存しない。環境変数/secret store 参照)
-- STA 接続状態を維持したまま AP モード起動を検証
-- 同一チャネル制約と追従ロジック
-- 成果物: AP 起動可能。手動接続テスト成功。
+- [x] hostapd 設定を生成 (2026/10/08: ap0用、ch11、WPA2-PSK。`/etc/hostapd/hostapd.conf` root 600。
+  passphrase は平文保存せず stdin staging 経由)
+- [x] AP モード起動を検証 (2026/10/08: ap0 AP-ENABLED、`hostapd_cli status` state=ENABLED。
+  詳細は `internet/AccessPoint/PLAN.md`)。起動直後のチャネル確認が必要 (初回は phy 残留で ch5 になった)
+- [ ] STA 接続状態を維持したままの同時稼働検証 (上流テスト AP が停止中のため待機。autoconnect 設定済み)
+- [ ] 同一チャネル追従ロジックの実装 (STA チャネル監視 + hostapd 再起動)
+- [ ] クライアント端末からの手動接続テスト (ユーザー側での確認が必要)
+- 成果物: AP 起動可能 (達成)。手動接続テストはユーザー側の確認待ち。
 
 ### Phase 3: NAT masquerade + AP 分離
 
