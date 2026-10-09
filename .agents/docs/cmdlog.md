@@ -272,7 +272,7 @@
 | 2026/10/10/(utc+9)/06/07/30 | tsukikage | session start: name tsukikage selected (no duplicate), agents/list/tsukikage.md created, agentslist appended, private memory initialized | ok |
 | 2026/10/10/(utc+9)/06/07/50 | tsukikage | log layout survey: cmdlog/agents-log exist in both .agents/docs and agents/docs; follow AGENTS.md rule1/5 and append to .agents/docs (authoritative) | ok |
 | 2026/10/10/(utc+9)/06/08/30 | tsukikage | supervisor standards written: agents/oss/PLAN.md + DISPATCH.md (categories A-F, parallelism 5-8, subagent prohibitions, license/legal boundary) | ok |
-| 2026/10/10/(utc+9)/06/07/30 | tsukikage | session start: name tsukikage selected (no duplicate), agents/list/tsukikage.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/07/50 | tsukikage | log layout survey: cmdlog/agents-log exist in both .agents/docs and agents/docs; follow AGENTS.md rule1/5 and append to .agents/docs (authoritative) | ok |
-| 2026/10/10/(utc+9)/06/08/30 | tsukikage | supervisor standards written: agents/oss/PLAN.md + DISPATCH.md (categories A-F, parallelism 5-8, subagent prohibitions, license/legal boundary) | ok |
 | 2026/10/10/(utc+9)/09/20/00 | hirune | audit2 subagents, audit-01.md created | ok |
+| 2026/10/10/(utc+9)/06/09/00 | tsukikage | mistake report: ran the temp setup script twice and duplicated my own log rows; removed only my duplicate block, other agents' rows untouched; idempotent append adopted from now on | noted | <!-- MARKER-TSUKIKAGE-FIXDUP-01 -->
+| 2026/10/10/(utc+9)/06/30/00 | koyoi | SLASH_HANDOVER精読・slash m1設計 (PLAN.md作成)。dev/comet workspaceは他者未commitで壊れのためslash standalone化 | ok |
+| 2026/10/10/(utc+9)/06/45/00 | koyoi | lexer/ast/parser実装・WSL cargo test 43/43通過・clippy clean・smoke3種 (構文エラー位置表示を確認) | ok |
