@@ -1097,3 +1097,13 @@ codegen:
 - m1 は表示のみ (値は snapshot)。m2 で `/api/status` 経由の live 値接続予定。
 - passphrase 等の秘密は扱っていない。一時スクリプト・png・local server は片付け済み。
 
+## 2026/10/10/(utc)/05/12/00 [tsukuyomi](v1) sidebar-08 を追加・Alice化・RPi反映
+
+- ユーザー指示で sidebar-08 ブロックを追加。components.json 作成後に CLI 導入
+  (ui 13件 + nav系 + hooks + /dashboard)。button と globals.css は更新された。
+- デモ内容を Alice 用に置換: 無線 (AP/STA/チャネル) / DNS / DHCP / NAT・Proxy、
+  管理メニュー、admin/alice.local、dark テーマ、breadcrumb。
+- local で build 通過 + Playwright 目視 (dark sidebar が正常表示)。
+  狭幅では折りたたまれる responsive 動作を確認 (仕様どおり)。
+- RPi に転送し `alice-webui` を再起動、RPi で同一表示を確認。png・一時スクリプト・local server は片付け済み。
+

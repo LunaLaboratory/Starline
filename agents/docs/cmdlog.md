@@ -262,3 +262,4 @@
 | 2026/10/10/(utc)/04/57/00 | tsukuyomi | 管理UI m1構築開始 (ユーザー指示)。management/webuiをscaffold (Next.js 14.2.35/React 18/TS/Tailwind/shadcn-style)。next@14.2.18の脆弱性警告のため14.2.35に上げた | ok |
 | 2026/10/10/(utc)/05/00/00 | tsukuyomi | webuiをbuild (compiled・型検査・静的生成すべて通過)。localで起動しPlaywrightでスクリーンショット目視 (6カード+構成表が正常表示・console errorなし)。RPi転送の準備完了 | ok |
 | 2026/10/10/(utc)/05/10/00 | tsukuyomi | webuiをRPiに転送 (source 16 files・node_modules除外)。RPiでnpm install (110 pkgs)・build・alice-webui unitで起動。http://192.168.0.14:3100/ でPlaywright目視しlocalと同一表示を確認。pngと一時スクリプトは削除、local serverは停止 | ok |
+| 2026/10/10/(utc)/05/12/00 | tsukuyomi | sidebar-08を追加 (ユーザー指示)。components.json作成後にCLIで導入 (ui 13件+nav系+hooks)。デモ内容をAlice用に置換 (無線/DNS/DHCP/NAT・Proxy・管理メニュー・dark化)。localでbuild+Playwright目視→RPiに転送しalice-webui再起動→RPiで同一表示を確認 | ok |

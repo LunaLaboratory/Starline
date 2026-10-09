@@ -82,6 +82,7 @@
 - 2026-10-10: internet/ dnsdを本番配置 (10.10.10.10:53・unit active)。RPiから権威・転送とも検証済み。[tsukuyomi]
 - 2026-10-10: internet/ 新subnetでiPhone E2E成功 (DHCP .100・DNS問合せ転送応答・ping 3/3)。[tsukuyomi]
 - 2026-10-10: management/webui m1を構築 (Next.js 14.2.35/React 18/TS/Tailwind)。localでbuild+Playwright目視→RPiに転送しalice-webui unitで実運用開始。目視フロー確定。[tsukuyomi]
+- 2026-10-10: webuiにsidebar-08を追加しAlice用に置換 (無線/DNS/DHCP/NAT・Proxy・dark)。local目視→RPi反映し同一表示を確認。[tsukuyomi]
 - 2026-10-10: 未決3件をユーザー確定。eth0のIPv6は残す・CA自動配布してよい・CPU速度低下を許容する。DNS構築 (Phase 5) に着手。[tsukuyomi]
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
