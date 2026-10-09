@@ -109,3 +109,4 @@
 - 2026/10/10: [hirune] Slash方針採択(SLASH_HANDOVER.md): Bash/ash-like基本・Rust実装・.cap維持・SlashはCAPSを操作。参照specファイルは本 repoに不在のためhandoff文書を正本扱い。[hirune]
 - 2026/10/10: [hirune] Slash残件10項目(§7)は実装時に順次決定。[hirune]
 - 2026/10/10: [hirune] StellaShip確定: OS内臓ブラウザ基盤、Bang=JS核+CSSランタイム、DOM/WebAPIはStellaShip、Node完全互換目標、DNS/proxy接続点は未定。[hirune]
+- 2026/10/10: [hirune] FS草案採択(UFMS=システム/UAFS=ユーザー・外付け、NTFS/APFS参考)。残件は実装設計時。[hirune]
