@@ -99,3 +99,4 @@
 - 2026/10/10: [hirune] HAL ABI v0.1・RocketStarter v0.1を採択(C ABI境界・SPSC・固定優先度RT・GRUB2限定責務)。[hirune]
 - 2026/10/10: [hirune] CAPS v01採択(semver・自動依存・署名必須・caps CLI+apk/apt互換レイヤー)。[hirune]
 - 2026/10/10: [hirune] Slash方針採択(SLASH_HANDOVER.md): Bash/ash-like基本・Rust実装・.cap維持・SlashはCAPSを操作。参照specファイルは本 repoに不在のためhandoff文書を正本扱い。[hirune]
+- 2026/10/10: [hirune] Slash残件10項目(§7)は実装時に順次決定。[hirune]
