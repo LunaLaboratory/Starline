@@ -2,7 +2,7 @@
 
 ## 運用制約
 
-1. 操作は逐一 `.agents/docs/cmdlog.md` に記録する。1コマンド1エントリ、時刻+実行者+結果。時刻形式は `yyyy/mm/dd/(utc)/hh(24h)/mm/ss`。標準タイムゾーンは+9。
+1. 操作は逐一 `.agents/docs/cmdlog.md` に記録する。1コマンド1エントリ、時刻+実行者+結果。時刻形式は `yyyy/mm/dd/(utc+9)/hh(24h)/mm/ss`。標準タイムゾーンは+9。
 2. 不可逆的・破滅的な変更は行わない。`rm -rf`、ディスク整形、大量削除、認証情報の直書き保存、実機NW切断を招く変更は禁止。
 3. 迷いがあれば作業を止めてユーザーに確認する。相談事項はエージェントが独断で決めない。
 4. sshの使い方、コマンド実行方法、デバッグ方法は `.agents/skills/` 配下にskillとして残し、後世に繋げる。
@@ -23,7 +23,7 @@
 - 保管庫書込ログ: `.agents/docs/mdlog.md`
 - 人間伝達ログ: `.agents/docs/userlog.md` (読取専用)
 - 記憶: `MEMORY.md`
-- エージェント専用記憶: `.agents/memory/<name>.md` (所有者以外は読まない)
+- エージェント専用記憶: `.agents/memory/<name>.md` (所有者以外は読まない)。操作は `tools memory <name> write <text>` / `tools memory <name> read`。初回writeで自動作成。git管理下のため技術的不可視性はなし、真の秘密は書かない
 - 変更履歴: `CHANGELOG.md`
 - skill: `.agents/skills/<name>/SKILL.md`
 - JS/TSランタイム (Bang!): `dev/bang-runtime/`

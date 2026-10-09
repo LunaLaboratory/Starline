@@ -16,6 +16,7 @@
 - 2026-10-10: [hirune] 保留項目処理(Asteroid/proxy/desktop/Go使用可・WSL/Guardian)
 - 2026-10-10: [hirune] Obsidian機能採用・memory空間・tools memory追加
 - 2026-10-10: [hirune] AGENTS.md刷新(実機stale修正・nested注意・シェル注意)
+- 2026-10-10: [hirune] 秘密memory使用法をAGENTSに追記
 - 2026-10-10: [hirune] 新toolsで実務検証、rpi-exec旧パス修正
 - 2026-10-10: [hirune] tools commitにlog表示を内包
 - 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成
