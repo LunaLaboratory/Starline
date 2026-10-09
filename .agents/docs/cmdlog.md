@@ -251,3 +251,4 @@
 | 2026/10/10/(utc)/00/20/00 | hirune | CAPS v01・CLI採択をMEMORY記録 | ok |
 | 2026/10/10/(utc)/00/25/00 | hirune | Slash方針採択をMEMORY記録 | ok |
 | 2026/10/10/(utc)/00/30/00 | hirune | Slash残件は実装時決定をMEMORY記録 | ok |
+| 2026/10/10/(utc)/00/35/00 | hirune | StellaShip構成確定をdev/comet+MEMORY記録 | ok |
