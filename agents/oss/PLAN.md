@@ -1,47 +1,76 @@
-# PLAN — Supervisor [tsukikage](list/tsukikage.md) の運用計画
+# PLAN — Supervisor [tsukikage](list/tsukikage.md) (LunaLabs 大量並列運用)
 
-OSS 解析・クリーンリライト・調査・クローズドアプリ分析/複製・OSS 新規作成を
-サブエージェント大量並列で進めるための計画。追記・更新は Supervisor のみ。
+親方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` (ユーザー提出・正本)。
+この PLAN はその**運用層**。矛盾した場合は親方針を優先する。
 
-## 1. スコープ
+## 1. 任務
 
-- 入力: ユーザー指示 / 本 repo の各プロジェクト (CometOS・Bang!・Lang・internet) の技術的需要
-- 出力: `agents/oss/reports/*.md` (調査・解析・設計) と、採択された場合の実装 (出力先はタスクごとに決定)
-- やらないこと: 実機 (RPi) への変更、他セッションの作業領域への書込、git 操作の委任
+- Supervisor 1体 + 作業エージェント 10〜30体。**並列最大化**と**検証済み資産の蓄積**を両立する
+- 自分で実装せず、独立性の高いタスクに分割して同時投入する
+- エージェントの自己申告では受け入れない。成果物・テスト・CI 証拠で判定する
+- 「完了」と「採用 (ADOPTED)」を分ける
 
-## 2. ディレクトリ規約
+## 2. 成果物の置き場所 (2026-10-10 ユーザー確定)
 
 ```
-agents/oss/
-  PLAN.md          この計画
-  DISPATCH.md      サブエージェント派遣規約 (ブリーフィング雛形・禁止事項・法務境界)
-  reports/         サブエージェント成果物 (連番-slug.md)
-  scratch/          Supervisor の作業メモ (commit してよい)
+dev/oss/<project>/      1プロジェクト1ディレクトリ (LunaLabs §6 の構成規準に従う)
+agents/oss/             Supervisor の司令塔 (規約・台帳・レポート)
 ```
 
-- repo 内に OSS の clone は置かない。clone は `Temp/opencode/` 配下 (AGENTS.md の temp 規定に準拠)
+- repo は Obsidian 保管庫 Alice と一体のため、独立 git repo は作らない
+  (nested repo は `dev/comet/` のみ)。PR 運用は git の branch/commit で代替する
+- OSS の clone は `C:\Users\neko-\AppData\Local\Temp\opencode\` 配下のみ。repo 内に置かない
 
-## 3. 運用フロー
+## 3. 状態と優先度 (親方針 §3 から)
 
-1. Supervisor が対象を確定 (ユーザー確認が必要な場合は `question` で確認)
-2. 対象をカテゴリ A〜F に分解し、依存順に並列批次を組む
-3. サブエージェントに §DISPATCH のブリーフィングを渡して投入 (同時 5〜8)
-4. 戻ったレポートを Supervisor が検証 (確信度・未検証事項の確認)
-5. 採択/棄却を判断し、`agents/docs/agents-log.md` と `MEMORY.md` に集約
-6. commit (Supervisor のみ) + `CHANGELOG.md` 追記 + `cmdlog.md` 記録
+- 状態: `BACKLOG → READY → IN_PROGRESS → REVIEW → ACCEPTED`
+  補助: `BLOCKED` / `REJECTED` / `ADOPTED` / `ARCHIVED`
+- 依存: `INDEPENDENT` / `CONTRACT_REQUIRED` / `UPSTREAM_REQUIRED` / `REVIEW_ONLY`
+- 優先度: P0 (安全・データ損失・ライセンス違反) / P1 (基盤・テンプレート・CI) /
+  P2 (独立ライブラリ・ツール) / P3 (実験) / P4 (着手しない)
 
-## 4. 品質ゲート
+## 4. 最初のウェーブ (親方針 §4 の推奨)
 
-- レポートは「要約 3 行 + 詳細 + 出典 + 確信度 + 次アクション」の見出しを必須とする
-- クリーンリライト (B/E) は **元コードの参照を残さない**。仕様書からの再実装であることを明記する
-- 新規作成 (F) は最初に設計書を書かせ、Supervisor が承認してから実装に入る
+`OPS-01` `DEV-01` `DATA-03` `OPS-02` `LANG-01` `SYS-01` の6件。
+2026-10-10 ユーザー回答は「いったん待機」。したがって**投入は保留**、
+READY 化とブリーフィング案の準備までをこのターンで完了させる。
 
-## 5. 未決 (ユーザー確認待ち)
+## 5. エージェント構成の目安
 
-- 最初の投入対象 (どの OSS / どのクローズドアプリを扱うか)
-- クローズドアプリケーション複製の**許容範囲** (観測仕様の独自実装のみか、それ以上を許すか)
-- 成果物の公開先 (repo 内のみ / 別 repo / OSS 公開)
+| 役割 | 数 | 担当 |
+|---|---|---|
+| Supervisor | 1 | 分割・割当・検証・受け入れ判断 |
+| OSS・技術調査 | 3 | 候補評価・ライセンス・比較・仕様案 |
+| 実装 | 8 | 独立ライブラリ・CLI・ツール・試作 |
+| テスト・ベンチマーク | 3 | テスト設計・回帰・性能計測 |
+| セキュリティ・依存監査 | 2 | 脆弱性・依存・ライセンス・供給網 |
+| 文書化・独立レビュー | 2 | README・仕様書・コードレビュー |
+| 予備 | 2 | ブロック代替・修正・追加調査 |
 
-## 6. 履歴
+同時投入は **5〜8体** を既定とし、READY が足きれになったら増やさない
+(価値の低いタスクを作ってまで稼働させない)。
 
-- 2026-10-10: Supervisor tsukikage(v1) として起動。規約と計画を整備。対象選定はユーザー確認待ち。
+## 6. 安全・法務の上限 (親方針 + ユーザー承諾 + Supervisor 判断)
+
+詳細は `DISPATCH.md` §6。要点:
+
+- ユーザーはクローズドアプリの**収集**を広く容認 (方法は問わない)。
+  ただし相手側への害 (DDoS・情報改変・痕跡付け) は避けるよう指示済み
+- Supervisor が絶対上限を設定: 違法侵入・認証突破・個人情報/認証情報の収集・
+  マルウェア・脆弱性悪用・過負荷は行わない
+- サブエージェントは **git 禁止・sudo 禁止・実機接続禁止**。実機は Supervisor のみ
+- CometOS / Lang は**承認済み仕様の範囲のみ**実装する (親方針 §1 判断原則)
+
+## 7. GitHub / 権限の状況 (親方針 §14.1 に基づく報告)
+
+- remote: `https://github.com/Neko-makura/Alice.git` (HTTPS)
+- `gh` CLI: **未インストール**。PR 自動生成・Projects 連携は現状できない
+- push 認証情報: 保存なし (AGENTS.md 制約9)。push はユーザー実施とする
+- → PR 運用は branch/commit で代替。権限不足は推測で補わずユーザーへ報告する
+
+## 8. 履歴
+
+- 2026-10-10: Supervisor tsukikage(v1) として起動。commit 18b40be (自己紹介・規約)
+- 2026-10-10: LunaLabs 運用計画を親方針として採択。管理文書を整備
+- 2026-10-10: repo 再編で `.agents/docs/*` → `agents/docs/*` に移動したことを確認。
+  以後のログ追記先は `agents/docs/` 配下
