@@ -280,7 +280,7 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
   forward は established + ap0→wlan0 のみ許可・他は drop。postrouting で oifname wlan0 に masquerade)
 - [x] AP 分離 (2026/10/09: hostapd `ap_isolate=1` を live set + conf に反映。2端末での実証は残件)
 - [x] IPv6 のブロック (2026/10/09: ap0/wlan0 で disable_ipv6=1 + forward で v6 drop。
-  eth0 の global IPv6 は管理経路のため未決として残す)
+  eth0 の global IPv6 は管理経路のため残す (2026/10/10 ユーザー確定))
 - [ ] E2E 検証: AP 内端末からインターネットへ出られること (上流 STA 復帰後に実施)
 - 成果物: 途中。ルール基盤は構築済み、疎通検証は上流待ち。
 
@@ -293,13 +293,15 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 
 ### Phase 5: 自作 DNS サーバ (DomainNetworkService/)
 
-- DNS パース / 応答の基盤 (UDP + TCP 53)
-- 内部権威 (nekomakura.space → 内部 IP)
-- 転送 (1.1.1.1、優先度順フォールバック)
-- SVCB/HTTPS レコード除去 (ECH 潰し)
-- cache (L0 メモリ 8MB / L1 ストレージ 512MB)
-- PTR 内部拒否 / IPv6 一律ブロック
-- 成果物: AP 内端末から名前解決できる。
+- [x] DNS パース / 応答の基盤 (2026/10/10 m1: UDP パース + static stub + test 5/5 + live query 確認。
+  詳細は `internet/DomainNetworkService/PLAN.md`)
+- [ ] 内部権威 (nekomakura.space → 内部 IP。ゾーン対応表はユーザー確認が必要)
+- [ ] 転送 (1.1.1.1、優先度順フォールバック)
+- [ ] SVCB/HTTPS レコード除去 (ECH 潰し)
+- [ ] cache (L0 メモリ 8MB / L1 ストレージ 512MB)
+- [ ] PTR 内部拒否 / IPv6 一律ブロック
+- [ ] TCP 53 対応
+- 成果物: 途中。m1 完了。
 
 ### Phase 6: DoH/DoT 対策 + 53 番強制 DNAT
 
@@ -337,7 +339,7 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
    **firmware 変更で全端末を L7 対応**にする。選択的 L7・MAC 振り分けは不採用。
 3. ~~**hostapd / `iw` の apt 導入**~~ — **導入済み (2026/10/07)**: hostapd 2:2.10-21ubuntu0.4 を新規導入。
    `iw` 6.7 は導入済みを確認。
-4. **CA 配布の承認フロー** — 設計は `internet/Proxy/CA-DESIGN.md` で提案済み (手動配布先行・自動配布は承認後)。
-   自-signed CA を AP クライアントに自動配布してよいか。Certification pinning を潰す件を許容するか。
-5. **CPU 許容度** — L7 TLS 終端は RPi4 で数十〜数百 Mbps が限界。速度低下を許容するか。
+4. ~~**CA 配布の承認フロー**~~ — **確定済み (2026/10/10)**: 自動配布してよい。pinning を潰すことを許容する。
+   設計は `internet/Proxy/CA-DESIGN.md` (手動配布先行・自動配布は承認後)。
+5. ~~**CPU 許容度**~~ — **確定済み (2026/10/10)**: 速度低下を許容する (RPi4 で数十〜数百 Mbps が限界)。
 6. ~~**Proxy ディレクトリ**~~ — v0.2 で中核组件に格上げ済み。README 更新済み。

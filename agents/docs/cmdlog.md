@@ -242,8 +242,12 @@
 | 2026/10/09/(utc)/00/30/00 | tsukuyomi | Phase 3適用: ap_isolate=1をlive set (getは非対応のため2端末検証は残件)。ip_forward=1 (sysctl.dで永続化)。nft table inet alice (forwardはestablished+ap0→wlan0のみ許可・他drop、postroutingでoifname wlan0にmasquerade)。hostapd.confにもap_isolate=1を反映 (staging分離パターン)。iPhoneは接続維持。ping不通は画面OFFと推定 (ARP REACHABLE・stationカウンタ増加中。OUTPUT経路のためforward規則の影響外) | ok |
 | 2026/10/09/(utc)/00/40/00 | tsukuyomi | sudo事前記録 (制約9): 対象=残件処理 (IPv6ブロック ap0/wlan0+forward drop、ch追従スクリプト設置)。理由=Phase 3残件の解消。影響範囲=ap0/wlan0のIPv6のみ (IPv4・既存接続に影響なし)。eth0のIPv6は管理経路のため対象外とし別途確認。ch追従は手動実行式 (自動化はPhase 9) | planned |
 | 2026/10/09/(utc)/00/45/00 | tsukuyomi | 残件処理完了: IPv6をap0/wlan0で無効化 (sysctl.d永続化) + forwardでv6 dropをnft追加。ch追従スクリプトを/usr/local/sbin/alice-ch-follow.shに設置 (CSA方式・再起動なし)。dry-runはSTA不在のため何もせずrc=0。iPhoneは接続維持。一時スクリプト削除済み | ok |
+| 2026/10/10/(utc)/01/00/00 | tsukuyomi | ユーザー確定3件: (1) eth0のIPv6は残す (2) CA自動配布してよい (3) CPU速度低下を許容する。未決事項は解消。DNS構築 (Phase 5) に着手 | ok |
+| 2026/10/10/(utc)/01/05/00 | tsukuyomi | RPIにRust toolchainなしを確認 (cargo/rustc不在)。rustupをuser-spaceに導入する (sudo不要・WSL時と同方式)。DNSはspecでRust確定のため | planned |
 | 2026/10/08/(utc)/23/46/08 | yukine | 再編後の内容無事をgrep検証、全ファイル intact を確認 | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | cargo test 107/107、E2E 全9例 ALL OK (新パス) | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | result MISMATCH を調査 → stale object の phantom と確定、check.py 修正で解消 | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | 共有ツリー競合を確認 (他セッションの uncommitted 編集と交錯)。parent には触れず nested repo にcommit | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | dev/lang-language に初回commit a0917f8 (Phase C1 スナップショット)。parent ログは未commit のまま報告 | ok |
+| 2026/10/10/(utc)/01/10/00 | tsukuyomi | rustup導入完了 (rustc/cargo 1.99.0)。dnsdをscaffold (internet/DomainNetworkService/dnsd/、stdlibのみ)。RPiでcargo build・cargo test 5/5通過 | ok |
+| 2026/10/10/(utc)/01/15/00 | tsukuyomi | dnsd m1をlive queryで検証 (id echo・QR+RA・AN=1・RDATA 10.10.10.1)。注意2件: (1) 5353はavahi/mDNSが占有→15353を使用 (2) exec ch直結のbackground起動は失敗するためtransient serviceを使用。テスト用unitは停止済み。一時スクリプト削除済み | ok |

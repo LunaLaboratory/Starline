@@ -1,0 +1,10 @@
+[package]
+name = "alice-dnsd"
+version = "0.1.0"
+edition = "2021"
+
+# No external dependencies (stdlib only, offline-safe).
+# Milestone 1: UDP parse + static stub reply. Authority/forward/cache follow.
+
+[profile.release]
+opt-level = 2

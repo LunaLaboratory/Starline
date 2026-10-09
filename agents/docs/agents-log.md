@@ -1041,3 +1041,14 @@ codegen:
 - RPi 実機で全て検証済み (sysctl 値・nft ruleset・script 配置・AP ENABLED 維持・iPhone 接続維持)。
 - 残りは STA 復帰時の同時稼働+E2E 検証、2端末での AP 分離実証、未決3件 (eth0 IPv6・CA承認フロー・CPU許容度)。
 
+## 2026/10/10/(utc)/01/15/00 [tsukuyomi](v1) DNS m1 完了 (parse+stub応答を実機検証)
+
+- RPi に Rust toolchain なし → rustup を user-space 導入 (rustc/cargo 1.99.0、WSL と同版)。
+- `internet/DomainNetworkService/dnsd/` を scaffold (Cargo.toml + main.rs、stdlib のみ、target/ は gitignore)。
+- RPi で `cargo build --release`・`cargo test` 5/5 通過。
+- live query で検証: id echo・QR+RA・AN=1・RDATA 10.10.10.1。テスト用 unit は停止済み。
+- 注意: (1) 5353 は avahi/mDNS が占有 → テストは 15353 を使用。
+  (2) exec ch 直結の `&` background 起動は失敗する → transient service (`systemd-run`) を使用。
+- `internet/DomainNetworkService/PLAN.md` v0.1 を作成 (m1-m7)。次は m2 内部権威 (ゾーン対応表はユーザー確認が必要)。
+- passphrase 等の秘密は扱っていない。一時スクリプトは削除済み。
+

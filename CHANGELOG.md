@@ -20,6 +20,7 @@
 - 2026-10-09: internet/ iPhone実機テスト成功 (L2+L3)。DHCP払い出し・ping 3/3応答。Phase 2の手動接続テスト達成
 - 2026-10-09: internet/ Phase 3ルール基盤を適用 (ip_forward・nft NAT+forward・ap_isolate)。残りはIPv6ブロック・E2E検証
 - 2026-10-10: internet/ Phase 3残件を処理 (IPv6無効化・ch追従スクリプト)。残りは同時稼働E2E・2端末実証・未決3件
+- 2026-10-10: internet/ DNS m1完了。RPiにrustup導入・dnsdをscaffold・cargo test 5/5・live query検証。`internet/DomainNetworkService/PLAN.md` v0.1を作成
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
