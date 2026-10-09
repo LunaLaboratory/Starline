@@ -259,3 +259,6 @@
 | 2026/10/10/(utc)/01/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=dnsd本番配置 (10.10.10.10:53でlisten)。理由=iPhone実機テストでDNS解決を検証するため (m7の先行一部)。影響範囲=ap0の53番のみ。既存の53番利用者なし (avahiは5353、resolvedは127.0.0.53)。53番DNAT・DoT/DoH対策はPhase 6で別途 | planned |
 | 2026/10/10/(utc)/01/50/00 | tsukuyomi | dnsdを10.10.10.10:53で本番配置 (transient unit alice-dnsd・active)。RPiから検証: admin.internal→.50 (AA)・example.com→実応答中継。iPhoneの再接続待ち (新subnet 10.10.100.x)。一時スクリプト削除済み | ok |
 | 2026/10/10/(utc)/01/55/00 | tsukuyomi | iPhone新subnetテスト成功。DHCPで10.10.100.100を払い出し。iPhone発のDNS問合せ (HTTPS/SVCB type=65含む・icloud/akamai/fastly/apple-dns) を1.1.1.1転送で応答。ping 3/3応答 (3-7ms)。L2+DHCP+DNS+L3のE2E検証完了 | ok |
+| 2026/10/10/(utc)/04/57/00 | tsukuyomi | 管理UI m1構築開始 (ユーザー指示)。management/webuiをscaffold (Next.js 14.2.35/React 18/TS/Tailwind/shadcn-style)。next@14.2.18の脆弱性警告のため14.2.35に上げた | ok |
+| 2026/10/10/(utc)/05/00/00 | tsukuyomi | webuiをbuild (compiled・型検査・静的生成すべて通過)。localで起動しPlaywrightでスクリーンショット目視 (6カード+構成表が正常表示・console errorなし)。RPi転送の準備完了 | ok |
+| 2026/10/10/(utc)/05/10/00 | tsukuyomi | webuiをRPiに転送 (source 16 files・node_modules除外)。RPiでnpm install (110 pkgs)・build・alice-webui unitで起動。http://192.168.0.14:3100/ でPlaywright目視しlocalと同一表示を確認。pngと一時スクリプトは削除、local serverは停止 | ok |

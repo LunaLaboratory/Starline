@@ -1085,3 +1085,15 @@ codegen:
   権威側も再確認 (flags=8480・AN=1)。
 - テスト用 unit は停止済み。次は m4 cache。
 
+## 2026/10/10/(utc)/05/10/00 [tsukuyomi](v1) 管理UI m1 を構築・RPiで実運用開始
+
+- ユーザー指示で `management/webui/` を新規構築 (Next.js 14.2.35 / React 18 / TS / Tailwind / shadcn-style)。
+  next@14.2.18 の脆弱性警告のため 14.2.35 に上げた。
+- local で `npm run build` 通過 (compiled・型検査・静的生成)。起動して Playwright で目視:
+  6サービスカード + ネットワーク構成表が正常表示、console error なし。
+- 目視フロー (確定): こちらで実行→Playwright目視→RPi転送→実運用テスト。
+- RPi に source 転送 (node_modules 除外)、現地で npm install (110 pkgs)・build・`alice-webui` unit 起動。
+  `http://192.168.0.14:3100/` で Playwright 目視し local と同一表示を確認。
+- m1 は表示のみ (値は snapshot)。m2 で `/api/status` 経由の live 値接続予定。
+- passphrase 等の秘密は扱っていない。一時スクリプト・png・local server は片付け済み。
+
