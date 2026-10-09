@@ -3,6 +3,7 @@
 ## Unreleased
 - 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
 
+- 2026-10-10: [koyoi](v1) slash m1 完了: lexer/AST/parser (位置付き構文エラー)。WSL cargo test 43/43・clippy clean。dev/comet nested 1f95f0f
 - 2026-10-10: [koyoi](v1) セッション開始。Slashシェル実装担当として自己紹介・専用記憶を作成しagentslistに登録
 - 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設 (comet.md)、`dev/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
 - 2026-10-08: [hirune] Obsidian保管庫AliceとMCP接続 (obsidian-mcp@2、vault id=alice)。`.agents/skills/obsidian/SKILL.md` を作成。設定反映には再起動が必要
