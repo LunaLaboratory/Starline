@@ -33,7 +33,10 @@ def main(argv: list[str]) -> int:
     if dry:
         print("(dry-run: not committing)")
         return 0
-    return run("commit", "-m", msg, "--", *paths)
+    rc = run("commit", "-m", msg, "--", *paths)
+    print("== log ==")
+    run("log", "--oneline", "-2")
+    return rc
 
 
 if __name__ == "__main__":
