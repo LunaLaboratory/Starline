@@ -1069,6 +1069,14 @@ codegen:
 - RPi から検証済み: admin.internal → .50 (AA)、example.com → 実応答中継。
 - iPhone は新 subnet (10.10.100.x) への再接続が必要。DHCP v2 が配布する。
 
+## 2026/10/10/(utc)/01/55/00 [tsukuyomi](v1) 新 subnet で iPhone E2E 成功
+
+- DHCP で 10.10.100.100 を払い出し (00:44 OFFER/ACK)。
+- iPhone 発の DNS 問合せを自作 DNS が処理: HTTPS (type=65)/A 問合せ
+  (icloud・akamai・fastly・apple-dns) を 1.1.1.1 転送で応答。
+- ping 3/3 応答 (3-7ms)。L2 + DHCP + DNS + L3 の E2E 検証完了。
+- 観測: iOS は HTTPS (SVCB) レコードを積極的に問合せる。m6 の SVCB 除去は有効に働く見込み。
+
 ## 2026/10/10/(utc)/01/40/00 [tsukuyomi](v1) DNS m3 完了 (転送を実応答で検証)
 
 - ゾーン外は 1.1.1.1 → 1.0.0.1 の優先度順で転送 (5秒タイムアウト、全滅時は SERVFAIL)。

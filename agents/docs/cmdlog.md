@@ -258,3 +258,4 @@
 | 2026/10/10/(utc)/01/40/00 | tsukuyomi | DNS m3完了: ゾーン外転送 (1.1.1.1→1.0.0.1優先度順・5秒timeout・全滅時SERVFAIL、stub廃止)。cargo test 7/7・live query (example.com→flags=8180・AN=2・RCODE 0の実応答中継) 確認。テスト用unit停止済み。一時スクリプト削除済み | ok |
 | 2026/10/10/(utc)/01/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=dnsd本番配置 (10.10.10.10:53でlisten)。理由=iPhone実機テストでDNS解決を検証するため (m7の先行一部)。影響範囲=ap0の53番のみ。既存の53番利用者なし (avahiは5353、resolvedは127.0.0.53)。53番DNAT・DoT/DoH対策はPhase 6で別途 | planned |
 | 2026/10/10/(utc)/01/50/00 | tsukuyomi | dnsdを10.10.10.10:53で本番配置 (transient unit alice-dnsd・active)。RPiから検証: admin.internal→.50 (AA)・example.com→実応答中継。iPhoneの再接続待ち (新subnet 10.10.100.x)。一時スクリプト削除済み | ok |
+| 2026/10/10/(utc)/01/55/00 | tsukuyomi | iPhone新subnetテスト成功。DHCPで10.10.100.100を払い出し。iPhone発のDNS問合せ (HTTPS/SVCB type=65含む・icloud/akamai/fastly/apple-dns) を1.1.1.1転送で応答。ping 3/3応答 (3-7ms)。L2+DHCP+DNS+L3のE2E検証完了 | ok |
