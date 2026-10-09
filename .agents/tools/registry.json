@@ -3,5 +3,9 @@
   "check": ".agents/tools/check-encoding.py",
   "lang-llvm": ".agents/tools/lang-llvm-check.py",
   "lang-check": ".agents/tools/lang-wsl-check.py",
-  "lang-e2e": ".agents/tools/lang-wsl-e2e.sh"
+  "lang-e2e": ".agents/tools/lang-wsl-e2e.sh",
+  "commit": ".agents/tools/commit.py",
+  "grep": ".agents/tools/grep.py",
+  "read": ".agents/tools/read.py",
+  "wsl": ".agents/tools/wsl.py"
 }

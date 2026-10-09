@@ -11,6 +11,38 @@
 .\tools.cmd check <file...>
 ```
 
+## commit.py
+
+案内付きcommit。paths指定必須、事前にstatus/diff表示。
+
+```
+.\tools.cmd commit -m MSG -- <paths...> [--dry-run]
+```
+
+## grep.py
+
+純Pythonの全文検索 (rg不要)。
+
+```
+.\tools.cmd grep PATTERN [PATH] [--include GLOB] [--max N]
+```
+
+## read.py
+
+行番号付き表示。
+
+```
+.\tools.cmd read PATH [OFFSET] [LIMIT]
+```
+
+## wsl.py
+
+WSL Ubuntu-24.04で実行。
+
+```
+.\tools.cmd wsl -- <cmd...>
+```
+
 ## rpi-exec.py
 
 RPi定型SSH実行。パスワードは `RPI_PASS` 環境変数で渡す (ファイル保存禁止)。
@@ -42,7 +74,6 @@ tools lang-llvm [outdir] [--triple <triple>]
 `dev/lang-language/langc/examples/*.ll` をparse+verifyする。outdir指定時はobjectを出す (既定x86-64 Linux。WSLのgccで `lang_rt.c` とlink可能)。`--triple aarch64-unknown-linux-gnu` でARM64向けを確認できる。
 
 ## lang-wsl-e2e.sh (Lang検証の標準手順)
-
 **2026/10/06以降、LangのテストはWSLのUbuntu内で実行する。** Windows側のllvmliteは旧版のため使わない。
 
 ```
