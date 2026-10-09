@@ -231,6 +231,7 @@
 | 2026/10/10/(utc)/00/20/00 | hirune | tools短縮ディスパッチャag.py+registry新設、rpi/check登録・動作確認 | ok |
 | 2026/10/10/(utc)/00/25/00 | hirune | agents/tools→.agents/tools移行、tools.cmd新設、アナウンス | ok |
 | 2026/10/10/(utc)/00/30/00 | hirune | tools commit/grep/read/wsl追加、全件動作確認 | ok |
+| 2026/10/10/(utc)/00/35/00 | hirune | 新toolsで実務検証(check/grep/read/wsl)、rpi-exec旧パス残存を修正 | ok |
 | 2026/10/09/(utc)/00/10/00 | hirune | dev/cometに資料3件(requirements/research/workflow)作成 | ok |
 | 2026/10/09/(utc)/00/15/00 | hirune | dev/cometはnested repoと判明、内でcommit cefd4b2 | ok |
 | 2026/10/09/(utc)/00/05/00 | hirune | md記述規約4件確定、obsidian-md skill作成 | ok |
