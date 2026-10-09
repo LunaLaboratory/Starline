@@ -267,6 +267,9 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
   詳細は `internet/AccessPoint/PLAN.md`)。起動直後のチャネル確認が必要 (初回は phy 残留で ch5 になった)
 - [ ] STA 接続状態を維持したままの同時稼働検証 (上流テスト AP が停止中のため待機。autoconnect 設定済み)
 - [ ] 同一チャネル追従ロジックの実装 (STA チャネル監視 + hostapd 再起動)
+- [x] 同一チャネル追従ロジック (2026/10/09: `/usr/local/sbin/alice-ch-follow.sh` を設置。
+  STA チャネルを検出して CSA (`chan_switch`) で AP を追従、再起動なし。STA 不在時の dry-run 確認済み。
+  自動化は Phase 9)
 - [x] クライアント端末からの手動接続テスト (2026/10/09: iPhone 16/iOS 18 で成功。L2+L3確認済み)
 - 成果物: AP 起動可能 (達成)。手動接続テスト成功 (達成)。
 
@@ -276,7 +279,8 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 - [x] nftables NAT table を発行 (2026/10/09: `table inet alice`。`/etc/alice-nftables.nft` に保存。
   forward は established + ap0→wlan0 のみ許可・他は drop。postrouting で oifname wlan0 に masquerade)
 - [x] AP 分離 (2026/10/09: hostapd `ap_isolate=1` を live set + conf に反映。2端末での実証は残件)
-- [ ] IPv6 の完全ブロック (ap0/wlan0 の無効化と forward drop。eth0 の global IPv6 は管理経路のため別途確認)
+- [x] IPv6 のブロック (2026/10/09: ap0/wlan0 で disable_ipv6=1 + forward で v6 drop。
+  eth0 の global IPv6 は管理経路のため未決として残す)
 - [ ] E2E 検証: AP 内端末からインターネットへ出られること (上流 STA 復帰後に実施)
 - 成果物: 途中。ルール基盤は構築済み、疎通検証は上流待ち。
 

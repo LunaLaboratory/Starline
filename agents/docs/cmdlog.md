@@ -240,6 +240,8 @@
 | 2026/10/09/(utc)/00/15/00 | tsukuyomi | iPhone実機テスト成功。DHCPで.100/.101を払い出し (iOSのMACローテーションで2リース)。all_staでASSOC+AUTHORIZED・WPA2 CCMP・rx/tx双方向を確認。ping 10.10.10.101に3/3応答 (TTL64)。.100はstale (ARP FAILED)。「インターネット未接続」表示は想定内 (NAT/DNS未実装)。L2+L3検証完了 | ok |
 | 2026/10/09/(utc)/00/25/00 | tsukuyomi | sudo事前記録 (制約9): 対象=Phase 3 (ip_forward有効化・nft NAT+forward・ap_isolate)。理由=AP分離とNAT基盤の構築。影響範囲=転送系のみ。既存通信 (eth0管理・wlan0 STA・iPhone接続中) は維持される設計。hostapd再起動なし (ap_isolateはlive set)。iPhoneは接続中 (190秒経過) のため切断を伴う操作はしない | planned |
 | 2026/10/09/(utc)/00/30/00 | tsukuyomi | Phase 3適用: ap_isolate=1をlive set (getは非対応のため2端末検証は残件)。ip_forward=1 (sysctl.dで永続化)。nft table inet alice (forwardはestablished+ap0→wlan0のみ許可・他drop、postroutingでoifname wlan0にmasquerade)。hostapd.confにもap_isolate=1を反映 (staging分離パターン)。iPhoneは接続維持。ping不通は画面OFFと推定 (ARP REACHABLE・stationカウンタ増加中。OUTPUT経路のためforward規則の影響外) | ok |
+| 2026/10/09/(utc)/00/40/00 | tsukuyomi | sudo事前記録 (制約9): 対象=残件処理 (IPv6ブロック ap0/wlan0+forward drop、ch追従スクリプト設置)。理由=Phase 3残件の解消。影響範囲=ap0/wlan0のIPv6のみ (IPv4・既存接続に影響なし)。eth0のIPv6は管理経路のため対象外とし別途確認。ch追従は手動実行式 (自動化はPhase 9) | planned |
+| 2026/10/09/(utc)/00/45/00 | tsukuyomi | 残件処理完了: IPv6をap0/wlan0で無効化 (sysctl.d永続化) + forwardでv6 dropをnft追加。ch追従スクリプトを/usr/local/sbin/alice-ch-follow.shに設置 (CSA方式・再起動なし)。dry-runはSTA不在のため何もせずrc=0。iPhoneは接続維持。一時スクリプト削除済み | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | 再編後の内容無事をgrep検証、全ファイル intact を確認 | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | cargo test 107/107、E2E 全9例 ALL OK (新パス) | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | result MISMATCH を調査 → stale object の phantom と確定、check.py 修正で解消 | ok |

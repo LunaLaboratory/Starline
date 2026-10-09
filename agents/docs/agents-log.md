@@ -1031,3 +1031,13 @@ codegen:
   (ARP REACHABLE のため L2 到達性あり。OUTPUT 経路なので forward 規則の影響外)。
 - 残り: IPv6 ブロック (eth0 は管理経路のため別途確認)、上流復帰後の E2E 疎通検証、2端末での AP 分離実証。
 
+## 2026/10/10/(utc)/00/50/00 [tsukuyomi](v1) Phase 3 残件を処理 (IPv6・ch追従)
+
+- IPv6 を ap0/wlan0 で無効化 (`disable_ipv6=1`、sysctl.d 永続化) + forward で v6 drop を nft に追加。
+  eth0 の global IPv6 は管理経路のため対象外 (別途確認)。
+- ch追従スクリプト `/usr/local/sbin/alice-ch-follow.sh` を設置。
+  STA チャネル検出 → CSA (`chan_switch`) で AP 追従、再起動なし。STA 不在時の dry-run 確認済み。
+  自動化は Phase 9。
+- RPi 実機で全て検証済み (sysctl 値・nft ruleset・script 配置・AP ENABLED 維持・iPhone 接続維持)。
+- 残りは STA 復帰時の同時稼働+E2E 検証、2端末での AP 分離実証、未決3件 (eth0 IPv6・CA承認フロー・CPU許容度)。
+

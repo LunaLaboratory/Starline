@@ -74,6 +74,7 @@
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成。STA復帰時の同時稼働検証・ch追従・手動接続テストは残件。[tsukuyomi]
 - 2026-10-09: internet/ iPhone 16 実機テスト成功。WPA2認証・DHCP払い出し (.100/.101、MACローテーション)・ping 3/3応答 (TTL64) でL2+L3確認。「インターネット未接続」表示は想定内 (NAT/DNS未実装)。throwaway DHCPは継続稼働中。[tsukuyomi]
 - 2026-10-09: internet/ Phase 3ルール基盤を適用。ip_forward=1・nft table inet alice (forward制限+wlan0 masquerade)・ap_isolate=1。残りはIPv6ブロック・上流復帰後のE2E検証。[tsukuyomi]
+- 2026-10-10: internet/ Phase 3残件を処理。IPv6をap0/wlan0で無効化+forwardでv6 drop。ch追従スクリプト設置 (CSA方式)。eth0のIPv6・同時稼働E2E・2端末実証・未決3件は残件。[tsukuyomi]
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
 - 2026-10-07: [yukine](v4) が suzune(v3) から lang を引継ぎ、enum Phase A-1 (フロントエンド) を実装。lexer/AST/parser/fmt + parser テスト7件、cargo test 76/76、E2E 全7例 ALL OK。checker/IR/interp/codegen は Phase A-2/A-3。[yukine]
