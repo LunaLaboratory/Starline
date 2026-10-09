@@ -1,7 +1,8 @@
 """check-encoding: テキストファイルの文字化け検査ツール.
 
 使い方:
-  python agents/tools/check-encoding.py <file...> [--fix-crlf]
+  python .agents/tools/check-encoding.py <file...> [--fix-crlf]
+  または: tools check <file...>
 
 検査内容:
   1. UTF-8として読めるか (BOMなしUTF-8を正とする)

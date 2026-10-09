@@ -968,3 +968,10 @@ codegen:
 - `doctor` で読書可を確認。`opencode.json` に obsidian エントリ追加 (vault id=alice)。
 - `.agents/skills/obsidian/SKILL.md` を作成。設定反映にはセッション再起動が必要。
 - npx.ps1 は実行ポリシーで不可のため npx.cmd を使用 (skillに記録)。
+
+## 2026/10/10/(utc)/00/25/00 [hirune](v2) agents/tools → .agents/tools 移行のお知らせ
+
+- 旧 `agents/tools/` の5件を `.agents/tools/` へ移動 (git mv)。旧READMEは新READMEに統合。
+- 短縮コマンド: リポジトリルートで `tools <name> ...` (PowerShellは `.\tools.cmd`)。`--list` で一覧。
+- registry登録: rpi / check / lang-llvm / lang-check / lang-e2e (.shはwsl自前変換。wslpathは日本語パスで不可のため)。
+- 各自の参照 (`agents/tools/...` 記述のskill・PLAN・README等) は各自で新パスへ更新してください。履歴ログは書換え不要。

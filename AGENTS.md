@@ -40,8 +40,8 @@
 - `.agents/` はエージェントが自由に使用可能な領域。
 - `.agents/temp/` は一時ファイル用。commit不要、再生成可能に保つ。
 - `.agents/docs/` はドキュメント系。旧 `docs/` から移行済み。
-- `.agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。
-- LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `wsl -- sh .agents/tools/lang-wsl-e2e.sh`。詳細は `.agents/tools/README.md`。
+- `.agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。短縮実行は `tools <name> ...` (PowerShellでは `.\tools.cmd`)。
+- LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `tools lang-e2e`。詳細は `.agents/tools/README.md`。
 
 ## 環境 (2026-10-04確認)
 

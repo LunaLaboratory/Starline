@@ -1,14 +1,16 @@
 """ag: toolsコマンド群のディスパッチャ.
 
-長い `python agents/tools/xxx.py ...` を短縮する。
+  tools <name> [args...]      (repo rootのtools.cmd経由)
   python .agents/tools/ag.py <name> [args...]
   python .agents/tools/ag.py --list
 
 対応表は registry.json (name -> repo相対のscript path)。
+.pyはpythonで、.shは wsl -- sh で実行する。
 登録は各ツールの所有者が追記する。
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -32,6 +34,12 @@ def main(argv: list[str]) -> int:
         print(f"unknown tool: {name} (use --list)", file=sys.stderr)
         return 2
     script = os.path.join(ROOT, reg[name])
+    if script.endswith(".sh"):
+        # wslpath は日本語パスで失敗するため自前変換する
+        p = script.replace("\\", "/")
+        m = re.match(r"^([A-Za-z]):/(.*)$", p)
+        wsl_path = f"/mnt/{m.group(1).lower()}/{m.group(2)}" if m else p
+        return subprocess.call(["wsl", "--", "sh", wsl_path, *rest])
     return subprocess.call([sys.executable, script, *rest])
 
 

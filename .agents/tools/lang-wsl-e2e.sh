@@ -1,10 +1,10 @@
 #!/bin/sh
 # Lang WSL内フルE2E検証。
-# 使い方 (Windows側から): wsl -- sh /mnt/c/.../agents/tools/lang-wsl-e2e.sh
+# 使い方 (Windows側から): wsl -- sh /mnt/c/.../.agents/tools/lang-wsl-e2e.sh
 # 内容: cargo test → emit-llvm → llvmlite verify/object → gcc link → interpと一致確認。
 set -e
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-LANG_DIR="$REPO/dev/lang/langc"
+LANG_DIR="$REPO/dev/lang-language/langc"
 CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
 OBJ="${LANG_E2E_OBJ:-$HOME/langobj}"
 
@@ -24,7 +24,7 @@ for n in hello own point result fib show par enum enum_generic; do
 done
 
 echo "== verify+object =="
-python3 "$REPO/agents/tools/lang-wsl-check.py" "$OBJ"
+python3 "$REPO/.agents/tools/lang-wsl-check.py" "$OBJ"
 
 echo "== native vs interp =="
 # 逐次の例は出力順まで比較する。par は並列実行のため順序不定なので sort して比較する。

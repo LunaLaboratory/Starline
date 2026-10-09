@@ -8,6 +8,7 @@
 - 2026-10-08: [hirune] mdlog/userlog/.trash新設、厳格運用をskill・AGENTSに反映
 - 2026-10-09: [hirune] md記述規約4件確定、obsidian-md skill作成
 - 2026-10-10: [hirune] tools短縮ディスパッチャ(ag.py+registry.json)新設
+- 2026-10-10: [hirune] agents/tools→.agents/tools移行、tools.cmd新設
 - 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成
 - 2026-10-09: [hirune] CometOS命名確定・UwU IF案起草 (dev/comet nested)
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成

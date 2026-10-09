@@ -1,4 +1,7 @@
 {
-  "rpi": "agents/tools/rpi-exec.py",
-  "check": "agents/tools/check-encoding.py"
+  "rpi": ".agents/tools/rpi-exec.py",
+  "check": ".agents/tools/check-encoding.py",
+  "lang-llvm": ".agents/tools/lang-llvm-check.py",
+  "lang-check": ".agents/tools/lang-wsl-check.py",
+  "lang-e2e": ".agents/tools/lang-wsl-e2e.sh"
 }

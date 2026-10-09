@@ -2,7 +2,8 @@
 
 使い方 (PowerShell):
   $env:RPI_PASS='testpassword'  # 実行時のみ。ファイルに保存しない
-  python agents/tools/rpi-exec.py --host 192.168.0.14 --user tester --cmd "uname -a"
+  python .agents/tools/rpi-exec.py --host 192.168.0.14 --user tester --cmd "uname -a"
+  または: tools rpi --cmd "uname -a"
   python agents/tools/rpi-exec.py --cmd "networkctl status"  # host/userは既定値
 
 複数コマンドは `;` 区切りで1回にまとめる。sudoは不可 (testerはsudoers外)。
