@@ -238,3 +238,4 @@
 | 2026/10/09/(utc)/00/25/00 | hirune | 大枠確定をdev/comet(nested e982bfe)+MEMORY記録 | ok |
 | 2026/10/09/(utc)/00/30/00 | hirune | HARU改名・UwU init化をdev/comet(nested b8abc4d)+MEMORY記録 | ok |
 | 2026/10/09/(utc)/00/35/00 | hirune | 大枠決定をdev/comet(nested 78871c5)+MEMORY記録 | ok |
+| 2026/10/09/(utc)/00/40/00 | hirune | ドライバ併用確定をdev/comet(nested 0c2877a)+MEMORY記録 | ok |
