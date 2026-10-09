@@ -7,5 +7,6 @@
   "commit": ".agents/tools/commit.py",
   "grep": ".agents/tools/grep.py",
   "read": ".agents/tools/read.py",
-  "wsl": ".agents/tools/wsl.py"
+  "wsl": ".agents/tools/wsl.py",
+  "memory": ".agents/tools/memory.py"
 }

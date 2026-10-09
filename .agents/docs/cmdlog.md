@@ -254,3 +254,4 @@
 | 2026/10/10/(utc)/00/35/00 | hirune | StellaShip構成確定をdev/comet+MEMORY記録 | ok |
 | 2026/10/10/(utc)/00/40/00 | hirune | FS草案採択をMEMORY記録 | ok |
 | 2026/10/10/(utc)/00/45/00 | hirune | 保留項目処理をdev/comet(nested 6fc491d)+MEMORY記録 | ok |
+| 2026/10/10/(utc)/05/15/00 | hirune | Obsidian機能9件採用・memory空間+tools memory追加・AGENTS反映 | ok |

@@ -29,10 +29,12 @@ def main(argv: list[str]) -> int:
     run("status", "--short", "--", *paths)
     print("== diff stat ==")
     run("diff", "--stat", "--", *paths)
-    run("diff", "--cached", "--stat", "--", *paths)
     if dry:
         print("(dry-run: not committing)")
         return 0
+    run("add", "--", *paths)
+    print("== staged ==")
+    run("diff", "--cached", "--stat", "--", *paths)
     rc = run("commit", "-m", msg, "--", *paths)
     print("== log ==")
     run("log", "--oneline", "-2")

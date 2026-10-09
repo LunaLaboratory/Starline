@@ -43,6 +43,15 @@ WSL Ubuntu-24.04で実行。
 .\tools.cmd wsl -- <cmd...>
 ```
 
+## memory.py
+
+エージェント専用の非公開記録 (`.agents/memory/<name>.md`)。所有者以外は読まない約束 (git管理下のため技術的不可視性なし)。
+
+```
+.\tools.cmd memory <name> write <text...>
+.\tools.cmd memory <name> read
+```
+
 ## rpi-exec.py
 
 RPi定型SSH実行。パスワードは `RPI_PASS` 環境変数で渡す (ファイル保存禁止)。

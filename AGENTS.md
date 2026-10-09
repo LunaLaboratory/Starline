@@ -23,6 +23,7 @@
 - 保管庫書込ログ: `.agents/docs/mdlog.md`
 - 人間伝達ログ: `.agents/docs/userlog.md` (読取専用)
 - 記憶: `MEMORY.md`
+- エージェント専用記憶: `.agents/memory/<name>.md` (所有者以外は読まない)
 - 変更履歴: `CHANGELOG.md`
 - skill: `.agents/skills/<name>/SKILL.md`
 - JS/TSランタイム (Bang!): `dev/bang-runtime/`
