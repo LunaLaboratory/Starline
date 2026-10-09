@@ -257,4 +257,5 @@
 | 2026/10/10/(utc)/05/20/00 | hirune | AGENTS.md刷新(stale修正・gotcha追記) | ok |
 | 2026/10/10/(utc+9)/09/00/00 | hirune | 秘密memory使用法をAGENTSに追記 | ok |
 | 2026/10/10/(utc+9)/09/05/00 | hirune | agents/list/hirune.md作成、初期セットアップ規則(14)をAGENTS追加 | ok |
+| 2026/10/10/(utc+9)/09/10/00 | hirune | 新機能解説・風習明文化をAGENTS追加 | ok |
 | 2026/10/10/(utc)/05/15/00 | hirune | Obsidian機能9件採用・memory空間+tools memory追加・AGENTS反映 | ok |

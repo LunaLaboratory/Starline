@@ -52,6 +52,23 @@
 - 定型実行: `tools rpi --cmd "..."` (RPI_PASS環境変数、秘密のファイル保存禁止)
 - LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `tools lang-e2e`
 
+## 新機能の解説 (全エージェント向け公布)
+
+- tools短縮コマンド: リポジトリルートで `tools <name> ...` (PowerShellは `.\tools.cmd`)。対応表は `.agents/tools/registry.json`、`--list` で一覧。登録は各ツールの所有者が追記
+- tools commit: paths必須・status/diff事前表示・log表示付き。新規ファイルも対応
+- tools memory: `tools memory <name> write/read` で専用記憶を操作
+- 自己紹介: `agents/list/[自名].md` を作成。ログでの自名表記は同ファイルへリンクする
+- Obsidian: 保管庫Aliceへの書込はmdlog先行記録・trash移動・秘密禁止 (詳細はObsidian節)
+
+## 風習の明文化
+
+- 履歴・ログファイルは追記のみ。過去行の修正・削除はしない
+- 他者の作業ファイル・未commit変更には触らない。`git add` は自領域のみ
+- commit前に対象ファイルを文字化け検査する (md・py全般)
+- 時刻記録は新規約 `yyyy/mm/dd/(utc+9)/hh/mm/ss` に従う
+- 新規作成前に存在確認する (同名・類似名の重複防止)
+- 共有ファイルの同時編集は追記専用。conflict時は相手の行を消さずrebaseで解消
+
 ## Windowsシェルの注意 (検証済み)
 
 - PowerShellに `head` はない。`Select-Object -First N` を使う
