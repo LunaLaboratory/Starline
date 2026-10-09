@@ -93,3 +93,4 @@
 - 2026/10/09: [hirune] 改名: HAL=HARU、UwU=PID1 init+サービス管理(systemd相当)。[hirune]
 - 2026/10/09: [hirune] 大枠: BL=RocketStarter(GRUB2ベース)、コンテナ基盤=独自(名称未定・保留)、検証=AMD64 Win11 Docker、arch当面amd64、Kernel構成・Fusionは後決め。[hirune]
 - 2026/10/09: [hirune] ドライバ形式=併用で確定(必須安定はビルトイン、他はモジュール)。[hirune]
+- 2026/10/09: [hirune] userspace層順確定(UFMS→CAPS→Slash→StellaShip)。StellaShip=Bang内蔵+カスタム実行、PKG拡張子.cap、Cライブラリ検討中。[hirune]
