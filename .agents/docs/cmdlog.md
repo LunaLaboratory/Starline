@@ -228,6 +228,7 @@
 | 2026/10/08/(utc)/23/50/00 | hirune | Obsidian MCP接続: obsidian-mcp@2 doctor OK(vault alice読書可)、opencode.jsonにobsidian追加、.agents/skills/obsidian/SKILL.md作成 | ok |
 | 2026/10/08/(utc)/23/55/00 | hirune | AGENTS.mdにObsidian節追加、md規約の協議開始 | ok |
 | 2026/10/08/(utc)/23/58/00 | hirune | mdlog/userlog/.trash新設、skill・AGENTSに厳格運用を反映 | ok |
+| 2026/10/10/(utc)/00/20/00 | hirune | tools短縮ディスパッチャag.py+registry新設、rpi/check登録・動作確認 | ok |
 | 2026/10/09/(utc)/00/10/00 | hirune | dev/cometに資料3件(requirements/research/workflow)作成 | ok |
 | 2026/10/09/(utc)/00/15/00 | hirune | dev/cometはnested repoと判明、内でcommit cefd4b2 | ok |
 | 2026/10/09/(utc)/00/05/00 | hirune | md記述規約4件確定、obsidian-md skill作成 | ok |
