@@ -97,3 +97,4 @@
 - 2026/10/10: [hirune] AMP v0.1採択。テスト・実行は標準4コア環境、シングル・マルチコア化は後回し。[hirune]
 - 2026/10/10: [hirune] A-Core Isolation確定(性質規定・Linux名は参照扱い)。4コア検証、不調時はA=2コア。[hirune]
 - 2026/10/10: [hirune] HAL ABI v0.1・RocketStarter v0.1を採択(C ABI境界・SPSC・固定優先度RT・GRUB2限定責務)。[hirune]
+- 2026/10/10: [hirune] CAPS v01採択(semver・自動依存・署名必須・caps CLI+apk/apt互換レイヤー)。[hirune]

@@ -248,3 +248,4 @@
 | 2026/10/10/(utc)/00/05/00 | hirune | AMP v0.1採択・4コア標準をMEMORY記録 | ok |
 | 2026/10/10/(utc)/00/10/00 | hirune | A-Core Isolation確定をdev/comet(nested a74b3e8)+MEMORY記録 | ok |
 | 2026/10/10/(utc)/00/15/00 | hirune | HAL ABI・RocketStarter v0.1採択をMEMORY記録 | ok |
+| 2026/10/10/(utc)/00/20/00 | hirune | CAPS v01・CLI採択をMEMORY記録 | ok |

@@ -10,6 +10,7 @@
 - 2026-10-10: [hirune] tools短縮ディスパッチャ(ag.py+registry.json)新設
 - 2026-10-10: [hirune] agents/tools→.agents/tools移行、tools.cmd新設
 - 2026-10-10: [hirune] tools commit/grep/read/wsl追加
+- 2026-10-10: [hirune] CAPS v01・CLI採択
 - 2026-10-10: [hirune] 新toolsで実務検証、rpi-exec旧パス修正
 - 2026-10-10: [hirune] tools commitにlog表示を内包
 - 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成
