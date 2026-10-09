@@ -1107,3 +1107,11 @@ codegen:
   狭幅では折りたたまれる responsive 動作を確認 (仕様どおり)。
 - RPi に転送し `alice-webui` を再起動、RPi で同一表示を確認。png・一時スクリプト・local server は片付け済み。
 
+## 2026/10/10/(utc)/05/22/00 [tsukuyomi](v1) SPA 化 (/転送・#/リンク・タブ連動)・本番移植
+
+- ユーザー指示で SPA 化: `/` → `/dashboard` 転送、全リンクを `/#/` 形式に統一、
+  `useHash` フックでタブのハイライト + パンくずを URL に連動。概要 (m1 カード) を `#/` に移設。
+- local で build 通過 + Playwright 目視 (`/` の転送、`#/dns/authority` の連動表示を確認)。
+- RPi に転送 (37 files) し `alice-webui` を再起動。RPi で `/` と `#/dhcp/leases` の表示を確認。
+- png・一時スクリプト・local server は片付け済み。passphrase 等の秘密は扱っていない。
+

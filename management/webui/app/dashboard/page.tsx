@@ -1,4 +1,8 @@
+"use client"
+
 import { AppSidebar } from "@/components/app-sidebar"
+import { HashContent } from "@/components/hash-content"
+import { useHash } from "@/components/use-hash"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,7 +18,27 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
+const TITLES: Record<string, string> = {
+  "/": "概要",
+  "/wireless": "無線",
+  "/wireless/ap": "AP 状態",
+  "/wireless/sta": "STA 状態",
+  "/wireless/channel": "チャネル",
+  "/dns": "DNS",
+  "/dns/authority": "権威ゾーン",
+  "/dns/forward": "転送",
+  "/dns/cache": "キャッシュ",
+  "/dhcp": "DHCP",
+  "/dhcp/pool": "プール",
+  "/dhcp/leases": "リース",
+  "/nat": "NAT・Proxy",
+  "/nat/masquerade": "masquerade",
+  "/nat/proxy": "秘匿 proxy",
+}
+
 export default function Page() {
+  const hash = useHash()
+  const title = TITLES[hash] ?? "不明"
   return (
     <div className="dark">
       <SidebarProvider>
@@ -27,25 +51,20 @@ export default function Page() {
               <Breadcrumb>
                 <BreadcrumbList>
                   <BreadcrumbItem className="hidden md:block">
-                    <BreadcrumbLink href="/">
+                    <BreadcrumbLink href="#/">
                       Alice 管理コンソール
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator className="hidden md:block" />
                   <BreadcrumbItem>
-                    <BreadcrumbPage>Dashboard</BreadcrumbPage>
+                    <BreadcrumbPage>{title}</BreadcrumbPage>
                   </BreadcrumbItem>
                 </BreadcrumbList>
               </Breadcrumb>
             </div>
           </header>
           <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-            <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-              <div className="aspect-video rounded-xl bg-muted/50" />
-              <div className="aspect-video rounded-xl bg-muted/50" />
-              <div className="aspect-video rounded-xl bg-muted/50" />
-            </div>
-            <div className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min" />
+            <HashContent />
           </div>
         </SidebarInset>
       </SidebarProvider>

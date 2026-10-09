@@ -34,70 +34,70 @@ const data = {
   navMain: [
     {
       title: "無線",
-      url: "#",
+      url: "#/wireless",
       icon: Radio,
       isActive: true,
       items: [
         {
           title: "AP 状態",
-          url: "#",
+          url: "#/wireless/ap",
         },
         {
           title: "STA 状態",
-          url: "#",
+          url: "#/wireless/sta",
         },
         {
           title: "チャネル",
-          url: "#",
+          url: "#/wireless/channel",
         },
       ],
     },
     {
       title: "DNS",
-      url: "#",
+      url: "#/dns",
       icon: Globe,
       items: [
         {
           title: "権威ゾーン",
-          url: "#",
+          url: "#/dns/authority",
         },
         {
           title: "転送",
-          url: "#",
+          url: "#/dns/forward",
         },
         {
           title: "キャッシュ",
-          url: "#",
+          url: "#/dns/cache",
         },
       ],
     },
     {
       title: "DHCP",
-      url: "#",
+      url: "#/dhcp",
       icon: Server,
       items: [
         {
           title: "プール",
-          url: "#",
+          url: "#/dhcp/pool",
         },
         {
           title: "リース",
-          url: "#",
+          url: "#/dhcp/leases",
         },
       ],
     },
     {
       title: "NAT・Proxy",
-      url: "#",
+      url: "#/nat",
       icon: ShieldCheck,
       items: [
         {
           title: "masquerade",
-          url: "#",
+          url: "#/nat/masquerade",
         },
         {
           title: "秘匿 proxy",
-          url: "#",
+          url: "#/nat/proxy",
         },
       ],
     },

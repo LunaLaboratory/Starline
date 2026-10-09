@@ -31,6 +31,7 @@
 - 2026-10-10: internet/ 新subnetでiPhone E2E成功 (DHCP・DNS・ping)
 - 2026-10-10: management/webui m1構築 (Next.js 14.2.35)。localでbuild+Playwright目視→RPiでalice-webui unitとして実運用開始
 - 2026-10-10: webuiにsidebar-08を追加しAlice用に置換。local目視→RPi反映し同一表示を確認
+- 2026-10-10: webuiをSPA化 (/転送・#/リンク・タブ連動)。local目視→RPi移植し表示を確認
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
