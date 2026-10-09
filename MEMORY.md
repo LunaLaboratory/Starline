@@ -91,3 +91,4 @@
 - 2026/10/09: [hirune] CometOS命名確定: HAL=UwU/Kernel=Comet Fusion Kernel/OS=Comet/Web=StellaShip/ Shell=Slash/PKG=CAPS/FS=UFMS/組込=Comet-Asteroid。UwU IF切分案をdev/comet/hal-if.mdに起草。[hirune]
 - 2026/10/09: [hirune] 大枠確定: UwU=カーネル内部、Asteroid=保留、実行目標ネイティブ+開発Docker、Comet=CLI。[hirune]
 - 2026/10/09: [hirune] 改名: HAL=HARU、UwU=PID1 init+サービス管理(systemd相当)。[hirune]
+- 2026/10/09: [hirune] 大枠: BL=RocketStarter(GRUB2ベース)、コンテナ基盤=独自(名称未定・保留)、検証=AMD64 Win11 Docker、arch当面amd64、Kernel構成・Fusionは後決め。[hirune]
