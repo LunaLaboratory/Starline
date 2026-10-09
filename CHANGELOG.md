@@ -23,6 +23,7 @@
 - 2026-10-10: internet/ DNS m1完了。RPiにrustup導入・dnsdをscaffold・cargo test 5/5・live query検証。`internet/DomainNetworkService/PLAN.md` v0.1を作成
 - 2026-10-10: internet/ 2サブネット移行完了・DNS m2完了 (internal権威・admin→.50・test 9/9)
 - 2026-10-10: internet/ DNS m3完了 (転送・test 7/7・live実応答確認)
+- 2026-10-10: internet/ dnsdを本番配置 (10.10.10.10:53・unit active・RPiから検証済み)
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成

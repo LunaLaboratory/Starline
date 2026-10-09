@@ -1062,6 +1062,13 @@ codegen:
 - 教訓: `cargo test` は release バイナリを更新しない。live 検証前に `cargo build --release` が必須。
 - 次は m3 転送 (1.1.1.1)。その後 m7 本番配置 (10.10.10.10:53 + 53番 DNAT)。
 
+## 2026/10/10/(utc)/01/50/00 [tsukuyomi](v1) dnsd を本番配置 (10.10.10.10:53)
+
+- iPhone 実機テストのため m7 の一部を先行: `alice-dnsd` unit で 10.10.10.10:53 listen。
+  53番 DNAT・DoT/DoH 対策 (Phase 6) は別途。
+- RPi から検証済み: admin.internal → .50 (AA)、example.com → 実応答中継。
+- iPhone は新 subnet (10.10.100.x) への再接続が必要。DHCP v2 が配布する。
+
 ## 2026/10/10/(utc)/01/40/00 [tsukuyomi](v1) DNS m3 完了 (転送を実応答で検証)
 
 - ゾーン外は 1.1.1.1 → 1.0.0.1 の優先度順で転送 (5秒タイムアウト、全滅時は SERVFAIL)。

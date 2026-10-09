@@ -79,6 +79,7 @@
 - 2026-10-10: internet/ DNS m1完了。RPiにrustup導入 (1.99.0)・dnsd scaffold・cargo test 5/5・live query検証 (AN=1・RDATA 10.10.10.1)。`internet/DomainNetworkService/PLAN.md` v0.1を作成。[tsukuyomi]
 - 2026-10-10: アドレス計画をユーザー確定・2サブネット移行完了 (ap0に.10と.100.1追加・DHCP v2投入)。DNS m2完了 (internal権威・admin→.50・test 9/9・live検証)。[tsukuyomi]
 - 2026-10-10: internet/ DNS m3完了 (1.1.1.1→1.0.0.1転送・test 7/7・live実応答中継確認)。[tsukuyomi]
+- 2026-10-10: internet/ dnsdを本番配置 (10.10.10.10:53・unit active)。RPiから権威・転送とも検証済み。[tsukuyomi]
 - 2026-10-10: 未決3件をユーザー確定。eth0のIPv6は残す・CA自動配布してよい・CPU速度低下を許容する。DNS構築 (Phase 5) に着手。[tsukuyomi]
 - 2026/10/07: [hirune] Web系(sign等)は再保留。ユーザーOS(VMコンテナ・1人1割当・軽量高速互換)を計画化。spec-os.md作成(計画段階)。[hirune]
 - 2026/10/07: [hirune] AP網=10.10.10.0/24をspec反映。DHCP pool=10.10.10.100～.254・AP I/F=10.10.10.1をinternet/PLANから同期。[hirune]
