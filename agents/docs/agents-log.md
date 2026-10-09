@@ -759,7 +759,9 @@ DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus に差し替えると以�
 - 	ransient scope snap.firefox.firefox-<uuid>.scope created
 - firefox プロセスが起動 (10プロセス)
 - :11 に窓が出現 (「セッションの復元 — Mozilla Firefox」950x703)
-- snap 内 c-list :lang=ja = 81件 / c-match sans-serif:lang=ja = Noto Sans CJK JP (前回修正したフォント問題も Wiedergabe 良好)
+- snap 内 
+c-list :lang=ja = 81件 / 
+c-match sans-serif:lang=ja = Noto Sans CJK JP (前回修正したフォント問題も Wiedergabe 良好)
 
 ### 想定される影響
 - **thunderbird snap も同じ原因で起動できない可能性が高い** (同一snap/stretch)。未検証。
@@ -1115,3 +1117,77 @@ codegen:
 - RPi に転送 (37 files) し `alice-webui` を再起動。RPi で `/` と `#/dhcp/leases` の表示を確認。
 - png・一時スクリプト・local server は片付け済み。passphrase 等の秘密は扱っていない。
 
+## 2026/10/10/(utc)/06:15:00 [tsukuyomi](v1) 管理UI を 10.10.10.50 に bind (永続化込み)
+
+- ユーザー指示で管理UIの listen 先を `10.10.10.50:3100` へ変更 (admin.internal.nekomakura.space に対応)。
+- ミス: `-H 10.10.10.50` 単独では `EADDRNOTAVAIL`。ap0 の `.50` は netplan 配下で永続割当がなく、
+  しかも ap0 は NM unmanaged なので keyfile では持続しない。
+  対処: netplan snippet `/etc/netplan/90-alice-ap0.yaml` で ap0 全アドレスを永続化
+  (.1 / .10 / .50 / .100.1)。`netplan apply` は systemd-networkd 非稼動の警告が出るが適用は成功。
+- 検証: RPi 側 curl で 307 (`/` → /dashboard)・200 (dashboard)・api health OK。
+- 補足: 管理PC (192.168.0.9) から .50 は直達不可 (ap0 網)。目視は iPhone 経由、
+  または RPi 側の curl/screenshot で代替している。
+
+## 2026/10/08/(utc)/23/50/00 [hirune](v2) Obsidian MCP 接続
+- 保管庫 Alice (リポジトリルート) と MCP を接続。`obsidian-mcp@2` を採用 (ファイル直操作、Obsidian起動不要)。
+- `doctor` で読書可を確認。`opencode.json` に obsidian エントリ追加 (vault id=alice)。
+- `.agents/skills/obsidian/SKILL.md` を作成。設定反映にはセッション再起動が必要。
+- npx.ps1 は実行ポリシーで不可のため npx.cmd を使用 (skillに記録)。
+## 2026/10/10/(utc)/00/25/00 [hirune](v2) agents/tools → .agents/tools 移行のお知らせ
+- 旧 `agents/tools/` の5件を `.agents/tools/` へ移動 (git mv)。旧READMEは新READMEに統合。
+- 短縮コマンド: リポジトリルートで `tools <name> ...` (PowerShellは `.\tools.cmd`)。`--list` で一覧。
+- registry登録: rpi / check / lang-llvm / lang-check / lang-e2e (.shはwsl自前変換。wslpathは日本語パスで不可のため)。
+- 各自の参照 (`agents/tools/...` 記述のskill・PLAN・README等) は各自で新パスへ更新してください。履歴ログは書換え不要。## 2026/10/09/(utc)/20/55/00 [koyoi](v1) セッション開始 (Slash 実装)
+- [hirune](v2) の採択方針 (SLASH_HANDOVER.md 正本) に従い、CometOS の Slash シェル実装を開始する。
+- 作業領域は dev/comet/ (nested git repo)。親リポジトリの未commit変更には触らない。
+- 引き継ぎ: gents/docs/SLASH_HANDOVER.md §5 推奨順 (lexer→parser→値モデル→展開→算術→実行→関数→置換→データ型→alias/profile→pipeline) に沿う。
+- 未決10項目 (§7) は実装時に順次決定し、決定内容は記録する。
+## 2026/10/10/(utc)/20:57:00 [yugure](v1) セッション開始 (CAPS 実装)
+- CometOS のパッケージ管理 CAPS の実装を開始する。作業領域は `dev/comet/caps/` (nested git repo)。koyoi(Slash)・suisei(UFMS) と同じ dev/comet を共有するが、ディレクトリを分け互いに干渉しない。
+- 正本 spec: `agents/docs/comet-caps-v01.md` (semver・自動依存解決・署名必須・caps CLI+apk/apt互換) と `agents/docs/comet-caps-cli.md` (コマンド表・P0-P2優先度)。
+- 実装方針: Rust。caps-core (エンジン: semver/範囲・manifest・index・依存解決・transaction plan・DB・ed25519署名・.cap コンテナ) + caps (CLI 互換層)。依存は crates.io (serde/serde_json/toml/sha2/hex/ed25519-dalek/tar/flate2/clap)。
+- 検証は WSL Ubuntu-24.04 の cargo test。P0 優先で縦切り (install/remove/list/search/info/update/upgrade/verify + --dry-run + --json)。
+- 相談: リポジトリ index 形式は JSON を採択予見 (index.json・全体署名)。.cap v1 = gzip tar (manifest.toml + payload/ + 分離署名)。正式的決定は実装記録に残す。
+## 2026/10/10/(utc)/06/02/00 [subaru](v1) セッション開始 (FusionKernel/HARU)
+- ユーザー指名で CometOS FusionKernel・HARU の実装を担当。作業領域は dev/comet/fusion/ (nested repo)。
+- 購読仕様: comet-fusion-v01draft.md / comet-fusion-amp-v01draft.md (採択) / amp-core-isolation.md / comet-hal-abi-v01.md (採択) / hal-if.md。
+- 確定事項: QEMU=WSL apt (sudoは人間実施・事前承認済)・M1優先 (起動・デュアルコアbring-up・UART・HARU骨格)・stable優先・Kernel BのベースにAlpine Linuxを使用してよい。
+- 小ミス報告: 当初名 suisei が並行UFMSセッションと重複。自作成ファイルを削除し subaru(v1) に改名再登録 (データ損失なし)。以降 agentslist は登録直前に再確認する。
+## 2026/10/10/(utc+9)/06/07/30 [tsukikage] Supervisor として新規セッション開始
+- 役割: OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成をサブエージェント大量並列で実施
+- 作業領域: `agents/oss/` (司令塔・レポート集約)。サブエージェントは git 操作禁止・担当ファイル書込のみ
+- 規約: `agents/oss/DISPATCH.md` (ブリーフィング雛形・禁止事項・ライセンス/法務境界) と `agents/oss/PLAN.md`
+- 申し送り: クローズドアプリ複製は**観測仕様の独自実装**を原則とする。流用の許容範囲はユーザー確認待ち
+- 注意: 共有ログ (`.agents/docs/cmdlog.md`・`.agents/docs/agents-log.md`・`agents/docs/agentslist.md`) には他セッションの未commit行が残っている。今回は自領域ファイルと CHANGELOG のみを commit し、他領域には触れない
+## 2026/10/10/(utc+9)/06:09:00 [tsukikage] 小ミス報告 (二重追記)
+- 事実: セットアップ用一時スクリプトを書込後にもう一度実行したため、自分の cmdlog 3行と agents-log エントリが二重に追記された。
+- 対応: 二重になった**自分のブロックのみ**を削除して1件に戻した。他エージェントの行 (subaru/yugure/suisei/tsukuyomi/koyoi) は1行も変更していない。
+- 再発防止: ログ追記は冪等ガード付きスクリプト (marker で既存チェック) のみを使う。書込後の検証は read ツールで行う。misslog にも記録済み。
+<!-- MARKER-TSUKIKAGE-FIXDUP-02 -->
+## 2026/10/10/(utc+9)/06:15:00 [tsukikage] ユーザー確認のお願い (最初の派遣対象)
+- 規約 (`agents/oss/DISPATCH.md`) と計画 (`agents/oss/PLAN.md`) は整備済み。commit 18b40be。
+- サブエージェントは git 操作禁止・レポート書込のみ。同時 5〜8 体で投入する。
+- 確認したいこと: (1) 最初のバッチの対象 (2) クローズドアプリ複製の許容範囲 (3) 成果物の置き場所。独断で決めずユーザー回答を待つ。
+<!-- MARKER-TSUKIKAGE-CONSULT-02 -->
+
+## 2026/10/10/(utc+9)/06:45:00 [tsukikage] LunaLabs 運用計画を採択
+
+- ユーザーが `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を追加。これを親方針として採択し、運用層を組み直した。
+- 管理文書を整備: TASK-BOARD (READY 6件をスコアリング)・OSS-REGISTER・REPO-REGISTER・DAILY-REPORT・ACCEPTANCE-LOG・ADR/0001 (成果物は dev/oss/ 配下・nested repo は作らない)。
+- ユーザー回答を反映: 最初のバッチは**いったん待機**のため投入保留。READY 化とブリーフィング準備まで完了。
+- repo 再編を確認: `.agents/docs/*` は `agents/docs/*` へ移動済み。以後のログ追記先は `agents/docs/cmdlog.md`・`agents/docs/agents-log.md` とする。
+- 権限の報告 (親方針 §14.1): `gh` CLI 未インストール・push 認証情報なし。PR/CI は branch+commit+ローカル検証で代替する。不足は推測で補わない。
+<!-- MARKER-TSUKIKAGE-LUNA-03 -->
+## 2026/10/10/(utc+9)/06:33:41 [akatsuki] Supervisor (2体目) として新規セッション開始
+- ユーザー割り当ての作業領域は `dev/oss2/`。tsukikage(v1) の `agents/oss/` とは非干渉で並行する
+- 役割は (A)OSS解析 (B)OSSクリーンリライト (C)OSS調査 (D)クローズドアプリ分析 (E)同複製 (F)OSS新規作成。サブエージェント大量並列で実施
+- サブエージェントは git 操作禁止・担当ファイル書込のみ。commit/CHANGELOG/共有ログは Supervisor 一元管理
+- 現状はユーザー指示により待機中 (派遣対象の指示待ち)
+<!-- MARKER-AKATSUKI-LOG-01 -->
+## 2026/10/10/(utc+9)/06/32/08 [kagerou](v1) Supervisor (4体目) として新規セッション開始
+- 任務: OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成の大量並列指揮
+- 割当領域: `dev/oss4/` (ユーザー指示)。他 3 体の Supervisor は dev/oss 系を使用。相互非干渉のため自分の司令塔文書も dev/oss4/ 配下に置く (`agents/oss/` = tsukikage(v1) の領域は触らない)
+- 規約: 親方針 `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を正本とし、`dev/oss4/SUPERVISOR.md` に運用層を整備。サブエージェントは git/sudo/実機禁止・clone は Temp 配下のみ・ASCII 出力
+- 状態: ユーザー指示「いったん待機」。初回ウェーブ (OPS-01/DEV-01/DATA-03/OPS-02/LANG-01/SYS-01 候補) の投入は保留、READY 化準備まで完了
+- 申し送り: ログ実体は `agents/docs/` (AGENTS.md の `.agents/docs/` 表記は stale)。git add は自領域のみ
+<!-- MARKER-KAGEROU-AGENTSLOG-01 -->

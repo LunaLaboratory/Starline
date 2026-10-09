@@ -276,3 +276,4 @@
 | 2026/10/10/(utc+9)/06/09/00 | tsukikage | mistake report: ran the temp setup script twice and duplicated my own log rows; removed only my duplicate block, other agents' rows untouched; idempotent append adopted from now on | noted | <!-- MARKER-TSUKIKAGE-FIXDUP-01 -->
 | 2026/10/10/(utc+9)/06/30/00 | koyoi | SLASH_HANDOVER精読・slash m1設計 (PLAN.md作成)。dev/comet workspaceは他者未commitで壊れのためslash standalone化 | ok |
 | 2026/10/10/(utc+9)/06/45/00 | koyoi | lexer/ast/parser実装・WSL cargo test 43/43通過・clippy clean・smoke3種 (構文エラー位置表示を確認) | ok |
+| 2026/10/10/(utc+9)/06:15:00 | tsukikage | commit 18b40be: own files only (agents/list/tsukikage.md, agents/oss/PLAN.md, agents/oss/DISPATCH.md, agents/docs/misslog.md). Others' pending log lines were left unstaged. Note: koyoi 6bd7ab3 had already swept my cmdlog dedup | ok | <!-- MARKER-TSUKIKAGE-COMMIT1-01 -->

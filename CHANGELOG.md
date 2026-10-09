@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-10: [tsukikage](v1) LunaLabs 大量並列運用計画を親方針として採択。PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR を整備。READY 6件をスコアリング (投入はユーザー待機により保留) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
 - 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
 
 - 2026-10-10: [koyoi](v1) slash m1 完了: lexer/AST/parser (位置付き構文エラー)。WSL cargo test 43/43・clippy clean。dev/comet nested 1f95f0f
@@ -39,6 +40,7 @@
 - 2026-10-10: management/webui m1構築 (Next.js 14.2.35)。localでbuild+Playwright目視→RPiでalice-webui unitとして実運用開始
 - 2026-10-10: webuiにsidebar-08を追加しAlice用に置換。local目視→RPi反映し同一表示を確認
 - 2026-10-10: webuiをSPA化 (/転送・#/リンク・タブ連動)。local目視→RPi移植し表示を確認
+- 2026-10-10: webuiを10.10.10.50:3100にbind・netplanでap0アドレスを永続化
 - 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
 - 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
 - 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
@@ -125,3 +127,5 @@
 - 2026-10-07: enum Phase B — generic enum (`enum Option[T]`・型引数・値推論・codegen 単相化・examples/enum_generic.lang)。テスト102/102、E2E 全9例 ALL OK。作業消失インシデントから復旧 (agents-log に記録)。次は Phase C (Result ADT 化)。
 - 2026-10-08: enum Phase C1 — prelude (core/prelude.lang の Result[T,E] を通常 enum として注入) + 登録検証テスト。推論は sweep 方式に確定。result/show 例を ADT 形に移行。テスト107/107、E2E 全9例 ALL OK。ユーザー再編の新パス (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。
 - 2026-10-08: Bang! Test262 harness対応: frontmatter正規解析 + assert.js/sta.js をRust組込みで代替 (assert/sameValue/strictEqual/notSameValue/compareArray/Test262Error + `new Test262Error` desugar + undefined/NaN/Infinity 常設)。`run_file --test262`、`assert.throws`/module/async はskip、各テストtimeout 10。ベースライン 12 pass/1708 fail → 450 pass/785 fail/485 skip。cargo test 87/87、e2e 7例・spec 3件一致 [natsune]
+- 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 dev/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
+- 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 dev/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (dev/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
