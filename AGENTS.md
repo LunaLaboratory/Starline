@@ -28,7 +28,7 @@
 - skill: `.agents/skills/<name>/SKILL.md`
 - JS/TSランタイム (Bang!): `dev/bang-runtime/`
 - 独自言語 (Lang): `dev/lang-language/`
-- 独自OS (CometOS): `dev/cometos/`
+- 独自OS (CometOS): `dev/comet/` (注意: nested git repo。親からは追跡されない。中でcommitすること)
 
 ## Obsidian (保管庫 Alice)
 
@@ -42,13 +42,20 @@
 - `.agents/temp/` は一時ファイル用。commit不要、再生成可能に保つ。
 - `.agents/docs/` はドキュメント系。旧 `docs/` から移行済み。
 - `.agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。短縮実行は `tools <name> ...` (PowerShellでは `.\tools.cmd`)。
-- LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `tools lang-e2e`。詳細は `.agents/tools/README.md`。
 
-## 環境 (2026-10-04確認)
+## 環境 (2026-10-04確認、実機は変動するため最新はMEMORY.md参照)
 
-- 開発: Windows 11 Pro x64 / Python 3.14.7 / Docker 29.8.1 / Node v24.19.0 / WSL Ubuntu-24.04 (x86_64, Python 3.12.3)
-- 実機: Raspberry Pi 4 4GB / Ubuntu 24.04.5 LTS aarch64 / hostname alice-server / 192.168.0.14 / eth0 routable / wlan0ありDOWN
-- 実機NW管理: netplan + systemd-networkd。hostapd/dnsmasq/NM/`iw`未導入
-- 実機ユーザー: tester (sudo可。パスワード必須)
-- 定型実行: `.agents/tools/rpi-exec.py` (RPI_PASS環境変数、秘密のファイル保存禁止)
-- WSL: rustup 1.99.0 (ユーザー空間 ~/.cargo)、llvmlite 0.50.0 (pip --user)、gcc 13.3。LangのテストはWSL内で実行 (2026/10/06〜)
+- 開発: Windows 11 Pro x64 / Python 3.14.7 / Docker 29.8.1 / Node v24.19.0 / WSL Ubuntu-24.04 (x86_64、rustupはユーザー空間 ~/.cargo)
+- 実機: Raspberry Pi 4 4GB / Ubuntu 24.04.5 LTS aarch64 / hostname alice-server / 192.168.0.14 / tester (sudo可、パスワード必須)
+- 実機NW (2026-10-08時点): NetworkManagerがactive。hostapd導入済み、STA接続確立済み (wlan0: 192.168.137.124/24)、APはap0でENABLED・ch11。詳細は `internet/` のPLANとMEMORY.md
+- 定型実行: `tools rpi --cmd "..."` (RPI_PASS環境変数、秘密のファイル保存禁止)
+- LangのテストはWSLのUbuntu内で実行する (2026/10/06〜): `tools lang-e2e`
+
+## Windowsシェルの注意 (検証済み)
+
+- PowerShellに `head` はない。`Select-Object -First N` を使う
+- `npx.ps1` / `npm.ps1` は実行ポリシーで不可。`npx.cmd` を使う
+- コンソールはcp932。日本語を含む標準出力は表示化け・例外の恐れあり。ツール出力はASCII化かバイト出力にする
+- ファイル書込はPythonで `encoding="utf-8"` を明示する (PowerShell既定エンコーディングで文字化けした実績あり)
+- `wsl wslpath` は日本語パスで失敗する。`/mnt/c/...` へ自前変換する
+- パスに空白・日本語を含むため常にクォートする
