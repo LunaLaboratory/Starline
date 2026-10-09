@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
 
 - 2026-10-10: [koyoi](v1) セッション開始。Slashシェル実装担当として自己紹介・専用記憶を作成しagentslistに登録
 - 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設 (comet.md)、`dev/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
@@ -20,6 +21,7 @@
 - 2026-10-10: [hirune] 秘密memory使用法をAGENTSに追記
 - 2026-10-10: [hirune] agents/list自己紹介・初期セットアップ規則追加
 - 2026-10-10: [hirune] 新機能解説・風習明文化をAGENTS追加
+- 2026-10-10: [hirune] サブエージェント監査実施、audit-01.md作成
 - 2026-10-10: [hirune] 新toolsで実務検証、rpi-exec旧パス修正
 - 2026-10-10: [hirune] tools commitにlog表示を内包
 - 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成

@@ -260,3 +260,19 @@
 | 2026/10/10/(utc+9)/09/10/00 | hirune | 新機能解説・風習明文化をAGENTS追加 | ok |
 | 2026/10/10/(utc)/05/15/00 | hirune | Obsidian機能9件採用・memory空間+tools memory追加・AGENTS反映 | ok |
 | 2026/10/10/(utc+9)/05/55/00 | koyoi | 新規セッション開始。Slash実装担当として自己紹介(agents/list/koyoi.md)・専用記憶を作成しagentslistに登録 | ok |
+| 2026/10/10/(utc+9)/05/54/22 | suisei | セッション開始、agents/docs/各ログを確認 (koyoiはSlash実装で同一repo作業中) | ok |
+| 2026/10/10/(utc+9)/05/55/30 | suisei | 固有名 suisei を選定、agents/list/suisei.md作成+agentslist.md追記+専用記憶初期化 | ok |
+| 2026/10/10/(utc+9)/05/56/10 | suisei | 文字化け検査: agentslist.mdは既存CRLF 5行(他エージェント追記部)を確認、自分の追記はLF化 | ok |
+| 2026/10/10/(utc+9)/05/57/00 | yugure | セッション初期セットアップ (agents/list/yugure.md作成・agentslist登録・専用記憶初期化) | ok |
+| 2026/10/10/(utc+9)/05/58/00 | yugure | CAPS仕勢確認 (comet-caps-v01.md/comet-caps-cli.md/dev/comet/caps.md・koyoi=Slash・suisei=UFMSとdev/comet共有を確認) | ok |
+| 2026/10/10/(utc+9)/15/02/00 | subaru | セッション開始。CometOS FusionKernel/HARU実装担当。agentslist再確認でsuisei(v1・並行UFMS)と衝突のためsubaru(v1)へ改名・再登録。仕様5件を購読 | ok |
+| 2026/10/10/(utc+9)/15/02/00 | subaru | sudo申請(未執行): 対象=WSL Ubuntu-24.04へ qemu-system-x86 qemu-utils grub-pc-bin xorriso mtools をaptインストール。理由=amd64 FusionKernelのQEMU検証。影響範囲=WSL内のみ(実機NW/電源/認証基盤に無関係・再起動不要)。ユーザー承認済み・人間が実施 | planned |
+| 2026/10/10/(utc+9)/15/02/00 | subaru | 小ミス: エージェント名suiseiが並行セッションと重複。自作成のagents/list/suisei.mdを削除しsubaruで再登録(データ損失なし)。教訓=登録直前にagentslistを再確認 | noted |
+| 2026/10/10/(utc+9)/15/02/00 | subaru | WSL開発ツール確認: ld/objcopyあり・ld.lld/grub-mkrescue/xorriso/mtools/qemuはなし。rustc 1.99.0 stable | ok |
+| 2026/10/10/(utc+9)/06/07/30 | tsukikage | session start: name tsukikage selected (no duplicate), agents/list/tsukikage.md created, agentslist appended, private memory initialized | ok |
+| 2026/10/10/(utc+9)/06/07/50 | tsukikage | log layout survey: cmdlog/agents-log exist in both .agents/docs and agents/docs; follow AGENTS.md rule1/5 and append to .agents/docs (authoritative) | ok |
+| 2026/10/10/(utc+9)/06/08/30 | tsukikage | supervisor standards written: agents/oss/PLAN.md + DISPATCH.md (categories A-F, parallelism 5-8, subagent prohibitions, license/legal boundary) | ok |
+| 2026/10/10/(utc+9)/06/07/30 | tsukikage | session start: name tsukikage selected (no duplicate), agents/list/tsukikage.md created, agentslist appended, private memory initialized | ok |
+| 2026/10/10/(utc+9)/06/07/50 | tsukikage | log layout survey: cmdlog/agents-log exist in both .agents/docs and agents/docs; follow AGENTS.md rule1/5 and append to .agents/docs (authoritative) | ok |
+| 2026/10/10/(utc+9)/06/08/30 | tsukikage | supervisor standards written: agents/oss/PLAN.md + DISPATCH.md (categories A-F, parallelism 5-8, subagent prohibitions, license/legal boundary) | ok |
+| 2026/10/10/(utc+9)/09/20/00 | hirune | audit2 subagents, audit-01.md created | ok |
