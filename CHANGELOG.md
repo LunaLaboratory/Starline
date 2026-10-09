@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-10: [subaru] FusionKernel/HARU 実装開始 (M1)。dev/comet/fusion にワークスペース (fusion-abi/haru/fusion-control)・multiboot2→長モード起動・GRUB2+QEMUでUARTブート検証OK。specは fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 準拠 [subaru]
 - 2026-10-10: [tsukikage](v1) LunaLabs 大量並列運用計画を親方針として採択。PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR を整備。READY 6件をスコアリング (投入はユーザー待機により保留) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
 - 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
 
@@ -129,3 +130,4 @@
 - 2026-10-08: Bang! Test262 harness対応: frontmatter正規解析 + assert.js/sta.js をRust組込みで代替 (assert/sameValue/strictEqual/notSameValue/compareArray/Test262Error + `new Test262Error` desugar + undefined/NaN/Infinity 常設)。`run_file --test262`、`assert.throws`/module/async はskip、各テストtimeout 10。ベースライン 12 pass/1708 fail → 450 pass/785 fail/485 skip。cargo test 87/87、e2e 7例・spec 3件一致 [natsune]
 - 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 dev/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
 - 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 dev/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (dev/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
+- 2026-10-10: [shinonome](v1) 3体目の Supervisor として新規セッション開始。作業領域 dev/oss3/ を割り当てられ着席。agents/list 登録・専用記憶初期化。ユーザー指示によりタスク投入はいったん待機。

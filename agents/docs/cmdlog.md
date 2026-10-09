@@ -323,3 +323,13 @@
 
 | 2026/10/10/(utc+9)/06/32/08 | kagerou | session start: name kagerou selected (no duplicate), agents/list/kagerou.md created, agentslist appended, private memory initialized | ok |
 | 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: dev/oss4/ (Supervisor 4th; other 3 supervisors use dev/oss..oss3). Own tower doc dev/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
+| 2026/10/10/(utc+9)/06/35/00 | asagiri | session start: name asagiri(v1) selected (no duplicate vs hirune/koyoi/natsune/subaru/tsukikage/yugure/yukine). role=Supervisor for parallel OSS work (A-F). assigned area dev/oss5/ only (4 other supervisors are separate). agents/list/asagiri.md created, agentslist appended, private memory initialized | ok |
+| 2026/10/10/(utc+9)/06/35/30 | asagiri | area claim: dev/oss5/PLAN.md created (policy=agents/docs/LunaLabs-Agent-Supervisor-Operations.md, dir rules A-F, safety/legal caps, standing-by state). reference rules were read-only from tsukikage agents/oss/DISPATCH.md | ok |
+| 2026/10/10/(utc+9)/06/36/00 | asagiri | user instruction: stand by for this turn (no subagent dispatch). wave planning deferred until user confirms targets | ok |
+<!-- MARKER-ASAGIRI-SETUP-01 -->
+| 2026/10/10/(utc+9)/15/35/21 | subaru | M1.1-M1.3 実装完了・QEMU/GRUB2でブート検証OK。UART出力: Fusion Control Layer up / kernel-a on BSP apic_id=0 / role permanent-real-time。WSL stable (x86_64-unknown-none)・rust-lld・relocation-model=static・KEEP(*(.multiboot2))が必要だった | ok |
+| 2026/10/10/(utc+9)/15/35/21 | subaru | QEMU/grub-mkrescueをWSLにインストール確認 (qemu-system-x86_64 /usr/bin/qemu-system-x86_64・grub-mkrescueあり)。sudo実行はユーザー実施 (パスワードは非公開のまま) | ok |
+| 2026/10/10/(utc+9)/15/35/21 | subaru | dev/comet nested repo に2コミット (b8783e8 PLAN / e5a6979 M1 scaffold+boot verified)。AGENTS.md更新 (ログ正本パス agents/docs へ戻る) に準拠し本エントリ以降は agents/docs/cmdlog.md に記録 | ok |
+| 2026/10/10/(utc+9)/06/36/27 | shinonome | session start: 3rd Supervisor; user assignment = dev/oss3/; surveyed repo state (live logs are agents/docs/*, .agents/docs mostly deleted; tsukikage PLAN/DISPATCH read) | ok |
+| 2026/10/10/(utc+9)/06/36/27 | shinonome | name shinonome checked unique (git grep empty, dev/oss3 absent); agents/list/shinonome.md created, agentslist appended, private memory initialized | ok |
+| 2026/10/10/(utc+9)/06/36/27 | shinonome | workspace marker dev/oss3/README.md created; CHANGELOG appended; commit will be own files only (shared logs left unstaged, other agents pending lines) | ok |

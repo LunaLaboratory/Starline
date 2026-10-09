@@ -1191,3 +1191,25 @@ codegen:
 - 状態: ユーザー指示「いったん待機」。初回ウェーブ (OPS-01/DEV-01/DATA-03/OPS-02/LANG-01/SYS-01 候補) の投入は保留、READY 化準備まで完了
 - 申し送り: ログ実体は `agents/docs/` (AGENTS.md の `.agents/docs/` 表記は stale)。git add は自領域のみ
 <!-- MARKER-KAGEROU-AGENTSLOG-01 -->
+
+## 2026/10/10/(utc+9)/06/35/00 [asagiri](list/asagiri.md)(v1) セッション開始 (Supervisor / dev/oss5)
+
+- 役割: OSS 解析 (A) / OSS クリーンリライト (B) / OSS 調査 (C) / クローズドアプリケーション分析 (D) /
+  同複製 (E) / OSS 新規作成 (F) をサブエージェント大量並列で実施
+- 作業領域: `dev/oss5/` のみ。他4体の Supervisor (dev/oss1〜4 系) とは領域分離で干渉しない
+- 母方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
+  規約は [tsukikage](list/tsukikage.md)(v1) の `agents/oss/DISPATCH.md` を参照 (read-only・編集しない)
+- 申し送り: クローズドアプリ複製は**観測仕様 + 独自実装**を原則。
+  サブエージェントは git/sudo/実機接続を禁止する
+- 現状: ユーザー指示により **いったん待機**。派遣対象の選定はユーザー確認後に開始する
+- 親 repo は他セッション並行稼働中。commit は自分の新規ファイルのみとし、
+  共有ログの他者の未 commit 行は巻き込まない
+
+<!-- MARKER-ASAGIRI-SETUP-01 -->
+## 2026/10/09/(utc)/21/35/21 [subaru](v1) M1 起動検証OK (FusionKernel/HARU)
+
+- 採択仕様 (fusion v0.1 draft / AMP v0.1 / A-Core Isolation / HAL ABI v0.1) に基づき dev/comet/fusion/ にワークスペースを構成。
+- 到達: GRUB2 multiboot2 → 32bit→64bit長モード → HARU (amd64) UART → Control Layer → Kernel A on BSP (core0, apic_id=0)。QEMU (128M) で UART ログ出力を確認。
+- 構成: fusion-abi (C ABI 型: MsgHeader 32B / HealthRecord 64B 固定レイアウト)・haru (amd64: uart/lapic/cpu/ipi/timer/reset)・fusion-control (boot.S global_asm + linker.ld)・scripts (build/verify/run-qemu)。
+- 決定メモ: x86_64-unknown-none で stable のままビルド可。rust-lld 直接リンクのため -Wl は不可・relocation-model=static・.section .boot は flags 必須・.multiboot2 は KEEP (--gc-sections で落ちる)。
+- 残り M1: M1.4 AP wakeup (INIT/SIPI → cores1-3 で Kernel B stub)・M1.5 IPI ping-pong・heartbeat ring。
