@@ -236,3 +236,4 @@
 | 2026/10/09/(utc)/00/20/00 | natsune | dev/bang-runtime 内の空 nested .git (git init 残骸・0 commit) と e2e 残存物 bang-args-demo.txt を除去。git add の submodule 誤認が解消し 42 ファイルを commit `46f5cda` | ok |
 | 2026/10/09/(utc)/00/20/00 | hirune | 命名確定・UwU IF案をdev/cometに記録(nested 97e343a) | ok |
 | 2026/10/09/(utc)/00/25/00 | hirune | 大枠確定をdev/comet(nested e982bfe)+MEMORY記録 | ok |
+| 2026/10/09/(utc)/00/30/00 | hirune | HARU改名・UwU init化をdev/comet(nested b8abc4d)+MEMORY記録 | ok |
