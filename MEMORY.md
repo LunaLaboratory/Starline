@@ -95,3 +95,4 @@
 - 2026/10/09: [hirune] ドライバ形式=併用で確定(必須安定はビルトイン、他はモジュール)。[hirune]
 - 2026/10/09: [hirune] userspace層順確定(UFMS→CAPS→Slash→StellaShip)。StellaShip=Bang内蔵+カスタム実行、PKG拡張子.cap、Cライブラリ検討中。[hirune]
 - 2026/10/10: [hirune] AMP v0.1採択。テスト・実行は標準4コア環境、シングル・マルチコア化は後回し。[hirune]
+- 2026/10/10: [hirune] A-Core Isolation確定(性質規定・Linux名は参照扱い)。4コア検証、不調時はA=2コア。[hirune]

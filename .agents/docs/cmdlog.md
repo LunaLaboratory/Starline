@@ -241,3 +241,4 @@
 | 2026/10/09/(utc)/00/40/00 | hirune | ドライバ併用確定をdev/comet(nested 0c2877a)+MEMORY記録 | ok |
 | 2026/10/09/(utc)/00/45/00 | hirune | userspace層順・Bang・.capをdev/comet(nested 4e17a55)+MEMORY記録 | ok |
 | 2026/10/10/(utc)/00/05/00 | hirune | AMP v0.1採択・4コア標準をMEMORY記録 | ok |
+| 2026/10/10/(utc)/00/10/00 | hirune | A-Core Isolation確定をdev/comet(nested a74b3e8)+MEMORY記録 | ok |
