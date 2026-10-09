@@ -4,9 +4,8 @@
 //! Authority / forwarding / cache / DoH measures follow in later milestones.
 
 use std::net::UdpSocket;
+use std::time::Duration;
 
-const STUB_IP: [u8; 4] = [10, 10, 10, 1];
-const STUB_TTL: u32 = 60;
 const ADMIN_IP: [u8; 4] = [10, 10, 10, 50];
 const ADMIN_TTL: u32 = 300;
 const INTERNAL_SUFFIX: &str = "internal.nekomakura.space";
@@ -88,38 +87,60 @@ fn parse_query(msg: &[u8]) -> Result<(u16, Question), &'static str> {
     Ok((id, Question { name, qtype, qclass, end: pos }))
 }
 
-/// Build a reply.
-/// - internal.nekomakura.space zone: authoritative (AA=1).
-///   admin name + A -> ADMIN_IP, other names in zone -> NXDOMAIN.
-/// - anything else: static stub answer for A/IN (m3 forwarding replaces this),
-///   NOTIMP otherwise. Question section is echoed verbatim.
-fn build_reply(msg: &[u8], id: u16, q: &Question) -> Vec<u8> {
+/// Upstream resolvers in priority order (m3).
+const UPSTREAMS: [&str; 2] = ["1.1.1.1:53", "1.0.0.1:53"];
+const UPSTREAM_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Forward a raw query to upstreams in order. Returns the first response.
+/// The query ID is kept as-is (single-threaded loop, no ID collision).
+fn forward(query: &[u8]) -> Option<Vec<u8>> {
+    for up in UPSTREAMS {
+        let sock = match UdpSocket::bind("0.0.0.0:0") {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        if sock.set_read_timeout(Some(UPSTREAM_TIMEOUT)).is_err() {
+            continue;
+        }
+        if sock.send_to(query, up).is_err() {
+            continue;
+        }
+        let mut buf = [0u8; 4096];
+        match sock.recv_from(&mut buf) {
+            Ok((n, _)) => {
+                eprintln!("forward: answered by {up}");
+                return Some(buf[..n].to_vec());
+            }
+            Err(_) => {
+                eprintln!("forward: {up} timeout, trying next");
+            }
+        }
+    }
+    None
+}
+
+/// SERVFAIL reply with echoed question.
+fn build_servfail(msg: &[u8], id: u16, q: &Question) -> Vec<u8> {
+    let mut out = Vec::with_capacity(msg.len());
+    out.extend_from_slice(&id.to_be_bytes());
+    out.extend_from_slice(&0x8082u16.to_be_bytes()); // QR + RA + SERVFAIL
+    out.extend_from_slice(&1u16.to_be_bytes());
+    out.extend_from_slice(&[0, 0, 0, 0, 0, 0]);
+    out.extend_from_slice(&msg[12..q.end]);
+    out
+}
+/// Reply dispatcher (m3): internal zone -> authority, else forward upstream.
+fn answer(msg: &[u8], id: u16, q: &Question) -> Vec<u8> {
     let lname = q.name.to_ascii_lowercase();
     let in_zone = lname == INTERNAL_SUFFIX
         || lname.ends_with(&format!(".{INTERNAL_SUFFIX}"));
     if in_zone {
         return build_authority(msg, id, q, &lname);
     }
-    let mut out = Vec::with_capacity(msg.len() + 32);
-    out.extend_from_slice(&id.to_be_bytes());
-    let rcode: u16 = if q.qtype == 1 && q.qclass == 1 { 0 } else { 4 };
-    let flags: u16 = 0x8000 | 0x0080 | rcode; // QR + RA + RCODE
-    out.extend_from_slice(&flags.to_be_bytes());
-    out.extend_from_slice(&1u16.to_be_bytes()); // QDCOUNT
-    let ancount: u16 = if rcode == 0 { 1 } else { 0 };
-    out.extend_from_slice(&ancount.to_be_bytes()); // ANCOUNT
-    out.extend_from_slice(&[0, 0, 0, 0]); // NSCOUNT + ARCOUNT
-    out.extend_from_slice(&msg[12..q.end]); // echo question
-    if rcode == 0 {
-        // NAME as compression pointer to the question name (offset 12).
-        out.extend_from_slice(&[0xC0, 0x0C]);
-        out.extend_from_slice(&1u16.to_be_bytes()); // TYPE A
-        out.extend_from_slice(&1u16.to_be_bytes()); // CLASS IN
-        out.extend_from_slice(&STUB_TTL.to_be_bytes());
-        out.extend_from_slice(&4u16.to_be_bytes()); // RDLENGTH
-        out.extend_from_slice(&STUB_IP);
+    match forward(&msg[..q.end.max(12)]) {
+        Some(resp) => resp,
+        None => build_servfail(msg, id, q),
     }
-    out
 }
 
 /// Authoritative answer for the internal zone.
@@ -163,7 +184,7 @@ fn main() {
             Ok((id, q)) => {
                 eprintln!("query {src} id={id:04x} {} type={} class={}",
                     q.name, q.qtype, q.qclass);
-                build_reply(&buf[..n], id, &q)
+                answer(&buf[..n], id, &q)
             }
             Err(e) => {
                 eprintln!("parse error from {src}: {e}");
@@ -214,23 +235,14 @@ mod tests {
     }
 
     #[test]
-    fn reply_a_has_one_answer() {
+    fn servfail_echoes_question() {
         let m = query_bytes("example.com", 1);
         let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
+        let r = build_servfail(&m, id, &q);
         assert_eq!(&r[0..2], &[0x12, 0x34]); // ID echo
-        assert_eq!(r[2] & 0x80, 0x80); // QR
-        assert_eq!(u16::from_be_bytes([r[6], r[7]]), 1); // ANCOUNT
-        assert_eq!(&r[r.len() - 4..], &STUB_IP); // RDATA
-    }
-
-    #[test]
-    fn reply_non_a_is_notimp() {
-        let m = query_bytes("example.com", 28); // AAAA
-        let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
-        assert_eq!(r[3] & 0x0F, 4); // RCODE NOTIMP
-        assert_eq!(u16::from_be_bytes([r[6], r[7]]), 0);
+        assert_eq!(r[3] & 0x0F, 2); // SERVFAIL
+        assert_eq!(u16::from_be_bytes([r[6], r[7]]), 0); // no answers
+        assert_eq!(&r[12..], &m[12..]); // question echoed
     }
 
     #[test]
@@ -245,7 +257,7 @@ mod tests {
     fn authority_admin_returns_50_with_aa() {
         let m = query_bytes("admin.internal.nekomakura.space", 1);
         let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
+        let r = answer(&m, id, &q);
         assert_eq!(r[3] & 0x0F, 0); // NOERROR
         assert_eq!(r[2] & 0x04, 0x04); // AA
         assert_eq!(u16::from_be_bytes([r[6], r[7]]), 1);
@@ -256,7 +268,7 @@ mod tests {
     fn authority_case_insensitive() {
         let m = query_bytes("ADMIN.Internal.Nekomakura.Space", 1);
         let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
+        let r = answer(&m, id, &q);
         assert_eq!(&r[r.len() - 4..], &[10, 10, 10, 50]);
     }
 
@@ -264,18 +276,12 @@ mod tests {
     fn authority_unknown_name_is_nxdomain() {
         let m = query_bytes("nope.internal.nekomakura.space", 1);
         let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
+        let r = answer(&m, id, &q);
         assert_eq!(r[3] & 0x0F, 3); // NXDOMAIN
         assert_eq!(r[2] & 0x04, 0x04); // AA
         assert_eq!(u16::from_be_bytes([r[6], r[7]]), 0);
     }
 
-    #[test]
-    fn non_zone_still_stub_without_aa() {
-        let m = query_bytes("example.com", 1);
-        let (id, q) = parse_query(&m).unwrap();
-        let r = build_reply(&m, id, &q);
-        assert_eq!(r[2] & 0x04, 0); // no AA outside zone
-        assert_eq!(&r[r.len() - 4..], &[10, 10, 10, 1]);
-    }
+    // NOTE: non-zone forwarding needs network; verified live on RPi (m3).
+    // Unit tests cover parse/authority/servfail only.
 }

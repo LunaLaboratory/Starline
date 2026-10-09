@@ -296,7 +296,8 @@ ch2 / ch4 (Buffalo-2G-8DD0 ×2) / ch5 (ctc-2g-k6vmvd, **Nyan-host**) / ch11 ×2 
 - [x] 内部権威の基盤 (2026/10/10 m2: `internal.nekomakura.space` ゾーン、admin → 10.10.10.50、
   test 9/9 + live query 確認。アドレス計画はユーザー確定済み)
 - [ ] 内部権威の残りホスト (出現時に追加)
-- [ ] 転送 (1.1.1.1、優先度順フォールバック)
+- [x] 転送 (2026/10/10 m3: 1.1.1.1 → 1.0.0.1 の優先度順、5秒タイムアウト、全滅時は SERVFAIL。
+  test 7/7 + live query で実応答中継を確認)
 - [ ] SVCB/HTTPS レコード除去 (ECH 潰し)
 - [ ] cache (L0 メモリ 8MB / L1 ストレージ 512MB)
 - [ ] PTR 内部拒否 / IPv6 一律ブロック

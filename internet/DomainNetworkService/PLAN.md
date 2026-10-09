@@ -20,6 +20,9 @@ v0.1 / 2026/10/10 / tsukuyomi(v1)
   AA フラグ、大文字小文字不問、ゾーン外未知名は NXDOMAIN)。test 9/9 +
   live query (flags=8480・AN=1・RDATA .50) を確認。教訓: `cargo test` は
   release バイナリを更新しない。live 検証前に `cargo build --release` が必須。
+- [x] m3 (2026/10/10): 転送 (1.1.1.1 → 1.0.0.1 の優先度順、5秒タイムアウト、
+  全滅時は SERVFAIL)。ゾーン外は中継に一本化 (stub 廃止)。test 7/7 +
+  live query (example.com → flags=8180・AN=2・RCODE 0 の実応答中継) を確認。
 - [ ] m2: 内部権威 (nekomakura.space → 内部 IP)。ゾーンデータはユーザー確認が必要。
 - [ ] m3: 転送 (未登録 → 1.1.1.1、優先度順フォールバック)。
 - [ ] m4: cache (L0 メモリ 8MB / L1 ストレージ 512MB)。

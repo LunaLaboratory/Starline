@@ -1062,3 +1062,11 @@ codegen:
 - 教訓: `cargo test` は release バイナリを更新しない。live 検証前に `cargo build --release` が必須。
 - 次は m3 転送 (1.1.1.1)。その後 m7 本番配置 (10.10.10.10:53 + 53番 DNAT)。
 
+## 2026/10/10/(utc)/01/40/00 [tsukuyomi](v1) DNS m3 完了 (転送を実応答で検証)
+
+- ゾーン外は 1.1.1.1 → 1.0.0.1 の優先度順で転送 (5秒タイムアウト、全滅時は SERVFAIL)。
+  m1/m2 の stub は廃止し中継に一本化。
+- cargo test 7/7 + live query で検証: example.com → flags=8180・AN=2・RCODE 0 の実応答を中継。
+  権威側も再確認 (flags=8480・AN=1)。
+- テスト用 unit は停止済み。次は m4 cache。
+
