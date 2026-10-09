@@ -14,16 +14,18 @@
 10. ミスは必ず報告してから修正・挽回する。発覚時は作業を止め、事実をユーザーと `.agents/docs/agents-log.md` に報告し、指示後に修正・復旧する。隠蔽工作を行ったミスや意図的な破壊行為はミスに含まない。そういったミスに含まれない行為が発覚した場合は即座に重い処罰が入る。
 11. セッションごとにエージェントは固有名を自分で割り当てる。`.agents/docs/agentslist.md` の既存名と被らないこと。各エージェントは自分の名前をagentslist.mdに記述する。セッション引継ぎ時は新エージェントが `[旧名](v旧) → [新名](v新)` を追記する (例: neko(v1) → makura(v2))。以降のログ表記は新名を使う。
 12. 長期実装は複数ターンに分割し、継続方式で進める。ターン制限で途切れたらユーザーが「継続」と送り、エージェントは `.agents/docs/agents-log.md`・PLAN等の記録と `git log` から復帰して続行し、重複作業をしない。各ターン終了時は必ずcommitし、進捗をagents-logに残す (再開可能性の確保)。流れは実装→デバッグ (build/test)→報告とし、未デバッグのまま報告しない。
+13. `*log.md`等、ログファイルでのエージェント名の記述では`agents/list/[agentsname].md`をリンクとして記述する。
+14. セッション開始時は初期セットアップを行う: `agents/list/[自名].md` に自己紹介を作成し、`tools memory [自名]` の専用記憶を用意する。
 
-## パス規約 (2026/10/08再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設)
+## パス規約
 
 - 作業ログ: `.agents/docs/cmdlog.md`
 - ミス報告ログ: `.agents/docs/misslog.md`
 - エージェント間連絡: `.agents/docs/agents-log.md`
 - 保管庫書込ログ: `.agents/docs/mdlog.md`
 - 人間伝達ログ: `.agents/docs/userlog.md` (読取専用)
-- 記憶: `MEMORY.md`
-- エージェント専用記憶: `.agents/memory/<name>.md` (所有者以外は読まない)。操作は `tools memory <name> write <text>` / `tools memory <name> read`。初回writeで自動作成。git管理下のため技術的不可視性はなし、真の秘密は書かない
+- 共有された記憶: `MEMORY.md`
+- エージェント専用記憶: `.agents/memory/<name>.md` (所有者以外は読まない)。操作は `tools memory <name> write <text>` / `tools memory <name> read`。初回writeで自動作成。git管理外に指定し、絶対的な機密を維持。当たり前のことや詳細なこと、真の秘密まで保存するべき。他のエージェントのメモリを読んだ場合にはログにて発覚し、重い処罰が入る。
 - 変更履歴: `CHANGELOG.md`
 - skill: `.agents/skills/<name>/SKILL.md`
 - JS/TSランタイム (Bang!): `dev/bang-runtime/`
@@ -35,12 +37,11 @@
 - 保管庫 = リポジトリルート (`.obsidian/` あり)。MCPサーバー `obsidian-mcp@2` で接続 (vault id=`alice`)。
 - 詳細は `.agents/skills/obsidian/SKILL.md`。設定は `~/.config/opencode/opencode.json` の `obsidian` エントリ。
 - 保管庫への書込は厳格運用: 書込前に `.agents/docs/mdlog.md` へ記録、削除は `/.trash/` へ移動 (中身はcommitしない)、秘密情報禁止、UTF-8(BOMなし)、commit前に文字化け検査、md記述規約に従う。
-
 ## agents領域
 
-- `.agents/` はエージェントが自由に使用可能な領域。
+- `.agents/` 、`agents/`はエージェントが自由に使用可能な領域。
 - `.agents/temp/` は一時ファイル用。commit不要、再生成可能に保つ。
-- `.agents/docs/` はドキュメント系。旧 `docs/` から移行済み。
+- `.agents/docs/` 、`agents/docs/`はドキュメント系。旧 `docs/` から移行済み。
 - `.agents/tools/` はエージェントが自由に構築可能な効率化ツール置き場。追加時は使い方をREADMEに残す。短縮実行は `tools <name> ...` (PowerShellでは `.\tools.cmd`)。
 
 ## 環境 (2026-10-04確認、実機は変動するため最新はMEMORY.md参照)
