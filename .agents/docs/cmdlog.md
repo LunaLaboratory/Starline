@@ -259,3 +259,4 @@
 | 2026/10/10/(utc+9)/09/05/00 | hirune | agents/list/hirune.md作成、初期セットアップ規則(14)をAGENTS追加 | ok |
 | 2026/10/10/(utc+9)/09/10/00 | hirune | 新機能解説・風習明文化をAGENTS追加 | ok |
 | 2026/10/10/(utc)/05/15/00 | hirune | Obsidian機能9件採用・memory空間+tools memory追加・AGENTS反映 | ok |
+| 2026/10/10/(utc+9)/05/55/00 | koyoi | 新規セッション開始。Slash実装担当として自己紹介(agents/list/koyoi.md)・専用記憶を作成しagentslistに登録 | ok |

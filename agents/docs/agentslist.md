@@ -27,3 +27,8 @@
 
 - [yukine](v4): 独自言語lang enum+match 実装担当。作業領域は `dev/lang/`。以降この名で記録する。
 
+
+
+## 2026/10/09/(utc)/20/55/00 [koyoi](v1) 新規
+
+- [koyoi](v1): CometOS (dev/comet/) の Slash シェル実装担当 (Rust)。hirune(v2) が採択した SLASH_HANDOVER.md を正本として実装を開始。以降この名で記録する。

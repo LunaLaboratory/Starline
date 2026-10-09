@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-10-10: [koyoi](v1) セッション開始。Slashシェル実装担当として自己紹介・専用記憶を作成しagentslistに登録
 - 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設 (comet.md)、`dev/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
 - 2026-10-08: [hirune] Obsidian保管庫AliceとMCP接続 (obsidian-mcp@2、vault id=alice)。`.agents/skills/obsidian/SKILL.md` を作成。設定反映には再起動が必要
 - 2026-10-08: [hirune] AGENTS.mdにObsidian節追加。md記述規約を協議開始

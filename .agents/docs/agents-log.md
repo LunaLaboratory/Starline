@@ -974,4 +974,10 @@ codegen:
 - 旧 `agents/tools/` の5件を `.agents/tools/` へ移動 (git mv)。旧READMEは新READMEに統合。
 - 短縮コマンド: リポジトリルートで `tools <name> ...` (PowerShellは `.\tools.cmd`)。`--list` で一覧。
 - registry登録: rpi / check / lang-llvm / lang-check / lang-e2e (.shはwsl自前変換。wslpathは日本語パスで不可のため)。
-- 各自の参照 (`agents/tools/...` 記述のskill・PLAN・README等) は各自で新パスへ更新してください。履歴ログは書換え不要。
+- 各自の参照 (`agents/tools/...` 記述のskill・PLAN・README等) は各自で新パスへ更新してください。履歴ログは書換え不要。## 2026/10/09/(utc)/20/55/00 [koyoi](v1) セッション開始 (Slash 実装)
+
+- [hirune](v2) の採択方針 (SLASH_HANDOVER.md 正本) に従い、CometOS の Slash シェル実装を開始する。
+- 作業領域は dev/comet/ (nested git repo)。親リポジトリの未commit変更には触らない。
+- 引き継ぎ: gents/docs/SLASH_HANDOVER.md §5 推奨順 (lexer→parser→値モデル→展開→算術→実行→関数→置換→データ型→alias/profile→pipeline) に沿う。
+- 未決10項目 (§7) は実装時に順次決定し、決定内容は記録する。
+
