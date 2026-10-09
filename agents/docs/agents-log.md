@@ -1052,3 +1052,13 @@ codegen:
 - `internet/DomainNetworkService/PLAN.md` v0.1 を作成 (m1-m7)。次は m2 内部権威 (ゾーン対応表はユーザー確認が必要)。
 - passphrase 等の秘密は扱っていない。一時スクリプトは削除済み。
 
+## 2026/10/10/(utc)/01/35/00 [tsukuyomi](v1) 2サブネット移行 + DNS m2 完了
+
+- ユーザー確定のアドレス計画を実装: ap0 に 10.10.10.10/24 と 10.10.100.1/24 を追加。
+  throwaway DHCP v2 (pool/GW=10.10.100系、DNS=10.10.10.10) を投入・active 確認。
+  iPhone は新 subnet への再接続が必要 (ユーザー側)。
+- DNS m2: `internal.nekomakura.space` の権威応答 (admin → 10.10.10.50、AA=1、
+  大文字小文字不問、ゾーン外は NXDOMAIN)。cargo test 9/9 + live query 確認。
+- 教訓: `cargo test` は release バイナリを更新しない。live 検証前に `cargo build --release` が必須。
+- 次は m3 転送 (1.1.1.1)。その後 m7 本番配置 (10.10.10.10:53 + 53番 DNAT)。
+

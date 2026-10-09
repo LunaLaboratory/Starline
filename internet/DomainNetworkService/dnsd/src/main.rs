@@ -7,6 +7,10 @@ use std::net::UdpSocket;
 
 const STUB_IP: [u8; 4] = [10, 10, 10, 1];
 const STUB_TTL: u32 = 60;
+const ADMIN_IP: [u8; 4] = [10, 10, 10, 50];
+const ADMIN_TTL: u32 = 300;
+const INTERNAL_SUFFIX: &str = "internal.nekomakura.space";
+const ADMIN_NAME: &str = "admin.internal.nekomakura.space";
 
 #[derive(Debug, PartialEq)]
 struct Question {
@@ -84,9 +88,18 @@ fn parse_query(msg: &[u8]) -> Result<(u16, Question), &'static str> {
     Ok((id, Question { name, qtype, qclass, end: pos }))
 }
 
-/// Build a reply. Milestone 1: A queries get a static stub answer,
-/// anything else gets NOTIMP. Question section is echoed verbatim.
+/// Build a reply.
+/// - internal.nekomakura.space zone: authoritative (AA=1).
+///   admin name + A -> ADMIN_IP, other names in zone -> NXDOMAIN.
+/// - anything else: static stub answer for A/IN (m3 forwarding replaces this),
+///   NOTIMP otherwise. Question section is echoed verbatim.
 fn build_reply(msg: &[u8], id: u16, q: &Question) -> Vec<u8> {
+    let lname = q.name.to_ascii_lowercase();
+    let in_zone = lname == INTERNAL_SUFFIX
+        || lname.ends_with(&format!(".{INTERNAL_SUFFIX}"));
+    if in_zone {
+        return build_authority(msg, id, q, &lname);
+    }
     let mut out = Vec::with_capacity(msg.len() + 32);
     out.extend_from_slice(&id.to_be_bytes());
     let rcode: u16 = if q.qtype == 1 && q.qclass == 1 { 0 } else { 4 };
@@ -105,6 +118,30 @@ fn build_reply(msg: &[u8], id: u16, q: &Question) -> Vec<u8> {
         out.extend_from_slice(&STUB_TTL.to_be_bytes());
         out.extend_from_slice(&4u16.to_be_bytes()); // RDLENGTH
         out.extend_from_slice(&STUB_IP);
+    }
+    out
+}
+
+/// Authoritative answer for the internal zone.
+fn build_authority(msg: &[u8], id: u16, q: &Question, lname: &str) -> Vec<u8> {
+    let hit = lname == ADMIN_NAME && q.qtype == 1 && q.qclass == 1;
+    let rcode: u16 = if hit { 0 } else { 3 }; // NOERROR or NXDOMAIN
+    let mut out = Vec::with_capacity(msg.len() + 32);
+    out.extend_from_slice(&id.to_be_bytes());
+    let flags: u16 = 0x8000 | 0x0400 | 0x0080 | rcode; // QR + AA + RA
+    out.extend_from_slice(&flags.to_be_bytes());
+    out.extend_from_slice(&1u16.to_be_bytes()); // QDCOUNT
+    let ancount: u16 = if hit { 1 } else { 0 };
+    out.extend_from_slice(&ancount.to_be_bytes());
+    out.extend_from_slice(&[0, 0, 0, 0]);
+    out.extend_from_slice(&msg[12..q.end]);
+    if hit {
+        out.extend_from_slice(&[0xC0, 0x0C]);
+        out.extend_from_slice(&1u16.to_be_bytes()); // TYPE A
+        out.extend_from_slice(&1u16.to_be_bytes()); // CLASS IN
+        out.extend_from_slice(&ADMIN_TTL.to_be_bytes());
+        out.extend_from_slice(&4u16.to_be_bytes());
+        out.extend_from_slice(&ADMIN_IP);
     }
     out
 }
@@ -202,5 +239,43 @@ mod tests {
         let mut m = query_bytes("example.com", 1);
         m[2] |= 0x80; // QR set -> response
         assert!(parse_query(&m).is_err());
+    }
+
+    #[test]
+    fn authority_admin_returns_50_with_aa() {
+        let m = query_bytes("admin.internal.nekomakura.space", 1);
+        let (id, q) = parse_query(&m).unwrap();
+        let r = build_reply(&m, id, &q);
+        assert_eq!(r[3] & 0x0F, 0); // NOERROR
+        assert_eq!(r[2] & 0x04, 0x04); // AA
+        assert_eq!(u16::from_be_bytes([r[6], r[7]]), 1);
+        assert_eq!(&r[r.len() - 4..], &[10, 10, 10, 50]);
+    }
+
+    #[test]
+    fn authority_case_insensitive() {
+        let m = query_bytes("ADMIN.Internal.Nekomakura.Space", 1);
+        let (id, q) = parse_query(&m).unwrap();
+        let r = build_reply(&m, id, &q);
+        assert_eq!(&r[r.len() - 4..], &[10, 10, 10, 50]);
+    }
+
+    #[test]
+    fn authority_unknown_name_is_nxdomain() {
+        let m = query_bytes("nope.internal.nekomakura.space", 1);
+        let (id, q) = parse_query(&m).unwrap();
+        let r = build_reply(&m, id, &q);
+        assert_eq!(r[3] & 0x0F, 3); // NXDOMAIN
+        assert_eq!(r[2] & 0x04, 0x04); // AA
+        assert_eq!(u16::from_be_bytes([r[6], r[7]]), 0);
+    }
+
+    #[test]
+    fn non_zone_still_stub_without_aa() {
+        let m = query_bytes("example.com", 1);
+        let (id, q) = parse_query(&m).unwrap();
+        let r = build_reply(&m, id, &q);
+        assert_eq!(r[2] & 0x04, 0); // no AA outside zone
+        assert_eq!(&r[r.len() - 4..], &[10, 10, 10, 1]);
     }
 }
