@@ -25,6 +25,22 @@ pub enum Value {
     StrHost(String),
 }
 
+impl Value {
+    /// JS の `+` 判定で使う: 数値として扱える型か。
+    pub fn is_number_or_bool(&self) -> bool {
+        matches!(self, Value::Number(_) | Value::Bool(_))
+    }
+
+    /// 数値化 (Bool: true=1/false=0)。
+    pub fn to_number_value(&self) -> Result<f64, String> {
+        match self {
+            Value::Number(n) => Ok(*n),
+            Value::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
+            other => Err(format!("数値変換できません: {other:?}")),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Builtin {
     ConsoleLog,

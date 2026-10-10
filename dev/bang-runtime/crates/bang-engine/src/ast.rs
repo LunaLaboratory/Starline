@@ -9,8 +9,10 @@ pub enum Stmt {
         init: Option<Expr>,
     },
     /// 代入 (`x = v` / `o.p = v` / `a[0] = v`)。
+    /// `op` が Some の場合は複合代入 (`x += v` 等)。
     Assign {
         target: AssignTarget,
+        op: Option<BinOp>,
         value: Expr,
     },
     Block(Vec<Stmt>),
@@ -134,9 +136,10 @@ pub enum Expr {
     Object(Vec<ObjectProp>),
     /// テンプレートリテラル `` `a${x}b` ``
     Template(Vec<TemplatePart>),
-    /// 代入式 (`x = v`)。式位置 (for の更新部など) でも現れる。
+    /// 代入式 (`x = v` / `x += v`)。式位置 (for の更新部など) でも現れる。
     Assign {
         target: AssignTarget,
+        op: Option<BinOp>,
         value: Box<Expr>,
     },
     /// 関数式 (`function f(a) { ... }` / 無名関数)。
@@ -183,6 +186,8 @@ pub enum BinOp {
     /// `===` (型も比較)
     StrictEq,
     StrictNe,
+    /// `%`
+    Remainder,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

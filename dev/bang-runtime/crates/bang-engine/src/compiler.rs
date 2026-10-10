@@ -66,8 +66,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             ops.push(Op::StoreVar(name.clone()));
         }
-        Stmt::Assign { target, value } => {
-            compile_assign(target, value, ops, loop_ctx)?;
+        Stmt::Assign { target, op, value } => {
+            compile_assign(target, value, ops, loop_ctx, op)?;
         }
         Stmt::Block(body) => {
             for s2 in body {
@@ -356,28 +356,50 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     Ok(fops)
 }
 
+/// 代入をコンパイルする。`op` が Some の場合は複合代入 (`x += v` 等)。
+/// 二重評価を避けるため、Var は LoadVar/StoreVar、Member/Index は
+/// `Compound(op)` (obj と key を VM 側で保持して読み→書く) を使う。
 fn compile_assign(
     target: &AssignTarget,
     value: &Expr,
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
+    op: &Option<BinOp>,
 ) -> Result<(), String> {
-    match target {
-        AssignTarget::Var(name) => {
+    match (target, op) {
+        (AssignTarget::Var(name), None) => {
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::StoreVar(name.clone()));
         }
-        AssignTarget::Member { object, property } => {
+        (AssignTarget::Var(name), Some(bin)) => {
+            ops.push(Op::LoadVar(name.clone()));
+            compile_expr(value, ops, loop_ctx)?;
+            ops.push(Op::Bin(*bin));
+            ops.push(Op::StoreVar(name.clone()));
+        }
+        (AssignTarget::Member { object, property }, None) => {
             compile_expr(object, ops, loop_ctx)?;
             ops.push(Op::PushKey(property.clone()));
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::SetProp);
         }
-        AssignTarget::Index { object, index } => {
+        (AssignTarget::Member { object, property }, Some(bin)) => {
+            compile_expr(object, ops, loop_ctx)?;
+            ops.push(Op::PushKey(property.clone()));
+            compile_expr(value, ops, loop_ctx)?;
+            ops.push(Op::Compound(*bin));
+        }
+        (AssignTarget::Index { object, index }, None) => {
             compile_expr(object, ops, loop_ctx)?;
             compile_expr(index, ops, loop_ctx)?;
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::SetIndex);
+        }
+        (AssignTarget::Index { object, index }, Some(bin)) => {
+            compile_expr(object, ops, loop_ctx)?;
+            compile_expr(index, ops, loop_ctx)?;
+            compile_expr(value, ops, loop_ctx)?;
+            ops.push(Op::Compound(*bin));
         }
     }
     Ok(())
@@ -406,6 +428,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 BinOp::Ge => Op::Ge,
                 BinOp::StrictEq => Op::StrictEq,
                 BinOp::StrictNe => Op::StrictNe,
+                BinOp::Remainder => Op::Rem,
             });
         }
         Expr::Logical { op, left, right } => {
@@ -544,8 +567,8 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 code: std::rc::Rc::new(code),
             });
         }
-        Expr::Assign { target, value } => {
-            compile_assign(target, value, ops, loop_ctx)?;
+        Expr::Assign { target, op, value } => {
+            compile_assign(target, value, ops, loop_ctx, op)?;
         }
         Expr::Template(parts) => {
             for p in parts {

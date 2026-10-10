@@ -50,20 +50,6 @@
 
 - [tsukikage](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は agents/oss/ (司令塔)。サブエージェントは git 操作禁止・レポート書込のみ。以降この名で記録する。
 
-## 2026/10/10/(utc+9)/06/33/17 [asagiri](v1) 新規
+## 2026/10/10/(utc+9)/06/30/00 [niji](v1) 新規
 
-- [asagiri](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は `dev/oss5/` (5体目の Supervisor・他4体とは領域分離で干渉しない)。母方針は agents/docs/LunaLabs-Agent-Supervisor-Operations.md。以降この名で記録する。
-<!-- MARKER-AKATSUKI-REG-01 -->
-
-## 2026/10/10/(utc+9)/06:33:41 [akatsuki](v1) 新規
-
-- [akatsuki](v1): Supervisor (2体目)。OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成をサブエージェント大量並列で担当。作業領域は `dev/oss2/` (tsukikage(v1) の agents/oss/ とは非干渉)。以降この名で記録する。
-<!-- MARKER-AKATSUKI-REG-01 -->
-
-## 2026/10/10/(utc+9)/06/32/08 [kagerou](v1) 新規
-
-- [kagerou](v1): Supervisor (4体目)。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は dev/oss4/ (ユーザー割当・他 Supervisor と非干渉)。サブエージェントは git 操作禁止・レポート書込のみ。以降この名で記録する。 <!-- MARKER-KAGEROU-AGENTSLIST-01 -->
-
-## 2026/10/10/(utc+9)/06/36/27 [shinonome](v1) 新規
-
-- [shinonome](v1): Supervisor (3体目)。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は dev/oss3/ (司令塔 agents/oss3/)。サブエージェントは git 操作禁止・レポート書込のみ。以降この名で記録する。
+- [niji](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は dev/oss6/。以降この名で記録する。

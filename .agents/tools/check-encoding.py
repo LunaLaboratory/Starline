@@ -1,8 +1,7 @@
 """check-encoding: テキストファイルの文字化け検査ツール.
 
 使い方:
-  python .agents/tools/check-encoding.py <file...> [--fix-crlf]
-  または: tools check <file...>
+  tools check <file...>
 
 検査内容:
   1. UTF-8として読めるか (BOMなしUTF-8を正とする)
@@ -48,6 +47,17 @@ def check(path: str) -> list[str]:
     lone_lf = raw.count(b"\n") - crlf
     if sum(1 for _ in (crlf, lone_cr, lone_lf) if _ > 0) > 1:
         problems.append(f"mixed-line-endings CRLF={crlf} LF={lone_lf} CR={lone_cr}")
+    # cp932→UTF-8 二重読換え (mojibake) の検出。
+    # 不正なUTF-8としては素通りするため、逆変換で確認する。
+    if not problems:
+        try:
+            back = text.encode("cp932")
+            back.decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+        else:
+            if back.decode("utf-8") != text:
+                problems.append("mojibake-double-encoded")
     return problems
 
 

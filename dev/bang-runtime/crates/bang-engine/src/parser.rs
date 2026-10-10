@@ -138,15 +138,11 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             })
         }
         Statement::ExpressionStatement(es) => match &es.expression {
-            oxc_ast::ast::Expression::AssignmentExpression(a) => {
-                if a.operator != oxc_ast::ast::AssignmentOperator::Assign {
-                    return Err(format!("未対応の代入演算子: {:?}", a.operator));
-                }
-                Ok(Stmt::Assign {
-                    target: convert_assign_target(&a.left)?,
-                    value: convert_ts_expr(&a.right)?,
-                })
-            }
+            oxc_ast::ast::Expression::AssignmentExpression(a) => Ok(Stmt::Assign {
+                target: convert_assign_target(&a.left)?,
+                op: convert_assign_op(a.operator)?,
+                value: convert_ts_expr(&a.right)?,
+            }),
             other => Ok(Stmt::Expression(convert_ts_expr(other)?)),
         },
         Statement::ReturnStatement(r) => {
@@ -213,6 +209,8 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 body,
             })
         }
+        // 空文 `;` は何もしない。
+        Statement::EmptyStatement(_) => Ok(Stmt::Block(Vec::new())),
         Statement::VariableDeclaration(vd) => convert_ts_var_decl(vd),
         other => convert_stmt(other),
     }
@@ -236,8 +234,27 @@ fn convert_ts_body(body: &[oxc_ast::ast::Statement]) -> Result<Vec<Stmt>, String
 }
 
 fn convert_ts_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, String> {
-    if vd.declarations.len() != 1 {
-        return Err("宣言子が1個でないものは未対応".into());
+    if vd.declarations.is_empty() {
+        return Err("空の変数宣言".into());
+    }
+    // 複数宣言子 (`let a = 1, b = 2;`) は同一スコープの並びとしてブロックに束ねる。
+    if vd.declarations.len() > 1 {
+        let mut body = Vec::new();
+        for d in &vd.declarations {
+            let name = match &d.id {
+                oxc_ast::ast::BindingPattern::BindingIdentifier(id) => id.name.to_string(),
+                other => return Err(format!("識別子以外の宣言子は未対応: {other:?}")),
+            };
+            body.push(Stmt::VarDecl {
+                kind: convert_var_kind(vd.kind)?,
+                name,
+                init: match &d.init {
+                    Some(e) => Some(convert_ts_expr(e)?),
+                    None => None,
+                },
+            });
+        }
+        return Ok(Stmt::Block(body));
     }
     let d = &vd.declarations[0];
     let name = match &d.id {
@@ -253,6 +270,19 @@ fn convert_ts_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, S
         name,
         init,
     })
+}
+
+fn convert_assign_op(op: oxc_ast::ast::AssignmentOperator) -> Result<Option<BinOp>, String> {
+    use oxc_ast::ast::AssignmentOperator;
+    match op {
+        AssignmentOperator::Assign => Ok(None),
+        AssignmentOperator::Addition => Ok(Some(BinOp::Add)),
+        AssignmentOperator::Subtraction => Ok(Some(BinOp::Sub)),
+        AssignmentOperator::Multiplication => Ok(Some(BinOp::Mul)),
+        AssignmentOperator::Division => Ok(Some(BinOp::Div)),
+        AssignmentOperator::Remainder => Ok(Some(BinOp::Remainder)),
+        other => Err(format!("未対応の代入演算子: {other:?}")),
+    }
 }
 
 /// 任意チェーン (`a?.b`) の内側要素。JS/TS どちらの入口からでも同じ規則を使う。
@@ -355,6 +385,7 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 oxc_ast::ast::BinaryOperator::LessEqualThan => BinOp::Le,
                 oxc_ast::ast::BinaryOperator::GreaterThan => BinOp::Gt,
                 oxc_ast::ast::BinaryOperator::GreaterEqualThan => BinOp::Ge,
+                oxc_ast::ast::BinaryOperator::Remainder => BinOp::Remainder,
                 other => return Err(format!("未対応の二項演算子: {other:?}")),
             };
             Ok(Expr::Binary {
@@ -387,15 +418,11 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 expr: Box::new(convert_ts_expr(&u.argument)?),
             })
         }
-        Expression::AssignmentExpression(a) => {
-            if a.operator != oxc_ast::ast::AssignmentOperator::Assign {
-                return Err(format!("未対応の代入演算子: {:?}", a.operator));
-            }
-            Ok(Expr::Assign {
-                target: convert_assign_target(&a.left)?,
-                value: Box::new(convert_ts_expr(&a.right)?),
-            })
-        }
+        Expression::AssignmentExpression(a) => Ok(Expr::Assign {
+            target: convert_assign_target(&a.left)?,
+            op: convert_assign_op(a.operator)?,
+            value: Box::new(convert_ts_expr(&a.right)?),
+        }),
         Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
             test: Box::new(convert_ts_expr(&c.test)?),
             cons: Box::new(convert_ts_expr(&c.consequent)?),
@@ -490,18 +517,18 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
         Statement::ExpressionStatement(es) => {
             // `x = expr;` / `o.p = expr;` / `a[i] = expr;` は代入文として扱う。
             if let oxc_ast::ast::Expression::AssignmentExpression(a) = &es.expression {
-                if a.operator == oxc_ast::ast::AssignmentOperator::Assign {
-                    return Ok(Stmt::Assign {
-                        target: convert_assign_target(&a.left)?,
-                        value: convert_expr(&a.right)?,
-                    });
-                }
-                return Err(format!("未対応の代入演算子: {:?}", a.operator));
+                return Ok(Stmt::Assign {
+                    target: convert_assign_target(&a.left)?,
+                    op: convert_assign_op(a.operator)?,
+                    value: convert_expr(&a.right)?,
+                });
             }
             Ok(Stmt::Expression(convert_expr(&es.expression)?))
         }
         Statement::VariableDeclaration(vd) => convert_var_decl(vd),
         Statement::BlockStatement(b) => Ok(Stmt::Block(convert_body(&b.body)?)),
+        // 空文 `;` は何もしない (ブロックで表現)。
+        Statement::EmptyStatement(_) => Ok(Stmt::Block(Vec::new())),
         Statement::IfStatement(i) => {
             let test = convert_expr(&i.test)?;
             let cons = match &i.consequent {
@@ -702,8 +729,27 @@ fn arrow_params(a: &oxc_ast::ast::ArrowFunctionExpression) -> Result<Vec<String>
 }
 
 fn convert_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, String> {
-    if vd.declarations.len() != 1 {
-        return Err("宣言子が1個でないものは未対応".into());
+    if vd.declarations.is_empty() {
+        return Err("空の変数宣言".into());
+    }
+    // 複数宣言子 (`let a = 1, b = 2;`) は同一スコープの並びとしてブロックに束ねる。
+    if vd.declarations.len() > 1 {
+        let mut body = Vec::new();
+        for d in &vd.declarations {
+            let name = match &d.id {
+                oxc_ast::ast::BindingPattern::BindingIdentifier(id) => id.name.to_string(),
+                other => return Err(format!("識別子以外の宣言子は未対応: {other:?}")),
+            };
+            body.push(Stmt::VarDecl {
+                kind: convert_var_kind(vd.kind)?,
+                name,
+                init: match &d.init {
+                    Some(e) => Some(convert_expr(e)?),
+                    None => None,
+                },
+            });
+        }
+        return Ok(Stmt::Block(body));
     }
     let d = &vd.declarations[0];
     let name = match &d.id {
@@ -788,6 +834,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 oxc_ast::ast::BinaryOperator::LessEqualThan => BinOp::Le,
                 oxc_ast::ast::BinaryOperator::GreaterThan => BinOp::Gt,
                 oxc_ast::ast::BinaryOperator::GreaterEqualThan => BinOp::Ge,
+                oxc_ast::ast::BinaryOperator::Remainder => BinOp::Remainder,
                 other => return Err(format!("未対応の二項演算子: {other:?}")),
             };
             Ok(Expr::Binary {
@@ -889,15 +936,11 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             };
             Ok(Expr::Arrow { params, body })
         }
-        Expression::AssignmentExpression(a) => {
-            if a.operator != oxc_ast::ast::AssignmentOperator::Assign {
-                return Err(format!("未対応の代入演算子: {:?}", a.operator));
-            }
-            Ok(Expr::Assign {
-                target: convert_assign_target(&a.left)?,
-                value: Box::new(convert_expr(&a.right)?),
-            })
-        }
+        Expression::AssignmentExpression(a) => Ok(Expr::Assign {
+            target: convert_assign_target(&a.left)?,
+            op: convert_assign_op(a.operator)?,
+            value: Box::new(convert_expr(&a.right)?),
+        }),
         Expression::UnaryExpression(u) => {
             let op = match u.operator {
                 oxc_ast::ast::UnaryOperator::LogicalNot => UnaryOp::Not,

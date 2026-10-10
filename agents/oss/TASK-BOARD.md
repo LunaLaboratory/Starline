@@ -39,6 +39,28 @@
 | OPS-04 | エージェント成果物評価ツール | 運用 | INDEPENDENT | P2 |
 | OPS-05 | リポジトリ健全性スコアカード | 運用 | UPSTREAM_REQUIRED (OPS-01) | P2 |
 
+## OSS 評価キャンペーン (catalog §1 コーディングエージェント) — 2026-10-10 ユーザー指示
+
+ユーザー指示: 「コーディングエージェントの部分のすべてのOSSの解析・分析・リバースエンジニアリング・
+評価・クリーンルームリライト・セキュリティテストを行ってほしい。サブエージェントは出せるだけ出して継続。」
+
+| ID | 対象 | URL | wave | 状態 |
+|---|---|---|---|---|
+| OSS-01 | OpenCode | https://github.com/anomalyco/opencode | W1 解析 | IN_PROGRESS |
+| OSS-02 | Aider | https://github.com/Aider-AI/aider | W1 解析 | IN_PROGRESS |
+| OSS-03 | OpenHands | https://github.com/All-Hands-AI/OpenHands | W2 解析 | READY |
+| OSS-04 | Cline | https://github.com/cline/cline | W2 解析 | READY |
+| OSS-05 | Codex CLI | https://github.com/openai/codex | W3 解析 | BACKLOG |
+| OSS-06 | Goose | https://github.com/block/goose | W3 解析 | BACKLOG |
+
+wave 後の予定 (W1 の結果で切る):
+
+- **W-RE**: 上位 2〜3 件の深層リバースエンジニアリング (隔離実行・権限・プロトコルの细节)
+- **W-CR**: クリーンルームリライト設計 (仕様書化 + 独自実装計画)。実装は `dev/oss/` へ
+- **W-SEC**: セキュリティテスト詳細 (静的解析・依存監査・既知CVE・設定/秘密パターン)
+
+**制約**: 同時投入は 2 体が上限 (レート制限実測)。ターンまたぎで継続する。
+
 ## ブロッカー / 申し送り
 
 - ユーザー回答「いったん待機」により **投入保留**。GO が出たら OPS-01 から順に投入する

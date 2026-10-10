@@ -194,9 +194,30 @@ fn parse_break_continue() {
 }
 
 #[test]
+fn parse_compound_assignments() {
+    for src in [
+        "x += 1;",
+        "x -= 1;",
+        "x *= 2;",
+        "x /= 2;",
+        "x %= 2;",
+        "o.p += 1;",
+        "a[0] += 1;",
+    ] {
+        let ast = bang_engine::parse(src).unwrap();
+        assert!(
+            matches!(&ast[0], Stmt::Assign { op: Some(_), .. }),
+            "複合代入として解析されるべき: {src}"
+        );
+    }
+}
+
+#[test]
 fn unsupported_syntax_is_error() {
     // ES2022 の機能は未実装でも「明示エラー」になること (黙って無視しない)。
     assert!(bang_engine::parse("class A {}").is_err());
     assert!(bang_engine::parse("let a = [...b];").is_err());
-    assert!(bang_engine::parse("x += 1;").is_err());
+    // 複合代入は実装済みなので、bit演算系の複合代入のみ未対応。
+    assert!(bang_engine::parse("x &= 1;").is_err());
+    assert!(bang_engine::parse("x ||= 1;").is_err());
 }

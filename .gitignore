@@ -1,8 +1,45 @@
-#git-sshkey
-#git-sshkey.pub
-#*key.md
-#*key.jsonc
-#*inside.md
-#*inside.jsonc
+# --- secrets (authoritative) ---
+# パスワード・鍵・トークン類。これらは絶対に追跡しない。
+*key*
+*key.md
+*key.jsonc
+!README.md
+git-sshkey
+git-sshkey.pub
+.id_rsa*
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+**/rpi-testpassword-key.md
+MEMORY-inside.md
+*inside.md
+*inside.jsonc
+
+# --- trash (内容は追跡しない) ---
 /.trash/*
 !/.trash/README.md
+
+# --- build artifacts / deps ---
+target/
+**/target/
+node_modules/
+**/node_modules/
+dist/
+build/
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.so
+*.dll
+*.exe
+*.log
+.DS_Store
+Thumbs.db
+
+# --- editor / OS ---
+.vscode/
+.idea/
+*.swp

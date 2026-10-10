@@ -24,7 +24,8 @@
 - 実装済み命令 (2026/10/06, `src/vm.rs` の `Op`):
   - 値 push: `ConstNumber` / `ConstString` / `ConstBool` / `ConstNull` / `ConstUndefined`
   - 変数: `LoadVar` / `StoreVar` (探索順 = フレーム env → レキシカル親スコープ → グローバル)
-  - 算術・比較: `Add` / `Sub` / `Mul` / `Div` / `Eq` / `Ne` / `Lt` / `Gt`
+  - 算術・比較: `Add` / `Sub` / `Mul` / `Div` / `Rem` / `Eq` / `Ne` / `Lt` / `Gt` / `Le` / `Ge` / `StrictEq` / `StrictNe`
+  - 複合代入: `Bin(op)` (文字列連結対応の `+` 等) / `Compound(op)` (obj と key を読んで書く・添字の二重評価を避ける)
   - 制御: `Jump` / `JumpIfFalse` / `JumpIfTrue` / `JumpIfFalseKeep` / `JumpIfTrueKeep` / `Return` / `Pop` / `Halt`
   - 例外: `PushHandler(ip)` / `PopHandler` / `Throw` (フレームごとにハンドラ列を持ち、例外時はスタック位置を巻き戻してcatch本文へ)
   - for-in: `ForInInit` / `ForInNext` / `ForInEnd` (反復子はVM側のスタックで保持)

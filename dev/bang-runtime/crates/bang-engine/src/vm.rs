@@ -63,6 +63,12 @@ pub enum Op {
     Ge,
     StrictEq,
     StrictNe,
+    /// 二項演算 (+ などの文字列連結対応版。値表現の a op b を返す)。
+    Bin(crate::ast::BinOp),
+    /// 余り (`%`)。
+    Rem,
+    /// 複合代入 (`o.p += v`) 用: obj/key を読んで書く。
+    Compound(crate::ast::BinOp),
     /// for-in の反復子を初期化する (オブジェクトを pop)。
     ForInInit,
     /// 反復子から次のキーを取り出す (キーと継続フラグを積む)。
@@ -468,6 +474,23 @@ impl<H: Host> Vm<H> {
                 }
                 Op::Le => self.cmpop(|a, b| a <= b)?,
                 Op::Ge => self.cmpop(|a, b| a >= b)?,
+                Op::Rem => self.binop(|a, b| a % b)?,
+                Op::Bin(op) => {
+                    let b = self.stack.pop().ok_or("スタック不足")?;
+                    let a = self.stack.pop().ok_or("スタック不足")?;
+                    let v = self.apply_bin(op, &a, &b)?;
+                    self.stack.push(v);
+                }
+                // 複合代入 (`o.p += v` 等): obj と key を読んで書く。
+                Op::Compound(op) => {
+                    let rhs = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self.get_member(&obj, &key)?;
+                    let new = self.apply_bin(op, &old, &rhs)?;
+                    self.set_member(obj.clone(), key.clone(), new.clone())?;
+                    self.stack.push(new);
+                }
                 Op::StrictEq => self.stricteq(true)?,
                 Op::StrictNe => self.stricteq(false)?,
                 Op::ForInInit => {
@@ -1306,6 +1329,32 @@ impl<H: Host> Vm<H> {
         matches!(v, Value::Null | Value::Undefined)
     }
 
+    /// 二項演算の本体。演算子オペランド型や `+` の文字列連結もここで扱う。
+    fn apply_bin(&self, op: crate::ast::BinOp, a: &Value, b: &Value) -> Result<Value, String> {
+        use crate::ast::BinOp;
+        // 数値化 (対象外の型は to_number_value が Err を返す)。
+        let num = |v: &Value| -> Result<f64, String> { v.to_number_value() };
+        match op {
+            BinOp::Add => match (a, b) {
+                (Value::Number(x), Value::Number(y)) => Ok(Value::Number(x + y)),
+                (Value::Number(_) | Value::Bool(_) | Value::Null, _) if b.is_number_or_bool() => {
+                    Ok(Value::Number(num(a)? + num(b)?))
+                }
+                (_, Value::Number(_) | Value::Bool(_)) => Ok(Value::Number(num(a)? + num(b)?)),
+                _ => Ok(Value::StrHost(format!(
+                    "{}{}",
+                    self.to_js_string(a)?,
+                    self.to_js_string(b)?
+                ))),
+            },
+            BinOp::Sub => Ok(Value::Number(num(a)? - num(b)?)),
+            BinOp::Mul => Ok(Value::Number(num(a)? * num(b)?)),
+            BinOp::Div => Ok(Value::Number(num(a)? / num(b)?)),
+            BinOp::Remainder => Ok(Value::Number(num(a)? % num(b)?)),
+            other => Err(format!("この演算子は未対応: {other:?}")),
+        }
+    }
+
     fn truthy(&self, v: &Value) -> bool {
         match v {
             Value::Undefined | Value::Null => false,
@@ -1719,6 +1768,69 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("console.log(1 > 0 ? \"yes\" : \"no\");").unwrap();
         assert_eq!(vm.host.lines, vec!["yes"]);
+    }
+
+    #[test]
+    fn compound_assignment_on_var() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let n = 5; n += 3; console.log(n);").unwrap();
+        assert_eq!(vm.host.lines, vec!["8"]);
+    }
+
+    #[test]
+    fn compound_assignment_minus_mul_div_rem() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let n = 10; n -= 4; console.log(n); n *= 2; console.log(n); n /= 3; console.log(n); n %= 4; console.log(n);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["6", "12", "4", "0"]);
+    }
+
+    #[test]
+    fn compound_assignment_on_object_field() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const o = { n: 1 }; o.n += 4; console.log(o.n);").unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
+    }
+
+    #[test]
+    fn compound_assignment_on_array_index() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const a = [1, 2]; a[0] += 9; console.log(a[0]);").unwrap();
+        assert_eq!(vm.host.lines, vec!["10"]);
+    }
+
+    #[test]
+    fn compound_assignment_reads_current_value_once() {
+        // 二重評価を避けるため、添字式は1回だけ評価されるべき。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let idx = 0; const a = [0, 0];\nidx = idx + 1;\na[idx] += 5;\nconsole.log(a[1]); console.log(idx);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["5", "1"]);
+    }
+
+    #[test]
+    fn multiple_declarators_share_scope() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let a = 1, b = a + 2; console.log(a); console.log(b);").unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "3"]);
+    }
+
+    #[test]
+    fn empty_statements_are_noop() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(";; console.log(1);;;").unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn remainder_operator() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(7 % 3);").unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
     }
 
     fn test262_vm() -> Vm<RecordHost> {

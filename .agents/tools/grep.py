@@ -2,39 +2,60 @@
 
   tools grep PATTERN [PATH] [--include GLOB] [--max N]
 
-- .git / node_modules を除外。バイナリは先頭で除外。
+- .git / node_modules / .trash を除外。バイナリは先頭で除外。
 - 出力: path:line:preview (最大N件、既定100)。
+- オプション値の欠落は明示エラー (黙ってクラッシュしない)。
 """
 import fnmatch
 import os
 import re
 import sys
 
-SKIP_DIRS = {".git", "node_modules", ".obsidian-mcp", "__pycache__", "target"}
+SKIP_DIRS = {".git", "node_modules", ".obsidian-mcp", "__pycache__", "target", ".trash"}
 
 
 def out(s: str) -> None:
     sys.stdout.buffer.write((s + "\n").encode("utf-8", "backslashreplace"))
 
 
+def die(msg: str) -> None:
+    sys.stdout.buffer.write((msg + "\n").encode("utf-8", "backslashreplace"))
+    raise SystemExit(2)
+
+
+def opt_str(rest: list[str], i: int, name: str) -> str:
+    if len(rest) <= i + 1:
+        die(f"missing value for {name}")
+    return rest[i + 1]
+
+
+def opt_int(rest: list[str], i: int, name: str, default: int) -> int:
+    raw = opt_str(rest, i, name)
+    if not raw.isdigit():
+        die(f"not a number for {name}: {raw}")
+    return int(raw)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
-        print("usage: tools grep PATTERN [PATH] [--include GLOB] [--max N]", file=sys.stderr)
-        return 2
+        die("usage: tools grep PATTERN [PATH] [--include GLOB] [--max N]")
     pat, root, inc, maxn = argv[1], ".", None, 100
     rest = argv[2:]
     i = 0
     while i < len(rest):
         if rest[i] == "--include":
-            inc = rest[i + 1]
+            inc = opt_str(rest, i, "--include")
             i += 2
         elif rest[i] == "--max":
-            maxn = int(rest[i + 1])
+            maxn = opt_int(rest, i, "--max", 100)
             i += 2
         else:
             root = rest[i]
             i += 1
-    rx = re.compile(pat)
+    try:
+        rx = re.compile(pat)
+    except re.error as e:
+        die(f"bad pattern: {e}")
     shown = 0
     if os.path.isfile(root):
         files = [root]
