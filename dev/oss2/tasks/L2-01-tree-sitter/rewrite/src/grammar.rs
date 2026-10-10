@@ -130,7 +130,14 @@ impl Grammar {
     // -- FIRST / nullable / FOLLOW ------------------------------------------
 
     pub fn compute_sets(&self) -> Sets {
-        let nn = self.n_nonterminals();
+        // Size FIRST/nullable/FOLLOW to cover every LHS that appears, including
+        // the augmented start symbol (index `n_nonterminals()`).
+        let nn = self
+            .productions
+            .iter()
+            .map(|p| p.lhs)
+            .max()
+            .map_or(0, |m| m + 1);
         let nt = self.n_terminals();
         let mut first: Vec<HashSet<usize>> = vec![HashSet::new(); nn];
         let mut nullable = vec![false; nn];

@@ -8,20 +8,21 @@
 //! * every branch target is a valid block whose argument count matches the
 //!   arguments passed by the branch,
 //! * every call target exists and the call has the right arity,
-//! * every value id is unique and < `next_value`,
+//! * every value id is unique and below the function's value counter,
 //! * every operand is *defined* — a parameter id below the parameter count, a
 //!   block-argument id declared by some block, or an instruction result — and
 //!   the definition **dominates** the use (including the intra-block ordering
 //!   case, where the defining instruction must precede the using one).
 //!
 //! The dominance check is what turns a structural checker into something that
-//! can actually catch a broken builder, so it is implemented properly rather
+//! can actually catch a broken builder, so it is implemented for real rather
 //! than approximated.
 //!
 //! Deliberately *not* checked: type consistency (there is only `i64`), and
-//! anything about the taller stack (`Analysis`/`Transforms` invariants).
+//! anything from the taller stack (memory SSA, convergence, GC invariants).
 
-use crate::ir::{Function, Kind, Module};
+use crate::ir::{Function, Kind, Module, Value};
+use std::collections::HashMap;
 use std::fmt;
 
 /// A verifier verdict. `Err` messages are human-readable, one per problem.
@@ -42,22 +43,17 @@ pub fn verify_module(module: &Module) -> VerifyResult {
     }
 
     for f in &module.functions {
-        if let Err(mut e) = verify_function(f) {
+        if let Err(mut e) = verify_function(module, f) {
             errors.extend(e.drain(..).map(|m| format!("{}: {m}", f.name)));
         }
     }
 
-    if errors.is_empty() {
-        Ok(())
-    } else {
-        Err(errors)
-    }
+    finish(errors)
 }
 
-/// Verifies one function.
-pub fn verify_function(func: &Function) -> VerifyResult {
+/// Verifies one function. `module` is needed to check call targets and arity.
+pub fn verify_function(module: &Module, func: &Function) -> VerifyResult {
     let mut errors = Vec::new();
-    let name = &func.name;
 
     if func.is_extern {
         if !func.blocks.is_empty() {
@@ -73,12 +69,12 @@ pub fn verify_function(func: &Function) -> VerifyResult {
 
     // --- labels ----------------------------------------------------------
     for (i, b) in func.blocks.iter().enumerate() {
-        if func
+        let dup = func
             .blocks
             .iter()
             .enumerate()
-            .any(|(j, other)| j != i && other.label == b.label)
-        {
+            .any(|(j, other)| j != i && other.label == b.label);
+        if dup {
             errors.push(format!("block {i}: duplicate label `{}`", b.label));
         }
     }
@@ -87,35 +83,38 @@ pub fn verify_function(func: &Function) -> VerifyResult {
         errors.push("entry block must not take arguments".to_string());
     }
 
-    // --- value ids -------------------------------------------------------
+    // --- value ids: unique, and inside the id space ----------------------
     let defs = func.def_sites();
     let arg_sites = func.block_arg_sites();
     let mut all_ids: Vec<u32> = defs.keys().copied().collect();
     all_ids.extend(arg_sites.keys().copied());
     all_ids.sort_unstable();
-    for w in all_ids.windows(2) {
-        if w[0] == w[1] {
-            errors.push(format!("value id %v{} is defined more than once", w[0]));
+    for pair in all_ids.windows(2) {
+        if pair[0] == pair[1] {
+            errors.push(format!("value %v{} is defined more than once", pair[0]));
         }
     }
     for id in &all_ids {
         if *id >= func.next_value {
-            errors.push(format!("value id %v{id} exceeds function value counter"));
+            errors.push(format!("value %v{id} exceeds the function value counter"));
         }
     }
 
-    // --- per-block instruction well-formedness ---------------------------
+    // --- per-block static checks ----------------------------------------
     for (bi, b) in func.blocks.iter().enumerate() {
         for (ii, inst) in b.insts.iter().enumerate() {
-            if inst.is_terminator() && ii + 1 != b.insts.len() {
-                errors.push(format!(
-                    "block {} (`{}`): terminator at index {ii} is not the last instruction",
-                    bi, b.label
-                ));
+            if inst.is_terminator() {
+                if ii + 1 != b.insts.len() {
+                    errors.push(format!(
+                        "block {bi} (`{}`): terminator at index {ii} is not the last instruction",
+                        b.label
+                    ));
+                }
+                if inst.result.is_some() {
+                    errors.push(format!("block {bi}: terminator must not define a value"));
+                }
             }
-            if inst.is_terminator() && inst.result.is_some() {
-                errors.push(format!("block {bi}: terminator must not define a value"));
-            }
+            check_terminator(module, func, bi, inst, &mut errors);
         }
         if b.terminator().is_none() {
             errors.push(format!(
@@ -123,61 +122,14 @@ pub fn verify_function(func: &Function) -> VerifyResult {
                 b.label
             ));
         }
-
-        // Branch targets and argument counts.
-        if let Some(t) = b.terminator() {
-            check_terminator(func, bi, t, &mut errors);
-        }
     }
 
     // --- uses must be defined and dominating -----------------------------
     let doms = dominators(func);
     for (bi, b) in func.blocks.iter().enumerate() {
-        for inst in &b.insts {
+        for (ii, inst) in b.insts.iter().enumerate() {
             for_operand(&inst.kind, |v, role| {
-                match v {
-                    crate::ir::Value::Constant(_) => {}
-                    crate::ir::Value::Argument(id) => {
-                        if id as usize >= func.params.len() {
-                            errors.push(format!(
-                                "block {bi}: {role} references undefined parameter %v{id}"
-                            ));
-                        }
-                        // The entry block dominates everything.
-                    }
-                    crate::ir::Value::BlockArg(id) => match arg_sites.get(&id) {
-                        Some(&db) => {
-                            if !dominated(&doms, db, bi) {
-                                errors.push(format!(
-                                    "block {bi}: {role} uses block argument %v{id} of block `{}`, which does not dominate it",
-                                    func.blocks[db].label
-                                ));
-                            }
-                        }
-                        None => errors.push(format!(
-                            "block {bi}: {role} references undefined block argument %v{id}"
-                        )),
-                    },
-                    crate::ir::Value::InstResult(id) => match defs.get(&id) {
-                        Some(&(db, di)) => {
-                            if db == bi {
-                                if di >= current_index(b, bi, inst, func) {
-                                    errors.push(format!(
-                                        "block {bi}: {role} uses %v{id} before it is defined"
-                                    ));
-                                }
-                            } else if !dominated(&doms, db, bi) {
-                                errors.push(format!(
-                                    "block {bi}: {role} uses %v{id} defined in block `{}`, which does not dominate it",
-                                    func.blocks[db].label
-                                ));
-                            }
-                        }
-                        None => errors.push(format!(
-                            "block {bi}: {role} references undefined value %v{id}"
-                        )),
-                    },
-                }
+                check_use(func, &defs, &arg_sites, &doms, bi, ii, v, role, &mut errors)
             });
         }
     }
@@ -185,88 +137,117 @@ pub fn verify_function(func: &Function) -> VerifyResult {
     finish(errors)
 }
 
-/// Index of `inst` inside its block, used for the intra-block ordering rule.
-fn current_index(_block: &crate::ir::Block, _bi: usize, inst: &crate::ir::Inst, func: &Function) -> usize {
-    func.blocks[bi_of(func, inst)]
-        .insts
-        .iter()
-        .position(|i| std::ptr::eq(i, inst))
-        .expect("instruction belongs to this function")
-}
-
-fn bi_of(func: &Function, inst: &crate::ir::Inst) -> usize {
-    func.blocks
-        .iter()
-        .position(|b| b.insts.iter().any(|i| std::ptr::eq(i, inst)))
-        .expect("instruction belongs to this function")
-}
-
-/// Validates the terminators of block `bi`.
-fn check_terminator(func: &Function, bi: usize, t: &crate::ir::Inst, errors: &mut Vec<String>) {
-    match &t.kind {
-        Kind::Br(dest, args) => {
-            if *dest >= func.blocks.len() {
-                errors.push(format!("block {bi}: branch to invalid block {dest}"));
-                return;
-            }
-            let want = func.blocks[*dest].args.len();
-            if want != args.len() {
+/// Validates a single value use at block `bi`, instruction `ii`.
+fn check_use(
+    func: &Function,
+    defs: &std::collections::HashMap<u32, (usize, usize)>,
+    arg_sites: &std::collections::HashMap<u32, usize>,
+    doms: &[Vec<bool>],
+    bi: usize,
+    ii: usize,
+    v: Value,
+    role: &str,
+    errors: &mut Vec<String>,
+) {
+    match v {
+        Value::Constant(_) => {}
+        Value::Argument(id) => {
+            // The entry block dominates every block, so parameters are always
+            // in scope; only the id range needs checking.
+            if id as usize >= func.params.len() {
                 errors.push(format!(
-                    "block {bi}: branch to `{}` passes {} argument(s) but the block takes {want}",
-                    func.blocks[*dest].label,
-                    args.len()
+                    "block {bi}: {role} references parameter %v{id} of a function with {}",
+                    func.params.len()
                 ));
             }
         }
-        Kind::CondBr(_, then, targs, els, fargs) => {
-            for (dest, args, which) in
-                [(then, targs, "true"), (els, fargs, "false")]
-            {
-                if *dest >= func.blocks.len() {
-                    errors.push(format!("block {bi}: branch to invalid block {dest}"));
-                    continue;
-                }
-                let want = func.blocks[*dest].args.len();
-                if want != args.len() {
+        Value::BlockArg(id) => match arg_sites.get(&id) {
+            Some(&db) => {
+                if !dominated(doms, db, bi) {
                     errors.push(format!(
-                        "block {bi}: {which}-branch to `{}` passes {} argument(s) but the block takes {want}",
-                        func.blocks[*dest].label,
-                        args.len()
+                        "block {bi}: {role} uses block argument %v{id} of `{}`, which does not dominate it",
+                        func.blocks[db].label
                     ));
                 }
             }
-        }
-        Kind::Call(target, args) => {
-            if *target >= func.blocks.len() {
-                return; // call targets are functions, checked elsewhere
+            None => errors.push(format!(
+                "block {bi}: {role} references undefined block argument %v{id}"
+            )),
+        },
+        Value::InstResult(id) => match defs.get(&id) {
+            Some(&(db, di)) => {
+                if db == bi {
+                    if di >= ii {
+                        errors.push(format!(
+                            "block {bi}: {role} uses %v{id} at index {ii}, before it is defined at index {di}"
+                        ));
+                    }
+                } else if !dominated(doms, db, bi) {
+                    errors.push(format!(
+                        "block {bi}: {role} uses %v{id} defined in `{}`, which does not dominate it",
+                        func.blocks[db].label
+                    ));
+                }
             }
-            let _ = args;
-        }
-        Kind::Ret(_) => {}
-        Kind::Add(..) | Kind::Sub(..) | Kind::Mul(..) | Kind::SDiv(..) | Kind::SRem(..)
-        | Kind::ICmp(..) => {
-            errors.push(format!("block {bi}: non-terminator used as terminator"));
-        }
+            None => errors.push(format!(
+                "block {bi}: {role} references undefined value %v{id}"
+            )),
+        },
     }
 }
 
-/// Validates call arities across the module.
-fn check_calls(module: &Module, func: &Function, errors: &mut Vec<String>) {
-    for (bi, b) in func.blocks.iter().enumerate() {
-        for inst in &b.insts {
-            if let Kind::Call(target, args) = &inst.kind {
-                match module.functions.get(*target) {
-                    None => errors.push(format!("block {bi}: call to invalid function {target}")),
-                    Some(f) if f.params.len() != args.len() => errors.push(format!(
-                        "block {bi}: call to `{}` passes {} argument(s) but it takes {}",
+/// Branch target, arity and block-argument-count checks for one instruction.
+fn check_terminator(module: &Module, func: &Function, bi: usize, inst: &crate::ir::Inst, errors: &mut Vec<String>) {
+    match &inst.kind {
+        Kind::Br(dest, args) => {
+            check_branch(func, bi, dest, args, "branch", errors);
+        }
+        Kind::CondBr(_, t, targs, f, fargs) => {
+            check_branch(func, bi, t, targs, "true-branch", errors);
+            check_branch(func, bi, f, fargs, "false-branch", errors);
+        }
+        Kind::Call(target, args) => match module.functions.get(*target) {
+            None => errors.push(format!("block {bi}: call to invalid function {target}")),
+            Some(f) => {
+                if f.params.len() != args.len() {
+                    errors.push(format!(
+                        "block {bi}: call to `{}` passes {} argument(s) but its arity is {}",
                         f.name,
                         args.len(),
                         f.params.len()
-                    )),
-                    Some(_) => {}
+                    ));
                 }
             }
-        }
+        },
+        Kind::Ret(_)
+        | Kind::Add(..)
+        | Kind::Sub(..)
+        | Kind::Mul(..)
+        | Kind::SDiv(..)
+        | Kind::SRem(..)
+        | Kind::ICmp(..) => {}
+    }
+}
+
+fn check_branch(
+    func: &Function,
+    bi: usize,
+    dest: &usize,
+    args: &[Value],
+    which: &str,
+    errors: &mut Vec<String>,
+) {
+    if *dest >= func.blocks.len() {
+        errors.push(format!("block {bi}: {which} to invalid block {dest}"));
+        return;
+    }
+    let want = func.blocks[*dest].args.len();
+    if want != args.len() {
+        errors.push(format!(
+            "block {bi}: {which} to `{}` passes {} argument(s) but the block takes {want}",
+            func.blocks[*dest].label,
+            args.len()
+        ));
     }
 }
 
@@ -282,17 +263,17 @@ fn finish(errors: Vec<String>) -> VerifyResult {
 // dominance
 // ---------------------------------------------------------------------------
 
-/// Computes, for every block, which blocks dominate it.
+/// Computes, for every block, the set of blocks that dominate it.
 ///
 /// `doms[b][d]` is true when `d` dominates `b`. Standard iterative data-flow
-/// with intersection over predecessors; unreachable blocks get the empty
-/// (conservative) answer so a broken CFG cannot paper over a real violation.
+/// with intersection over predecessors. Unreachable blocks keep the empty
+/// answer, so a broken CFG cannot be used to paper over a real violation.
 pub fn dominators(func: &Function) -> Vec<Vec<bool>> {
     let n = func.blocks.len();
-    let mut dom = vec![vec![false; n]; n];
-    for d in &mut dom[0] {
-        *d = false;
+    if n == 0 {
+        return Vec::new();
     }
+    let mut dom = vec![vec![false; n]; n];
     dom[0][0] = true;
 
     let preds = func.predecessors();
@@ -305,8 +286,8 @@ pub fn dominators(func: &Function) -> Vec<Vec<bool>> {
             }
             let mut new_dom = vec![true; n];
             for &p in &preds[b] {
-                for (i, v) in new_dom.iter_mut().enumerate() {
-                    *v &= dom[p][i];
+                for (i, v) in dom[p].iter().enumerate() {
+                    new_dom[i] &= *v;
                 }
             }
             new_dom[b] = true;
@@ -319,20 +300,19 @@ pub fn dominators(func: &Function) -> Vec<Vec<bool>> {
     dom
 }
 
-/// True when block `def` dominates block `use_b`.
-pub fn dominated(doms: &[Vec<bool>], def: usize, use_b: usize) -> bool {
-    // A block trivially dominates itself.
-    def == use_b || doms.get(use_b).and_then(|r| r.get(def)).copied() == Some(true)
+/// True when block `def` dominates block `user`. A block dominates itself.
+pub fn dominated(doms: &[Vec<bool>], def: usize, user: usize) -> bool {
+    def == user || doms.get(user).and_then(|r| r.get(def)).copied() == Some(true)
 }
 
 /// Visits every value operand of `kind`, tagging it with its role for errors.
-fn for_operand<F: FnMut(crate::ir::Value, &str)>(kind: &Kind, mut f: F) {
+fn for_operand<F: FnMut(Value, &str)>(kind: &Kind, mut f: F) {
     use Kind::*;
-    let a = "operand";
+    let op = "operand";
     match kind {
         Add(x, y) | Sub(x, y) | Mul(x, y) | SDiv(x, y) | SRem(x, y) | ICmp(_, x, y) => {
-            f(*x, a);
-            f(*y, a)
+            f(*x, op);
+            f(*y, op);
         }
         CondBr(c, _, ta, _, fa) => {
             f(*c, "branch condition");
@@ -352,7 +332,7 @@ fn for_operand<F: FnMut(crate::ir::Value, &str)>(kind: &Kind, mut f: F) {
     }
 }
 
-/// `Vec<String>` newtype so callers can format a whole failure block.
+/// A convenience newtype for formatting a whole failure block.
 #[derive(Debug, Default)]
 pub struct VerifyErrors(pub Vec<String>);
 
@@ -372,8 +352,3 @@ impl From<Vec<String>> for VerifyErrors {
         VerifyErrors(v)
     }
 }
-
-// Silence the "unused" warning for `check_calls`, which is called from
-// `verify_module` below.
-#[allow(dead_code)]
-fn _use_check_calls(_: &Module, _: &Function, _: &mut Vec<String>) {}

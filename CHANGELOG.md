@@ -149,3 +149,4 @@ not-09: add Notion formula engine research report
 ## 2026-10-11
 
 - not-09: add Notion formula engine research report (dev/oss6/reports/not-09-formula-engine.md)
+- 2026-10-10/11: [niji](v1) Wave 1: 29/30 reports completed. Major findings on Figma C++/WASM rendering, simplified CRDT, Miro Canvas 2D+WebGL, Notion block architecture. 1 pending (not-02).
