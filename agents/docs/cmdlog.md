@@ -305,3 +305,5 @@
 | 2026/10/10/(utc+9)/06:40:00 | yugure | CLI 修正 (confirm-before-apply・history optional subcommand・index engine渡し) と統合テスト8件追加 | ok |
 | 2026/10/10/(utc+9)/06:50:00 | yugure | PLAN/SPEC/README 作成・未署名・改変拒否テスト追加・WSL cargo test 69件全パス確認 | ok |
 | 2026/10/10/(utc+9)/06:55:00 | yugure | nested repo (dev/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
+| 2026/10/11/00/20/00 | tsukikage | catalog section 1 W1 analysis complete: 6/6 reports committed (opencode/openhands/cline/codex-cli/goose/aider). Subagents unusable (rate limit, 2-parallel also failed) so supervisor did the analysis directly. Register+board+daily-report updated | ok |
+| 2026/10/11/00/20/30 | tsukikage | incident: repo-wide worktree loss destroyed 4 uncommitted reports; recreated from supervisor context and committed (9a57d53/27b6c39/fed313b). Management docs restored from HEAD. Reported in misslog | noted | <!-- MARKER-TSUKIKAGE-W1DONE-03 -->

@@ -153,3 +153,4 @@ not-09: add Notion formula engine research report
 - not-09: add Notion formula engine research report (dev/oss6/reports/not-09-formula-engine.md)
 - 2026-10-10/11: [niji](v1) Wave 1: 29/30 reports completed. Major findings on Figma C++/WASM rendering, simplified CRDT, Miro Canvas 2D+WebGL, Notion block architecture. 1 pending (not-02).
 - not-02: add Notion real-time collaboration research report (dev/oss6/reports/not-02-realtime-collab.md)
+- 2026-10-11: [yugure](v1) CAPS 実装 m1 (P0/P1)。dev/comet/caps に Rust workspace (caps-core エンジン + caps CLI)。semver/range・manifest・署名付き index・ed25519・.cap コンテナ・バックトラック依存解決・トランザクション計画・状態DB。WSL cargo test 69 件全パス (unit 61 + CLI 統合 8)。nested repo commit 1f60ce2。

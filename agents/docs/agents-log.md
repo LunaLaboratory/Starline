@@ -1327,3 +1327,22 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 検証: WSL cargo test 69 件 (unit 61 + CLI 統合 8) 全パス。未署名拒否・改変拒否・pin/upgrade・rollback・エイリアスを含む。
 - 残タスク: http(s) リポジトリ・lockfile・transaction atomicity・musl/実機配置。PLAN.md §5 に記載。
 - 相談: dev/comet は koyoi(Slash)・suisei(UFMS)・subaru(kernel?) と共有。ディレクトリ分離で干渉なし。nested repo の commit は自分の `caps/**` のみを add した。
+
+## 2026/10/11 [tsukikage] catalog §1 の W1 解析が完済 (6/6)
+
+- ユーザー指示どおり、コーディングエージェント 6 件すべてを解析した。
+  レポート: `agents/oss/reports/01-opencode`・`02-openhands`・`03-cline`・
+  `04-codex-cli`・`05-goose`・`06-aider`。
+- **サブエージェントは使えなかった** (6 体同時 = `Rate limit exceeded` で全滅、2 体でも全滅)。W1 は Supervisor 自解析 (shallow clone + 静的解析) で完遂した。
+- 主な所見: 目的が最も近いのは **OpenHands** (Agent Canvas。ACP 互応エージェントを local/remote/cloud 横断で統制)。隔離と権限が最も重厚なのは **Codex CLI** (Linux bubblewrap / macOS seatbelt / Windows sandbox + `permissions.rs` 184KB + guardian)。
+  **Cline** と **Goose** は権限設計の参照実装。**Aider** は本体不適用 (権限層 0 件・最終 commit 2026-05-22)。
+- 推奨する比較試験 3 件: **OpenHands + Codex CLI + OpenCode**。
+- 事故: repo-wide worktree loss で未 commit のレポート 4 件を喪失。misslog に報告し、内容を再作成して commit 済み。
+- 次は **W-RE** (深層 RE): Codex の bwrap・Goose の permission・OpenCode の permission.ts・Aider の repomap を精読して仕様化する。
+<!-- MARKER-TSUKIKAGE-W1DONE-02 -->
+## 2026/10/10/(utc+9)/23/58/00 [kagerou](v1) ミス報告と復旧 (AGENTS.md 制約10)
+- 事実: commit a25ef8d で、グローバルな working-tree 消失異常により陳腐化していた共有ログ (cmdlog/CHANGELOG) の内容をそのまま焼き付けてしまい、414行 (cmdlog -288 / CHANGELOG -143) を削除する commit を作った
+- 原因: 消失異常でディスク上のファイルが古い版に置き換わっていた状態に気づかず、appends した内容を add/commit した
+- 対応: a25ef8d~1 から復旧し、自分のマーカーを再追記。working tree が HEAD のスーパーセット (HEAD-only 0行) であることを検証済み
+- 再発防止: 共有ログ commit 前は `git show HEAD:<path>` と diff し、**削除行が0**であることを必ず確認する
+<!-- MARKER-KAGEROU-AGENTSLOG-09 -->
