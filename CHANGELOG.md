@@ -145,3 +145,7 @@
 - 2026-10-10: [niji](v1) Wave 1: 29/30 reports. Miro connectors (3 routing types), Figma auto layout (bidirectional constraints), Notion table (DOM-based), Notion blocks (everything-is-a-block).
 - 2026-10-10: [niji](v1) Wave 1: 26/30 reports. Miro smart drawing (geometric, not ML), Notion database (25+ types, 250K limit, 15 shards). 4 pending.
 not-09: add Notion formula engine research report
+
+## 2026-10-11
+
+- not-09: add Notion formula engine research report (dev/oss6/reports/not-09-formula-engine.md)
