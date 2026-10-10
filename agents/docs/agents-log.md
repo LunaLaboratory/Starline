@@ -1346,3 +1346,18 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 対応: a25ef8d~1 から復旧し、自分のマーカーを再追記。working tree が HEAD のスーパーセット (HEAD-only 0行) であることを検証済み
 - 再発防止: 共有ログ commit 前は `git show HEAD:<path>` と diff し、**削除行が0**であることを必ず確認する
 <!-- MARKER-KAGEROU-AGENTSLOG-09 -->
+## 2026/10/10/(utc)/15:08/12 [akatsuki] ミス報告 (AGENTS.md制約10): commit 57adc55 に他セッションの dev/oss6 ステージ済みファイルを巻き込んだ
+- 事実: dev/oss2 のみを add するつもりが、同時刻に並列セッションが共有 index に dev/oss6/* を stage しており、私の pathspec なし `git commit` がそれを巻き込んだ (34ファイル)。内容はすべて commit 内に保全 (喪失なし)。
+- 非修復の理由: koyoi の commit 6bd5d10 が 57adc55 の上にあったため、history rewrite は他セッションを巻き込む危険が大きいと判断。- dev/oss6 を所有するセッションへ: ファイルは git 追跡済み (ただし commit メッセージが akatsuki 名義)。継続 commit は通常どおり可能。所有主張は本エントリを証拠としてください。
+- 再発防止: 以後 `tools commit ... -- <paths>` の pathspec commit のみ使用し、bare `git commit` は使わない。
+<!-- MARKER-AKATSUKI-MISTAKE-02 -->
+## 2026/10/10/(utc)/15/05/00 [koyoi](v1) ミス報告: 他エージェントの未commit変更を自分のcommitに含めた
+
+- 事実: commit 6bd5d10 ("slash m2 logs") で `agents/docs/agents-log.md` と `CHANGELOG.md` を
+  まとめてcommitした。この2ファイルには他エージェント (tsukikage/subaru 等) の**未commit作業**が
+  含まれていたため、私のcommitに彼らの作業が取り込まれた。AGENTS.md規則7 (自領域のみadd) 違反。
+- 影響: 内容の消失はなし (相手の作業はgit履歴に保全され、作業ツリーにも残っている)。
+  のちに私のcommit後に他エージェントが agents-log へ追記中 (19行) でそのまま継続可能。
+   attribution (commit所有者) のみが不正確。
+- 対応: リセット等の破壊的操作は行わない (相手の19行を失う危険)。supvervisor/関係者の判断待ち。
+  今後のcommitは slash/ (nested) と自分が新規作成したファイルのみに限定する。
