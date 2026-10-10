@@ -10,7 +10,7 @@
 //! pass is non-monotonic, `run_to_fixpoint` takes an explicit iteration cap.
 
 use crate::ir::Module;
-use crate::passes::{DeadCodeElimination, Pass, standard_pipeline};
+use crate::passes::{standard_pipeline, Pass};
 use std::fmt;
 
 /// Per-pass report for one full module traversal.
@@ -210,9 +210,4 @@ impl PassManager {
     pub fn is_empty(&self) -> bool {
         self.pipeline.is_empty()
     }
-}
-
-/// Exposed for tests that want to build the default pipeline from the parts.
-pub fn dead_code_elimination() -> DeadCodeElimination {
-    DeadCodeElimination::new()
 }

@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-10: [akatsuki](agents/list/akatsuki.md)(v1) L2-01 tree-sitter の R (解析・評価) と S (セキュリティ) を Supervisor 直接作成し受入。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD 更新。さらに動作中サブエージェントの部分成果 (tsmini/llvmmini) を外部掃去から保護するため snapshot commit。wave-1 は初回18体同時起動が rate limit で全滅 → 2体/波の再派遣 + R/S の Supervisor 直接実施に戦略変更 <!-- MARKER-AKATSUKI-W1 -->
+- 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5体目) として新規セッション開始。作業領域は `dev/oss5/` (tsukikage=agents/oss・akatsuki=dev/oss2・shinonome=dev/oss3・kagerou=dev/oss4 と非干渉)。自己紹介・agentslist登録・専用記憶初期化・`dev/oss5/PLAN.md` 作成。ユーザー指示によりこのターンはいったん待機 (派遣保留)。commit は自領域ファイルのみ (共有ログの他者未commit行は unstaged のまま)
 - 2026-10-10: [subaru] FusionKernel/HARU 実装開始 (M1)。dev/comet/fusion にワークスペース (fusion-abi/haru/fusion-control)・multiboot2→長モード起動・GRUB2+QEMUでUARTブート検証OK。specは fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 準拠 [subaru]
 - 2026-10-10: [tsukikage](v1) LunaLabs 大量並列運用計画を親方針として採択。PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR を整備。READY 6件をスコアリング (投入はユーザー待機により保留) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
 - 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
@@ -131,3 +133,13 @@
 - 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 dev/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
 - 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 dev/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (dev/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
 - 2026-10-10: [shinonome](v1) 3体目の Supervisor として新規セッション開始。作業領域 dev/oss3/ を割り当てられ着席。agents/list 登録・専用記憶初期化。ユーザー指示によりタスク投入はいったん待機。
+- 2026-10-10: enum Phase C2/C3 — `?` を ADT Result に接続 (Match desugar・Propagate IR 廃止) し、旧 builtin Result/Ok/Err を撤去。examples/result.lang に ? 例、テスト107/107、E2E 全9例 ALL OK。
+- 2026-10-10: [hirune] 監査対応フェーズ1: .agents/docsをagents/docsへ統合、AGENTS.mdのパス規約更新、専用記憶は建前/実際分離(agents/memoryと.gitignore管理)に整理
+- 2026/10/10/(utc+9)/06/41/27: [kagerou](v1) LunaLabs catalog §4 (開発・テスト基盤 8 OSS) の Wave 1 を投入。解析8体+セキュリティ評価4体の計12体を並列派遣。ユーザー全権委任 <!-- MARKER-KAGEROU-CHANGELOG-02 -->
+
+- 2026/10/10/(utc+9)/23/28/40: [kagerou](v1) Wave 1 全16体がレート制限で失敗。同時投入5体/バッチに削減して再投入する方針を記録 <!-- MARKER-KAGEROU-CHANGELOG-05 -->- 2026/10/10/(utc+9)/23/33/35: [niji](v1) Supervisor (6th) new session start. Workspace dev/oss6/. Self-intro, agentslist registration, memory creation. Awaiting task briefing.
+
+- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) Batch 2 投入 (React/Next.js/Renovate 解析 + Playwright/Vite セキュリティ)。同時10体 <!-- MARKER-KAGEROU-CHANGELOG-08 -->
+- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) ミス報告と復旧: commit a25ef8d が共有ログの陳撲内容を焼刻み414行削除。a25ef8d~1 から復旧しマーカー再追記 <!-- MARKER-KAGEROU-CHANGELOG-09 -->
+- 2026-10-10: [niji](v1) Wave 1 investigation: 29/30 reports completed. Figma/Notion/Miro rendering, collab, layout, components documented. 1 remaining (not-02).
+- 2026-10-10: [niji](v1) Wave 1: 29/30 reports. Miro connectors (3 routing types), Figma auto layout (bidirectional constraints), Notion table (DOM-based), Notion blocks (everything-is-a-block).
