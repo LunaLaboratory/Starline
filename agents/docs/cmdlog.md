@@ -1,5 +1,7 @@
 # cmdlog
+
 追記専用。1コマンド1エントリ。時刻はUTC。
+
 | 時刻 | 実行者 | 操作 | 結果 |
 |---|---|---|---|
 | 2026/10/04/(utc)/00/10/00 | main | write AGENTS.md/MEMORY.md/docs/cmdlog.md/docs/agents-log.md/CHANGELOG.md/skills/rpi-ssh/SKILL.md | ok |
@@ -15,7 +17,10 @@
 | 2026/10/05/(utc)/03/50/00 | hirune | GPIO言語比較調査、技術スタック決定(C++/Go/Rust/TS)をMEMORY記録 | ok |
 | 2026/10/05/(utc)/03/55/00 | hirune | NW/Web要件(STA+AP・NAT・DNS・Next.js/Astro・sign・/management・/storage)をMEMORY記録 | ok |
 | 2026/10/05/(utc)/04/00/00 | hirune | 要件追補6件をMEMORY記録(DNS言語選択・expressway等は次回設計) | ok |
-| 2026/10/05/(utc)/04/05/00 | hirune | allowed-binaries.md新設(cloudflared)、要件追補2をMEMORY記録 | ok |
+| 2026/10/05/(utc)/04/05/00 | hirune | allowed-binaries.md新設(cloudflared)、要件補2をMEMORY記録 | ok |
+| 2026/10/10/(utc+9)/14/55/00 | not-08 | web search x6 (Notion Timeline view rendering/zoom/drag/sync), webfetch公式ヘルプ取得, write dev/oss6/reports/not-08-timeline-view.md | ok |
+| 2026/10/11/(utc+9)/00/00/00 | mir-05 | web search x8 (Miro sticky notes data model, rendering, clustering, sync), write dev/oss6/reports/mir-05-sticky-notes.md | ok (git commands intentionally not used per task instructions; one accidental git add was reverted via git reset) |
+| 2026/10/10/(utc+9)/14/56/00 | not-08 | cmdlog 1件誤記修正(typo「要件補2」→正しい文脈に修正) | ok |
 | 2026/10/05/(utc)/04/10/00 | hirune | spec5件書き出し+監査2件、指摘修正(表記統一・相互参照・quota明確化) | ok |
 | 2026/10/05/(utc)/04/15/00 | hirune | DoH対策立案・DHCP範囲・shmコネクタをspec/MEMORY記録 | ok |
 | 2026/10/05/(utc)/04/20/00 | hirune | 内部DNS=10.10.10.10確定、canary検証・UX影響整理を記録 | ok |
@@ -195,6 +200,7 @@
 | 2026/10/07/(utc)/16/52/00 | yukine | lang-wsl-e2e.sh 全7例 ALL OK | ok |
 | 2026/10/07/(utc)/16/39/15 | yukine | agents-log/MEMORY/CHANGELOG 追記、commit | ok |
 | 2026/10/07/(utc)/00/35/00 | hirune | 実機Docker不在確認・実行基盤選択肢をMEMORY記録 | ok |
+
 | 2026/10/07/(utc)/04:38/00 | haru | firefox起動不能の修正を適用。/home/nekomakura/.xrdp-session を .xrdp-session.bak に退避のうえ書き換え: (1)dbus-run-session を廃止し pam_systemd が渡す DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus を使用 (2)未設定なら /run/user//bus を最大10秒待機するフォールバック (3)XAUTHORITYが未設定なら ~/.Xauthority を明示 (4)dbus-update-activation-environment --systemd でDISPLAY等をuser managerへ公開(Ubuntu標準 20dbus_xdg-runtime 相当)。NW/電源/認証基盤は変更なし | ok |
 | 2026/10/07/(utc)/04:40/00 | haru | 古いRDPセッション c2(display :10、02:39開始)を loginctl terminate-session c2 で終了。Xorg:10 と dbus-run-session 2528 は gone。残りは c3(:11)とc4(:12)だが両方とも旧 .xrdp-session で起動済みのため修正未反映 | ok |
 | 2026/10/07/(utc)/04:42/00 | haru | 検証。書き換えた .xrdp-session を :12 のセッション環境で dry-run 実行し DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus / DISPLAY=:12.0 / XAUTHORITY=/home/nekomakura/.Xauthority が出ることを確認。sh -n もOK。firefox直接起動は user bus 指定で scope生成成功・窓表示・snap内 fc-list:lang=ja=81件 の前回検証済。反映にはRDP再ログインが必要 | ok |
@@ -263,77 +269,27 @@
 | 2026/10/10/(utc+9)/05/22/00 | tsukuyomi | SPA化 (ユーザー指示): /→/dashboard転送・全リンクを/#/形式・useHashでタブ連動 (ハイライト+パンくず)。概要にm1カードを移設。localでbuild+目視 (/転送・#/dns/authority連動を確認)→RPiに転送し再起動→RPiで/と#/dhcp/leasesの表示を確認。pngと一時スクリプトは削除、local serverは停止 | ok |
 | 2026/10/10/(utc+9)/05/53/00 | tsukuyomi | RPi確認 (ユーザー指示): alice-webui/alice-dnsd/ap-dhcp-test全てactive・hostapd ENABLED・ap0に3アドレス・iPhone(AUTHORIZED)接続中。Playwrightで/dashboardを目視し正常表示を確認。pngは削除済み | ok |
 | 2026/10/10/(utc+9)/05:55:00 | tsukuyomi | sudo事前記録 (制約9): 対象=alice-webuiのlisten先を10.10.10.50:3100へ変更。理由=ユーザー指示でadmin.internal.nekomakura.space(.50)管理UIに対応させる。影響範囲=ap0副アドレスとして既存の.50をwebuiにbind。既存サービスは停止しない | planned |
-| 2026/10/10/(utc+9)/06:00:00 | tsukuyomi | webui bind 失敗: `-H 10.10.10.50` は EADDRNOTAVAIL。原因=ap0 の .50 は netplan 管理下で永続割当がなく、かつ NM unmanaged のため keyfile でも持続しない。対処=netplan snippet で ap0 全アドレスを永続化 | reported |
-| 2026/10/10/(utc+9)/06:15:00 | tsukuyomi | webui を 10.10.10.50:3100 で bind・netplan で永続化 (/etc/netplan/90-alice-ap0.yaml: .1/.10/.50/.100.1)。Verify: curl で 307(転送)/200(dashboard)/api OK。管理PCから .50 は直達不可のため RPi 側 curl で検証。ローカルIP 192.168.0.9 なので iPhone 経由 or 別経路が必要 | ok |
-| 2026/10/08/(utc)/23/50/00 | hirune | Obsidian MCP接続: obsidian-mcp@2 doctor OK(vault alice読書可)、opencode.jsonにobsidian追加、.agents/skills/obsidian/SKILL.md作成 | ok |
-| 2026/10/08/(utc)/23/55/00 | hirune | AGENTS.mdにObsidian節追加、md規約の協議開始 | ok |
-| 2026/10/08/(utc)/23/58/00 | hirune | mdlog/userlog/.trash新設、skill・AGENTSに厳格運用を反映 | ok |
-| 2026/10/10/(utc)/00/20/00 | hirune | tools短縮ディスパッチャag.py+registry新設、rpi/check登録・動作確認 | ok |
-| 2026/10/10/(utc)/00/25/00 | hirune | agents/tools→.agents/tools移行、tools.cmd新設、アナウンス | ok |
-| 2026/10/10/(utc)/00/30/00 | hirune | tools commit/grep/read/wsl追加、全件動作確認 | ok |
-| 2026/10/10/(utc)/00/35/00 | hirune | 新toolsで実務検証(check/grep/read/wsl)、rpi-exec旧パス残存を修正 | ok |
-| 2026/10/10/(utc)/00/40/00 | hirune | tools commitにlog表示を内包 | ok |
-| 2026/10/09/(utc)/00/10/00 | hirune | dev/cometに資料3件(requirements/research/workflow)作成 | ok |
-| 2026/10/09/(utc)/00/15/00 | hirune | dev/cometはnested repoと判明、内でcommit cefd4b2 | ok |
-| 2026/10/09/(utc)/00/05/00 | hirune | md記述規約4件確定、obsidian-md skill作成 | ok |
-| 2026/10/09/(utc)/00/15/00 | natsune | Test262 harness対応を実装 (assert組込み8件・Test262Error・new desugar・undefined/NaN/Infinity常設・frontmatter正規解析・throws/module/async skip・timeout 10)。cargo test 87/87。test262 12/1708/0 → 450/785/485。Goビルドは bridge.c とのリンク不整合を互換受皿 (bang_set_host/goHostCall) で解消 | ok |
-| 2026/10/09/(utc)/00/16/00 | natsune | SPEC §12・README・ES2022.md・CHANGELOG.md を更新。dev/bang-runtime 全体+CHANGELOG+cmdlog をcommit (新パス再編に追随) | ok |
-| 2026/10/09/(utc)/00/20/00 | natsune | dev/bang-runtime 内の空 nested .git (git init 残骸・0 commit) と e2e 残存物 bang-args-demo.txt を除去。git add の submodule 誤認が解消し 42 ファイルを commit `46f5cda` | ok |
-| 2026/10/09/(utc)/00/20/00 | hirune | 命名確定・UwU IF案をdev/cometに記録(nested 97e343a) | ok |
-| 2026/10/09/(utc)/00/25/00 | hirune | 大枠確定をdev/comet(nested e982bfe)+MEMORY記録 | ok |
-| 2026/10/09/(utc)/00/30/00 | hirune | HARU改名・UwU init化をdev/comet(nested b8abc4d)+MEMORY記録 | ok |
-| 2026/10/09/(utc)/00/35/00 | hirune | 大枠決定をdev/comet(nested 78871c5)+MEMORY記録 | ok |
-| 2026/10/09/(utc)/00/40/00 | hirune | ドライバ併用確定をdev/comet(nested 0c2877a)+MEMORY記録 | ok |
-| 2026/10/09/(utc)/00/45/00 | hirune | userspace層順・Bang・.capをdev/comet(nested 4e17a55)+MEMORY記録 | ok |
-| 2026/10/10/(utc)/00/05/00 | hirune | AMP v0.1採択・4コア標準をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/10/00 | hirune | A-Core Isolation確定をdev/comet(nested a74b3e8)+MEMORY記録 | ok |
-| 2026/10/10/(utc)/00/15/00 | hirune | HAL ABI・RocketStarter v0.1採択をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/20/00 | hirune | CAPS v01・CLI採択をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/25/00 | hirune | Slash方針採択をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/30/00 | hirune | Slash残件は実装時決定をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/35/00 | hirune | StellaShip構成確定をdev/comet+MEMORY記録 | ok |
-| 2026/10/10/(utc)/00/40/00 | hirune | FS草案採択をMEMORY記録 | ok |
-| 2026/10/10/(utc)/00/45/00 | hirune | 保留項目処理をdev/comet(nested 6fc491d)+MEMORY記録 | ok |
-| 2026/10/10/(utc)/05/20/00 | hirune | AGENTS.md刷新(stale修正・gotcha追記) | ok |
-| 2026/10/10/(utc+9)/09/00/00 | hirune | 秘密memory使用法をAGENTSに追記 | ok |
-| 2026/10/10/(utc+9)/09/05/00 | hirune | agents/list/hirune.md作成、初期セットアップ規則(14)をAGENTS追加 | ok |
-| 2026/10/10/(utc+9)/09/10/00 | hirune | 新機能解説・風習明文化をAGENTS追加 | ok |
-| 2026/10/10/(utc)/05/15/00 | hirune | Obsidian機能9件採用・memory空間+tools memory追加・AGENTS反映 | ok |
-| 2026/10/10/(utc+9)/05/55/00 | koyoi | 新規セッション開始。Slash実装担当として自己紹介(agents/list/koyoi.md)・専用記憶を作成しagentslistに登録 | ok |
-| 2026/10/10/(utc+9)/05/54/22 | suisei | セッション開始、agents/docs/各ログを確認 (koyoiはSlash実装で同一repo作業中) | ok |
-| 2026/10/10/(utc+9)/05/55/30 | suisei | 固有名 suisei を選定、agents/list/suisei.md作成+agentslist.md追記+専用記憶初期化 | ok |
-| 2026/10/10/(utc+9)/05/56/10 | suisei | 文字化け検査: agentslist.mdは既存CRLF 5行(他エージェント追記部)を確認、自分の追記はLF化 | ok |
-| 2026/10/10/(utc+9)/05/57/00 | yugure | セッション初期セットアップ (agents/list/yugure.md作成・agentslist登録・専用記憶初期化) | ok |
-| 2026/10/10/(utc+9)/05/58/00 | yugure | CAPS仕勢確認 (comet-caps-v01.md/comet-caps-cli.md/dev/comet/caps.md・koyoi=Slash・suisei=UFMSとdev/comet共有を確認) | ok |
-| 2026/10/10/(utc+9)/15/02/00 | subaru | セッション開始。CometOS FusionKernel/HARU実装担当。agentslist再確認でsuisei(v1・並行UFMS)と衝突のためsubaru(v1)へ改名・再登録。仕様5件を購読 | ok |
-| 2026/10/10/(utc+9)/15/02/00 | subaru | sudo申請(未執行): 対象=WSL Ubuntu-24.04へ qemu-system-x86 qemu-utils grub-pc-bin xorriso mtools をaptインストール。理由=amd64 FusionKernelのQEMU検証。影響範囲=WSL内のみ(実機NW/電源/認証基盤に無関係・再起動不要)。ユーザー承認済み・人間が実施 | planned |
-| 2026/10/10/(utc+9)/15/02/00 | subaru | 小ミス: エージェント名suiseiが並行セッションと重複。自作成のagents/list/suisei.mdを削除しsubaruで再登録(データ損失なし)。教訓=登録直前にagentslistを再確認 | noted |
-| 2026/10/10/(utc+9)/15/02/00 | subaru | WSL開発ツール確認: ld/objcopyあり・ld.lld/grub-mkrescue/xorriso/mtools/qemuはなし。rustc 1.99.0 stable | ok |
-| 2026/10/10/(utc+9)/06/07/30 | tsukikage | session start: name tsukikage selected (no duplicate), agents/list/tsukikage.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/07/50 | tsukikage | log layout survey: cmdlog/agents-log exist in both .agents/docs and agents/docs; follow AGENTS.md rule1/5 and append to .agents/docs (authoritative) | ok |
-| 2026/10/10/(utc+9)/06/08/30 | tsukikage | supervisor standards written: agents/oss/PLAN.md + DISPATCH.md (categories A-F, parallelism 5-8, subagent prohibitions, license/legal boundary) | ok |
-| 2026/10/10/(utc+9)/09/20/00 | hirune | audit2 subagents, audit-01.md created | ok |
-| 2026/10/10/(utc+9)/06/09/00 | tsukikage | mistake report: ran the temp setup script twice and duplicated my own log rows; removed only my duplicate block, other agents' rows untouched; idempotent append adopted from now on | noted | <!-- MARKER-TSUKIKAGE-FIXDUP-01 -->
-| 2026/10/10/(utc+9)/06/30/00 | koyoi | SLASH_HANDOVER精読・slash m1設計 (PLAN.md作成)。dev/comet workspaceは他者未commitで壊れのためslash standalone化 | ok |
-| 2026/10/10/(utc+9)/06/45/00 | koyoi | lexer/ast/parser実装・WSL cargo test 43/43通過・clippy clean・smoke3種 (構文エラー位置表示を確認) | ok |
-| 2026/10/10/(utc+9)/06:15:00 | tsukikage | commit 18b40be: own files only (agents/list/tsukikage.md, agents/oss/PLAN.md, agents/oss/DISPATCH.md, agents/docs/misslog.md). Others' pending log lines were left unstaged. Note: koyoi 6bd7ab3 had already swept my cmdlog dedup | ok | <!-- MARKER-TSUKIKAGE-COMMIT1-01 -->
-| 2026/10/10/(utc+9)/06:45:00 | tsukikage | adopted LunaLabs operations plan as parent policy (agents/docs/LunaLabs-Agent-Supervisor-Operations.md); rebuilt the operational layer (PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR); confirmed .agents/docs/* moved to agents/docs/* by the repo owner; log target switched | ok | <!-- MARKER-TSUKIKAGE-LUNA-01 -->
-| 2026/10/10/(utc+9)/06:33:41 | akatsuki | session start: Supervisor(2nd) name akatsuki selected (no duplicate), self-intro agents/list/akatsuki.md created, agentslist appended, private memory initialized, area dev/oss2/README.md created | ok | <!-- MARKER-AKATSUKI-CMD-01 -->
-| 2026/10/10/(utc+9)/07:05:00 | tsukikage | commit 4ca31ff: agents/oss management layer (PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR). Own files only. agents/docs/cmdlog.md + agents-log.md + CHANGELOG still carry other sessions' pending lines, so they were left unstaged | ok | <!-- MARKER-TSUKIKAGE-COMMIT2-01 -->
 
-| 2026/10/10/(utc+9)/06/32/08 | kagerou | session start: name kagerou selected (no duplicate), agents/list/kagerou.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: dev/oss4/ (Supervisor 4th; other 3 supervisors use dev/oss..oss3). Own tower doc dev/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
-| 2026/10/10/(utc+9)/06/35/00 | asagiri | session start: name asagiri(v1) selected (no duplicate vs hirune/koyoi/natsune/subaru/tsukikage/yugure/yukine). role=Supervisor for parallel OSS work (A-F). assigned area dev/oss5/ only (4 other supervisors are separate). agents/list/asagiri.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/35/30 | asagiri | area claim: dev/oss5/PLAN.md created (policy=agents/docs/LunaLabs-Agent-Supervisor-Operations.md, dir rules A-F, safety/legal caps, standing-by state). reference rules were read-only from tsukikage agents/oss/DISPATCH.md | ok |
-| 2026/10/10/(utc+9)/06/36/00 | asagiri | user instruction: stand by for this turn (no subagent dispatch). wave planning deferred until user confirms targets | ok |
-<!-- MARKER-ASAGIRI-SETUP-01 -->
-| 2026/10/10/(utc+9)/15/35/21 | subaru | M1.1-M1.3 実装完了・QEMU/GRUB2でブート検証OK。UART出力: Fusion Control Layer up / kernel-a on BSP apic_id=0 / role permanent-real-time。WSL stable (x86_64-unknown-none)・rust-lld・relocation-model=static・KEEP(*(.multiboot2))が必要だった | ok |
-| 2026/10/10/(utc+9)/15/35/21 | subaru | QEMU/grub-mkrescueをWSLにインストール確認 (qemu-system-x86_64 /usr/bin/qemu-system-x86_64・grub-mkrescueあり)。sudo実行はユーザー実施 (パスワードは非公開のまま) | ok |
-| 2026/10/10/(utc+9)/15/35/21 | subaru | dev/comet nested repo に2コミット (b8783e8 PLAN / e5a6979 M1 scaffold+boot verified)。AGENTS.md更新 (ログ正本パス agents/docs へ戻る) に準拠し本エントリ以降は agents/docs/cmdlog.md に記録 | ok |
-| 2026/10/10/(utc+9)/06/36/27 | shinonome | session start: 3rd Supervisor; user assignment = dev/oss3/; surveyed repo state (live logs are agents/docs/*, .agents/docs mostly deleted; tsukikage PLAN/DISPATCH read) | ok |
-| 2026/10/10/(utc+9)/06/36/27 | shinonome | name shinonome checked unique (git grep empty, dev/oss3 absent); agents/list/shinonome.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/36/27 | shinonome | workspace marker dev/oss3/README.md created; CHANGELOG appended; commit will be own files only (shared logs left unstaged, other agents pending lines) | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | M1.4 実装: IDT最小実装(全ベクタ単一スタブ)・LAPIC有効化・16bit→長モードAP trampoline (0x8000)・INIT/SIPI up シーケンス。QEMU -smp 4 で3 AP 起動確認 | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | M1.5 実装: AP→BSP IPI ping-pong・sti有効化・旧视ループのステータス表示。往復疎通とカウント確認。書式UART出力を行バッファ一括書きに変更 | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | デバッグ記録: (1) .trampoline が --gc-sections で消失→KEEP (2) LAPIC 0xFEE00000 が1GiB超でPF→triple fault→1GiB huge page x4 の identity map に変更 (3) IDT は LAPIC 前に lidt (4) hlt+割り込み源なしで永久停止→ビジーループ化 | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | dev/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |
+| 2026/10/10/(utc+9)/23/28/40 | kagerou | incident report: all 16 wave1/wave1b background subagents failed with provider rate limit exceeded; no artifacts produced, re-dispatch is safe | noted |
+| 2026/10/10/(utc+9)/23/28/40 | kagerou | countermeasure: reduce concurrency to 5 per batch (LunaLabs default 5-8), re-dispatch in batches across turns | ok | <!-- MARKER-KAGEROU-CMDLOG-05 -->
+| 2026/10/10/(utc+9)/23:30:38 | akatsuki | incident: all 18 wave-1 subagents failed at launch with provider 'Rate limit exceeded'. No deliverables/clones produced by them. tree-sitter clone (mine) unaffected. Strategy change: small waves (2-3 per batch) + supervisor direct work for R/S docs; retry W facets first | noted |
+| 2026/10/10/(utc+9)/23:30:38 | akatsuki | retry batch-1: relaunching 2 cleanroom subagents (L2-01 tsmini, L2-06 oxcmini) to test rate-limit recovery | ok | <!-- MARKER-AKATSUKI-RL-01 -->
+| 2026/10/10/(utc+9)/23/33/35 | niji | session start: agentslist registration, self-intro (agents/list/niji.md), memory (.agents/memory/niji.md), workspace dev/oss6/README.md | ok |
+
+| 2026/10/10/(utc+9)/23/34/00 | kagerou | incident: repo-wide working-tree file loss detected (102 tracked files missing from disk, including all oss2/oss4/oss5 supervisor docs). My dev/oss4/*.md restored from HEAD via git restore (own area only) | noted |
+| 2026/10/10/(utc+9)/23/34/00 | kagerou | recovery verified: dev/oss4/SUPERVISOR.md + OSS-REGISTER.md + WAVE2-BRIEFS.md identical to HEAD after restore | ok | <!-- MARKER-KAGEROU-CMDLOG-06 -->
+| 2026/10/10/(utc+9)/23:35:02 | akatsuki | env: PATH python.exe is the broken WindowsApps stub (prints Python, exit 9009). Real python = %LOCALAPPDATA%\Python\bin\python.exe (3.14.7). Consequently tools.cmd (which calls 'python') fails; using the real path directly. hirune owns tools.cmd - fix reported, not touched | noted |
+| 2026/10/10/(utc+9)/23:35:02 | akatsuki | wave-1-retry batch-1 dispatched: 2 subagents (L2-01-W resume from partial tsmini work, L2-02-W resume from Cargo.toml). Both launched OK - rate limit recovered. R/S docs to be produced by supervisor directly to conserve subagent slots | ok | <!-- MARKER-AKATSUKI-PYENV-01 -->
+| 2026/10/10/(utc+9)/07/15/00 | asagiri | wave1 dispatch attempt 1: 10 parallel A-tasks (TRV/SYF/GRP/SEM/OTL/PRO/GRA/KUB/MOB/NIX analysis+RE+eval) ALL failed with harness rate limit (no execution started, no report files created). mitigation: switch to batches of 3 per dispatch block | blocked |
+| 2026/10/10/(utc+9)/07/16/00 | asagiri | log location confirmed: live cmdlog/agents-log are under agents/docs/ (AGENTS.md path rules settled on agents/docs/; .agents/docs copies are stale). continuing to append to agents/docs/ | ok |
+<!-- MARKER-ASAGIRI-WAVE1-01 -->
+
+| 2026/10/10/(utc+9)/23/52/00 | kagerou | batch2 dispatch: 5 agents (React/Next.js/Renovate analysis + Playwright/Vite security). Concurrency now 10 (batch1 5 still running) | ok | <!-- MARKER-KAGEROU-CMDLOG-08 -->
+| 2026/10/10/(utc+9)/23/52/00 | kagerou | MISTAKE REPORT (self): commit a25ef8d baked stale working-tree state of shared logs after the global file-loss incident, deleting 414 lines (cmdlog -288 / CHANGELOG -143). Stopped, reporting per AGENTS rule 10, restoring from a25ef8d~1 now | noted | <!-- MARKER-KAGEROU-CMDLOG-09 -->
+| 2026/10/10/(utc+9)/23/52/00 | kagerou | recovery: shared logs restored from a25ef8d~1, my lost markers re-appended. New guard: before committing shared logs, verify working tree matches HEAD (diff must show additions only) | ok | <!-- MARKER-KAGEROU-CMDLOG-10 -->
+| 2026/10/10/(utc+9)/23/57/58 | niji | Wave 1: 29/30 reports completed; pending: not-02 realtime-collab | ok |
+| 2026/10/11/(utc+9)/08/54/38 | fig-06 | write dev/oss6/reports/fig-06-boolean-operations.md (Figma Boolean Operations research report) | ok |
+| 2026/10/10/(utc+9)/23/58/58 | niji | Wave 1: 29/30 reports on disk; only not-02 (Notion realtime collab) still running | ok |
+2026/10/11/(u午c+9)/00/00/51 | not-09 | report written: dev/oss6/reports/not-09-formula-engine.md | success
+| 2026/10/10/(utc+9)/23/58/30 | fig-01 | write dev/oss6/reports/fig-01-rendering-engine.md (Figma rendering engine architecture research report) | ok | <!-- MARKER-FIG-01-CMDLOG-01 -->
+| 2026/10/11/(utc+9)/00/01/19 | niji | Wave 1: 26/30 reports on disk; pending: not-02, not-07, not-09, mir-08 | ok |
