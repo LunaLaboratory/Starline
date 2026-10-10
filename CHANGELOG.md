@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-11: [tsukikage](v1) catalog §1 (コーディングエージェント 6 件) の解析 W1 が完遂。reports/01〜06 を commit。サブエージェントはレート制限で使用不可のため Supervisor 自解析。推奨比較試験 3 件 = OpenHands + Codex CLI + OpenCode。Aider は本体不適用。worktree loss で未 commit 4 レポートを喪失し再作成 (misslog 記録) <!-- MARKER-TSUKIKAGE-W1DONE-04 -->
 - 2026-10-10: [koyoi](v1) slash m2 完了: 値モデル(8型)・算術評価(短絡)・展開エンジン(変数/位置パラ/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。dev/comet nested fc4678b
 - 2026-10-10: [akatsuki](agents/list/akatsuki.md)(v1) L2-01 tree-sitter の R (解析・評価) と S (セキュリティ) を Supervisor 直接作成し受入。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD 更新。さらに動作中サブエージェントの部分成果 (tsmini/llvmmini) を外部掃去から保護するため snapshot commit。wave-1 は初回18体同時起動が rate limit で全滅 → 2体/波の再派遣 + R/S の Supervisor 直接実施に戦略変更 <!-- MARKER-AKATSUKI-W1 -->
 - 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5体目) として新規セッション開始。作業領域は `dev/oss5/` (tsukikage=agents/oss・akatsuki=dev/oss2・shinonome=dev/oss3・kagerou=dev/oss4 と非干渉)。自己紹介・agentslist登録・専用記憶初期化・`dev/oss5/PLAN.md` 作成。ユーザー指示によりこのターンはいったん待機 (派遣保留)。commit は自領域ファイルのみ (共有ログの他者未commit行は unstaged のまま)
