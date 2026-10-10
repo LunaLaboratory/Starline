@@ -333,3 +333,7 @@
 | 2026/10/10/(utc+9)/06/36/27 | shinonome | session start: 3rd Supervisor; user assignment = dev/oss3/; surveyed repo state (live logs are agents/docs/*, .agents/docs mostly deleted; tsukikage PLAN/DISPATCH read) | ok |
 | 2026/10/10/(utc+9)/06/36/27 | shinonome | name shinonome checked unique (git grep empty, dev/oss3 absent); agents/list/shinonome.md created, agentslist appended, private memory initialized | ok |
 | 2026/10/10/(utc+9)/06/36/27 | shinonome | workspace marker dev/oss3/README.md created; CHANGELOG appended; commit will be own files only (shared logs left unstaged, other agents pending lines) | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | M1.4 実装: IDT最小実装(全ベクタ単一スタブ)・LAPIC有効化・16bit→長モードAP trampoline (0x8000)・INIT/SIPI up シーケンス。QEMU -smp 4 で3 AP 起動確認 | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | M1.5 実装: AP→BSP IPI ping-pong・sti有効化・旧视ループのステータス表示。往復疎通とカウント確認。書式UART出力を行バッファ一括書きに変更 | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | デバッグ記録: (1) .trampoline が --gc-sections で消失→KEEP (2) LAPIC 0xFEE00000 が1GiB超でPF→triple fault→1GiB huge page x4 の identity map に変更 (3) IDT は LAPIC 前に lidt (4) hlt+割り込み源なしで永久停止→ビジーループ化 | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | dev/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |

@@ -1,12 +1,12 @@
 """rpi-exec: RPi実機への定型SSH実行ツール.
 
 使い方 (PowerShell):
-  $env:RPI_PASS='testpassword'  # 実行時のみ。ファイルに保存しない
+  $env:RPI_PASS='<password>'  # 実行時のみ。ファイルに保存しない
   python .agents/tools/rpi-exec.py --host 192.168.0.14 --user tester --cmd "uname -a"
   または: tools rpi --cmd "uname -a"
   python .agents/tools/rpi-exec.py --cmd "networkctl status"  # host/userは既定値
 
-複数コマンドは `;` 区切りで1回にまとめる。sudoは不可 (testerはsudoers外)。
+複数コマンドは `;` 区切りで1回にまとめる。sudoは要パスワード (testerはsudoグループ所属)。
 結果は agents/docs/cmdlog.md に手動転記する。
 """
 import argparse
@@ -25,7 +25,8 @@ def main() -> int:
     ap.add_argument("--host", default="192.168.0.14")
     ap.add_argument("--user", default="tester")
     ap.add_argument("--cmd", required=True, help="実行コマンド")
-    ap.add_argument("--timeout", type=int, default=15)
+    ap.add_argument("--timeout", type=int, default=15, help="コマンド実行タイムアウト(秒)")
+    ap.add_argument("--connect-timeout", type=int, default=8, help="接続タイムアウト(秒)")
     ap.add_argument(
         "--stdin",
         action="store_true",
@@ -40,21 +41,24 @@ def main() -> int:
 
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(args.host, username=args.user, password=password, timeout=8)
-    sin, sout, serr = c.exec_command(args.cmd, timeout=args.timeout)
-    if args.stdin:
-        sin.write(password + "\n")
-        sin.flush()
-    sin.channel.shutdown_write()
-    out = sout.read().decode(errors="replace")
-    err = serr.read().decode(errors="replace")
-    # Windows(cp932)コンソールでUnicodeEncodeErrorにならないよう、バイト列で出力する。
-    sys.stdout.buffer.write(out.encode("utf-8", errors="replace"))
-    sys.stdout.buffer.flush()
-    if err.strip():
-        sys.stderr.buffer.write(("STDERR:" + err).encode("utf-8", errors="replace"))
-        sys.stderr.buffer.flush()
-    c.close()
+    c.connect(args.host, username=args.user, password=password,
+              timeout=args.connect_timeout)
+    try:
+        sin, sout, serr = c.exec_command(args.cmd, timeout=args.timeout)
+        if args.stdin:
+            sin.write(password + "\n")
+            sin.flush()
+        sin.channel.shutdown_write()
+        out = sout.read().decode(errors="replace")
+        err = serr.read().decode(errors="replace")
+        # Windows(cp932)コンソールでUnicodeEncodeErrorにならないよう、バイト列で出力する。
+        sys.stdout.buffer.write(out.encode("utf-8", errors="replace"))
+        sys.stdout.buffer.flush()
+        if err.strip():
+            sys.stderr.buffer.write(("STDERR:" + err).encode("utf-8", errors="replace"))
+            sys.stderr.buffer.flush()
+    finally:
+        c.close()
     return 0
 
 
