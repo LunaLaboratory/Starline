@@ -262,6 +262,7 @@
 | 2026/10/10/(utc)/01/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=dnsd本番配置 (10.10.10.10:53でlisten)。理由=iPhone実機テストでDNS解決を検証するため (m7の先行一部)。影響範囲=ap0の53番のみ。既存の53番利用者なし (avahiは5353、resolvedは127.0.0.53)。53番DNAT・DoT/DoH対策はPhase 6で別途 | planned |
 | 2026/10/10/(utc)/01/50/00 | tsukuyomi | dnsdを10.10.10.10:53で本番配置 (transient unit alice-dnsd・active)。RPiから検証: admin.internal→.50 (AA)・example.com→実応答中継。iPhoneの再接続待ち (新subnet 10.10.100.x)。一時スクリプト削除済み | ok |
 | 2026/10/10/(utc)/01/55/00 | tsukuyomi | iPhone新subnetテスト成功。DHCPで10.10.100.100を払い出し。iPhone発のDNS問合せ (HTTPS/SVCB type=65含む・icloud/akamai/fastly/apple-dns) を1.1.1.1転送で応答。ping 3/3応答 (3-7ms)。L2+DHCP+DNS+L3のE2E検証完了 | ok |
+| 2026/10/11/(utc)/00/02/49 | mir-01 | Miro无限キャンバス・アーキテクチャ調査。Web searchで公式ドキュメント・エンジニアリングブログ・システム設計分析から座標系・変換行列・PIXI.js描画・LoD/型付き配列によるメモリ最適化・ビューポート・カリングを収集。レポートを dev/oss6/reports/mir-01-infinite-canvas.md に出力。git commandsはユーザー指示により未使用 | ok |
 | 2026/10/10/(utc)/04/57/00 | tsukuyomi | 管理UI m1構築開始 (ユーザー指示)。management/webuiをscaffold (Next.js 14.2.35/React 18/TS/Tailwind/shadcn-style)。next@14.2.18の脆弱性警告のため14.2.35に上げた | ok |
 | 2026/10/10/(utc)/05/00/00 | tsukuyomi | webuiをbuild (compiled・型検査・静的生成すべて通過)。localで起動しPlaywrightでスクリーンショット目視 (6カード+構成表が正常表示・console errorなし)。RPi転送の準備完了 | ok |
 | 2026/10/10/(utc)/05/10/00 | tsukuyomi | webuiをRPiに転送 (source 16 files・node_modules除外)。RPiでnpm install (110 pkgs)・build・alice-webui unitで起動。http://192.168.0.14:3100/ でPlaywright目視しlocalと同一表示を確認。pngと一時スクリプトは削除、local serverは停止 | ok |
@@ -293,3 +294,14 @@
 2026/10/11/(u午c+9)/00/00/51 | not-09 | report written: dev/oss6/reports/not-09-formula-engine.md | success
 | 2026/10/10/(utc+9)/23/58/30 | fig-01 | write dev/oss6/reports/fig-01-rendering-engine.md (Figma rendering engine architecture research report) | ok | <!-- MARKER-FIG-01-CMDLOG-01 -->
 | 2026/10/11/(utc+9)/00/01/19 | niji | Wave 1: 26/30 reports on disk; pending: not-02, not-07, not-09, mir-08 | ok |
+| 2026/10/11/(utc+9)/00/02/27 | niji | Wave 1: 29/30 reports completed; only not-02 (Notion realtime collab) pending | ok |
+| 2026/10/10/(utc+9)/23/55/00 | haru | tsukuyomi他各エージェントへagents-logでRPi OS再インストールを告知 (恒久化に変更。lice-dnsd/lice-webui/p-dhcp-test/hostapd/上流STAが停止・消失、ソースはrepoとMD5一致で保全済み。transient unitは作り直し要) | ok |
+| 2026/10/11/(utc+9)/00/05/00 | not-02 | write dev/oss6/reports/not-02-realtime-collab.md (Notion real-time collab system research) | ok |
+| 2026/10/11/(utc+9)/00/00/30 | koyoi | slash m2 完了: 値モデル8型・算術評価(短絡)・展開エンジン(変数/位置パラ/算術/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。nested commit fc4678b | ok |
+| 2026/10/11/(utc+9)/00/00/40 | koyoi | debug: map/object データリテラルの span 組み立て不具合 (余分な閉じ括弧) を修正し lexer fallback を確認 | ok |
+| 2026/10/10/(utc+9)/06/10/00 | yugure | CAPS scaffold (dev/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
+| 2026/10/10/(utc+9)/06:20:00 | yugure | caps-core ビルドエラー修正 (CacheEntryView impl外出し・SigningKey import・resolver要件蓄積) | ok |
+| 2026/10/10/(utc+9)/06:30:00 | yugure | range/version/plan の意味論バグ修正 (>=二重comparator・部分ワイルドカード・逆依存remove・backtrack復元) | ok |
+| 2026/10/10/(utc+9)/06:40:00 | yugure | CLI 修正 (confirm-before-apply・history optional subcommand・index engine渡し) と統合テスト8件追加 | ok |
+| 2026/10/10/(utc+9)/06:50:00 | yugure | PLAN/SPEC/README 作成・未署名・改変拒否テスト追加・WSL cargo test 69件全パス確認 | ok |
+| 2026/10/10/(utc+9)/06:55:00 | yugure | nested repo (dev/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
