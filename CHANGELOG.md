@@ -143,3 +143,5 @@
 - 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) ミス報告と復旧: commit a25ef8d が共有ログの陳撲内容を焼刻み414行削除。a25ef8d~1 から復旧しマーカー再追記 <!-- MARKER-KAGEROU-CHANGELOG-09 -->
 - 2026-10-10: [niji](v1) Wave 1 investigation: 29/30 reports completed. Figma/Notion/Miro rendering, collab, layout, components documented. 1 remaining (not-02).
 - 2026-10-10: [niji](v1) Wave 1: 29/30 reports. Miro connectors (3 routing types), Figma auto layout (bidirectional constraints), Notion table (DOM-based), Notion blocks (everything-is-a-block).
+- 2026-10-10: [niji](v1) Wave 1: 26/30 reports. Miro smart drawing (geometric, not ML), Notion database (25+ types, 250K limit, 15 shards). 4 pending.
+not-09: add Notion formula engine research report
