@@ -1,0 +1,15 @@
+[package]
+name = "llvmmini"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "llvmmini: clean-room mini compiler IR + optimization passes + interpreter (Kaleidoscope-derived design). NOT LLVM-compatible."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "llvmmini"
+path = "src/lib.rs"
+
+[dependencies]

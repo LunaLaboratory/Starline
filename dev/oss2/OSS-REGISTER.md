@@ -5,7 +5,7 @@ Wave 1 対象: catalog §2 (言語処理・コンパイラ)。ライセンス・
 
 | # | OSS | URL | 用途候補 (catalog) | 層 (評価予定) | ライセンス (要検証) | 確認日 | 採否 | 根拠/担当 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | tree-sitter | https://github.com/tree-sitter/tree-sitter | 構文ハイライト・エディタ連携・構文解析ツール | 増分parse/CST/query | MIT (要検証) | 2026-10-10 clone e9930e0 | 審査中 | L2-01 |
+| 1 | tree-sitter | https://github.com/tree-sitter/tree-sitter | 構文ハイライト・エディタ連携・構文解析ツール | 増分parse/CST/query | **MIT** (確定: LICENSE原本 2018 Max Brunsfeld。unicode=ICU派生物) | 2026-10-10 clone 88b2146 | 審査中 → 部分判定: R=受入 / S=受入 (W は subagent 継続中) | L2-01 |
 | 2 | LLVM | https://github.com/llvm/llvm-project | Lang バックエンド候補の調査 | IR/opt/codegen/JIT | Apache-2.0 w/ LLVM-exception (要検証) | 2026-10-10 | 審査中 | L2-02 |
 | 3 | MLIR | https://github.com/llvm/llvm-project/tree/main/mlir | 複数バックエンド・高水準IR | multi-level IR/dialect | Apache-2.0 w/ LLVM-exception (要検証) | 2026-10-10 | 審査中 | L2-03 |
 | 4 | Cranelift | https://github.com/bytecodealliance/wasmtime/tree/main/cranelift | Lang のコンパイル/JIT比較 | codegen backend | Apache-2.0 (要検証) | 2026-10-10 | 審査中 | L2-04 |

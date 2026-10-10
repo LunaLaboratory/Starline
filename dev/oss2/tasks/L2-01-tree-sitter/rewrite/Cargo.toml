@@ -1,0 +1,44 @@
+[package]
+name = "tsmini"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "tsmini: a small, dependency-free, clean-room incremental parsing toolkit (SLR(1) table construction, CST, edit-driven partial reparse)."
+license = "MIT"
+readme = "README.md"
+keywords = ["parser", "incremental", "cst", "slr"]
+categories = ["parsing"]
+
+# No external dependencies on purpose: the crate must build and test offline.
+[dependencies]
+
+[lib]
+name = "tsmini"
+path = "src/lib.rs"
+
+[[test]]
+name = "lexer_regex"
+path = "tests/lexer_regex.rs"
+
+[[test]]
+name = "grammar_tables"
+path = "tests/grammar_tables.rs"
+
+[[test]]
+name = "parse_basic"
+path = "tests/parse_basic.rs"
+
+[[test]]
+name = "error_recovery"
+path = "tests/error_recovery.rs"
+
+[[test]]
+name = "incremental"
+path = "tests/incremental.rs"
+
+[[test]]
+name = "boundary"
+path = "tests/boundary.rs"
+
+[profile.test]
+opt-level = 1

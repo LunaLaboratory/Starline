@@ -4,7 +4,9 @@
 
 | 日時 (utc+9) | タスク/ファセット | 判定 | 証拠 (パス/コマンド) | レビュー所見 |
 |---|---|---|---|---|
-| (未判定) | | | | |
+| 2026-10-10 (~07:20) | L2-01 tree-sitter / R | ACCEPTED | dev/oss2/tasks/L2-01-tree-sitter/ANALYSIS.md (clone 88b2146 構造調査) | モジュール/データフロー/API/評価/分類・Layer推奨が揃い事実と推測が分離されている |
+| 2026-10-10 (~07:20) | L2-01 tree-sitter / S | ACCEPTED | SECURITY.md (LICENSE原本・grep SAST・アドバイザリ検索) | 逸脱なし。TS-01 (grammar動的ロード) は採用時の運用要件として記録 |
+| 2026-10-10 (~07:20) | L2-01 tree-sitter / W | REVIEW待ち | サブエージェント実行中 (resume from partial) | 死んだ前任者の部分成果を継承中 |
 
 ## 判定基準メモ
 
