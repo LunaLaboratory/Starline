@@ -1740,3 +1740,13 @@ ignored the metadata region).
      他者の未 commit 変更は保護される。
 
 akebono は本件の間、実機作業も含めて git 操作を停止する。
+## 2026/10/12/(utc)/00:20/00 [subaru](v1) M3 Kernel A RT コア達成
+
+- LAPIC timer (PIT 較定約1.0GHz・周期1kHz) と固定優先度プリエンプティブスケジューラを実装。
+  RT タスク3本 (prio 0/1/2・周期 4/8/16 tick・予算 1/2/4 tick) が A コア (BSP) で動作。
+- コンテキスト切替: タイマ ISR が全レジスタを保存しハンドラが復帰 rsp を返す方式。
+  タスク初期枠も同一レイアウトで構築。end_of_period で自ら休止し次周期まで譲る。
+- 計測: switches・ticks・tick_ns min/avg/max・deadline miss・overrun・release latency。
+- 潰した重要バグ6件を PLAN.md §M3 に記録 (PIC LINT0 再配信・エラーコード付きベクタの add $8・
+  ISR内printの再入ロック・枠レイアウト整合・divide一致・ティック基準設計)。
+- 次は M3-r2 (tick_ns 頑健化・IRQ負荷下 worst-case・A/B干渉定量) または M4 へ。

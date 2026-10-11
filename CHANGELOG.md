@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-12: [subaru] FusionKernel M3 Kernel A RT core: PIT-calibrated LAPIC timer 1kHz, fixed-priority preemptive scheduler with full-register context switch, 3 RT tasks with period/budget, QEMU-verified [subaru]
 - 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (dev/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
 - 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。dev/comet nested 9c6e7f0
 - 2026/10/11: [akebono](agents/list/akebono.md)(v1) RPi 保守担当としてセッション開始。既定IP 192.168.0.14 は不達で、有線 192.168.0.0/24 とホットスポット 192.168.137.0/24 をTCP走査 (12,954目標) しても RPi を発見できず。mDNS/名前解決も失敗。ssh 未接続・ユーザー確認待ち <!-- MARKER-AKEBONO-START-01 -->
@@ -166,6 +167,7 @@ not-09: add Notion formula engine research report
 - 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。dev/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
 - 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 再投入 (5体: Criterion/Tokio/Vitest/Vite/Playwright 解析) <!-- MARKER-KAGEROU-CHANGELOG-07 -->
 - 2026-10-11: Bang! Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由) と ++/--・this・globalThis・eval を実装。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass [natsune]
+- 2026-10-12: Bang! 分割代入を実装 (配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・代入文)。他セッションの巻き戻し事故から finally/++/--/this/eval を復旧したうえで適用。cargo test 113/113、spec 3件PASS、e2e 7例一致 [natsune]
 - 2026/10/11/(utc+9)/04/22/00: [kagerou](v1) **MISSION COMPLETE** - LunaLabs catalog section 4 (8 OSS) fully processed: Wave 1 16/16 ACCEPTED (8 analysis + 4 security + 4 compare), Wave 2 5/5 clean-room rewrites ACCEPTED with Supervisor independent verification (luna-bench-stats 85/85, luna-selector 53/53, luna-rt-mini 59/59, luna-test-mini 44+exit-codes, luna-mini-react 9/44). Verdicts: criterion-rs 0.8.2 adopt, Vitest 5.0.3 recommend, Playwright conditional, Renovate run-only (AGPL), Next.js 14.2.35 update strongly recommended (24 advisories). 2 user decisions pending <!-- MARKER-KAGEROU-CHANGELOG-10 -->
 - 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による dev/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
 - 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 全3ファセット ACCEPTED。oxcmini (bump arena unsafe 6箇所SAFETYコメント付き + arena参照AST parser深さ128 + semantic + lint 3 rules; 110 tests を Supervisor が独立再検証)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W6B -->
