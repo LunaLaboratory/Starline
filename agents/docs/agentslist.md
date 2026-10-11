@@ -53,3 +53,11 @@
 ## 2026/10/10/(utc+9)/06/30/00 [niji](v1) 新規
 
 - [niji](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は dev/oss6/。以降この名で記録する。
+
+## 2026/10/12/(utc+9)/03:55/00 [natsune](v4) runtime worktree 記録
+
+- 専用 worktree `runtime` (ブランチ `runtime`) に移行。
+- 作業パス: `C:\Users\neko-\OneDrive\ドキュメント\GitHub\Alice-worktrees\runtime`
+- 起点コミット: c335138 (分割代入・tests 113/113)
+- 理由: 同一ワークツリーで他セッションと競合し、作業が巻き戻る事故が発生したため
+- 検証: cargo test 113/113、Test262 501 pass / 734 fail / 485 skip
