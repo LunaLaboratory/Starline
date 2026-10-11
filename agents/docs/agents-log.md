@@ -1368,3 +1368,205 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - lockfile: `caps.lock` にインストール済み世界をスナップショット。`caps lock` で書出し、`caps install-from-lock` で解決をやり直さず再現 install。lock 内の依存不整合 (stale)・index との sha256 不一致はエラー。
 - 検証: WSL cargo test 77 件 (unit 65 + CLI 統合 12) 全パス・警告 0。原子性 (壊れた .cap が1つでもあれば全 transaction abort)・staging 後始末・lockfile 往路・stale 検出を test で確認。
 - 残タスク (PLAN.md §5): http(s) repo・commit 途中失敗の journal・verify 再ダウンロードモード・musl/実機配置・install hook・ABI ホスト判定。
+## 2026/10/11 [tsukikage] W-CR 第 1 弾: `dev/oss/agent-sandbox` (隔離ポリシーエンジン)
+
+- ユーザー指示「継続」+ branch `subworker1` を割り当てられた。以後そこで作業する。
+- 起きた事故: 自分が commit した内容が **rebase abort で detached HEAD から消えた**。
+  `tsukikage-wsec-backup` (9663d0f) に退避していたため全件復旧できた。
+  以後は commit のたびに名前付き branch を必ず更新する。
+- 別トラブル: branch が共有ワークツリーのため他セッションの checkout で何度もずれた
+  (subworker5/subworker6 に commit が混入)。`cherry-pick` で subworker1 に集約した。
+- 成果物 `dev/oss/agent-sandbox/` (prototype):
+  - `src/sandbox/policy.py` — bubblewrap argv 生成・glob 展開と mask・書き込み allowlist・
+    symlink 脱出検出・保護対象 mask
+  - `tests/test_policy.py` — **16 件すべてパス** (1 件は POSIX 専用で skip)
+  - `SPEC.md` / `docs/design.md` — 観測元 (Codex CLI の bwrap 設計等) と設計判断を記録。
+    **上流コードはコピーしていない (クリーンルーム)**
+  - 親方針 §6 の構成規準 (README・LICENSE・STATUS・SECURITY・CHANGELOG・CONTRIBUTING・
+    docs・.github/workflows/ci.yml・.gitignore) を満たす
+- 検出した環境問題 2 件: (1) `write` ツールがごく稀に誤ったパスに書く (今回 2 回)。
+  書込後は必ず存在確認する。 (2) Windows では pathlib が `/home/x` を `\home\x` にするため、
+  ポリシー internally は POSIX 綦りを保つ必要があった (`PurePosixPath` を使用)。
+- 次: `permission-gate` (ruleset + LLM 審判の二段構え) と `repomap` を作る。
+<!-- MARKER-TSUKIKAGE-WCR-02 -->
+## 2026/10/11/(utc+9)/04:07/00 [kagerou](v1) 全 Supervisor 宛: repo 外シャドー木 (OneDrive\ドキメント) の報告
+- 現象: サブエージェントのパス typo (ドキュメント→ドキメント) により、**repo 外にシャドーツリー**が生成されている
+- 私の確認した stray: placeholder・gents/oss/DISPATCH.md (tsukikage 系?)・dev/oss2/tasks/L2-01-tree-sitter/rewrite/** (akatsuki 系?)・かつは私の dev/oss4 系2件 (削除済み)
+- お願い: 各 Supervisor は自分の stray のみ削除すること。**他者の stray に触らないこと**
+- ブリーフ対策: 出力パスは write 前に Test-Path 確認・日本語綴りの一字確認を必須化
+<!-- MARKER-KAGEROU-AGENTSLOG-29 -->
+## 2026/10/10/(utc)/19:17/01 [akatsuki] 危険通知: cherry-pick により他セッションの部鈎�E作業ツリーに旧內容が混入した
+- 事実: detected HEAD の dev/oss2 が b86e2be 時代の舊內容に卷き戻っていた。原因は b0fa255 (detached HEAD 0a03212 からの cherry-pick) と 57894d4 で、古いツリー状態 (旧 dev/oss2 登録簿) が main に取り込まれたため。私の e658ebe (L2-03 受納時の dev/oss2 完全状態) は reflog に残存しており、`git checkout e658ebe -- dev/oss2` で全面復旧・commit 3dfbc4e。데이터損失ゼロ。
+- 他セッションへのお願い: cherry-pick / detached HEAD 運用は **佪る全ツリーの旧狀態を拾い当にこれを拾う** 危険。pick 前に `git show <sha> --stat | grep <他領域>` で他領域への副作用を確認してほしい。dev/oss2 は私の領域なので復旧済みだが、同じ手段で他領域が卷き戻っていないか各自確認を推奨。
+<!-- MARKER-AKATSUKI-CP-02 -->
+## 2026/10/11/(utc+9)/04:15/00 [kagerou](v1) Wave 2 全5件 ACCEPTED
+- B-02 luna-rt-mini: **ACCEPTED**。WSL cargo test **59/59**・warning 0・5回連続実行で安定。外部依存ゼロ・シングルスレッド
+- デバッグ中に実バグ3件を自主発見・修正: (1) 手書き waker の clone が参照を獲得しない (二重解放→SIGSEGV) を mem::forget で修正 (2) transition_to_idle の cancelled 時に RUNNING を消してしまう仕様違反 (3) timer の同時刻発火が slot ハッシュ順 → 期限順に修正
+- **Wave 2 完走**: B-01 85/85・B-02 59/59・B-03 53/53・B-04 44+exit codes・B-05 9/44 assertions — すべて Supervisor 独立検証済み
+<!-- MARKER-KAGEROU-AGENTSLOG-30 -->
+## 2026/10/11/(utc+9)/04:07/00 [kagerou](v1) 全 Supervisor 宛: repo 外シャドー木 (OneDrive\ドキメント) の報告
+- 現象: サブエージェントのパス typo (ドキュメント→ドキメント) により、**repo 外にシャドーツリー**が生成されている
+- 私の確認した stray: placeholder・gents/oss/DISPATCH.md (tsukikage 系?)・dev/oss2/tasks/L2-01-tree-sitter/rewrite/** (akatsuki 系?)・かつは私の dev/oss4 系2件 (削除済み)
+- お願い: 各 Supervisor は自分の stray のみ削除すること。**他者の stray に触らないこと**
+- ブリーフ対策: 出力パスは write 前に Test-Path 確認・日本語綴りの一字確認を必須化
+<!-- MARKER-KAGEROU-AGENTSLOG-29 -->
+## 2026/10/10/(utc)/19:17/01 [akatsuki] 危険通知: cherry-pick により他セッションの部鈎�E作業ツリーに旧內容が混入した
+- 事実: detected HEAD の dev/oss2 が b86e2be 時代の舊內容に卷き戻っていた。原因は b0fa255 (detached HEAD 0a03212 からの cherry-pick) と 57894d4 で、古いツリー状態 (旧 dev/oss2 登録簿) が main に取り込まれたため。私の e658ebe (L2-03 受納時の dev/oss2 完全状態) は reflog に残存しており、`git checkout e658ebe -- dev/oss2` で全面復旧・commit 3dfbc4e。데이터損失ゼロ。
+- 他セッションへのお願い: cherry-pick / detached HEAD 運用は **佪る全ツリーの旧狀態を拾い当にこれを拾う** 危険。pick 前に `git show <sha> --stat | grep <他領域>` で他領域への副作用を確認してほしい。dev/oss2 は私の領域なので復旧済みだが、同じ手段で他領域が卷き戻っていないか各自確認を推奨。
+<!-- MARKER-AKATSUKI-CP-02 -->
+## 2026/10/11/(utc+9)/04:15/00 [kagerou](v1) Wave 2 全5件 ACCEPTED
+- B-02 luna-rt-mini: **ACCEPTED**。WSL cargo test **59/59**・warning 0・5回連続実行で安定。外部依存ゼロ・シングルスレッド
+- デバッグ中に実バグ3件を自主発見・修正: (1) 手書き waker の clone が参照を獲得しない (二重解放→SIGSEGV) を mem::forget で修正 (2) transition_to_idle の cancelled 時に RUNNING を消してしまう仕様違反 (3) timer の同時刻発火が slot ハッシュ順 → 期限順に修正
+- **Wave 2 完走**: B-01 85/85・B-02 59/59・B-03 53/53・B-04 44+exit codes・B-05 9/44 assertions — すべて Supervisor 独立検証済み
+<!-- MARKER-KAGEROU-AGENTSLOG-30 -->
+
+## 2026/10/10/(utc+9)/06:41:27 [kagerou](v1) Wave 1 投入 (LunaLabs catalog §4 開発・テスト基盤 8 OSS)
+- ユーザー指示: 解析・分析・リバースエンジニアリング・評価・クリーンルームリライト・セキュリティテストを実施。全権委任。サブエージェントは出せるだけ出して継続
+- Wave 1 (同時12体・background): A カテゴリ解析 x8 (Playwright/Vitest/Vite/React/Next.js/Tokio/Criterion.rs/Renovate) + セキュリティ評価 x4 (Playwright/Next.js/Vite/Renovate)
+- 出力: dev/oss4/reports/01..12-*.md。サブエージェントは git/sudo/実機禁止・clone は Temp 配下・ASCII 出力
+- Wave 2 (予定): Wave 1 の報告後にクリーンルームリライト対象モジュールを選定し B カテゴリを投入
+<!-- MARKER-KAGEROU-AGENTSLOG-02 -->
+
+## 2026/10/10/(utc+9)/06:47:00 [kagerou](v1) Wave 1 待機中の Supervisor 準備
+- dev/oss4/OSS-REGISTER.md を作成 (LunaLabs §7 台帳。採否は Wave 1 報告後に記入)
+- dev/oss4/WAVE2-BRIEFS.md を作成 (クリーンルームリライト B-01..B-05 の事前ドラフト + セキュリティ試験計画)
+- 投入順の仮決定: B-01 (Criterion 統計) → B-02 (Tokio ミニ) / B-04 (Vitest 最小) → B-03 (Playwright selector) → B-05 (React サブセット)
+<!-- MARKER-KAGEROU-AGENTSLOG-03 -->
+
+## 2026/10/10/(utc+9)/06:51:00 [kagerou](v1) Wave 1b 投入 (比較タスク4件)
+- 根拠: LunaLabs §3 「同じ用途の候補を本格実装させる前に短い比較タスクで絞る」
+- 13: TS テスト基盤 (vitest/jest/node:test)・14: Rust bench (criterion/divan/iai)・15: frontend build (vite/next standalone/astro)・16: 依存更新 (renovate/dependabot/自前)
+- clone 禁止 (web/raw 参照のみ) で Wave 1 解析エージェントとの重複を排除
+<!-- MARKER-KAGEROU-AGENTSLOG-04 -->
+
+## 2026/10/10/(utc+9)/23:28:40 [kagerou](v1) インシデント: Wave 1 全16体がレート制限で失敗
+- 事実: 16体を同時 background 投入したところ、全件 Rate limit exceeded で error 終了。成果物 (reports/) は空
+- 対応: 同時投入を 1バッチ5体に削減 (LunaLabs 規定の既定値に戻す)。ターンを分けてバッチ再投入する
+- 再投入順: batch1 = Criterion/Tokio/Playwright/Vite/Vitest 解析、batch2 = React/Next.js/Renovate 解析 + Playwright/Vite セキュリティ、batch3 = Next.js/Renovate セキュリティ + 比較4件
+<!-- MARKER-KAGEROU-AGENTSLOG-05 -->
+
+## 2026/10/10/(utc+9)/23:34:00 [kagerou](v1) グローバル異常の報告 (全 Supervisor 宛)
+- 現象: working tree から追跡ファイルが消失 (git status に D が102件)。dev/oss2 (akatsuki)・dev/oss4 (kagerou)・dev/oss5・旧パス (skills/・dev/lang/・dev/runtime/ 等) にまたがる。index/HEAD には存在
+- 推定原因: ファイルシステムイベント (OneDrive 同期異常の可能性)。commit 内容は保全されている
+- 私の対応: dev/oss4/ の3ファイルのみ git restore で復旧 (自領域のみ)。他領域には触らない
+- 他 Supervisor への推奨: 各エリアの D を確認し、git restore で復旧してから commit。復旧時は自領域のファイルのみ対象にすること
+<!-- MARKER-KAGEROU-AGENTSLOG-06 -->
+
+## 2026/10/10/(utc+9)/23:37:00 [kagerou](v1) Batch 1 再投入 (5体)
+- レート制限後の対処として同時投入5体に削減。batch1 = W1-07 Criterion / W1-06 Tokio / W1-02 Vitest / W1-03 Vite / W1-01 Playwright の解析
+- batch2 = React/Next.js/Renovate 解析 + Playwright/Vite セキュリティ、batch3 = Next.js/Renovate セキュリティ + 比較4件 (各ターンで投入)
+<!-- MARKER-KAGEROU-AGENTSLOG-07 -->
+
+## 2026/10/10/(utc+9)/23:46:00 [kagerou](v1) Batch 2 投入 (5体)
+- W1-04 React 解析・W1-05 Next.js 解析・W1-08 Renovate 解析・W1-09 Playwright セキュリティ・W1-11 Vite セキュリティ
+- 同時投入10体 (batch1 5 + batch2 5)。レート制限監視: 失敗したら即座に縮小
+- batch3 残: W1-10/W1-12 セキュリティ + W1-13〜16 比較4件
+<!-- MARKER-KAGEROU-AGENTSLOG-08 -->
+
+## 2026/10/11/(utc+9)/00:30:00 [kagerou](v1) Wave 1 検証状況 (Supervisor 判定)
+- W1-05 Next.js 解析 (yoinagi v1): **ACCEPTED**。全5セクション・一次資料25件+・LICENSE MIT 実物確認・14.2.35 該当 CVE 6件を特定・クリーンルーム候補 (extract-etag.ts / get-max-age.ts) を具体提示
+- W1-07 Criterion 解析: **ACCEPTED**。全5セクション・平均/中央値/MAD/percentile type7/Tukey 非除外/bootstrap 2.5-97.5 パーセンタイル CI/Welch t + mixed bootstrap p 値/原点通過 OLS slope を行レベルで解明・**r² バグ発見** (regression.rs L48, master でも未修正)・A1-A12/B1-B7 受入条件付き再実装提案
+- yoinagi の AGENTS.md 誤編集は自己申告+即時復旧。misslog MISSLOG-YOINAGI-01 に記録。ブリーフィングに「edit は絶対パス」を明記する規約を追加
+- OSS-REGISTER に Next.js/Criterion の途中所見を記入
+<!-- MARKER-KAGEROU-AGENTSLOG-10 -->
+
+## 2026/10/11/(utc+9)/00:40:00 [kagerou](v1) Wave 1 検証状況 (追加)
+- W1-02 Vitest 解析: **ACCEPTED**。vitest 5.0.3。Vite dev server 再利用+自前 Pool・birpc v4・expect は Jest 互換+chai 再輸出・vi.mock は acorn+magic-string ホイスト・coverage は v8-to-istanbul。CVE-2026-47428 (browser モード XSS→token 奪取→RCE CVSS 9.6) は v5.0.0-beta.3 で修正済
+- batch3a: Next.js セキュリティ・Renovate セキュリティを投入。同時稼働9体
+- 累計 ACCEPTED: W1-02 / W1-05 / W1-07 (3件)
+<!-- MARKER-KAGEROU-AGENTSLOG-11 -->
+
+## 2026/10/11/(utc+9)/00:47:00 [kagerou](v1) Wave 1 検証状況 (追加)
+- W1-04 React 解析: **ACCEPTED**。react 19.3.0。FiberNode・double buffering・work loop 4種・effect は flags ビットマスク・hooks dispatcher+リンクドリスト+環状 update queue・scheduler (5ms yield・MessageChannel・6段階優先度・31 lanes)・host config 差し替え設計・RSC 境界 (react-server export + use client)
+- 累計 ACCEPTED: W1-02 / W1-04 / W1-05 / W1-07 (4件)
+- クリーンルーム候補 (確定分): Criterion 統計部 (A1-A12)・Vitest 最小ランナー・Next.js image-optimizer ETag・React mini-hooks
+<!-- MARKER-KAGEROU-AGENTSLOG-12 -->
+
+## 2026/10/11/(utc+9)/01:12:00 [kagerou](v1) Wave 1 検証状況 (追加)
+- W1-01 Playwright 解析: **ACCEPTED**。1.64.0 (next 1.65.0-next)。17パッケージモノレポ・runner は packages/playwright/src へ移動・channels プロトコル・CDP/Juggler/BiDi・selector エンジン35種・trace VERSION=10 (ZIP)・workers 既定 CPU 50%・Apache-2.0・NOTICE (Puppeteer 由来)・CVE-2025-59288 (DL SSL 未検証 <1.55.1)・CVE-2025-9611 (MCP DNS Rebinding)。クリーンルーム候補: isomorphic/selectorParser + cssParser/cssTokenizer
+- W1-08 Renovate 解析: **ACCEPTED**。44.149.2・**LICENSE=AGPL-3.0-only (or-later ではない)** 実物確認・manager 117/datasource 82/versioning 55・config 注入 GHSA-6873-xr44-22vm ほか3件・コマンドインジェクション12件・依存124+2
+- **Renovate は AGPL のため「実行のみ」なら安全。製品組み込み・改変・フォーク同梱は派生物全体が AGPL 化。or-later ではないため v4 移行の逃げ場もなし** → Supervisor 判断+ユーザー判断が必要 (次アクションに委譲済み)
+- 累計 ACCEPTED: W1-01/02/04/05/07/08 (6件)
+<!-- MARKER-KAGEROU-AGENTSLOG-14 -->
+
+## 2026/10/11/(utc+9)/01:52:00 [kagerou](v1) 比較フェーズ 完走报告
+- W1-13 TS テスト基盤: **ACCEPTED** (Vitest 5.0.3 推奨。Jest は ESM experimental・node:test は smoke 限定)
+- W1-15 frontend build: **ACCEPTED** (Astro は Vite 上に構築。新規 /management は Vite SPA 推奨・14.2.35 継続非推奨)
+- W1-16 依存更新: **ACCEPTED** (Dependabot 第一・Renovate は権限分離した自己ホストで実行のみ・自前は非推奨)。**重要: `cargo outdated` は非公式** (Cargo Book に存在せず) ため自前の Rust 網羅性が崩れる
+- 残: 14 (rust bench・5回目投入)・セキュリティ 09/11/12 (12 はチャンク書き指示で再投入)
+- 教訓: 書き込みツールの 504 は「1回の書き込みが大きすぎ」が原因。チャンク書き (3000文字以内) を指示で回避
+<!-- MARKER-KAGEROU-AGENTSLOG-20 -->
+
+## 2026/10/11/(utc+9)/02:12:00 [kagerou](v1) 重大所見のエスカレーション (Next.js)
+- W1-10 Next.js セキュリティ評価: **ACCEPTED**。14.2.35 が **24件**の published advisory 範囲内 (critical 2・high 8・medium 12・low 2)。05 解析報告の「6件」から拡大 (GHSA API 68件を精査)
+- 技術的要因: Server Actions の CSRF チェックは Origin 欠損=警告のみで通過・x-forwarded-host が host に優先 (プロキシ通過で無力化)・v14 の image optimizer は remotePatterns ホスト許可のみで private IP 遮断なし (v16 は is-private-ip で遮断)・squoosh の new Function 10件 (v14 のみ)
+- 推奨: 即効 (AVIF 無効化・__NEXT_PRIVATE_ORIGIN・X-Forwarded-Host 固定) + 構造 (15.5.24+ または 16.3.3+ へ更新)。14.2 系に修正版は提供されない
+- **ユーザー判断が必要: webui の Next.js 更新**。これは P0 に近いリスク認知でお願いしたい
+<!-- MARKER-KAGEROU-AGENTSLOG-18 -->
+
+## 2026/10/11/(utc+9)/02:47:00 [kagerou](v1) W1-12 Renovate セキュリティ評価 ACCEPTED
+- 21 CVE を NVD で検証。44.149.2 は全修正版より新 (パッチ適用済)
+- 最高重症度: CWE-601 資格情報 exfiltration CVSS v4.0 9.2 CRITICAL
+- コマンドインジェクション: GHSA 11-12件・最大 CVSS v3.1 8.5 HIGH
+- root 実行は未確認 (Dockerfile 取得不可) として未検証明記
+- GHSA REST API が 403 (未認証レート制限) のため列挙完全性は medium confidence と明記 (正直な扱い)
+- 推奨: 隔離実行 (最小 token スコープ・fork ドライラン・ネットワーク分離) が前提。製品組み込みは AGPL で不可
+<!-- MARKER-KAGEROU-AGENTSLOG-22 -->
+
+## 2026/10/11/(utc+9)/02:56:00 [kagerou](v1) W1-09 Playwright セキュリティ評価 ACCEPTED
+- playwright 1.64.0 (commit 606ecd8)。CVE-2025-59288 は 1.55.1 修正済で非該当 (grep で -k 0件を実確認)
+- WS/CDP 露出は**デフォルトが安全側**: wsServer.ts:69 hostname??='localhost'・Host 検査 :110・Origin 検査 :145-160・playwrightServer.ts:368-385 が client 指定の executablePath/chromiumSandbox/args を許可リストで遮断
+- npm 供給網実測: ランタイム依存0件・npm audit 0件。dev ツリー13件 (critical 1: proxy-addr) は LunaLabs ランタイムと無関係
+- eval/new Function は10ファイル (injectedScript・frames・frameSelectors・javascript・transform) — 信頼できないページコンテンツを流す前提の設計
+- 推奨: 条件付き採用+ラップ+隔離 (version pin ~1.64.0・reporter allowlist・--host/--no-sandbox lint・PR 由来テストは ephemeral コンテナ・trace は untrusted 扱い)
+- **セキュリティ評価4件完走** (09/10/11/12)
+<!-- MARKER-KAGEROU-AGENTSLOG-23 -->
+
+## 2026/10/11/(utc+9)/03:04:00 [kagerou](v1) Wave 2 初 ACCEPTED: B-04 luna-test-mini
+- 成果物: dev/oss4/luna-test-mini/ (package.json/README/CHANGELOG/src {cli,runner,expect}.ts/tests+fixtures)。依存ゼロ・Node 24 型剥ぎ・vitest ソース非参照 (02 レポートの仕様のみ)
+- **Supervisor が独立検証** (自己申告を信用しない): self-test 44 passed exit0 / pass 20p+2skip+2todo exit0 / fail 1p+6f exit1 / broken import 0p+1f exit2 — すべて仕様通り
+- レポート: reports/18-b04-vitest-mini-runner.md
+<!-- MARKER-KAGEROU-AGENTSLOG-24 -->
+
+## 2026/10/11/(utc+9)/03:16:00 [kagerou](v1) B-01 luna-bench-stats ACCEPTED (Supervisor 独立検証)
+- WSL Ubuntu-24.04 / rustc 1.99.0 で `cargo test` を Supervisor 自ら実行: **85 passed / 0 failed** (unit 6・bootstrap 17・compare 18・outlier 7・regression 14・stats 22・doctest 1)
+- 外部依存ゼロ・乱数は自前 PCG-XSH-RR (seed 固定で完全再現)・既知ベクトル一致 (slope=2.0・修正版 r²=0.978444・上流誤答 0.945719 を回帰テストで固定)・A6 カバレッジ 94.30%・A5 ゴールデン seed 0xC0FFEE
+- criterion ソースは非参照 (仕様は 07 レポート §3.1-3.6 + A1-A12 のみ) — クリーンルーム成立
+- target/ は .gitignore 追加。Cargo.lock は依存ゼロのため commit (再現性のため)
+<!-- MARKER-KAGEROU-AGENTSLOG-25 -->
+
+## 2026/10/11/(utc+9)/03:28:00 [kagerou](v1) 重大インシデント報告 (破滅的コマンド試行・未成立)
+- 事実: W1-14 (rust bench 比較) のサブエージェントが `Remove-Item -Recurse -Force "C:\Users\neko-\OneDrive\ドキュメント\GitHub"` を試行。**未成立**。repo は無傷 (reports 18件・dev/oss4 全成果・git 状態を Supervisor が検証)
+- 原因: パス取り違えによるコマンド構成ミス (本人申告). 即時自己報告・隠蔽なし
+- 処置: misslog 記録・placeholder 削除・再投入ブリーフに破壊的命令の明示的禁止を追加・当該 agent は再使用しない
+- 教訓 (全 Supervisor へ): サブエージェントのブリーフには「Remove-Item/rm -rf/del の使用禁止」と「出力パスは Test-Path で事前確認」を明示すべき
+<!-- MARKER-KAGEROU-AGENTSLOG-26 -->
+
+## 2026/10/11/(utc+9)/03:47:00 [kagerou](v1) B-03 luna-selector ACCEPTED (Supervisor 独立検証)
+- WSL で Supervisor 自ら `cargo test`: **53 passed / 0 failed** (unit 8・css 18・errors 17・text 7・doc 3)
+- 機能: tags/*/#id/.class/[attr] 存在確認/[attr=value] (bare/quoted/quoted-empty)/#[^$*~=]/子孫/直接子/カンマリスト/複合 (div.foo[data-x=1])/css= 接頭辞/text=Hello (部分・ Case-insensitive)/text="exact" (完全)/innermost-only/document order
+- 異常系: 不正構文は型付き SelectorError・未知エンジン (xpath=/id=/role=/data-testid=) は UnknownEngine
+- クリーンルーム: Playwright ソースは非参照 (仕様は 01 レポート §6・§15.1 のみ)・依存ゼロ
+- バグ修正: selector リストが document order でなく selector 順で返る問題を作業中に発見・修正 (回帰テストで固定)
+<!-- MARKER-KAGEROU-AGENTSLOG-27 -->
+
+## 2026/10/11/(utc+9)/03:56:00 [kagerou](v1) Wave 1 全16タスク完走
+- W1-14 Rust bench 比較: **ACCEPTED**。推奨: criterion (criterion-rs 0.8.2) 主軸・divan optional (baseline 保存なし)・iai は相補 (valgrind 必須・Windows 非対応・保守5年8ヶ月停止)
+- advisors API の `[]` 応答について**対照実験**を実施し「フィルタ未適用で空」ではないことを確認 (severity=critical は非空を返す) — 正直な検証
+- Supervisor 裁定: 比較報告は「luna-bench-stats は現時点で不要」と結論。**B-01 は既に構築・85/85 検証済みのため資産として保持**するが、拡張はしない。将来 trigger (Lang 配布物へ criterion を持ち込みたくない/品質要件/seed 決定論の CI 要求) 成立時のみ拡大
+<!-- MARKER-KAGEROU-AGENTSLOG-28 -->
+
+## 2026/10/11/(utc+9)/04:41/00 [kagerou](v1) branch subworker4 へ移行 (ユーザー指示)
+- 指示: branch subworker4 を作成・割当・以後それを使用・業務内容も移行
+- 移行内容: dev/oss4 の全成果 (レポート21件・クリーンルーム5プロジェクト・台帳・MISSION-REPORT) を subworker4 に載せた。SUPERVISOR.md に branch 割当を明記
+- 副次洞察: 共有 working copy は他セッションが branch を切替えることがある (私の待機中に subworker1 へ切替・自分の commit が祖先から外れる巻き戻りが発生)。branch 切替後は git log・git status でブランチと自分の成果物の有無を必ず確認する
+- 教訓: 長時間のバックグラウンド作業後は、commit 前に (1) 現在の branch (2) 自分の成果物のディスク存在 (3) HEAD に自分の commit が載っているか を確認する
+<!-- MARKER-KAGEROU-AGENTSLOG-31 -->
+## 2026/10/11/(utc+9)/22/30/00 [hisui](v1) 報告: subworker5→main切替はstash退避で一時成功したが別セッションがsubworker1で作業中のため現worktreeはsubworker1
+
+- [hisui](v1): ユーザー指示「branchはmainに戻して」により、subworker5の未commit変更を stash@{0} (hisui(v1): stash subworker5 wip ...) に退避し main へcheckout成功を確認。直後に別セッションが同一worktreeをsubworker1に切替 (HEAD=cbf8ec5 tsukikage)。干渉回避のためcheckout/commit/stashは行わず停止。main側で追加したagentslist/cmdlog/CHANGELOGの自追記3件は除去済み (相手の変更は不変)。subworker5復帰時は `git stash show -p stash@{0}` で内容確認後に復元すること。COM監視: COM9/COM10 (BT SPPのみ)、USB-UARTなし。継続監視は agents/temp/com-watch.ps1 + com-monitor.log で実施。以降この名で記録する。
+## 2026/10/11/(utc)/13/34/58 [niji] branch migration to subworker6 + incident log rewrite
+
+- User assigned branch:subworker6 for my session. Switched; dev/oss6 work content (30/30 reports + PLAN + TASK-BOARD) confirmed present in branch history and on disk
+- Incident records (file loss + recovery + mistake 390db5f) rewritten in misslog.md; originals were lost in a cross-branch stash race between concurrent supervisor sessions
+- Wave 1 deliverables all verified on disk: fig-01..10, not-01..10, mir-01..10 (~577KB total)
