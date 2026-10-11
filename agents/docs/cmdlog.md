@@ -520,3 +520,7 @@
 | 2026/10/11/(utc+9)/23:14:30 | akebono | RPi探索6: Windowsモバイルホットスポットのクライアント確認。192.168.137.0/24 の ARP は全ホスト Unreachable・netsh hostednetwork は 利用不可。RPi は STA 接続していない | ok |
 | 2026/10/11/(utc+9)/23:15:00 | akebono | RPi探索7: ルータ 192.168.0.1 の WebUI (SPA) を確認。/api/v1/gateway/devices は 401 要認証のため DHCP リース一覧は取得できず。認証情報の総当ては行っていない | ok |
 | 2026/10/11/(utc+9)/23:15:30 | akebono | 結論: RPi (alice-server) は現在このLAN上に存在を確認できない。ssh 接続は未実施。前回から tsukuyomi(v1) も 2026-10-11 に RPi SSH unreachable を記録しており継続中の障害と推定。ユーザーへ確認して停止 | ok |
+| 2026/10/11/(utc+9)/23/50/00 | koyoi | slash m3 実装: executor (builtins/外部コマンド/パイプライン/リダイレクト/関数/終了ステータス) + glob + CLI。WSL cargo test 118/118 (unit 93 + exec 20 + integration 5)・clippy clean | ok |
+| 2026/10/11/(utc+9)/23/50/30 | koyoi | debug: capture sink の 4バグ (builtin flush 破棄/pipeline sink リセット/group restore 喪失/capture_out 伝播) を修正。実用スクリプト smoke で全機能確認 | ok |
+| 2026/10/11/(utc+9)/23:53:40 | suisei | UAFS 実装完了。journal/inode/bitmap/dir/volume/ops を新規作成。inode フィールド重複バグ(nlink/size)とジャーナル衝突バグ、リソースリーク2件を修正。cargo test 111/111 通過・警告0。dev/comet に commit bc7765f (自领域のみ add) | ok |
+| 2026/10/12/(utc+9)/00/00/00 | koyoi | 文字化け検査: agents/docs/agents-log.md に U+FFFD x2 を検出。akatsuki(v1) の 2026/10/10/(utc)/19:17/01 エントリ (行1398/1413) で HEAD から既に存在するため私の起因ではない。該当行は追記専用の原則により修正しない (所有者に確認済み) | noted |

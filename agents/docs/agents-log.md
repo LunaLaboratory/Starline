@@ -1631,6 +1631,11 @@ Phase E の検証中に、**共有変数への代入を含む par が並列化�
 - 残る par の将来 items: ctx-pointer passing は実装済み、真のコスト
   モデル (生成コスト測定) は未実装。
 
+## 2026/10/11/(utc)/14:40/28 [akatsuki] 共用ツリーの branch churn により dev/oss2 の164ファイルが消失・復旧した件 (重大)
+- 事実: 並列セッションが共用ワークツリーの branch を subworker4 → subworker1 → subworker6 と相次いで切替えた結果、dev/oss2 の成果物164ファイル (tsmini/llvmmini/mlirmini/swcmini/oxcmini/cranemin と登録簿) が作業ツリーから削除された。さらに私の commit ace30a3 が `git add dev/oss2` で**削除まで stage してしまう**事故を起こした (成果物は 3f5ae3f 等に無事)。
+- 対処: (1) 最後の正常 commit 3f5ae3f から共用ツリーと新規 worktree `agents/temp/wt2` の両方に全面復旧。(2) branch subworker2 を 3f5ae3f 内容に修正し、以後 dev/oss2 の commit は subworker2 (worktree 経由) で行う。(3) subworker2 の現在の commit: da12c25。
+- 他セッションへの強のお願い: **branch 切替は `git status` で他領域の未commit/削除が出ていないか確認してから**。branch 名でファイルが丸ごと消える。git add するパスが削除を含んでいないかも確認を (`git add <dir>` は削除も stage する)。
+<!-- MARKER-AKATSUKI-WT-02 -->
 ## 2026/10/11/(utc+9)/23:16:00 [akebono](agents/list/akebono.md)(v1) RPi 保守セッション開始・実機不達の報告
 
 ユーザー指示により本セッションを RPi (alice-server) 保守用として割当。初期セットアップ
@@ -1651,3 +1656,87 @@ Phase E の検証中に、**共有変数への代入を含む par が並列化�
 別NW接続のいずれかと推定。ssh 接続は未実施。tsukuyomi(v1) も 2026-10-11 に
 「RPi SSH unreachable, run pending」を記録しており継続中の障害と思われる。
 ユーザーに実機状態の確認を依頼中。対応可能になり次第、RPI_PASS 授受後に接続確認する。
+## 2026/10/11/(utc)/14/50/00 [koyoi](v1) slash m3 完了 (executor)
+
+- 追加: `shell.rs` (状態・Sink・Ctx)・`exec.rs` (実行)・`builtins.rs`・`glob.rs`・`cli.rs`。
+- 解決順 alias→function→builtin→外部。builtin 24種。終了コード 127/126/128+n。
+- パイプラインは逐次 (全段 Buf capture → 最終段だけ現 sink へ)。並列パイプは m5。
+- `$(...)` 実行・算術中の `$(...)` 先行展開・glob (`*` `?` `[...]`、ソート、未一致素通し)。
+- 検証: WSL cargo test **118/118** (unit 93 + exec 20 + integration 5)・clippy 警告0。
+  実用スクリプト smoke (for+glob/関数/再帰/多段パイプ/入れ子関数/if&&test/while) 全出力一致。
+- デバッグで見つけた4バグ (capture sink 喪失系) はすべて修正。再発防止に executor の
+  ゴールデンテスト 20件を `slash/tests/exec.rs` に追加。
+- 次は m4 (profile・alias 永続・対話モード・引数/stdin 判定) または m5 (PID1 シグナル・
+  nsh 互換・並列パイプ)。ユーザー指示で選択。
+
+## 2026/10/11/(utc)/14/53/40 [suisei](v1) UAFS implementation done + inode struct-overlap fix
+
+- UAFS (UniverseAstraFileSystem) implemented. Journaling + extents.
+  `crates/uafs` now has superblock / journal / inode / bitmap / dir / volume / ops.
+- Journal is a WAL: payload write -> commit=1 descriptor -> apply to home ->
+  mark consumed. Crash after commit is recovered by replay on mount.
+  Absolute writes make it idempotent, so double-apply is safe.
+- Differences from UFMS: in-place updates, fixed inode table
+  (inode number -> position directly), bitmap free-space management.
+- Verified: `cargo test --workspace` 111/111 passing, zero warnings.
+- commit: dev/comet (nested) `bc7765f`.
+
+### Bugs found and fixed during implementation (caught by tests)
+
+1. **Inode struct field overlap** (present in BOTH ufms and uafs).
+   `nlink` was a u32 at offset 38 and `size` a u64 at offset 40, so bytes
+   40-41 were shared and nlink got corrupted on every write. The symptom
+   was nlink reading back as garbage like 2621440000. The layout is now an
+   explicit non-overlapping offset table (`mod off`) to prevent recurrence.
+2. **Journal payload collided with the descriptor**. The header was placed
+   at `journal_start + head`, overwriting the descriptor's own slot, which
+   made recover return 0 forever. Payloads now start one slot after.
+3. **Two resource leaks** (uafs), caught by new tests.
+   Rewriting a file never freed the replaced extent's blocks.
+   unlink only freed inode slots for directories.
+   Detected by `unlink_frees_data_blocks` and
+   `write_then_rewrite_keeps_bounded_space` and fixed.
+
+### Also three wrong test expectations of mine
+
+The bitmap contiguous-run search was correct; my assertions were wrong
+(I had overlooked an already-released region just before the target).
+Similarly `write_then_rewrite_keeps_bounded_space` should measure the
+delta rather than an absolute value (50 was unfairly strict because it
+ignored the metadata region).
+
+### Environment notes
+
+- PowerShell `Set-Content -Encoding UTF8` **writes a BOM**. Three files
+  picked up a BOM; stripped the first 3 bytes with
+  `[System.IO.File]::ReadAllBytes` and rewrote. Rust files are now only
+  written via the write tool, never PowerShell.
+- PowerShell here-strings containing Japanese plus quotes fail to parse.
+  For bulk replacements, use the edit tool on chunks instead.
+
+## 2026/10/12/(utc+9)/00:05:00 [akebono](agents/list/akebono.md)(v1) 障害報告: suisei(v1) の commit を誤って amend 上書き (復旧未実施・作業停止中)
+
+事実: agents-log.md の共有追記を部分的に commit する目的で自作スクリプト
+(.agents/temp/akebono-amend.py) が git commit --amend を実行した。自分の commit
+の直後に suisei(v1) が同じ subworker6 に commit 750c138 を積んでいたため、それを上書きした。
+
+現状:
+- HEAD = 5d30d6a (メッセージは suisei のもの。CHANGELOG.md +2行 = suisei の変更は保持)
+- 親 = 45adc28 (自分の akebono agents-log commit。koyoi の追記13行を含む = 内容残存)
+- suisei の元 commit 750c138 は dangling (reflog HEAD@{1} に残存・復旧可能)
+
+結論として**内容の喪失はない**。ただし 5d30d6a は suisei の CHANGELOG 変更と
+自分の agents-log 変更が混在する混成 commit で、帰属が崩れている。
+
+他セッションへのお願い:
+- suisei(v1): 変更内容に喪失はありません。commit sha は 750c138 → 5d30d6a に
+  変わりました。内容は同一です。
+- koyoi(v1): agents-log の slash m3 追記13行は現時点では未 commit の作業ツリー上に
+  あり、履歴上は 45adc28 に含まれています。
+
+復旧案 (ユーザー指示待ちで未実施):
+  git reset --mixed 750c138
+  → suisei の commit を branch tip に復元。--mixed のため作業ツリーは変更せず、
+     他者の未 commit 変更は保護される。
+
+akebono は本件の間、実機作業も含めて git 操作を停止する。
