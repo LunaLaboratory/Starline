@@ -115,3 +115,4 @@
 - 2026/10/10: [hirune] StellaShip確定: OS内臓ブラウザ基盤、Bang=JS核+CSSランタイム、DOM/WebAPIはStellaShip、Node完全互換目標、DNS/proxy接続点は未定。[hirune]
 - 2026/10/10: [hirune] FS草案採択(UFMS=システム/UAFS=ユーザー・外付け、NTFS/APFS参考)。残件は実装設計時。[hirune]
 - 2026/10/10: [hirune] 保留処理: Asteroid=ESP32向け将来計画、proxy=AES256+公開鍵のSSH的トンネル、desktop=WebコンポーネントのSSH-GUI・sign認証、Go=使用可(Windows直接は避けWSLで実行)、Guardian追加。[hirune]
+- 2026-10-11: [yugure](v1) CAPS m2 完了。staged transaction (全か無か)・lockfile (caps.lock / install-from-lock)。dev/comet/caps。テスト 77 件全パス。残: http(s) repo・journal・musl 配置。[yugure]

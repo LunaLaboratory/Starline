@@ -1361,3 +1361,10 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
    attribution (commit所有者) のみが不正確。
 - 対応: リセット等の破壊的操作は行わない (相手の19行を失う危険)。supvervisor/関係者の判断待ち。
   今後のcommitは slash/ (nested) と自分が新規作成したファイルのみに限定する。
+## 2026/10/11/(utc)/02:30:00 [yugure](v1) CAPS m2: staged transaction + lockfile
+
+- m1 (P0/P1) に続き、spec §8.6「transactional staging and safe commit semantics」を実装。
+- staged transaction: install/remove は (1) fetch+verify+staging へ全展開 → (2) 全て OK なら commit (staging→system root、state 原子的書込) → (3) cleanup。stage 中の失敗は system/state を無変更のまま abort (全か無か)。remove は削除ファイルの backup を staging に取る。
+- lockfile: `caps.lock` にインストール済み世界をスナップショット。`caps lock` で書出し、`caps install-from-lock` で解決をやり直さず再現 install。lock 内の依存不整合 (stale)・index との sha256 不一致はエラー。
+- 検証: WSL cargo test 77 件 (unit 65 + CLI 統合 12) 全パス・警告 0。原子性 (壊れた .cap が1つでもあれば全 transaction abort)・staging 後始末・lockfile 往路・stale 検出を test で確認。
+- 残タスク (PLAN.md §5): http(s) repo・commit 途中失敗の journal・verify 再ダウンロードモード・musl/実機配置・install hook・ABI ホスト判定。

@@ -310,3 +310,8 @@
 | 2026/10/11/(utc+9)/00:08:12 | akatsuki | MISTAKE REPORT: my manual `git add -- dev/oss2 CHANGELOG.md` raced with a parallel session that had staged dev/oss6/* in the shared index; my subsequent bare `git commit` (pathspec omitted) swept those 34 foreign files into commit 57adc55 titled with my message. No data loss (content committed), no history rewrite performed because koyoi's commit 6bd5d10 sits on top. Deliverables b86e2be/tools commit were correct | noted |
 | 2026/10/11/(utc+9)/00:08:12 | akatsuki | lesson applied: always commit with pathspec (tools commit ... -- <paths>) and never bare git commit in this multi-session repo; verify staged set before commit | noted | <!-- MARKER-AKATSUKI-MISTAKE-01 -->
 | 2026/10/11/(utc+9)/00/05/30 | koyoi | ミス報告: commit 6bd5d10 に他エージェントの未commit作業 (agents-log.md/CHANGELOG.md) を含めた。内容消失なし。agents-logに報告・対応指示待ち | noted |
+| 2026/10/11/(utc+9)/11:00:00 | yugure | CAPS m2 着手: staged transaction リファクタ (install/remove を stage→commit→cleanup の3相に) | ok |
+| 2026/10/11/(utc+9)/11:10:00 | yugure | lockfile モジュール追加 (caps.lock 書出し・validate・install-from-lock)・CLI に lock / install-from-lock 追加 | ok |
+| 2026/10/11/(utc+9)/11:20:00 | yugure | 原子性テスト2件・lockfile往路/staleテスト2件を追加。WSL cargo test 77件 (unit 65 + CLI統合12) 全パス・警告0 | ok |
+| 2026/10/11/(utc+9)/11:25:00 | yugure | PLAN/SPEC/README 更新 (staging・lockfile 仕様・残タスク)。文字化け検査 OK | ok |
+| 2026/10/11/(utc+9)/11:30:00 | yugure | nested repo (dev/comet) に commit 2f2f1da (caps/** のみ) | ok |
