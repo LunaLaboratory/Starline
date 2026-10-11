@@ -506,3 +506,17 @@
 | 2026/10/11/(utc+9)/23/07/23 | yukine | cargo test 116/116、E2E 全10例 ALL OK | ok |
 | 2026/10/11/(utc+9)/23/07/23 | yukine | PLAN §10.5 に Phase E/F を追記、agents-log/CHANGELOG 記録 | ok |
 | 2026/10/11/(u午c+9)/23/12/00 | haru | RPi再インストール後のIP探索。192.168.0.14無応答・alice-server.local名前解決不可。/24全域のport22/80スキャン+ping掃引+ARP確認でRPi不在を確認(MAC OUI該当なし)。192.168.137.0/24にもなし。port80陽性対照(.1検出)でスキャナー正常を確認。初回起動なので150秒待機後再スキャンも不在。seed(user-data/network-config)は構文正常。次の確認は実機LED/ケーブルの目視が必要 | blocked |
+| 2026/10/11/(utc+9)/23:40:28 | akatsuki | branch subworker2 created (user-assigned) + dedicated worktree agents/temp/wt2 to protect dev/oss2 from shared-tree branch churn. Commit da12c25 on subworker2 holds full wave1 (27/27) + wave2 protocol | ok |
+| 2026/10/11/(utc+9)/23:40:28 | akatsuki | RECOVERY: parallel branch switching (subworker4->1->6) had deleted 164 files of my dev/oss2 from the shared worktree, and my own commit ace30a3 accidentally staged those deletions. Restored from 3f5ae3f (last good) into both the worktree and the shared tree; subworker2 reset to 3f5ae3f content. No permanent loss | noted |
+| 2026/10/11/(utc+9)/23:40:28 | akatsuki | W2-BENCH-B done: cranemin AOT fib32=17.8ms loop1e8=73.5ms fib20x100=6.9ms (startup 2.1ms); llvmmini interp W3=13.2s (~1700x slower, debug build); W1/W2 unsupported in .kal (no mutable vars/step budget) - honestly documented, no fabrication | ok | <!-- MARKER-AKATSUKI-WT-01 -->
+
+<!-- MARKER-AKEBONO-RPI-SEARCH-01 -->
+| 2026/10/11/(utc+9)/23:11:00 | akebono | セッション初期セットアップ: 名前 akebono(v1) 採番・agents/list/akebono.md 作成・agentslist登録・専用記憶初期化 (RPi保守担当) | ok |
+| 2026/10/11/(utc+9)/23:12:00 | akebono | RPi探索1: ping 192.168.0.14 → 応答なし (4パケット全喪失)。Test-NetConnection :22 → failed | ok |
+| 2026/10/11/(utc+9)/23:12:30 | akebono | RPi探索2: 自機NW確認。eth0=192.168.0.9/24 (GW .1・Realtek GbE Up)、モバイルホットスポット=192.168.137.1/24、Wi-Fi=切断、WSL=172.18.224.1、Default Switch=172.24.192.1 | ok |
+| 2026/10/11/(utc+9)/23:13:00 | akebono | RPi探索3: ARP/NetNeighbor 確認。192.168.0.7(.4C:CD:B6)/.11(F8:42:88)/.15(02:91:E6:局所管理)/.16(80:84:89) は Stale。RPi OUI (B8:27:EB/DC:A6:32/E4:5F:01/28:CD:C1/D8:3A:DD) は不在 | ok |
+| 2026/10/11/(utc+9)/23:13:30 | akebono | RPi探索4: Python TCPポートスキャン。192.168.0.0/24 x (22,23,53,80,81,443,445,548,631,554,1688,3000-8000番帯51種) と 192.168.137.0/24 x (22,80) の総12,954目標を実行 → 192.168.0.1:80 と 192.168.0.1:53 のみ OPEN。RPi は不達 | ok |
+| 2026/10/11/(utc+9)/23:14:00 | akebono | RPi探索5: mDNS (224.0.0.251:5353) クエリ送信・_services._dns-sd._udp.local 問合せ → 応答なし。alice-server / alice-server.local / alice-server.lan の名前解決も全て失敗 | ok |
+| 2026/10/11/(utc+9)/23:14:30 | akebono | RPi探索6: Windowsモバイルホットスポットのクライアント確認。192.168.137.0/24 の ARP は全ホスト Unreachable・netsh hostednetwork は 利用不可。RPi は STA 接続していない | ok |
+| 2026/10/11/(utc+9)/23:15:00 | akebono | RPi探索7: ルータ 192.168.0.1 の WebUI (SPA) を確認。/api/v1/gateway/devices は 401 要認証のため DHCP リース一覧は取得できず。認証情報の総当ては行っていない | ok |
+| 2026/10/11/(utc+9)/23:15:30 | akebono | 結論: RPi (alice-server) は現在このLAN上に存在を確認できない。ssh 接続は未実施。前回から tsukuyomi(v1) も 2026-10-11 に RPi SSH unreachable を記録しており継続中の障害と推定。ユーザーへ確認して停止 | ok |
