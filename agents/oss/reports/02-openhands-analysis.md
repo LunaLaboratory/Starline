@@ -2,7 +2,7 @@
 
 - カテゴリ: A (解析) + C (評価) + セキュリティポストチャー
 - 対象: OpenHands — https://github.com/All-Hands-AI/OpenHands
-- 版・commit: `e0a26af` (shallow clone、最終 commit 日 2026-10-10)
+- 版: `package.json` version **1.26.0**・commit `e0a26af` (shallow clone、最終 commit 日 2026-10-10)
 - 確認日: 2026/10/10
 - 実行者: tsukikage (Supervisor が自解析)
 
@@ -40,7 +40,8 @@ backend 横断で実行**する。**LunaLabs の Supervisor 構成と最も目�
 ## 拡張点 (プラグイン・ツール・MCP)
 
 - `tests/e2e/canvas-extensions/app-backend-sandbox.spec.ts` → **canvas extensions** という
-  拡張機構と、その backend サンドボックスが E2E で検証されている
+  拡張機構がある。ただしこの spec は HTTP/WebSocket の origin と cookie を記録する
+  **iframe/origin 隔離の E2E** であり、**エージェント実行の隔離とは別物** (レビュー R2 で訂正)
 - ACP 互換エージェントの接続 (README 明記)
 - Playwright の **bind-policy** 設定 (`playwright.bind-policy.config.ts`) →
   テスト時のネットワーク bind を制限する独自規約
@@ -88,7 +89,7 @@ MIT License / Copyright © 2025 OpenHands contributors。派生物・再ライ�
 | 評価軸 | 所見 | 証拠 |
 |---|---|---|
 | ヘッドレス実行 | Web アプリ + Electron + bin/docker/helm | README, docker/, helm/ |
-| コンテナ・サンドボックス隔離 | **cloud sandbox + canvas extensions backend sandbox + docker** と多層 | sandbox-service.api.ts, app-backend-sandbox.spec.ts |
+| コンテナ・サンドボックス隔離 | cloud sandbox API + docker は存在。**backend sandbox の実体は未確認** | sandbox-service.api.ts (spec は origin 隔離) |
 | ログ | 未確認 (会話 UI はある) | — |
 | キャンセル | 未確認 | — |
 | モデル選択 | ACP 互換の複数エージェントを選択する構造 | README |
@@ -107,7 +108,7 @@ MIT License / Copyright © 2025 OpenHands contributors。派生物・再ライ�
 
 **最優先で比較試験に載せるべき候補**。LunaLabs の「Supervisor 1体 + 10〜30作業エージェント」
 という目的に対し、**multi-agent 統制センター**として設計思想が一致し、かつ
-隔離 (cloud sandbox・backend sandbox・docker) と拡張 (canvas extensions) を既に持つ。
+cloud sandbox と docker を持ち、canvas extensions で拡張できる (ただし backend sandbox の実体は未確認)。
 ただし beta で破壊的変更リスクがあり、LunaLabs の NW 要件 (NAT・DNS 全面仲介・内外同名) と
 cloud backend の相性は要検証。結論は 2〜3 件の同一タスク比較試験で出す。
 

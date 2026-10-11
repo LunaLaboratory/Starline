@@ -8,7 +8,7 @@
 
 ## 要約 (3行以内)
 
-TypeScript モノレポ (6,630 ファイル / .ts 2,738) の AI コーディングエージェント基盤で、
+TypeScript モノレポ (32 パッケージ・6,630 ファイル / .ts 2,738) の AI コーディングエージェント基盤で、
 CLI・TUI・デスクトップ・Web コンソール・HTTP サーバーを単一の `core` の上に乗せている。
 権限 (`core/src/permission.ts` 12KB)・ツール (`core/src/tool`)・モデル抽象 (`packages/llm`)・
 プラグイン (`packages/plugin`)・コンテナ (`packages/containers`) が層として分離されている。
@@ -29,7 +29,7 @@ MIT で派生の自由度が高く、LunaLabs の作業エージェント層と�
 | `llm` | モデル抽象 |
 | `plugin` | プラグイン機構 |
 | `protocol` | プロトコル定義 |
-| `containers` | コンテナ実行 |
+| `containers` | **CI 用ビルドイメージ** (GitHub Actions の `job.container` 用。実行時隔離ではない) |
 | `identity` | 認証 |
 | `desktop` | デスクトップアプリ |
 | `http-recorder` / `httpapi-codegen` / `function` / `codemode` / `script` | 補助 |
@@ -63,10 +63,15 @@ LLM プロバイダは `packages/llm` が抽象化。認証は `packages/identit
 
 - 権限: `core/src/permission.ts` (12KB) + ACP 権限 (`acp/permission.ts` 7.9KB) +
   UI 側 (tui 24KB・app 16KB・footer 14.8KB) + `specs/v2/provider-policy.md` (9KB)
-- サンドボックス: `packages/containers` (コンテナ実行) が唯一の隔離手段と推定。
-  OS レベルサンドボックス (seccomp/landlock/bubblewrap) の専門モジュールは名前からは検出されない
-- ログ・キャンセル: `http-recorder` (HTTP 記録) が観測点。キャンセル機能の有無は未確認
-- **未検証**: 実際の隔離強度・権限デフォルト値 (コード未精読)
+- **サンドボックス: 実質なし**。`packages/containers/README.md` は
+  「Prebuilt images intended to speed up GitHub Actions jobs (CI 用)」であり実行時隔離ではない。
+  `SECURITY.md` には "If you need true isolation, run OpenCode inside a Docker container or VM" と
+  明記されており、**隔離は利用者側の責任**という設計
+- OS レベルサンドボックス (seccomp/landlock/bubblewrap) の専門モジュールは名前からは検出されない
+- GitHub 連携: `packages/opencode/src/cli/cmd/github.ts` が存在 (実装済み)
+- ログ・キャンセル: `http-recorder` (HTTP 記録) が観測点。専用のキャンセル/ログモジュールは
+  名前からは確認できない
+- **未検証**: 権限デフォルト値・コード精読 (静的解析のみ)
 
 ## ライセンス (種別・表示義務・サブコンポーネントの注意)
 
@@ -96,11 +101,11 @@ MIT License / Copyright (c) 2025 opencode。派生物・再ライセンス可。
 | 評価軸 | 所見 | 証拠 |
 |---|---|---|
 | ヘッドレス実行 | CLI + HTTP サーバーで可能と推定 | `cli/cmd/run`, `packages/server` |
-| コンテナ・サンドボックス隔離 | `packages/containers` で可能。OS レベル隔離は不明 | packages/containers |
+| コンテナ・サンドボックス隔離 | **なし** (containers は CI 用。SECURITY.md は Docker/VM を推奨) | packages/containers/README.md, SECURITY.md |
 | ログ | HTTP 記録あり。実行ログの構造は未確認 | packages/http-recorder |
 | キャンセル | 未確認 | — |
 | モデル選択 | `packages/llm` + models スナップショットで明示的 | packages/llm, CI models-snapshot |
-| GitHub 連携 | 未確認 (repo 操作エージェントとしての位置づけ) | README |
+| GitHub 連携 | **実装済み** (cli/cmd/github.ts) | packages/opencode/src/cli/cmd/github.ts |
 | 利用料金 | OSS 本体は無料。プロバイダ料金は別途確認が必要 | LICENSE (MIT) |
 | 権限制御 | `core/permission.ts` + ACP permission + UI 承認 | 上記 |
 
@@ -113,10 +118,12 @@ MIT License / Copyright (c) 2025 opencode。派生物・再ライセンス可。
 
 ## 推奨 (採用/ラッパー/フォーク/クリーンルーム/独自) と理由
 
-**ラッパー (第2候補) / 様子見**。権限・ツール・モデル抽象・ACP 実装が層として分離されており、
-LunaLabs の作業エージェント層としての再利用価値が高い。ただし OS レベルサンドボックスが
-不明で、LunaLabs の「各エージェントの隔離」要件に対する適合が確認できない。
-隔離要件を満たすなら**採用**、満たさないなら **catalog の勧めどおり 2〜3 件の比較試験**で決める。
+**GitHub 連携と権限層は参照、隔離は自前で用意する** (一部採用 + クリーンルーム)。
+`cli/cmd/github.ts` を持つ数少ない候補であり、ruleset 既定 deny の権限設計
+(`core/src/permission.ts`) も LunaLabs の二段構え (report 08 §5.2) に合致する。
+一方で**実行時隔離を持たない** (CI イメージのみ。SECURITY.md が Docker/VM を推奨) ため、
+LunaLabs は W-RE の隔離仕様 (report 08 §5.1) を自分で実装して組み合わせる必要がある。
+全体としての**全面採用ではなく、権限設計と GitHub 連携を仕様の参考**にする。
 
 ## 出典
 

@@ -10,7 +10,7 @@
 
 VS Code 拡張 + CLI + desktop + **hub (サーバー)** を持つ TypeScript モノレポ
 (4,207 ファイル / .ts 2,509)。**承認 (approval) とコマンド防御 (command-guard)・
-サブプロセス隔離・プラグインサンドボックス**が SDK 層に桑として実装されている点が最大の特徴。
+サブプロセス隔離・プラグインサンドボックス**が SDK 層に層として実装されている点が最大の特徴。
 人間の承認を挟く開発フローの参照実装として価値が高い。Apache-2.0。
 
 ## アーキテクチャ (層・モジュール・エントリポイント)
@@ -87,7 +87,7 @@ Apache License 2.0。派生物可。**LICENSE・NOTICE の保持と変更声明*
 - `SECURITY.md` あり
 - **既知 CVE/advisory の確認は未実施**。VS Code 拡張は配布チャネル攻撃のリスクがあるため
   Marketplace 由来の整合性確認は要確認
-- 攻撃面: VS Code 拡張・CLI・hub サーバー・gRPC・pro𢳀虞
+- 攻撃面: VS Code 拡張・CLI・hub サーバー・gRPC・protobuf 連携
 - 依存の重大度監査は未実施
 
 ## LunaLabs 要件との対照
@@ -105,7 +105,7 @@ Apache License 2.0。派生物可。**LICENSE・NOTICE の保持と変更声明*
 
 ## リスクと前提
 
-- SDK の桑 (`packages/core`) と IDE 依存が強く、**headless 用途には過剰**な可能性
+- SDK の層 (`packages/core`) と IDE 依存が強く、**headless 用途には過剰**な可能性
 - bun 依存 (bun.lock) は LunaLabs の Node 前提とずれる可能性
 - `.proto`/gRPC と hub サーバーは運用要素が増える
 
