@@ -1,0 +1,17 @@
+[Unit]
+Description=alice-webui (management console, Next.js)
+After=network-online.target alice-dnsd.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+WorkingDirectory=/home/tester/alice-webui
+ExecStartPre=/usr/bin/ip addr show dev ap0 | grep -q 10.10.10.50
+ExecStart=/usr/bin/npm start -- -H 10.10.10.50 --port 3100
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=alice-ap-dhcp (throwaway DHCP for AP clients, pending Rust port)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+# Phase 4 replaces this with the Rust implementation in AccessPoint/.
+ExecStartPre=/usr/bin/ip addr show dev ap0 | grep -q 10.10.100.1
+ExecStart=/usr/bin/python3 /usr/local/sbin/alice-ap-dhcp.py
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

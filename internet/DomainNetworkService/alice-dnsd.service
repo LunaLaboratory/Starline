@@ -1,0 +1,17 @@
+[Unit]
+Description=alice-dnsd (self-built DNS server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+# Wait for ap0 addresses (netplan) before binding 10.10.10.10:53
+ExecStartPre=/usr/bin/ip addr show dev ap0 | grep -q 10.10.10.10
+ExecStart=/home/tester/alice-dnsd/target/release/alice-dnsd 10.10.10.10:53
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
