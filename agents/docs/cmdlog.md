@@ -495,3 +495,14 @@
 | 2026/10/11/(utc+9)/04:41/00 | kagerou | user order: create branch subworker4 and migrate operations to it. Branch created. NOTE: shared working copy was switched by another session (subworker1) in between; dev/oss4 restored via git checkout dfe3c24 -- dev/oss4 (21 reports + 5 projects) after switching back to subworker4 | noted |
 | 2026/10/11/(utc+9)/04:41/00 | kagerou | branch migration recorded on subworker4: SUPERVISOR.md carries branch assignment; full session log restored (cmdlog 38 markers, agents-log 25, misslog 4, CHANGELOG 10) | ok | <!-- MARKER-KAGEROU-CMDLOG-38 -->| 2026/10/11/(utc+9)/22/34/58 | niji | RECOVERY (rewritten): dev/oss6 restored from commits 57adc55 + 02eb4e0; 30/30 reports + PLAN + TASK-BOARD verified | ok |
 | 2026/10/11/(utc+9)/22/34/58 | niji | Branch migration: user assigned branch:subworker6. Work content (dev/oss6) confirmed present on subworker6. Mistake entries rewritten in misslog (lost in cross-branch stash race) | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | Phase E 着手、cost model を環境変数化 (min_iters / chunk 分離) | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | runtime 検証で cost model 設定ごとに結果がバラつく race を実測 | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | 原因を効果解析の assign_effect に特定 (外側変数への代入未検出) | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | ユーザーに報告し Phase F として塞ぐ指示を受領 | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | codegen に ir_body_writes_var を実装、4ケースの trace を確認 | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | effect.rs の冗長実装を削除し codegen の IR 判定に一本化 | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | 回帰テスト5件追加、全 cost model 設定で決定的出力を確認 (SAFETY OK) | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | E2E スクリプトの CRLF・行連結破損を修正 | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | cargo test 116/116、E2E 全10例 ALL OK | ok |
+| 2026/10/11/(utc+9)/23/07/23 | yukine | PLAN §10.5 に Phase E/F を追記、agents-log/CHANGELOG 記録 | ok |
+| 2026/10/11/(u午c+9)/23/12/00 | haru | RPi再インストール後のIP探索。192.168.0.14無応答・alice-server.local名前解決不可。/24全域のport22/80スキャン+ping掃引+ARP確認でRPi不在を確認(MAC OUI該当なし)。192.168.137.0/24にもなし。port80陽性対照(.1検出)でスキャナー正常を確認。初回起動なので150秒待機後再スキャンも不在。seed(user-data/network-config)は構文正常。次の確認は実機LED/ケーブルの目視が必要 | blocked |

@@ -1570,3 +1570,64 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - User assigned branch:subworker6 for my session. Switched; dev/oss6 work content (30/30 reports + PLAN + TASK-BOARD) confirmed present in branch history and on disk
 - Incident records (file loss + recovery + mistake 390db5f) rewritten in misslog.md; originals were lost in a cross-branch stash race between concurrent supervisor sessions
 - Wave 1 deliverables all verified on disk: fig-01..10, not-01..10, mir-01..10 (~577KB total)
+## 2026/10/11/(utc+9)/23/07/23 [yukine](v4) par Phase E (cost model) + Phase F (キャプチャ代入の検出)
+
+### Phase F: 安全性の穴を発見・塞いだ (ユーザー指示で実装)
+
+Phase E の検証中に、**共有変数への代入を含む par が並列化される**ことを
+実測で発見した。cost model 設定値ごとに結果がバラつく (race の実証):
+
+| ケース | 設定 | 出力 |
+| --- | --- | --- |
+| `total = total + work(i)` を 400000 反復 | 既定 | 355263251 |
+| 同上 | `LANG_PAR_CHUNK=1` | -971024563 |
+| 同上 | `LANG_PAR_CHUNK=100000` | 355263251 |
+
+正解は 1499500 (1000 反復のケース)。原因は効果解析 (effect.rs) の
+`assign_effect` が「現在の関数のローカル変数か」しか見ておらず、
+**par 本体の外側変数への代入**を検出できていなかったため。
+`pt.x = i` (共有 struct フィールド) も同様。
+
+#### 実装 (codegen `emit_par_for` + `ir_body_writes_var`)
+
+- par 本体がキャプチャ変数 (外側変数) へ代入する → 逐次フォールバック
+- 代入先の根は `Var` / `Field` をたどって取得
+- `if` / `while` / `for` / `par for` / `unsafe` の内側も再帰的に検査
+- par 本体内の `let` への代入は各反復で独立なので並列のまま
+- effect.rs 側の冗長な AST ベース実装 (par_body_effect 他) は削除し、
+  codegen の IR ベース判定に一本化
+
+検証: 4ケース (`shared-write` / `read-only-capture` /
+`field-write-shared` / `local-only`) が期待どおり判定。
+全 cost model 設定で出力が決定的になった (SAFETY OK)。
+回帰テスト5件を追加 (キャプチャ代入・フィールド代入・入れ子代入・
+ローカル代入・読み取りのみ)。
+
+### Phase E: cost model
+
+固定閾値を環境変数で設定可能にし、関心事を分離した:
+
+- `LANG_PAR_MIN_ITERS` (既定 256): 逐次閾値
+- `LANG_PAR_CHUNK` (既定 64): ワーカーあたりの目標反復数 (過剰分割防止)
+
+スレッド数はコア数と `n / chunk + 1` の小さい方。性能判断のみを擔うため
+安全性判定を上書きすることはない。
+
+### 副次修正 (E2E スクリプト)
+
+`.agents/tools/lang-wsl-e2e.sh` がCRLF化+行連結で壊れていた
+(`set: Illegal option -` / `cargo not found at`)。LF 化と 7 行目の
+連結修正で復旧。他セッションの編集が混入した形。
+
+### 検証
+
+- WSL内 `cargo test` 116/116 (Phase F テスト5件追加)。
+- E2E 全10例 ALL OK。
+- cost model 設定を変えてもキャプチャ代入ケースは決定的に逐次。
+
+### 次
+
+- PLAN §10.2 の「並列化してほしい」構文 (強制並列) は未着手。
+- 残る par の将来 items: ctx-pointer passing は実装済み、真のコスト
+  モデル (生成コスト測定) は未実装。
+
