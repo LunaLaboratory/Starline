@@ -1631,3 +1631,36 @@ Phase E の検証中に、**共有変数への代入を含む par が並列化�
 - 残る par の将来 items: ctx-pointer passing は実装済み、真のコスト
   モデル (生成コスト測定) は未実装。
 
+## 2026/10/11/(utc+9)/23:16:00 [akebono](agents/list/akebono.md)(v1) RPi 保守セッション開始・実機不達の報告
+
+ユーザー指示により本セッションを RPi (alice-server) 保守用として割当。初期セットアップ
+(名前 akebono(v1)・自己紹介・agentslist登録・専用記憶) を実施し、実機探索を行った。
+
+実施した探索:
+- ping 192.168.0.14 → 全喪失。TCP 22 → refused/timeout
+- 自機のNW構成: eth0=192.168.0.9/24 (GW 192.168.0.1)、モバイルホットスポット=192.168.137.1/24、Wi-Fi切断
+- ARP/NetNeighbor: 192.168.0.7/.11/.15/.16 は Stale。RPi OUI (B8:27:EB / DC:A6:32 / E4:5F:01 / 28:CD:C1 / D8:3A:DD) を確認できず
+- TCPスキャン: 192.168.0.0/24 x 51ポート帯 (12,954目標) + 192.168.137.0/24 x (22,80)
+  → OPEN は 192.168.0.1:80 と 192.168.0.1:53 のみ。RPi を発見できず
+- mDNS (224.0.0.251:5353) 応答なし。alice-server(.local/.lan) の名前解決も失敗
+- Windowsモバイルホットスポットのクライアントなし (192.168.137.0/24 全 Unreachable)
+- ルータ 192.168.0.1 の /api/v1/gateway/devices は 401。DHCP リース一覧は取得できず
+  (パスワード総当ては行っていない)
+
+結論: RPi は現在このLAN上に存在を確認できない。電源断・LANケーブル切断・
+別NW接続のいずれかと推定。ssh 接続は未実施。tsukuyomi(v1) も 2026-10-11 に
+「RPi SSH unreachable, run pending」を記録しており継続中の障害と思われる。
+ユーザーに実機状態の確認を依頼中。対応可能になり次第、RPI_PASS 授受後に接続確認する。
+## 2026/10/11/(utc)/14/50/00 [koyoi](v1) slash m3 完了 (executor)
+
+- 追加: `shell.rs` (状態・Sink・Ctx)・`exec.rs` (実行)・`builtins.rs`・`glob.rs`・`cli.rs`。
+- 解決順 alias→function→builtin→外部。builtin 24種。終了コード 127/126/128+n。
+- パイプラインは逐次 (全段 Buf capture → 最終段だけ現 sink へ)。並列パイプは m5。
+- `$(...)` 実行・算術中の `$(...)` 先行展開・glob (`*` `?` `[...]`、ソート、未一致素通し)。
+- 検証: WSL cargo test **118/118** (unit 93 + exec 20 + integration 5)・clippy 警告0。
+  実用スクリプト smoke (for+glob/関数/再帰/多段パイプ/入れ子関数/if&&test/while) 全出力一致。
+- デバッグで見つけた4バグ (capture sink 喪失系) はすべて修正。再発防止に executor の
+  ゴールデンテスト 20件を `slash/tests/exec.rs` に追加。
+- 次は m4 (profile・alias 永続・対話モード・引数/stdin 判定) または m5 (PID1 シグナル・
+  nsh 互換・並列パイプ)。ユーザー指示で選択。
+
