@@ -1651,16 +1651,3 @@ Phase E の検証中に、**共有変数への代入を含む par が並列化�
 別NW接続のいずれかと推定。ssh 接続は未実施。tsukuyomi(v1) も 2026-10-11 に
 「RPi SSH unreachable, run pending」を記録しており継続中の障害と思われる。
 ユーザーに実機状態の確認を依頼中。対応可能になり次第、RPI_PASS 授受後に接続確認する。
-## 2026/10/11/(utc)/14/50/00 [koyoi](v1) slash m3 完了 (executor)
-
-- 追加: `shell.rs` (状態・Sink・Ctx)・`exec.rs` (実行)・`builtins.rs`・`glob.rs`・`cli.rs`。
-- 解決順 alias→function→builtin→外部。builtin 24種。終了コード 127/126/128+n。
-- パイプラインは逐次 (全段 Buf capture → 最終段だけ現 sink へ)。並列パイプは m5。
-- `$(...)` 実行・算術中の `$(...)` 先行展開・glob (`*` `?` `[...]`、ソート、未一致素通し)。
-- 検証: WSL cargo test **118/118** (unit 93 + exec 20 + integration 5)・clippy 警告0。
-  実用スクリプト smoke (for+glob/関数/再帰/多段パイプ/入れ子関数/if&&test/while) 全出力一致。
-- デバッグで見つけた4バグ (capture sink 喪失系) はすべて修正。再発防止に executor の
-  ゴールデンテスト 20件を `slash/tests/exec.rs` に追加。
-- 次は m4 (profile・alias 永続・対話モード・引数/stdin 判定) または m5 (PID1 シグナル・
-  nsh 互換・並列パイプ)。ユーザー指示で選択。
-

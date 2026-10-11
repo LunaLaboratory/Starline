@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (dev/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
+- 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。dev/comet nested 9c6e7f0
 - 2026/10/11: [akebono](agents/list/akebono.md)(v1) RPi 保守担当としてセッション開始。既定IP 192.168.0.14 は不達で、有線 192.168.0.0/24 とホットスポット 192.168.137.0/24 をTCP走査 (12,954目標) しても RPi を発見できず。mDNS/名前解決も失敗。ssh 未接続・ユーザー確認待ち <!-- MARKER-AKEBONO-START-01 -->
 - 2026-10-11: [tsukikage](v1) catalog §1 (コーディングエージェント 6 件) の解析 W1 が完遂。reports/01〜06 を commit。サブエージェントはレート制限で使用不可のため Supervisor 自解析。推奨比較試験 3 件 = OpenHands + Codex CLI + OpenCode。Aider は本体不適用。worktree loss で未 commit 4 レポートを喪失し再作成 (misslog 記録) <!-- MARKER-TSUKIKAGE-W1DONE-04 -->
 - 2026-10-10: [koyoi](v1) slash m2 完了: 値モデル(8型)・算術評価(短絡)・展開エンジン(変数/位置パラ/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。dev/comet nested fc4678b
