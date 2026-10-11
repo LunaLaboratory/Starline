@@ -2,7 +2,18 @@
 
 管理: [akatsuki](v1) Supervisor。方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
 状態: `BACKLOG → READY → IN_PROGRESS → REVIEW → ACCEPTED` (+ BLOCKED / REJECTED)。
-ユーザー指示 (2026-10-10): catalog §2 言語処理・コンパイラ の全OSSに対し 解析・分析・RE・評価・クリーンルームリライト・セキュリティテスト。全権委任。
+ユーザー指示 (2026-10-10): catalog §2 言語処理・コンパイラ の全OSSに対し 解析・分析・RE・評価・クリーンルームリライト・セキュリティテスト。全権委任。→ **Wave 1 完了 (27/27 ACCEPTED, WAVE1-SUMMARY.md)**。ユーザー「継続」指示で Wave 2 着手。
+
+## Wave 2 (2026-10-11 着手)
+
+| ID | タスク | 担当 | 状態 |
+|---|---|---|---|
+| W2-BENCH-A | Cranelift 本家 JIT ベンチ (cranelift 0.136.2) | subagent | IN_PROGRESS |
+| W2-BENCH-B | クリーンルーム基线 (cranemin AOT + llvmmini interp) | subagent | IN_PROGRESS |
+| W2-TSPOC | tree-sitter wrapper PoC (grammar compile + parse + query) | subagent | IN_PROGRESS |
+| W2-COMP | 統合 COMPARISON.md + 採否提言 | Supervisor (比較表は人手) | 待機 |
+
+PROTOCOL: `dev/oss2/tasks/W2-BENCH/PROTOCOL.md`。
 
 ## Wave 1 (2026-10-10 派遣)
 
