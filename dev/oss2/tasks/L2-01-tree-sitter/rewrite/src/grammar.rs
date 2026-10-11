@@ -20,6 +20,14 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+/// LR(0) item: a `(production index, dot position)` pair. A full item set is a
+/// closure of kernel items.
+type Item = (usize, usize);
+
+/// LR(1) item: `(production index, dot position, lookahead terminal index)`.
+/// The lookahead `n_terminals` denotes end-of-input.
+type Item1 = (usize, usize, usize);
+
 /// A grammar symbol: a terminal `T(i)`, a nonterminal `N(h)`, or the
 /// end-of-input marker `End`.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -115,16 +123,7 @@ impl Grammar {
     }
     /// Index of the augmented start nonterminal `S'`.
     pub fn augmented(&self) -> usize {
-        self.nonterminals.len()
-    }
-
-    /// lhs nonterminal -> production indices (for closure computations).
-    fn by_lhs(&self) -> Vec<Vec<usize>> {
-        let mut m = vec![Vec::new(); self.n_nonterminals()];
-        for (i, p) in self.productions.iter().enumerate() {
-            m[p.lhs].push(i);
-        }
-        m
+        self.n_nonterminals()
     }
 
     // -- FIRST / nullable / FOLLOW ------------------------------------------
@@ -249,10 +248,6 @@ impl Grammar {
 
     // -- LR(0) automaton ----------------------------------------------------
 
-    /// Kernel item: (production index, dot position). The full item set is the
-    /// closure.
-    type Item = (usize, usize);
-
     fn closure0(&self, kernel: BTreeSet<Item>) -> BTreeSet<Item> {
         let mut closure: BTreeSet<Item> = kernel.clone();
         let mut stack: Vec<Item> = kernel.into_iter().collect();
@@ -261,7 +256,7 @@ impl Grammar {
             if dot < rhs.len() {
                 if let Sym::N(b) = rhs[dot] {
                     for (i, p) in self.productions.iter().enumerate() {
-                        if p.lhs == *b {
+                        if p.lhs == b {
                             let it = (i, 0);
                             if closure.insert(it) {
                                 stack.push(it);
@@ -291,11 +286,9 @@ impl Grammar {
 
     /// The canonical collection of LR(0) item sets and the transition function.
     fn lr0(&self) -> (Vec<BTreeSet<Item>>, Vec<HashMap<Sym, usize>>) {
-        let start = self.closure0({
-            let mut s = BTreeSet::new();
-            s.insert((0, 0));
-            s
-        });
+        let mut start_seed = BTreeSet::new();
+        start_seed.insert((0, 0));
+        let start = self.closure0(start_seed);
         let mut states = vec![start.clone()];
         let mut index: HashMap<BTreeSet<Item>, usize> = HashMap::new();
         index.insert(start, 0);
@@ -303,7 +296,6 @@ impl Grammar {
 
         let mut i = 0;
         while i < states.len() {
-            // Collect transition symbols after the dot in this state.
             let mut syms: BTreeSet<Sym> = BTreeSet::new();
             for (prod, dot) in &states[i] {
                 let rhs = &self.productions[*prod].rhs;
@@ -343,7 +335,7 @@ impl Grammar {
     fn build_slr(
         &self,
         sets: &Sets,
-        states: &[BTreeSet<(usize, usize)>],
+        states: &[BTreeSet<Item>],
         trans: &[HashMap<Sym, usize>],
     ) -> ParseTable {
         let ns = states.len();
@@ -370,7 +362,6 @@ impl Grammar {
                         Sym::End => {}
                     }
                 } else {
-                    // Complete item.
                     let lhs = self.productions[prod].lhs;
                     if prod == 0 {
                         set_action(&mut action[s][nt], Action::Accept, s, nt, "accept", &mut conflicts);
@@ -392,12 +383,12 @@ impl Grammar {
 
     // -- LALR(1) table ------------------------------------------------------
 
-    // LR(1) item: (production index, dot position, lookahead terminal index;
-    // End is `n_terminals`).
-    type Item1 = (usize, usize, usize);
-
     fn closure1(&self, sets: &Sets, kernel: BTreeSet<Item1>) -> BTreeSet<Item1> {
-        let by_lhs = self.by_lhs();
+        // +1 room for the augmented start symbol (index n_nonterminals()).
+        let mut by_lhs = vec![Vec::new(); self.n_nonterminals() + 1];
+        for (i, p) in self.productions.iter().enumerate() {
+            by_lhs[p.lhs].push(i);
+        }
         let mut result = kernel;
         let mut stack: Vec<Item1> = result.iter().copied().collect();
         while let Some((prod, dot, la)) = stack.pop() {
@@ -466,11 +457,9 @@ impl Grammar {
         let nt = sets.n_terminals;
 
         // Full LR(1) automaton.
-        let start = {
-            let mut k = BTreeSet::new();
-            k.insert((0usize, 0usize, nt));
-            self.closure1(&sets, k)
-        };
+        let mut start_seed = BTreeSet::new();
+        start_seed.insert((0usize, 0usize, nt));
+        let start = self.closure1(&sets, start_seed);
         let mut states = vec![start.clone()];
         let mut index: HashMap<BTreeSet<Item1>, usize> = HashMap::new();
         index.insert(start, 0);
@@ -553,15 +542,12 @@ impl Grammar {
                         }
                         Sym::End => {}
                     }
-                } else {
-                    if prod == 0 {
-                        // Accept on End lookahead.
-                        if la == nt2 {
-                            set_action(&mut action[s][nt2], Action::Accept, s, nt2, "accept", &mut conflicts);
-                        }
-                    } else {
-                        set_action(&mut action[s][la], Action::Reduce(prod), s, la, "reduce", &mut conflicts);
+                } else if prod == 0 {
+                    if la == nt2 {
+                        set_action(&mut action[s][nt2], Action::Accept, s, nt2, "accept", &mut conflicts);
                     }
+                } else {
+                    set_action(&mut action[s][la], Action::Reduce(prod), s, la, "reduce", &mut conflicts);
                 }
             }
         }
@@ -573,7 +559,7 @@ impl Grammar {
         }
     }
 
-    /// Textual dump of a rule name for debugging.
+    /// Human-readable `lhs -> rhs` for a production (debugging).
     pub fn describe_prod(&self, prod: usize) -> String {
         let p = &self.productions[prod];
         let lhs = if p.lhs == self.augmented() {
@@ -581,11 +567,7 @@ impl Grammar {
         } else {
             self.nonterminals[p.lhs].clone()
         };
-        let rhs: Vec<String> = p
-            .rhs
-            .iter()
-            .map(|s| self.sym_name(*s))
-            .collect();
+        let rhs: Vec<String> = p.rhs.iter().map(|s| self.sym_name(*s)).collect();
         format!("{} -> {}", lhs, rhs.join(" "))
     }
 
@@ -606,7 +588,7 @@ impl Grammar {
 
 /// Write an action into a cell, recording a conflict string if the cell already
 /// holds a different action. Resolution keeps a deterministic action (shift over
-/// reduce; lower production index over higher) so a single table remains usable.
+/// reduce; lower production index over higher) so a single table stays usable.
 fn set_action(cell: &mut Action, new: Action, state: usize, term: usize, kind: &str, conflicts: &mut Vec<String>) {
     if *cell == Action::Error {
         *cell = new;

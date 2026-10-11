@@ -1,4 +1,4 @@
-//! # passmgr — a pass manager with fixpoint iteration
+//! # passmgr - a pass manager with fixpoint iteration
 //!
 //! The manager owns a named pipeline of [`Pass`]es and can either run it once
 //! (`run_once`) or run it until nothing changes (`run_to_fixpoint`).
@@ -10,7 +10,7 @@
 //! pass is non-monotonic, `run_to_fixpoint` takes an explicit iteration cap.
 
 use crate::ir::Module;
-use crate::passes::{standard_pipeline, Pass};
+use crate::passes::{DeadCodeElimination, Pass, standard_pipeline};
 use std::fmt;
 
 /// Per-pass report for one full module traversal.
@@ -72,8 +72,11 @@ pub struct PassManager {
 }
 
 impl Default for PassManager {
+    /// The default manager is the standard optimisation pipeline, not an empty
+    /// one. `PassManager::new()` is still available for building a custom
+    /// pipeline from scratch.
     fn default() -> Self {
-        Self::new()
+        Self::standard()
     }
 }
 
@@ -112,7 +115,7 @@ impl PassManager {
                 if f.is_extern {
                     continue;
                 }
-                if pass.run(f, module).changed {
+                if pass.run(f).changed {
                     changed += 1;
                 }
             }
@@ -133,7 +136,7 @@ impl PassManager {
             if f.is_extern {
                 continue;
             }
-            let outcome = pass.run(f, module);
+            let outcome = pass.run(f);
             removed += outcome.removed;
             if outcome.changed {
                 changed += 1;
@@ -185,12 +188,6 @@ impl PassManager {
             total_removed,
         }
     }
-            trace,
-            iterations,
-            converged,
-            total_removed: 0,
-        }
-    }
 
     /// The default optimisation pipeline shipped with the crate.
     pub fn standard() -> Self {
@@ -210,4 +207,9 @@ impl PassManager {
     pub fn is_empty(&self) -> bool {
         self.pipeline.is_empty()
     }
+}
+
+/// Exposed for tests that want to build the default pipeline from the parts.
+pub fn dead_code_elimination() -> DeadCodeElimination {
+    DeadCodeElimination::new()
 }

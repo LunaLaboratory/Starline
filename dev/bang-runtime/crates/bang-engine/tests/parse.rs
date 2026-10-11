@@ -18,9 +18,9 @@ fn parse_hello_call() {
 fn parse_var_decl() {
     let ast = bang_engine::parse("let x = 1 + 2;").unwrap();
     match &ast[0] {
-        Stmt::VarDecl { kind, name, init } => {
+        Stmt::VarDecl { kind, target, init } => {
             assert_eq!(*kind, VarKind::Let);
-            assert_eq!(name, "x");
+            assert!(matches!(target, bang_engine::ast::BindPattern::Ident(n) if n == "x"));
             assert!(matches!(
                 init,
                 Some(Expr::Binary { op: BinOp::Add, .. })
@@ -84,7 +84,10 @@ fn parse_for_statement() {
 #[test]
 fn parse_for_in() {
     let ast = bang_engine::parse("for (const k in o) { f(k); }").unwrap();
-    assert!(matches!(&ast[0], Stmt::ForIn { name, .. } if name == "k"));
+    assert!(matches!(
+        &ast[0],
+        Stmt::ForIn { target, .. } if matches!(target, bang_engine::ast::BindPattern::Ident(n) if n == "k")
+    ));
 }
 
 #[test]
@@ -124,7 +127,12 @@ fn parse_function_expression_and_arrow() {
 fn parse_try_catch_and_throw() {
     let ast = bang_engine::parse("try { throw 1; } catch (e) { f(e); }").unwrap();
     match &ast[0] {
-        Stmt::Try { body, param, handler } => {
+        Stmt::Try {
+            body,
+            param,
+            handler,
+            finally,
+        } => {
             assert!(matches!(body[0], Stmt::Throw(_)));
             assert_eq!(param.as_deref(), Some("e"));
             assert_eq!(handler.len(), 1);
@@ -134,8 +142,17 @@ fn parse_try_catch_and_throw() {
 }
 
 #[test]
-fn finally_is_not_supported_yet() {
-    assert!(bang_engine::parse("try { f(); } finally { g(); }").is_err());
+fn finally_is_now_supported() {
+    let ast = bang_engine::parse("try { f(); } finally { g(); }").unwrap();
+    match &ast[0] {
+        Stmt::Try { finally, .. } => assert_eq!(finally.len(), 1),
+        other => panic!("unexpected: {other:?}"),
+    }
+    let ast = bang_engine::parse("try { f(); } catch (e) { g(); } finally { h(); }").unwrap();
+    match &ast[0] {
+        Stmt::Try { finally, .. } => assert_eq!(finally.len(), 1),
+        other => panic!("unexpected: {other:?}"),
+    }
 }
 
 #[test]

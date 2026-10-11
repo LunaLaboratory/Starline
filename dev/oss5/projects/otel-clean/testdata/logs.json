@@ -1,0 +1,75 @@
+{
+  "resourceLogs": [
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "checkout"}}
+        ]
+      },
+      "schemaUrl": "https://opentelemetry.io/schemas/1.24.0",
+      "scopeLogs": [
+        {
+          "scope": {
+            "name": "io.opentelemetry.example/1.2.3",
+            "version": "1.2.3"
+          },
+          "logRecords": [
+            {
+              "timeUnixNano": "1600000000000000000",
+              "observedTimeUnixNano": "1600000000000000042",
+              "severityNumber": 9,
+              "severityText": "INFO",
+              "body": {"stringValue": "handling checkout request"},
+              "attributes": [
+                {"key": "http.request.method", "value": {"stringValue": "GET"}},
+                {"key": "http.response.status_code", "value": {"intValue": "200"}}
+              ],
+              "droppedAttributesCount": 0,
+              "flags": 1,
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b7",
+              "eventName": ""
+            },
+            {
+              "timeUnixNano": "1600000000500000000",
+              "observedTimeUnixNano": "1600000000500000009",
+              "severityNumber": 17,
+              "severityText": "ERROR",
+              "body": {
+                "kvlistValue": {
+                  "values": [
+                    {"key": "error.type", "value": {"stringValue": "TimeoutError"}},
+                    {"key": "retryable", "value": {"boolValue": true}},
+                    {"key": "attempts", "value": {"intValue": "3"}}
+                  ]
+                }
+              },
+              "attributes": [],
+              "droppedAttributesCount": 1,
+              "flags": 0,
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "eee19b7ec3c1b174",
+              "eventName": "payment.declined"
+            },
+            {
+              "timeUnixNano": "0",
+              "observedTimeUnixNano": "1600000001000000000",
+              "severityNumber": 0,
+              "severityText": "",
+              "body": {
+                "arrayValue": {
+                  "values": [
+                    {"stringValue": "one"},
+                    {"stringValue": "two"}
+                  ]
+                }
+              },
+              "attributes": [],
+              "droppedAttributesCount": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

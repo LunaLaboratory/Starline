@@ -1,0 +1,16 @@
+[package]
+name = "luna-bench-stats"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+description = "Clean-room reimplementation of the statistical core of criterion 0.7.0 benchmark analysis: mean / variance / MAD / percentile (type 7) / Tukey fences / bootstrap CI / Welch t / slope with a corrected r^2."
+readme = "README.md"
+keywords = ["statistics", "benchmark", "bootstrap", "percentile", "tukey"]
+categories = ["algorithms", "development-tools", "science"]
+
+[lib]
+name = "luna_bench_stats"
+path = "src/lib.rs"
+
+[dependencies]

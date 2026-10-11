@@ -1,7 +1,7 @@
 # 05-goose
 
 - カテゴリ: A (解析) + C (評価) + セキュリティポストチャー
-- 対象: Goose — **https://github.com/aaif-goose/goose** (catalog 記載の block/goose は AAIF 移行済み)
+- 対象: Goose — https://github.com/block/goose
 - 版・commit: `3bd8520` (shallow clone、最終 commit 日 2026-10-09)
 - 確認日: 2026/10/10
 - 実行者: tsukikage (Supervisor が自解析)
@@ -67,15 +67,10 @@ Rust (`Cargo.lock` 376KB) + Node/TS デスクトップ UI。`Justfile`・`Docker
   → **権限の「検査・判定・永続化」が明確に分離**された設計
 - UI: `PermissionModal.tsx`・`PermissionSetting.tsx`・`PermissionRulesModal.tsx`・
   `ToolApprovalButtons.tsx`・`acp/permissionRequests.test.ts` → ルールベース権限と承認 UI
-- **隔離: 実装なし**。`documentation/docs/mcp/container-use-mcp.md` は外部 MCP サーバー
-  (container-use.com) を goose extension として追加する**導入手順書**であり、
-  goose 自身に隔離実装はない (独立レビュー R6 で訂正)。
-  OS ネイティブ隔離 (bwrap/seccomp/landlock) の専門クレートも名前からは検出されない。
-  ブログ "isolated development environments" (2025-06-19) は同梱されているが実装の証拠ではない
+- 隔離: `documentation/docs/mcp/container-use-mcp.md` → **コンテナ利用の MCP** として隔離を扱う
+  (ブログ "isolated development environments" 2025-06-19 も同梱)
 - OS ネイティブ隔離 (bwrap/seccomp) の専門クレートは名前からは検出されない
-- ログ: `documentation/docs/guides/logs.md` が存在 (設定手順書)。
-  キャンセル機能はこの探索では `cancellation` 系を発見できず**未確認**
-  (独立レビューの `cancellation.rs` 指摘は当方の再探索では再現せず)
+- ログ・キャンセルは未確認
 
 ## ライセンス (種別・表示義務・サブコンポーネントの注意)
 
@@ -105,7 +100,7 @@ Apache License 2.0 (`opensource.org/licenses/Apache-2.0` バッジ)。
 | 評価軸 | 所見 | 証拠 |
 |---|---|---|
 | ヘッドレス実行 | CLI + ACP サーバー | crates/goose/src/acp/server |
-| コンテナ・サンドボックス隔離 | **なし** (外部 MCP の導入手順書のみ) | documentation/docs/mcp/container-use-mcp.md |
+| コンテナ・サンドボックス隔離 | コンテナ利用 MCP として扱う。OS ネイティブ隔離は不明 | documentation/docs/mcp/container-use-mcp.md |
 | ログ | 未確認 | — |
 | キャンセル | 未確認 | — |
 | モデル選択 | `goose-providers` 抽象 + `goose-local-inference` | crates/goose-providers |
@@ -124,7 +119,7 @@ Apache License 2.0 (`opensource.org/licenses/Apache-2.0` バッジ)。
 
 **権限層の設計 (inspector / judge / store) と MCP ファーストの拡張機構を取材する価値が高い**。
 LunaLabs の作業エージェントは「権限を妥当に判定し、永続化し、説明できる」ことが求められるため、
-この 3 分割はそのまま設計参考になる。goose 自身に隔離実装はなく、goose 自身に隔離実装はなく、goose 自身に隔離実装はなく、OS レベル隔離は Codex CLI の方が重厚なので、
+この 3 分割はそのまま設計参考になる。OS レベル隔離は Codex CLI の方が重厚なので、
 **Goose は権限設計の参照 + MCP 連携の参照**として使い、エージェント本体の採用は
 比較試験で判断する。
 

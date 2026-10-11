@@ -1,0 +1,41 @@
+[package]
+name = "swcmini"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "swcmini: a small, dependency-free, clean-room TypeScript-to-JavaScript type-erasure pipeline (parser, transform, codegen) with positioned diagnostics."
+license = "MIT"
+readme = "README.md"
+keywords = ["typescript", "compiler", "type-erasure", "transpiler", "parser"]
+categories = ["compilers", "parsing"]
+
+# No external dependencies on purpose: the crate must build and test offline.
+[dependencies]
+
+[lib]
+name = "swcmini"
+path = "src/lib.rs"
+
+[[test]]
+name = "normal"
+path = "tests/normal.rs"
+
+[[test]]
+name = "parse_spans"
+path = "tests/parse_spans.rs"
+
+[[test]]
+name = "errors"
+path = "tests/errors.rs"
+
+[[test]]
+name = "boundary"
+path = "tests/boundary.rs"
+
+[[test]]
+name = "roundtrip"
+path = "tests/roundtrip.rs"
+
+[[test]]
+name = "sample"
+path = "tests/sample.rs"

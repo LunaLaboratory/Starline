@@ -29,23 +29,27 @@ dev/oss4/
 
 | ID | カテゴリ | タスク | 状態 | 優先度 | 依存 | 備考 |
 |---|---|---|---|---|---|---|
-| W1-01 | A | Playwright 解析 | READY(再投入batch2) | P2 | INDEPENDENT | reports/01-playwright-analysis.md |
+| W1-01 | A | Playwright 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/01-playwright-analysis.md (226行・1.64.0/1.65.0-next) |
 | W1-02 | A | Vitest 解析 | IN_PROGRESS(batch1) | P2 | INDEPENDENT | reports/02-vitest-analysis.md |
-| W1-03 | A | Vite 解析 | IN_PROGRESS(batch1) | P2 | INDEPENDENT | reports/03-vite-analysis.md |
-| W1-04 | A | React 解析 | READY(再投入batch2) | P2 | INDEPENDENT | reports/04-react-analysis.md |
-| W1-05 | A | Next.js 解析 | READY(再投入batch2) | P2 | INDEPENDENT | reports/05-nextjs-analysis.md |
-| W1-06 | A | Tokio 解析 | IN_PROGRESS(batch1) | P2 | INDEPENDENT | reports/06-tokio-analysis.md |
-| W1-07 | A | Criterion.rs 解析 | IN_PROGRESS(batch1) | P2 | INDEPENDENT | reports/07-criterion-analysis.md |
-| W1-08 | A | Renovate 解析 | READY(再投入batch2) | P2 | INDEPENDENT | reports/08-renovate-analysis.md (巨大repo・blob-none clone) |
-| W1-09 | Sec | Playwright セキュリティ評価 | READY(再投入batch2) | P1 | INDEPENDENT | reports/09-playwright-security.md |
-| W1-10 | Sec | Next.js セキュリティ評価 | READY(再投入batch3) | P1 | INDEPENDENT | reports/10-nextjs-security.md |
-| W1-11 | Sec | Vite セキュリティ評価 | READY(再投入batch2) | P1 | INDEPENDENT | reports/11-vite-security.md |
-| W1-12 | Sec | Renovate セキュリティ評価 | READY(再投入batch3) | P1 | INDEPENDENT | reports/12-renovate-security.md |
-| W1-13 | C | TS テスト基盤比較 | READY(再投入batch3) | P2 | INDEPENDENT | reports/13-test-runner-compare.md (clone禁止) |
-| W1-14 | C | Rust bench 比較 | READY(再投入batch3) | P2 | INDEPENDENT | reports/14-rust-bench-compare.md (clone禁止) |
-| W1-15 | C | frontend build 比較 | READY(再投入batch3) | P2 | INDEPENDENT | reports/15-frontend-build-compare.md (clone禁止) |
-| W1-16 | C | 依存更新自動化比較 | READY(再投入batch3) | P2 | INDEPENDENT | reports/16-dependency-update-compare.md (clone禁止) |
-| W2-01 | B | クリーンルームリライト候補選定 | BACKLOG | P1 | UPSTREAM_REQUIRED (W1-01..08) | Wave 1 報告後に選定 (ブリーフ草案: WAVE2-BRIEFS.md) |
+| W1-03 | A | Vite 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/03-vite-analysis.md (384行・vite 8.3.4) |
+| W1-04 | A | React 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/04-react-analysis.md (348行・react 19.3.0) |
+| W1-05 | A | Next.js 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/05-nextjs-analysis.md (279行・yoinagi v1) |
+| W1-06 | A | Tokio 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/06-tokio-analysis.md (910行・1.53.2) |
+| W1-07 | A | Criterion.rs 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/07-criterion-analysis.md (457行・r²バグ発見) |
+| W1-08 | A | Renovate 解析 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/08-renovate-analysis.md (1008行・AGPL-3.0-only) |
+| W1-09 | Sec | Playwright セキュリティ評価 | **ACCEPTED** (検証済) | P1 | INDEPENDENT | reports/09-playwright-security.md (420L・実測あり) |
+| W1-10 | Sec | Next.js セキュリティ評価 | **ACCEPTED** (検証済) | P1 | INDEPENDENT | reports/10-nextjs-security.md (244L・24 advisory 該当) |
+| W1-11 | Sec | Vite セキュリティ評価 | **ACCEPTED** (検証済) | P1 | INDEPENDENT | reports/11-vite-security.md (164L・46パス実測) |
+| W1-12 | Sec | Renovate セキュリティ評価 | **ACCEPTED** (検証済) | P1 | INDEPENDENT | reports/12-renovate-security.md (281L・21 CVE 検証) |
+| W1-13 | C | TS テスト基盤比較 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/13-test-runner-compare.md (116L・Vitest推奨) |
+| W1-14 | C | Rust bench 比較 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/14-rust-bench-compare.md (198L・criterion-rs 0.8.2 推奨) |
+| W1-15 | C | frontend build 比較 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/15-frontend-build-compare.md (210L・Astro=Vite上) |
+| W1-16 | C | 依存更新自動化比較 | **ACCEPTED** (検証済) | P2 | INDEPENDENT | reports/16-dependency-update-compare.md (182L・Dependabot推奨) |
+| W2-01 | B | Criterion 統計部 (`luna-bench-stats`) | **ACCEPTED** (Supervisor 独立検証済) | P1 | UPSTREAM_REQUIRED (W1-07) | dev/oss4/luna-bench-stats/ + reports/17 (cargo test 85/85) |
+| W2-02 | B | Tokio ミニ runtime (`luna-rt-mini`) | **ACCEPTED** (Supervisor 独立検証済) | P1 | UPSTREAM_REQUIRED (W1-06) | dev/oss4/luna-rt-mini/ + reports/19 (cargo test 59/59) |
+| W2-03 | B | Playwright selector エンジン (`luna-selector`) | **ACCEPTED** (Supervisor 独立検証済) | P1 | UPSTREAM_REQUIRED (W1-01) | dev/oss4/luna-selector/ + reports/20 (cargo test 53/53) |
+| W2-04 | B | Vitest 最小ランナー (`luna-test-mini`) | **ACCEPTED** (Supervisor 独立検証済) | P1 | UPSTREAM_REQUIRED (W1-02) | dev/oss4/luna-test-mini/ + reports/18 (44 tests・exit code 検証) |
+| W2-05 | B | React mini-hooks (`luna-mini-react`) | **ACCEPTED** (Supervisor 独立検証済) | P2 | UPSTREAM_REQUIRED (W1-04) | dev/oss4/luna-mini-react/ + reports/21 (node --test 9/9) |
 
 **運用メモ (2026-10-10 23:28 JST):** 同時16体投入は provider レート制限で全滅。
 以後は **1バッチ5体まで** (LunaLabs 既定 同時5〜8 を厳守)。

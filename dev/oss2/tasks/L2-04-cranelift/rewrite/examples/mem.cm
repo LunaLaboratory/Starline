@@ -1,0 +1,5 @@
+function main() {
+    store(2, 40);
+    store(5, 2);
+    return load(2) + load(5);
+}

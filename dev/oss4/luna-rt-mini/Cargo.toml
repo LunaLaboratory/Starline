@@ -1,0 +1,12 @@
+[package]
+name = "luna-rt-mini"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+description = "Clean-room minimal single-thread async runtime (task state machine, block_on, mpsc FIFO, hashed timer wheel) written from the Tokio 1.53.2 analysis report. Standard library only."
+readme = "README.md"
+keywords = ["async", "runtime", "single-thread", "timer-wheel", "no-std-deps"]
+categories = ["asynchronous", "no-std"]
+
+[dependencies]

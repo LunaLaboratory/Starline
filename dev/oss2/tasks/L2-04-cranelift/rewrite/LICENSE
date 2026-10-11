@@ -1,0 +1,47 @@
+MIT License
+
+Copyright (c) 2026 cranemin contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+
+## Independent implementation statement
+
+`cranemin` is an **independent, clean-room implementation** written for the
+LunaLabs OSS study of Cranelift (task L2-04, facet W).
+
+* No source file, code fragment, test case, build script or data file of
+  Cranelift (or of wasmtime, LLVM, or any other compiler) was copied,
+  translated, de-compiled or mechanically derived into this crate.
+* The crate was written from the *publicly documented* behaviour of such
+  systems plus textbook knowledge of SSA construction, instruction selection
+  and linear-scan register allocation. The concrete list of references that
+  were actually consulted is in `DESIGN-NOTES.md`.
+* Only the *shape* of the pipeline (structured IR with block parameters →
+  selection → register allocation → assemble-text emission) resembles
+  Cranelift's; every data structure, algorithm and piece of code here is this
+  project's own. Names such as `SSA`, `PHI`, `block parameter`, `linear scan`,
+  `spill`, `peephole` and `VCode` are standard compiler-engineering vocabulary
+  and are used descriptively.
+* If any similarity were found to be more than incidental, the maintainers
+  would treat it as a defect to be removed. Report it rather than shipping it.
+* This crate is not affiliated with, endorsed by, or derived from the
+  Bytecode Alliance. "Cranelift" is a trademark of its respective holders and
+  is used here only to name the project that was studied.

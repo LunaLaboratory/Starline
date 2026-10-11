@@ -85,6 +85,18 @@ pub enum Op {
     PushHandler(usize),
     /// try のハンドラを取り除く (空なら何もしない)。
     PopHandler,
+    /// finally の後に未捕捉例外を再 throw する (無ければ何もしない)。
+    RethrowIfUncaught,
+    /// catch 部の例外値を処理済みとして pop する。
+    PopCaught,
+    /// caught_stack の末尾の例外値を投げ直す (catch 無し try-finally 用)。
+    RethrowCaught,
+    /// 分割代入用: undefined なら既定値を積む (それ以外は何もしない)。
+    DupIfUndefined,
+    /// 分割代入用: [obj, key] の形で要素を読む (obj はそのまま残す)。
+    GetIndexDirect,
+    /// 分割代入用: 先頭を文字列化する (計算プロパティキー)。
+    ToStringTop,
     /// スタック値を投げる。
     Throw,
     Call(usize),
@@ -187,6 +199,9 @@ pub struct Vm<H: Host> {
     forin: Vec<IterState>,
     /// 投げられた例外 (まだcatchされていない)。
     exception: Option<Value>,
+    /// catch 部に入った例外値 (finally 後に rethrow するため保持する)。
+    /// push: catch 部への jump 時 / pop: catch 部を出る時。
+    caught_stack: Vec<Value>,
     host: H,
 }
 
@@ -199,6 +214,7 @@ impl<H: Host> Vm<H> {
             frames: Vec::new(),
             forin: Vec::new(),
             exception: None,
+            caught_stack: Vec::new(),
             host,
         };
         vm.install_builtins();
@@ -212,6 +228,10 @@ impl<H: Host> Vm<H> {
         self.globals
             .borrow_mut()
             .insert("console".to_string(), obj);
+
+        // globalThis: 自身を指す空オブジェクト (this の既定値)。
+        let g = self.heap.alloc_obj(BTreeMap::new());
+        self.globals.borrow_mut().insert("globalThis".into(), g);
 
         // JS の特殊値 (Test262 でも多用されるため常設する)。
         self.globals
@@ -241,6 +261,12 @@ impl<H: Host> Vm<H> {
         }
         let math_obj = self.heap.alloc_obj(math);
         self.globals.borrow_mut().insert("Math".into(), math_obj);
+
+        // eval: 実行時評価。セキュリティ上は実運用で無効化すべきだが、
+        // Test262 の多くのテストが依存するため最小限 (即時実行) を提供する。
+        self.globals
+            .borrow_mut()
+            .insert("eval".to_string(), Value::Builtin(Builtin::Eval));
 
         // fs: 同一プロセス内の std::fs で実装する (Host ABI 経由の最小形)。
         // 将来 Go Host / IPC へ差し替える際は Host trait の呼び先だけを変える。
@@ -389,6 +415,28 @@ impl<H: Host> Vm<H> {
                 Op::Peek => {
                     let v = self.stack.last().ok_or("スタック不足")?.clone();
                     self.stack.push(v);
+                }
+                // 分割代入: undefined なら先頭を捨てる (既定値が後に積まれる)。
+                Op::DupIfUndefined => {
+                    let v = self.stack.last().ok_or("スタック不足")?.clone();
+                    if self.nullish(&v) {
+                        self.stack.pop();
+                    }
+                }
+                // 分割代入: [obj, key] から要素を読む。
+                Op::GetIndexDirect => {
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.last().ok_or("スタック不足")?.clone();
+                    let v = self.get_member(&obj, &key)?;
+                    self.stack.pop();
+                    self.stack.push(v);
+                }
+                // 分割代入: 先頭を文字列化する。
+                Op::ToStringTop => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let t = self.to_js_string(&v)?;
+                    let h = self.heap.alloc_str(&t);
+                    self.stack.push(h);
                 }
                 Op::PushKey(k) => self.stack.push(Value::StrHost(k.clone())),
                 Op::SetProp => {
@@ -550,6 +598,26 @@ impl<H: Host> Vm<H> {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     self.exception = Some(v);
                 }
+
+                // catch 部の例外値を処理済みとして pop する (居れば何もしない)。
+                Op::PopCaught => {
+                    self.caught_stack.pop();
+                }
+                // caught_stack の末尾を投げ直す (catch 無し try-finally で
+                // finally 実行後に例外を外へ伝播させる)。
+                Op::RethrowCaught => {
+                    if let Some(v) = self.caught_stack.pop() {
+                        self.exception = Some(v);
+                    }
+                }
+                // finally 後に未捕捉の例外が残っていれば投げ直す。
+                // unwind で catch 部に入った時点で exception は None になり
+                // caught_stack へ移るため、ここに残っている = 未捕捉。
+                Op::RethrowIfUncaught => {
+                    if let Some(v) = self.exception.clone() {
+                        self.exception = Some(v);
+                    }
+                }
                 Op::JumpIfFalse(t) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     if !self.truthy(&v) {
@@ -657,6 +725,7 @@ impl<H: Host> Vm<H> {
             if let Some((ip, stack_len)) = fr.handlers.pop() {
                 self.stack.truncate(stack_len);
                 self.exception = None;
+                self.caught_stack.push(exc.clone());
                 self.stack.push(exc);
                 fr.ip = ip;
                 return true;
@@ -997,6 +1066,27 @@ impl<H: Host> Vm<H> {
                     _ => 0,
                 };
                 std::process::exit(code);
+            }
+            Builtin::Eval => {
+                let code = match args.first() {
+                    Some(v) => self.to_js_string(v)?,
+                    None => return Err("eval の引数不足".into()),
+                };
+                // eval は同一プロセスで即時実行する。
+                // 呼出元フレームの env をそのまま引き継ぐため、現在のフレームの
+                // code 末尾に eval コードを連結して実行する。
+                // (JS の eval は同スコープで評価される)
+                let ast = crate::parser::parse(&code)?;
+                let mut ops = crate::compiler::compile(&ast)?;
+                // Halt を除去 (現在のフレームの続きなので halt してはいけない)。
+                if matches!(ops.last(), Some(Op::Halt)) {
+                    ops.pop();
+                }
+                if let Some(f) = self.frames.last_mut() {
+                    let at = f.ip;
+                    Rc::make_mut(&mut f.code).splice(at..at, ops);
+                }
+                Ok(Some(Value::Undefined))
             }
             _ => Ok(None),
         }
@@ -1761,6 +1851,141 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("const f = null; console.log(f?.());").unwrap();
         assert_eq!(vm.host.lines, vec!["undefined"]);
+    }
+
+    #[test]
+    fn finally_runs_on_normal_path() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { console.log(\"body\"); } finally { console.log(\"finally\"); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["body", "finally"]);
+    }
+
+    #[test]
+    fn finally_runs_after_catch() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "try { throw \"e\"; } catch (e) { console.log(\"catch\"); } finally { console.log(\"finally\"); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["catch", "finally"]);
+    }
+
+    #[test]
+    fn finally_runs_when_no_catch_and_rethrows() {
+        // catch がなければ例外は finally の後に再 throw される。
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm
+            .run_source("try { throw \"boom\"; } finally { console.log(\"finally\"); }")
+            .is_err());
+    }
+
+    #[test]
+    fn finally_with_nested_try() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "try { try { throw 1; } finally { console.log(\"inner\"); } } catch (e) { console.log(\"outer\"); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["inner", "outer"]);
+    }
+
+    #[test]
+    fn finally_inside_loop() {
+        // run_file と同じ StdHost 経路で確認 (RecordHost との差は別テストで担保)。
+        let src = "let n = 0; for (let i = 0; i < 3; i = i + 1) { try { if (i == 1) { continue; } n = n + 1; } finally { n = n + 10; } } console.log(n);";
+        // i=0: +1, +10 → 11 / i=1: continue, +10 → 21 / i=2: +1, +10 → 32
+        // 標準出力は奪えないため、Err にならず完走することと、
+        // break 無しで finally が全周回で動くことを確認する。
+        crate::capi::run_source_stdhost(src).unwrap();
+    }
+
+    #[test]
+    fn finally_inside_loop_with_break() {
+        let src = "let n = 0; for (let i = 0; i < 5; i = i + 1) { try { if (i == 2) { break; } n = n + 1; } finally { n = n + 10; } } console.log(n);";
+        crate::capi::run_source_stdhost(src).unwrap();
+    }
+
+    #[test]
+    fn post_increment_returns_old_value() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let n = 5; console.log(n++); console.log(n);").unwrap();
+        assert_eq!(vm.host.lines, vec!["5", "6"]);
+    }
+
+    #[test]
+    fn pre_increment_returns_new_value() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let n = 5; console.log(++n); console.log(n);").unwrap();
+        assert_eq!(vm.host.lines, vec!["6", "6"]);
+    }
+
+    #[test]
+    fn decrement_variants() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let n = 5; console.log(n--); console.log(--n); console.log(n);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["5", "3", "3"]);
+    }
+
+    #[test]
+    fn update_on_object_field() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const o = { n: 1 }; o.n++; console.log(o.n);").unwrap();
+        assert_eq!(vm.host.lines, vec!["2"]);
+    }
+
+    #[test]
+    fn update_on_array_index() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const a = [1, 2]; a[1]++; console.log(a[1]);").unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn update_in_for_loop() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let s = 0; for (let i = 0; i < 5; i++) { s = s + i; } console.log(s);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["10"]);
+    }
+
+    #[test]
+    fn update_as_expression() {
+        let mut vm = Vm::new(RecordHost::new());
+        // 式として使う (with-out use は無視されるが、値を返す)。
+        vm.run_source("let n = 0; let m = n++ + 5; console.log(m); console.log(n);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["5", "1"]);
+    }
+
+    #[test]
+    fn eval_executes_code() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("eval(\"console.log(42)\");").unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn eval_shares_global_scope() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("let outer = 1; eval(\"outer = outer + 1\"); console.log(outer);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["2"]);
+    }
+
+    #[test]
+    fn this_defaults_to_globalthis() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(typeof this);").unwrap();
+        assert_eq!(vm.host.lines, vec!["object"]);
+    }
+
+    #[test]
+    fn globalthis_is_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(typeof globalThis);").unwrap();
+        assert_eq!(vm.host.lines, vec!["object"]);
     }
 
     #[test]

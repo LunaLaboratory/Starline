@@ -16,6 +16,8 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
 struct LoopCtx {
     breaks: Vec<usize>,
     continues: Vec<usize>,
+    /// 現位置から外へ出る前に実行すべき finally 本文。
+    finally_stack: Vec<Vec<Stmt>>,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -24,6 +26,7 @@ impl LoopCtx {
         Self {
             breaks: Vec::new(),
             continues: Vec::new(),
+            finally_stack: Vec::new(),
             parent: None,
         }
     }
@@ -32,6 +35,7 @@ impl LoopCtx {
         Box::new(Self {
             breaks: Vec::new(),
             continues: Vec::new(),
+            finally_stack: Vec::new(),
             parent: Some(Box::new(Self::none())),
         })
     }
@@ -59,12 +63,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_expr(e, ops, loop_ctx)?;
             ops.push(Op::Pop);
         }
-        Stmt::VarDecl { name, init, .. } => {
-            match init {
-                Some(e) => compile_expr(e, ops, loop_ctx)?,
-                None => ops.push(Op::ConstUndefined),
-            }
-            ops.push(Op::StoreVar(name.clone()));
+        Stmt::VarDecl { target, init, .. } => {
+            compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
         }
         Stmt::Assign { target, op, value } => {
             compile_assign(target, value, ops, loop_ctx, op)?;
@@ -102,7 +102,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             let mut inner = LoopCtx::nested();
-            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            inner.finally_stack = outer.finally_stack.clone();
+            inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
@@ -131,16 +133,20 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::JumpIfFalse(0));
             }
             let mut inner = LoopCtx::nested();
-            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            inner.finally_stack = outer.finally_stack.clone();
+            inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
-            patch(ops, &cont, top);
+            // continue は更新部を経由してから条件へ戻る (JS のセマンティクス)。
+            let cont_target = ops.len();
             if let Some(u) = update {
                 compile_expr(u, ops, loop_ctx)?;
                 ops.push(Op::Pop);
             }
+            patch(ops, &cont, cont_target);
             ops.push(Op::Jump(top));
             let end = ops.len();
             patch(ops, &exits, end);
@@ -148,7 +154,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::ForIn {
-            name,
+            target,
             object,
             body,
             ..
@@ -160,9 +166,13 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::ForInNext);
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
-            ops.push(Op::StoreVar(name.clone()));
+            // 分割代入 (`for (const [k,v] in o)`) にも対応。
+            compile_destructure(target, ops, loop_ctx)?;
+            ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
-            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            inner.finally_stack = outer.finally_stack.clone();
+            inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
@@ -177,7 +187,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::ForOf {
-            name,
+            target,
             iterable,
             body,
             ..
@@ -189,9 +199,13 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::ForOfNext);
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
-            ops.push(Op::StoreVar(name.clone()));
+            // 分割代入 (`for (const [k,v] of arr)`) にも対応。
+            compile_destructure(target, ops, loop_ctx)?;
+            ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
-            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            inner.finally_stack = outer.finally_stack.clone();
+            inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
@@ -225,7 +239,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut default_at = None;
             let mut starts = vec![0usize; cases.len()];
             let mut inner = LoopCtx::nested();
-            inner.parent = Some(Box::new(std::mem::replace(loop_ctx, LoopCtx::none())));
+            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            inner.finally_stack = outer.finally_stack.clone();
+            inner.parent = Some(Box::new(outer));
             for (i, c) in cases.iter().enumerate() {
                 match c {
                     SwitchCase::Default(_) => default_at = Some(i),
@@ -276,28 +292,103 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_expr(e, ops, loop_ctx)?;
             ops.push(Op::Throw);
         }
-        Stmt::Try { body, param, handler } => {
-            // 正常系: PushHandler → body → PopHandler。例外系: ハンドラが捕获してcatch本文へ。
-            let catch_ip = ops.len();
-            ops.push(Op::PushHandler(0));
-            for s2 in body {
-                compile_stmt(s2, ops, loop_ctx)?;
+        Stmt::Try {
+            body,
+            param,
+            handler,
+            finally,
+        } => {
+            let has_finally = !finally.is_empty();
+            let has_handler = !handler.is_empty() || param.is_some();
+            let mut catch_exits: Vec<usize> = Vec::new();
+
+            // try-finally 内の break/continue は finally を経由させる。
+            let saved_finally = std::mem::take(&mut loop_ctx.finally_stack);
+            if has_finally {
+                loop_ctx.finally_stack.push((*finally).clone());
             }
-            ops.push(Op::PopHandler);
-            let j = ops.len();
-            ops.push(Op::Jump(0));
-            let catch_at = ops.len();
-            patch(ops, &[catch_ip], catch_at);
-            ops.push(Op::PopHandler);
-            match param {
-                Some(name) => ops.push(Op::StoreVar(name.clone())),
-                None => ops.push(Op::Pop),
+
+            if has_handler {
+                // 正常系: PushHandler → body → PopHandler → Jump(end)
+                // 例外系: unwind が catch 部へジャンプし、例外値を積む
+                let catch_ip = ops.len();
+                ops.push(Op::PushHandler(0));
+                for s2 in body {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
+                ops.push(Op::PopHandler);
+                let j = ops.len();
+                ops.push(Op::Jump(0));
+                let catch_at = ops.len();
+                patch(ops, &[catch_ip], catch_at);
+                // --- catch 部 ---
+                ops.push(Op::PopHandler);
+                match param {
+                    Some(name) => ops.push(Op::StoreVar(name.clone())),
+                    None => ops.push(Op::Pop),
+                }
+                for s2 in handler {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
+                if has_finally {
+                    // catch 経由: finally を実行して終わる (正常系 finally へは流れ込ませない)。
+                    ops.push(Op::PopCaught);
+                    for s2 in finally {
+                        compile_stmt(s2, ops, loop_ctx)?;
+                    }
+                    catch_exits.push(ops.len());
+                    ops.push(Op::Jump(0));
+                } else {
+                    ops.push(Op::PopCaught);
+                }
+                // --- 正常系 finally ---
+                let normal_finally_at = ops.len();
+                patch(ops, &[j], normal_finally_at);
+                if has_finally {
+                    for s2 in finally {
+                        compile_stmt(s2, ops, loop_ctx)?;
+                    }
+                }
+            } else if has_finally {
+                // catch が無い try-finally: 例外を一時捕捉して finally を実行し、
+                // その後で再 throw する。これにより入れ子の外側 try へ正しく伝播する。
+                let catch_ip = ops.len();
+                ops.push(Op::PushHandler(0));
+                for s2 in body {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
+                ops.push(Op::PopHandler);
+                let j = ops.len();
+                ops.push(Op::Jump(0));
+                let catch_at = ops.len();
+                patch(ops, &[catch_ip], catch_at);
+                // --- finally 部 (例外を捕捉した状態で来る) ---
+                // 注意: ここでは PopHandler しない (unwind が既に pop 済み。
+                // 二重 pop すると外側のハンドラまで消費してしまう)。
+                for s2 in finally {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
+                // 再 throw: caught_stack の末尾を投げ直す。
+                ops.push(Op::RethrowCaught);
+                let end = ops.len();
+                patch(ops, &[j], end);
+                // --- 正常系 finally ---
+                for s2 in finally {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
+            } else {
+                // try も catch も finally も無い (実質 no-op)。
+                for s2 in body {
+                    compile_stmt(s2, ops, loop_ctx)?;
+                }
             }
-            for s2 in handler {
-                compile_stmt(s2, ops, loop_ctx)?;
+
+            loop_ctx.finally_stack = saved_finally;
+
+            let real_end = ops.len();
+            for k in catch_exits.drain(..) {
+                patch(ops, &[k], real_end);
             }
-            let end = ops.len();
-            patch(ops, &[j], end);
         }
         Stmt::Return(arg) => {
             match arg {
@@ -307,11 +398,23 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::Return(None));
         }
         Stmt::Break => {
+            let fns = loop_ctx.finally_stack.clone();
+            for f in fns.iter().rev() {
+                for s in f {
+                    compile_stmt(s, ops, loop_ctx)?;
+                }
+            }
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.breaks.push(idx);
         }
         Stmt::Continue => {
+            let fns = loop_ctx.finally_stack.clone();
+            for f in fns.iter().rev() {
+                for s in f {
+                    compile_stmt(s, ops, loop_ctx)?;
+                }
+            }
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.continues.push(idx);
@@ -359,6 +462,104 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
 /// 代入をコンパイルする。`op` が Some の場合は複合代入 (`x += v` 等)。
 /// 二重評価を避けるため、Var は LoadVar/StoreVar、Member/Index は
 /// `Compound(op)` (obj と key を VM 側で保持して読み→書く) を使う。
+/// 分割代入 (`let [a,b] = x` / `let {x} = o`) のコンパイル。
+fn compile_pattern_binding(
+    pattern: &crate::ast::BindPattern,
+    init: Option<&Expr>,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    match init {
+        Some(e) => compile_expr(e, ops, loop_ctx)?,
+        None => ops.push(Op::ConstUndefined),
+    }
+    compile_destructure(pattern, ops, loop_ctx)?;
+    ops.push(Op::Pop);
+    Ok(())
+}
+
+/// スタック上の値に対してパターンを分配する (値は Pop せず残す)。
+fn compile_destructure(
+    pattern: &crate::ast::BindPattern,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    use crate::ast::BindPattern;
+    match pattern {
+        BindPattern::Ident(name) => {
+            ops.push(Op::Peek);
+            ops.push(Op::StoreVar(name.clone()));
+        }
+        BindPattern::Default(inner, default) => {
+            // undefined なら既定値に置き換える。
+            ops.push(Op::DupIfUndefined);
+            compile_expr(default, ops, loop_ctx)?;
+            compile_destructure(inner, ops, loop_ctx)?;
+        }
+        BindPattern::Array(items) => {
+            for (i, item) in items.iter().enumerate() {
+                let Some(p) = item else { continue };
+                ops.push(Op::Peek);
+                ops.push(Op::PushKey(i.to_string()));
+                ops.push(Op::GetIndexDirect);
+                compile_destructure(p, ops, loop_ctx)?;
+                ops.push(Op::Pop);
+            }
+        }
+        BindPattern::ArrayRest(name) => {
+            ops.push(Op::Peek);
+            ops.push(Op::StoreVar(name.clone()));
+        }
+        BindPattern::Object(members) => {
+            for m in members {
+                // [src] -> [src, src] -> [src, src, key] -> GetIndexDirect で
+                // [src, src[key]] -> 分配 -> Pop で [src]
+                ops.push(Op::Peek);
+                if let Some(e) = &m.computed {
+                    compile_expr(e, ops, loop_ctx)?;
+                    ops.push(Op::ToStringTop);
+                } else if let Some(k) = &m.property {
+                    ops.push(Op::PushKey(k.clone()));
+                } else {
+                    return Err("オブジェクトパターンのキー不明".into());
+                }
+                ops.push(Op::GetIndexDirect);
+                compile_destructure(&m.target, ops, loop_ctx)?;
+                ops.push(Op::Pop);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `o.p++` / `a[i]--` 等のメンバ更新。Compound 命令で読み→書く。
+fn compile_update_member(
+    target: &AssignTarget,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+    inc: bool,
+) -> Result<(), String> {
+    let op = if inc { BinOp::Add } else { BinOp::Sub };
+    match target {
+        AssignTarget::Member { object, property } => {
+            compile_expr(object, ops, loop_ctx)?;
+            ops.push(Op::PushKey(property.clone()));
+            ops.push(Op::ConstNumber(1.0));
+            ops.push(Op::Compound(op));
+        }
+        AssignTarget::Index { object, index } => {
+            compile_expr(object, ops, loop_ctx)?;
+            compile_expr(index, ops, loop_ctx)?;
+            ops.push(Op::ConstNumber(1.0));
+            ops.push(Op::Compound(op));
+        }
+        AssignTarget::Var(_) | AssignTarget::Destructure(_) => {
+            return Err("変数の更新は Var 系で処理".into());
+        }
+    }
+    Ok(())
+}
+
 fn compile_assign(
     target: &AssignTarget,
     value: &Expr,
@@ -367,6 +568,18 @@ fn compile_assign(
     op: &Option<BinOp>,
 ) -> Result<(), String> {
     match (target, op) {
+        (AssignTarget::Destructure(pat), None) => {
+            compile_pattern_binding(pat, Some(value), ops, loop_ctx)?;
+        }
+        (AssignTarget::Destructure(_), Some(_)) => {
+            return Err("分割代入への複合代入は未対応".into());
+        }
+        (AssignTarget::Destructure(pat), None) => {
+            compile_pattern_binding(pat, Some(value), ops, loop_ctx)?;
+        }
+        (AssignTarget::Destructure(_), Some(_)) => {
+            return Err("分割代入への複合代入は未対応".into());
+        }
         (AssignTarget::Var(name), None) => {
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::StoreVar(name.clone()));
@@ -570,6 +783,41 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::Assign { target, op, value } => {
             compile_assign(target, value, ops, loop_ctx, op)?;
         }
+        Expr::Update {
+            target,
+            inc,
+            prefix,
+        } => {
+            let op = if *inc { BinOp::Add } else { BinOp::Sub };
+            match target {
+                AssignTarget::Var(name) => {
+                    if *prefix {
+                        // prefix: 新しい値を返す。
+                        // [old] -> 加算して [new] -> Peek で [new, new] ->
+                        // StoreVar が new を消費 -> new が残る。
+                        ops.push(Op::LoadVar(name.clone()));
+                        ops.push(Op::ConstNumber(1.0));
+                        ops.push(Op::Bin(op));
+                        ops.push(Op::Peek);
+                        ops.push(Op::StoreVar(name.clone()));
+                    } else {
+                        // postfix: 加算前の値を返す。
+                        // [old] -> Peek で [old, old] -> 加算して [old, new] ->
+                        // StoreVar が new を消費 -> old が残る。
+                        ops.push(Op::LoadVar(name.clone()));
+                        ops.push(Op::Peek);
+                        ops.push(Op::ConstNumber(1.0));
+                        ops.push(Op::Bin(op));
+                        ops.push(Op::StoreVar(name.clone()));
+                    }
+                }
+                _ => {
+                    compile_update_member(target, ops, loop_ctx, *inc)?;
+                }
+            }
+        }
+        // `this` は現状グローバル環境を指す (class/メソッドの this は未実装)。
+        Expr::This => ops.push(Op::LoadVar("globalThis".to_string())),
         Expr::Template(parts) => {
             for p in parts {
                 match p {

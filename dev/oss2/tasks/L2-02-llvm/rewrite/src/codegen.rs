@@ -1,4 +1,4 @@
-//! # codegen — AST to in-memory SSA IR
+//! # codegen -AST to in-memory SSA IR
 //!
 //! Two properties define this builder:
 //!
@@ -30,8 +30,11 @@ pub enum CodegenError {
     UnknownFunction(String),
     /// Call with the wrong number of arguments.
     ArityMismatch {
+        /// The callee.
         name: String,
+        /// How many parameters the callee declares.
         expected: usize,
+        /// How many arguments the call site passed.
         got: usize,
     },
     /// `var x` without an initializer.
@@ -64,8 +67,6 @@ pub struct Codegen {
     scopes: Vec<HashMap<String, Value>>,
     cur_func: usize,
     cur_block: usize,
-    /// Counter for synthesised block labels.
-    tmp: usize,
 }
 
 impl Codegen {
@@ -79,12 +80,7 @@ impl Codegen {
             scopes: vec![HashMap::new()],
             cur_func: 0,
             cur_block: 0,
-            tmp: 0,
         }
-    }
-
-    fn func(&self) -> &Function {
-        &self.module.functions[self.cur_func]
     }
 
     fn func_mut(&mut self) -> &mut Function {
@@ -93,7 +89,8 @@ impl Codegen {
 
     /// Appends `kind` to the current block and returns the value it defines.
     fn emit(&mut self, kind: Kind) -> Option<Value> {
-        self.func_mut().push_inst(self.cur_block, kind)
+        let block = self.cur_block;
+        self.func_mut().push_inst(block, kind)
     }
 
     /// Appends an opcode that always defines a value, and returns that value.
@@ -101,16 +98,31 @@ impl Codegen {
         self.emit(kind).expect("opcode defines a value")
     }
 
+    /// Creates a new block, using the bare `label` the first time and
+    /// appending a counter for each subsequent use inside the function, so a
+    /// single `if` reads as `then / else / ifcont` and a nested one as
+    /// `then1 / else1 / ifcont1`.
     fn new_block(&mut self, label: &str) -> usize {
-        let name = if self.tmp == 0 {
-            label.to_string()
-        } else {
-            format!("{label}{}", self.tmp)
-        };
-        self.tmp += 1;
+        let label = self.fresh_label(label);
         let idx = self.func_mut().blocks.len();
-        self.func_mut().blocks.push(Block::new(&name));
+        self.func_mut().blocks.push(Block::new(&label));
         idx
+    }
+
+    /// The label to use for a new block named `base`.
+    fn fresh_label(&mut self, base: &str) -> String {
+        let used = self
+            .module
+            .functions[self.cur_func]
+            .blocks
+            .iter()
+            .filter(|b| b.label == base || b.label.starts_with(&base.to_string()))
+            .count();
+        if used == 0 {
+            base.to_string()
+        } else {
+            format!("{base}{used}")
+        }
     }
 
     fn use_block(&mut self, b: usize) {
@@ -144,7 +156,7 @@ impl Codegen {
 
     // ---- entry points ----------------------------------------------------
 
-    /// Lowers a whole program.
+    /// Lowers a whole program, returning the finished module.
     pub fn run(&mut self, tops: &[TopLevel]) -> Result<Module, CodegenError> {
         // Pass 1: every prototype becomes a symbol, including externs, so the
         // body pass can resolve calls in any order (LLVM would emit
@@ -183,11 +195,21 @@ impl Codegen {
         for (idx, expr) in bodies {
             self.cur_func = idx;
             self.scopes = vec![HashMap::new()];
-            self.tmp = 0;
             let entry = self.func_mut().blocks.len();
             self.func_mut().blocks.push(Block::new("entry"));
             self.cur_block = entry;
+
+            // Parameters are values `Argument(0..n)`; bind them by name so the
+            // body can refer to them exactly like any other variable.
+            let params: Vec<String> = self.func_mut().params.clone();
+            let mut scope = HashMap::new();
+            for (i, name) in params.iter().enumerate() {
+                scope.insert(name.clone(), Value::Argument(i as u32));
+            }
+            self.scopes.push(scope);
+
             let v = self.expr(expr)?;
+            self.scopes.pop().expect("parameter scope");
             let v = match v {
                 Value::Constant(c) => {
                     // Materialise the constant so the body is never empty.
@@ -358,9 +380,117 @@ impl Codegen {
     }
 }
 
-/// Convenience: `kal` source string to IR module.
+/// Convenience: parse-ready AST to IR module. The `source` is recorded in the
+/// module's diagnostics only.
 pub fn codegen(source: &str, tops: &[TopLevel]) -> Result<Module, CodegenError> {
-    let mut cg = Codegen::new(source);
-    cg.run(tops)?;
-    Ok(cg.finish())
+    Codegen::new(source).run(tops)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ir::Block;
+
+    /// Lowers `src` and returns the module.
+    fn build(src: &str) -> Module {
+        let tops = crate::parser::parse(src).unwrap();
+        Codegen::new("t").run(&tops).unwrap()
+    }
+
+    /// Lowers `src` expecting a specific error.
+    fn err(src: &str) -> CodegenError {
+        let tops = crate::parser::parse(src).unwrap();
+        Codegen::new("t").run(&tops).unwrap_err()
+    }
+
+    #[test]
+    fn parameters_are_bound_by_name() {
+        let m = build("def f(a, b) a + b;");
+        let entry = &m.functions[0].blocks[0];
+        assert!(
+            matches!(
+                entry.insts[0].kind,
+                Kind::Add(Value::Argument(0), Value::Argument(1))
+            ),
+            "expected add of the two parameters: {entry:?}"
+        );
+    }
+
+    #[test]
+    fn block_labels_are_suffixed_per_use() {
+        // A single `if` uses the bare labels; a nested one gets a counter.
+        let m = build("def f(x) if x < 1 then 1 else if x < 2 then 2 else 3;");
+        let labels: Vec<&str> = m.functions[0].blocks.iter().map(|b| b.label.as_str()).collect();
+        assert_eq!(labels, vec!["entry", "then", "else", "ifcont", "then1", "else1", "ifcont1"]);
+    }
+
+    #[test]
+    fn every_function_body_ends_in_ret() {
+        let m = build("def f(x) if x < 1 then 1 else 2; def g(n) for i = 0, n, 1 in i;");
+        for f in &m.functions {
+            let term = f.blocks.last().and_then(|b| b.terminator());
+            assert!(
+                term.is_some(),
+                "function `{}` does not end in a terminator",
+                f.name
+            );
+        }
+    }
+
+    #[test]
+    fn a_def_may_call_a_function_defined_later() {
+        let m = build("def a(n) b(n); def b(n) n + 1;");
+        let target = m.find("b").expect("`b` must be declared");
+        let calls = m.functions[0]
+            .blocks
+            .iter()
+            .flat_map(|b| b.insts.iter())
+            .any(|i| matches!(i.kind, Kind::Call(t, _) if t == target));
+        assert!(calls);
+    }
+
+    #[test]
+    fn error_variants_carry_names() {
+        assert_eq!(err("y + 1;"), CodegenError::UnknownVariable("y".into()));
+        assert_eq!(err("def f(x) ghost(x);"), CodegenError::UnknownFunction("ghost".into()));
+        assert_eq!(
+            err("def a(x) x; def f(y) a(y, y);"),
+            CodegenError::ArityMismatch { name: "a".into(), expected: 1, got: 2 }
+        );
+        assert_eq!(err("def f(x) x; def f(y) y;"), CodegenError::DuplicateFunction("f".into()));
+    }
+
+    #[test]
+    fn zero_argument_functions_have_no_params() {
+        // A zero-argument function still has one body instruction, so its value
+        // counter starts at 0 and moves to 2 once the constant is materialised.
+        let m = build("def f() 7;");
+        assert!(m.functions[0].params.is_empty());
+        assert_eq!(m.functions[0].next_value, 2);
+        let m2 = build("def g(a, b) a + b;");
+        assert_eq!(m2.functions[0].params, vec!["a", "b"]);
+        assert_eq!(m2.functions[0].next_value, 3, "2 params + 1 body inst");
+    }
+
+    #[test]
+    fn a_constant_body_is_materialised_into_one_instruction() {
+        // A literal body would otherwise produce a block holding only `ret`,
+        // so the constant is folded into `%v1 = add i64 7, 0`. The standard
+        // pipeline folds that straight back into `ret i64 7`.
+        let m = build("def f() 7;");
+        assert_eq!(m.functions[0].next_value, 2);
+        let entry = &m.functions[0].blocks[0];
+        assert_eq!(entry.insts.len(), 2, "an `add` plus the `ret`");
+        assert!(entry.insts[0].result.is_some());
+    }
+
+    #[test]
+    fn externs_produce_no_blocks() {
+        let m = build("extern sin(x);");
+        let i = m.find("sin").unwrap();
+        assert!(m.functions[i].is_extern);
+        assert!(m.functions[i].blocks.is_empty());
+        // Sanity: the module still holds a `Block::new` for the constructor test.
+        assert_eq!(Block::new("x").label, "x");
+    }
 }

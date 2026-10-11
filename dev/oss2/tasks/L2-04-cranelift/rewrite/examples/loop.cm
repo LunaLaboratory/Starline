@@ -1,0 +1,7 @@
+// tiny driver used for eyeballing generated code during development
+function main() {
+    let mut s = 0;
+    let mut i = 1;
+    while (i <= 10) { s = s + i; i = i + 1; }
+    return s;
+}

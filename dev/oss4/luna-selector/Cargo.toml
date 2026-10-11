@@ -1,0 +1,13 @@
+[package]
+name = "luna-selector"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "A clean-room Rust subset implementation of the Playwright selector engine (CSS + text)."
+readme = "README.md"
+
+[dependencies]
+# Standard library only: no external crates.
+
+[profile.dev]
+debug = false

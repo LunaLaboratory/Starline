@@ -1,0 +1,70 @@
+# A tour of the `kal` language understood by llvmmini.
+#
+# This file is not a single program; it is a sequence of top-level items you
+# can extract and run with the CLI:
+#
+#   cargo run --example llvmmini -- -- --emit-only examples/fib.kal
+#
+# 1. functions, externs and top-level expressions
+# 2. `if/then/else` and `for`
+# 3. lexically scoped, single-assignment `var`
+# 4. recursion
+
+# ---- 1. plain arithmetic and calls -------------------------------------
+
+def plain(a, b) a + b * 2;
+
+extern some_host_function(x);
+
+plain(20, 10);          # => 40
+plain(1, plain(2, 3));  # => 11
+
+# ---- 2. conditionals and loops ----------------------------------------
+
+def sign(x) if x < 0 then 0 - 1 else if 0 < x then 1 else 0;
+
+def count_to(n) for i = 0, n, 1 in i + count_to_aux(i);
+
+def count_to_aux(i) i;
+
+count_to(10);           # => 10 (the last `i`, i.e. 9, plus 1)
+
+def sum_to(n) if n < 1 then 0 else n + sum_to(n - 1);
+
+sum_to(100);            # => 5050
+
+def gauss(n) for i = 1, n, 1 in i;
+
+gauss(100);             # => 100 (the last induction value, not the sum)
+
+# ---- 3. nested control flow --------------------------------------------
+
+def fib(n) if n < 2 then n else fib(n - 1) + fib(n - 2);
+
+fib(20);                # => 6765
+
+def ackermann(m, n)
+  if m < 1 then n + 1
+  else if n < 1 then ackermann(m - 1, 1)
+  else ackermann(m - 1, ackermann(m, n - 1));
+
+ackermann(2, 3);        # => 9
+
+# ---- 4. scoping --------------------------------------------------------
+
+def shadow(x) var x = x + 1, x = x * 2 in x;
+
+shadow(4);              # => 10: the inner `x*2` sees the binding just made
+
+def warped(x)
+  if x < 0 then
+    for i = 0, 10, 2 in i * 100
+  else
+    var a = x, b = a * a in a + b;
+
+warped(3);              # => 12
+warped(0 - 1);          # => 800
+
+# ---- 5. an expression that is purely constant after optimisation -------
+
+var a = 2, b = 3, c = a * b in a + b + c;   # => 11

@@ -30,6 +30,7 @@
   - 例外: `PushHandler(ip)` / `PopHandler` / `Throw` (フレームごとにハンドラ列を持ち、例外時はスタック位置を巻き戻してcatch本文へ)
   - for-in: `ForInInit` / `ForInNext` / `ForInEnd` (反復子はVM側のスタックで保持)
   - オブジェクト・配列: `Peek` / `PushKey` / `SetProp` / `SetIndex` / `GetIndex` / `NewArray` / `NewObject` / `Concat`
+  - 分割代入: `DupIfUndefined` / `GetIndexDirect` / `ToStringTop`
   - 単項・比較: `Not` / `Neg` / `Typeof` / `Le` / `Ge` / `StrictEq` / `StrictNe`
   - 呼出: `GetProp` / `Call` / `MakeFunction` (組み込みメソッドは `Value::Method` でレシーバ保持)
 - 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、try/catch、async/await、モジュール解決、for 系。

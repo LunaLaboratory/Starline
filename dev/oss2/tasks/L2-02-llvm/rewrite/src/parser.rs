@@ -1,4 +1,4 @@
-//! # parser — recursive descent parser for the `kal` toy language
+//! # parser - recursive descent parser for the `kal` toy language
 //!
 //! The grammar over binary operators is handled with precedence climbing, which
 //! keeps `<` looser than `+`/`-` looser than `*`/`/` without writing out one
@@ -11,7 +11,9 @@ use std::fmt;
 /// Parsing failed. `line` is 1-based.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParseError {
+    /// 1-based source line the failure was detected on.
     pub line: usize,
+    /// Human-readable explanation.
     pub message: String,
 }
 
@@ -97,15 +99,26 @@ impl Parser {
             self.bump();
             let proto = self.prototype()?;
             let body = self.expr()?;
+            self.optional_semicolon();
             Ok(TopLevel::Def { proto, body })
         } else if self.is_keyword("extern") {
             self.bump();
             let proto = self.prototype()?;
+            self.optional_semicolon();
             Ok(TopLevel::Extern(proto))
         } else {
             let e = self.expr()?;
             self.eat_sym(';')?;
             Ok(TopLevel::Expr(e))
+        }
+    }
+
+    /// A `;` is required after a top-level *expression* (so a REPL knows where
+    /// the expression ends) but only tolerated after `def` and `extern`, whose
+    /// bodies are already self-delimiting.
+    fn optional_semicolon(&mut self) {
+        if *self.peek() == Tok::Sym(';') {
+            self.bump();
         }
     }
 
@@ -130,7 +143,8 @@ impl Parser {
     // ---- expressions -----------------------------------------------------
 
     fn expr(&mut self) -> Result<Expr, ParseError> {
-        self.bin_rhs(0, self.primary()?)
+        let primary = self.primary()?;
+        self.bin_rhs(0, primary)
     }
 
     /// Precedence climbing: `min_prec` is the smallest binding power still
@@ -149,8 +163,9 @@ impl Parser {
                 return Ok(lhs);
             }
             self.bump();
+            let primary = self.primary()?;
             // `prec + 1` makes the operators left associative.
-            let rhs = self.bin_rhs(op.precedence() + 1, self.primary()?)?;
+            let rhs = self.bin_rhs(op.precedence() + 1, primary)?;
             lhs = Expr::Binary(op, Box::new(lhs), Box::new(rhs));
         }
     }

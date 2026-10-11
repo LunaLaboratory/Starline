@@ -1,0 +1,35 @@
+[
+  {
+    "name": "cpu-high-web-1",
+    "datasource": "cpu",
+    "match": {"host": "web-1"},
+    "labels": {"team": "infra", "severity": "page"},
+    "condition": {"field": "value", "reducer": "last", "comparison": "gt", "threshold": 0.8},
+    "for": "1m",
+    "noData": "alerting",
+    "error": "alerting"
+  },
+  {
+    "name": "cpu-high-web-2",
+    "datasource": "cpu",
+    "match": {"host": "web-2"},
+    "labels": {"team": "infra"},
+    "condition": {"field": "value", "reducer": "last", "comparison": "gt", "threshold": 0.8},
+    "for": "1m",
+    "noData": "normal"
+  },
+  {
+    "name": "all-hosts-hot",
+    "datasource": "cpu",
+    "labels": {"team": "infra"},
+    "condition": {"reducer": "avg", "comparison": "gte", "threshold": 0.5}
+  },
+  {
+    "name": "memory-low",
+    "datasource": "memory",
+    "labels": {"team": "infra"},
+    "condition": {"field": "used_percent", "reducer": "last", "comparison": "lt", "threshold": 20},
+    "for": "30s",
+    "noData": "keep_last"
+  }
+]

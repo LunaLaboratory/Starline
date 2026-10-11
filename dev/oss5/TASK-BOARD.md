@@ -45,6 +45,15 @@
 | MOB-B1 | Docker/Moby | BACKLOG | UPSTREAM: MOB-A1 | `dev/oss5/projects/moby-clean/` |
 | NIX-B1 | Nix | BACKLOG | UPSTREAM: NIX-A1 | `dev/oss5/projects/nix-clean/` |
 
+### Wave 2 バッチ2 結果 (2026/10/11・Supervisor 検証済み)
+
+| ID | プロジェクト | files | 検証 |
+|---|---|---|---|
+| OTL-B1 | `projects/otel-clean/` | 31 | `go build` OK・`go test` OK |
+| PRO-B1 | `projects/prometheus-clean/` | 26 | 同上 (scrape 骨格は未実装・非目標として明記) |
+| GRA-B1 | `projects/grafana-clean/` | 27 | 同上 (53 テスト) |
+| SEM-B1 | `projects/semgrep-clean/` | 補完中 | 中断からの補完作業中 |
+
 `B2` (第2コンポーネント分割・テストスイート) は B1 のスコープが大きい OSS に限って追加する。
 Grafana は **AGPL-3.0**・Semgrep・Nix は **LGPL-2.1** のため copyleft 伝播を扱い方が分かれる。
 ライセンス方針の確認前に統合はしない (母方針 §5.3)。

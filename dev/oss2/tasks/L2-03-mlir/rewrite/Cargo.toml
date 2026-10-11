@@ -1,0 +1,19 @@
+[package]
+name = "mlirmini"
+version = "0.1.0"
+edition = "2021"
+description = "mlirmini: a clean-room, MLIR-inspired IR core with dialect registry, toy dialect 'toycalc', text round-trip, verifier and a pattern-rewrite driver. Independent implementation; NOT derived from LLVM/MLIR sources."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "mlirmini"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mlirmini"
+path = "src/main.rs"
+
+[profile.test]
+# Keep the debug (default) profile so panics show useful diagnostics.

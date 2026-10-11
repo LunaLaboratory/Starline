@@ -528,3 +528,8 @@
 | 2026/10/12/(utc+9)/09/20:00 | subaru | M3 (Kernel A RT コア) 実装・QEMU検証OK。LAPIC timer PIT較定(1.0GHz)+周期1kHz・固定優先度プリエンプティブスケジューラ・タスク初期枠+全レジスタ保存のコンテキスト切替・周期解放(period/budget)・overrun/miss/switches統計 | ok |
 | 2026/10/12/(utc+9)/09:20:00 | subaru | M3デバッグ (重要): (1) GRUB後も8259がLINT0 EXTINTで配信→LAPIC EOIだけではISR残で再配信ループ。PIC mask+PIC EOIで解決 (2) エラーコード付きベクタ(8,10-14,17-21)はiretqまでにadd $8で捨てる(同一スタブだと停止) (3) タイマISR中のprintはCPU再入深度ロックで自己デッドロック回避 (4) タスク初期枠はISR枠と同一レイアウト(fp+128=rip)。オフ8で#GP (5) LAPIC divideは較定と同値(/1)。/16だと周期16倍 (6) TCGは反復が遅く監視統計はティック基準に | ok |
 | 2026/10/12/(utc+9)/09:20:00 | subaru | dev/comet nested repo に M3 を commit (fb01ed3)。親repoのrebase状態は他セッション管理のため購入ツリー追記のみ | planned |
+| 2026/10/12/(utc+9)/00/20/00 | asagiri | branch subworker5 assigned by user. created at ea90180. shared-worktree switches by other sessions (hisui stash + branch change) removed my tracked files from the worktree; recovered via temp-index (GIT_INDEX_FILE) commits d1a9d58/c5a0c4f on subworker5. shared index/worktree left untouched; other sessions' uncommitted files backed up and restored intact | ok |
+| 2026/10/12/(utc+9)/00/25/00 | asagiri | wave2 batch2: OTL(31 files)/PRO(26)/GRA(27) projects supervisor-verified (go build+go test pass, ran independently). ACCEPTANCE-LOG updated. remaining: KUB(retry)/MOB/NIX dispatched; SEM completion pending | in_progress |
+<!-- MARKER-ASAGIRI-BRANCH-20261012 -->
+
+| 2026/10/12/(utc+9)/03/20/00 | natsune | 分割代入を完全実装: 配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・`[a]=x`/`({x}=o)`代入文・計算プロパティ。他セッションの巻き戻し事故から finally/++/--/this/eval を git(b0fa255) 参照で復旧したうえで適用。debug 6件 (for-head重複定義・オブジェクトパターンのstack順序・MaybeDefault識別子対応等)。cargo test 113/113、spec 3件PASS、e2e 7例一致 | ok |

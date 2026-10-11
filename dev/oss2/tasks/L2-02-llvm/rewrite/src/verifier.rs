@@ -1,4 +1,4 @@
-//! # verifier — a structural subset of an IR verifier
+//! # verifier - a structural subset of an IR verifier
 //!
 //! What is checked, per function with a body:
 //!
@@ -9,8 +9,8 @@
 //!   arguments passed by the branch,
 //! * every call target exists and the call has the right arity,
 //! * every value id is unique and below the function's value counter,
-//! * every operand is *defined* — a parameter id below the parameter count, a
-//!   block-argument id declared by some block, or an instruction result — and
+//! * every operand is *defined* - a parameter id below the parameter count, a
+//!   block-argument id declared by some block, or an instruction result - and
 //!   the definition **dominates** the use (including the intra-block ordering
 //!   case, where the defining instruction must precede the using one).
 //!
@@ -20,6 +20,7 @@
 //!
 //! Deliberately *not* checked: type consistency (there is only `i64`), and
 //! anything from the taller stack (memory SSA, convergence, GC invariants).
+//! Module-level checks are limited to duplicate function names.
 
 use crate::ir::{Function, Kind, Module, Value};
 use std::collections::HashMap;
@@ -51,7 +52,7 @@ pub fn verify_module(module: &Module) -> VerifyResult {
     finish(errors)
 }
 
-/// Verifies one function. `module` is needed to check call targets and arity.
+/// Verifies one function. `module` is needed to resolve call targets.
 pub fn verify_function(module: &Module, func: &Function) -> VerifyResult {
     let mut errors = Vec::new();
 
@@ -84,10 +85,20 @@ pub fn verify_function(module: &Module, func: &Function) -> VerifyResult {
     }
 
     // --- value ids: unique, and inside the id space ----------------------
+    // Collected by iterating, not via `def_sites`, because that returns a
+    // `HashMap` keyed by id and so would silently collapse a duplicate.
     let defs = func.def_sites();
     let arg_sites = func.block_arg_sites();
-    let mut all_ids: Vec<u32> = defs.keys().copied().collect();
-    all_ids.extend(arg_sites.keys().copied());
+    let mut all_ids: Vec<u32> = func
+        .blocks
+        .iter()
+        .flat_map(|b| b.args.iter().copied())
+        .collect();
+    all_ids.extend(
+        func.blocks
+            .iter()
+            .flat_map(|b| b.insts.iter().filter_map(|i| i.result)),
+    );
     all_ids.sort_unstable();
     for pair in all_ids.windows(2) {
         if pair[0] == pair[1] {
@@ -114,7 +125,8 @@ pub fn verify_function(module: &Module, func: &Function) -> VerifyResult {
                     errors.push(format!("block {bi}: terminator must not define a value"));
                 }
             }
-            check_terminator(module, func, bi, inst, &mut errors);
+            check_call(module, func, bi, inst, &mut errors);
+            check_branches(func, bi, inst, &mut errors);
         }
         if b.terminator().is_none() {
             errors.push(format!(
@@ -128,45 +140,55 @@ pub fn verify_function(module: &Module, func: &Function) -> VerifyResult {
     let doms = dominators(func);
     for (bi, b) in func.blocks.iter().enumerate() {
         for (ii, inst) in b.insts.iter().enumerate() {
-            for_operand(&inst.kind, |v, role| {
-                check_use(func, &defs, &arg_sites, &doms, bi, ii, v, role, &mut errors)
-            });
+            let ctx = UseCtx {
+                func,
+                defs: &defs,
+                arg_sites: &arg_sites,
+                doms: &doms,
+                block: bi,
+                index: ii,
+            };
+            for_operand(&inst.kind, |v, role| check_use(&ctx, v, role, &mut errors));
         }
     }
 
     finish(errors)
 }
 
+/// Everything `check_use` needs to validate one operand, bundled so the
+/// signature stays under the argument clippy limit *and* the call site is
+/// readable.
+struct UseCtx<'a> {
+    func: &'a Function,
+    defs: &'a HashMap<u32, (usize, usize)>,
+    arg_sites: &'a HashMap<u32, usize>,
+    doms: &'a [Vec<bool>],
+    block: usize,
+    index: usize,
+}
+
 /// Validates a single value use at block `bi`, instruction `ii`.
-fn check_use(
-    func: &Function,
-    defs: &std::collections::HashMap<u32, (usize, usize)>,
-    arg_sites: &std::collections::HashMap<u32, usize>,
-    doms: &[Vec<bool>],
-    bi: usize,
-    ii: usize,
-    v: Value,
-    role: &str,
-    errors: &mut Vec<String>,
-) {
+fn check_use(c: &UseCtx<'_>, v: Value, role: &str, errors: &mut Vec<String>) {
+    let bi = c.block;
+    let ii = c.index;
     match v {
         Value::Constant(_) => {}
         Value::Argument(id) => {
             // The entry block dominates every block, so parameters are always
             // in scope; only the id range needs checking.
-            if id as usize >= func.params.len() {
+            if id as usize >= c.func.params.len() {
                 errors.push(format!(
                     "block {bi}: {role} references parameter %v{id} of a function with {}",
-                    func.params.len()
+                    c.func.params.len()
                 ));
             }
         }
-        Value::BlockArg(id) => match arg_sites.get(&id) {
+        Value::BlockArg(id) => match c.arg_sites.get(&id) {
             Some(&db) => {
-                if !dominated(doms, db, bi) {
+                if !dominated(c.doms, db, bi) {
                     errors.push(format!(
                         "block {bi}: {role} uses block argument %v{id} of `{}`, which does not dominate it",
-                        func.blocks[db].label
+                        c.func.blocks[db].label
                     ));
                 }
             }
@@ -174,7 +196,7 @@ fn check_use(
                 "block {bi}: {role} references undefined block argument %v{id}"
             )),
         },
-        Value::InstResult(id) => match defs.get(&id) {
+        Value::InstResult(id) => match c.defs.get(&id) {
             Some(&(db, di)) => {
                 if db == bi {
                     if di >= ii {
@@ -182,10 +204,10 @@ fn check_use(
                             "block {bi}: {role} uses %v{id} at index {ii}, before it is defined at index {di}"
                         ));
                     }
-                } else if !dominated(doms, db, bi) {
+                } else if !dominated(c.doms, db, bi) {
                     errors.push(format!(
                         "block {bi}: {role} uses %v{id} defined in `{}`, which does not dominate it",
-                        func.blocks[db].label
+                        c.func.blocks[db].label
                     ));
                 }
             }
@@ -196,36 +218,36 @@ fn check_use(
     }
 }
 
-/// Branch target, arity and block-argument-count checks for one instruction.
-fn check_terminator(module: &Module, func: &Function, bi: usize, inst: &crate::ir::Inst, errors: &mut Vec<String>) {
-    match &inst.kind {
-        Kind::Br(dest, args) => {
-            check_branch(func, bi, dest, args, "branch", errors);
-        }
-        Kind::CondBr(_, t, targs, f, fargs) => {
-            check_branch(func, bi, t, targs, "true-branch", errors);
-            check_branch(func, bi, f, fargs, "false-branch", errors);
-        }
-        Kind::Call(target, args) => match module.functions.get(*target) {
-            None => errors.push(format!("block {bi}: call to invalid function {target}")),
-            Some(f) => {
-                if f.params.len() != args.len() {
-                    errors.push(format!(
-                        "block {bi}: call to `{}` passes {} argument(s) but its arity is {}",
-                        f.name,
-                        args.len(),
-                        f.params.len()
-                    ));
-                }
+/// Call target and arity check.
+fn check_call(module: &Module, func: &Function, bi: usize, inst: &crate::ir::Inst, errors: &mut Vec<String>) {
+    let Kind::Call(target, args) = &inst.kind else {
+        return;
+    };
+    let _ = func;
+    match module.functions.get(*target) {
+        None => errors.push(format!("block {bi}: call to invalid function {target}")),
+        Some(f) => {
+            if f.params.len() != args.len() {
+                errors.push(format!(
+                    "block {bi}: call to `{}` passes {} argument(s) but its arity is {}",
+                    f.name,
+                    args.len(),
+                    f.params.len()
+                ));
             }
-        },
-        Kind::Ret(_)
-        | Kind::Add(..)
-        | Kind::Sub(..)
-        | Kind::Mul(..)
-        | Kind::SDiv(..)
-        | Kind::SRem(..)
-        | Kind::ICmp(..) => {}
+        }
+    }
+}
+
+/// Branch target validity and block-argument-count match.
+fn check_branches(func: &Function, bi: usize, inst: &crate::ir::Inst, errors: &mut Vec<String>) {
+    if let Kind::Br(dest, args) = &inst.kind {
+        check_branch(func, bi, dest, args, "branch", errors);
+        return;
+    }
+    if let Kind::CondBr(_, t, ta, f, fa) = &inst.kind {
+        check_branch(func, bi, t, ta, "true-branch", errors);
+        check_branch(func, bi, f, fa, "false-branch", errors);
     }
 }
 
@@ -273,7 +295,15 @@ pub fn dominators(func: &Function) -> Vec<Vec<bool>> {
     if n == 0 {
         return Vec::new();
     }
-    let mut dom = vec![vec![false; n]; n];
+    // Non-entry blocks must start from the UNIVERSAL set, not the empty set.
+    // Starting from empty admits the empty set as a fixpoint of
+    // `dom[b] = (cap over preds p of dom[p]) | {b}`, and the loop then
+    // converges to a dominator relation far too small -- which would make the
+    // verifier reject perfectly valid IR, including everything the code
+    // generator emits. This was a real bug, caught by the nested-loop test.
+    let mut dom = vec![vec![true; n]; n];
+    // Entry: only itself dominates it.
+    dom[0].fill(false);
     dom[0][0] = true;
 
     let preds = func.predecessors();
@@ -350,5 +380,98 @@ impl std::error::Error for VerifyErrors {}
 impl From<Vec<String>> for VerifyErrors {
     fn from(v: Vec<String>) -> Self {
         VerifyErrors(v)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ir::{Block, Inst};
+
+    /// A `define i64 @f(x) { <body> }` module.
+    fn one_fn(body: impl FnOnce(&mut Function, &mut Block)) -> Module {
+        let mut f = Function::new("f", vec!["x".to_string()]);
+        let mut entry = Block::new("entry");
+        body(&mut f, &mut entry);
+        f.blocks.push(entry);
+        Module {
+            source: "test".into(),
+            functions: vec![f],
+        }
+    }
+
+    fn ret(v: Value) -> impl FnOnce(&mut Function, &mut Block) {
+        move |_f, b| b.insts.push(Inst {
+            result: None,
+            kind: Kind::Ret(v),
+        })
+    }
+
+    #[test]
+    fn a_well_formed_function_is_accepted() {
+        verify_module(&one_fn(ret(Value::Argument(0)))).unwrap();
+    }
+
+    #[test]
+    fn a_missing_terminator_is_reported() {
+        let m = one_fn(|f, b| {
+            f.alloc_value();
+            b.insts.push(Inst {
+                result: Some(1),
+                kind: Kind::Add(Value::Argument(0), Value::Constant(1)),
+            });
+            f.next_value = 4;
+        });
+        let errs = verify_module(&m).unwrap_err();
+        assert!(errs.iter().any(|e| e.contains("terminator")), "{errs:?}");
+    }
+
+    #[test]
+    fn dominance_is_transitive_through_a_ladder() {
+        // b0 -> b1 -> b2; a value defined in b0 is used in b2.
+        let mut f = Function::new("f", vec![]);
+        let mut b0 = Block::new("entry");
+        let mut b1 = Block::new("mid");
+        let mut b2 = Block::new("end");
+        let kid = f.alloc_value();
+        b0.insts.push(Inst {
+            result: Some(kid),
+            kind: Kind::Add(Value::Constant(1), Value::Constant(2)),
+        });
+        b0.insts.push(Inst {
+            result: None,
+            kind: Kind::Br(1, vec![]),
+        });
+        b1.insts.push(Inst {
+            result: None,
+            kind: Kind::Br(2, vec![]),
+        });
+        b2.insts.push(Inst {
+            result: None,
+            kind: Kind::Ret(Value::InstResult(kid)),
+        });
+        f.blocks.extend([b0, b1, b2]);
+        let m = Module {
+            source: "t".into(),
+            functions: vec![f],
+        };
+        verify_module(&m).expect("a transitive dominator must be accepted");
+    }
+
+    #[test]
+    fn an_undefined_value_is_reported() {
+        let m = one_fn(ret(Value::InstResult(999)));
+        let errs = verify_module(&m).unwrap_err();
+        assert!(errs.iter().any(|e| e.contains("undefined value")), "{errs:?}");
+    }
+
+    #[test]
+    fn verify_errors_implement_display_and_error() {
+        let m = one_fn(|_f, _b| {});
+        let errs = verify_module(&m).unwrap_err();
+        let block = VerifyErrors::from(errs);
+        assert!(!block.to_string().is_empty());
+        let e: Box<dyn std::error::Error> = Box::new(block);
+        assert!(!e.to_string().is_empty());
     }
 }

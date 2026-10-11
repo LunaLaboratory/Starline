@@ -1,0 +1,20 @@
+[package]
+name = "cranemin"
+version = "0.1.0"
+edition = "2021"
+description = "cranemin: a tiny, self-contained x86-64 code generator (clean-room educational design; structure inspired by Cranelift)"
+license = "MIT"
+readme = "README.md"
+publish = false
+
+[lib]
+name = "cranemin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cranemin"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2
+debug = false

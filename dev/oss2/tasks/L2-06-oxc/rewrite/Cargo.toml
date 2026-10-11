@@ -1,0 +1,18 @@
+[package]
+name = "oxcmini"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "oxcmini: clean-room mini JavaScript bump arena + hand-written parser + linter (study implementation)"
+publish = false
+
+[lib]
+name = "oxcmini"
+path = "src/lib.rs"
+
+[[bin]]
+name = "oxcmini"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2

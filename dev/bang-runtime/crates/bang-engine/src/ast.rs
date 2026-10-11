@@ -5,7 +5,8 @@ pub enum Stmt {
     Expression(Expr),
     VarDecl {
         kind: VarKind,
-        name: String,
+        /// 単一名 (`let x`) または分割代入 (`let [a,b]` / `let {x}`)。
+        target: BindPattern,
         init: Option<Expr>,
     },
     /// 代入 (`x = v` / `o.p = v` / `a[0] = v`)。
@@ -35,14 +36,14 @@ pub enum Stmt {
     /// `for (k in obj) body`
     ForIn {
         decl: VarKind,
-        name: String,
+        target: BindPattern,
         object: Expr,
         body: Vec<Stmt>,
     },
     /// `for (v of iterable) body` (配列・文字列・オブジェクトの値)
     ForOf {
         decl: VarKind,
-        name: String,
+        target: BindPattern,
         iterable: Expr,
         body: Vec<Stmt>,
     },
@@ -67,17 +68,21 @@ pub enum Stmt {
     Continue,
     /// `throw expr;`
     Throw(Expr),
-    /// `try { ... } catch (e) { ... }` (finally は未実装)。
+    /// `try { ... } catch (e) { ... } [finally { ... }]`
+    /// finally 本文は正常・例外どちらの経路でも実行される。
     Try {
         body: Vec<Stmt>,
         param: Option<String>,
         handler: Vec<Stmt>,
+        finally: Vec<Stmt>,
     },
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum AssignTarget {
     Var(String),
+    /// 分割代入 (`[a, b] = arr` / `{x} = obj`)
+    Destructure(BindPattern),
     /// `o.p`
     Member {
         object: Box<Expr>,
@@ -88,6 +93,32 @@ pub enum AssignTarget {
         object: Box<Expr>,
         index: Box<Expr>,
     },
+}
+
+/// 分割代入の束縛パターン。
+/// `[a, b]` / `{x, y: z}` / `[a, ...rest]` / `{x: {y}}` 等を表現する。
+#[derive(Debug, Clone, PartialEq)]
+pub enum BindPattern {
+    /// 単一の識別子 (`a`)
+    Ident(String),
+    /// 配列パターン (`[a, b]`)。要素はパターン、または穴 (None)。
+    Array(Vec<Option<BindPattern>>),
+    /// 配列パターンの rest 要素 (`...rest`)
+    ArrayRest(String),
+    /// オブジェクトパターン (`{a, b: c}`)
+    Object(Vec<ObjectBindMember>),
+    /// 既定値付き (`a = 1`)
+    Default(Box<BindPattern>, Box<Expr>),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ObjectBindMember {
+    /// 読み出すプロパティ名。None の場合は計算キー。
+    pub property: Option<String>,
+    /// 計算プロパティ (`[expr]: p`)。
+    pub computed: Option<Box<Expr>>,
+    /// 束縛先のパターン。
+    pub target: BindPattern,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -136,6 +167,14 @@ pub enum Expr {
     Object(Vec<ObjectProp>),
     /// テンプレートリテラル `` `a${x}b` ``
     Template(Vec<TemplatePart>),
+    /// インクリメント/デクリメント。prefix なら加算後の値、postfix なら加算前の値を返す。
+    Update {
+        target: AssignTarget,
+        inc: bool,
+        prefix: bool,
+    },
+    /// `this` (現状はグローバルオブジェクト相当)。
+    This,
     /// 代入式 (`x = v` / `x += v`)。式位置 (for の更新部など) でも現れる。
     Assign {
         target: AssignTarget,

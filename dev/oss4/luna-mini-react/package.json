@@ -1,0 +1,20 @@
+{
+  "name": "luna-mini-react",
+  "version": "0.1.0",
+  "description": "A minimal, dependency-free React-like hooks + reconciler subset (useState/useEffect/useMemo/useRef, minimal diff rendering, 5ms yield scheduler). Clean-room implementation; spec source: dev/oss4/reports/04-react-analysis.md.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": "./src/reconciler.ts"
+  },
+  "scripts": {
+    "test": "node --test-reporter=tap --test \"tests/*.test.ts\"",
+    "test:spec": "node --test-reporter=spec --test \"tests/*.test.ts\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

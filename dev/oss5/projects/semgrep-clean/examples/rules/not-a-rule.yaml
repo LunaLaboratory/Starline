@@ -1,0 +1,11 @@
+# This example rule file is intentionally wrong in three ways, so that the
+# loader error messages can be seen. Run:
+#
+#   semgrepclean --rules examples/rules/not-a-rule.yaml examples/src
+rules:
+  - id: a-rule-with-a-typo
+    message: the field names are exact
+    severity: HIGH          # ERROR, WARNING and INFO are the only levels
+    languages: [javascript] # python is the only language implemented
+    pattern: |
+      eval(...)

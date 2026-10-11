@@ -1,0 +1,45 @@
+# Small inputs the tests use. Keep the lines short and the results exact.
+
+2 + 3 * 4;
+(2 + 3) * 4;
+10 / 3;
+7 < 9;
+9 < 7;
+1 - 2 - 3;
+2 * 3 * 4;
+
+var x = 5 in x * x;
+var x = 5, y = x + 1 in x * y;
+var a = 1, b = a + 1, c = b + 1 in a + b + c;
+
+if 0 then 111 else 222;
+if 3 then 111 else 222;
+if 2 < 3 then 10 else 20;
+
+for i = 1, 5, 1 in i * i;
+for i = 0, 10, 3 in i;
+for i = 5, 1, 1 in i;
+for i = 0, 5, 1 in var t = i * 2 in t;
+
+var a = 1 in var b = 2 in var c = 3 in a + b + c;
+
+def id(x) x;
+id(41) + 1;
+def inc(x) x + 1;
+def twice(x) inc(inc(x));
+twice(5);
+def add3(a, b, c) a + b + c;
+add3(1, 2, 3);
+
+def fib(n) if n < 2 then n else fib(n - 1) + fib(n - 2);
+fib(18);
+
+def fact(n) if n < 2 then 1 else n * fact(n - 1);
+fact(10);
+
+def gcd(a, b) if b < 1 then a else gcd(b, a - b * (a / b));
+gcd(1071, 462);
+
+# wrapping arithmetic (i64 semantics)
+9223372036854775807 + 1;
+0 - 1 < 0;

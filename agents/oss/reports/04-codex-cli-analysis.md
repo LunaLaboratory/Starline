@@ -72,9 +72,6 @@ ChatGPT アカウントまたは API キーが必要と推定されるが**未�
 
 Apache License 2.0 + `NOTICE` 同梱 (Apache の帰属要件を満たす構成)。
 派生物可。変更ファイルの明示が必要。npm ラッパー側 (`codex-cli`) の依存も要確認。
-**注意 (独立レビュー R5 で追加)**: `third_party/voice/licenses/LGPL-2.1.txt` が存在する。
-音声 (GStreamer/GLib 系) のサブコンポーネントに **LGPL-2.1** が含まれ、ルート NOTICE には未記載。
-音声機能を同梱する場合は LGPL の義務 (再配布時のソース提供等) が発生する。未使用なら同梱しない。
 
 ## 保守状況 (最終リリース・commit 頻度・contributor 数・issue 対応)
 
@@ -100,7 +97,7 @@ Apache License 2.0 + `NOTICE` 同梱 (Apache の帰属要件を満たす構成)�
 | コンテナ・サンドボックス隔離 | **3 OS ネイティブ隔離 (bwrap/seatbelt/windows-sandbox)** | linux-sandbox, sandboxing, windows-sandbox-rs |
 | ログ | 未確認 | — |
 | キャンセル | 未確認 | — |
-| モデル選択 | **マルチプロバイダ** (ollama/lmstudio 等を含む) | codex-rs/config/src/config_toml.rs, cli/src/doctor.rs |
+| モデル選択 | login/auth + backend-client (OpenAI 系が前提) | login/src/auth |
 | GitHub 連携 | 未確認 | — |
 | 利用料金 | OSS は無料。ChatGPT/API は課金 | 未検証 |
 | 権限制御 | **最も重厚** (permissions.rs + approvals + guardian) | 上記 |

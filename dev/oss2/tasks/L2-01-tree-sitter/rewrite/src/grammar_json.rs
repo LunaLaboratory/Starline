@@ -45,20 +45,8 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
         .to_string();
 
     // -- terminals --------------------------------------------------------
-    let mut terminals = Vec::new();
+    let mut terminals: Vec<TerminalDef> = Vec::new();
     let mut term_index: HashMap<String, usize> = HashMap::new();
-    let mut add_terminal = |name: &str, regex: &str, terminals: &mut Vec<TerminalDef>, term_index: &mut HashMap<String, usize>| {
-        if term_index.contains_key(name) {
-            return Err(format!("duplicate token '{}'", name));
-        }
-        let idx = terminals.len();
-        terminals.push(TerminalDef {
-            name: name.to_string(),
-            regex: regex.to_string(),
-        });
-        term_index.insert(name.to_string(), idx);
-        Ok(())
-    };
 
     match doc.get("tokens") {
         Some(Json::Arr(items)) => {
@@ -71,7 +59,15 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
                     .get("regex")
                     .and_then(|v| v.as_str())
                     .ok_or_else(|| format!("token '{}' missing 'regex'", tname))?;
-                add_terminal(tname, tregex, &mut terminals, &mut term_index)?;
+                if term_index.contains_key(tname) {
+                    return Err(format!("duplicate token '{}'", tname));
+                }
+                let idx = terminals.len();
+                terminals.push(TerminalDef {
+                    name: tname.to_string(),
+                    regex: tregex.to_string(),
+                });
+                term_index.insert(tname.to_string(), idx);
             }
         }
         Some(Json::Obj(pairs)) => {
@@ -79,7 +75,15 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
                 let tregex = v
                     .as_str()
                     .ok_or_else(|| format!("token '{}' must map to a regex string", k))?;
-                add_terminal(k, tregex, &mut terminals, &mut term_index)?;
+                if term_index.contains_key(k) {
+                    return Err(format!("duplicate token '{}'", k));
+                }
+                let idx = terminals.len();
+                terminals.push(TerminalDef {
+                    name: k.clone(),
+                    regex: tregex.to_string(),
+                });
+                term_index.insert(k.clone(), idx);
             }
         }
         Some(_) => return Err("'tokens' must be an array or object".to_string()),
@@ -92,35 +96,16 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
         _ => return Err("grammar requires a 'rules' object".to_string()),
     };
 
-    let mut nonterminals = Vec::new();
+    let mut nonterminals: Vec<String> = Vec::new();
     let mut nonterm_index: HashMap<String, usize> = HashMap::new();
     for (lhs, _) in rules_obj {
         if nonterm_index.contains_key(lhs) {
-            // JSON objects here keep declaration order; repeated keys are only
-            // possible if the reader allowed them, which it does not.
             continue;
         }
         let idx = nonterminals.len();
         nonterminals.push(lhs.clone());
         nonterm_index.insert(lhs.clone(), idx);
     }
-
-    let resolve = |sym: &str,
-                   term_index: &HashMap<String, usize>,
-                   nonterm_index: &HashMap<String, usize>,
-                   rule_name: &str|
-     -> Result<Sym, String> {
-        if let Some(&t) = term_index.get(sym) {
-            Ok(Sym::T(t))
-        } else if let Some(&n) = nonterm_index.get(sym) {
-            Ok(Sym::N(n))
-        } else {
-            Err(format!(
-                "rule '{}' references unknown symbol '{}'",
-                rule_name, sym
-            ))
-        }
-    };
 
     let mut prods: Vec<Production> = Vec::new();
     for (lhs_name, alts) in rules_obj {
@@ -137,10 +122,19 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
                 .ok_or_else(|| format!("alternative of '{}' must be a list of symbols", lhs_name))?;
             let mut rhs = Vec::with_capacity(sym_strs.len());
             for s in sym_strs {
-                let name = s
+                let sym_name = s
                     .as_str()
                     .ok_or_else(|| format!("symbol in '{}' must be a string", lhs_name))?;
-                rhs.push(resolve(name, &term_index, &nonterm_index, lhs_name)?);
+                if let Some(&t) = term_index.get(sym_name) {
+                    rhs.push(Sym::T(t));
+                } else if let Some(&n) = nonterm_index.get(sym_name) {
+                    rhs.push(Sym::N(n));
+                } else {
+                    return Err(format!(
+                        "rule '{}' references unknown symbol '{}'",
+                        lhs_name, sym_name
+                    ));
+                }
             }
             prods.push(Production { lhs, rhs });
         }
@@ -159,10 +153,9 @@ pub fn from_json(doc: &Json) -> Result<Grammar, String> {
     if let Some(Json::Arr(items)) = doc.get("extras") {
         for it in items {
             if let Some(n) = it.as_str() {
-                if let Some(&idx) = term_index.get(n) {
-                    extras.push(idx);
-                } else {
-                    return Err(format!("extra '{}' is not a token", n));
+                match term_index.get(n) {
+                    Some(&idx) => extras.push(idx),
+                    None => return Err(format!("extra '{}' is not a token", n)),
                 }
             }
         }

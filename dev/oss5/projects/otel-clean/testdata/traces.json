@@ -1,0 +1,144 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "checkout"}},
+          {"key": "service.version", "value": {"stringValue": "2.4.1"}},
+          {"key": "telemetry.enabled", "value": {"boolValue": true}},
+          {"key": "worker.count", "value": {"intValue": "12"}},
+          {"key": "worker.cpu", "value": {"doubleValue": 3.5}},
+          {"key": "support.tags", "value": {"arrayValue": {"values": [
+            {"stringValue": "tier1"},
+            {"stringValue": "eu-west"}
+          ]}}},
+          {"key": "support.owner", "value": {"kvlistValue": {"values": [
+            {"key": "team", "value": {"stringValue": "commerce"}},
+            {"key": "escalation", "value": {"stringValue": "oncall"}}
+          ]}}},
+          {"key": "deploy.blob", "value": {"bytesValue": "AAEC/f7+"}}
+        ],
+        "droppedAttributesCount": 1
+      },
+      "schemaUrl": "https://opentelemetry.io/schemas/1.24.0",
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "io.opentelemetry.example/1.2.3",
+            "version": "1.2.3",
+            "attributes": [
+              {"key": "scope.region", "value": {"stringValue": "eu-west-1"}}
+            ],
+            "droppedAttributesCount": 0
+          },
+          "schemaUrl": "https://opentelemetry.io/schemas/1.24.0",
+          "spans": [
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b7",
+              "parentSpanId": "00f067aa0ba902b6",
+              "traceState": "congo=t61rcWkgMzE,rojo=00f067aa0ba902b7",
+              "flags": 0,
+              "name": "GET /cart",
+              "kind": 2,
+              "startTimeUnixNano": "1544712660000000000",
+              "endTimeUnixNano": "1544712661000000000",
+              "attributes": [
+                {"key": "http.request.method", "value": {"stringValue": "GET"}},
+                {"key": "http.response.status_code", "value": {"intValue": "200"}},
+                {"key": "server.request.duration", "value": {"doubleValue": 1.25}},
+                {"key": "cart.cached", "value": {"boolValue": false}}
+              ],
+              "droppedAttributesCount": 0,
+              "events": [
+                {
+                  "timeUnixNano": "1544712660500000000",
+                  "name": "cache.load",
+                  "attributes": [
+                    {"key": "cache.hit", "value": {"boolValue": true}},
+                    {"key": "cache.entries", "value": {"intValue": "17"}}
+                  ],
+                  "droppedAttributesCount": 0
+                },
+                {
+                  "timeUnixNano": "1544712660800000000",
+                  "name": "rendering.start",
+                  "attributes": [],
+                  "droppedAttributesCount": 0
+                }
+              ],
+              "droppedEventsCount": 0,
+              "links": [
+                {
+                  "traceId": "00000000000000000000000000000000",
+                  "spanId": "0000000000000000"
+                },
+                {
+                  "traceId": "5B8EFFF798038103D269B633813FC60C",
+                  "spanId": "eee19b7ec3c1b174",
+                  "traceState": "b7ad6b7169203331@xyz=1",
+                  "attributes": [
+                    {"key": "link.type", "value": {"stringValue": "retry"}}
+                  ],
+                  "droppedAttributesCount": 0,
+                  "flags": 257
+                }
+              ],
+              "droppedLinksCount": 1,
+              "status": {
+                "message": "",
+                "code": 1
+              }
+            },
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b8",
+              "traceState": "",
+              "name": "GET /cart/items",
+              "kind": 3,
+              "startTimeUnixNano": "1544712660200000000",
+              "endTimeUnixNano": "1544712660900000000",
+              "attributes": [],
+              "droppedAttributesCount": 3,
+              "events": [],
+              "droppedEventsCount": 0,
+              "links": [],
+              "droppedLinksCount": 0,
+              "status": {
+                "message": "upstream returned 503",
+                "code": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "cart"}}
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "cart-instrumentation/0.9.0"
+          },
+          "spans": [
+            {
+              "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+              "spanId": "00f067aa0ba902b9",
+              "name": "SELECT cart_items",
+              "kind": 1,
+              "startTimeUnixNano": "1544712660300000000",
+              "endTimeUnixNano": "1544712660400000000",
+              "status": {
+                "code": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

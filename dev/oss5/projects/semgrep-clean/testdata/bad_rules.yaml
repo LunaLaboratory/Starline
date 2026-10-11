@@ -1,0 +1,7 @@
+rules:
+  - id: missing-message
+    severity: INFO
+    languages:
+      - python
+    pattern: |
+      eval(...)

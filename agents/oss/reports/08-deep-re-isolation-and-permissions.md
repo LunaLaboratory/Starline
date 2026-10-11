@@ -14,20 +14,6 @@ Goose の権限判定は**LLM を審判として使い失敗時は承認寄り**
 OpenCode は action/resource ルールで**既定 deny**、Aider は tree-sitter + ランキングで
 トークン予算内のコード地図を作る。**4 案を合成した LunaLaws 仕様を §4 に提案**する。
 
-## 0. 独立レビュー (report 07) による訂正 (2026-10-11)
-
-この仕様は 6 件の解析 (report 01〜06) を材料にしている。独立レビュー後、
-以下の点を訂正した上で仕様化している。
-
-- OpenCode の `packages/containers` は **CI 用ビルドイメージ**であり実行時隔離ではない。
-  OpenCode 自身の隔離はなく、`SECURITY.md` は Docker/VM を推奨する
-- OpenHands の `app-backend-sandbox.spec.ts` は **iframe/origin 隔離の E2E** であり
-  エージェント実行の隔離とは別物
-- Goose 自身にも**隔離実装はない** (`container-use-mcp.md` は外部 MCP の導入手順書)
-- したがって **隔離の仕様は Codex CLI のみを正本**とし、他 3 件は権限/連携の参考にする
-- ログとキャンセルは「6 件共通の弱点」ではない。Cline (`cancelTask.ts`・`logging/`) と
-  Codex (`rollout`・`otel`・TurnInterrupt) には存在する
-
 ## 1. 隔離 — Codex CLI `linux-sandbox/src/bwrap.rs` (125KB, commit 806d973)
 
 ### 1.1 入口と構造
@@ -177,7 +163,6 @@ class RepoMap:
 ## 5. 提案: LunaLabs の隔離・権限の合成仕様 (ADR 候補)
 
 **コードは流用しない。上記は設計の観測結果であり、LunaLabs は独自実装する (クリーンルーム)。**
-隔離は Codex CLI のみが実装を持つ。OpenCode / OpenHands / Goose は隔離を持たない。
 
 ### 5.1 隔離 (agent sandbox)
 

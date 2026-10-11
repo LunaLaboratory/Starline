@@ -1,0 +1,36 @@
+rules:
+  - id: avoid-eval
+    message: avoid eval on untrusted input
+    severity: ERROR
+    languages:
+      - python
+    pattern: |
+      eval($X)
+
+  - id: avoid-exec-with-shell
+    message: subprocess called with shell=True is a command injection risk
+    severity: ERROR
+    languages: [python]
+    pattern: |
+      subprocess.call($CMD, shell=True)
+
+  - id: no-os-system
+    message: os.system is a command injection risk
+    severity: ERROR
+    languages:
+      - python
+    pattern: |
+      os.system($CMD)
+
+  - id: hardcoded-host
+    message: a host literal in code is a review smell
+    severity: INFO
+    languages:
+      - python
+    paths:
+      include:
+        - "**/*.py"
+      exclude:
+        - "**/test_*.py"
+    pattern: |
+      "127.0.0.1"

@@ -1,0 +1,36 @@
+rules:
+  # A pattern is written in the same lexical rules as the scanned code: the
+  # same parser reads both, and "$X" is the only pattern-only spelling.
+  - id: avoid-shell
+    message: a shell command built from a variable is a command injection risk
+    severity: ERROR
+    languages: [python]
+    pattern: |
+      subprocess.call($CMD, shell=True)
+
+  - id: avoid-eval
+    message: eval on data a caller controls runs whatever they send
+    severity: ERROR
+    languages:
+      - python
+    pattern: |
+      eval($X)
+
+  - id: prefer-list-argv
+    message: pass a list instead of a shell string
+    severity: WARNING
+    languages: [python]
+    pattern: |
+      os.system($CMD)
+
+  # "..." stands for zero or more whole arguments, and the safest form of the
+  # pattern is the one that does not repeat the callee spelling.
+  - id: use-check-output
+    message: use check_output with a list instead of a shell string
+    severity: INFO
+    languages: [python]
+    paths:
+      exclude:
+        - "**/generated/**"
+    pattern: |
+      subprocess.check_output($CMD)

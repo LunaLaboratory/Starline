@@ -1,0 +1,24 @@
+mlirmini
+
+Copyright (c) 2026 mlirmini contributors (L2-03 facet W, clean-room implementation).
+
+Licensed under either of
+
+  * Apache License, Version 2.0 (<LICENSE-APACHE> or http://www.apache.org/licenses/LICENSE-2.0)
+  * MIT license (<LICENSE-MIT> or http://opensource.org/licenses/MIT)
+
+at your option.
+
+## Provenance / 独自実装の明記
+
+mlirmini は LLVM/MLIR プロジェクトのソースコードを**一切参照・複製・翻訳していない
+独立した実装**である。設計は MLIR の**公開コンセプト** (mlir.llvm.org の公開
+ドキュメントおよび一般に公開された論文で説明されている IR 構成の考え方) から
+導出した。由来を DESIGN-NOTES.md に記録する。
+
+本コードに upstream (LLVM/MLIR) 由来のファイルは含まれない。
+upstream が Apache-2.0 WITH LLVM-exception で許諾されることを妨げるものではなく、
+両者は独立した著作物である。
+
+Contribution to this crate is licensed as above unless you explicitly state
+otherwise.

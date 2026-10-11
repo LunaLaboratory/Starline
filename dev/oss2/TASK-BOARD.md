@@ -2,18 +2,7 @@
 
 管理: [akatsuki](v1) Supervisor。方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
 状態: `BACKLOG → READY → IN_PROGRESS → REVIEW → ACCEPTED` (+ BLOCKED / REJECTED)。
-ユーザー指示 (2026-10-10): catalog §2 言語処理・コンパイラ の全OSSに対し 解析・分析・RE・評価・クリーンルームリライト・セキュリティテスト。全権委任。→ **Wave 1 完了 (27/27 ACCEPTED, WAVE1-SUMMARY.md)**。ユーザー「継続」指示で Wave 2 着手。
-
-## Wave 2 (2026-10-11 着手)
-
-| ID | タスク | 担当 | 状態 |
-|---|---|---|---|
-| W2-BENCH-A | Cranelift 本家 JIT ベンチ (cranelift 0.136.2) | subagent | IN_PROGRESS |
-| W2-BENCH-B | クリーンルーム基线 (cranemin AOT + llvmmini interp) | subagent | IN_PROGRESS |
-| W2-TSPOC | tree-sitter wrapper PoC (grammar compile + parse + query) | subagent | IN_PROGRESS |
-| W2-COMP | 統合 COMPARISON.md + 採否提言 | Supervisor (比較表は人手) | 待機 |
-
-PROTOCOL: `dev/oss2/tasks/W2-BENCH/PROTOCOL.md`。
+ユーザー指示 (2026-10-10): catalog §2 言語処理・コンパイラ の全OSSに対し 解析・分析・RE・評価・クリーンルームリライト・セキュリティテスト。全権委任。
 
 ## Wave 1 (2026-10-10 派遣)
 
@@ -21,12 +10,12 @@ PROTOCOL: `dev/oss2/tasks/W2-BENCH/PROTOCOL.md`。
 
 | ID | OSS | R (解析/評価) | S (セキュリティ) | W (クリーンルーム) | 状態 |
 |---|---|---|---|---|---|
-| L2-01 | tree-sitter | **Supervisor 直接作業中** | Supervisor 直接作業中 | REDISPATCHED (resume partial) | IN_PROGRESS |
-| L2-02 | LLVM | 予定 (clone あり f0c6683) | 予定 (clone あり) | REDISPATCHED (resume partial) | IN_PROGRESS |
-| L2-03 | MLIR | 予定 (web) | 予定 (web) | 未派遣 | BACKLOG |
-| L2-04 | Cranelift | 予定 (sparse clone) | 予定 | 未派遣 | BACKLOG |
-| L2-05 | SWC | 予定 (sparse clone) | 予定 | 未派遣 (scripts空) | BACKLOG |
-| L2-06 | Oxc | 予定 (sparse clone) | 予定 | 未派遣 | BACKLOG |
+| L2-01 | tree-sitter | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (tsmini: 40 tests 独立再検証) | **DONE** |
+| L2-02 | LLVM | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (llvmmini: 272 tests 独立再検証) | **DONE** |
+| L2-03 | MLIR | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (mlirmini: 67 tests 独立再検証) | **DONE** |
+| L2-04 | Cranelift | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (cranemin: 58 tests 独立再検証) | **DONE** |
+| L2-05 | SWC | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (swcmini: 80 tests 独立再検証) | **DONE** |
+| L2-06 | Oxc | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (oxcmini: 110 tests 独立再検証) | **DONE** |
 
 各タスク: `dev/oss2/tasks/<ID>/BRIEF.md`。共通規則 `dev/oss2/BRIEF-COMMON.md`。
 サブエージェント規則: git操作禁止 (clone --depth 1 のみ)・自タスクDIR書込のみ・破壊操作禁止・外部への負荷/スキャン禁止。

@@ -60,6 +60,7 @@ pub enum Builtin {
     FsReadFile,
     FsWriteFile,
     ProcessExit,
+    Eval,
     /// Test262用: `assert` オブジェクトのメソッド。
     AssertCall,
     AssertSameValue,
@@ -97,6 +98,7 @@ impl Builtin {
             | Builtin::StrSplit => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
             Builtin::ProcessExit => "process",
+            Builtin::Eval => "eval",
             Builtin::AssertCall
             | Builtin::AssertSameValue
             | Builtin::AssertStrictEqual
@@ -126,6 +128,7 @@ impl Builtin {
             Builtin::FsReadFile => "readFile",
             Builtin::FsWriteFile => "writeFile",
             Builtin::ProcessExit => "exit",
+            Builtin::Eval => "eval",
             Builtin::AssertCall => "__call",
             Builtin::AssertSameValue => "sameValue",
             Builtin::AssertStrictEqual => "strictEqual",

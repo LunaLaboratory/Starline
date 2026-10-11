@@ -1,0 +1,35 @@
+# The same function as examples/fib.cm, written directly in the IR text form.
+# `cranemin --ir` (or a `.clif` / `.ir` extension) compiles this without the
+# front end. `block3` is the code after the `if`; the join has no parameters
+# because no variable is assigned inside the branch.
+function $fib(v0: i64) {
+block0(v0: i64):
+    v1 = iconst 2;
+    v2 = icmp lt v0, v1;
+    brif v2 block1() block2();
+
+block1():
+    return v0;
+
+block2():
+    jump block3();
+
+block3():
+    v3 = iconst 1;
+    v4 = isub v0, v3;
+    v5 = call $fib(v4);
+    v6 = iconst 2;
+    v7 = isub v0, v6;
+    v8 = call $fib(v7);
+    v9 = iadd v5, v8;
+    return v9;
+}
+
+# A pass-through function that also touches the memory object, so the emitted
+# file contains the `.bss` scratch array.
+function $ident(x: i64) {
+block0(v0: i64):
+    store v0, v0;
+    v1 = load v0;
+    return v1;
+}

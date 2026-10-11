@@ -1,4 +1,4 @@
-//! # lexer — tokenizer for the `kal` toy language
+//! # lexer - tokenizer for the `kal` toy language
 //!
 //! The language is the Kaleidoscope tutorial language stripped to the subset
 //! this crate implements: `i64` arithmetic, comparison with `<`, variables,
@@ -34,14 +34,18 @@ impl fmt::Display for Tok {
 /// A token together with the 1-based line it started on.
 #[derive(Clone, Debug)]
 pub struct Token {
+    /// The terminal symbol.
     pub tok: Tok,
+    /// 1-based source line the token starts on.
     pub line: usize,
 }
 
 /// Lexing failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LexError {
+    /// 1-based source line the failure was detected on.
     pub line: usize,
+    /// Human-readable explanation.
     pub message: String,
 }
 
