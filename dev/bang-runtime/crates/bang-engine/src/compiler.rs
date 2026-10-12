@@ -574,12 +574,6 @@ fn compile_assign(
         (AssignTarget::Destructure(_), Some(_)) => {
             return Err("分割代入への複合代入は未対応".into());
         }
-        (AssignTarget::Destructure(pat), None) => {
-            compile_pattern_binding(pat, Some(value), ops, loop_ctx)?;
-        }
-        (AssignTarget::Destructure(_), Some(_)) => {
-            return Err("分割代入への複合代入は未対応".into());
-        }
         (AssignTarget::Var(name), None) => {
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::StoreVar(name.clone()));

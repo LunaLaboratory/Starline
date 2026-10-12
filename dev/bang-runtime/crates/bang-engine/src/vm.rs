@@ -1989,6 +1989,38 @@ mod tests {
     }
 
     #[test]
+    fn destructure_function_params() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f([a, b]) { return a + b; } console.log(f([3, 4]));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn destructure_function_params_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function g({x, y}) { return x * y; } console.log(g({x: 3, y: 4}));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["12"]);
+    }
+
+    #[test]
+    fn destructure_arrow_params() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const h = ([a, b]) => a - b; console.log(h([10, 4]));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["6"]);
+    }
+
+    #[test]
+    fn destructure_params_mixed() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function k(a, [b, c]) { return a + b + c; } console.log(k(1, [2, 3]));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["6"]);
+    }
+
+    #[test]
     fn ternary_operator() {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("console.log(1 > 0 ? \"yes\" : \"no\");").unwrap();

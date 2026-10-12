@@ -161,11 +161,13 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 .as_ref()
                 .map(|id| id.name.to_string())
                 .ok_or_else(|| "無名関数宣言は未対応".to_string())?;
-            let params = convert_params(&f.params)?;
+            let (params, mut prologue) = convert_params(&f.params)?;
             let body = match &f.body {
                 Some(b) => convert_ts_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Stmt::Function {
                 name,
                 params,
@@ -386,21 +388,13 @@ fn convert_maybe_default(
         oxc_ast::ast::AssignmentTargetMaybeDefault::StaticMemberExpression(m) => {
             Ok(BindPattern::Ident(m.property.name.to_string()))
         }
-        other => Err(format!("未対応の分割代入要素: {other:?}")),
-    }
-}
-
-/// AssignmentTargetPattern → BindPattern
-fn convert_assignment_target_pattern_to_bind(
-    p: &oxc_ast::ast::AssignmentTargetPattern,
-) -> Result<BindPattern, String> {
-    match p {
-        oxc_ast::ast::AssignmentTargetPattern::ArrayAssignmentTarget(a) => {
+        oxc_ast::ast::AssignmentTargetMaybeDefault::ArrayAssignmentTarget(a) => {
             Ok(BindPattern::Array(convert_bind_array_pattern(a)?))
         }
-        oxc_ast::ast::AssignmentTargetPattern::ObjectAssignmentTarget(o) => {
+        oxc_ast::ast::AssignmentTargetMaybeDefault::ObjectAssignmentTarget(o) => {
             Ok(BindPattern::Object(convert_bind_object_pattern(o)?))
         }
+        other => Err(format!("未対応の分割代入要素: {other:?}")),
     }
 }
 
@@ -520,11 +514,13 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 .as_ref()
                 .map(|id| id.name.to_string())
                 .unwrap_or_else(|| "<anonymous>".into());
-            let params = convert_params(&f.params)?;
+            let (params, mut prologue) = convert_params(&f.params)?;
             let body = match &f.body {
                 Some(b) => convert_ts_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Expr::Function {
                 name,
                 params,
@@ -532,7 +528,7 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             })
         }
         Expression::ArrowFunctionExpression(a) => {
-            let params = arrow_params(a)?;
+            let (params, mut prologue) = arrow_params(a)?;
             let body = match &a.body {
                 oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => {
                     convert_ts_body(&b.statements)?
@@ -542,6 +538,8 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("アロー関数の本体は未対応".into()),
                 },
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Expr::Arrow { params, body })
         }
         Expression::CallExpression(c) => {
@@ -752,19 +750,13 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 Some(id) => id.name.to_string(),
                 None => return Err("無名関数宣言は未対応".into()),
             };
-            let mut params = Vec::new();
-            for p in &f.params.items {
-                match &p.pattern {
-                    oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
-                        params.push(id.name.to_string())
-                    }
-                    _ => return Err("引数の非識別子パターンは未対応".into()),
-                }
-            }
+            let (params, mut prologue) = convert_params(&f.params)?;
             let body = match &f.body {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Stmt::Function {
                 name,
                 params,
@@ -932,27 +924,44 @@ fn convert_assign_target(
     }
 }
 
-fn convert_params(params: &oxc_ast::ast::FormalParameters) -> Result<Vec<String>, String> {
+/// 関数パラメータを変換する。分割代入パターンは一時名 (`__bang_argN`) を割り当て、
+/// 本体先頭で分配する文 (prologue) を返す。
+fn convert_params(
+    params: &oxc_ast::ast::FormalParameters,
+) -> Result<(Vec<String>, Vec<Stmt>), String> {
+    convert_param_items(&params.items)
+}
+
+/// 仮引数リストの共通処理。識別子はそのまま、パターンは一時名+分配文にする。
+fn convert_param_items(
+    items: &[oxc_ast::ast::FormalParameter<'_>],
+) -> Result<(Vec<String>, Vec<Stmt>), String> {
     let mut out = Vec::new();
-    for p in &params.items {
+    let mut prologue = Vec::new();
+    for (i, p) in items.iter().enumerate() {
         match &p.pattern {
-            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => out.push(id.name.to_string()),
-            _ => return Err("引数の非識別子パターンは未対応".into()),
+            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
+                out.push(id.name.to_string())
+            }
+            other => {
+                let tmp = format!("__bang_arg{i}");
+                out.push(tmp.clone());
+                prologue.push(Stmt::Assign {
+                    target: AssignTarget::Destructure(convert_bind_pattern(other)?),
+                    op: None,
+                    value: Expr::Identifier(tmp),
+                });
+            }
         }
     }
-    Ok(out)
+    Ok((out, prologue))
 }
 
 /// アロー関数の引数 (`x` / `(a, b)` の両形式)。
-fn arrow_params(a: &oxc_ast::ast::ArrowFunctionExpression) -> Result<Vec<String>, String> {
-    let mut out = Vec::new();
-    for p in &a.params.items {
-        match &p.pattern {
-            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => out.push(id.name.to_string()),
-            _ => return Err("アロー関数の引数は識別子のみ対応".into()),
-        }
-    }
-    Ok(out)
+fn arrow_params(
+    a: &oxc_ast::ast::ArrowFunctionExpression,
+) -> Result<(Vec<String>, Vec<Stmt>), String> {
+    convert_param_items(&a.params.items)
 }
 
 /// `++`/`--` の対象 (SimpleAssignmentTarget) を AssignTarget へ変換する。
@@ -1162,11 +1171,13 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 Some(id) => id.name.to_string(),
                 None => "<anonymous>".to_string(),
             };
-            let params = convert_params(&f.params)?;
+            let (params, mut prologue) = convert_params(&f.params)?;
             let body = match &f.body {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Expr::Function {
                 name,
                 params,
@@ -1174,7 +1185,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             })
         }
         Expression::ArrowFunctionExpression(a) => {
-            let params = arrow_params(a)?;
+            let (params, mut prologue) = arrow_params(a)?;
             let body = match &a.body {
                 oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => convert_body(&b.statements)?,
                 other => match other.as_expression() {
@@ -1182,6 +1193,8 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("アロー関数の本体は未対応".into()),
                 },
             };
+            prologue.extend(body);
+            let body = prologue;
             Ok(Expr::Arrow { params, body })
         }
         Expression::AssignmentExpression(a) => Ok(Expr::Assign {
