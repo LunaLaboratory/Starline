@@ -533,3 +533,4 @@
 <!-- MARKER-ASAGIRI-BRANCH-20261012 -->
 
 | 2026/10/12/(utc+9)/03/20/00 | natsune | 分割代入を完全実装: 配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・`[a]=x`/`({x}=o)`代入文・計算プロパティ。他セッションの巻き戻し事故から finally/++/--/this/eval を git(b0fa255) 参照で復旧したうえで適用。debug 6件 (for-head重複定義・オブジェクトパターンのstack順序・MaybeDefault識別子対応等)。cargo test 113/113、spec 3件PASS、e2e 7例一致 | ok |
+| 2026/10/12/(utc+9)/04/05/00 | natsune | 関数パラメータ分割代入を実装 (一時名+本体先頭分配)。convert_params/arrow_params を (params, prologue) 返しに変更、呼び出し5箇所を対応。cargo test 117/117、spec 3件PASS、e2e 7例一致。commit d24a11e (runtimeブランチ・worktree) | ok |
