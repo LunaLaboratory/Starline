@@ -67,7 +67,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
         }
         Stmt::Assign { target, op, value } => {
-            compile_assign(target, value, ops, loop_ctx, op)?;
+            // 文形式の代入は値を残さない (SetProp/SetIndex/Compound の
+            // 戻り値は捨てる。残すとスタックがずれ、Return 時の値を壊す)。
+            compile_assign(target, value, ops, loop_ctx, op, false)?;
         }
         Stmt::Block(body) => {
             for s2 in body {
@@ -566,6 +568,7 @@ fn compile_assign(
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
     op: &Option<BinOp>,
+    keep_value: bool,
 ) -> Result<(), String> {
     match (target, op) {
         (AssignTarget::Destructure(pat), None) => {
@@ -589,24 +592,36 @@ fn compile_assign(
             ops.push(Op::PushKey(property.clone()));
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::SetProp);
+            if !keep_value {
+                ops.push(Op::Pop);
+            }
         }
         (AssignTarget::Member { object, property }, Some(bin)) => {
             compile_expr(object, ops, loop_ctx)?;
             ops.push(Op::PushKey(property.clone()));
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::Compound(*bin));
+            if !keep_value {
+                ops.push(Op::Pop);
+            }
         }
         (AssignTarget::Index { object, index }, None) => {
             compile_expr(object, ops, loop_ctx)?;
             compile_expr(index, ops, loop_ctx)?;
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::SetIndex);
+            if !keep_value {
+                ops.push(Op::Pop);
+            }
         }
         (AssignTarget::Index { object, index }, Some(bin)) => {
             compile_expr(object, ops, loop_ctx)?;
             compile_expr(index, ops, loop_ctx)?;
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::Compound(*bin));
+            if !keep_value {
+                ops.push(Op::Pop);
+            }
         }
     }
     Ok(())
@@ -693,6 +708,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             ops.push(Op::Call(args.len()));
         }
+        Expr::New { callee, args } => {
+            compile_expr(callee, ops, loop_ctx)?;
+            for a in args {
+                compile_expr(a, ops, loop_ctx)?;
+            }
+            ops.push(Op::New(args.len()));
+        }
         Expr::Array(items) => {
             for it in items {
                 compile_expr(it, ops, loop_ctx)?;
@@ -775,7 +797,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             });
         }
         Expr::Assign { target, op, value } => {
-            compile_assign(target, value, ops, loop_ctx, op)?;
+            compile_assign(target, value, ops, loop_ctx, op, true)?;
         }
         Expr::Update {
             target,
@@ -810,8 +832,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
         }
-        // `this` は現状グローバル環境を指す (class/メソッドの this は未実装)。
-        Expr::This => ops.push(Op::LoadVar("globalThis".to_string())),
+        // `this` はレキシカルenvの束縛を見る (無ければ globalThis)。
+        // コンストラクタ呼出では do_new が env に束縛する。
+        Expr::This => ops.push(Op::LoadThis),
         Expr::Template(parts) => {
             for p in parts {
                 match p {

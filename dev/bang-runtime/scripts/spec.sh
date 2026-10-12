@@ -13,7 +13,7 @@ cd "$root"
 fail=0
 for f in tests/local/*.js tests/local/*.ts; do
   [ -e "$f" ] || continue
-  expected=$(sed -n 's|^//> ||p' "$f")
+  expected=$(sed -n 's|^//> ||p' "$f" | tr -d '\r')
   actual=$("$run" "$f" 2>&1) || fail=1
   if [ "$expected" = "$actual" ]; then
     echo "PASS $f"

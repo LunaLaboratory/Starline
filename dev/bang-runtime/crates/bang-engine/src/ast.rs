@@ -173,6 +173,11 @@ pub enum Expr {
         inc: bool,
         prefix: bool,
     },
+    /// `new F(args)`。F はユーザ関数にのみ対応 (組込み/class は未対応)。
+    New {
+        callee: Box<Expr>,
+        args: Vec<Expr>,
+    },
     /// `this` (現状はグローバルオブジェクト相当)。
     This,
     /// 代入式 (`x = v` / `x += v`)。式位置 (for の更新部など) でも現れる。

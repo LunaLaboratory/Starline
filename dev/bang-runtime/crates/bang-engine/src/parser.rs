@@ -182,16 +182,9 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             let body = convert_ts_body(&t.block.body)?;
             let (param, handler) = match &t.handler {
                 Some(h) => {
-                    let name = match &h.param {
-                        Some(p) => match &p.pattern {
-                            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
-                                id.name.to_string()
-                            }
-                            _ => return Err("catch パラメータは識別子のみ対応".into()),
-                        },
-                        None => "__bang_exc".to_string(),
-                    };
-                    (Some(name), convert_ts_body(&h.body.body)?)
+                    let (name, mut prologue) = convert_catch_param(&h.param)?;
+                    prologue.extend(convert_ts_body(&h.body.body)?);
+                    (Some(name), prologue)
                 }
                 None => (None, Vec::new()),
             };
@@ -848,17 +841,9 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             let body = convert_body(&t.block.body)?;
             let (param, handler) = match &t.handler {
                 Some(h) => {
-                    let name = match &h.param {
-                        Some(p) => match &p.pattern {
-                            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
-                                id.name.to_string()
-                            }
-                            _ => return Err("catch パラメータは識別子のみ対応".into()),
-                        },
-                        None => "__bang_exc".to_string(),
-                    };
-                    let handler_body = convert_body(&h.body.body)?;
-                    (Some(name), handler_body)
+                    let (name, mut prologue) = convert_catch_param(&h.param)?;
+                    prologue.extend(convert_body(&h.body.body)?);
+                    (Some(name), prologue)
                 }
                 None => (None, Vec::new()),
             };
@@ -1029,6 +1014,31 @@ fn convert_var_kind(k: oxc_ast::ast::VariableDeclarationKind) -> Result<VarKind,
 }
 
 /// `for (k in obj)` / `for (const k of arr)` の左辺を変換する。
+/// catch パラメータを変換する。分割代入パターンは一時名 + 本体先頭分配にする
+/// (関数パラメータと同じ方式)。戻り値は (束縛名, 先行文リスト)。
+fn convert_catch_param(
+    param: &Option<oxc_ast::ast::CatchParameter>,
+) -> Result<(String, Vec<Stmt>), String> {
+    match param {
+        Some(p) => match &p.pattern {
+            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
+                Ok((id.name.to_string(), Vec::new()))
+            }
+            other => {
+                let tmp = "__bang_catch".to_string();
+                let pat = convert_bind_pattern(other)?;
+                let prologue = vec![Stmt::Assign {
+                    target: AssignTarget::Destructure(pat),
+                    op: None,
+                    value: Expr::Identifier(tmp.clone()),
+                }];
+                Ok((tmp, prologue))
+            }
+        },
+        None => Ok(("__bang_exc".to_string(), Vec::new())),
+    }
+}
+
 fn convert_for_head(
     left: &oxc_ast::ast::ForStatementLeft,
 ) -> Result<(VarKind, BindPattern), String> {
@@ -1128,15 +1138,6 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
         }
         Expression::NewExpression(n) => {
-            // `new` は未実装だが、Test262 の `new Test262Error(msg)` だけは
-            // 呼出に desugar する (コンストラクタの this 束縛は行わない)。
-            let is_test262_error = matches!(
-                &n.callee,
-                oxc_ast::ast::Expression::Identifier(id) if id.name.as_str() == "Test262Error"
-            );
-            if !is_test262_error {
-                return Err("new 式は未対応 (Test262Error を除く)".into());
-            }
             let mut args = Vec::new();
             for a in &n.arguments {
                 match a.as_expression() {
@@ -1144,8 +1145,19 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("スプレッド等の引数は未対応".into()),
                 }
             }
-            Ok(Expr::Call {
-                callee: Box::new(Expr::Identifier("Test262Error".to_string())),
+            // Test262 の `new Test262Error(msg)` だけは呼出に desugar する
+            // (組込みに this 束縛の意味が無いため)。
+            if matches!(
+                &n.callee,
+                oxc_ast::ast::Expression::Identifier(id) if id.name.as_str() == "Test262Error"
+            ) {
+                return Ok(Expr::Call {
+                    callee: Box::new(Expr::Identifier("Test262Error".to_string())),
+                    args,
+                });
+            }
+            Ok(Expr::New {
+                callee: Box::new(convert_expr(&n.callee)?),
                 args,
             })
         }

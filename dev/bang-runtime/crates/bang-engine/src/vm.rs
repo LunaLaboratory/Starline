@@ -100,6 +100,10 @@ pub enum Op {
     /// スタック値を投げる。
     Throw,
     Call(usize),
+    /// `new F(args)`: 新規オブジェクトを this に束縛して呼ぶ。
+    New(usize),
+    /// `this`: レキシカルenvの束縛 (無ければ globalThis)。
+    LoadThis,
     MakeFunction {
         name: String,
         params: Vec<String>,
@@ -188,6 +192,8 @@ struct Frame {
     parents: Vec<Env>,
     /// try のハンドラ (捕获先IP, 捕获時のスタック位置)。
     handlers: Vec<(usize, usize)>,
+    /// `new` 呼出時の this オブジェクト。Return 時に返す値を決めるのに使う。
+    construct_this: Option<Value>,
 }
 
 pub struct Vm<H: Host> {
@@ -352,6 +358,7 @@ impl<H: Host> Vm<H> {
             env,
             parents: vec![self.globals.clone()],
             handlers: Vec::new(),
+            construct_this: None,
         });
         loop {
             // アロケーションが閾値を超えたらGC (手動呼出しを待たない)。
@@ -661,6 +668,24 @@ impl<H: Host> Vm<H> {
                     let callee = self.stack.pop().ok_or("スタック不足")?;
                     self.do_call(callee, args)?;
                 }
+                Op::New(nargs) => {
+                    let mut args = Vec::new();
+                    for _ in 0..nargs {
+                        args.insert(0, self.stack.pop().ok_or("スタック不足")?);
+                    }
+                    let callee = self.stack.pop().ok_or("スタック不足")?;
+                    self.do_new(callee, args)?;
+                }
+                Op::LoadThis => {
+                    // コンストラクタ等の env 束縛を優先し、無ければ globalThis。
+                    let v = self.lookup("this").or_else(|| {
+                        self.globals.borrow().get("globalThis").cloned()
+                    });
+                    match v {
+                        Some(v) => self.stack.push(v),
+                        None => return Err("this が解決できない".into()),
+                    }
+                }
                 Op::MakeFunction { name, params, code } => {
                     // クロージャは生成時点のスコープ連鎖 ( innermost → globals ) を捕捉する。
                     let mut parents = self.frames[fi].parents.clone();
@@ -680,8 +705,16 @@ impl<H: Host> Vm<H> {
                         self.stack.clear();
                         return Ok(());
                     }
-                    self.frames.pop();
-                    self.stack.push(v);
+                    let fr = self.frames.pop().ok_or("フレーム不足")?;
+                    // コンストラクタ呼出: オブジェクトを返した場合はそれを、
+                    // そうでなければ this を返す (JS の new の意味論)。
+                    match fr.construct_this {
+                        Some(t) => match &v {
+                            Value::Obj(_) => self.stack.push(v),
+                            _ => self.stack.push(t),
+                        },
+                        None => self.stack.push(v),
+                    }
                 }
                 Op::Pop => {
                     self.stack.pop();
@@ -955,6 +988,7 @@ impl<H: Host> Vm<H> {
                     env,
                     parents: data.env.clone(),
                     handlers: Vec::new(),
+                    construct_this: None,
                 });
                 Ok(())
             }
@@ -986,6 +1020,47 @@ impl<H: Host> Vm<H> {
         let ret = self.host.call(b.module(), b.operation(), &host_args);
         self.stack.push(ret);
         Ok(())
+    }
+
+    /// `new F(args)` の実行。新規オブジェクトを this に束縛して呼ぶ。
+    /// 組込み・メソッド・非関数への new は未対応でエラーにする。
+    fn do_new(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
+        match callee {
+            Value::Func(_) => {
+                let data = self
+                    .heap
+                    .get_func(&callee)
+                    .ok_or("関数オブジェクトの取得失敗")?;
+                if args.len() != data.params.len() {
+                    return Err(format!(
+                        "引数数不一致: {} に {} 個渡された",
+                        data.name,
+                        args.len()
+                    ));
+                }
+                let this_obj = self
+                    .heap
+                    .alloc_obj(std::collections::BTreeMap::new());
+                let env = new_env();
+                {
+                    let mut m = env.borrow_mut();
+                    m.insert("this".to_string(), this_obj.clone());
+                    for (p, a) in data.params.iter().zip(args.iter()) {
+                        m.insert(p.clone(), a.clone());
+                    }
+                }
+                self.frames.push(Frame {
+                    code: data.code.clone(),
+                    ip: 0,
+                    env,
+                    parents: data.env.clone(),
+                    handlers: Vec::new(),
+                    construct_this: Some(this_obj),
+                });
+                Ok(())
+            }
+            other => Err(format!("new は関数にのみ対応: {other:?}")),
+        }
     }
 
     /// Math.* の計算。対象外のBuiltinなら None を返す (Hostへ委譲)。
@@ -2018,6 +2093,68 @@ mod tests {
         vm.run_source("function k(a, [b, c]) { return a + b + c; } console.log(k(1, [2, 3]));")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["6"]);
+    }
+
+    #[test]
+    fn catch_destructure_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { throw {code: 7}; } catch ({code}) { console.log(code); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn catch_destructure_array() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { throw [1, 2]; } catch ([a, b]) { console.log(a + b); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn catch_plain_ident_still_works() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("try { throw 5; } catch (e) { console.log(e); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
+    }
+
+    #[test]
+    fn new_calls_constructor_with_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function Point(x) { this.x = x; } const p = new Point(7); console.log(p.x);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn new_returns_this_when_no_object_returned() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function F() { this.a = 1; return 42; } console.log(new F().a);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn new_returns_object_when_returned() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function G() { return {b: 2}; } console.log(new G().b);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["2"]);
+    }
+
+    #[test]
+    fn new_on_non_function_is_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm.run_source("const o = {}; new o();").is_err());
+    }
+
+    #[test]
+    fn new_with_args_and_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function Counter(n) { this.n = n; } const c = new Counter(10); c.n += 5; console.log(c.n);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["15"]);
     }
 
     #[test]

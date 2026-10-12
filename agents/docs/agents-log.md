@@ -1378,3 +1378,14 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - デバッグ中に実バグ3件を自主発見・修正: (1) 手書き waker の clone が参照を獲得しない (二重解放→SIGSEGV) を mem::forget で修正 (2) transition_to_idle の cancelled 時に RUNNING を消してしまう仕様違反 (3) timer の同時刻発火が slot ハッシュ順 → 期限順に修正
 - **Wave 2 完走**: B-01 85/85・B-02 59/59・B-03 53/53・B-04 44+exit codes・B-05 9/44 assertions — すべて Supervisor 独立検証済み
 <!-- MARKER-KAGEROU-AGENTSLOG-30 -->
+## 2026/10/12/(utc+9)/04/30/00 [natsune](v4) Phase 2: catch分割代入・new本格対応
+
+- catch 分割代入: `convert_catch_param` で一時名+本体先頭分配 (関数パラメータと同方式)。
+- new 本格対応: `Expr::New` + `Op::New` + `Frame.construct_this`。`do_new` で新規Objを
+  this束縛して呼出、`Return` 時にオブジェクト返却ならそれを、そうでなければ this を返す。
+  `this` は `Op::LoadThis` で env 束縛優先・無ければ globalThis。
+- 副次修正: 文形式の Member/Index 代入が SetProp 戻り値を Pop せずスタック漏れしていた
+  (コンストラクタ復帰値を破壊)。`keep_value` フラグで文/式を使い分け。
+- spec.sh の期待値比較が autocrlf の CR で失敗していたため `tr -d '\r'` で吸収。
+- 検証: cargo test 125/125、spec 3件PASS、e2e 7例一致。
+- 次: generator (再開可能フレーム) または Test262 再測定。

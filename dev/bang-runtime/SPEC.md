@@ -33,6 +33,7 @@
   - 分割代入: `DupIfUndefined` / `GetIndexDirect` / `ToStringTop`
   - 単項・比較: `Not` / `Neg` / `Typeof` / `Le` / `Ge` / `StrictEq` / `StrictNe`
   - 呼出: `GetProp` / `Call` / `MakeFunction` (組み込みメソッドは `Value::Method` でレシーバ保持)
+  - コンストラクタ: `New(nargs)` / `LoadThis` (`this` は env 束縛、無ければ globalThis)
 - 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、try/catch、async/await、モジュール解決、for 系。
 - 値表現: `Value` = Undefined/Null/Bool/Number/Str(ヒープidx)/Obj(ヒープidx)/Arr(ヒープidx)/Func(ヒープidx)/Builtin/Method/StrHost。`StrHost` は Host ABI 境界とリテラルキー生成専用 (GC管理外)。
 
