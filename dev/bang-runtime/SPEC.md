@@ -149,7 +149,12 @@
 
 ### 既知の制限
 
-- for-of で generator を反復するとエラー (`iterate_values` が generator を拒否する)
+- for-of で generator を反復できる (配列・文字列と同じ先行評価なので
+  無限 generator は停止しない)。`iterate_values` → `drain_generator` →
+  `gen_step` (`step_all` で yield/return まで実行) の順に駆動する
+- `Symbol.iterator` を持つ独自オブジェクトの for-of は未対応。反復先は
+  配列・文字列・オブジェクト (値の列挙)・generator のみ。`Function.prototype.call`
+  も無いので、ユーザ定義 iterator は呼べない
 - `generator.prototype.throw` / `return` は未実装
 - `yield*` は一方向 (委譲先へ送った値は捨てる)
 - generator 実行中に同じ generator を再呼出しするとエラー (再入不可)
