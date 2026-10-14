@@ -120,3 +120,4 @@
 - 2026/10/15: [yoin](v5) Bang! for-head 分割代入と finally 内 break の無限再転バグ修正。Test262 701→779 pass、tests 149 green。次は Symbol.iterator の for-of 対応 (23件) と do-while/labeled statement。
 - 2026/10/15: [yoin](v5) Bang! do-while + カンマ演算子。Test262 789 pass、tests 118 green。次の狙い: labeled statement (29件)・generator for-of (25件)・配列穴/spread (14件)。
 - 2026/10/15: [yoin](v5) Bang! ラベル付き文を実装。Test262 796 pass、tests 121 green。次の狙い: generator for-of (25件)・配列穴/spread・関数オブジェクトのプロパティアクセス・メンバ代入の for-head。
+- 2026/10/15: [yoin](v5) Bang! 関数 name/length + 名前推論。Test262 828 pass、tests 124 green。次の狙い: generator for-of のイテレータプロトコル (32件)・class 式 (8件)・instanceof (12件)・残りスタック不足。

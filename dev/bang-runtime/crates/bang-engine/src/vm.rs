@@ -1064,6 +1064,22 @@ impl<H: Host> Vm<H> {
                     other => Err(format!("未対応のStringプロパティ: {other}")),
                 }
             }
+            Value::Func(_) => {
+                // 関数オブジェクトの name / length を読めるようにする
+                // (名前付き関数式の `fn.name` 判定に使われる)。
+                match name.as_str() {
+                    "name" => Ok(Value::StrHost(
+                        self.heap
+                            .get_func(obj)
+                            .map(|f| f.name.clone())
+                            .unwrap_or_default(),
+                    )),
+                    "length" => Ok(Value::Number(
+                        self.heap.get_func(obj).map(|f| f.params.len()).unwrap_or(0) as f64,
+                    )),
+                    other => Err(format!("未対応の関数プロパティ: {other}")),
+                }
+            }
             other => Err(format!("プロパティアクセス不可: {other:?}")),
         }
     }
@@ -2342,6 +2358,27 @@ mod tests {
     fn undefined_label_is_error() {
         let mut vm = Vm::new(RecordHost::new());
         assert!(vm.run_source("while (true) { break nope; }").is_err());
+    }
+
+    #[test]
+    fn function_name_and_length_props() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function foo(a, b) { return a; } console.log(foo.name + '/' + foo.length); var fn = function () {}; console.log(fn.name); var arrowFn = () => 1; console.log(arrowFn.name);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["foo/2", "fn", "arrowFn"]);
+    }
+
+    #[test]
+    fn anonymous_function_name_in_default() {
+        // `[fn = function () {}]` のような既定値の無名関数にも名前が付く。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "try { throw []; } catch ([fn = function () {}, xFn = function x() {}]) { console.log(fn.name); console.log(xFn.name); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["fn", "x"]);
     }
 
     #[test]

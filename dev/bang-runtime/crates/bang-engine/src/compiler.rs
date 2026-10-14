@@ -616,13 +616,41 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
 /// 分割代入 (`let [a,b] = x` / `let {x} = o`) のコンパイル。
 /// 分割代入の右辺を評価し、パターンへ分配する。
 /// 終了時のスタック: [右辺値] (呼出側が Pop または保持する)。
+/// 無名関数式に名前を推論する。
+/// `var fn = function () {}` / `fn = function () {}` では
+/// ES 仕様どおり `fn.name === "fn"` になる。
+fn infer_function_name(value: &Expr, name: &str) -> Expr {
+    match value {
+        Expr::Function { name: fname, .. } if fname == "<anonymous>" => {
+            let mut v = value.clone();
+            if let Expr::Function { name: slot, .. } = &mut v {
+                slot.clone_from(&name.to_string());
+            }
+            v
+        }
+        // アロー関数は無名だったので、Function に変換して名前を付ける。
+        Expr::Arrow { params, body } => Expr::Function {
+            name: name.to_string(),
+            params: params.clone(),
+            body: body.clone(),
+            is_generator: false,
+        },
+        _ => value.clone(),
+    }
+}
+
 fn compile_pattern_binding(
     pattern: &crate::ast::BindPattern,
     init: Option<&Expr>,
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
 ) -> Result<(), String> {
-    match init {
+    // `[fn = function () {}]` のような識別子への無名関数は名前を推論する。
+    let hinted = match (pattern, init) {
+        (crate::ast::BindPattern::Ident(n), Some(e)) => Some(infer_function_name(e, n)),
+        _ => None,
+    };
+    match hinted.as_ref().or(init) {
         Some(e) => compile_expr(e, ops, loop_ctx)?,
         None => ops.push(Op::ConstUndefined),
     }
@@ -645,6 +673,12 @@ fn compile_destructure(
             ops.push(Op::StoreVar(name.clone()));
         }
         BindPattern::Default(inner, default) => {
+            // 識別子への無名関数/アローの既定値には名前を推論する
+            // (`[fn = function () {}]` / `a = () => {}`)。
+            let hinted = match inner.as_ref() {
+                crate::ast::BindPattern::Ident(n) => infer_function_name(default, n),
+                _ => (**default).clone(),
+            };
             // [v] -> Peek [v, v] -> nullish なら既定値へ分岐
             ops.push(Op::Peek);
             let ldef = ops.len();
@@ -657,7 +691,7 @@ fn compile_destructure(
             let at_def = ops.len();
             patch(ops, &[ldef], at_def);
             ops.push(Op::Pop);
-            compile_expr(default, ops, loop_ctx)?;
+            compile_expr(&hinted, ops, loop_ctx)?;
             let at_end = ops.len();
             patch(ops, &[lend], at_end);
             compile_destructure(inner, ops, loop_ctx)?;
@@ -776,7 +810,8 @@ fn compile_assign(
             return Err("分割代入への複合代入は未対応".into());
         }
         (AssignTarget::Var(name), None) => {
-            compile_expr(value, ops, loop_ctx)?;
+            let hinted = infer_function_name(value, name);
+            compile_expr(&hinted, ops, loop_ctx)?;
             // StoreVar はスタックの値を消費する。式として値を残す場合は
             // Peek で複製してからしまう (Member/Index と同じ規約)。
             if keep_value {
