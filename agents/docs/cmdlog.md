@@ -554,3 +554,5 @@
 | 2026/10/15/(utc+9)/12/10:00 | yoin | 検証: cargo test 124 green・spec 3件PASS・e2e 7例一致・Test262 828 pass | ok |
 | 2026/10/15/(utc+9)/13/05/00 | yoin | for-of の generator 対応 (iterator protocol)。VM ループを min_frames で制御する step_all に抽出し、gen_step/drain_generator で generator を1ステップずつ駆動。generator_next から resume_generator を共通化。Test262 828→834 | ok |
 | 2026/10/15/(utc+9)/13/05/00 | yoin | 検証: cargo test 126 green・spec 3件PASS・e2e 7例一致・Test262 834 pass | ok |
+| 2026/10/15/(utc+9)/13/40/00 | yoin | 最終検証: cargo test 158 green (lib126/capi3/fib1/parse18/ts10)・spec 3件PASS・e2e 7例一致・Go host ビルド+実行確認 (generator/yield*/既定値/label/do-while/カンマ/eval を通し)・SPEC/ES2022 に for-of generator 対応を反映。Test262 834 pass / 401 fail / 485 skip (セッション開始時 501) | ok |
+| 2026/10/15/(utc+9)/13/40/00 | yoin | 残りの失敗分類: assert 失敗 85 件・未捕捉例外 30 件・配列 rest 36 件・スタック不足 17 件・instanceof 12 件・class 式 8 件・Error 8 件。次の狙いは Error/TypeError と instanceof | ok |

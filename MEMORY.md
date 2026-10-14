@@ -122,3 +122,4 @@
 - 2026/10/15: [yoin](v5) Bang! ラベル付き文を実装。Test262 796 pass、tests 121 green。次の狙い: generator for-of (25件)・配列穴/spread・関数オブジェクトのプロパティアクセス・メンバ代入の for-head。
 - 2026/10/15: [yoin](v5) Bang! 関数 name/length + 名前推論。Test262 828 pass、tests 124 green。次の狙い: generator for-of のイテレータプロトコル (32件)・class 式 (8件)・instanceof (12件)・残りスタック不足。
 - 2026/10/15: [yoin](v5) Bang! for-of の generator 対応 (step_all 抽出・gen_step・resume_generator 共通化)。Test262 834 pass、tests 126 green。次の狙い: class 式・instanceof・残りスタック不足。
+- 2026/10/15: [yoin](v5) Bang! セッション総括: Test262 501→834 pass, tests 158 green。generator 完成・引数既定値・eval 修正・switch/finally バグ・for-head 分割代入・do-while・カンマ・ラベル・関数 name・for-of generator。残り: assert失敗85・未捕捉例外30・配列rest36・instanceof12・class8・Error8。
