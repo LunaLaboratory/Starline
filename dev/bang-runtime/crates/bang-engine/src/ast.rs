@@ -107,6 +107,9 @@ pub enum BindPattern {
     Array(Vec<Option<BindPattern>>),
     /// 配列パターンの rest 要素 (`...rest`)
     ArrayRest(String),
+    /// 配列パターンの rest にパターンが来る場合 (`...[a, b]`)。
+    /// SliceFrom で配列にした値に対してこのパターンを分配する。
+    ArrayRestPat(Box<BindPattern>),
     /// オブジェクトパターン (`{a, b: c}`)
     Object(Vec<ObjectBindMember>),
     /// 既定値付き (`a = 1`)

@@ -539,3 +539,7 @@
 | 2026/10/15/(utc+9)/05/26/45 | yoin | generator を実装: Op::Yield の中断断片退避・generator_next の再開・GenBody(Items) による内部反復子・yield* の while 展開・LoadSent による .next(v) 双方向通信・MakeIter | ok |
 | 2026/10/15/(utc+9)/05/26/45 | yoin | 依存バグを修正: for 更新部 `i=i+1` の StackVar 後に余分な Pop が乗りスタックがずれていた事故を keep_value 規約に統一して解消。`+` に文字列連結を実装 (数値のみだった) | ok |
 | 2026/10/15/(utc+9)/05/26/45 | yoin | 検証: cargo test 138項目全て green (lib 106 / parse 18 / ts 10 / capi 3 / fib 1)・spec.sh 3件PASS・e2e.sh 7例一致・Test262 501→615 pass | ok |
+| 2026/10/15/(utc+9)/07/40:00 | yoin | 引数既定値を実装: oxc は FormalParameter.initializer に既定値を置くため convert_param_items で BindPattern::Default に織り込み、convert_bind_pattern でも AssignmentPattern に対応。bind_params で引数不足を undefined 埋め (JS 準拠)。Test262 615→648 | ok |
+| 2026/10/15/(utc+9)/07/40:00 | yoin | eval のスタックずれを修正: 組込み eval が結果のつもりで undefined を積み、その後ろに eval コードを連結していたため2値残っていた。compile_expression で式文は式の値に、文リストは undefined にするよう変更。さらにスプライス時に飛び先 (Jump/PushHandler) をずらす処理を追加 (if/for/try の分岐先が壊れていた) | ok |
+| 2026/10/15/(utc+9)/07/40:00 | yoin | switch 文が判定式をスタックに残すバグを修正 (case本文への入口で Pop)。配列 rest にパターンを許す (ArrayRestPat 追加)。Array/Object/Symbol グローバルを追加 (isArray・keys/values/entries/assign/freeze・defineProperty/getOwnPropertyDescriptor)。Test262 648→701 | ok |
+| 2026/10/15/(utc+9)/07/40:00 | yoin | 検証: cargo test 146 green・spec 3件PASS・e2e 7例一致・Test262 701 pass | ok |

@@ -71,6 +71,16 @@ pub enum Builtin {
     AssertCompareArray,
     /// Test262用: `Test262Error(msg)` 呼出 (new は呼出に desugar される)。
     Test262ErrorFn,
+    /// Array / Object など Rust 側で実装する静的メソッド。
+    ArrayIsArray,
+    ObjectKeys,
+    ObjectValues,
+    ObjectEntries,
+    ObjectAssign,
+    ObjectFreeze,
+    ObjectGetOwnPropertyNames,
+    ObjectDefineProperty,
+    ObjectGetOwnPropertyDescriptor,
     MathAbs,
     MathFloor,
     MathCeil,
@@ -108,6 +118,15 @@ impl Builtin {
             | Builtin::AssertNotSameValue
             | Builtin::AssertCompareArray => "assert",
             Builtin::Test262ErrorFn => "Test262Error",
+            Builtin::ArrayIsArray => "array",
+            Builtin::ObjectKeys
+            | Builtin::ObjectValues
+            | Builtin::ObjectEntries
+            | Builtin::ObjectAssign
+            | Builtin::ObjectFreeze
+            | Builtin::ObjectGetOwnPropertyNames
+            | Builtin::ObjectDefineProperty
+            | Builtin::ObjectGetOwnPropertyDescriptor => "object",
             _ => "math",
         }
     }
@@ -139,6 +158,15 @@ impl Builtin {
             Builtin::AssertNotSameValue => "notSameValue",
             Builtin::AssertCompareArray => "compareArray",
             Builtin::Test262ErrorFn => "Test262Error",
+            Builtin::ArrayIsArray => "isArray",
+            Builtin::ObjectKeys => "keys",
+            Builtin::ObjectValues => "values",
+            Builtin::ObjectEntries => "entries",
+            Builtin::ObjectAssign => "assign",
+            Builtin::ObjectFreeze => "freeze",
+            Builtin::ObjectGetOwnPropertyNames => "getOwnPropertyNames",
+            Builtin::ObjectDefineProperty => "defineProperty",
+            Builtin::ObjectGetOwnPropertyDescriptor => "getOwnPropertyDescriptor",
             Builtin::MathAbs => "abs",
             Builtin::MathFloor => "floor",
             Builtin::MathCeil => "ceil",

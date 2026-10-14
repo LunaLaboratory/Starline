@@ -101,6 +101,7 @@ pub enum Op {
     ToStringTop,
     /// スタック値を投げる。
     Throw,
+
     /// `yield v`: generator を中断し、呼出元に値を返す (再開は `.next()`)。
     Yield,
     /// `yield` 式の評価値 (= 最後に `.next(v)` へ渡された値。未渡なら undefined)。
@@ -122,6 +123,23 @@ pub enum Op {
     Return(Option<usize>),
     Pop,
     Halt,
+}
+
+impl Op {
+    /// 飛び先 (IP) を持つ命令ならその可変参照を返す。
+    /// `eval` が命令列を途中挿入するとき、挿入以降の飛び先をずらすのに使う。
+    pub fn jump_target_mut(&mut self) -> Option<&mut usize> {
+        match self {
+            Op::Jump(t)
+            | Op::JumpIfFalse(t)
+            | Op::JumpIfTrue(t)
+            | Op::JumpIfFalseKeep(t)
+            | Op::JumpIfTrueKeep(t)
+            | Op::JumpIfNullish(t)
+            | Op::PushHandler(t) => Some(t),
+            _ => None,
+        }
+    }
 }
 
 /// Bang の Host ABI: host.call(module, operation, arguments)。
@@ -300,6 +318,56 @@ impl<H: Host> Vm<H> {
             "Infinity".to_string(),
             Value::Number(f64::INFINITY),
         );
+
+        // Array: Rust側で実装する静的メソッドのみ。
+        // (Array.prototype のメソッドは配列値へのプロパティアクセスで解決する)
+        let mut array_obj = BTreeMap::new();
+        array_obj.insert(
+            "isArray".to_string(),
+            Value::Builtin(Builtin::ArrayIsArray),
+        );
+        let array_obj = self.heap.alloc_obj(array_obj);
+        self.globals.borrow_mut().insert("Array".into(), array_obj);
+
+        // Object: Rust側で実装する静的メソッド。
+        let mut object_obj = BTreeMap::new();
+        for (name, b) in [
+            ("keys", Builtin::ObjectKeys),
+            ("values", Builtin::ObjectValues),
+            ("entries", Builtin::ObjectEntries),
+            ("assign", Builtin::ObjectAssign),
+            ("freeze", Builtin::ObjectFreeze),
+            ("getOwnPropertyNames", Builtin::ObjectGetOwnPropertyNames),
+            ("defineProperty", Builtin::ObjectDefineProperty),
+            (
+                "getOwnPropertyDescriptor",
+                Builtin::ObjectGetOwnPropertyDescriptor,
+            ),
+        ] {
+            object_obj.insert(name.to_string(), Value::Builtin(b));
+        }
+        let object_obj = self.heap.alloc_obj(object_obj);
+        self.globals.borrow_mut().insert("Object".into(), object_obj);
+
+        // Symbol: well-known symbol は専用値として文字列化する表現を使う。
+        let mut symbol_obj = BTreeMap::new();
+        for name in [
+            "iterator",
+            "asyncIterator",
+            "hasInstance",
+            "toPrimitive",
+            "toStringTag",
+            "species",
+            "dispose",
+            "asyncDispose",
+        ] {
+            symbol_obj.insert(
+                name.to_string(),
+                Value::StrHost(format!("Symbol(Symbol.{name})")),
+            );
+        }
+        let symbol_obj = self.heap.alloc_obj(symbol_obj);
+        self.globals.borrow_mut().insert("Symbol".into(), symbol_obj);
 
         // Math: Rust側で計算する (Hostは介在しない)。
         let mut math = BTreeMap::new();
@@ -1108,6 +1176,20 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// 引数を env に束縛する。足りない分は undefined (JS の既定動作)。
+    /// 余った分は無視する (`arguments` は未対応)。
+    fn bind_params(params: &[String], args: &[Value]) -> Env {
+        let env = new_env();
+        {
+            let mut m = env.borrow_mut();
+            for (i, p) in params.iter().enumerate() {
+                let v = args.get(i).cloned().unwrap_or(Value::Undefined);
+                m.insert(p.clone(), v);
+            }
+        }
+        env
+    }
+
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
             Value::Builtin(b) => {
@@ -1133,24 +1215,11 @@ impl<H: Host> Vm<H> {
                     .heap
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
-                if args.len() != data.params.len() {
-                    return Err(format!(
-                        "引数数不一致: {} に {} 個渡された",
-                        data.name,
-                        args.len()
-                    ));
-                }
                 // generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
                 if data.is_generator {
                     return self.call_generator(data.clone(), args);
                 }
-                let env = new_env();
-                {
-                    let mut m = env.borrow_mut();
-                    for (p, a) in data.params.iter().zip(args.iter()) {
-                        m.insert(p.clone(), a.clone());
-                    }
-                }
+                let env = Self::bind_params(&data.params, &args);
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -1180,23 +1249,91 @@ impl<H: Host> Vm<H> {
 
     /// Builtin 呼出の振り分け。Math/fs/process/assert はRust内で処理し、
     /// それ以外 (console.log 等) は Host ABI (`host.call`) へ渡す。
-    fn call_builtin(&mut self, b: Builtin, args: Vec<Value>) -> Result<(), String> {
+    /// 戻り値: 呼出結果の値を積んだか。
+    /// `eval` はコードを現在フレームに連結して実行するため、
+    /// 結果は後から積まれる (false)。
+    fn call_builtin(&mut self, b: Builtin, args: Vec<Value>) -> Result<bool, String> {
         if let Some(v) = self.math_builtin(b, &args)? {
             self.stack.push(v);
-            return Ok(());
+            return Ok(true);
+        }
+        if let Some(v) = self.object_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
+        if b == Builtin::Eval {
+            return self.eval_builtin(args);
         }
         if let Some(v) = self.system_builtin(b, &args)? {
             self.stack.push(v);
-            return Ok(());
+            return Ok(true);
         }
         if let Some(v) = self.assert_builtin(b, &args)? {
             self.stack.push(v);
-            return Ok(());
+            return Ok(true);
         }
         let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
         let ret = self.host.call(b.module(), b.operation(), &host_args);
         self.stack.push(ret);
-        Ok(())
+        Ok(true)
+    }
+
+    /// `eval(code)`。コードを現在のフレームに連結して実行する。
+    /// 呼出結果は連結したコードが残す値になるので、ここでは何も積まない。
+    /// - `eval("式")` はその式の値
+    /// - `eval("文; 文")` は undefined (最後の文が式文でも JS 仕様どおり undefined には
+    ///   ならないが、ここでは文リストの完了値は扱わない)
+    fn eval_builtin(&mut self, args: Vec<Value>) -> Result<bool, String> {
+        let code = match args.first() {
+            Some(v) => self.to_js_string(v)?,
+            None => return Err("eval の引数不足".into()),
+        };
+        let ast = crate::parser::parse(&code)?;
+        // 単一の式文 (`eval("true")` 等) は式の値を返す。
+        let single_expr = match ast.as_slice() {
+            [crate::ast::Stmt::Expression(e)] => Some(e.clone()),
+            _ => None,
+        };
+        let mut ops = match &single_expr {
+            Some(e) => crate::compiler::compile_expression(e)?,
+            None => crate::compiler::compile(&ast)?,
+        };
+        // 現在のフレームの続きとして実行するので halt してはいけない。
+        if matches!(ops.last(), Some(Op::Halt)) {
+            ops.pop();
+        }
+        // 文リストの完了値は undefined (呼出結果として1つ積む)。
+        if single_expr.is_none() {
+            ops.push(Op::ConstUndefined);
+        }
+        if let Some(f) = self.frames.last_mut() {
+            let at = f.ip;
+            let code = Rc::make_mut(&mut f.code);
+            let n = ops.len();
+            // 既存コードの「at 以降を指す飛び先」を n 個分後ろへずらす。
+            // (これを忘れると if/for/try などの分岐先がずれて壊れる)
+            for op in code.iter_mut() {
+                if let Some(t) = op.jump_target_mut() {
+                    if *t >= at {
+                        *t += n;
+                    }
+                }
+            }
+            // 挿入するコード側の飛び先は 0 基点なので、at を足して絶対位置にする。
+            for op in ops.iter_mut() {
+                if let Some(t) = op.jump_target_mut() {
+                    *t += at;
+                }
+            }
+            // 登録中の例外ハンドラ捕获先も同じだけ後ろへずらす。
+            for h in f.handlers.iter_mut() {
+                if h.0 >= at {
+                    h.0 += n;
+                }
+            }
+            code.splice(at..at, ops);
+        }
+        Ok(false)
     }
 
     /// `new F(args)` の実行。新規オブジェクトを this に束縛して呼ぶ。
@@ -1212,23 +1349,13 @@ impl<H: Host> Vm<H> {
                 if data.is_generator {
                     return Err("generator 関数への new は未対応".into());
                 }
-                if args.len() != data.params.len() {
-                    return Err(format!(
-                        "引数数不一致: {} に {} 個渡された",
-                        data.name,
-                        args.len()
-                    ));
-                }
                 let this_obj = self
                     .heap
                     .alloc_obj(std::collections::BTreeMap::new());
-                let env = new_env();
+                let env = Self::bind_params(&data.params, &args);
                 {
                     let mut m = env.borrow_mut();
                     m.insert("this".to_string(), this_obj.clone());
-                    for (p, a) in data.params.iter().zip(args.iter()) {
-                        m.insert(p.clone(), a.clone());
-                    }
                 }
                 self.frames.push(Frame {
                     code: data.code.clone(),
@@ -1392,21 +1519,8 @@ impl<H: Host> Vm<H> {
             self.frames.push(frame);
             return Ok(None);
         }
-        // 初回起動: 引数を束縛したフレームを作る。
-        if args.len() != func.params.len() {
-            return Err(format!(
-                "引数数不一致: {} に {} 個渡された",
-                func.name.clone(),
-                args.len()
-            ));
-        }
-        let env = new_env();
-        {
-            let mut m = env.borrow_mut();
-            for (p, a) in func.params.iter().zip(args.iter()) {
-                m.insert(p.clone(), a.clone());
-            }
-        }
+        // 初回起動: 引数を束縛したフレームを作る (足りない分は undefined)。
+        let env = Self::bind_params(&func.params, &args);
         let frame = Frame {
             code: func.code.clone(),
             ip: 0,
@@ -1421,6 +1535,129 @@ impl<H: Host> Vm<H> {
         st.resume_stack = self.stack.len();
         self.frames.push(frame);
         Ok(None)
+    }
+
+    /// Array.* / Object.* など Rust 側で実装する静的メソッド。
+    /// 対象外の Builtin なら None (Host へ委譲)。
+    fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        let v = match b {
+            Builtin::ArrayIsArray => {
+                Value::Bool(matches!(args.first(), Some(Value::Arr(_))))
+            }
+            Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
+                // 列挙可能の区別はしていない (keys == getOwnPropertyNames)。
+                let target = args.first().ok_or("Object.keys の引数不足")?;
+                let names = self
+                    .heap
+                    .get_obj(target)
+                    .ok_or("Object.keys はオブジェクトが必要")?
+                    .keys()
+                    .cloned();
+                let items: Vec<Value> = names
+                    .into_iter()
+                    .map(|k| Value::StrHost(k))
+                    .collect();
+                self.heap.alloc_arr(items)
+            }
+            Builtin::ObjectValues => {
+                let target = args.first().ok_or("Object.values の引数不足")?;
+                let vals: Vec<Value> = self
+                    .heap
+                    .get_obj(target)
+                    .ok_or("Object.values はオブジェクトが必要")?
+                    .values()
+                    .cloned()
+                    .collect();
+                self.heap.alloc_arr(vals)
+            }
+            Builtin::ObjectEntries => {
+                let target = args.first().ok_or("Object.entries の引数不足")?;
+                let pairs = self
+                    .heap
+                    .get_obj(target)
+                    .ok_or("Object.entries はオブジェクトが必要")?
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .collect::<Vec<_>>();
+                let items: Vec<Value> = pairs
+                    .into_iter()
+                    .map(|(k, v)| {
+                        let mut m = std::collections::BTreeMap::new();
+                        m.insert("key".to_string(), Value::StrHost(k));
+                        m.insert("value".to_string(), v);
+                        self.heap.alloc_obj(m)
+                    })
+                    .collect();
+                self.heap.alloc_arr(items)
+            }
+            Builtin::ObjectAssign => {
+                // 第1引数に後続の引数のプロパティを書き込む。
+                let target = args.first().cloned().ok_or("Object.assign の対象不足")?;
+                if self.heap.get_obj(&target).is_none() {
+                    return Err("Object.assign の対象はオブジェクトが必要".into());
+                }
+                for src in args.iter().skip(1) {
+                    let fields = match self.heap.get_obj(src) {
+                        Some(m) => m.clone(),
+                        None => continue,
+                    };
+                    for (k, v) in fields {
+                        self.set_member(target.clone(), Value::StrHost(k), v)?;
+                    }
+                }
+                target
+            }
+            Builtin::ObjectFreeze => {
+                // 凍結状態は追跡しない (値を返すだけ)。
+                args.first().cloned().unwrap_or(Value::Undefined)
+            }
+            Builtin::ObjectDefineProperty => {
+                // データディスクリプタ ({value, writable, ...}) のみ対応。
+                // getter/setter (get/set に関数を入れる形) は未対応。
+                let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
+                let key = args.get(1).ok_or("defineProperty のキー不足")?;
+                let desc = args.get(2).ok_or("defineProperty のディスクリプタ不足")?;
+                let key_str = self.to_js_string(key)?;
+                if matches!(desc, Value::Obj(_)) {
+                    let has_get = matches!(
+                        self.heap.get_obj(desc).and_then(|m| m.get("get")),
+                        Some(Value::Func(_)) | Some(Value::Builtin(_))
+                    );
+                    if has_get {
+                        return Err("getter/setter ディスクリプタは未対応".into());
+                    }
+                }
+                let value = self
+                    .heap
+                    .get_obj(desc)
+                    .and_then(|m| m.get("value").cloned())
+                    .unwrap_or(Value::Undefined);
+                self.set_member(target.clone(), Value::StrHost(key_str), value)?;
+                target
+            }
+            Builtin::ObjectGetOwnPropertyDescriptor => {
+                let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
+                let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
+                let key_str = self.to_js_string(key)?;
+                match self
+                    .heap
+                    .get_obj(target)
+                    .and_then(|m| m.get(&key_str).cloned())
+                {
+                    Some(value) => {
+                        let mut m = std::collections::BTreeMap::new();
+                        m.insert("value".to_string(), value);
+                        m.insert("writable".to_string(), Value::Bool(true));
+                        m.insert("enumerable".to_string(), Value::Bool(true));
+                        m.insert("configurable".to_string(), Value::Bool(true));
+                        self.heap.alloc_obj(m)
+                    }
+                    None => Value::Undefined,
+                }
+            }
+            _ => return Ok(None),
+        };
+        Ok(Some(v))
     }
 
     /// Math.* の計算。対象外のBuiltinなら None を返す (Hostへ委譲)。
@@ -1501,27 +1738,6 @@ impl<H: Host> Vm<H> {
                     _ => 0,
                 };
                 std::process::exit(code);
-            }
-            Builtin::Eval => {
-                let code = match args.first() {
-                    Some(v) => self.to_js_string(v)?,
-                    None => return Err("eval の引数不足".into()),
-                };
-                // eval は同一プロセスで即時実行する。
-                // 呼出元フレームの env をそのまま引き継ぐため、現在のフレームの
-                // code 末尾に eval コードを連結して実行する。
-                // (JS の eval は同スコープで評価される)
-                let ast = crate::parser::parse(&code)?;
-                let mut ops = crate::compiler::compile(&ast)?;
-                // Halt を除去 (現在のフレームの続きなので halt してはいけない)。
-                if matches!(ops.last(), Some(Op::Halt)) {
-                    ops.pop();
-                }
-                if let Some(f) = self.frames.last_mut() {
-                    let at = f.ip;
-                    Rc::make_mut(&mut f.code).splice(at..at, ops);
-                }
-                Ok(Some(Value::Undefined))
             }
             _ => Ok(None),
         }
@@ -1981,6 +2197,59 @@ mod tests {
     }
 
     #[test]
+    fn eval_single_expression_returns_value() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(eval('1 + 2')); console.log(eval('true')); console.log(eval('[1, 2].join(\"-\")'));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "true", "1-2"]);
+    }
+
+    #[test]
+    fn eval_in_if_test_keeps_stack_aligned() {
+        // eval を if の条件に使い、else 側へ分岐しても壊れないこと
+        // (eval が命令列を途中挿入するので飛び先の補正が必要)。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "if (eval('true')) { console.log('then'); } else { console.log('else'); } if (eval('false')) { console.log('no'); } else { console.log('else2'); } try { if (eval('true')) { } else { throw new Error('x'); } } catch (e) { console.log('caught'); } console.log('end');",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["then", "else2", "end"]);
+    }
+
+    #[test]
+    fn eval_statements_return_undefined() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(eval('var q = 1; q + 1;')); console.log(eval('var w = 2;'));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["undefined", "undefined"]);
+    }
+
+    #[test]
+    fn array_and_object_static_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(Array.isArray([1])); console.log(Array.isArray('x')); console.log(Object.keys({a: 1, b: 2}).join(',')); console.log(Object.values({a: 1, b: 2}).join(',')); const t = {}; Object.assign(t, {x: 1}); console.log(t.x); const d = Object.getOwnPropertyDescriptor({a: 5}, 'a'); console.log(d.value);",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true", "false", "a,b", "1,2", "1", "5"]
+        );
+    }
+
+    #[test]
+    fn array_rest_with_pattern() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const [a, ...[b, c]] = [1, 2, 3]; console.log(a + b + c); function f([p, ...q]) { return p + q.length; } console.log(f([7, 8, 9]));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["6", "9"]);
+    }
+
+    #[test]
     fn arithmetic_and_console() {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("let x = 1 + 2; console.log(x);").unwrap();
@@ -2049,11 +2318,34 @@ mod tests {
     }
 
     #[test]
-    fn wrong_arity_is_error() {
+    fn missing_argument_is_undefined() {
+        // JS では引数が足りない分は undefined (既定値で受けられる)。
         let mut vm = Vm::new(RecordHost::new());
-        assert!(vm
-            .run_source("function add(a, b) { return a + b; } console.log(add(1));")
-            .is_err());
+        vm.run_source("function add(a, b) { return a + b; } console.log(add(1));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["NaN"]);
+        vm.host.lines.clear();
+        vm.run_source("function f(a, b = 5) { return a + b; } console.log(f(1));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["6"]);
+    }
+
+    #[test]
+    fn extra_arguments_are_ignored() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function one(a) { return a; } console.log(one(1, 2, 3));")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn param_default_patterns() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function f([a = 1, b = 2] = [], {c = 3} = {}, d = 4) { return a + b + c + d; } console.log(f()); console.log(f([5], {c: 6}, 7));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["10", "20"]);
     }
 
     #[test]
@@ -2094,6 +2386,17 @@ mod tests {
         vm.run_source("let o = { a: 1, b: 2, c: 3 }; let n = 0; for (const k in o) { n = n + 1; break; } console.log(n);")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn switch_as_statement_leaves_nothing_on_stack() {
+        // switch は文として使うと判定式を捨てる (残すと呼出元のスタックがずれる)。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "switch ('a') { case 'a': console.log('hit'); break; default: console.log('def'); } console.log(eval('switch (\"a\") { case \"a\": 1; }'));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["hit", "undefined"]);
     }
 
     #[test]

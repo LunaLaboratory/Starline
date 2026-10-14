@@ -3,6 +3,14 @@
 use crate::ast::{AssignTarget, BinOp, Expr, LogicOp, Stmt, SwitchCase, UnaryOp};
 use crate::vm::Op;
 
+/// 式だけをコンパイルする (値が1つスタックに残る)。
+/// `eval("式")` で、その式の値を呼出結果にしたいとき使う。
+pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
+    let mut ops = Vec::new();
+    compile_expr(e, &mut ops, &mut LoopCtx::none())?;
+    Ok(ops)
+}
+
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
     for s in stmts {
@@ -250,6 +258,10 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     SwitchCase::Default(_) => default_at = Some(i),
                     SwitchCase::Case(_, _) => {
                         starts[i] = ops.len();
+                        // case本文への入口で判定式を捨てる (no_match 経路でも
+                        // 同じ深さになるようにするため)。fallthrough では
+                        // 既に捨てた後なので、2回目は来ない。
+                        ops.push(Op::Pop);
                         compile_case_body(c, ops, &mut inner)?;
                     }
                 }
@@ -525,7 +537,8 @@ fn compile_destructure(
                 let Some(p) = item else { continue };
                 match p {
                     // rest は残り全部を切り出して束縛する。
-                    BindPattern::ArrayRest(_) => {
+                    // (パターンが来る場合も SliceFrom で配列にしてから分配する)
+                    BindPattern::ArrayRest(_) | BindPattern::ArrayRestPat(_) => {
                         ops.push(Op::Peek);
                         ops.push(Op::SliceFrom(i));
                         compile_destructure(p, ops, loop_ctx)?;
@@ -545,6 +558,11 @@ fn compile_destructure(
             // 単独の rest (SliceFrom で切り出し済みの値を束縛)。
             ops.push(Op::Peek);
             ops.push(Op::StoreVar(name.clone()));
+        }
+        BindPattern::ArrayRestPat(inner) => {
+            // rest にパターン: 先頭には SliceFrom で切った配列が来ている。
+            // (識別子のときと同じく、このパターンを分配して値を残す)
+            compile_destructure(inner, ops, loop_ctx)?;
         }
         BindPattern::Object(members) => {
             for m in members {

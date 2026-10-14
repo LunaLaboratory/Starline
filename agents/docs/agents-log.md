@@ -1404,3 +1404,20 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
      関数スタックが呼出元の値を食べていた (generator で顕在化)。keep_value 規約に統一。
   2. `+` が数値同士のみで、'a=' + 1 がエラーになっていた。文字列連結を実装。
 - 検証: cargo test 138 green・spec 3件PASS・e2e 7例一致・Test262 501→615 pass。
+
+## 2026/10/14/(utc)/22/40/00 [yoin](v5) Test262 改善 (501→701)
+
+- 失敗分類の上位を順に潰した。主な収穫:
+  1. 引数既定値 (105件): oxc は FormalParameter.initializer に既定値を置く。
+     convert_param_items で BindPattern::Default に織り込み、既存の
+     JumpIfNullish コードgen を再利用。ついでに引数不足を undefined 埋めに
+     (従来は厳密な引数数不一致エラーだった)。
+  2. eval (25件): 組込み eval が undefined を積んだあとに eval コードを連結して
+     いて2値残っていた。式文は compile_expression で式の値、文リストは
+     undefined にするよう変更。さらに、スプライスした位置以降の飛び先
+     (Jump 系・PushHandler) をずらさないと if/for/try の分岐先が壊れることに
+     気づいた (Op::jump_target_mut を追加)。
+  3. switch (stack 漏れ): case本文への入口で判定式を Pop していなかった。
+  4. 配列 rest のパターン (`[a, ...[b, c]] = x`) 対応 (ArrayRestPat)。
+  5. Array/Object/Symbol グローバル追加。
+- 検証: cargo test 146 green・spec 3件PASS・e2e 7例一致・Test262 701 pass。

@@ -295,6 +295,8 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
                 });
             }
             if let Some(rest) = &o.rest {
+                // オブジェクト rest は識別子のみ (`{a, ...r} = x`)。
+                // (oxc が `...{b}` のような形を構文エラーにするため、ここには来ない)
                 match &rest.argument {
                     oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
                         members.push(ObjectBindMember {
@@ -318,17 +320,25 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
                 }
             }
             if let Some(r) = &a.rest {
+                // rest は識別子とは限らない (`[...[a, b]] = x` も合法)。
                 match &r.argument {
                     oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
                         items.push(Some(BindPattern::ArrayRest(id.name.to_string())));
                     }
-                    _ => return Err("配列 rest は識別子のみ対応".into()),
+                    other => items.push(Some(BindPattern::ArrayRestPat(Box::new(
+                        convert_bind_pattern(other)?,
+                    )))),
                 }
             }
             Ok(BindPattern::Array(items))
         }
-        oxc_ast::ast::BindingPattern::AssignmentPattern(_ap) => {
-            return Err("AssignmentPattern (既定値付きパターン) は未対応".into());
+        oxc_ast::ast::BindingPattern::AssignmentPattern(ap) => {
+            // `a = 1` / `[a = 1]` / `{x = 1}` などの既定値。
+            // パターン側の既定値は BindPattern::Default として持ち、
+            // 仮引数の既定値は convert_param_items が一時名+prologue で扱う。
+            let inner = convert_bind_pattern(&ap.left)?;
+            let default = convert_expr(&ap.right)?;
+            Ok(BindPattern::Default(Box::new(inner), Box::new(default)))
         }
     }
 }
@@ -938,15 +948,23 @@ fn convert_param_items(
     let mut out = Vec::new();
     let mut prologue = Vec::new();
     for (i, p) in items.iter().enumerate() {
-        match &p.pattern {
-            oxc_ast::ast::BindingPattern::BindingIdentifier(id) => {
-                out.push(id.name.to_string())
-            }
-            other => {
+        let pat = convert_bind_pattern(&p.pattern)?;
+        // 既定値 (`b = 10`) は oxc では FormalParameter::initializer に入る。
+        // パターン側に織り込んで BindPattern::Default にする。
+        let pat = match &p.initializer {
+            Some(def) => BindPattern::Default(Box::new(pat), Box::new(convert_expr(def)?)),
+            None => pat,
+        };
+        match pat {
+            // 識別子で既定値も無ければ、そのまま引数名に使う。
+            BindPattern::Ident(name) => out.push(name),
+            // パターン (または既定値付き) は一時名で受け取り、
+            // 本体先頭の prologue で分配する。
+            pat => {
                 let tmp = format!("__bang_arg{i}");
                 out.push(tmp.clone());
                 prologue.push(Stmt::Assign {
-                    target: AssignTarget::Destructure(convert_bind_pattern(other)?),
+                    target: AssignTarget::Destructure(pat),
                     op: None,
                     value: Expr::Identifier(tmp),
                 });
