@@ -133,6 +133,9 @@ pub enum VarKind {
     Var,
     Let,
     Const,
+    /// `for ([a] of x)` のように宣言を使わない代入形。
+    /// (コンパイラは for-of/for-in の target を StoreVar するので等価)
+    Assign,
 }
 
 #[derive(Debug, Clone, PartialEq)]

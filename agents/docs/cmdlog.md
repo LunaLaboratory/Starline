@@ -543,3 +543,6 @@
 | 2026/10/15/(utc+9)/07/40:00 | yoin | eval のスタックずれを修正: 組込み eval が結果のつもりで undefined を積み、その後ろに eval コードを連結していたため2値残っていた。compile_expression で式文は式の値に、文リストは undefined にするよう変更。さらにスプライス時に飛び先 (Jump/PushHandler) をずらす処理を追加 (if/for/try の分岐先が壊れていた) | ok |
 | 2026/10/15/(utc+9)/07/40:00 | yoin | switch 文が判定式をスタックに残すバグを修正 (case本文への入口で Pop)。配列 rest にパターンを許す (ArrayRestPat 追加)。Array/Object/Symbol グローバルを追加 (isArray・keys/values/entries/assign/freeze・defineProperty/getOwnPropertyDescriptor)。Test262 648→701 | ok |
 | 2026/10/15/(utc+9)/07/40:00 | yoin | 検証: cargo test 146 green・spec 3件PASS・e2e 7例一致・Test262 701 pass | ok |
+| 2026/10/15/(utc+9)/09/05:00 | yoin | for-head の宣言なし分割代入を実装 (`for ([a, b] of x)` / `for ({a} of x)`)。VarKind::Assign を追加し、oxc の AssignmentTarget から BindPattern へ変換する convert_array/object_assign_target を新設。Test262 701→779 | ok |
+| 2026/10/15/(utc+9)/09/05:00 | yoin | break/continue を含む finally の無限再転バグを修正。finally 本文を展開するときに finally_stack を空にしないと、finally 内の break が同じ finally を再展開してコンパイラがスタックオーバーフローしていた。emit_finally_bodies で分割。Test262 701→779 に寄与 | ok |
+| 2026/10/15/(utc+9)/09/05:00 | yoin | 検証: cargo test 149 green・spec 3件PASS・e2e 7例一致・Test262 779 pass | ok |

@@ -1421,3 +1421,17 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   4. 配列 rest のパターン (`[a, ...[b, c]] = x`) 対応 (ArrayRestPat)。
   5. Array/Object/Symbol グローバル追加。
 - 検証: cargo test 146 green・spec 3件PASS・e2e 7例一致・Test262 701 pass。
+
+## 2026/10/14/(utc)/24/05/00 [yoin](v5) for-head 分割代入 + finally 再帰バグ
+
+- `for ([a, b] of x)` / `for ({a} of x)` (宣言を使わない代入形) を実装。
+  oxc はこれを ForStatementLeft::ArrayAssignmentTarget /
+  ObjectAssignmentTarget で渡すため、BindPattern へ変換する
+  convert_array_assign_target / convert_object_assign_target を追加。
+  VarKind::Assign を新設 (コンパイラは for-of/for-in の decl を見ないので等価)。
+- 併せて重大バグを発見・修正: `for (...) { try {} finally { break; } }` で
+  コンパイラが無限再転していた。finally 本文を展開する際 finally_stack を
+  空にしないと、finally 内の break が同じ finally を再展開するため。
+  emit_finally_bodies で finally_stack を空にし、内側の break/continue は
+  同じ抜け先なので呼出元の loop_ctx に戻す。
+- 検証: cargo test 149 green・spec 3件PASS・e2e 7例一致・Test262 779 pass。
