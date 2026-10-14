@@ -172,6 +172,7 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 name,
                 params,
                 body,
+                is_generator: f.generator,
             })
         }
         Statement::TryStatement(t) => {
@@ -290,6 +291,7 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
                     property,
                     computed,
                     target: convert_bind_pattern(&prop.value)?,
+                    rest: false,
                 });
             }
             if let Some(rest) = &o.rest {
@@ -299,6 +301,7 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
                             property: Some(id.name.to_string()),
                             computed: None,
                             target: BindPattern::Ident(id.name.to_string()),
+                            rest: true,
                         });
                     }
                     _ => return Err("オブジェクト rest は識別子のみ対応".into()),
@@ -431,6 +434,7 @@ fn convert_bind_object_pattern(
             property,
             computed,
             target,
+            rest: false,
         });
     }
     if let Some(rest) = &o.rest {
@@ -442,6 +446,7 @@ fn convert_bind_object_pattern(
             property: Some(name.clone()),
             computed: None,
             target: BindPattern::Ident(name),
+            rest: true,
         });
     }
     Ok(members)
@@ -501,6 +506,13 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::TSInstantiationExpression(a) => convert_ts_expr(&a.expression),
         Expression::ParenthesizedExpression(p) => convert_ts_expr(&p.expression),
         Expression::ChainExpression(c) => convert_chain(&c.expression),
+        Expression::YieldExpression(y) => Ok(Expr::Yield {
+            delegate: y.delegate,
+            value: match &y.argument {
+                Some(e) => Some(Box::new(convert_ts_expr(e)?)),
+                None => None,
+            },
+        }),
         Expression::FunctionExpression(f) => {
             let name = f
                 .id
@@ -518,6 +530,7 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 name,
                 params,
                 body,
+                is_generator: f.generator,
             })
         }
         Expression::ArrowFunctionExpression(a) => {
@@ -754,6 +767,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 name,
                 params,
                 body,
+                is_generator: f.generator,
             })
         }
         Statement::ReturnStatement(r) => {
@@ -1073,6 +1087,13 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
         Expression::ParenthesizedExpression(p) => convert_expr(&p.expression),
         Expression::ChainExpression(c) => convert_chain(&c.expression),
+        Expression::YieldExpression(y) => Ok(Expr::Yield {
+            delegate: y.delegate,
+            value: match &y.argument {
+                Some(e) => Some(Box::new(convert_expr(e)?)),
+                None => None,
+            },
+        }),
         Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
             test: Box::new(convert_expr(&c.test)?),
             cons: Box::new(convert_expr(&c.consequent)?),
@@ -1194,6 +1215,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 name,
                 params,
                 body,
+                is_generator: f.generator,
             })
         }
         Expression::ArrowFunctionExpression(a) => {

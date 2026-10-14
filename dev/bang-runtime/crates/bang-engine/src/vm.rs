@@ -91,14 +91,22 @@ pub enum Op {
     PopCaught,
     /// caught_stack の末尾の例外値を投げ直す (catch 無し try-finally 用)。
     RethrowCaught,
-    /// 分割代入用: undefined なら既定値を積む (それ以外は何もしない)。
-    DupIfUndefined,
+    /// 分割代入用: 配列の from 以降を切り出す (rest 用)。
+    SliceFrom(usize),
+    /// 分割代入用: オブジェクトから指定キーを除いたコピーを作る (rest 用)。
+    ObjectRest(Vec<String>),
     /// 分割代入用: [obj, key] の形で要素を読む (obj はそのまま残す)。
     GetIndexDirect,
     /// 分割代入用: 先頭を文字列化する (計算プロパティキー)。
     ToStringTop,
     /// スタック値を投げる。
     Throw,
+    /// `yield v`: generator を中断し、呼出元に値を返す (再開は `.next()`)。
+    Yield,
+    /// `yield` 式の評価値 (= 最後に `.next(v)` へ渡された値。未渡なら undefined)。
+    LoadSent,
+    /// `yield*` 用: 反復可能な値を内部反復子に変換する (generator はそのまま)。
+    MakeIter,
     Call(usize),
     /// `new F(args)`: 新規オブジェクトを this に束縛して呼ぶ。
     New(usize),
@@ -108,6 +116,8 @@ pub enum Op {
         name: String,
         params: Vec<String>,
         code: Rc<Vec<Op>>,
+        /// `function*` か。真の場合は呼出で generator オブジェクトを返す。
+        is_generator: bool,
     },
     Return(Option<usize>),
     Pop,
@@ -183,6 +193,7 @@ impl IterState {
     }
 }
 
+#[derive(Clone)]
 struct Frame {
     code: Rc<Vec<Op>>,
     ip: usize,
@@ -194,6 +205,40 @@ struct Frame {
     handlers: Vec<(usize, usize)>,
     /// `new` 呼出時の this オブジェクト。Return 時に返す値を決めるのに使う。
     construct_this: Option<Value>,
+    /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
+    gen_id: Option<u32>,
+}
+
+/// generator の本体。
+/// generator 関数のほか、`yield*` / for-of で配列や文字列を
+/// 反復するための内部反復子も同じ枠組みで扱う。
+#[derive(Clone)]
+enum GenBody {
+    /// generator 関数 (初回起動時にフレームを作る)。
+    Func(Rc<FuncData>),
+    /// 配列・文字列を順に返す内部反復子。
+    Items { items: Vec<Value>, next: usize },
+}
+
+/// generator の中断状態。`.next()` で再開する。
+#[derive(Clone)]
+struct GeneratorState {
+    /// generator の本体。
+    body: GenBody,
+    /// 初回起動前の引数 (Func のみ)。
+    args: Vec<Value>,
+    /// 中断中のフレーム (初回起動前は None)。
+    frame: Option<Frame>,
+    /// 中断時の値スタック断片。
+    stack_seg: Vec<Value>,
+    /// `.next()` 呼出時の frames.len() (復帰先)。
+    resume_frames: usize,
+    /// `.next()` 呼出時の stack.len() (復帰先)。
+    resume_stack: usize,
+    /// 完了済みか。
+    done: bool,
+    /// 最後に `.next(v)` で渡された値 (yield 式の評価値)。
+    sent: Option<Value>,
 }
 
 pub struct Vm<H: Host> {
@@ -208,6 +253,9 @@ pub struct Vm<H: Host> {
     /// catch 部に入った例外値 (finally 後に rethrow するため保持する)。
     /// push: catch 部への jump 時 / pop: catch 部を出る時。
     caught_stack: Vec<Value>,
+    /// generator の中断状態 (generator オブジェクトのヒープ idx → 状態)。
+    generators: HashMap<u32, GeneratorState>,
+    next_gen_id: u32,
     host: H,
 }
 
@@ -221,6 +269,8 @@ impl<H: Host> Vm<H> {
             forin: Vec::new(),
             exception: None,
             caught_stack: Vec::new(),
+            generators: HashMap::new(),
+            next_gen_id: 0,
             host,
         };
         vm.install_builtins();
@@ -359,6 +409,7 @@ impl<H: Host> Vm<H> {
             parents: vec![self.globals.clone()],
             handlers: Vec::new(),
             construct_this: None,
+            gen_id: None,
         });
         loop {
             // アロケーションが閾値を超えたらGC (手動呼出しを待たない)。
@@ -404,7 +455,13 @@ impl<H: Host> Vm<H> {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     self.frames[fi].env.borrow_mut().insert(name, v);
                 }
-                Op::Add => self.binop(|a, b| a + b)?,
+                Op::Add => {
+                    // `+` は片方が文字列なら連結、そうでなければ数値加算。
+                    let b = self.stack.pop().ok_or("スタック不足")?;
+                    let a = self.stack.pop().ok_or("スタック不足")?;
+                    let v = self.add_values(a, b)?;
+                    self.stack.push(v);
+                }
                 Op::Sub => self.binop(|a, b| a - b)?,
                 Op::Mul => self.binop(|a, b| a * b)?,
                 Op::Div => self.binop(|a, b| a / b)?,
@@ -423,12 +480,31 @@ impl<H: Host> Vm<H> {
                     let v = self.stack.last().ok_or("スタック不足")?.clone();
                     self.stack.push(v);
                 }
-                // 分割代入: undefined なら先頭を捨てる (既定値が後に積まれる)。
-                Op::DupIfUndefined => {
-                    let v = self.stack.last().ok_or("スタック不足")?.clone();
-                    if self.nullish(&v) {
-                        self.stack.pop();
-                    }
+                // 分割代入: 配列の from 以降を切り出す。
+                Op::SliceFrom(from) => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let items = self
+                        .heap
+                        .as_array(&v)
+                        .ok_or("rest の対象は配列が必要")?;
+                    let rest: Vec<Value> = if from <= items.len() {
+                        items[from..].to_vec()
+                    } else {
+                        Vec::new()
+                    };
+                    let rv = self.heap.alloc_arr(rest);
+                    self.stack.push(rv);
+                }
+                // 分割代入: 指定キーを除いたオブジェクトのコピーを作る。
+                Op::ObjectRest(exclude) => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let fields = self.heap.get_obj(&v).cloned().unwrap_or_default();
+                    let keep: Vec<(String, Value)> = fields
+                        .into_iter()
+                        .filter(|(k, _)| !exclude.contains(k))
+                        .collect();
+                    let nv = self.heap.alloc_obj(keep.into_iter().collect());
+                    self.stack.push(nv);
                 }
                 // 分割代入: [obj, key] から要素を読む。
                 Op::GetIndexDirect => {
@@ -605,6 +681,31 @@ impl<H: Host> Vm<H> {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     self.exception = Some(v);
                 }
+                Op::Yield => {
+                    // yield の値はスタック先頭。generator の作業領域は
+                    // 「中断前の復帰ベース」以降なので、yield 時に記録した
+                    // base で切って退避する。
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let fi2 = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+                    let gid = self.frames[fi2].gen_id.ok_or("yield は generator の外では使えない")?;
+                    let base = self.generators[&gid].resume_stack;
+                    let seg: Vec<Value> = if self.stack.len() > base {
+                        self.stack.split_off(base)
+                    } else {
+                        Vec::new()
+                    };
+                    let saved = self.frames[fi2].clone();
+                    while self.frames.len() > self.generators[&gid].resume_frames {
+                        self.frames.pop();
+                    }
+                    {
+                        let st = self.generators.get_mut(&gid).ok_or("未知の generator")?;
+                        st.frame = Some(saved);
+                        st.stack_seg = seg;
+                    }
+                    let ret = self.gen_result_obj(v, false)?;
+                    self.stack.push(ret);
+                }
 
                 // catch 部の例外値を処理済みとして pop する (居れば何もしない)。
                 Op::PopCaught => {
@@ -686,7 +787,28 @@ impl<H: Host> Vm<H> {
                         None => return Err("this が解決できない".into()),
                     }
                 }
-                Op::MakeFunction { name, params, code } => {
+                Op::MakeIter => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let it = self.make_iter_state(&v)?;
+                    self.stack.push(it);
+                }
+                Op::LoadSent => {
+                    // yield 式の評価値 = 最後に `.next(v)` で渡された値。
+                    let v = self
+                        .frames
+                        .last()
+                        .and_then(|f| f.gen_id)
+                        .and_then(|gid| self.generators.get(&gid))
+                        .and_then(|st| st.sent.clone())
+                        .unwrap_or(Value::Undefined);
+                    self.stack.push(v);
+                }
+                Op::MakeFunction {
+                    name,
+                    params,
+                    code,
+                    is_generator,
+                } => {
                     // クロージャは生成時点のスコープ連鎖 ( innermost → globals ) を捕捉する。
                     let mut parents = self.frames[fi].parents.clone();
                     parents.push(self.frames[fi].env.clone());
@@ -695,25 +817,50 @@ impl<H: Host> Vm<H> {
                         params,
                         code,
                         env: parents,
+                        is_generator,
                     });
                     let v = self.heap.alloc_func(data);
                     self.stack.push(v);
                 }
                 Op::Return(_) => {
-                    let v = self.stack.pop().unwrap_or(Value::Undefined);
+                    // generator の完了時は共有スタックの base 境界を守る:
+                    // base より上に値があればそれを、無ければ undefined を返す。
+                    // (通常関数は codegen が丁度1値を残すため従来通り pop する)
+                    let gen_base = self
+                        .frames
+                        .last()
+                        .and_then(|f| f.gen_id)
+                        .and_then(|gid| self.generators.get(&gid))
+                        .map(|st| st.resume_stack);
+                    let v = match gen_base {
+                        Some(base) if self.stack.len() <= base => Value::Undefined,
+                        _ => self.stack.pop().unwrap_or(Value::Undefined),
+                    };
                     if self.frames.len() == 1 {
                         self.stack.clear();
                         return Ok(());
                     }
                     let fr = self.frames.pop().ok_or("フレーム不足")?;
-                    // コンストラクタ呼出: オブジェクトを返した場合はそれを、
-                    // そうでなければ this を返す (JS の new の意味論)。
-                    match fr.construct_this {
-                        Some(t) => match &v {
-                            Value::Obj(_) => self.stack.push(v),
-                            _ => self.stack.push(t),
-                        },
-                        None => self.stack.push(v),
+                    // generator の完了: {value, done:true} を返し、状態を完了にする。
+                    // (new との併用は無いため construct_this より優先する)
+                    if let Some(gid) = fr.gen_id {
+                        if let Some(st) = self.generators.get_mut(&gid) {
+                            st.done = true;
+                            st.frame = None;
+                            st.stack_seg.clear();
+                        }
+                        let wrapped = self.gen_result_obj(v, true)?;
+                        self.stack.push(wrapped);
+                    } else {
+                        // コンストラクタ呼出: オブジェクトを返した場合はそれを、
+                        // そうでなければ this を返す (JS の new の意味論)。
+                        match fr.construct_this {
+                            Some(t) => match &v {
+                                Value::Obj(_) => self.stack.push(v),
+                                _ => self.stack.push(t),
+                            },
+                            None => self.stack.push(v),
+                        }
                     }
                 }
                 Op::Pop => {
@@ -731,6 +878,10 @@ impl<H: Host> Vm<H> {
 
     /// for-of で列挙する値 (配列の要素・文字列の文字・オブジェクトの値)。
     fn iterate_values(&self, v: &Value) -> Result<Vec<Value>, String> {
+        // generator の for-of (イテレータプロトコル) は未対応。
+        if self.gen_id_of(v).is_some() {
+            return Err("generator の for-of は未対応".into());
+        }
         match v {
             Value::Arr(_) => Ok(self.heap.as_array(v).unwrap_or_default()),
             Value::Obj(_) => Ok(self
@@ -762,6 +913,14 @@ impl<H: Host> Vm<H> {
                 self.stack.push(exc);
                 fr.ip = ip;
                 return true;
+            }
+            // generator 実行中に例外が外へ抜けた場合、その generator は完了扱いにする。
+            if let Some(gid) = fr.gen_id {
+                if let Some(st) = self.generators.get_mut(&gid) {
+                    st.done = true;
+                    st.frame = None;
+                    st.stack_seg.clear();
+                }
             }
             self.frames.pop();
         }
@@ -810,8 +969,14 @@ impl<H: Host> Vm<H> {
                 }
             }
             Value::Obj(_) => {
-                // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
                 let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
+                // generator オブジェクトの `.next` は組込みメソッド。
+                if name == "next" {
+                    if let Some(Value::Number(_)) = fields.get("__gen") {
+                        return Ok(Value::Method(Builtin::GeneratorNext, Box::new(obj.clone())));
+                    }
+                }
+                // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
                 Ok(fields.get(&name).cloned().unwrap_or(Value::Undefined))
             }
             Value::Str(_) => {
@@ -975,6 +1140,10 @@ impl<H: Host> Vm<H> {
                         args.len()
                     ));
                 }
+                // generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
+                if data.is_generator {
+                    return self.call_generator(data.clone(), args);
+                }
                 let env = new_env();
                 {
                     let mut m = env.borrow_mut();
@@ -988,11 +1157,19 @@ impl<H: Host> Vm<H> {
                     env,
                     parents: data.env.clone(),
                     handlers: Vec::new(),
+                    gen_id: None,
                     construct_this: None,
                 });
                 Ok(())
             }
             Value::Method(b, recv) => {
+                // `.next()` は再開時に結果が後から積まれるため、即時 push しない。
+                if b == Builtin::GeneratorNext {
+                    if let Some(v) = self.generator_next(*recv, &args)? {
+                        self.stack.push(v);
+                    }
+                    return Ok(());
+                }
                 let ret = self.call_method(b, *recv, &args)?;
                 self.stack.push(ret);
                 Ok(())
@@ -1031,6 +1208,10 @@ impl<H: Host> Vm<H> {
                     .heap
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
+                // generator 関数への new は未対応。
+                if data.is_generator {
+                    return Err("generator 関数への new は未対応".into());
+                }
                 if args.len() != data.params.len() {
                     return Err(format!(
                         "引数数不一致: {} に {} 個渡された",
@@ -1055,12 +1236,191 @@ impl<H: Host> Vm<H> {
                     env,
                     parents: data.env.clone(),
                     handlers: Vec::new(),
+                    gen_id: None,
                     construct_this: Some(this_obj),
                 });
                 Ok(())
             }
             other => Err(format!("new は関数にのみ対応: {other:?}")),
         }
+    }
+
+    /// generator オブジェクトのヒープ idx を返す (generator でなければ None)。
+    fn gen_id_of(&self, v: &Value) -> Option<u32> {
+        match v {
+            Value::Obj(_) => match self.heap.get_obj(v) {
+                Some(m) => match m.get("__gen") {
+                    Some(Value::Number(n)) => Some(*n as u32),
+                    _ => None,
+                },
+                None => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// `yield*` 用に、反復可能な値を内部反復子へ変換する。
+    /// generator はそのまま、配列・文字列は内部反復子に包む。
+    fn make_iter_state(&mut self, v: &Value) -> Result<Value, String> {
+        if self.gen_id_of(v).is_some() {
+            return Ok(v.clone());
+        }
+        let items = match v {
+            Value::Arr(_) => self.heap.as_array(v).unwrap_or_default(),
+            Value::Str(_) => self
+                .heap
+                .get_str(v)
+                .unwrap_or("")
+                .chars()
+                .map(|c| Value::StrHost(c.to_string()))
+                .collect(),
+            Value::Obj(_) => return Err("yield* は配列・文字列・generator が必要".into()),
+            other => return Err(format!("yield* は反復不可: {other:?}")),
+        };
+        let id = self.next_gen_id;
+        self.next_gen_id += 1;
+        self.generators.insert(
+            id,
+            GeneratorState {
+                body: GenBody::Items { items, next: 0 },
+                args: Vec::new(),
+                frame: None,
+                stack_seg: Vec::new(),
+                resume_frames: 0,
+                resume_stack: 0,
+                done: false,
+                sent: None,
+            },
+        );
+        let mut fields = BTreeMap::new();
+        fields.insert("__gen".to_string(), Value::Number(id as f64));
+        let obj = self.heap.alloc_obj(fields);
+        Ok(obj)
+    }
+
+    /// `{value, done}` の結果オブジェクトを作る。
+    fn gen_result_obj(&mut self, value: Value, done: bool) -> Result<Value, String> {
+        let mut fields = BTreeMap::new();
+        fields.insert("value".to_string(), value);
+        fields.insert("done".to_string(), Value::Bool(done));
+        Ok(self.heap.alloc_obj(fields))
+    }
+
+    /// generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
+    fn call_generator(&mut self, data: Rc<FuncData>, args: Vec<Value>) -> Result<(), String> {
+        let id = self.next_gen_id;
+        self.next_gen_id += 1;
+        self.generators.insert(
+            id,
+            GeneratorState {
+                body: GenBody::Func(data),
+                args,
+                frame: None,
+                stack_seg: Vec::new(),
+                resume_frames: 0,
+                resume_stack: 0,
+                done: false,
+                sent: None,
+            },
+        );
+        let mut fields = BTreeMap::new();
+        fields.insert("__gen".to_string(), Value::Number(id as f64));
+        let obj = self.heap.alloc_obj(fields);
+        self.stack.push(obj);
+        Ok(())
+    }
+
+    /// `gen.next()` の実行。再開時は結果が後から積まれるため Option を返す
+    /// (Some = 即時結果、None = 再開して後から結果が積まれる)。
+    fn generator_next(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
+        let id = self.gen_id_of(&recv).ok_or("next は generator にのみ対応")?;
+        // `.next(v)` の v は yield 式の評価値として復帰時に読み出す。
+        let sent = args.first().cloned();
+        // 内部反復子 (配列・文字列) は順に値を返すだけ。
+        // (フレームを持たないので即時結果を返せる)
+        let iter_result: Option<(Value, bool)> = {
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.sent = sent;
+            match &mut st.body {
+                GenBody::Items { items, next } => {
+                    if st.done || *next >= items.len() {
+                        st.done = true;
+                        Some((Value::Undefined, true))
+                    } else {
+                        let v = items[*next].clone();
+                        *next += 1;
+                        Some((v, false))
+                    }
+                }
+                GenBody::Func(_) => None,
+            }
+        };
+        if let Some((v, done)) = iter_result {
+            let obj = self.gen_result_obj(v, done)?;
+            return Ok(Some(obj));
+        }
+        // 借用を分けるため先に関数データを読む。
+        let func = match &self.generators.get(&id).ok_or("不明な generator")?.body {
+            GenBody::Func(f) => f.clone(),
+            GenBody::Items { .. } => unreachable!("内部反復子は上で処理済み"),
+        };
+        let (done, args) = match self.generators.get(&id) {
+            Some(st) => (st.done, st.args.clone()),
+            None => return Err("不明な generator".into()),
+        };
+        if done {
+            // 完了済みは何度呼んでも {value: undefined, done: true}。
+            return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
+        }
+        // 実行中の generator への再入は未対応
+        // (フレームが積まれている = 実行中のため)。
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            return Err("実行中の generator への再入は未対応".into());
+        }
+        if self.generators[&id].frame.is_some() {
+            // 中断状態から再開する。スタック断片は yield 時の作業領域を復元する。
+            // resume_stack は「この呼出し側の深さ」に更新してから断片を積む。
+            // (更新前の値で切ると、呼出し側の値を巻き込む)
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.resume_frames = self.frames.len();
+            // 断片は yield 時に「base より上」として退避したものなので、
+            // 復元後の深さ = 現在の深さ + 断片長。これを次回の base にする。
+            let seg = std::mem::take(&mut st.stack_seg);
+            let frame = st.frame.take().ok_or("generator の再開に失敗")?;
+            st.resume_stack = self.stack.len();
+            self.stack.extend(seg);
+            self.frames.push(frame);
+            return Ok(None);
+        }
+        // 初回起動: 引数を束縛したフレームを作る。
+        if args.len() != func.params.len() {
+            return Err(format!(
+                "引数数不一致: {} に {} 個渡された",
+                func.name.clone(),
+                args.len()
+            ));
+        }
+        let env = new_env();
+        {
+            let mut m = env.borrow_mut();
+            for (p, a) in func.params.iter().zip(args.iter()) {
+                m.insert(p.clone(), a.clone());
+            }
+        }
+        let frame = Frame {
+            code: func.code.clone(),
+            ip: 0,
+            env,
+            parents: func.env.clone(),
+            handlers: Vec::new(),
+            construct_this: None,
+            gen_id: Some(id),
+        };
+        let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+        st.resume_frames = self.frames.len();
+        st.resume_stack = self.stack.len();
+        self.frames.push(frame);
+        Ok(None)
     }
 
     /// Math.* の計算。対象外のBuiltinなら None を返す (Hostへ委譲)。
@@ -1539,6 +1899,31 @@ impl<H: Host> Vm<H> {
         Ok(())
     }
 
+    /// JS の `+`。片方が文字列なら連結、それ以外は数値加算。
+    fn add_values(&mut self, a: Value, b: Value) -> Result<Value, String> {
+        let is_str = |v: &Value| matches!(v, Value::Str(_) | Value::StrHost(_));
+        if is_str(&a) || is_str(&b) {
+            let sa = self.to_js_string(&a)?;
+            let sb = self.to_js_string(&b)?;
+            let joined = format!("{sa}{sb}");
+            return Ok(self.heap.alloc_str(&joined));
+        }
+        let na = self.to_number(&a)?;
+        let nb = self.to_number(&b)?;
+        Ok(Value::Number(na + nb))
+    }
+
+    /// 算術演算用の数値化 (真偽値・null・undefined も数値になる)。
+    fn to_number(&self, v: &Value) -> Result<f64, String> {
+        match v {
+            Value::Number(n) => Ok(*n),
+            Value::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
+            Value::Null => Ok(0.0),
+            Value::Undefined => Ok(f64::NAN),
+            other => Err(format!("数値が必要: {other:?}")),
+        }
+    }
+
     fn cmpop(&mut self, f: impl Fn(f64, f64) -> bool) -> Result<(), String> {
         let b = self.stack.pop().ok_or("スタック不足")?;
         let a = self.stack.pop().ok_or("スタック不足")?;
@@ -1549,7 +1934,7 @@ impl<H: Host> Vm<H> {
         Ok(())
     }
 
-    /// GC: スタック・フレーム環境・グローバル環境をルートに回収する。
+    /// GC: スタック・フレーム環境・グローバル環境・中断中 generator をルートに回収する。
     pub fn gc(&mut self) {
         let mut roots: Vec<Value> = self.stack.clone();
         for env in self.frames.iter().flat_map(|f| {
@@ -1557,6 +1942,18 @@ impl<H: Host> Vm<H> {
                 .chain(f.parents.iter())
         }) {
             roots.extend(env.borrow().values().cloned());
+        }
+        // 中断中の generator が保持する環境・スタック断片も生かす。
+        for st in self.generators.values() {
+            if let Some(fr) = &st.frame {
+                roots.extend(fr.env.borrow().values().cloned());
+                for env in fr.parents.iter() {
+                    roots.extend(env.borrow().values().cloned());
+                }
+            }
+            roots.extend(st.stack_seg.iter().cloned());
+            roots.extend(st.args.iter().cloned());
+            roots.extend(st.sent.iter().cloned());
         }
         roots.extend(self.globals.borrow().values().cloned());
         for v in roots {
@@ -1574,6 +1971,14 @@ impl<H: Host> Vm<H> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plus_concatenates_strings() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log('a=' + 1); console.log(1 + 'b'); console.log('x' + 'y'); console.log(1 + 2);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["a=1", "1b", "xy", "3"]);
+    }
 
     #[test]
     fn arithmetic_and_console() {
@@ -2155,6 +2560,131 @@ mod tests {
         vm.run_source("function Counter(n) { this.n = n; } const c = new Counter(10); c.n += 5; console.log(c.n);")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["15"]);
+    }
+
+    #[test]
+    fn generator_basic_sequence() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield 1; yield 2; yield 3; } const g = gen(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "3"]);
+    }
+
+    #[test]
+    fn generator_done_protocol() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield 1; } const g = gen(); console.log(g.next().done); console.log(g.next().done); console.log(g.next().value);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["false", "true", "undefined"]);
+    }
+
+    #[test]
+    fn generator_with_params() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen(a, b) { yield a + b; } console.log(gen(3, 4).next().value);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn generator_instances_are_independent() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield 1; yield 2; } const a = gen(); const b = gen(); console.log(a.next().value); console.log(a.next().value); console.log(b.next().value);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "1"]);
+    }
+
+    #[test]
+    fn generator_with_loop() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { for (let i = 0; i < 3; i = i + 1) { yield i * 10; } } const g = gen(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value); console.log(g.next().done);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["0", "10", "20", "true"]);
+    }
+
+    #[test]
+    fn generator_for_of_inside_body() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* g() { for (const x of [1, 2]) { yield x; } } const it = g(); console.log(it.next().value); console.log(it.next().value); console.log(it.next().done);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "true"]);
+    }
+
+    #[test]
+    fn generator_explicit_return() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield 1; return 99; } const g = gen(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().done);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "99", "true"]);
+    }
+
+    #[test]
+    fn yield_outside_generator_is_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm.run_source("yield 1;").is_err());
+    }
+
+    #[test]
+    fn yield_star_delegates_to_array() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield* [1, 2]; yield 3; } const g = gen(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value); console.log(g.next().done);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "3", "true"]);
+    }
+
+    #[test]
+    fn yield_star_delegates_to_generator() {
+        let mut vm = Vm::new(RecordHost::new());
+        // yield* は反復子の戻り値を式の値にする。
+        vm.run_source(
+            "function* inner() { yield 1; return 9; } function* outer() { const r = yield* inner(); console.log(r); yield* inner(); } const g = outer(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value); console.log(g.next().done);",
+        )
+        .unwrap();
+        // 1st: inner の yield 1 → "1"
+        // 2nd: inner が 9 を返し r=9 → console.log で "9"、
+        //      続く yield* inner() の yield 1 → "1"
+        // 3rd: 2番目の inner が 9 を返して外終了 → {value: undefined, done: true}
+        //      → "undefined"
+        // 4th: 完了済み → {value: undefined, done: true} → "true"
+        assert_eq!(vm.host.lines, vec!["1", "9", "1", "undefined", "true"]);
+    }
+
+    #[test]
+    fn yield_star_nested_in_loop() {
+        // 同じ yield* を繰り返しても内部状態が混ざらないこと。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* inner() { yield 1; yield 2; } function* outer() { for (let i = 0; i < 2; i = i + 1) { yield* inner(); } } const g = outer(); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value); console.log(g.next().value); console.log(g.next().done);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "1", "2", "true"]);
+    }
+
+    #[test]
+    fn next_passes_value_to_yield() {
+        // .next(v) の v が yield 式の評価値になる。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* g() { const a = yield 1; const b = yield 2; return a + b; } const it = g(); console.log(it.next().value); console.log(it.next(10).value); console.log(it.next(20).value);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "2", "30"]);
     }
 
     #[test]

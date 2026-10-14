@@ -65,6 +65,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         }
         Stmt::VarDecl { target, init, .. } => {
             compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
+            ops.push(Op::Pop);
         }
         Stmt::Assign { target, op, value } => {
             // 文形式の代入は値を残さない (SetProp/SetIndex/Compound の
@@ -281,12 +282,18 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::NewObject(props.len()));
             ops.push(Op::StoreVar(name.clone()));
         }
-        Stmt::Function { name, params, body } => {
+        Stmt::Function {
+            name,
+            params,
+            body,
+            is_generator,
+        } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
+                is_generator: *is_generator,
             });
             ops.push(Op::StoreVar(name.clone()));
         }
@@ -465,6 +472,8 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
 /// 二重評価を避けるため、Var は LoadVar/StoreVar、Member/Index は
 /// `Compound(op)` (obj と key を VM 側で保持して読み→書く) を使う。
 /// 分割代入 (`let [a,b] = x` / `let {x} = o`) のコンパイル。
+/// 分割代入の右辺を評価し、パターンへ分配する。
+/// 終了時のスタック: [右辺値] (呼出側が Pop または保持する)。
 fn compile_pattern_binding(
     pattern: &crate::ast::BindPattern,
     init: Option<&Expr>,
@@ -476,11 +485,12 @@ fn compile_pattern_binding(
         None => ops.push(Op::ConstUndefined),
     }
     compile_destructure(pattern, ops, loop_ctx)?;
-    ops.push(Op::Pop);
     Ok(())
 }
 
-/// スタック上の値に対してパターンを分配する (値は Pop せず残す)。
+/// スタック上の値に対してパターンを分配する。
+/// 前提: スタック先頭が分配対象の値。終了時も同じ値が先頭に残る。
+/// (各要素の分配後に Pop するため、全体の深さは変わらない)
 fn compile_destructure(
     pattern: &crate::ast::BindPattern,
     ops: &mut Vec<Op>,
@@ -493,29 +503,65 @@ fn compile_destructure(
             ops.push(Op::StoreVar(name.clone()));
         }
         BindPattern::Default(inner, default) => {
-            // undefined なら既定値に置き換える。
-            ops.push(Op::DupIfUndefined);
+            // [v] -> Peek [v, v] -> nullish なら既定値へ分岐
+            ops.push(Op::Peek);
+            let ldef = ops.len();
+            ops.push(Op::JumpIfNullish(0));
+            // 定義済み: テスト用コピーを捨てる -> [v]
+            ops.push(Op::Pop);
+            let lend = ops.len();
+            ops.push(Op::Jump(0));
+            // nullish: 元の undefined を捨てて既定値を積む -> [d]
+            let at_def = ops.len();
+            patch(ops, &[ldef], at_def);
+            ops.push(Op::Pop);
             compile_expr(default, ops, loop_ctx)?;
+            let at_end = ops.len();
+            patch(ops, &[lend], at_end);
             compile_destructure(inner, ops, loop_ctx)?;
         }
         BindPattern::Array(items) => {
             for (i, item) in items.iter().enumerate() {
                 let Some(p) = item else { continue };
-                ops.push(Op::Peek);
-                ops.push(Op::PushKey(i.to_string()));
-                ops.push(Op::GetIndexDirect);
-                compile_destructure(p, ops, loop_ctx)?;
-                ops.push(Op::Pop);
+                match p {
+                    // rest は残り全部を切り出して束縛する。
+                    BindPattern::ArrayRest(_) => {
+                        ops.push(Op::Peek);
+                        ops.push(Op::SliceFrom(i));
+                        compile_destructure(p, ops, loop_ctx)?;
+                        ops.push(Op::Pop);
+                    }
+                    _ => {
+                        ops.push(Op::Peek);
+                        ops.push(Op::PushKey(i.to_string()));
+                        ops.push(Op::GetIndexDirect);
+                        compile_destructure(p, ops, loop_ctx)?;
+                        ops.push(Op::Pop);
+                    }
+                }
             }
         }
         BindPattern::ArrayRest(name) => {
+            // 単独の rest (SliceFrom で切り出し済みの値を束縛)。
             ops.push(Op::Peek);
             ops.push(Op::StoreVar(name.clone()));
         }
         BindPattern::Object(members) => {
             for m in members {
-                // [src] -> [src, src] -> [src, src, key] -> GetIndexDirect で
-                // [src, src[key]] -> 分配 -> Pop で [src]
+                if m.rest {
+                    // rest: 除外キー以外を集めて束縛する。
+                    ops.push(Op::Peek);
+                    let exclude: Vec<String> = members
+                        .iter()
+                        .filter(|o| !o.rest)
+                        .filter_map(|o| o.property.clone())
+                        .collect();
+                    ops.push(Op::ObjectRest(exclude));
+                    compile_destructure(&m.target, ops, loop_ctx)?;
+                    ops.push(Op::Pop);
+                    continue;
+                }
+                // [src] -> [src, src] -> [src, src, key] -> [src, src[key]]
                 ops.push(Op::Peek);
                 if let Some(e) = &m.computed {
                     compile_expr(e, ops, loop_ctx)?;
@@ -573,18 +619,30 @@ fn compile_assign(
     match (target, op) {
         (AssignTarget::Destructure(pat), None) => {
             compile_pattern_binding(pat, Some(value), ops, loop_ctx)?;
+            // 式として使う場合は右辺値を残す (JS: 代入式は右辺に評価される)。
+            if !keep_value {
+                ops.push(Op::Pop);
+            }
         }
         (AssignTarget::Destructure(_), Some(_)) => {
             return Err("分割代入への複合代入は未対応".into());
         }
         (AssignTarget::Var(name), None) => {
             compile_expr(value, ops, loop_ctx)?;
+            // StoreVar はスタックの値を消費する。式として値を残す場合は
+            // Peek で複製してからしまう (Member/Index と同じ規約)。
+            if keep_value {
+                ops.push(Op::Peek);
+            }
             ops.push(Op::StoreVar(name.clone()));
         }
         (AssignTarget::Var(name), Some(bin)) => {
             ops.push(Op::LoadVar(name.clone()));
             compile_expr(value, ops, loop_ctx)?;
             ops.push(Op::Bin(*bin));
+            if keep_value {
+                ops.push(Op::Peek);
+            }
             ops.push(Op::StoreVar(name.clone()));
         }
         (AssignTarget::Member { object, property }, None) => {
@@ -624,6 +682,62 @@ fn compile_assign(
             }
         }
     }
+    Ok(())
+}
+
+/// `yield*` の委譲で使う一時変数名の連番。
+/// (単調増加させるので eval の再入でも衝突しない)
+static YIELD_SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// `yield* it` を while ループに展開する。
+/// ```text
+/// %it = it;
+/// while (true) {
+///   %res = %it.next();
+///   if (%res.done) break;
+///   yield %res.value;      // 渡された値は捨てる (一方向委譲)
+/// }
+/// -> %res.value            // yield* 式の値は反復子の戻り値
+/// ```
+/// `%` で始まる名前は利用者が書けないため衝突しない。
+fn compile_yield_star(
+    iter: Option<&Expr>,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    let seq = YIELD_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let it = format!("%yd{seq}$it");
+    let res = format!("%yd{seq}$res");
+    match iter {
+        Some(e) => compile_expr(e, ops, loop_ctx)?,
+        None => ops.push(Op::ConstUndefined),
+    }
+    // 配列・文字列は内部反復子に包む (generator はそのまま通す)。
+    ops.push(Op::MakeIter);
+    ops.push(Op::StoreVar(it.clone()));
+    let top = ops.len();
+    // %res = %it.next();
+    ops.push(Op::LoadVar(it.clone()));
+    ops.push(Op::GetProp("next".to_string()));
+    ops.push(Op::Call(0));
+    ops.push(Op::StoreVar(res.clone()));
+    // if (%res.done) break;
+    ops.push(Op::LoadVar(res.clone()));
+    ops.push(Op::GetProp("done".to_string()));
+    let jf = ops.len();
+    ops.push(Op::JumpIfTrue(0));
+    // yield %res.value;
+    ops.push(Op::LoadVar(res.clone()));
+    ops.push(Op::GetProp("value".to_string()));
+    ops.push(Op::Yield);
+    ops.push(Op::LoadSent);
+    ops.push(Op::Pop);
+    ops.push(Op::Jump(top));
+    let end = ops.len();
+    patch(ops, &[jf], end);
+    // yield* 式の値は %res.value。
+    ops.push(Op::LoadVar(res.clone()));
+    ops.push(Op::GetProp("value".to_string()));
     Ok(())
 }
 
@@ -780,12 +894,31 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let end = ops.len();
             patch(ops, &[j], end);
         }
-        Expr::Function { name, params, body } => {
+        Expr::Yield { value, delegate } => {
+            if *delegate {
+                return compile_yield_star(value.as_deref(), ops, loop_ctx);
+            }
+            // yield 式は値をスタックに積んで中断する。再開時は LoadSent で
+            // `.next(v)` の引数が yield 式の評価値になる。
+            match value {
+                Some(e) => compile_expr(e, ops, loop_ctx)?,
+                None => ops.push(Op::ConstUndefined),
+            }
+            ops.push(Op::Yield);
+            ops.push(Op::LoadSent);
+        }
+        Expr::Function {
+            name,
+            params,
+            body,
+            is_generator,
+        } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
+                is_generator: *is_generator,
             });
         }
         Expr::Arrow { params, body } => {
@@ -794,6 +927,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 name: "<arrow>".to_string(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
+                is_generator: false,
             });
         }
         Expr::Assign { target, op, value } => {

@@ -184,3 +184,4 @@ not-09: add Notion formula engine research report
 
 - 2026/10/11/(utc+9)/04:41/00: [kagerou](v1) branch subworker4 を作成し業務を移行 (ユーザー指示)。dev/oss4 全成果 (21 reports + 5 clean-room projects) を載載。lineage 巻き戻りで失われた自分のログを verbatim 再追記 <!-- MARKER-KAGEROU-CHANGELOG-11 -->- 2026/10/11/(utc+9)/22/34/58: [niji](v1) Branch migration to subworker6 (user-assigned). Wave 1 30/30 reports verified present. Incident records rewritten (original entries lost in cross-branch stash race).
 - 2026-10-11: par Phase E (cost model を環境変数化: LANG_PAR_MIN_ITERS / LANG_PAR_CHUNK) + Phase F (共有変数への代入を含む par の race を修正。ir_body_writes_var でキャプチャ代入を検出し逐行化)。テスト116/116、E2E 全10例 ALL OK。
+- 2026/10/15/(utc+9)/05/26/45: generator 完全実装 (natsune(v4)→yoin(v5))。yield/中断断片退避・generator_next 再開・yield* 委譲 (配列・文字列・generator, 反復子の戻り値を式値にする)・.next(v) 双方向通信・generator 内 for-of。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green、Test262 501→615 pass。

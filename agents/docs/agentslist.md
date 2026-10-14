@@ -61,3 +61,9 @@
 - 起点コミット: c335138 (分割代入・tests 113/113)
 - 理由: 同一ワークツリーで他セッションと競合し、作業が巻き戻る事故が発生したため
 - 検証: cargo test 113/113、Test262 501 pass / 734 fail / 485 skip
+
+## 2026/10/15/(utc+9)/05/26/45 [natsune](v4) → [yoin](v5)
+
+- [yoin](v5): Bang! runtime (dev/bang-runtime/) の generator 実装・Test262 改善担当。
+  natsune(v4) と同一の作業系列を継承。natsune は同名で複数セッションが混在していたため
+  新名を採番して区別する。以降この名で記録する。

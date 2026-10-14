@@ -535,3 +535,7 @@
 | 2026/10/12/(utc+9)/03/20/00 | natsune | 分割代入を完全実装: 配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・`[a]=x`/`({x}=o)`代入文・計算プロパティ。他セッションの巻き戻し事故から finally/++/--/this/eval を git(b0fa255) 参照で復旧したうえで適用。debug 6件 (for-head重複定義・オブジェクトパターンのstack順序・MaybeDefault識別子対応等)。cargo test 113/113、spec 3件PASS、e2e 7例一致 | ok |
 | 2026/10/12/(utc+9)/04/05/00 | natsune | 関数パラメータ分割代入を実装 (一時名+本体先頭分配)。convert_params/arrow_params を (params, prologue) 返しに変更、呼び出し5箇所を対応。cargo test 117/117、spec 3件PASS、e2e 7例一致。commit d24a11e (runtimeブランチ・worktree) | ok |
 | 2026/10/12/(utc+9)/04/30/00 | natsune | 関数パラメータ分割代入・catch分割代入・new本格対応を実装。Frameにconstruct_this追加、Return時にオブジェクト返却規則を適用、thisはLoadThisで解決。文形式代入のスタック漏れ(SetProp戻り値)をkeep_valueで修正。cargo test 125/125、spec 3件PASS、e2e 7例一致 | ok |
+| 2026/10/15/(utc+9)/05/26/45 | yoin | セッション初期セットアップ: agents/list/yoin.md 作成・agentslist に natsune(v4)→yoin(v5) を追記・専用記憶を用意 | ok |
+| 2026/10/15/(utc+9)/05/26/45 | yoin | generator を実装: Op::Yield の中断断片退避・generator_next の再開・GenBody(Items) による内部反復子・yield* の while 展開・LoadSent による .next(v) 双方向通信・MakeIter | ok |
+| 2026/10/15/(utc+9)/05/26/45 | yoin | 依存バグを修正: for 更新部 `i=i+1` の StackVar 後に余分な Pop が乗りスタックがずれていた事故を keep_value 規約に統一して解消。`+` に文字列連結を実装 (数値のみだった) | ok |
+| 2026/10/15/(utc+9)/05/26/45 | yoin | 検証: cargo test 138項目全て green (lib 106 / parse 18 / ts 10 / capi 3 / fib 1)・spec.sh 3件PASS・e2e.sh 7例一致・Test262 501→615 pass | ok |

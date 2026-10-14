@@ -62,6 +62,8 @@ pub enum Stmt {
         name: String,
         params: Vec<String>,
         body: Vec<Stmt>,
+        /// `function*` か (generator の場合は呼出で generator オブジェクトを返す)。
+        is_generator: bool,
     },
     Return(Option<Expr>),
     Break,
@@ -119,6 +121,8 @@ pub struct ObjectBindMember {
     pub computed: Option<Box<Expr>>,
     /// 束縛先のパターン。
     pub target: BindPattern,
+    /// rest 要素 (`...rest`: 残り全部を集める) か。
+    pub rest: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -191,11 +195,19 @@ pub enum Expr {
         name: String,
         params: Vec<String>,
         body: Vec<Stmt>,
+        /// `function*` か。
+        is_generator: bool,
     },
     /// アロー関数 (`(a, b) => { ... }` / `x => x * 2`)。
     Arrow {
         params: Vec<String>,
         body: Vec<Stmt>,
+    },
+    /// `yield expr` / `yield` (generator 内でのみ有効)。
+    /// `delegate` が真なら `yield*` (別の反復子に委譲する)。
+    Yield {
+        value: Option<Box<Expr>>,
+        delegate: bool,
     },
     /// 三項演算子 `test ? cons : alt`
     Conditional {

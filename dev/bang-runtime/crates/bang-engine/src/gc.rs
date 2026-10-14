@@ -61,6 +61,8 @@ pub enum Builtin {
     FsWriteFile,
     ProcessExit,
     Eval,
+    /// generator の `.next()`。
+    GeneratorNext,
     /// Test262用: `assert` オブジェクトのメソッド。
     AssertCall,
     AssertSameValue,
@@ -98,6 +100,7 @@ impl Builtin {
             | Builtin::StrSplit => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
             Builtin::ProcessExit => "process",
+            Builtin::GeneratorNext => "generator",
             Builtin::Eval => "eval",
             Builtin::AssertCall
             | Builtin::AssertSameValue
@@ -128,6 +131,7 @@ impl Builtin {
             Builtin::FsReadFile => "readFile",
             Builtin::FsWriteFile => "writeFile",
             Builtin::ProcessExit => "exit",
+            Builtin::GeneratorNext => "next",
             Builtin::Eval => "eval",
             Builtin::AssertCall => "__call",
             Builtin::AssertSameValue => "sameValue",
@@ -176,6 +180,8 @@ pub struct FuncData {
     pub params: Vec<String>,
     pub code: Rc<Vec<Op>>,
     pub env: Vec<Env>,
+    /// `function*` か。真の場合は呼出で generator オブジェクトを返す。
+    pub is_generator: bool,
 }
 
 enum Cell {
