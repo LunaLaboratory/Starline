@@ -2289,6 +2289,16 @@ mod tests {
     }
 
     #[test]
+    fn do_while_and_comma_operator() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let i = 0; do { i = i + 1; } while (i < 3); console.log(i); do { console.log('once'); } while (false); console.log((1, 2, 3)); console.log((a = 7, a + 1));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "once", "3", "8"]);
+    }
+
+    #[test]
     fn arithmetic_and_console() {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("let x = 1 + 2; console.log(x);").unwrap();

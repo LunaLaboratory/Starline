@@ -546,3 +546,5 @@
 | 2026/10/15/(utc+9)/09/05:00 | yoin | for-head の宣言なし分割代入を実装 (`for ([a, b] of x)` / `for ({a} of x)`)。VarKind::Assign を追加し、oxc の AssignmentTarget から BindPattern へ変換する convert_array/object_assign_target を新設。Test262 701→779 | ok |
 | 2026/10/15/(utc+9)/09/05:00 | yoin | break/continue を含む finally の無限再転バグを修正。finally 本文を展開するときに finally_stack を空にしないと、finally 内の break が同じ finally を再展開してコンパイラがスタックオーバーフローしていた。emit_finally_bodies で分割。Test262 701→779 に寄与 | ok |
 | 2026/10/15/(utc+9)/09/05:00 | yoin | 検証: cargo test 149 green・spec 3件PASS・e2e 7例一致・Test262 779 pass | ok |
+| 2026/10/15/(utc+9)/10/10:00 | yoin | do-while とカンマ演算子を実装 (Stmt::DoWhile / Expr::Sequence)。do-while の continue はテスト位置へ戻す。Test262 779→789 | ok |
+| 2026/10/15/(utc+9)/10/10:00 | yoin | 検証: cargo test 118 green・spec 3件PASS・e2e 7例一致・Test262 789 pass | ok |

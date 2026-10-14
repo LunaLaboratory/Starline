@@ -118,3 +118,4 @@
 - 2026/10/15/(utc+9)/05/26:45: [yoin](v5) Bang! (dev/bang-runtime/) の generator を完成。yield* 委譲・.next(v) 双方向通信・generator 内 for-of まで動く。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green・Test262 501→615 pass。
 - 2026/10/15: [yoin](v5) Bang! Test262 501→701 pass。引数既定値・eval 修正 (スプライス時の飛び先補正が要点)・switch スタック残り修正・配列 rest パターン・Array/Object/Symbol グローバル。tests 146 green。
 - 2026/10/15: [yoin](v5) Bang! for-head 分割代入と finally 内 break の無限再転バグ修正。Test262 701→779 pass、tests 149 green。次は Symbol.iterator の for-of 対応 (23件) と do-while/labeled statement。
+- 2026/10/15: [yoin](v5) Bang! do-while + カンマ演算子。Test262 789 pass、tests 118 green。次の狙い: labeled statement (29件)・generator for-of (25件)・配列穴/spread (14件)。

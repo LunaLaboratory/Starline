@@ -26,6 +26,11 @@ pub enum Stmt {
         test: Expr,
         body: Vec<Stmt>,
     },
+    /// `do body while (test)`
+    DoWhile {
+        body: Vec<Stmt>,
+        test: Box<Expr>,
+    },
     /// `for (init; test; update) body` (各要素は省略可)。
     For {
         init: Option<Box<Stmt>>,
@@ -215,6 +220,8 @@ pub enum Expr {
         value: Option<Box<Expr>>,
         delegate: bool,
     },
+    /// カンマ演算子 `a, b` (最後の式の値を返す)
+    Sequence(Vec<Expr>),
     /// 三項演算子 `test ? cons : alt`
     Conditional {
         test: Box<Expr>,

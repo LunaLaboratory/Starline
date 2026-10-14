@@ -99,6 +99,11 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             let body = convert_ts_body_or_stmt(&w.body)?;
             Ok(Stmt::While { test, body })
         }
+        Statement::DoWhileStatement(d) => {
+            let test = convert_ts_expr(&d.test)?;
+            let body = convert_ts_body_or_stmt(&d.body)?;
+            Ok(Stmt::DoWhile { body, test: Box::new(test) })
+        }
         Statement::ForStatement(f) => {
             let init = match &f.init {
                 Some(oxc_ast::ast::ForStatementInit::VariableDeclaration(vd)) => {
@@ -671,6 +676,14 @@ fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
             Ok(Expr::Array(items))
         }
+        Expression::SequenceExpression(seq) => {
+            // カンマ演算子: 各式を順に評評価し、最後の値を返す。
+            let mut items = Vec::new();
+            for e in seq.expressions.iter() {
+                items.push(convert_ts_expr(e)?);
+            }
+            Ok(Expr::Sequence(items))
+        }
         Expression::ObjectExpression(o) => {
             let mut props = Vec::new();
             for p in &o.properties {
@@ -760,6 +773,14 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 other => vec![convert_stmt(other)?],
             };
             Ok(Stmt::While { test, body })
+        }
+        Statement::DoWhileStatement(d) => {
+            let test = convert_expr(&d.test)?;
+            let body = match &d.body {
+                oxc_ast::ast::Statement::BlockStatement(b) => convert_body(&b.body)?,
+                other => vec![convert_stmt(other)?],
+            };
+            Ok(Stmt::DoWhile { body, test: Box::new(test) })
         }
         Statement::FunctionDeclaration(f) => {
             let name = match &f.id {
@@ -1409,6 +1430,13 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 }
             }
             Ok(Expr::Array(items))
+        }
+        Expression::SequenceExpression(seq) => {
+            let mut items = Vec::new();
+            for e in seq.expressions.iter() {
+                items.push(convert_expr(e)?);
+            }
+            Ok(Expr::Sequence(items))
         }
         Expression::ObjectExpression(o) => {
             let mut props = Vec::new();
