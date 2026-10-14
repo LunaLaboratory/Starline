@@ -188,3 +188,4 @@ not-09: add Notion formula engine research report
 - 2026/10/15/(utc+9)/07/40:00: [yoin](v5) Bang! の言語機能を拡張 (Test262 501→701 pass)。引数既定値 (仮引数・分割代入・既定値付きパターン)・引数不足時の undefined 埋め・eval の正しい結果返却 (式文は式の値)・eval スプライス時の飛び先補正・switch 文の判定式スタック残り修正・配列 rest のパターン対応・Array.isArray/Object.keys,values,entries,assign,freeze,defineProperty,getOwnPropertyDescriptor/Symbol well-known。cargo test 146 green。
 - 2026/10/15/(utc+9)/09/05:00: [yoin](v5) Bang! for-of/for-in の宣言なし分割代入 (`for ([a,b] of x)`) と、finally 内 break/continue の無限再転バグを修正。Test262 701→779 pass、tests 149 green。
 - 2026/10/15/(utc+9)/10/10:00: [yoin](v5) Bang! do-while 文とカンマ演算子を実装。Test262 779→789 pass、tests 118 green。
+- 2026/10/15/(utc+9)/11/15:00: [yoin](v5) Bang! ラベル付き文 (break/continue LABEL, labeled loop) を実装。Test262 789→796 pass、tests 121 green。

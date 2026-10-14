@@ -26,6 +26,11 @@ struct LoopCtx {
     continues: Vec<usize>,
     /// 現位置から外へ出る前に実行すべき finally 本文。
     finally_stack: Vec<Vec<Stmt>>,
+    /// このループに付いたラベル (`LABEL: for (...)`)。無いループは None。
+    label: Option<String>,
+    /// 次のループが拾うラベル (Stmt::Labeled が設定し、直下のループが take する)。
+    /// (入れ子のループが横取りしないように、使い切りにする)
+    pending_label: Option<String>,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -35,6 +40,8 @@ impl LoopCtx {
             breaks: Vec::new(),
             continues: Vec::new(),
             finally_stack: Vec::new(),
+            label: None,
+            pending_label: None,
             parent: None,
         }
     }
@@ -44,9 +51,67 @@ impl LoopCtx {
             breaks: Vec::new(),
             continues: Vec::new(),
             finally_stack: Vec::new(),
+            label: None,
+            pending_label: None,
             parent: Some(Box::new(Self::none())),
         })
     }
+}
+
+/// ラベルを頼りに親方向へ探し、見つかったループの ctx を返す。
+fn find_label_mut<'a>(ctx: &'a mut LoopCtx, label: &str) -> Option<&'a mut LoopCtx> {
+    let mut cur: &mut LoopCtx = ctx;
+    loop {
+        if cur.label.as_deref() == Some(label) {
+            return Some(cur);
+        }
+        cur = cur.parent.as_mut()?.as_mut();
+    }
+}
+
+/// 現在位置から label のループまでに抜けるとき実行すべき finally 本文を集める
+/// (対象ループ自身の finally は含めない。ラベルが無ければ None)。
+fn collect_finally_until(ctx: &LoopCtx, label: &str) -> Option<Vec<Vec<Stmt>>> {
+    let mut out: Vec<Vec<Stmt>> = Vec::new();
+    let mut cur = Some(ctx);
+    while let Some(c) = cur {
+        if c.label.as_deref() == Some(label) {
+            return Some(out);
+        }
+        out.extend(c.finally_stack.iter().cloned());
+        cur = c.parent.as_deref();
+    }
+    None
+}
+
+/// ラベル付き break/continue を出す。
+/// 対象ループまでに開いている finally を展開してからジャンプし、
+/// ジャンプ位置は対象ループの breaks/continues に登録する。
+fn compile_labeled_jump(
+    label: &str,
+    to_breaks: bool,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    let fns = collect_finally_until(loop_ctx, label)
+        .ok_or_else(|| format!("未定義のラベル: {label}"))?;
+    // finally 本文は内側から順に実行する (finally 内の break は対象へ抜ける)。
+    let mut sub = LoopCtx::none();
+    emit_finally_bodies(&fns, ops, &mut sub)?;
+    if to_breaks {
+        loop_ctx.breaks.append(&mut sub.breaks);
+    } else {
+        loop_ctx.continues.append(&mut sub.continues);
+    }
+    let target = find_label_mut(loop_ctx, label).ok_or_else(|| format!("未定義のラベル: {label}"))?;
+    let idx = ops.len();
+    ops.push(Op::Jump(0));
+    if to_breaks {
+        target.breaks.push(idx);
+    } else {
+        target.continues.push(idx);
+    }
+    Ok(())
 }
 
 /// ジャンプ命令の飛跳先を設定する。ジャンプ以外の位置が渡されたら panic する。
@@ -136,8 +201,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
@@ -153,8 +221,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Stmt::DoWhile { body, test } => {
             // do body while (test) は本文を先に実行してからテストへ。
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             let top = ops.len();
             for s2 in body {
@@ -187,8 +258,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::JumpIfFalse(0));
             }
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
@@ -224,8 +298,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_destructure(target, ops, loop_ctx)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
@@ -257,8 +334,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_destructure(target, ops, loop_ctx)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
@@ -293,8 +373,11 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut default_at = None;
             let mut starts = vec![0usize; cases.len()];
             let mut inner = LoopCtx::nested();
-            let outer = std::mem::replace(loop_ctx, LoopCtx::none());
+            let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
+            // (入れ子のループが横取りしないよう take して使い切りにする)
+            inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for (i, c) in cases.iter().enumerate() {
                 match c {
@@ -461,19 +544,31 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             ops.push(Op::Return(None));
         }
-        Stmt::Break => {
+        Stmt::Break(Some(label)) => {
+            compile_labeled_jump(label, true, ops, loop_ctx)?;
+        }
+        Stmt::Continue(Some(label)) => {
+            compile_labeled_jump(label, false, ops, loop_ctx)?;
+        }
+        Stmt::Break(None) => {
             let fns = std::mem::take(&mut loop_ctx.finally_stack);
             emit_finally_bodies(&fns, ops, loop_ctx)?;
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.breaks.push(idx);
         }
-        Stmt::Continue => {
+        Stmt::Continue(None) => {
             let fns = std::mem::take(&mut loop_ctx.finally_stack);
             emit_finally_bodies(&fns, ops, loop_ctx)?;
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.continues.push(idx);
+        }
+        Stmt::Labeled { label, body } => {
+            // ラベルは直下のループが拾う。ループ以外の文なら中身をそのまま評価。
+            let saved = loop_ctx.pending_label.replace(label.clone());
+            compile_stmt(body, ops, loop_ctx)?;
+            loop_ctx.pending_label = saved;
         }
     }
     Ok(())

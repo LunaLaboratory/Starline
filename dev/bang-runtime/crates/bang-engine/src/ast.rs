@@ -26,6 +26,11 @@ pub enum Stmt {
         test: Expr,
         body: Vec<Stmt>,
     },
+    /// `LABEL: stmt` (ラベル付き文。ループ以外は無視して中身をそのまま扱う)
+    Labeled {
+        label: String,
+        body: Box<Stmt>,
+    },
     /// `do body while (test)`
     DoWhile {
         body: Vec<Stmt>,
@@ -71,8 +76,10 @@ pub enum Stmt {
         is_generator: bool,
     },
     Return(Option<Expr>),
-    Break,
-    Continue,
+    /// `break` / `break LABEL` (ラベル付きはループ脱出先の指定)
+    Break(Option<String>),
+    /// `continue` / `continue LABEL`
+    Continue(Option<String>),
     /// `throw expr;`
     Throw(Expr),
     /// `try { ... } catch (e) { ... } [finally { ... }]`

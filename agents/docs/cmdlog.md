@@ -548,3 +548,5 @@
 | 2026/10/15/(utc+9)/09/05:00 | yoin | 検証: cargo test 149 green・spec 3件PASS・e2e 7例一致・Test262 779 pass | ok |
 | 2026/10/15/(utc+9)/10/10:00 | yoin | do-while とカンマ演算子を実装 (Stmt::DoWhile / Expr::Sequence)。do-while の continue はテスト位置へ戻す。Test262 779→789 | ok |
 | 2026/10/15/(utc+9)/10/10:00 | yoin | 検証: cargo test 118 green・spec 3件PASS・e2e 7例一致・Test262 789 pass | ok |
+| 2026/10/15/(utc+9)/11/15:00 | yoin | ラベル付き文 (labeled statement) を実装。LoopCtx.label/pending_label でラベル管理、break LABEL/continue LABEL は対象ループまでに開いた finally を展開してから飛ぶ。最初は入れ子ループがラベルを横取りするバグを作ったため pending_label を take で使い切りにした。Test262 789→796 | ok |
+| 2026/10/15/(utc+9)/11/15:00 | yoin | 検証: cargo test 121 green・spec 3件PASS・e2e 7例一致・Test262 796 pass | ok |

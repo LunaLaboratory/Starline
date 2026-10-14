@@ -99,6 +99,10 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             let body = convert_ts_body_or_stmt(&w.body)?;
             Ok(Stmt::While { test, body })
         }
+        Statement::LabeledStatement(l) => Ok(Stmt::Labeled {
+            label: l.label.name.to_string(),
+            body: Box::new(convert_ts_stmt_inner(&l.body)?),
+        }),
         Statement::DoWhileStatement(d) => {
             let test = convert_ts_expr(&d.test)?;
             let body = convert_ts_body_or_stmt(&d.body)?;
@@ -158,8 +162,12 @@ fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             Ok(Stmt::Return(arg))
         }
         Statement::ThrowStatement(t) => Ok(Stmt::Throw(convert_ts_expr(&t.argument)?)),
-        Statement::BreakStatement(_) => Ok(Stmt::Break),
-        Statement::ContinueStatement(_) => Ok(Stmt::Continue),
+        Statement::BreakStatement(b) => Ok(Stmt::Break(
+            b.label.as_ref().map(|l| l.name.to_string()),
+        )),
+        Statement::ContinueStatement(c) => Ok(Stmt::Continue(
+            c.label.as_ref().map(|l| l.name.to_string()),
+        )),
         Statement::FunctionDeclaration(f) => {
             let name = f
                 .id
@@ -774,6 +782,10 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             };
             Ok(Stmt::While { test, body })
         }
+        Statement::LabeledStatement(l) => Ok(Stmt::Labeled {
+            label: l.label.name.to_string(),
+            body: Box::new(convert_stmt(&l.body)?),
+        }),
         Statement::DoWhileStatement(d) => {
             let test = convert_expr(&d.test)?;
             let body = match &d.body {
@@ -899,8 +911,12 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 finally,
             })
         }
-        Statement::BreakStatement(_) => Ok(Stmt::Break),
-        Statement::ContinueStatement(_) => Ok(Stmt::Continue),
+        Statement::BreakStatement(b) => Ok(Stmt::Break(
+            b.label.as_ref().map(|l| l.name.to_string()),
+        )),
+        Statement::ContinueStatement(c) => Ok(Stmt::Continue(
+            c.label.as_ref().map(|l| l.name.to_string()),
+        )),
         other => Err(format!("未対応の文: {other:?}")),
     }
 }

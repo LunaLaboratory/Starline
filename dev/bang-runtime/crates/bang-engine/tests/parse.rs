@@ -205,8 +205,8 @@ fn parse_break_continue() {
     let ast = bang_engine::parse("while (a) { break; continue; }").unwrap();
     match &ast[0] {
         Stmt::While { body, .. } => {
-            assert!(matches!(body[0], Stmt::Break));
-            assert!(matches!(body[1], Stmt::Continue));
+            assert!(matches!(body[0], Stmt::Break(None)));
+            assert!(matches!(body[1], Stmt::Continue(None)));
         }
         other => panic!("unexpected: {other:?}"),
     }

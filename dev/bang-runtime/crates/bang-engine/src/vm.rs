@@ -2299,6 +2299,52 @@ mod tests {
     }
 
     #[test]
+    fn labeled_break_exits_outer_loop() {
+        let mut vm = Vm::new(RecordHost::new());
+        // j === 2 で outer ごと抜けるので外側は最初の1周で終わる。
+        vm.run_source(
+            "outer: for (let i = 0; i < 3; i = i + 1) { for (let j = 0; j < 3; j = j + 1) { if (j === 2) { break outer; } console.log(i + ':' + j); } } console.log('after');",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["0:0", "0:1", "after"]);
+    }
+
+    #[test]
+    fn nested_labeled_break_from_third_level() {
+        // 3 重入れ子の最内から 2 つ外へ抜ける。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "a: for (let i = 0; i < 2; i = i + 1) { b: for (let j = 0; j < 2; j = j + 1) { for (let k = 0; k < 2; k = k + 1) { if (k === 1) { break a; } console.log(i + ',' + j + ',' + k); } } } console.log('end');",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["0,0,0", "end"]);
+        vm.host.lines.clear();
+        // 内側の b だけを抜ける場合は a は最後まで回る。
+        vm.run_source(
+            "a: for (let i = 0; i < 2; i = i + 1) { b: for (let j = 0; j < 3; j = j + 1) { if (j === 1) { break b; } console.log(i + '-' + j); } } console.log('end2');",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["0-0", "1-0", "end2"]);
+    }
+
+    #[test]
+    fn labeled_continue_skips_outer_iteration() {
+        // `continue LABEL` は外側のループの継続位置 (for では更新部) へ飛ぶ。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let m = 0; cont: for (let a = 0; a < 3; a = a + 1) { for (let b = 0; b < 3; b = b + 1) { if (b === 1) { continue cont; } m = m + 1; } } console.log(m);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn undefined_label_is_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        assert!(vm.run_source("while (true) { break nope; }").is_err());
+    }
+
+    #[test]
     fn arithmetic_and_console() {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("let x = 1 + 2; console.log(x);").unwrap();
