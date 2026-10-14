@@ -190,3 +190,4 @@ not-09: add Notion formula engine research report
 - 2026/10/15/(utc+9)/10/10:00: [yoin](v5) Bang! do-while 文とカンマ演算子を実装。Test262 779→789 pass、tests 118 green。
 - 2026/10/15/(utc+9)/11/15:00: [yoin](v5) Bang! ラベル付き文 (break/continue LABEL, labeled loop) を実装。Test262 789→796 pass、tests 121 green。
 - 2026/10/15/(utc+9)/12/10:00: [yoin](v5) Bang! 関数の name/length プロパティと無名関数・アローの名前推論を実装。Test262 796→828 pass、tests 124 green。
+- 2026/10/15/(utc+9)/13/05/00: [yoin](v5) Bang! for-of の generator 対応 (VM ループを step_all に抽出し再入駆動)。Test262 828→834 pass、tests 126 green。

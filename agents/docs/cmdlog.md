@@ -552,3 +552,5 @@
 | 2026/10/15/(utc+9)/11/15:00 | yoin | 検証: cargo test 121 green・spec 3件PASS・e2e 7例一致・Test262 796 pass | ok |
 | 2026/10/15/(utc+9)/12/10:00 | yoin | 関数オブジェクトの name/length プロパティを実装し、無名関数式・アロー関数の名前推論 (`var fn = function(){}` → fn.name) を追加。既定値・catch分割代入・for-of 分割代入の各経路に対応。Test262 796→828 | ok |
 | 2026/10/15/(utc+9)/12/10:00 | yoin | 検証: cargo test 124 green・spec 3件PASS・e2e 7例一致・Test262 828 pass | ok |
+| 2026/10/15/(utc+9)/13/05/00 | yoin | for-of の generator 対応 (iterator protocol)。VM ループを min_frames で制御する step_all に抽出し、gen_step/drain_generator で generator を1ステップずつ駆動。generator_next から resume_generator を共通化。Test262 828→834 | ok |
+| 2026/10/15/(utc+9)/13/05/00 | yoin | 検証: cargo test 126 green・spec 3件PASS・e2e 7例一致・Test262 834 pass | ok |

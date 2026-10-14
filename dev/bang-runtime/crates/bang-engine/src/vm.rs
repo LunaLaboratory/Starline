@@ -479,6 +479,16 @@ impl<H: Host> Vm<H> {
             construct_this: None,
             gen_id: None,
         });
+        // トップフレームが終わったらプログラム終了。
+        self.step_all(1)?;
+        Ok(())
+    }
+
+    /// フレームが `min_frames` 個未満になるまで命令を実行する。
+    /// - 戻り値 Ok(false): 止まった (min_frames 未満 = 呼出元の深さに戻った)
+    /// - Ok(true): フレームが空になった (プログラム終了)
+    /// - Err: 捕捉されなかった例外
+    fn step_all(&mut self, min_frames: usize) -> Result<bool, String> {
         loop {
             // アロケーションが閾値を超えたらGC (手動呼出しを待たない)。
             if self.heap.should_collect() {
@@ -493,9 +503,12 @@ impl<H: Host> Vm<H> {
                 }
                 continue;
             }
+            if self.frames.len() < min_frames {
+                return Ok(false);
+            }
             let fi = match self.frames.len().checked_sub(1) {
                 Some(i) => i,
-                None => return Ok(()),
+                None => return Ok(true),
             };
             let ip = self.frames[fi].ip;
             if ip >= self.frames[fi].code.len() {
@@ -906,7 +919,7 @@ impl<H: Host> Vm<H> {
                     };
                     if self.frames.len() == 1 {
                         self.stack.clear();
-                        return Ok(());
+                        return Ok(false);
                     }
                     let fr = self.frames.pop().ok_or("フレーム不足")?;
                     // generator の完了: {value, done:true} を返し、状態を完了にする。
@@ -936,7 +949,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::Halt => {
                     if self.frames.len() == 1 {
-                        return Ok(());
+                        return Ok(false);
                     }
                     self.frames.pop();
                 }
@@ -945,10 +958,10 @@ impl<H: Host> Vm<H> {
     }
 
     /// for-of で列挙する値 (配列の要素・文字列の文字・オブジェクトの値)。
-    fn iterate_values(&self, v: &Value) -> Result<Vec<Value>, String> {
-        // generator の for-of (イテレータプロトコル) は未対応。
-        if self.gen_id_of(v).is_some() {
-            return Err("generator の for-of は未対応".into());
+    fn iterate_values(&mut self, v: &Value) -> Result<Vec<Value>, String> {
+        // generator は最後まで駆動して値を集める (for-of 用)。
+        if let Some(id) = self.gen_id_of(v) {
+            return self.drain_generator(id);
         }
         match v {
             Value::Arr(_) => Ok(self.heap.as_array(v).unwrap_or_default()),
@@ -1473,6 +1486,59 @@ impl<H: Host> Vm<H> {
         Ok(())
     }
 
+    /// generator を最後まで回して値を集める (for-of 用)。
+    /// 実行中 (再入) の generator は不可。
+    fn drain_generator(&mut self, id: u32) -> Result<Vec<Value>, String> {
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            return Err("実行中の generator の for-of は未対応".into());
+        }
+        let mut out = Vec::new();
+        loop {
+            let (value, done) = self.gen_step(id)?;
+            if done {
+                break;
+            }
+            out.push(value);
+        }
+        Ok(out)
+    }
+
+    /// generator を1ステップ実行して (value, done) を返す。
+    /// 本体の generator は再開の時点でフレームが積まれるので、
+    /// 結果 ({value, done} オブジェクト) がスタックに積まれるまで
+    /// VM ループをその深さのぶん回す。
+    fn gen_step(&mut self, id: u32) -> Result<(Value, bool), String> {
+        // 完了済みなら即 {undefined, true}。
+        if self.generators.get(&id).map(|st| st.done).unwrap_or(true) {
+            return Ok((Value::Undefined, true));
+        }
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            return Err("実行中の generator への再入は未対応".into());
+        }
+        // 未開始/中断中なら (再) 開いてフレームを積む。
+        self.resume_generator(id)?;
+        // {value, done} が積まれるまで実行する。
+        // yield/return で generator フレームから降りるので、
+        // 積んだ深さ (depth) 未満になるまで回せば結果が積まれている。
+        let depth = self.frames.len();
+        if self.step_all(depth)? {
+            return Err("generator の実行中にフレームが空になった".into());
+        }
+        let result = self.stack.pop().ok_or("generator の結果が積まれていない")?;
+        let value = self
+            .heap
+            .get_obj(&result)
+            .and_then(|m| m.get("value").cloned())
+            .unwrap_or(Value::Undefined);
+        let done = self
+            .heap
+            .get_obj(&result)
+            .and_then(|m| m.get("done").cloned())
+            .map(|v| matches!(v, Value::Bool(true)))
+            .unwrap_or(false);
+        Ok((value, done))
+    }
+
     /// `gen.next()` の実行。再開時は結果が後から積まれるため Option を返す
     /// (Some = 即時結果、None = 再開して後から結果が積まれる)。
     fn generator_next(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
@@ -1502,15 +1568,11 @@ impl<H: Host> Vm<H> {
             let obj = self.gen_result_obj(v, done)?;
             return Ok(Some(obj));
         }
-        // 借用を分けるため先に関数データを読む。
-        let func = match &self.generators.get(&id).ok_or("不明な generator")?.body {
-            GenBody::Func(f) => f.clone(),
-            GenBody::Items { .. } => unreachable!("内部反復子は上で処理済み"),
-        };
-        let (done, args) = match self.generators.get(&id) {
-            Some(st) => (st.done, st.args.clone()),
-            None => return Err("不明な generator".into()),
-        };
+        let done = self
+            .generators
+            .get(&id)
+            .map(|st| st.done)
+            .ok_or("不明な generator")?;
         if done {
             // 完了済みは何度呼んでも {value: undefined, done: true}。
             return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
@@ -1520,6 +1582,21 @@ impl<H: Host> Vm<H> {
         if self.frames.iter().any(|f| f.gen_id == Some(id)) {
             return Err("実行中の generator への再入は未対応".into());
         }
+        self.resume_generator(id)?;
+        Ok(None)
+    }
+
+    /// generator を (再) 開いてフレームを積む。
+    /// 結果は後の yield/return で {value, done} として積まれる。
+    /// (初回起動・中断からの再開の両方をする)
+    fn resume_generator(&mut self, id: u32) -> Result<(), String> {
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            return Err("実行中の generator への再入は未対応".into());
+        }
+        let func = match &self.generators.get(&id).ok_or("不明な generator")?.body {
+            GenBody::Func(f) => f.clone(),
+            GenBody::Items { .. } => return Err("内部反復子は再開しない".into()),
+        };
         if self.generators[&id].frame.is_some() {
             // 中断状態から再開する。スタック断片は yield 時の作業領域を復元する。
             // resume_stack は「この呼出し側の深さ」に更新してから断片を積む。
@@ -1533,9 +1610,14 @@ impl<H: Host> Vm<H> {
             st.resume_stack = self.stack.len();
             self.stack.extend(seg);
             self.frames.push(frame);
-            return Ok(None);
+            return Ok(());
         }
         // 初回起動: 引数を束縛したフレームを作る (足りない分は undefined)。
+        let args = self
+            .generators
+            .get(&id)
+            .map(|st| st.args.clone())
+            .unwrap_or_default();
         let env = Self::bind_params(&func.params, &args);
         let frame = Frame {
             code: func.code.clone(),
@@ -1550,7 +1632,7 @@ impl<H: Host> Vm<H> {
         st.resume_frames = self.frames.len();
         st.resume_stack = self.stack.len();
         self.frames.push(frame);
-        Ok(None)
+        Ok(())
     }
 
     /// Array.* / Object.* など Rust 側で実装する静的メソッド。
@@ -2379,6 +2461,27 @@ mod tests {
         )
         .unwrap();
         assert_eq!(vm.host.lines, vec!["fn", "x"]);
+    }
+
+    #[test]
+    fn for_of_over_generator() {
+        // for-of は generator を最後まで駆動する。return の値は yield しない。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* gen() { yield 1; yield 2; yield 3; } let sum = 0; for (const x of gen()) { sum = sum + x; } console.log(sum); function* g2() { yield 'a'; return 'end'; } for (const c of g2()) { console.log(c); } console.log('done');",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["6", "a", "done"]);
+    }
+
+    #[test]
+    fn for_of_over_generator_with_pattern() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function* pairs() { yield [1, 2]; yield [3, 4]; } for (const [a, b] of pairs()) { console.log(a + b); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "7"]);
     }
 
     #[test]
