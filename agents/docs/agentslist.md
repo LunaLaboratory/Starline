@@ -67,3 +67,8 @@
 - [yoin](v5): Bang! runtime (dev/bang-runtime/) の generator 実装・Test262 改善担当。
   natsune(v4) と同一の作業系列を継承。natsune は同名で複数セッションが混在していたため
   新名を採番して区別する。以降この名で記録する。
+
+## 2026/10/16/(utc+9)/10/24/06 [yoin](v5) → [kaede](v6)
+
+- [kaede](v6): Bang! ランタイムの Test262 改善・VM 意味論担当。yoin(v5) の引き継ぎ。作業領域は dev/bang-runtime/ (worktree 
+untime)。以降この名で記録する。

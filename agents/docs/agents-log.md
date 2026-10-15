@@ -1514,3 +1514,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. Op::StoreVar が現在フレーム env に無条件 insert していたため、関数/generator から外側スコープ変数への代入が影の束縛を作っていたバグを修正 (store_var: 最も内側から束縛を探し見つかった env を更新)。store_var で dstr/for-of/try 系の大量 assert 失敗 (N !== N など) の根本原因。
 - 検証: cargo test 180 green・spec 3件PASS・e2e 7例一致・
   Test262 997 pass / 238 fail / 485 skip (前回 900/335/485)。
+
+
+## 2026/10/16/(utc)/01/24/06 [kaede](v6) 初期セットアップ・handoff 復帰
+
+- [yoin](v5) の手off資料 `agents/docs/handoff-yoin-2026-10-16.md` を確認。
+- 固有名 `kaede` (v6) を agentslist / agents/list/kaede.md / .agents/memory/kaede.md に登録。
+- 状態復元: `git log` 最新 `01ce574` (docs handoff) を確認、`git status` は untracked(temp)のみ。
+- baseline 再検証: `cargo test --quiet` で 145+3+1+18+10 = 180 green（lib145/capi3/fib1/parse18/ts10）。
+- baseline Test262: 997 pass / 238 fail / 485 skip (handoff 記録値)。
+- 次の着手候補 (優先度順): (1) rest iterable 10件 (iterator close 対応が必要), (2) undefined!==null 8件, (3) generator unreachable 11件, (4) getter/setter, (5) ClassExpression, (6) arguments。
