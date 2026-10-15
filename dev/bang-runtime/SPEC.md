@@ -32,15 +32,20 @@
   - オブジェクト・配列: `Peek` / `PushKey` / `SetProp` / `SetIndex` / `GetIndex` / `NewArray` / `NewObject` / `Concat`
   - 分割代入: `DupIfUndefined` / `GetIndexDirect` / `ToStringTop`
   - 単項・比較: `Not` / `Neg` / `Typeof` / `Le` / `Ge` / `StrictEq` / `StrictNe`
-  - 呼出: `GetProp` / `Call` / `MakeFunction` (組み込みメソッドは `Value::Method` でレシーバ保持)
+  - 呼出: `GetProp` / `GetMethod` / `GetMethodIndex` / `Call` / `CallMethod` / `MakeFunction` (組み込みメソッドは `Value::Method` でレシーバ保持)
   - コンストラクタ: `New(nargs)` / `LoadThis` (`this` は env 束縛、無ければ globalThis)
-- 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、try/catch、async/await、モジュール解決、for 系。
+  - 完了値: `SetCompletion` / `ClearCompletion` / `RequireCompletion` / `SaveCompletion` / `RestoreCompletion` / `PushCompletion` (§5.5)
+  - 反復子: `ForOfInit` / `ForOfNext` / `ForOfEnd` / `GetIterNext` / `MakeIter`
+- 未実装命令 (将来): ローカル直接アクセス、定数プール、switch/ジャンプ表、async/await、モジュール解決。
 - 値表現: `Value` = Undefined/Null/Bool/Number/Str(ヒープidx)/Obj(ヒープidx)/Arr(ヒープidx)/Func(ヒープidx)/Builtin/Method/StrHost。`StrHost` は Host ABI 境界とリテラルキー生成専用 (GC管理外)。
 
 ## 5. VM
 
 - 値スタック + フレームスタック。フレームは 命令列・IP・ローカル環境・レキシカル親スコープ連鎖 を持つ。
 - クロージャは生成時点のスコープ連鎖 (innermost → globals) を `Rc<RefCell<HashMap>>` で捕捉する。
+- 変数代入 (`Op::StoreVar`) は最も内側の環境から束縛を探し、**見つかった環境を更新** する
+  (外側スコープの変数に関数内から代入したとき影の束縛を作らない)。どこにも無ければ
+  現在のフレームの環境に作る。
 - 関数呼出は引数数を検証し不一致はエラー。`return` はスタック値を呼出元へ返す。
 - `this` 束縛: メソッド呼出 (`o.m()` / `o[k]()`) は `Op::GetMethod`/`Op::GetMethodIndex` +
   `Op::CallMethod` で receiver を `this` にする。`f.call(thisArg, ...)` / `f.apply(thisArg, arr)`
@@ -48,6 +53,39 @@
 - 分割代入のメンバ代入先 (`[o.p] = v`) の一時退避は `Frame.scratch: HashMap<usize, Value>`
   (`Op::Stash`/`Op::Unstash`)。コンパイラは順序どおり一意なスロット番号を割り当てる。
 - 未実装: arguments、Promise/microtask ジョブキュー。
+- 比較演算: 文字列は `Str`/`StrHost` の表現差を吸収して内容比較する (`str_content`)。
+  `==`/`!=` は null/undefined 規則 (互いに等しく他とは等しくない)・
+  数値/真偽値/文字列の数値化・オブジェクト同一性を実装 (ToPrimitive は未対応の近似)。
+  `<` `>` `<=` `>=` は両方が文字列なら辞書順、それ以外は数値化して比べる。
+- 関数本体を最後まで実行した関数は `undefined` を返す (末尾で `ConstUndefined` +
+  `Return`。スタックはフレーム間で共有されるため、値無しの `Return` は禁止)。
+- `switch` の低級化: 各 case を `Peek` + 比較し、一致したら判定式を `Pop` して本文へ
+  `Jump` する (本文入口では Pop しない)。節の本文はソース順に並べるので、
+  fallthrough も default の位置も仕様どおりになる。switch 内の `continue` は
+  外側のループへ委譲する (反復ではないので自前では束ねない)。
+
+## 5.5 完了値 (completion value)
+
+`eval` の戻り値と、`eval` 内のブロック値のため、StatementList の完了値を追跡する。
+
+- `Vm.completion: Option<Value>` が「直近の完了値」。式文・代入文は
+  `Op::SetCompletion` で値を記録し (`None` は「空」)、空文・宣言文・関数宣言は
+  変更しない。空のままなら `undefined` として扱う。
+- `if` / `switch` / `while` / `do-while` / `for` / `for-in` / `for-of` / `try` は
+  入口で `Op::ClearCompletion`、出口で `Op::RequireCompletion`
+  (空なら undefined に確定) を出す。仕様の `UpdateEmpty(x, undefined)` に相当し、
+  **直前の文の値を引き継がない** (`1; if (false) {}` は `undefined`)。
+- ブロック・空文・宣言文は値を持たないので直前の値をそのまま残す
+  (`1; {}` は `1`)。
+- `finally` 本体の値は捨てる (`try { 7; } finally { 8; }` は `7`)。
+  `Op::SaveCompletion` / `Op::RestoreCompletion` で退避・復元し、
+  例外で中断した分は handler が記録した退避深さまで巻き戻す。
+- `break` / `continue` が `finally` を経由するときは仕様どおり値が空になるため、
+  `Op::ClearCompletion` + `Op::RequireCompletion` で undefined に確定する。
+- `eval` は実行前に `completion` を消し、末尾に `Op::PushCompletion` を追加して
+  値を積む (文リストの完了値 = 最後の式文・代入文の値)。
+- 近似: 完了値は VM 全体で1つ (フレーム/generator ごとではない)。
+  `completion_stack` も VM 全体で1つ。
 
 ## 6. オブジェクトモデル
 
@@ -59,6 +97,16 @@
 - プロパティ参照は `get_member` がチェーンを辿る。未知のプロパティは `undefined`。
   nullish への参照は catch 可能な `TypeError` (`get_member_checked`)。
 - `instanceof` は `F.prototype` から `__proto__` を辿って一致を判定する。
+- 組込みコンストラクタ: `Error` 系と `Number`/`String`/`Boolean` は `__call` を持つ
+  「呼出可能オブジェクト」で、`new` は呼出に desugar される。`Array`/`Object` も
+  `__call` を持ち `Array(n)`/`new Array(...)`/`Object(x)`/`new Object()` が使える
+  (配列は `Value::Arr`、オブジェクトは `Value::Obj` をそのまま返す近似)。
+- 近似: `new Number(x)` / `new String(x)` / `new Boolean(x)` はラッパー
+  オブジェクトではなくプリミティブを返す (`2 === new Number(2)` が真になってしまう)。
+- `Error` 系は `__proto__` で `Error.prototype` に繋がり、`Error.prototype.toString` が
+  `"Name: message"` (message が空なら名前のみ) を返す。
+- 配列メソッド: `push`/`pop`/`join`/`indexOf`/`includes`/`concat` (concat は1段平坦化)。
+  添字代入は範囲外なら undefined で埋めて伸ばす (穴は未対応)。
 - 未実装: プロパティ記述子 (getter/setter)、Map/Set 等。
 
 ## 7. GC
@@ -189,7 +237,7 @@
   (`Vm::install_test262`、`run_file --test262`)。
   - `assert(x)` / `sameValue` (SameValue: NaN同値・+0/-0区別) / `strictEqual` /
     `notSameValue` / `compareArray` を実装。
-  - `new Test262Error(msg)` は呼出に desugar する (一般の `new` は未実装)。
+  - `new Test262Error(msg)` は呼出に desugar する (一般の `new` は未実装)。\n- 最新ベースライン (2026/10/16): pass 997 / fail 238 / skip 485\n  (dev/bang-runtime/test262-log.md)。
   - `assert.throws` は関数実行が必要なため skip (将来対応)。
   - それ以外の harness / module・async フラグのテストは skip。
 - frontmatter (/*--- ... ---*/) は正規に解析する。negative は phase にかかわらず

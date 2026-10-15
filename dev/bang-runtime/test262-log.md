@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/15/23:16
+- 実行日時: 2026/10/16/00:33
 - 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -11,112 +11,57 @@
 - FAIL test/language/statements/block/scope-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/block/scope-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/break/S12.8_A7.js: bang error: 未定義のラベル: LABEL1
-- FAIL test/language/statements/break/S12.8_A9_T1.js: bang error: 捕捉されなかった例外: Test262Error: #1: break inside of try-catch nested in loop is allowed
-- FAIL test/language/statements/break/S12.8_A9_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1: break inside of try-catch nested in loop is allowed
-- FAIL test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js: bang error: 数値以外の比較演算
+- FAIL test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js: bang error: assert.sameValue failed: 1 !== 10 (The value of `count` is `10`)
 - FAIL test/language/statements/continue/S12.7_A7.js: bang error: 未定義のラベル: LABEL1
-- FAIL test/language/statements/continue/S12.7_A9_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1: Continue inside of try-catch nested in loop is allowed
-- FAIL test/language/statements/continue/S12.7_A9_T1.js: bang error: 捕捉されなかった例外: Test262Error: #1: Continue inside of try-catch nested in loop is allowed
-- FAIL test/language/statements/if/cptn-else-false-nrml.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/if/S12.5_A1.2_T1.js: bang error: 捕捉されなかった例外: Test262Error: #2: new false in expression is evaluated to true 
-- FAIL test/language/statements/if/cptn-else-true-nrml.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/if/S12.5_A5.js: bang error: 未定義の変数: __func
-- FAIL test/language/statements/if/cptn-no-else-true-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/if/cptn-no-else-true-nrml.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/if/S12.5_A1.2_T2.js: bang error: 捕捉されなかった例外: Test262Error: #5.1: new false in expression is evaluated to true 
-- FAIL test/language/statements/switch/cptn-no-dflt-match-final.js: bang error: assert.sameValue failed: undefined !== 3 (non-empy StatementList (lone case))
-- FAIL test/language/statements/switch/cptn-dflt-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/switch/cptn-dflt-b-fall-thru-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 (Non-empty value replaces previous non-empty value)
 - FAIL(negative expected) test/language/statements/switch/scope-lex-async-function.js
 - FAIL(negative expected) test/language/statements/switch/scope-lex-generator.js
-- FAIL test/language/statements/switch/cptn-no-dflt-match-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL(negative expected) test/language/statements/switch/scope-lex-async-generator.js
-- FAIL test/language/statements/switch/cptn-dflt-b-fall-thru-nrml.js: bang error: assert.sameValue failed: undefined !== 3 (Non-empty value replaces previous non-empty value)
-- FAIL test/language/statements/switch/S12.11_A1_T3.js: bang error: スタック不足
-- FAIL test/language/statements/switch/S12.11_A1_T2.js: bang error: 捕捉されなかった例外: Test262Error: #2: SwitchTest(1) === 512. Actual:  SwitchTest(1) ===544
-- FAIL test/language/statements/switch/cptn-b-fall-thru-abrupt-empty.js: bang error: スタック不足
+- FAIL test/language/statements/switch/S12.11_A1_T2.js: bang error: 捕捉されなかった例外: Test262Error: #3: SwitchTest(2) === 32. Actual:  SwitchTest(2) ===56
 - FAIL test/language/statements/switch/scope-lex-close-case.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/S12.11_A1_T1.js: bang error: スタック不足
-- FAIL test/language/statements/switch/cptn-dflt-fall-thru-nrml.js: bang error: assert.sameValue failed: undefined !== 3 (Non-empty value replaces previous non-empty value)
-- FAIL test/language/statements/switch/cptn-b-final.js: bang error: assert.sameValue failed: undefined !== 3 (non-empy StatementList (lone case))
-- FAIL test/language/statements/switch/cptn-a-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/switch/scope-lex-close-dflt.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/cptn-no-dflt-match-fall-thru-nrml.js: bang error: スタック不足
-- FAIL test/language/statements/switch/cptn-dflt-b-final.js: bang error: assert.sameValue failed: undefined !== 3 (non-empy StatementList (lone case))
-- FAIL test/language/statements/switch/cptn-b-fall-thru-nrml.js: bang error: スタック不足
 - FAIL(negative expected) test/language/statements/switch/scope-lex-const.js
-- FAIL test/language/statements/switch/cptn-a-fall-thru-abrupt-empty.js: bang error: スタック不足
 - FAIL test/language/statements/switch/scope-lex-open-dflt.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/cptn-b-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/switch/cptn-dflt-final.js: bang error: assert.sameValue failed: undefined !== 3 (non-empy StatementList (lone case))
-- FAIL test/language/statements/switch/cptn-dflt-b-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/switch/cptn-no-dflt-match-fall-thru-abrupt-empty.js: bang error: スタック不足
-- FAIL test/language/statements/switch/cptn-dflt-fall-thru-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 (Non-empty value replaces previous non-empty value)
-- FAIL test/language/statements/switch/cptn-a-fall-thru-nrml.js: bang error: assert.sameValue failed: undefined !== 3 (Non-empty value replaces previous non-empty value)
 - FAIL test/language/statements/switch/scope-lex-open-case.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/switch/S12.11_A1_T4.js: bang error: 未定義の変数: parseInt
 - FAIL test/language/statements/while/S12.6.2_A2.js: bang error: 未定義の変数: __in__while
 - FAIL test/language/statements/while/S12.6.2_A4_T3.js: bang error: 未定義の変数: __in__do__before__break
 - FAIL test/language/statements/while/S12.6.2_A4_T2.js: bang error: 未定義の変数: __in__do__before__break
-- FAIL test/language/statements/while/cptn-iter.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/while/S12.6.2_A4_T4.js: bang error: 未定義の変数: __in__do__before__break
 - FAIL test/language/statements/while/S12.6.2_A7.js: bang error: 捕捉されなかった例外: Test262Error: #1: The "while" statement is evaluated as described in the Standard
 - FAIL test/language/statements/while/S12.6.2_A10.js: bang error: 未定義の変数: f
 - FAIL test/language/statements/while/S12.6.2_A4_T5.js: bang error: 捕捉されなかった例外: Test262Error: This code should be unreacheable
-- FAIL test/language/statements/while/cptn-abrupt-empty.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/while/S12.6.2_A5.js: bang error: 捕捉されなかった例外: Test262Error: #3: __evaluated === 1. Actual:  __evaluated ===undefined
-- FAIL test/language/statements/while/S12.6.2_A8.js: bang error: 捕捉されなかった例外: Test262Error: #2: __evaluated === 4. Actual:  __evaluated ===undefined
 - FAIL test/language/statements/while/S12.6.2_A9.js: bang error: 未定義の変数: x
 - FAIL test/language/statements/try/S12.14_A13_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: "finally" block must be evaluated
 - FAIL test/language/statements/try/scope-catch-block-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/try/cptn-finally-skip-catch.js: bang error: assert.sameValue failed: undefined !== 10 ()
-- FAIL test/language/statements/try/S12.14_A12_T2.js: bang error: 捕捉されなかった例外: TypeError: Obj(4) is not a constructor
 - FAIL test/language/statements/try/S12.14_A7_T1.js: bang error: 捕捉されなかった例外: ex1
 - FAIL test/language/statements/try/S12.14_A7_T3.js: bang error: 捕捉されなかった例外: ex1
 - FAIL test/language/statements/try/completion-values-fn-finally-return.js: bang error: assert.sameValue failed: try !== finally (1: try Return, catch Return, finally Return; Completion: finally)
 - FAIL test/language/statements/try/scope-catch-param-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/try/S12.14_A7_T2.js: bang error: 捕捉されなかった例外: ex3
 - FAIL test/language/statements/try/S12.14_A13_T1.js: bang error: 未定義の変数: someValue
-- FAIL test/language/statements/try/S12.14_A19_T1.js: bang error: スタック不足
 - FAIL test/language/statements/try/S12.14_A3.js: bang error: 未定義の変数: y
-- FAIL test/language/statements/try/cptn-try.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/try/12.14-7.js: bang error: assert failed: e instanceof ReferenceError
 - FAIL test/language/statements/try/scope-catch-block-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/try/S12.14_A14.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 904, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 909, end: 914 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "myObj" }), body: BlockStatement(BlockStatement { span: Span { start: 915, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ThrowStatement(ThrowStatement { span: Span { start: 921, end: 932 }, node_id: Cell { value: NodeId(0) }, argument: StringLiteral(StringLiteral { span: Span { start: 927, end: 931 }, node_id: Cell { value: NodeId(0) }, lone_surrogates: false, value: "ex", raw: Some("\"ex\"") }) })]) }) })
-- FAIL test/language/statements/try/S12.14_A18_T7.js: bang error: 捕捉されなかった例外: TypeError: Obj(4) is not a constructor
-- FAIL test/language/statements/try/12.14-15.js: bang error: assert.sameValue failed: undefined !== test (result)
-- FAIL test/language/statements/try/S12.14_A12_T3.js: bang error: 捕捉されなかった例外: TypeError: Obj(4) is not a constructor
-- FAIL test/language/statements/try/12.14-16.js: bang error: assert.sameValue failed: undefined !== test1 (result)
-- FAIL test/language/statements/try/cptn-finally-from-catch.js: bang error: assert.sameValue failed: undefined !== 3 ()
-- FAIL test/language/statements/try/12.14-6.js: bang error: スタック不足
-- FAIL test/language/statements/try/S12.14_A15.js: bang error: 捕捉されなかった例外: Test262Error: #2.4: "finally" block must be evaluated
-- FAIL test/language/statements/try/S12.14_A19_T2.js: bang error: スタック不足
-- FAIL test/language/statements/try/S12.14_A12_T1.js: bang error: 捕捉されなかった例外: TypeError: Obj(4) is not a constructor
 - FAIL test/language/statements/try/static-init-await-binding-valid.js: bang error: 未対応の文: ClassDeclaration(Class { span: Span { start: 490, end: 557 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: Some(BindingIdentifier { span: Span { start: 496, end: 497 }, node_id: Cell { value: NodeId(0) }, symbol_id: Cell { value: None }, name: "C" }), type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 498, end: 557 }, node_id: Cell { value: NodeId(0) }, body: Vec([StaticBlock(StaticBlock { span: Span { start: 502, end: 555 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 515, end: 551 }, node_id: Cell { value: NodeId(0) }, expression: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 515, end: 550 }, node_id: Cell { value: NodeId(0) }, expression: ArrowFunctionExpression(ArrowFunctionExpression { span: Span { start: 516, end: 549 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, type_parameters: None, params: FormalParameters { span: Span { start: 516, end: 518 }, node_id: Cell { value: NodeId(0) }, kind: ArrowFormalParameters, items: Vec([]), rest: None }, return_type: None, body: FunctionBody(FunctionBody { span: Span { start: 522, end: 549 }, node_id: Cell { value: NodeId(0) }, directives: Vec([]), statements: Vec([TryStatement(TryStatement { span: Span { start: 524, end: 547 }, node_id: Cell { value: NodeId(0) }, block: BlockStatement { span: Span { start: 528, end: 530 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([]) }, handler: Some(CatchClause { span: Span { start: 531, end: 547 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, param: Some(CatchParameter { span: Span { start: 538, end: 543 }, node_id: Cell { value: NodeId(0) }, pattern: BindingIdentifier(BindingIdentifier { span: Span { start: 538, end: 543 }, node_id: Cell { value: NodeId(0) }, symbol_id: Cell { value: None }, name: "await" }), type_annotation: None }), body: BlockStatement { span: Span { start: 545, end: 547 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([]) } }), finalizer: None })]) }), async: false, pure: false, pife: true }) }) })]) })]) }, type: ClassDeclaration, abstract: false, declare: false })
-- FAIL test/language/statements/try/dstr/ary-ptrn-rest-ary-empty.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/try/dstr/obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1173, end: 1181 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1179, end: 1181 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/try/dstr/obj-ptrn-id-init-skipped.js: bang error: スタック不足
-- FAIL test/language/statements/try/dstr/ary-ptrn-rest-ary-elision.js: bang error: rest の対象は配列が必要
-- FAIL test/language/statements/try/dstr/ary-ptrn-elem-ary-empty-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL test/language/statements/try/dstr/obj-ptrn-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/try/dstr/obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1119, end: 1127 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1125, end: 1127 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/try/dstr/ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/try/dstr/ary-ptrn-elision.js: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL test/language/statements/try/dstr/ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL test/language/statements/try/dstr/ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/try/dstr/ary-init-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-init-skipped.js: bang error: スタック不足
+- FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/try/12.14-13.js: bang error: assert failed: res1 !== true
-- FAIL test/language/statements/try/12.14-14.js: bang error: assert.sameValue failed: undefined !== test (result)
 - FAIL test/language/statements/try/completion-values.js: bang error: assert.sameValue failed: undefined !== 42 ()
 - FAIL test/language/statements/try/S12.14_A6.js: bang error: 未定義の変数: y
-- FAIL test/language/statements/try/cptn-catch.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/try/S12.14_A17.js: bang error: 未定義の変数: isNaN
-- FAIL test/language/statements/try/S12.14_A8.js: bang error: 数値以外の比較演算
-- FAIL test/language/statements/try/S12.14_A12_T4.js: bang error: 捕捉されなかった例外: TypeError: Obj(4) is not a constructor
 - FAIL test/language/statements/try/S12.14_A4.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: Exception has DontDelete property
 - FAIL test/language/statements/try/scope-catch-param-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/try/S12.14_A13_T3.js: bang error: 捕捉されなかった例外: Test262Error: #1.4: "finally" block must be evaluated
-- FAIL test/language/statements/try/cptn-finally-wo-catch.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/for-of/map-contract.js: bang error: 未定義の変数: Map
 - FAIL test/language/statements/for-of/array-contract.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/map-expand-contract.js: bang error: 未定義の変数: Map
@@ -125,11 +70,9 @@
 - FAIL test/language/statements/for-of/iterator-next-result-done-attr.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/uint8array.js: bang error: 未定義の変数: Uint8Array
 - FAIL test/language/statements/for-of/break.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/yield-star-from-finally.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/uint16array-mutate.js: bang error: 未定義の変数: Uint16Array
 - FAIL test/language/statements/for-of/int8array-mutate.js: bang error: 未定義の変数: Int8Array
 - FAIL test/language/statements/for-of/scope-body-lex-boundary.js: bang error: assert.sameValue failed: second !== first ()
-- FAIL test/language/statements/for-of/yield-from-finally.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/set-contract.js: bang error: 未定義の変数: Set
 - FAIL test/language/statements/for-of/arguments-unmapped.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/iterator-next-result-value-attr.js: bang error: assert.sameValue failed: function !== 45 ()
@@ -149,18 +92,13 @@
 - FAIL test/language/statements/for-of/head-let-destructuring.js: bang error: assert.sameValue failed: number !== undefined (binding is block-scoped)
 - FAIL test/language/statements/for-of/int8array.js: bang error: 未定義の変数: Int8Array
 - FAIL test/language/statements/for-of/cptn-decl-abrupt-empty.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/yield-from-catch.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/break-from-catch.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/uint8clampedarray-mutate.js: bang error: 未定義の変数: Uint8ClampedArray
 - FAIL test/language/statements/for-of/iterator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
 - FAIL test/language/statements/for-of/uint32array-mutate.js: bang error: 未定義の変数: Uint32Array
-- FAIL test/language/statements/for-of/yield-from-try.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
-- FAIL test/language/statements/for-of/yield-star.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/cptn-expr-abrupt-empty.js: bang error: スタック不足
 - FAIL test/language/statements/for-of/float32array.js: bang error: 未定義の変数: Float32Array
-- FAIL test/language/statements/for-of/yield-star-from-try.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/return.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/cptn-decl-itr.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/for-of/generic-iterable.js: bang error: assert.sameValue failed: function !== 2 ()
 - FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/head-const-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
@@ -179,92 +117,68 @@
 - FAIL test/language/statements/for-of/string-astral-truncated.js: bang error: assert.sameValue failed: � !== �d801 ()
 - FAIL test/language/statements/for-of/head-var-bound-names-in-stmt.js: bang error: assert.sameValue failed: undefined !== 99 ()
 - FAIL test/language/statements/for-of/iterator-close-via-break.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
-- FAIL test/language/statements/for-of/cptn-expr-itr.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/for-of/Array.prototype.keys.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/uint32array.js: bang error: 未定義の変数: Uint32Array
 - FAIL test/language/statements/for-of/dstr/obj-prop-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 0 !== 2 ()
 - FAIL test/language/statements/for-of/dstr/let-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1797, end: 1805 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1803, end: 1805 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-rest-ary-elision.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-iter-nrml-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-rest-ary-elision.js: bang error: rest の対象は配列が必要
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elision-iter-close.js: bang error: assert.sameValue failed: false !== true (iteration occurred as expected)
-- FAIL test/language/statements/for-of/dstr/obj-prop-nested-array-yield-expr.js: bang error: assert.sameValue failed: undefined !== 24601 ()
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-rest-ary-empty.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/const-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1801, end: 1809 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1807, end: 1809 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-iter-rtrn-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/var-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1689, end: 1697 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1695, end: 1697 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/let-ary-init-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/array-rest-iter-nrml-close-skip.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/array-rest-iter-rtrn-close.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-init-assignment-null.js: bang error: assert.sameValue failed: 1 !== null ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-rest-id-iter-close.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/for-of/dstr/obj-id-init-assignment-null.js: bang error: assert.sameValue failed: 1 !== null ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elision.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/array-elem-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 86 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-init-skipped.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/dstr/array-rest-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
-- FAIL test/language/statements/for-of/dstr/obj-prop-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
+- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1851, end: 1859 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1857, end: 1859 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-list-nrml-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/array-elision-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-list-rtrn-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-init-skipped.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-rest-id-iter-close.js: bang error: rest の対象は配列が必要
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-rest-ary-empty.js: bang error: rest の対象は配列が必要
+- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-rest-nrml-close-skip.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/array-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-init-skipped.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/dstr/let-obj-ptrn-id-init-skipped.js: bang error: スタック不足
+- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
+- FAIL test/language/statements/for-of/dstr/let-obj-ptrn-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/for-of/dstr/obj-empty-symbol.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-ary-empty-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/const-obj-ptrn-id-init-skipped.js: bang error: スタック不足
+- FAIL test/language/statements/for-of/dstr/const-obj-ptrn-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/for-of/dstr/array-rest-lref.js: bang error: rest の対象は配列が必要
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-rest-id-iter-close.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/obj-rest-symbol-val.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/statements/for-of/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-rest-rtrn-close.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-rest-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-put-prop-ref-no-get.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elision.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-rest-ary-empty.js: bang error: rest の対象は配列が必要
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-elision-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 2 ()
-- FAIL test/language/statements/for-of/dstr/array-iteration.js: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL test/language/statements/for-of/dstr/array-iteration.js: bang error: assert.sameValue failed: 3 !== 2 ()
 - FAIL test/language/statements/for-of/dstr/const-ary-init-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/var-obj-ptrn-id-init-skipped.js: bang error: スタック不足
+- FAIL test/language/statements/for-of/dstr/var-obj-ptrn-id-init-skipped.js: bang error: assert.sameValue failed: undefined !== null ()
 - FAIL test/language/statements/for-of/dstr/let-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/obj-id-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-list-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/array-elem-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
 - FAIL test/language/statements/for-of/dstr/array-elem-init-assignment.js: bang error: assert.sameValue failed: 11 !== null ()
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/obj-prop-elem-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 86 ()
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-rest-ary-elision.js: bang error: rest の対象は配列が必要
+- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/dstr/obj-rest-to-property-with-setter.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1743, end: 1751 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1749, end: 1751 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/for-of/dstr/array-rest-iteration.js: bang error: rest の対象は配列が必要
 - FAIL test/language/statements/for-of/dstr/var-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1855, end: 1863 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1861, end: 1863 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/const-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elision-iter-close.js: bang error: assert.sameValue failed: false !== true (iteration occurred as expected)
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elision-iter-close.js: bang error: assert.sameValue failed: false !== true (iteration occurred as expected)
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-ary-empty-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-ary-empty-init.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/for-of/dstr/var-ary-init-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elision.js: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/map.js: bang error: 未定義の変数: Map
 - FAIL test/language/statements/for-of/float64array-mutate.js: bang error: 未定義の変数: Float64Array
 - FAIL test/language/statements/for-of/set.js: bang error: 未定義の変数: Set
@@ -275,7 +189,6 @@
 - FAIL test/language/statements/for-of/Array.prototype.entries.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 未定義の変数: Map
-- FAIL test/language/statements/for-of/yield.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (within `try` block)
 - FAIL test/language/statements/for-of/iterator-close-non-throw-get-method-is-null.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/break-label-from-finally.js: bang error: 未定義のラベル: outer
@@ -284,10 +197,8 @@
 - FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: スタック不足
 - FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 未定義の変数: Float32Array
 - FAIL test/language/statements/for-of/array-expand.js: bang error: assert.sameValue failed: 1 !== 2 ()
-- FAIL test/language/statements/for-of/yield-star-from-catch.js: bang error: assert.sameValue failed: 0 !== 1 (First iteration: pre-yield)
 - FAIL test/language/statements/for-of/iterator-as-proxy.js: bang error: 未定義の変数: Proxy
 - FAIL test/language/statements/for-of/arguments-mapped-aliasing.js: bang error: 未定義の変数: arguments
-- FAIL test/language/expressions/assignment/S11.13.1_A2.1_T1.js: bang error: 捕捉されなかった例外: TypeError: Obj(5) is not a constructor
 - FAIL test/language/expressions/assignment/S11.13.1_A7_T4.js: bang error: プロパティキーが不正: Obj(37)
 - FAIL test/language/expressions/assignment/8.12.5-3-b_1.js: bang error: 列挙不可: Undefined
 - FAIL test/language/expressions/assignment/S11.13.1_A5_T3.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 667, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 673, end: 683 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "outerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 685, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([WithStatement(WithStatement { span: Span { start: 689, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 695, end: 705 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 707, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 713, end: 742 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 713, end: 741 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 713, end: 714 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 717, end: 741 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 718, end: 740 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([UnaryExpression(UnaryExpression { span: Span { start: 718, end: 737 }, node_id: Cell { value: NodeId(0) }, operator: Delete, argument: StaticMemberExpression(StaticMemberExpression { span: Span { start: 725, end: 737 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 725, end: 735 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), property: IdentifierName { span: Span { start: 736, end: 737 }, node_id: Cell { value: NodeId(0) }, name: "x" } }) }), NumericLiteral(NumericLiteral { span: Span { start: 739, end: 740 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 })]) }) }) }) })]) }) })]) }) })
@@ -305,15 +216,11 @@
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-target-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-iter-nrml-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/expressions/assignment/dstr/obj-prop-nested-array-yield-expr.js: bang error: assert.sameValue failed: undefined !== 24601 ()
 - FAIL test/language/expressions/assignment/dstr/array-elem-iter-rtrn-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/dstr/array-rest-iter-nrml-close-skip.js: bang error: rest の対象は配列が必要
 - FAIL test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close.js: bang error: rest の対象は配列が必要
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-init-assignment-null.js: bang error: assert.sameValue failed: 1 !== null ()
 - FAIL test/language/expressions/assignment/dstr/obj-id-init-assignment-null.js: bang error: assert.sameValue failed: 1 !== null ()
-- FAIL test/language/expressions/assignment/dstr/array-elem-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 86 ()
-- FAIL test/language/expressions/assignment/dstr/array-rest-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
-- FAIL test/language/expressions/assignment/dstr/obj-prop-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
 - FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/dstr/array-elision-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
@@ -330,21 +237,17 @@
 - FAIL test/language/expressions/assignment/dstr/array-rest-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 2 ()
-- FAIL test/language/expressions/assignment/dstr/array-iteration.js: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL test/language/expressions/assignment/dstr/array-iteration.js: bang error: assert.sameValue failed: 3 !== 2 ()
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-target-obj-literal-prop-ref.js: bang error: getter/setter は未対応
-- FAIL test/language/expressions/assignment/dstr/obj-id-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 3 ()
 - FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/expressions/assignment/dstr/array-elem-nested-obj-yield-expr.js: bang error: assert.sameValue failed: undefined !== 4 ()
 - FAIL test/language/expressions/assignment/dstr/array-elem-init-assignment.js: bang error: assert.sameValue failed: 11 !== null ()
-- FAIL test/language/expressions/assignment/dstr/obj-prop-elem-init-yield-expr.js: bang error: assert.sameValue failed: undefined !== 86 ()
 - FAIL test/language/expressions/assignment/dstr/obj-rest-to-property-with-setter.js: bang error: getter/setter は未対応
-- FAIL test/language/expressions/assignment/dstr/array-rest-iteration.js: bang error: rest の対象は配列が必要
 - FAIL test/language/expressions/assignment/dstr/array-elem-iter-nrml-close-skip.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/expressions/assignment/S11.13.1_A4_T2.js: bang error: 未定義の変数: x
-| pass | 900 |
-| fail | 335 |
+| pass | 997 |
+| fail | 238 |
 | skip | 485 (throws=380 harness=103 flag=2) |
 
 ## 失敗詳細

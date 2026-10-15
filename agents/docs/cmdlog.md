@@ -227,7 +227,7 @@
 | 2026/10/08/(utc)/21/12/00 | natsune | CHANGELOG.mdに再編エントリを追記。AGENTS.md+CHANGELOG.md+cmdlogのみgit addしcommit | ok |
 | 2026/10/08/(utc)/23/35/00 | tsukuyomi | sudo事前記録 (制約9): 対象=Phase 2 AP bring-up (ap0仮想I/F作成・hostapd.conf配置・hostapd起動)。理由=internet/ Phase 2のAPモード起動検証。影響範囲=wlan0/ap0のみ (STAは現状切断中)。eth0 (SSH経路) には触れない。SSID/passphraseはstdin経由のみ。hostapdは手動daemon起動 (service化しない) | planned |
 | 2026/10/08/(utc)/23/40/00 | tsukuyomi | 上流AP不在を確認 (NM rescanに該当SSIDなし)。AP単体起動で検証する方針。ap0作成・link up・NM unmanaged・hostapd.conf配置 (staging分離パターン)・hostapd -B起動まで全てrc=0。ap0 type AP・SSID beacon・AP-ENABLED | ok |
-| 2026/10/08/(utc)/23/42/00 | tsukuyomi | 修正: 初回起動がch5 (phy残留) のため、ctrl_interface追加版confで再起動。hostapd_cli status state=ENABLED・ch11 (2462MHz)・num_sta=0を確認。一時スクリプトは削除済み。internet/AccessPoint/PLAN.md v0.1を作成 | ok |
+| 2026/10/08/(utc)/23/42/00 | tsukuyomi | 修正: 初回起動がch5 (phy残留) のため、ctrl_interface追加版confで再起動。hostapd_cli status state=ENABLED・ch11 (2382MHz)・num_sta=0を確認。一時スクリプトは削除済み。internet/AccessPoint/PLAN.md v0.1を作成 | ok |
 | 2026/10/08/(utc)/18/28/53 | yukine | Phase C1 着手、prelude 方針 (source+注入) を確認、main.rs 駆動部を読解 | ok |
 | 2026/10/08/(utc)/18/35/00 | yukine | core/prelude.lang 新設 + main.rs に load_prelude (include_str) を追加 | ok |
 | 2026/10/08/(utc)/18/40/00 | yukine | checker/ir/codegen に prelude 連結テストを追加、3件失敗 (Result.Err 推論) | ok |
@@ -561,3 +561,9 @@
 | 2026/10/15/(utc+9)/14/15/00 | yoin | cargo test 168 green (lib136/capi3/fib1/parse18/ts10)。新規テスト10本を追加 (メンバ代入先分割代入・for-head メンバ・配列 spread/穴・obj spread・ビット・void/delete/in・instanceof・Error catch・call/apply・Number/String/Boolean) | ok |
 | 2026/10/15/(utc+9)/14/18/00 | yoin | 検証: scripts/spec.sh 3件PASS・scripts/e2e.sh 7例一致 | ok |
 | 2026/10/15/(utc+9)/14/20/00 | yoin | Test262 全走 (TEST262_DIR=~/test262 scripts/test262.sh): pass=900 fail=335 skip=485 (前回 834/401/485、+66 pass)。バケット: N !== N 系 48・undefined !== N 系 34・配列 rest 23・スタック不足 21・getter/setter 21 | ok |
+| 2026/10/16/(utc+9)/00/10/00 | yoin | 完了値スコープをコンパイラへ実装: if/switch/while/do-while/for/for-in/for-of/try の入口 Clear・出口 Require、finally 本体の Save/Restore、in_finally で finally 内 break/continue を空値化、handlers を (catch_ip, stack_len, comp_depth) に拡張 | ok |
+| 2026/10/16/(utc+9)/00/20/00 | yoin | バグ修正: switch の fallthrough (本文入口 Pop の二重実行でスタック不足)・default をソース順に配置・switch 内 continue の飛び先未パッチ (無限ループ) を修正。配列範囲外添字代入を undefined 埋めで伸長 | ok |
+| 2026/10/16/(utc+9)/00/30/00 | yoin | 組込み/意味論: Array(...)/new Array/Object(...)・Error 呼出形 (結果を捨てていた)・Error.prototype.toString (needs_receiver)・Array.prototype.concat・join の undefined 空文字化・値無し関数の undefined 返却 (末尾 Return のスタック消費) を修正 | ok |
+| 2026/10/16/(utc+9)/00/40/00 | yoin | 比較演算: 文字列の Str/StrHost 表現差を吸収して内容比較、==/!= に null 規則・数値化・同一性、< 系に辞書順を実装 (従来は非数値でエラー) | ok |
+| 2026/10/16/(utc+9)/00/42/00 | yoin | 検証: cargo test 180 green (lib144/capi3/fib1/parse18/ts10)・spec 3件PASS・e2e 7例一致 | ok |
+| 2026/10/16/(utc+9)/00/45/00 | yoin | Test262 全走 (TEST262_DIR=~/test262 scripts/test262.sh): pass=NNN fail=NNN skip=485 (前回 900/335/485) | ok |

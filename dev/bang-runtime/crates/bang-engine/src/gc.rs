@@ -95,12 +95,26 @@ pub enum Builtin {
     NumberCtor,
     StringCtor,
     BooleanCtor,
+    /// `Array(...)` / `new Array(...)` と `Object(...)` / `new Object(...)`。
+    ArrayCtor,
+    ObjectCtor,
+    /// `Array.prototype.concat` (1段だけ平坦化する)。
+    ArrayConcat,
+    /// `Error.prototype.toString`。
+    ErrorToString,
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
     FuncCall,
     FuncApply,
 }
 
 impl Builtin {
+    /// メソッド位置で呼ばれたときに receiver を `this` として必要とするか。
+    /// (これらは `object_builtin` 等の receiver 無し経路ではなく
+    ///  `call_method` の腕で処理する)
+    pub fn needs_receiver(&self) -> bool {
+        matches!(self, Builtin::ErrorToString)
+    }
+
     pub fn module(&self) -> &'static str {
         match self {
             Builtin::ConsoleLog => "console",
@@ -193,6 +207,10 @@ impl Builtin {
             Builtin::BooleanCtor => "Boolean",
             Builtin::FuncCall => "call",
             Builtin::FuncApply => "apply",
+            Builtin::ArrayCtor => "Array",
+            Builtin::ObjectCtor => "Object",
+            Builtin::ArrayConcat => "concat",
+            Builtin::ErrorToString => "toString",
         }
     }
 }
@@ -298,7 +316,7 @@ impl Heap {
         }
     }
 
-    /// 配列の要素を破壊的に更新する (index は範囲外なら拡張しない)。
+    /// 配列の要素を破壊的に更新する (index が範囲外なら undefined で埋めて拡張する)。
     pub fn arr_set(&mut self, v: &Value, index: usize, item: Value) -> bool {
         match v {
             Value::Arr(i) => match &mut self.cells[*i as usize] {
@@ -307,6 +325,11 @@ impl Heap {
                     ..
                 }) => {
                     if index < items.len() {
+                        items[index] = item;
+                        true
+                    } else if index <= 1_000_000 {
+                        // 穴は undefined で埋める (密な配列で近似)。
+                        items.resize(index + 1, Value::Undefined);
                         items[index] = item;
                         true
                     } else {

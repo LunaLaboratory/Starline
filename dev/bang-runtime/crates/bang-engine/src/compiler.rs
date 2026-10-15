@@ -45,6 +45,10 @@ struct LoopCtx {
     /// 次のループが拾うラベル (Stmt::Labeled が設定し、直下のループが take する)。
     /// (入れ子のループが横取りしないように、使い切りにする)
     pending_label: Option<String>,
+    /// finally 本文をコンパイル中か。この中の break/continue は
+    /// 「finally が空値で途中終了した」扱いになり、完了値は undefined になる
+    /// (仕様の UpdateEmpty(F, undefined))。
+    in_finally: bool,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -56,6 +60,7 @@ impl LoopCtx {
             finally_stack: Vec::new(),
             label: None,
             pending_label: None,
+            in_finally: false,
             parent: None,
         }
     }
@@ -67,6 +72,7 @@ impl LoopCtx {
             finally_stack: Vec::new(),
             label: None,
             pending_label: None,
+            in_finally: false,
             parent: Some(Box::new(Self::none())),
         })
     }
@@ -111,7 +117,13 @@ fn compile_labeled_jump(
         .ok_or_else(|| format!("未定義のラベル: {label}"))?;
     // finally 本文は内側から順に実行する (finally 内の break は対象へ抜ける)。
     let mut sub = LoopCtx::none();
+    sub.in_finally = true;
     emit_finally_bodies(&fns, ops, &mut sub)?;
+    if !fns.is_empty() || loop_ctx.in_finally {
+        // finally を経由した途中終了は値が空 → 完了値は undefined。
+        ops.push(Op::ClearCompletion);
+        ops.push(Op::RequireCompletion);
+    }
     if to_breaks {
         loop_ctx.breaks.append(&mut sub.breaks);
     } else {
@@ -157,6 +169,8 @@ fn emit_finally_bodies(
     for f in fns.iter().rev() {
         let mut sub = LoopCtx::none();
         sub.finally_stack = Vec::new();
+        // この中で出た break/continue は「finally が空値で終わった」扱いになる。
+        sub.in_finally = true;
         for s in f {
             compile_stmt(s, ops, &mut sub)?;
         }
@@ -171,16 +185,18 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
     match s {
         Stmt::Expression(e) => {
             compile_expr(e, ops, loop_ctx)?;
-            ops.push(Op::Pop);
+            // 式文の値は「完了値」として記録する (eval の戻り値・ブロック値)。
+            ops.push(Op::SetCompletion);
         }
         Stmt::VarDecl { target, init, .. } => {
             compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
             ops.push(Op::Pop);
         }
         Stmt::Assign { target, op, value } => {
-            // 文形式の代入は値を残さない (SetProp/SetIndex/Compound の
-            // 戻り値は捨てる。残すとスタックがずれ、Return 時の値を壊す)。
-            compile_assign(target, value, ops, loop_ctx, op, false)?;
+            // 代入文の値も完了値にする (JS: `eval("x = 3")` は 3)。
+            // 値は一度スタックに残し、SetCompletion が消費する。
+            compile_assign(target, value, ops, loop_ctx, op, true)?;
+            ops.push(Op::SetCompletion);
         }
         Stmt::Block(body) => {
             for s2 in body {
@@ -188,28 +204,36 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
         }
         Stmt::If { test, cons, alt } => {
+            // if 文の完了値は選ばれた枝の値。枝が空なら undefined
+            // (仕様の UpdateEmpty(stmtCompletion, undefined))。
+            ops.push(Op::ClearCompletion);
             compile_expr(test, ops, loop_ctx)?;
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             for s2 in cons {
                 compile_stmt(s2, ops, loop_ctx)?;
             }
-            if alt.is_empty() {
-                let end = ops.len();
-                patch(ops, &[jf], end);
+            let j = if alt.is_empty() {
+                None
             } else {
                 let j = ops.len();
                 ops.push(Op::Jump(0));
-                let end = ops.len();
-                patch(ops, &[jf], end);
-                for s2 in alt {
-                    compile_stmt(s2, ops, loop_ctx)?;
-                }
-                let end2 = ops.len();
-                patch(ops, &[j], end2);
+                Some(j)
+            };
+            let alt_at = ops.len();
+            patch(ops, &[jf], alt_at);
+            for s2 in alt {
+                compile_stmt(s2, ops, loop_ctx)?;
             }
+            let end = ops.len();
+            if let Some(j) = j {
+                patch(ops, &[j], end);
+            }
+            ops.push(Op::RequireCompletion);
         }
         Stmt::While { test, body } => {
+            // ループの完了値は最後の本体値 (無ければ undefined)。
+            ops.push(Op::ClearCompletion);
             let top = ops.len();
             compile_expr(test, ops, loop_ctx)?;
             let jf = ops.len();
@@ -230,10 +254,12 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let end = ops.len();
             patch(ops, &[jf], end);
             patch(ops, &brk, end);
+            ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::DoWhile { body, test } => {
             // do body while (test) は本文を先に実行してからテストへ。
+            ops.push(Op::ClearCompletion);
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
@@ -253,6 +279,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::JumpIfTrue(top));
             let end = ops.len();
             patch(ops, &brk, end);
+            ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::For {
@@ -261,6 +288,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             update,
             body,
         } => {
+            ops.push(Op::ClearCompletion);
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
             }
@@ -293,6 +321,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let end = ops.len();
             patch(ops, &exits, end);
             patch(ops, &brk, end);
+            ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::ForIn {
@@ -302,6 +331,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ..
         } => {
             // for-in: オブジェクトの列挙可能キーを順に walked する。
+            ops.push(Op::ClearCompletion);
             compile_expr(object, ops, loop_ctx)?;
             ops.push(Op::ForInInit);
             let top = ops.len();
@@ -329,6 +359,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             patch(ops, &brk, end);
             ops.push(Op::Pop); // 終端時のキー (Undefined) を捨てる
             ops.push(Op::ForInEnd);
+            ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::ForOf {
@@ -338,6 +369,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ..
         } => {
             // for-of: 配列/文字列/オブジェクトの値を順に walked する。
+            ops.push(Op::ClearCompletion);
             compile_expr(iterable, ops, loop_ctx)?;
             ops.push(Op::ForOfInit);
             let top = ops.len();
@@ -365,25 +397,41 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             patch(ops, &brk, end);
             ops.push(Op::Pop);
             ops.push(Op::ForOfEnd);
+            ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::Switch { discriminant, cases } => {
-            // 1) 判定式をontoし、各case値と === 比較してcase本文へ飛ぶ。
+            // 1) 判定式を積み、各 case 値と === 比較する。一致したら判定式を捨てて
+            //    本文へ飛ぶ (本文の入口で Pop しないので fallthrough しても
+            //    スタックの深さが変わらない)。
+            // switch 文の完了値は一致した節の値。空の節なら undefined
+            // (直前の文の値を引き継がない)。
+            ops.push(Op::ClearCompletion);
             compile_expr(discriminant, ops, loop_ctx)?;
-            let mut pending: Vec<usize> = Vec::new();
-            for c in cases {
+            // (本文への Jump 位置, case インデックス)
+            let mut body_jumps: Vec<(usize, usize)> = Vec::new();
+            for (i, c) in cases.iter().enumerate() {
                 if let SwitchCase::Case(test, _) = c {
                     ops.push(Op::Peek);
                     compile_expr(test, ops, loop_ctx)?;
                     ops.push(Op::StrictEq);
-                    pending.push(ops.len());
-                    ops.push(Op::JumpIfTrue(0));
+                    let jne = ops.len();
+                    ops.push(Op::JumpIfFalse(0));
+                    // 一致: 判定式を捨てて本文へ。
+                    ops.push(Op::Pop);
+                    let j = ops.len();
+                    ops.push(Op::Jump(0));
+                    let next_test = ops.len();
+                    patch(ops, &[jne], next_test);
+                    body_jumps.push((j, i));
                 }
             }
+            // どの case にも一致しなかった: 判定式を捨てて default 本文へ
+            // (無ければ switch を抜ける)。
             ops.push(Op::Pop);
             let no_match = ops.len();
             ops.push(Op::Jump(0));
-            // 2) case本文を順に並べる。default は最後に回す (fallthrough は次のcase本文へ)。
+            // 2) 節の本文をソース順に並べる (fallthrough は次の節の本文へ続く)。
             let mut default_at = None;
             let mut starts = vec![0usize; cases.len()];
             let mut inner = LoopCtx::nested();
@@ -394,29 +442,24 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for (i, c) in cases.iter().enumerate() {
-                match c {
-                    SwitchCase::Default(_) => default_at = Some(i),
-                    SwitchCase::Case(_, _) => {
-                        starts[i] = ops.len();
-                        // case本文への入口で判定式を捨てる (no_match 経路でも
-                        // 同じ深さになるようにするため)。fallthrough では
-                        // 既に捨てた後なので、2回目は来ない。
-                        ops.push(Op::Pop);
-                        compile_case_body(c, ops, &mut inner)?;
-                    }
+                if matches!(c, SwitchCase::Default(_)) {
+                    default_at = Some(i);
                 }
-            }
-            if let Some(d) = default_at {
-                starts[d] = ops.len();
-                compile_case_body(&cases[d], ops, &mut inner)?;
+                starts[i] = ops.len();
+                compile_case_body(c, ops, &mut inner)?;
             }
             let end = ops.len();
-            for (i, p) in pending.iter().enumerate() {
-                patch(ops, &[*p], starts[case_indices(cases, i)]);
+            for (j, i) in &body_jumps {
+                patch(ops, &[*j], starts[*i]);
             }
             patch(ops, &[no_match], default_at.map(|d| starts[d]).unwrap_or(end));
             patch(ops, &inner.breaks, end);
+            ops.push(Op::RequireCompletion);
+            // switch は反復ではないので、本体の continue は外側のループへ委ねる
+            // (ここで捨てると飛び先が 0 のままで無限ループになる)。
+            let cont = std::mem::take(&mut inner.continues);
             *loop_ctx = *inner.parent.unwrap();
+            loop_ctx.continues.extend(cont);
         }
         Stmt::Enum { name, props } => {
             for p in props {
@@ -466,6 +509,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let has_handler = !handler.is_empty() || param.is_some();
             let mut catch_exits: Vec<usize> = Vec::new();
 
+            // try 文の完了値も UpdateEmpty(..., undefined) の対象。
+            ops.push(Op::ClearCompletion);
+
             // try-finally 内の break/continue は finally を経由させる。
             let saved_finally = std::mem::take(&mut loop_ctx.finally_stack);
             if has_finally {
@@ -497,9 +543,10 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 if has_finally {
                     // catch 経由: finally を実行して終わる (正常系 finally へは流れ込ませない)。
                     ops.push(Op::PopCaught);
-                    for s2 in finally {
-                        compile_stmt(s2, ops, loop_ctx)?;
-                    }
+                    // finally 本体の完了値は捨て、catch 部の値を残す。
+                    ops.push(Op::SaveCompletion);
+                    compile_finally_body(finally, ops, loop_ctx)?;
+                    ops.push(Op::RestoreCompletion);
                     catch_exits.push(ops.len());
                     ops.push(Op::Jump(0));
                 } else {
@@ -509,9 +556,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 let normal_finally_at = ops.len();
                 patch(ops, &[j], normal_finally_at);
                 if has_finally {
-                    for s2 in finally {
-                        compile_stmt(s2, ops, loop_ctx)?;
-                    }
+                    ops.push(Op::SaveCompletion);
+                    compile_finally_body(finally, ops, loop_ctx)?;
+                    ops.push(Op::RestoreCompletion);
                 }
             } else if has_finally {
                 // catch が無い try-finally: 例外を一時捕捉して finally を実行し、
@@ -529,17 +576,16 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 // --- finally 部 (例外を捕捉した状態で来る) ---
                 // 注意: ここでは PopHandler しない (unwind が既に pop 済み。
                 // 二重 pop すると外側のハンドラまで消費してしまう)。
-                for s2 in finally {
-                    compile_stmt(s2, ops, loop_ctx)?;
-                }
+                // この経路は直後に再 throw するので完了値は捨ててよい。
+                compile_finally_body(finally, ops, loop_ctx)?;
                 // 再 throw: caught_stack の末尾を投げ直す。
                 ops.push(Op::RethrowCaught);
                 let end = ops.len();
                 patch(ops, &[j], end);
                 // --- 正常系 finally ---
-                for s2 in finally {
-                    compile_stmt(s2, ops, loop_ctx)?;
-                }
+                ops.push(Op::SaveCompletion);
+                compile_finally_body(finally, ops, loop_ctx)?;
+                ops.push(Op::RestoreCompletion);
             } else {
                 // try も catch も finally も無い (実質 no-op)。
                 for s2 in body {
@@ -553,6 +599,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             for k in catch_exits.drain(..) {
                 patch(ops, &[k], real_end);
             }
+            ops.push(Op::RequireCompletion);
         }
         Stmt::Return(arg) => {
             match arg {
@@ -569,14 +616,26 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         }
         Stmt::Break(None) => {
             let fns = std::mem::take(&mut loop_ctx.finally_stack);
+            let through_finally = !fns.is_empty() || loop_ctx.in_finally;
             emit_finally_bodies(&fns, ops, loop_ctx)?;
+            if through_finally {
+                // finally を経由した途中終了は値が空 → 完了値は undefined
+                // (仕様の UpdateEmpty(F, undefined))。
+                ops.push(Op::ClearCompletion);
+                ops.push(Op::RequireCompletion);
+            }
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.breaks.push(idx);
         }
         Stmt::Continue(None) => {
             let fns = std::mem::take(&mut loop_ctx.finally_stack);
+            let through_finally = !fns.is_empty() || loop_ctx.in_finally;
             emit_finally_bodies(&fns, ops, loop_ctx)?;
+            if through_finally {
+                ops.push(Op::ClearCompletion);
+                ops.push(Op::RequireCompletion);
+            }
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.continues.push(idx);
@@ -607,15 +666,6 @@ fn compile_case_body(
 }
 
 /// i 番目の `case` (default を除く) の cases 内インデックス。
-fn case_indices(cases: &[SwitchCase], i: usize) -> usize {
-    cases
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| matches!(c, SwitchCase::Case(_, _)))
-        .nth(i)
-        .map(|(idx, _)| idx)
-        .unwrap_or(0)
-}
 
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
 fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
@@ -623,6 +673,9 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     for s in body {
         compile_stmt(s, &mut fops, &mut LoopCtx::none())?;
     }
+    // 本体を抜けた関数は undefined を返す。スタックはフレーム間で共有されるので、
+    // 値を積まずに Return すると呼出元の値を1つ余計に消費してしまう。
+    fops.push(Op::ConstUndefined);
     fops.push(Op::Return(None));
     Ok(fops)
 }
@@ -654,6 +707,23 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
         },
         _ => value.clone(),
     }
+}
+
+/// finally 本文を `in_finally` 付きでコンパイルする。
+/// `in_finally` は入れ子の try で壊れないよう退避・復元する
+/// (この中の break/continue は「finally が空値で終わった」扱いになる)。
+fn compile_finally_body(
+    body: &[Stmt],
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    let saved = loop_ctx.in_finally;
+    loop_ctx.in_finally = true;
+    for s in body {
+        compile_stmt(s, ops, loop_ctx)?;
+    }
+    loop_ctx.in_finally = saved;
+    Ok(())
 }
 
 fn compile_pattern_binding(
@@ -714,6 +784,18 @@ fn compile_destructure(
             compile_destructure(inner, ops, loop_ctx)?;
         }
         BindPattern::Array(items) => {
+            // 空の配列パターン `[ ]` は何も束縛しないので、右辺の反復子を
+            // 進めない (仕様: Return NormalCompletion(empty))。Materialize を
+            // 呼ばないことで generator を駆動しない。
+            if items.is_empty() {
+                return Ok(());
+            }
+            // 反復可能な値 (文字列・generator) を配列へ正規化してから分配する。
+            // 代入式の値は元の右辺値のままにする必要があるので、
+            // 元の値を残したまま複製を正規化してスタック先頭に置く。
+            // (この腕の末尾で複製を Pop する)
+            ops.push(Op::Peek);
+            ops.push(Op::Materialize);
             for (i, item) in items.iter().enumerate() {
                 let Some(p) = item else { continue };
                 match p {
@@ -734,6 +816,8 @@ fn compile_destructure(
                     }
                 }
             }
+            // 正規化した複製を捨て、元の右辺値を先頭に残す。
+            ops.push(Op::Pop);
         }
         BindPattern::ArrayRest(name) => {
             // 単独の rest (SliceFrom で切り出し済みの値を束縛)。

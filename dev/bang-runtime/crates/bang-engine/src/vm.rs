@@ -46,6 +46,19 @@ pub enum Op {
     GetMethodIndex,
     /// メソッド呼出: [obj, method, args...] を pop し this=obj で呼ぶ。
     CallMethod(usize),
+    /// 完了値の記録: スタック先頭を pop して完了値にする (式文・代入文用)。
+    SetCompletion,
+    /// 完了値を空にする (if/switch/ループ/try の入口)。
+    ClearCompletion,
+    /// 空の完了値を undefined に確定する (if/switch/ループ/try の出口)。
+    /// 仕様の UpdateEmpty(x, undefined) に相当する。
+    RequireCompletion,
+    /// 現在の完了値を退避してから空にする (finally 本体の前)。
+    SaveCompletion,
+    /// 退避した完了値を復元する (finally 本体の後。finally の値は捨てる)。
+    RestoreCompletion,
+    /// 完了値をスタックに積む (eval の終了時)。空なら undefined。
+    PushCompletion,
     /// スタック先頭を複製する (switch の case 判定用)。
     Peek,
     /// キーを積む (オブジェクトリテラル/プロパティ代入用)。
@@ -128,6 +141,8 @@ pub enum Op {
     PopCaught,
     /// caught_stack の末尾の例外値を投げ直す (catch 無し try-finally 用)。
     RethrowCaught,
+    /// 分割代入用: 反復可能な値を配列へ正規化する。
+    Materialize,
     /// 分割代入用: 配列の from 以降を切り出す (rest 用)。
     SliceFrom(usize),
     /// 分割代入用: オブジェクトから指定キーを除いたコピーを作る (rest 用)。
@@ -288,8 +303,8 @@ struct Frame {
     env: Env,
     /// レキシカルな親スコープの連鎖 (クロージャで捕捉)。
     parents: Vec<Env>,
-    /// try のハンドラ (捕获先IP, 捕获時のスタック位置)。
-    handlers: Vec<(usize, usize)>,
+    /// try のハンドラ (捕获先IP, 捕获時のスタック位置, 完了値退避の深さ)。
+    handlers: Vec<(usize, usize, usize)>,
     /// `new` 呼出時の this オブジェクト。Return 時に返す値を決めるのに使う。
     construct_this: Option<Value>,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
@@ -351,6 +366,11 @@ pub struct Vm<H: Host> {
     fn_protos: HashMap<u32, Value>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
     builtin_protos: HashMap<&'static str, Value>,
+    /// 直近の「完了値」(StatementList の値)。`eval` の戻り値に使う。
+    /// 式文・代入文が値を残すたびに上書きされ、空文・宣言文では変わらない。
+    completion: Option<Value>,
+    /// finally 本体の完了値を捨てるための退避領域 (`Save/RestoreCompletion`)。
+    completion_stack: Vec<Option<Value>>,
     host: H,
 }
 
@@ -368,6 +388,8 @@ impl<H: Host> Vm<H> {
             next_gen_id: 0,
             fn_protos: HashMap::new(),
             builtin_protos: HashMap::new(),
+            completion: None,
+            completion_stack: Vec::new(),
             host,
         };
         vm.install_builtins();
@@ -415,6 +437,8 @@ impl<H: Host> Vm<H> {
             Value::Builtin(Builtin::ArrayIsArray),
         );
         array_obj.insert("prototype".to_string(), array_proto);
+        // `Array(...)` / `new Array(...)` で呼べるようにする。
+        array_obj.insert("__call".to_string(), Value::Builtin(Builtin::ArrayCtor));
         let array_obj = self.heap.alloc_obj(array_obj);
         self.globals.borrow_mut().insert("Array".into(), array_obj);
 
@@ -436,6 +460,8 @@ impl<H: Host> Vm<H> {
             object_obj.insert(name.to_string(), Value::Builtin(b));
         }
         object_obj.insert("prototype".to_string(), object_proto);
+        // `Object(...)` / `new Object(...)` で呼べるようにする。
+        object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
         self.globals.borrow_mut().insert("Object".into(), object_obj);
 
@@ -531,6 +557,16 @@ impl<H: Host> Vm<H> {
             self.set_proto_field(&error_proto, p);
         }
         self.builtin_protos.insert("Error", error_proto.clone());
+        // `Error.prototype.toString` (仕様どおり "Name: message"、message 空なら名前だけ)。
+        // 各サブタイプの prototype は Error.prototype を親に持つので継承される。
+        if let Value::Obj(i) = &error_proto {
+            if let Some(c) = self.heap.cell_mut_obj(*i) {
+                c.insert(
+                    "toString".to_string(),
+                    Value::Builtin(Builtin::ErrorToString),
+                );
+            }
+        }
 
         for name in [
             "Error",
@@ -719,7 +755,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::StoreVar(name) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
-                    self.frames[fi].env.borrow_mut().insert(name, v);
+                    self.store_var(&name, v);
                 }
                 Op::Add => {
                     // `+` は片方が文字列なら連結、そうでなければ数値加算。
@@ -731,10 +767,10 @@ impl<H: Host> Vm<H> {
                 Op::Sub => self.binop(|a, b| a - b)?,
                 Op::Mul => self.binop(|a, b| a * b)?,
                 Op::Div => self.binop(|a, b| a / b)?,
-                Op::Eq => self.cmpop(|a, b| a == b)?,
-                Op::Ne => self.cmpop(|a, b| a != b)?,
-                Op::Lt => self.cmpop(|a, b| a < b)?,
-                Op::Gt => self.cmpop(|a, b| a > b)?,
+                Op::Eq => self.loose_eq(false)?,
+                Op::Ne => self.loose_eq(true)?,
+                Op::Lt => self.relop(|a, b| a < b, |a, b| a < b)?,
+                Op::Gt => self.relop(|a, b| a > b, |a, b| a > b)?,
                 Op::Jump(t) => self.frames[fi].ip = t,
                 Op::JumpIfTrue(t) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
@@ -745,6 +781,12 @@ impl<H: Host> Vm<H> {
                 Op::Peek => {
                     let v = self.stack.last().ok_or("スタック不足")?.clone();
                     self.stack.push(v);
+                }
+                // 分割代入: 反復可能な値を配列へ正規化する (配列はそのまま)。
+                Op::Materialize => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let m = self.materialize_iterable(v)?;
+                    self.stack.push(m);
                 }
                 // 分割代入: 配列の from 以降を切り出す。
                 Op::SliceFrom(from) => {
@@ -831,8 +873,36 @@ impl<H: Host> Vm<H> {
                     match callee {
                         // 配列/文字列の組込みメソッドは receiver を自分で持つ。
                         Value::Method(b, recv) => self.invoke_method(b, *recv, args)?,
+                        // メソッド位置の組込みは呼出元オブジェクトを receiver にする
+                        // (`e.toString()` 等。`Value::Builtin` は receiver を持てない)。
+                        Value::Builtin(b) if b.needs_receiver() => {
+                            self.invoke_method(b, this, args)?
+                        }
                         other => self.do_call_with_this(other, this, args)?,
                     }
+                }
+                Op::SetCompletion => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    self.completion = Some(v);
+                }
+                Op::ClearCompletion => {
+                    self.completion = None;
+                }
+                Op::RequireCompletion => {
+                    let v = self.completion.take().unwrap_or(Value::Undefined);
+                    self.completion = Some(v);
+                }
+                Op::SaveCompletion => {
+                    let saved = self.completion.take();
+                    self.completion_stack.push(saved);
+                }
+                Op::RestoreCompletion => {
+                    // finally 本体の値は捨て、finally 前の完了値に戻す。
+                    self.completion = self.completion_stack.pop().unwrap_or(None);
+                }
+                Op::PushCompletion => {
+                    let v = self.completion.clone().unwrap_or(Value::Undefined);
+                    self.stack.push(v);
                 }
                 Op::NewArray(n) => {
                     let items = self.pop_n(n)?;
@@ -983,8 +1053,8 @@ impl<H: Host> Vm<H> {
                         .unwrap_or(Value::Undefined);
                     self.stack.push(v);
                 }
-                Op::Le => self.cmpop(|a, b| a <= b)?,
-                Op::Ge => self.cmpop(|a, b| a >= b)?,
+                Op::Le => self.relop(|a, b| a <= b, |a, b| a <= b)?,
+                Op::Ge => self.relop(|a, b| a >= b, |a, b| a >= b)?,
                 Op::Rem => self.binop(|a, b| a % b)?,
                 Op::Bin(op) => {
                     let b = self.stack.pop().ok_or("スタック不足")?;
@@ -1050,7 +1120,8 @@ impl<H: Host> Vm<H> {
                 }
                 Op::PushHandler(ip) => {
                     let slen = self.stack.len();
-                    self.frames[fi].handlers.push((ip, slen));
+                    let cdepth = self.completion_stack.len();
+                    self.frames[fi].handlers.push((ip, slen, cdepth));
                 }
                 Op::PopHandler => {
                     if let Some(f) = self.frames.last_mut() {
@@ -1295,8 +1366,10 @@ impl<H: Host> Vm<H> {
     fn unwind_exception(&mut self) -> bool {
         let exc = self.exception.clone().unwrap_or(Value::Undefined);
         while let Some(fr) = self.frames.last_mut() {
-            if let Some((ip, stack_len)) = fr.handlers.pop() {
+            if let Some((ip, stack_len, cdepth)) = fr.handlers.pop() {
                 self.stack.truncate(stack_len);
+                // finally 本体の値退避が例外で中断された分を戻す。
+                self.completion_stack.truncate(cdepth);
                 self.exception = None;
                 self.caught_stack.push(exc.clone());
                 self.stack.push(exc);
@@ -1380,6 +1453,7 @@ impl<H: Host> Vm<H> {
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
                     "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
+                    "concat" => Ok(Value::Method(Builtin::ArrayConcat, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
                         if let Some(p) = self.builtin_protos.get("Array") {
@@ -1576,8 +1650,8 @@ impl<H: Host> Vm<H> {
         let same = match (&a, &b) {
             (Value::Number(x), Value::Number(y)) => x == y,
             (Value::Bool(x), Value::Bool(y)) => x == y,
-            (Value::Str(x), Value::Str(y)) => {
-                self.heap.get_str(&Value::Str(*x)) == self.heap.get_str(&Value::Str(*y))
+            (Value::Str(_) | Value::StrHost(_), Value::Str(_) | Value::StrHost(_)) => {
+                self.str_content(&a) == self.str_content(&b)
             }
             (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => x == y,
@@ -1630,10 +1704,7 @@ impl<H: Host> Vm<H> {
                         self.call_builtin(b, args)?;
                         Ok(())
                     }
-                    Some(Value::Method(b, recv)) => {
-                        self.call_method(b, *recv, &args)?;
-                        Ok(())
-                    }
+                    Some(Value::Method(b, recv)) => self.invoke_method(b, *recv, args),
                     _ => self.throw_error(
                         "TypeError",
                         &format!("{} is not a function", display_host_value(&callee)),
@@ -1791,6 +1862,28 @@ impl<H: Host> Vm<H> {
                 };
                 Ok(Some(Value::Bool(t)))
             }
+            // `Array(...)`: 引数1つが非負整数なら長さ、それ以外は要素。
+            Builtin::ArrayCtor => {
+                let v = match args {
+                    [] => self.heap.alloc_arr(Vec::new()),
+                    [Value::Number(n)] => {
+                        if *n < 0.0 || n.fract() != 0.0 || *n > 4294967295.0 {
+                            return self.throw_error("RangeError", "Invalid array length").map(|()| None);
+                        }
+                        self.heap.alloc_arr(vec![Value::Undefined; *n as usize])
+                    }
+                    _ => self.heap.alloc_arr(args.to_vec()),
+                };
+                Ok(Some(v))
+            }
+            // `Object(x)`: オブジェクトはそのまま、それ以外は新しい空オブジェクト。
+            Builtin::ObjectCtor => {
+                let v = match args.first() {
+                    Some(x @ (Value::Obj(_) | Value::Arr(_) | Value::Func(_))) => x.clone(),
+                    _ => self.heap.alloc_obj(BTreeMap::new()),
+                };
+                Ok(Some(v))
+            }
             _ => Ok(None),
         }
     }
@@ -1798,31 +1891,26 @@ impl<H: Host> Vm<H> {
     /// `eval(code)`。コードを現在のフレームに連結して実行する。
     /// 呼出結果は連結したコードが残す値になるので、ここでは何も積まない。
     /// - `eval("式")` はその式の値
-    /// - `eval("文; 文")` は undefined (最後の文が式文でも JS 仕様どおり undefined には
-    ///   ならないが、ここでは文リストの完了値は扱わない)
+    /// - `eval("文; 文;")` は StatementList の完了値 (最後の式文/代入文の値。
+    ///   宣言文や空文なら手前の値が残り、無ければ undefined)
     fn eval_builtin(&mut self, args: Vec<Value>) -> Result<bool, String> {
         let code = match args.first() {
             Some(v) => self.to_js_string(v)?,
             None => return Err("eval の引数不足".into()),
         };
         let ast = crate::parser::parse(&code)?;
-        // 単一の式文 (`eval("true")` 等) は式の値を返す。
-        let single_expr = match ast.as_slice() {
-            [crate::ast::Stmt::Expression(e)] => Some(e.clone()),
-            _ => None,
-        };
-        let mut ops = match &single_expr {
-            Some(e) => crate::compiler::compile_expression(e)?,
-            None => crate::compiler::compile(&ast)?,
-        };
+        // 完了値をリセットしてから本体を実行する。`ClearCompletion` 命令を
+        // 先頭に挿入すると、後続する分岐先が1つずつずれて壊れるため、
+        // ここで直接リセットする (実行位置はまさに eval の開始点)。
+        self.completion = None;
+        let mut ops = crate::compiler::compile(&ast)?;
         // 現在のフレームの続きとして実行するので halt してはいけない。
         if matches!(ops.last(), Some(Op::Halt)) {
             ops.pop();
         }
-        // 文リストの完了値は undefined (呼出結果として1つ積む)。
-        if single_expr.is_none() {
-            ops.push(Op::ConstUndefined);
-        }
+        // 文リストの完了値を eval の値として積む (末尾へ追加するだけなので
+        // 内部の分岐先には影響しない)。
+        ops.push(Op::PushCompletion);
         if let Some(f) = self.frames.last_mut() {
             let at = f.ip;
             let code = Rc::make_mut(&mut f.code);
@@ -1975,6 +2063,37 @@ impl<H: Host> Vm<H> {
         fields.insert("__gen".to_string(), Value::Number(id as f64));
         let obj = self.heap.alloc_obj(fields);
         Ok(obj)
+    }
+
+    /// for-of 用の内部反復子 (`make_iter_state`) と同じ表現を返す。
+    /// 分割代入の配列パターン向けに、反復可能な値を配列へ正規化する。
+    /// - 配列: そのまま
+    /// - 文字列: コードポイントごとの1文字配列
+    /// - generator / 内部反復子: 最後まで回して配列化 (消費する)
+    /// - それ以外: そのまま (従来どおり添字アクセスで扱う)
+    fn materialize_iterable(&mut self, v: Value) -> Result<Value, String> {
+        match &v {
+            Value::Arr(_) => Ok(v),
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = match &v {
+                    Value::StrHost(s) => s.clone(),
+                    _ => self.heap.get_str(&v).unwrap_or("").to_string(),
+                };
+                let items: Vec<Value> = s
+                    .chars()
+                    .map(|c| self.heap.alloc_str(&c.to_string()))
+                    .collect();
+                Ok(self.heap.alloc_arr(items))
+            }
+            Value::Obj(_) => match self.gen_id_of(&v) {
+                Some(id) => {
+                    let items = self.drain_generator(id)?;
+                    Ok(self.heap.alloc_arr(items))
+                }
+                None => Ok(v),
+            },
+            _ => Ok(v),
+        }
     }
 
     /// `{value, done}` の結果オブジェクトを作る。
@@ -2527,6 +2646,8 @@ impl<H: Host> Vm<H> {
                 };
                 Ok(self.make_error(&name, &msg))
             }
+            // `e.toString()`: Error 系は "Name: message"、それ以外は "[object Object]"。
+            Builtin::ErrorToString => Ok(Value::StrHost(self.to_js_string(&recv)?)),
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
             Builtin::ArrayPush => {
@@ -2544,6 +2665,17 @@ impl<H: Host> Vm<H> {
                 self.replace_array(&recv, items)?;
                 Ok(v)
             }
+            // `a.concat(b, c, ...)`: 配列引数は1段だけ展開し、それ以外は要素として加える。
+            Builtin::ArrayConcat => {
+                let mut out = self.heap.as_array(&recv).unwrap_or_default();
+                for a in args {
+                    match a {
+                        Value::Arr(_) => out.extend(self.heap.as_array(&a).unwrap_or_default()),
+                        other => out.push(other.clone()),
+                    }
+                }
+                Ok(self.heap.alloc_arr(out))
+            }
             Builtin::ArrayJoin => {
                 let sep = match args.first() {
                     Some(Value::StrHost(s)) => s.clone(),
@@ -2555,8 +2687,14 @@ impl<H: Host> Vm<H> {
                     _ => ",".to_string(),
                 };
                 let items = self.heap.as_array(&recv).unwrap_or_default();
-                let parts: Result<Vec<String>, String> =
-                    items.iter().map(|x| self.to_js_string(x)).collect();
+                // 仕様: undefined / null (と穴) は空文字列として連結する。
+                let parts: Result<Vec<String>, String> = items
+                    .iter()
+                    .map(|x| match x {
+                        Value::Undefined | Value::Null => Ok(String::new()),
+                        _ => self.to_js_string(x),
+                    })
+                    .collect();
                 let joined = parts?.join(&sep);
                 Ok(Value::StrHost(joined))
             }
@@ -2699,6 +2837,30 @@ impl<H: Host> Vm<H> {
             return Some(v.clone());
         }
         None
+    }
+
+    /// 変数へ代入する。既存の束縛は最も内側の環境から探して **そこを更新** する
+    /// (外側のスコープの変数に関数内から代入したとき、影の束縛を作らないため)。
+    /// どこにも無ければ現在のフレームの環境に作る。
+    fn store_var(&mut self, name: &str, v: Value) {
+        let chain: Vec<Env> = match self.frames.last() {
+            Some(f) => std::iter::once(f.env.clone())
+                .chain(f.parents.iter().cloned())
+                .collect(),
+            None => {
+                self.globals.borrow_mut().insert(name.to_string(), v);
+                return;
+            }
+        };
+        for env in &chain {
+            if env.borrow().contains_key(name) {
+                env.borrow_mut().insert(name.to_string(), v);
+                return;
+            }
+        }
+        if let Some(innermost) = chain.first() {
+            innermost.borrow_mut().insert(name.to_string(), v);
+        }
     }
 
     /// null/undefined 判定 (`??` と `?.` の基準)。
@@ -2929,13 +3091,71 @@ impl<H: Host> Vm<H> {
         self.heap.alloc_obj(m)
     }
 
-    fn cmpop(&mut self, f: impl Fn(f64, f64) -> bool) -> Result<(), String> {
+    /// 文字列値を取り出す (`Str`/`StrHost` の両表現を吸収する)。
+    fn str_content(&self, v: &Value) -> Option<String> {
+        match v {
+            Value::StrHost(s) => Some(s.clone()),
+            Value::Str(_) => self.heap.get_str(v).map(|s| s.to_string()),
+            _ => None,
+        }
+    }
+
+    /// 緩い等価 (`==` / `!=`)。文字列は表現に依らず内容で比較し、
+    /// 文字列↔数値・真偽値は数値化して比べる (仕様の近似)。
+    fn loose_eq(&mut self, want_not: bool) -> Result<(), String> {
         let b = self.stack.pop().ok_or("スタック不足")?;
         let a = self.stack.pop().ok_or("スタック不足")?;
-        match (a, b) {
-            (Value::Number(x), Value::Number(y)) => self.stack.push(Value::Bool(f(x, y))),
-            _ => return Err("数値以外の比較演算".into()),
+        let eq = self.loose_eq_values(&a, &b)?;
+        self.stack.push(Value::Bool(if want_not { !eq } else { eq }));
+        Ok(())
+    }
+
+    fn loose_eq_values(&mut self, a: &Value, b: &Value) -> Result<bool, String> {
+        // null/undefined は互いに等しく、他のどの値とも等しくない。
+        let nullish = |v: &Value| matches!(v, Value::Null | Value::Undefined);
+        if nullish(a) || nullish(b) {
+            return Ok(nullish(a) && nullish(b));
         }
+        if let (Some(x), Some(y)) = (self.str_content(a), self.str_content(b)) {
+            return Ok(x == y);
+        }
+        match (a, b) {
+            (Value::Number(x), Value::Number(y)) => return Ok(x == y),
+            (Value::Bool(x), Value::Bool(y)) => return Ok(x == y),
+            (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => return Ok(x == y),
+            (Value::Func(x), Value::Func(y)) => return Ok(x == y),
+            _ => {}
+        }
+        // 数値・文字列・真偽値の組合せは数値化して比べる。
+        let numeric = |v: &Value| {
+            matches!(
+                v,
+                Value::Number(_) | Value::Bool(_) | Value::Str(_) | Value::StrHost(_)
+            )
+        };
+        if numeric(a) && numeric(b) {
+            let x = self.to_number(a)?;
+            let y = self.to_number(b)?;
+            return Ok(x == y);
+        }
+        Ok(false)
+    }
+
+    /// 関係演算 (`<` `>` `<=` `>=`)。両方が文字列なら辞書順、それ以外は数値化。
+    fn relop(
+        &mut self,
+        num: impl Fn(f64, f64) -> bool,
+        ord: impl Fn(&str, &str) -> bool,
+    ) -> Result<(), String> {
+        let b = self.stack.pop().ok_or("スタック不足")?;
+        let a = self.stack.pop().ok_or("スタック不足")?;
+        if let (Some(x), Some(y)) = (self.str_content(&a), self.str_content(&b)) {
+            self.stack.push(Value::Bool(ord(&x, &y)));
+            return Ok(());
+        }
+        let x = self.to_number(&a)?;
+        let y = self.to_number(&b)?;
+        self.stack.push(Value::Bool(num(x, y)));
         Ok(())
     }
 
@@ -2964,6 +3184,10 @@ impl<H: Host> Vm<H> {
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
         roots.extend(self.builtin_protos.values().cloned());
+        if let Some(v) = &self.completion {
+            roots.push(v.clone());
+        }
+        roots.extend(self.completion_stack.iter().flatten().cloned());
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
         }
@@ -3014,11 +3238,193 @@ mod tests {
     }
 
     #[test]
-    fn eval_statements_return_undefined() {
+    fn destructuring_materializes_iterables() {
+        // 配列パターンの右辺は文字列・generator も反復できる (配列へ正規化)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const [a, ...r] = 'abc'; console.log(a, r.join('-'));",
+            "function* g() { yield 1; yield 2; yield 3; }",
+            "const [x, y, ...z] = g(); console.log(x, y, z.join(','));",
+            "const [p, q] = 'xy'; console.log(p, q);",
+            // 代入式の値は元の右辺値のまま (正規化した配列ではない)。
+            "let r; r = [,] = 'ab'; console.log(r);",
+            "let s; s = [] = 'cd'; console.log(s);",
+            "for (const [m, n] of [[1, 2], [3, 4]]) { console.log(m + n); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["a b-c", "1 2 3", "x y", "ab", "cd", "3", "7"]);
+    }
+
+    #[test]
+    fn array_and_object_constructors() {
+        // `new Array()` / `Array(n)` / `new Object()` が使えること。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const a = new Array(); console.log(a.length);",
+            "const b = new Array(3); console.log(b.length, b[0]);",
+            "const c = new Array(1, 2); console.log(c.join('-'));",
+            "const d = Array('x'); console.log(d[0], d.length);",
+            "const o = new Object(); o.k = 1; console.log(o.k);",
+            "console.log(Object({z: 2}).z);",
+            // 呼出形の Error も値を返す (以前は結果を捨ててスタックがずれていた)。
+            "console.log(Error('boom').message, typeof Error());",
+            "console.log(TypeError('t').toString());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["0", "3 undefined", "1-2", "x 1", "1", "2", "boom object", "TypeError: t"]
+        );
+    }
+
+    #[test]
+    fn switch_fall_through_and_default_order() {
+        // fallthrough でスタックがずれないこと。節の本文はソース順に並ぶ
+        // (default が途中にあっても fallthrough が仕様どおり続く)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "switch (1) { case 1: console.log('a'); case 2: console.log('b'); }",
+            "switch (3) { case 1: console.log('x'); default: console.log('d'); case 2: console.log('y'); }",
+            "switch (1) { case 1: console.log('p'); default: console.log('q'); case 2: console.log('r'); }",
+            "switch (2) { case 2: console.log('m'); break; default: console.log('n'); }",
+            // switch 内の continue は外側のループへ抜ける (無限ループしない)。
+            "let i = 0; while (i < 2) { i = i + 1; switch (i) { case 1: continue; default: console.log('body'); } }",
+            "do { switch ('a') { case 'a': 9; case 'b': continue; default: } } while (false);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["a", "b", "d", "y", "p", "q", "r", "m", "body"]
+        );
+    }
+
+    #[test]
+    fn outer_scope_assignment_from_function() {
+        // 外側スコープの変数への代入は影の束縛を作らず、元の束縛を更新する。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let x = 0; function f() { x += 1; } f(); f(); console.log(x);",
+            "let y = 0; function* g() { y += 1; yield 1; } [...g()]; console.log(y);",
+            "var c = 0; const inc = () => { c = c + 2; }; inc(); console.log(c);",
+            "function outer() { let n = 0; function inner() { n = n + 5; } inner(); return n; } console.log(outer());",
+            "let o = { v: 0 }; function bump() { o.v = o.v + 3; } bump(); console.log(o.v);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["2", "1", "2", "5", "3"]);
+    }
+
+    #[test]
+    fn string_and_loose_comparisons() {
+        // 文字列は Str/StrHost の表現差を吸収して内容で比較する。
+        // 緩い比較は数値化・null 規則も見る。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "console.log('a' === 'a', 'a' !== 'b');",
+            "console.log('1' == 1, 0 == '', null == undefined, null == 0);",
+            "console.log('b' > 'a', '10' < '9', 10 < 9);",
+            "console.log('abc'.toUpperCase() === 'ABC');",
+            "const e = Error('boom');",
+            "console.log(e.toString(), e.toString() === 'Error: boom');",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "true true",
+                "true true true false",
+                "true true false",
+                "true",
+                "Error: boom true"
+            ]
+        );
+    }
+
+    #[test]
+    fn function_without_return_returns_undefined() {
+        // 本体を抜ける関数は undefined を返す (スタックを消費しない)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const f = function () {}; console.log(f());",
+            "function g() {} console.log(g());",
+            "const h = () => {}; console.log(h(), typeof h());",
+            "function k(x) { if (x) { return 1; } } console.log(k(0), k(1));",
+            "console.log([f(), undefined, null].join('-'));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["undefined", "undefined", "undefined undefined", "undefined 1", "--"]
+        );
+    }
+
+    #[test]
+    fn array_index_assignment_grows_array() {
+        // `a[i] = v` は範囲外なら undefined で埋めて伸ばす (length も伸びる)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const a = new Array(); a[2] = 5; console.log(a.length, a[0], a[2]);",
+            "const b = []; b[0] = 'x'; b[3] = 'y'; console.log(b.length, b.join(','));",
+            "console.log([1, 2].concat([3, 4], 5).join('-'));",
+            "console.log([].concat('a', ['b']).join('-'));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3 undefined 5", "4 x,,,y", "1-2-3-4-5", "a-b"]);
+    }
+
+    #[test]
+    fn eval_statements_return_completion_value() {
+        // JS 仕様: eval は StatementList の完了値 (最後の式文/代入文の値) を返す。
+        // 宣言文しか無ければ完了値は空 = undefined。
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("console.log(eval('var q = 1; q + 1;')); console.log(eval('var w = 2;'));")
             .unwrap();
-        assert_eq!(vm.host.lines, vec!["undefined", "undefined"]);
+        assert_eq!(vm.host.lines, vec!["2", "undefined"]);
+    }
+
+    #[test]
+    fn eval_completion_value_of_compound_statements() {
+        // if / switch / ブロック / try-finally / ループの完了値が
+        // eval の値になり、空の節は手前の値を残すこと。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "console.log(eval('if (true) { 4; }'));",
+            "console.log(eval('if (false) { 4; }'));",
+            // if/switch/ループは直前の値を引き継がず、空なら undefined になる。
+            "console.log(eval('3; if (false) { 4; }'));",
+            "console.log(eval('3; { }'));",
+            "console.log(eval('3; switch (9) { case 1: 4; }'));",
+            "console.log(eval('switch (1) { case 1: 3; }'));",
+            "console.log(eval('switch (1) { case 1: 3; default: 5; }'));",
+            "console.log(eval('switch (2) { case 1: 3; }'));",
+            "console.log(eval('try { 7; } finally { }'));",
+            "console.log(eval('try { 7; } finally { 8; }'));",
+            "console.log(eval('let i = 0; while (i < 2) { i = i + 1; i; }'));",
+            "console.log(eval('1; for (const k in {a: 1}) { }'));",
+            "console.log(eval('x = 9;'));",
+            "console.log(eval('{ }'));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "4", "undefined", "undefined", "3", "undefined", "3", "5", "undefined", "7",
+                "7", "2", "undefined", "9", "undefined"
+            ]
+        );
+    }
+
+    #[test]
+    fn eval_completion_value_resets_through_finally() {
+        // finally 内の continue/break は値を空にする → 直前の値は残らない。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "console.log(eval(\"for (var i = 0; i < 2; ++i) { if (i) { try { } finally { break; } } 'bad'; }\"));",
+            "console.log(eval(\"for (var j = 0; j < 2; ++j) { if (j) { try { } finally { continue; } } 'bad'; }\"));",
+            "console.log(eval(\"switch ('a') { case 'a': }\"));",
+            "console.log(eval(\"1; switch ('a') { case 'a': }\"));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["undefined", "undefined", "undefined", "undefined"]);
     }
 
     #[test]
@@ -3323,12 +3729,13 @@ mod tests {
     #[test]
     fn switch_as_statement_leaves_nothing_on_stack() {
         // switch は文として使うと判定式を捨てる (残すと呼出元のスタックがずれる)。
+        // eval した switch の値は一致した節の完了値になる。
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source(
             "switch ('a') { case 'a': console.log('hit'); break; default: console.log('def'); } console.log(eval('switch (\"a\") { case \"a\": 1; }'));",
         )
         .unwrap();
-        assert_eq!(vm.host.lines, vec!["hit", "undefined"]);
+        assert_eq!(vm.host.lines, vec!["hit", "1"]);
     }
 
     #[test]

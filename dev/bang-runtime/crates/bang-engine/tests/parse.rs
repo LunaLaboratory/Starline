@@ -235,8 +235,11 @@ fn parse_compound_assignments() {
 fn unsupported_syntax_is_error() {
     // ES2022 の機能は未実装でも「明示エラー」になること (黙って無視しない)。
     assert!(bang_engine::parse("class A {}").is_err());
-    assert!(bang_engine::parse("let a = [...b];").is_err());
-    // 複合代入は実装済みなので、bit演算系の複合代入のみ未対応。
-    assert!(bang_engine::parse("x &= 1;").is_err());
+    // 配列/オブジェクトの spread は実装済み。
+    assert!(bang_engine::parse("let a = [...b];").is_ok());
+    assert!(bang_engine::parse("let c = {...d};").is_ok());
+    // ビット演算系の複合代入は実装済み、論理代入 (`||=` 等) は未対応。
+    assert!(bang_engine::parse("x &= 1;").is_ok());
     assert!(bang_engine::parse("x ||= 1;").is_err());
+    assert!(bang_engine::parse("x ??= 1;").is_err());
 }

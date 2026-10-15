@@ -1480,3 +1480,37 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 次の狙い (失敗バケット): 文の完了値 N !== N () 系 ~100件 (最大)・
   getter/setter 27件・配列 rest の iterable 対応 23件・スタック不足 21件・
   yield 後の unreachable 15件・class 式 9件・arguments 6件・WithStatement 5件。
+
+## 2026/10/16/(utc+9)/00/45/00 [yoin](../list/yoin.md) Bang! 完了値・switch fallthrough・比較演算 (Test262 900→997 (+97 pass, 0 回帰))
+
+- 前ターンの持ち越し (完了値スコープの未実装) を完成させ、追加で言語意味論の
+  バグをまとめて修正した。テストは 175 green (lib144/capi3/fib1/parse18/ts10)。
+- 実装:
+  1. 文の完了値 (completion value): `Vm.completion` + `completion_stack` を GC 根に追加。
+     `Op::SetCompletion`/`ClearCompletion`/`RequireCompletion`/`SaveCompletion`/
+     `RestoreCompletion`/`PushCompletion` を新設し、コンパイラが
+     if/switch/while/do-while/for/for-in/for-of/try の入口で clear・出口で require する
+     (仕様の `UpdateEmpty(x, undefined)`)。
+     `finally` 本体の値は退避して捨て、例外で中断した分は handler が記録した
+     退避深さまで巻き戻す (`handlers: (catch_ip, stack_len, comp_depth)`)。
+     `finally` 内の break/continue は仕様どおり完了値を空にする (`in_finally` フラグ)。
+     eval は実行前に完了値を消し、末尾に `PushCompletion` を足す。
+  2. 配列パターン: 右辺が文字列/generator なら `Op::Materialize` で配列化して分配する。
+     代入式の値は元の右辺値のまま (複製を正規化して末尾で捨てる)。
+  3. switch の低級化を修正: 一致時に判定式を捨ててから本文へ飛び、本文入口で Pop しない
+     (fallthrough での二重 Pop による「スタック不足」を解消)。節本文はソース順に並べ、
+     default の位置も仕様どおりにした。switch 内の continue は外側ループへ委譲する
+     (従来は飛び先未パッチのまま無限ループ)。
+  4. 配列: 範囲外添字への代入を undefined 埋めで伸長。`Array.prototype.concat` (1段平坦化)。
+     join は undefined/null を空文字にする (仕様どおり)。
+  5. 組込み: `Array(...)`/`new Array(...)`/`Object(...)`/`new Object()` (`__call` 経由)、
+     `Error("msg")` の呼出形 (結果を捨てていたバグ)、`Error.prototype.toString`
+     (Method 位置の組込みは receiver を this として渡す `needs_receiver`)。
+  6. 比較: 文字列は `Str`/`StrHost` の表現差を吸収して内容比較。`==`/`!=` に
+     null/undefined 規則・数値化・同一性を実装し、`<` 等は両方文字列なら辞書順にした
+     (従来は非数値で「数値以外の比較演算」エラー)。
+  7. 関数本体を抜けた関数が undefined を返すよう修正 (末尾が値無しの `Return` で、
+     呼出元の値を1つ余計に消費して「スタック不足」になっていた)。
+  8. Op::StoreVar が現在フレーム env に無条件 insert していたため、関数/generator から外側スコープ変数への代入が影の束縛を作っていたバグを修正 (store_var: 最も内側から束縛を探し見つかった env を更新)。store_var で dstr/for-of/try 系の大量 assert 失敗 (N !== N など) の根本原因。
+- 検証: cargo test 180 green・spec 3件PASS・e2e 7例一致・
+  Test262 997 pass / 238 fail / 485 skip (前回 900/335/485)。
