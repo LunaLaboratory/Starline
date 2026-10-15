@@ -89,6 +89,15 @@ pub enum Builtin {
     MathMin,
     MathMax,
     MathPow,
+    /// `Error` 系コンストラクタ。種別名は Value::Method の第2要素で渡す。
+    ErrorCtor,
+    /// グローバル関数 `Number(x)` / `String(x)` / `Boolean(x)`。
+    NumberCtor,
+    StringCtor,
+    BooleanCtor,
+    /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
+    FuncCall,
+    FuncApply,
 }
 
 impl Builtin {
@@ -127,6 +136,9 @@ impl Builtin {
             | Builtin::ObjectGetOwnPropertyNames
             | Builtin::ObjectDefineProperty
             | Builtin::ObjectGetOwnPropertyDescriptor => "object",
+            Builtin::ErrorCtor => "error",
+            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor => "global",
+            Builtin::FuncCall | Builtin::FuncApply => "function",
             _ => "math",
         }
     }
@@ -175,6 +187,12 @@ impl Builtin {
             Builtin::MathMin => "min",
             Builtin::MathMax => "max",
             Builtin::MathPow => "pow",
+            Builtin::ErrorCtor => "Error",
+            Builtin::NumberCtor => "Number",
+            Builtin::StringCtor => "String",
+            Builtin::BooleanCtor => "Boolean",
+            Builtin::FuncCall => "call",
+            Builtin::FuncApply => "apply",
         }
     }
 }

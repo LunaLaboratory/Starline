@@ -556,3 +556,8 @@
 | 2026/10/15/(utc+9)/13/05/00 | yoin | 検証: cargo test 126 green・spec 3件PASS・e2e 7例一致・Test262 834 pass | ok |
 | 2026/10/15/(utc+9)/13/40/00 | yoin | 最終検証: cargo test 158 green (lib126/capi3/fib1/parse18/ts10)・spec 3件PASS・e2e 7例一致・Go host ビルド+実行確認 (generator/yield*/既定値/label/do-while/カンマ/eval を通し)・SPEC/ES2022 に for-of generator 対応を反映。Test262 834 pass / 401 fail / 485 skip (セッション開始時 501) | ok |
 | 2026/10/15/(utc+9)/13/40/00 | yoin | 残りの失敗分類: assert 失敗 85 件・未捕捉例外 30 件・配列 rest 36 件・スタック不足 17 件・instanceof 12 件・class 式 8 件・Error 8 件。次の狙いは Error/TypeError と instanceof | ok |
+| 2026/10/15/(utc+9)/14/10/00 | yoin | 前ターン持ち越しの大改修を完結: BindPattern::Assign の Box 化で循環型を解消し parse/compile を通す。install_builtins に Object/Array prototype・Error 階層・Number/String/Boolean を追加、call_builtin/global_builtin/call_method に新組込みの腕を追加、Frame.scratch と fn_protos/builtin_protos を GC 根に追加、to_js_string の Error 表現 (Name: message) | ok |
+| 2026/10/15/(utc+9)/14/12/00 | yoin | メソッド呼出の this を実装 (Op::GetMethod/GetMethodIndex/CallMethod、invoke_method に generator.next と f.call/apply を集約)、get_member_checked で nullish 参照を catch 可能 TypeError 化、truthy の空文字列を falsy に修正、分割代入 Assign 腕の Pop 過剰を修正 | ok |
+| 2026/10/15/(utc+9)/14/15/00 | yoin | cargo test 168 green (lib136/capi3/fib1/parse18/ts10)。新規テスト10本を追加 (メンバ代入先分割代入・for-head メンバ・配列 spread/穴・obj spread・ビット・void/delete/in・instanceof・Error catch・call/apply・Number/String/Boolean) | ok |
+| 2026/10/15/(utc+9)/14/18/00 | yoin | 検証: scripts/spec.sh 3件PASS・scripts/e2e.sh 7例一致 | ok |
+| 2026/10/15/(utc+9)/14/20/00 | yoin | Test262 全走 (TEST262_DIR=~/test262 scripts/test262.sh): pass=900 fail=335 skip=485 (前回 834/401/485、+66 pass)。バケット: N !== N 系 48・undefined !== N 系 34・配列 rest 23・スタック不足 21・getter/setter 21 | ok |

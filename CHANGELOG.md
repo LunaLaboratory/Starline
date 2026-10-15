@@ -191,3 +191,4 @@ not-09: add Notion formula engine research report
 - 2026/10/15/(utc+9)/11/15:00: [yoin](v5) Bang! ラベル付き文 (break/continue LABEL, labeled loop) を実装。Test262 789→796 pass、tests 121 green。
 - 2026/10/15/(utc+9)/12/10:00: [yoin](v5) Bang! 関数の name/length プロパティと無名関数・アローの名前推論を実装。Test262 796→828 pass、tests 124 green。
 - 2026/10/15/(utc+9)/13/05/00: [yoin](v5) Bang! for-of の generator 対応 (VM ループを step_all に抽出し再入駆動)。Test262 828→834 pass、tests 126 green。
+- 2026/10/15/(utc+9)/23/20/00: [yoin](agents/list/yoin.md) Bang! 代入先の分割代入 (メンバ/添字)・配列リテラルの spread/穴・オブジェクト spread/計算キー・ビット演算・void/delete/in/instanceof・Error 階層 (call/new 両対応・prototype 連鎖)・Number/String/Boolean 呼出可能オブジェクト・プロトタイプ連鎖と関数 prototype・メソッド呼出の this・f.call/f.apply・nullish 参照の catch 可能 TypeError・空文字列の falsy を実装。parser の JS/TS 変換重複を統合。Test262 834→900 pass、tests 168 green。

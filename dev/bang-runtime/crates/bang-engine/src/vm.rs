@@ -40,6 +40,12 @@ pub enum Op {
     /// null/undefined なら値を捨てて飛び、そうでなければ値を戻す。
     JumpIfNullish(usize),
     GetProp(String),
+    /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
+    GetMethod(String),
+    /// メソッド呼出用の添字取得: [obj, index] → [obj, method]。
+    GetMethodIndex,
+    /// メソッド呼出: [obj, method, args...] を pop し this=obj で呼ぶ。
+    CallMethod(usize),
     /// スタック先頭を複製する (switch の case 判定用)。
     Peek,
     /// キーを積む (オブジェクトリテラル/プロパティ代入用)。
@@ -67,6 +73,37 @@ pub enum Op {
     Bin(crate::ast::BinOp),
     /// 余り (`%`)。
     Rem,
+    /// ビット演算 (`&` `|` `^` `<<` `>>` `>>>`)。toInt32/toUint32 を経由する。
+    BitAnd,
+    BitOr,
+    BitXor,
+    Shl,
+    Shr,
+    UShr,
+    /// `x instanceof F` (プロトタイプ連鎖の所属判定)。
+    Instanceof,
+    /// `k in obj` (プロパティの存在判定)。
+    In,
+    /// `void x` (式は評価済み。値を捨てて undefined を返す)。
+    Void,
+    /// `+x` (数値への変換)。
+    UnaryPlus,
+    /// `~x`。
+    BitNot,
+    /// `delete o.p` / `delete a[i]`: [obj, key] を pop し真偽値を積む。
+    DeleteProp,
+    /// 配列の末尾に値を足す: [arr, v] → arr。
+    ArrayAppend,
+    /// 配列へ反復可能な値を展開して足す: [arr, v] → arr。
+    ArraySpread,
+    /// オブジェクトに 1 プロパティ足す: [obj, key, value] → obj。
+    ObjSet,
+    /// オブジェクトへ別オブジェクトのプロパティを展開して足す: [obj, src] → obj。
+    ObjSpread,
+    /// 分割代入用: 先頭の値をスクラッチへ退避する。
+    Stash(usize),
+    /// 分割代入用: スクラッチの値を積む。
+    Unstash(usize),
     /// 複合代入 (`o.p += v`) 用: obj/key を読んで書く。
     Compound(crate::ast::BinOp),
     /// for-in の反復子を初期化する (オブジェクトを pop)。
@@ -180,8 +217,40 @@ impl Host for RecordHost {
     }
 }
 
-pub fn display_host_value(v: &Value) -> String {
+/// ヒープ上の値ならその添字を返す (関数 prototype 表のキーに使う)。
+fn heap_idx(v: &Value) -> u32 {
     match v {
+        Value::Func(i) | Value::Obj(i) | Value::Arr(i) | Value::Str(i) => *i,
+        _ => u32::MAX,
+    }
+}
+
+/// JS の SameValueZero に近い同一性判定 (オブジェクトは添字で比較)。
+fn values_identical(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Obj(x), Value::Obj(y))
+        | (Value::Arr(x), Value::Arr(y))
+        | (Value::Func(x), Value::Func(y))
+        | (Value::Str(x), Value::Str(y)) => x == y,
+        (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Number(x), Value::Number(y)) => x == y,
+        (Value::StrHost(x), Value::StrHost(y)) => x == y,
+        _ => false,
+    }
+}
+
+/// JS の ToInt32 (mod 2^32 して符号付きにする)。
+fn to_int32(n: f64) -> i32 {
+    if !n.is_finite() {
+        return 0;
+    }
+    let m = n.trunc() % 4294967296.0;
+    let m = if m < 0.0 { m + 4294967296.0 } else { m };
+    m as u32 as i32
+}
+
+pub fn display_host_value(v: &Value) -> String {    match v {
         Value::Number(n) => n.to_string(),
         Value::Bool(b) => b.to_string(),
         Value::Null => "null".into(),
@@ -225,6 +294,9 @@ struct Frame {
     construct_this: Option<Value>,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
     gen_id: Option<u32>,
+    /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
+    /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
+    scratch: HashMap<usize, Value>,
 }
 
 /// generator の本体。
@@ -274,6 +346,11 @@ pub struct Vm<H: Host> {
     /// generator の中断状態 (generator オブジェクトのヒープ idx → 状態)。
     generators: HashMap<u32, GeneratorState>,
     next_gen_id: u32,
+    /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
+    /// `new F()` と `x instanceof F` のために必要 (関数データ自体は不変)。
+    fn_protos: HashMap<u32, Value>,
+    /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
+    builtin_protos: HashMap<&'static str, Value>,
     host: H,
 }
 
@@ -289,6 +366,8 @@ impl<H: Host> Vm<H> {
             caught_stack: Vec::new(),
             generators: HashMap::new(),
             next_gen_id: 0,
+            fn_protos: HashMap::new(),
+            builtin_protos: HashMap::new(),
             host,
         };
         vm.install_builtins();
@@ -319,6 +398,15 @@ impl<H: Host> Vm<H> {
             Value::Number(f64::INFINITY),
         );
 
+        // Object.prototype / Array.prototype: `instanceof` とプロトタイプ連鎖の土台。
+        let object_proto = self.heap.alloc_obj(BTreeMap::new());
+        self.builtin_protos
+            .insert("Object", object_proto.clone());
+        let array_proto = self.heap.alloc_obj(BTreeMap::new());
+        self.set_proto_field(&array_proto, object_proto.clone());
+        self.builtin_protos.insert("Array", array_proto.clone());
+        // 配列リテラルは Array.prototype を暗黙の親に持つ (instance_of 側で解決)。
+
         // Array: Rust側で実装する静的メソッドのみ。
         // (Array.prototype のメソッドは配列値へのプロパティアクセスで解決する)
         let mut array_obj = BTreeMap::new();
@@ -326,6 +414,7 @@ impl<H: Host> Vm<H> {
             "isArray".to_string(),
             Value::Builtin(Builtin::ArrayIsArray),
         );
+        array_obj.insert("prototype".to_string(), array_proto);
         let array_obj = self.heap.alloc_obj(array_obj);
         self.globals.borrow_mut().insert("Array".into(), array_obj);
 
@@ -346,8 +435,12 @@ impl<H: Host> Vm<H> {
         ] {
             object_obj.insert(name.to_string(), Value::Builtin(b));
         }
+        object_obj.insert("prototype".to_string(), object_proto);
         let object_obj = self.heap.alloc_obj(object_obj);
         self.globals.borrow_mut().insert("Object".into(), object_obj);
+
+        self.install_error_builtins();
+        self.install_primitive_ctors();
 
         // Symbol: well-known symbol は専用値として文字列化する表現を使う。
         let mut symbol_obj = BTreeMap::new();
@@ -419,6 +512,97 @@ impl<H: Host> Vm<H> {
             .insert("process".into(), process_obj);
     }
 
+    /// オブジェクトに `__proto__` (プロトタイプ連鎖の親) を設定する。
+    fn set_proto_field(&mut self, obj: &Value, proto: Value) {
+        if let Value::Obj(i) = obj {
+            if let Some(c) = self.heap.cell_mut_obj(*i) {
+                c.insert("__proto__".to_string(), proto);
+            }
+        }
+    }
+
+    /// `Error` 系コンストラクタ (Error/TypeError/.../URIError) を導入する。
+    /// 各プロトタイプは `Error.prototype` を親に持ち、
+    /// `new TypeError() instanceof Error` が真になる鎖を作る。
+    fn install_error_builtins(&mut self) {
+        let object_proto = self.builtin_protos.get("Object").cloned();
+        let error_proto = self.heap.alloc_obj(BTreeMap::new());
+        if let Some(p) = object_proto {
+            self.set_proto_field(&error_proto, p);
+        }
+        self.builtin_protos.insert("Error", error_proto.clone());
+
+        for name in [
+            "Error",
+            "TypeError",
+            "RangeError",
+            "ReferenceError",
+            "SyntaxError",
+            "EvalError",
+            "URIError",
+        ] {
+            let proto = if name == "Error" {
+                error_proto.clone()
+            } else {
+                let p = self.heap.alloc_obj(BTreeMap::new());
+                self.set_proto_field(&p, error_proto.clone());
+                self.builtin_protos.insert(name, p.clone());
+                p
+            };
+            let mut ctor = BTreeMap::new();
+            ctor.insert("prototype".to_string(), proto);
+            ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
+            // 呼出 (`Error("x")`) と `new` の両方に対応する。
+            ctor.insert(
+                "__call".to_string(),
+                Value::Method(
+                    Builtin::ErrorCtor,
+                    Box::new(Value::StrHost(name.to_string())),
+                ),
+            );
+            let ctor = self.heap.alloc_obj(ctor);
+            self.globals
+                .borrow_mut()
+                .insert(name.to_string(), ctor);
+        }
+    }
+
+    /// `Number` / `String` / `Boolean` を「呼出可能オブジェクト」として導入する。
+    /// (`Number(x)` の変換と `Number.MAX_VALUE` 等の静的値の両方に使う)
+    fn install_primitive_ctors(&mut self) {
+        let object_proto = self.builtin_protos.get("Object").cloned();
+        for (name, call) in [
+            ("Number", Builtin::NumberCtor),
+            ("String", Builtin::StringCtor),
+            ("Boolean", Builtin::BooleanCtor),
+        ] {
+            let proto = self.heap.alloc_obj(BTreeMap::new());
+            if let Some(p) = object_proto.clone() {
+                self.set_proto_field(&proto, p);
+            }
+            self.builtin_protos.insert(name, proto.clone());
+            let mut ctor = BTreeMap::new();
+            ctor.insert("prototype".to_string(), proto);
+            ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
+            ctor.insert("__call".to_string(), Value::Builtin(call));
+            let ctor = self.heap.alloc_obj(ctor);
+            self.globals.borrow_mut().insert(name.to_string(), ctor);
+        }
+        // Number の静的プロパティ (Test262 で参照される代表値)。
+        if let Some(Value::Obj(i)) = self.globals.borrow().get("Number").cloned() {
+            if let Some(fields) = self.heap.cell_mut_obj(i) {
+                fields.insert("MAX_VALUE".to_string(), Value::Number(f64::MAX));
+                fields.insert("MIN_VALUE".to_string(), Value::Number(f64::MIN_POSITIVE));
+                fields.insert("NaN".to_string(), Value::Number(f64::NAN));
+                fields.insert("POSITIVE_INFINITY".to_string(), Value::Number(f64::INFINITY));
+                fields.insert("NEGATIVE_INFINITY".to_string(), Value::Number(f64::NEG_INFINITY));
+                fields.insert("MAX_SAFE_INTEGER".to_string(), Value::Number(9007199254740991.0));
+                fields.insert("MIN_SAFE_INTEGER".to_string(), Value::Number(-9007199254740991.0));
+                fields.insert("EPSILON".to_string(), Value::Number(f64::EPSILON));
+            }
+        }
+    }
+
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
     pub fn set_argv(&mut self, argv: &[String]) {
         let items: Vec<Value> = argv.iter().map(|s| Value::StrHost(s.clone())).collect();
@@ -478,6 +662,7 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: None,
             gen_id: None,
+            scratch: HashMap::new(),
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
@@ -622,8 +807,32 @@ impl<H: Host> Vm<H> {
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
-                    let v = self.get_member(&obj, &index)?;
+                    let v = self.get_member_checked(&obj, &index)?;
                     self.stack.push(v);
+                }
+                Op::GetMethod(name) => {
+                    let obj = self.stack.last().cloned().ok_or("スタック不足")?;
+                    let v = self.get_member_checked(&obj, &Value::StrHost(name))?;
+                    self.stack.push(v);
+                }
+                Op::GetMethodIndex => {
+                    let index = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.last().cloned().ok_or("スタック不足")?;
+                    let v = self.get_member_checked(&obj, &index)?;
+                    self.stack.push(v);
+                }
+                Op::CallMethod(nargs) => {
+                    let mut args = Vec::new();
+                    for _ in 0..nargs {
+                        args.insert(0, self.stack.pop().ok_or("スタック不足")?);
+                    }
+                    let callee = self.stack.pop().ok_or("スタック不足")?;
+                    let this = self.stack.pop().ok_or("スタック不足")?;
+                    match callee {
+                        // 配列/文字列の組込みメソッドは receiver を自分で持つ。
+                        Value::Method(b, recv) => self.invoke_method(b, *recv, args)?,
+                        other => self.do_call_with_this(other, this, args)?,
+                    }
                 }
                 Op::NewArray(n) => {
                     let items = self.pop_n(n)?;
@@ -682,6 +891,96 @@ impl<H: Host> Vm<H> {
                         Value::Method(_, _) => "function",
                     };
                     let v = self.heap.alloc_str(t);
+                    self.stack.push(v);
+                }
+                Op::Void => {
+                    self.stack.pop();
+                    self.stack.push(Value::Undefined);
+                }
+                Op::UnaryPlus => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let n = self.to_number(&v)?;
+                    self.stack.push(Value::Number(n));
+                }
+                Op::BitNot => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let n = to_int32(self.to_number(&v)?);
+                    self.stack.push(Value::Number(!n as f64));
+                }
+                Op::BitAnd | Op::BitOr | Op::BitXor | Op::Shl | Op::Shr | Op::UShr => {
+                    let b = self.stack.pop().ok_or("スタック不足")?;
+                    let a = self.stack.pop().ok_or("スタック不足")?;
+                    let x = to_int32(self.to_number(&a)?);
+                    let y = to_int32(self.to_number(&b)?);
+                    let r = match op {
+                        Op::BitAnd => x & y,
+                        Op::BitOr => x | y,
+                        Op::BitXor => x ^ y,
+                        Op::Shl => x.wrapping_shl((y as u32) & 31),
+                        Op::Shr => x.wrapping_shr((y as u32) & 31),
+                        _ => ((x as u32).wrapping_shr((y as u32) & 31)) as i32,
+                    };
+                    self.stack.push(Value::Number(r as f64));
+                }
+                Op::DeleteProp => {
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    self.delete_member(&obj, &key)?;
+                    self.stack.push(Value::Bool(true));
+                }
+                Op::In => {
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let found = self.has_property(&obj, &key)?;
+                    self.stack.push(Value::Bool(found));
+                }
+                Op::Instanceof => {
+                    let rhs = self.stack.pop().ok_or("スタック不足")?;
+                    let lhs = self.stack.pop().ok_or("スタック不足")?;
+                    let r = self.instance_of(&lhs, &rhs)?;
+                    self.stack.push(Value::Bool(r));
+                }
+                Op::ArrayAppend => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let arr = self.stack.last().cloned().ok_or("スタック不足")?;
+                    if !self.heap.arr_push(&arr, v) {
+                        return Err("配列でない値への要素追加".into());
+                    }
+                }
+                Op::ArraySpread => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let arr = self.stack.last().cloned().ok_or("スタック不足")?;
+                    let items = self.iterate_values(&v)?;
+                    for it in items {
+                        if !self.heap.arr_push(&arr, it) {
+                            return Err("配列でない値への展開".into());
+                        }
+                    }
+                }
+                Op::ObjSet => {
+                    let value = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.last().cloned().ok_or("スタック不足")?;
+                    self.set_member(obj, key, value)?;
+                }
+                Op::ObjSpread => {
+                    let src = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.last().cloned().ok_or("スタック不足")?;
+                    let fields = self.heap.get_obj(&src).cloned().unwrap_or_default();
+                    for (k, v) in fields {
+                        let k = self.heap.alloc_str(&k);
+                        self.set_member(obj.clone(), k, v)?;
+                    }
+                }
+                Op::Stash(slot) => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    self.frames[fi].scratch.insert(slot, v);
+                }
+                Op::Unstash(slot) => {
+                    let v = self.frames[fi]
+                        .scratch
+                        .remove(&slot)
+                        .unwrap_or(Value::Undefined);
                     self.stack.push(v);
                 }
                 Op::Le => self.cmpop(|a, b| a <= b)?,
@@ -839,7 +1138,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::GetProp(name) => {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
-                    let v = self.get_member(&obj, &Value::StrHost(name.clone()))?;
+                    let v = self.get_member_checked(&obj, &Value::StrHost(name.clone()))?;
                     self.stack.push(v);
                 }
                 Op::Call(nargs) => {
@@ -901,6 +1200,15 @@ impl<H: Host> Vm<H> {
                         is_generator,
                     });
                     let v = self.heap.alloc_func(data);
+                    // 関数の `prototype` を用意する (`new F()` の this と
+                    // `x instanceof F` の判定に使う)。constructor も張っておく。
+                    let proto = self.heap.alloc_obj(BTreeMap::new());
+                    if let Value::Obj(pi) = proto {
+                        if let Some(c) = self.heap.cell_mut_obj(pi) {
+                            c.insert("constructor".to_string(), v.clone());
+                        }
+                    }
+                    self.fn_protos.insert(heap_idx(&v), proto);
                     self.stack.push(v);
                 }
                 Op::Return(_) => {
@@ -1017,6 +1325,32 @@ impl<H: Host> Vm<H> {
         Ok(v)
     }
 
+    /// nullish へのプロパティアクセスは JS と同じく catch 可能な TypeError。
+    fn get_member_checked(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
+        if matches!(obj, Value::Null | Value::Undefined) {
+            let k = self.to_js_string(key).unwrap_or_default();
+            return self.throw_error(
+                "TypeError",
+                &format!("Cannot read properties of {} (reading '{k}')", self.type_name(obj)),
+            )
+            .map(|_| Value::Undefined);
+        }
+        self.get_member(obj, key)
+    }
+
+    /// `typeof` とエラーメッセージ用の型名。
+    fn type_name(&self, v: &Value) -> &'static str {
+        match v {
+            Value::Undefined => "undefined",
+            Value::Null => "null",
+            Value::Bool(_) => "boolean",
+            Value::Number(_) => "number",
+            Value::Str(_) | Value::StrHost(_) => "string",
+            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
+            Value::Obj(_) | Value::Arr(_) => "object",
+        }
+    }
+
     /// プロパティ取得。配列の length/添字、オブジェクトのプロパティ、組み込みメソッド]。
     fn get_member(&self, obj: &Value, key: &Value) -> Result<Value, String> {
         let name = match key {
@@ -1046,7 +1380,16 @@ impl<H: Host> Vm<H> {
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
                     "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
-                    other => Err(format!("未対応のArrayプロパティ: {other}")),
+                    // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
+                    other => {
+                        if let Some(p) = self.builtin_protos.get("Array") {
+                            let v = self.get_member(p, &Value::StrHost(other.to_string()))?;
+                            if !matches!(v, Value::Undefined) {
+                                return Ok(v);
+                            }
+                        }
+                        Ok(Value::Undefined)
+                    }
                 }
             }
             Value::Obj(_) => {
@@ -1057,8 +1400,20 @@ impl<H: Host> Vm<H> {
                         return Ok(Value::Method(Builtin::GeneratorNext, Box::new(obj.clone())));
                     }
                 }
+                if let Some(v) = fields.get(&name) {
+                    return Ok(v.clone());
+                }
+                // プロトタイプ連鎖をたどる。
+                if let Some(p) = fields.get("__proto__").cloned() {
+                    if self.heap.get_obj(&p).is_some() {
+                        let v = self.get_member(&p, &Value::StrHost(name.clone()))?;
+                        if !matches!(v, Value::Undefined) {
+                            return Ok(v);
+                        }
+                    }
+                }
                 // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
-                Ok(fields.get(&name).cloned().unwrap_or(Value::Undefined))
+                Ok(Value::Undefined)
             }
             Value::Str(_) => {
                 let s = self.heap.get_str(obj).unwrap_or("").to_string();
@@ -1074,12 +1429,12 @@ impl<H: Host> Vm<H> {
                     "includes" => Ok(Value::Method(Builtin::StrIncludes, Box::new(obj.clone()))),
                     "trim" => Ok(Value::Method(Builtin::StrTrim, Box::new(obj.clone()))),
                     "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
-                    other => Err(format!("未対応のStringプロパティ: {other}")),
+                    // 未知の文字列プロパティは undefined (JS と同じ)。
+                    _ => Ok(Value::Undefined),
                 }
             }
             Value::Func(_) => {
-                // 関数オブジェクトの name / length を読めるようにする
-                // (名前付き関数式の `fn.name` 判定に使われる)。
+                // 関数オブジェクトの name / length / prototype を読めるようにする。
                 match name.as_str() {
                     "name" => Ok(Value::StrHost(
                         self.heap
@@ -1090,6 +1445,13 @@ impl<H: Host> Vm<H> {
                     "length" => Ok(Value::Number(
                         self.heap.get_func(obj).map(|f| f.params.len()).unwrap_or(0) as f64,
                     )),
+                    "prototype" => Ok(self
+                        .fn_protos
+                        .get(&heap_idx(obj))
+                        .cloned()
+                        .unwrap_or(Value::Undefined)),
+                    "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
+                    "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                     other => Err(format!("未対応の関数プロパティ: {other}")),
                 }
             }
@@ -1128,10 +1490,14 @@ impl<H: Host> Vm<H> {
                         }
                         Ok(())
                     }
-                    Err(_) => Err(format!("未対応の配列プロパティ: {name}")),
+                    // 配列への任意プロパティは保持しない (未対応。JS では可能)。
+                    Err(_) => Ok(()),
                 }
             }
-            other => Err(format!("代入不可: {other:?}")),
+            other => self.throw_error(
+                "TypeError",
+                &format!("Cannot set property on {other:?}"),
+            ),
         }
     }
 
@@ -1140,7 +1506,11 @@ impl<H: Host> Vm<H> {
         match obj {
             Value::Obj(_) => {
                 let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
-                Ok(fields.keys().cloned().collect())
+                Ok(fields
+                    .keys()
+                    .filter(|k| !k.starts_with("__"))
+                    .cloned()
+                    .collect())
             }
             Value::Arr(_) => {
                 let n = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
@@ -1171,7 +1541,31 @@ impl<H: Host> Vm<H> {
                     .collect();
                 Ok(parts?.join(","))
             }
-            Value::Obj(_) => Ok("[object Object]".into()),
+            Value::Obj(_) => {
+                // Error 系オブジェクトは `Name: message` として文字列化する
+                // (捕捉されなかった例外のメッセージにも使う)。
+                if let Some(fields) = self.heap.get_obj(v) {
+                    if let Some(msg) = fields.get("message") {
+                        let msg = match msg {
+                            Value::StrHost(s) => s.clone(),
+                            Value::Str(_) => {
+                                self.heap.get_str(msg).unwrap_or("").to_string()
+                            }
+                            other => self.to_js_string(other).unwrap_or_default(),
+                        };
+                        let name = match fields.get("name") {
+                            Some(Value::StrHost(s)) => s.clone(),
+                            _ => "Error".to_string(),
+                        };
+                        return Ok(if msg.is_empty() {
+                            name
+                        } else {
+                            format!("{name}: {msg}")
+                        });
+                    }
+                }
+                Ok("[object Object]".into())
+            }
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => Ok("function".into()),
         }
     }
@@ -1226,7 +1620,7 @@ impl<H: Host> Vm<H> {
                 Ok(())
             }
             Value::Obj(_) => {
-                // 呼出可能オブジェクト (`assert(...)` 用): `__call` に Builtin を持つ。
+                // 呼出可能オブジェクト (`assert(...)` / `Error(...)` 用)。
                 let target = self
                     .heap
                     .get_obj(&callee)
@@ -1236,7 +1630,14 @@ impl<H: Host> Vm<H> {
                         self.call_builtin(b, args)?;
                         Ok(())
                     }
-                    _ => Err(format!("呼出不可: {callee:?}")),
+                    Some(Value::Method(b, recv)) => {
+                        self.call_method(b, *recv, &args)?;
+                        Ok(())
+                    }
+                    _ => self.throw_error(
+                        "TypeError",
+                        &format!("{} is not a function", display_host_value(&callee)),
+                    ),
                 }
             }
             Value::Func(_) => {
@@ -1257,22 +1658,76 @@ impl<H: Host> Vm<H> {
                     handlers: Vec::new(),
                     gen_id: None,
                     construct_this: None,
+                    scratch: HashMap::new(),
                 });
                 Ok(())
             }
-            Value::Method(b, recv) => {
-                // `.next()` は再開時に結果が後から積まれるため、即時 push しない。
-                if b == Builtin::GeneratorNext {
-                    if let Some(v) = self.generator_next(*recv, &args)? {
-                        self.stack.push(v);
-                    }
-                    return Ok(());
+            Value::Method(b, recv) => self.invoke_method(b, *recv, args),
+            other => self.throw_error(
+                "TypeError",
+                &format!("{} is not a function", display_host_value(&other)),
+            ),
+        }
+    }
+
+    /// `Value::Method` の呼出をまとめて処理する (通常呼出とメソッド呼出で共通)。
+    /// `.next()` と `f.call/apply` は結果の積み方が異なるため分岐する。
+    fn invoke_method(&mut self, b: Builtin, recv: Value, args: Vec<Value>) -> Result<(), String> {
+        if b == Builtin::GeneratorNext {
+            if let Some(v) = self.generator_next(recv, &args)? {
+                self.stack.push(v);
+            }
+            return Ok(());
+        }
+        if b == Builtin::FuncCall || b == Builtin::FuncApply {
+            let this = args.first().cloned().unwrap_or(Value::Undefined);
+            let rest: Vec<Value> = if b == Builtin::FuncCall {
+                args.iter().skip(1).cloned().collect()
+            } else {
+                match args.get(1) {
+                    Some(arr) => self.heap.as_array(arr).unwrap_or_default(),
+                    None => Vec::new(),
                 }
-                let ret = self.call_method(b, *recv, &args)?;
-                self.stack.push(ret);
+            };
+            return self.do_call_with_this(recv, this, rest);
+        }
+        let ret = self.call_method(b, recv, &args)?;
+        self.stack.push(ret);
+        Ok(())
+    }
+
+    /// `this` を束縛して関数を呼ぶ (`f.call` / `f.apply` 用)。
+    /// 組込みオブジェクト等への呼出は this を無視して通常の呼出にする。
+    fn do_call_with_this(
+        &mut self,
+        callee: Value,
+        this: Value,
+        args: Vec<Value>,
+    ) -> Result<(), String> {
+        match &callee {
+            Value::Func(_) => {
+                let data = self
+                    .heap
+                    .get_func(&callee)
+                    .ok_or("関数オブジェクトの取得失敗")?;
+                if data.is_generator {
+                    return self.call_generator(data.clone(), args);
+                }
+                let env = Self::bind_params(&data.params, &args);
+                env.borrow_mut().insert("this".to_string(), this);
+                self.frames.push(Frame {
+                    code: data.code.clone(),
+                    ip: 0,
+                    env,
+                    parents: data.env.clone(),
+                    handlers: Vec::new(),
+                    gen_id: None,
+                    construct_this: None,
+                    scratch: HashMap::new(),
+                });
                 Ok(())
             }
-            other => Err(format!("呼出不可: {other:?}")),
+            _ => self.do_call(callee, args),
         }
     }
 
@@ -1301,10 +1756,43 @@ impl<H: Host> Vm<H> {
             self.stack.push(v);
             return Ok(true);
         }
+        if let Some(v) = self.global_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
         let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
         let ret = self.host.call(b.module(), b.operation(), &host_args);
         self.stack.push(ret);
         Ok(true)
+    }
+
+    /// `Number(x)` / `String(x)` / `Boolean(x)` の呼出結果。
+    /// (`Error` 系は Value::Method 経由で `call_method` が扱う)
+    fn global_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::NumberCtor => {
+                let n = match args.first() {
+                    Some(v) => self.to_number(v)?,
+                    None => 0.0,
+                };
+                Ok(Some(Value::Number(n)))
+            }
+            Builtin::StringCtor => {
+                let s = match args.first() {
+                    Some(v) => self.to_js_string(v)?,
+                    None => String::new(),
+                };
+                Ok(Some(self.heap.alloc_str(&s)))
+            }
+            Builtin::BooleanCtor => {
+                let t = match args.first() {
+                    Some(v) => self.truthy(v),
+                    None => false,
+                };
+                Ok(Some(Value::Bool(t)))
+            }
+            _ => Ok(None),
+        }
     }
 
     /// `eval(code)`。コードを現在のフレームに連結して実行する。
@@ -1366,7 +1854,7 @@ impl<H: Host> Vm<H> {
     }
 
     /// `new F(args)` の実行。新規オブジェクトを this に束縛して呼ぶ。
-    /// 組込み・メソッド・非関数への new は未対応でエラーにする。
+    /// 非関数への `new` は JS と同じく TypeError (catch 可能) にする。
     fn do_new(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
             Value::Func(_) => {
@@ -1381,6 +1869,14 @@ impl<H: Host> Vm<H> {
                 let this_obj = self
                     .heap
                     .alloc_obj(std::collections::BTreeMap::new());
+                // `new` の this は F.prototype を継承する (instanceof の根拠)。
+                if let Some(p) = self.fn_protos.get(&heap_idx(&callee)).cloned() {
+                    if let Value::Obj(i) = this_obj {
+                        if let Some(c) = self.heap.cell_mut_obj(i) {
+                            c.insert("__proto__".to_string(), p);
+                        }
+                    }
+                }
                 let env = Self::bind_params(&data.params, &args);
                 {
                     let mut m = env.borrow_mut();
@@ -1394,10 +1890,37 @@ impl<H: Host> Vm<H> {
                     handlers: Vec::new(),
                     gen_id: None,
                     construct_this: Some(this_obj),
+                    scratch: HashMap::new(),
                 });
                 Ok(())
             }
-            other => Err(format!("new は関数にのみ対応: {other:?}")),
+            // `new Error(...)` 等の組込みコンストラクタ (呼出可能オブジェクト)。
+            Value::Obj(_) => {
+                let target = self
+                    .heap
+                    .get_obj(&callee)
+                    .and_then(|m| m.get("__call").cloned());
+                match target {
+                    Some(v @ Value::Builtin(_)) | Some(v @ Value::Method(_, _)) => {
+                        self.do_call(v, args)?;
+                        // `new` の結果は生成オブジェクト (返り値がオブジェクトならそれ)。
+                        if let Some(Value::Obj(_)) = self.stack.last() {
+                            return Ok(());
+                        }
+                        let v = self.stack.pop().unwrap_or(Value::Undefined);
+                        self.stack.push(v);
+                        Ok(())
+                    }
+                    _ => self.throw_error(
+                        "TypeError",
+                        &format!("{callee:?} is not a constructor"),
+                    ),
+                }
+            }
+            other => self.throw_error(
+                "TypeError",
+                &format!("{other:?} is not a constructor"),
+            ),
         }
     }
 
@@ -1627,6 +2150,7 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: None,
             gen_id: Some(id),
+            scratch: HashMap::new(),
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();
@@ -1991,6 +2515,20 @@ impl<H: Host> Vm<H> {
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         match b {
+            // `Error("msg")` / `new TypeError("msg")`。
+            Builtin::ErrorCtor => {
+                let name = match &recv {
+                    Value::StrHost(s) => s.clone(),
+                    _ => "Error".to_string(),
+                };
+                let msg = match args.first() {
+                    Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
+                    _ => String::new(),
+                };
+                Ok(self.make_error(&name, &msg))
+            }
+            // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
+            Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
             Builtin::ArrayPush => {
                 if args.len() != 1 {
                     return Err("push の引数は1個".into());
@@ -2199,6 +2737,9 @@ impl<H: Host> Vm<H> {
             Value::Undefined | Value::Null => false,
             Value::Bool(b) => *b,
             Value::Number(n) => *n != 0.0 && !n.is_nan(),
+            // 空文字列は falsy (JS と同じ)。
+            Value::StrHost(s) => !s.is_empty(),
+            Value::Str(_) => !self.heap.get_str(v).unwrap_or("").is_empty(),
             _ => true,
         }
     }
@@ -2228,14 +2769,164 @@ impl<H: Host> Vm<H> {
     }
 
     /// 算術演算用の数値化 (真偽値・null・undefined も数値になる)。
+    /// 文字列は JS と同じくパースする (空文字は 0、数値でなければ NaN)。
     fn to_number(&self, v: &Value) -> Result<f64, String> {
         match v {
             Value::Number(n) => Ok(*n),
             Value::Bool(b) => Ok(if *b { 1.0 } else { 0.0 }),
             Value::Null => Ok(0.0),
             Value::Undefined => Ok(f64::NAN),
-            other => Err(format!("数値が必要: {other:?}")),
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = self.to_js_string(v)?;
+                let t = s.trim();
+                if t.is_empty() {
+                    return Ok(0.0);
+                }
+                Ok(t.parse::<f64>().unwrap_or(f64::NAN))
+            }
+            // オブジェクト等は valueOf/toString 未実装のため NaN (仕様の近似)。
+            _ => Ok(f64::NAN),
         }
+    }
+
+    /// `delete` の実体。オブジェクトからキーを消す。配列は穴 (undefined) にする。
+    fn delete_member(&mut self, obj: &Value, key: &Value) -> Result<(), String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        match obj {
+            Value::Obj(i) => {
+                if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                    cell.remove(&name);
+                }
+                Ok(())
+            }
+            Value::Arr(_) => {
+                if let Ok(idx) = name.parse::<usize>() {
+                    self.heap.arr_set(obj, idx, Value::Undefined);
+                }
+                Ok(())
+            }
+            // プリミティブへの delete は常に true (実際には何も消えない)。
+            _ => Ok(()),
+        }
+    }
+
+    /// `k in obj` の判定。オブジェクトはプロトタイプ連鎖も見る。
+    fn has_property(&mut self, obj: &Value, key: &Value) -> Result<bool, String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        match obj {
+            Value::Obj(_) => {
+                let mut cur = obj.clone();
+                loop {
+                    let fields = self.heap.get_obj(&cur).cloned().unwrap_or_default();
+                    if fields.contains_key(&name) {
+                        return Ok(true);
+                    }
+                    match fields.get("__proto__").cloned() {
+                        Some(Value::Obj(_)) => cur = fields.get("__proto__").cloned().unwrap(),
+                        _ => return Ok(false),
+                    }
+                }
+            }
+            Value::Arr(_) => {
+                if name == "length" {
+                    return Ok(true);
+                }
+                Ok(name
+                    .parse::<usize>()
+                    .map(|i| i < self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0))
+                    .unwrap_or(false))
+            }
+            Value::Str(_) => {
+                let n = self.heap.get_str(obj).unwrap_or("").chars().count();
+                Ok(name
+                    .parse::<usize>()
+                    .map(|i| i < n)
+                    .unwrap_or(false))
+            }
+            _ => Ok(false),
+        }
+    }
+
+    /// `x instanceof F`。F の `prototype` を辿って x の連鎖に含まれるかを見る。
+    fn instance_of(&mut self, lhs: &Value, rhs: &Value) -> Result<bool, String> {
+        // 右辺から prototype オブジェクトを決める。
+        let target = match rhs {
+            Value::Func(_) => self
+                .fn_protos
+                .get(&heap_idx(rhs))
+                .cloned()
+                .unwrap_or(Value::Undefined),
+            Value::Method(Builtin::ErrorCtor, tag) => match tag.as_ref() {
+                Value::StrHost(n) => self.builtin_protos.get(n.as_str()).cloned().unwrap_or(Value::Undefined),
+                _ => Value::Undefined,
+            },
+            Value::Builtin(Builtin::ErrorCtor) => {
+                self.builtin_protos.get("Error").cloned().unwrap_or(Value::Undefined)
+            }
+            Value::Obj(_) => {
+                let f = self.get_member(rhs, &Value::StrHost("prototype".into()))?;
+                f
+            }
+            _ => Value::Undefined,
+        };
+        if self.heap.get_obj(&target).is_none() {
+            return self.throw_error("TypeError", "Right-hand side of 'instanceof' is not callable").map(|_| false);
+        }
+        let object_proto = self.builtin_protos.get("Object").cloned();
+        let array_proto = self.builtin_protos.get("Array").cloned();
+        let mut cur = lhs.clone();
+        loop {
+            if values_identical(&cur, &target) {
+                return Ok(true);
+            }
+            cur = match &cur {
+                Value::Obj(_) => {
+                    let fields = self.heap.get_obj(&cur).cloned().unwrap_or_default();
+                    match fields.get("__proto__").cloned() {
+                        Some(p) => p,
+                        // 明示が無い場合は Object.prototype を暗黙の親とする。
+                        None => match object_proto.clone() {
+                            Some(p) if values_identical(&cur, &p) => return Ok(false),
+                            Some(p) => p,
+                            None => return Ok(false),
+                        },
+                    }
+                }
+                Value::Arr(_) => match array_proto.clone() {
+                    Some(p) => p,
+                    None => return Ok(false),
+                },
+                _ => return Ok(false),
+            };
+        }
+    }
+
+    /// 内部エラーを作って例外として投げる (JS の catch で捕まえられる)。
+    fn throw_error(&mut self, name: &str, msg: &str) -> Result<(), String> {
+        let e = self.make_error(name, msg);
+        self.exception = Some(e);
+        Ok(())
+    }
+
+    /// `Error` 系オブジェクトを作る。`name` / `message` とプロトタイプ連鎖を持つ。
+    fn make_error(&mut self, name: &str, msg: &str) -> Value {
+        let mut m = BTreeMap::new();
+        m.insert("name".to_string(), Value::StrHost(name.to_string()));
+        m.insert("message".to_string(), Value::StrHost(msg.to_string()));
+        if let Some(p) = self.builtin_protos.get(name).cloned() {
+            m.insert("__proto__".to_string(), p);
+        }
+        self.heap.alloc_obj(m)
     }
 
     fn cmpop(&mut self, f: impl Fn(f64, f64) -> bool) -> Result<(), String> {
@@ -2270,6 +2961,12 @@ impl<H: Host> Vm<H> {
             roots.extend(st.sent.iter().cloned());
         }
         roots.extend(self.globals.borrow().values().cloned());
+        // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
+        roots.extend(self.fn_protos.values().cloned());
+        roots.extend(self.builtin_protos.values().cloned());
+        for fr in self.frames.iter() {
+            roots.extend(fr.scratch.values().cloned());
+        }
         for v in roots {
             self.heap.mark_value(&v);
         }
@@ -3366,8 +4063,9 @@ mod tests {
         .unwrap();
         assert_eq!(vm.host.lines, vec!["79800"]);
         let live = vm.heap_live();
-        // 400個作ったオブジェクトが数十個まで回収されているはず。
-        assert!(live < 50, "too many live objects: {live}");
+        // 400個作ったオブジェクトが回収され、生き残りは組込み
+        // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
+        assert!(live < 120, "too many live objects: {live}");
     }
 
     #[test]
@@ -3412,5 +4110,106 @@ mod tests {
         assert!(vm
             .run_source("fs.readFile(\"/no/such/bang-file-xyz.txt\");")
             .is_err());
+    }
+
+    #[test]
+    fn destructuring_into_member_targets() {
+        // `[o.p] = x` / `{k: a[i]} = v` / `[...rest.p] = xs` は束縛ではなく代入。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = {}; [o.a, o.b] = [1, 2]; console.log(o.a, o.b);\n             const arr = [0, 0, 0]; ({x: arr[1]} = {x: 9}); console.log(arr[1]);\n             const t = {}; [...t.rest] = [7, 8, 9]; console.log(t.rest.join(','));\n             let q; [q] = [5]; console.log(q);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1 2", "9", "7,8,9", "5"]);
+    }
+
+    #[test]
+    fn member_target_in_for_of_head() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = {}; for (o.x of [1, 2, 3]) { } console.log(o.x);\n             const a = [0]; for (a[0] in {k: 1}) { } console.log(a[0]);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "k"]);
+    }
+
+    #[test]
+    fn array_literal_spread_and_elision() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const src = [2, 3]; const a = [1, ...src, 4]; console.log(a.join('-'), a.length);\n             const b = [, , 1]; console.log(b.length, b[0]);\n             console.log([...'ab'].join('/'));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1-2-3-4 4", "3 undefined", "a/b"]);
+    }
+
+    #[test]
+    fn object_literal_spread() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const base = {a: 1, b: 2}; const o = {...base, b: 3, c: 4}; console.log(o.a, o.b, o.c);\n             const p = {[1 + 1]: 'two'}; console.log(p[2]);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1 3 4", "two"]);
+    }
+
+    #[test]
+    fn bitwise_and_shift_operators() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(5 & 3, 5 | 3, 5 ^ 3); console.log(1 << 4, -8 >> 1, -8 >>> 28, ~0);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1 7 6", "16 -4 15 -1"]);
+    }
+
+    #[test]
+    fn void_delete_in_and_unary_plus() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = {a: 1, b: 2};\n             console.log(void 0, delete o.a, 'a' in o, 'b' in o);\n             console.log(+'42', +true);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["undefined true false true", "42 1"]);
+    }
+
+    #[test]
+    fn instanceof_uses_prototype_chain() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function F() {} const f = new F();\n             console.log(f instanceof F, ({}) instanceof Object, [] instanceof Array);\n             const g = {}; console.log(g instanceof F);\n             const e = new TypeError('x'); console.log(e instanceof TypeError, e instanceof Error, e.message);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true true true", "false", "true true x"]);
+    }
+
+    #[test]
+    fn error_constructors_are_catchable() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "try { null.x; } catch (e) { console.log(e instanceof TypeError); }\n             try { (1)(); } catch (e) { console.log('called'); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true", "called"]);
+    }
+
+    #[test]
+    fn function_call_and_apply_bind_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function who() { return this.name; }\n             const o = {name: 'bang', who: who};\n             console.log(who.call(o), who.apply(o, []), o.who());",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["bang bang bang"]);
+    }
+
+    #[test]
+    fn number_string_boolean_globals() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(Number('12'), String(34), Boolean(0), Boolean(''), Number.MAX_SAFE_INTEGER);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["12 34 false false 9007199254740991"]);
     }
 }

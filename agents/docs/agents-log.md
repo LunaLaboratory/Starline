@@ -1454,3 +1454,29 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   11. for-of の generator 対応 (step_all 抽出)
 - 残りの大きな分類は assert 失敗 85・未捕捉例外 30・配列 rest 36・
   スタック不足 17・instanceof 12・class 式 8・Error 8。
+
+## 2026/10/15/(utc)/14/20/00 [yoin](../list/yoin.md) Bang! 分割代入/プロトタイプ/Error/プリミティブ変換 (Test262 834→900)
+
+- 前ターンからの持ち越し (未commit・未build) を完成させ、コンパイルを通して検証した。
+- 実装:
+  1. 代入先の分割代入: [o.p] = v / [a[i]] = v / {x: o.p} = v / [...t.rest] = v を
+     BindPattern::Assign(Box<AssignTarget>) と Op::Stash/Op::Unstash(usize) (Frame.scratch) で実装。
+  2. 配列リテラルの spread [...x] と穴 [, , 1] (NewArray(0) + ArrayAppend/ArraySpread)。
+  3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
+  4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+     組込み uiltin_protos。instanceof はこの鎖で判定する。
+  6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
+     __call で呼出と 
+ew の両対応、各 prototype は Error.prototype を親に持つ。
+  7. Number/String/Boolean を「呼出可能オブジェクト」として導入 (Number.MAX_VALUE 等の一部も)。
+  8. JS 意味論エラー (非関数呼出・非コンストラクタ new・nullish のプロパティ参照) を
+     catch 可能な JS 例外に変更。未知プロパティは undefined。
+  9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
+     .call / .apply。
+  10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
+- 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
+  e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
+- 次の狙い (失敗バケット): 文の完了値 N !== N () 系 ~100件 (最大)・
+  getter/setter 27件・配列 rest の iterable 対応 23件・スタック不足 21件・
+  yield 後の unreachable 15件・class 式 9件・arguments 6件・WithStatement 5件。

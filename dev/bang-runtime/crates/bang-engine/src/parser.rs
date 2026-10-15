@@ -5,12 +5,13 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::ast::{
-    AssignTarget, BinOp, BindPattern, Expr, LogicOp, ObjectBindMember, ObjectProp, Stmt,
+    ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, ObjectBindMember, ObjectProp, Stmt,
     SwitchCase, TemplatePart, UnaryOp, VarKind,
 };
 
 /// TypeScript ソースをパースし、型を剥がして Bang内部AST へ変換する。
 /// JS と同じ構文解析 (oxc) を使い、TS固有構文の消去は自前で行う。
+/// 文・式の変換器は JS と共通 (`convert_stmt` / `convert_expr` が TS 構文も扱う)。
 pub fn parse_ts(source: &str) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
@@ -20,20 +21,20 @@ pub fn parse_ts(source: &str) -> Result<Vec<Stmt>, String> {
     }
     let mut out = Vec::new();
     for stmt in &parsed.program.body {
-        if let Some(s) = convert_ts_stmt(stmt)? {
+        if let Some(s) = convert_stmt_maybe_ts(stmt)? {
             out.push(s);
         }
     }
     Ok(out)
 }
 
-/// TS文の変換。型定義系 (interface/type alias) は実行時に対応するものが無いので消去する。
-fn convert_ts_stmt(s: &oxc_ast::ast::Statement) -> Result<Option<Stmt>, String> {
+/// TS 専用の文 (型定義・enum) を処理し、それ以外は共通の `convert_stmt` に委ねる。
+fn convert_stmt_maybe_ts(s: &oxc_ast::ast::Statement) -> Result<Option<Stmt>, String> {
     use oxc_ast::ast::Statement;
     match s {
         Statement::TSInterfaceDeclaration(_) | Statement::TSTypeAliasDeclaration(_) => Ok(None),
         Statement::TSEnumDeclaration(e) => convert_ts_enum(e).map(Some),
-        other => convert_ts_stmt_inner(other).map(Some),
+        other => convert_stmt(other).map(Some),
     }
 }
 
@@ -79,204 +80,6 @@ fn convert_ts_enum(decl: &oxc_ast::ast::TSEnumDeclaration) -> Result<Stmt, Strin
     })
 }
 
-/// TS文のうちJS文と同じ形的东西を処理する (式はTS版変換器を使う)。
-fn convert_ts_stmt_inner(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
-    use oxc_ast::ast::Statement;
-    match s {
-        Statement::BlockStatement(b) => Ok(Stmt::Block(convert_ts_body(&b.body)?)),
-        Statement::IfStatement(i) => {
-            let test = convert_ts_expr(&i.test)?;
-            let cons = convert_ts_body_or_stmt(&i.consequent)?;
-            let alt = match &i.alternate {
-                Some(Statement::BlockStatement(b)) => convert_ts_body(&b.body)?,
-                Some(other) => vec![convert_ts_stmt_inner(other)?],
-                None => Vec::new(),
-            };
-            Ok(Stmt::If { test, cons, alt })
-        }
-        Statement::WhileStatement(w) => {
-            let test = convert_ts_expr(&w.test)?;
-            let body = convert_ts_body_or_stmt(&w.body)?;
-            Ok(Stmt::While { test, body })
-        }
-        Statement::LabeledStatement(l) => Ok(Stmt::Labeled {
-            label: l.label.name.to_string(),
-            body: Box::new(convert_ts_stmt_inner(&l.body)?),
-        }),
-        Statement::DoWhileStatement(d) => {
-            let test = convert_ts_expr(&d.test)?;
-            let body = convert_ts_body_or_stmt(&d.body)?;
-            Ok(Stmt::DoWhile { body, test: Box::new(test) })
-        }
-        Statement::ForStatement(f) => {
-            let init = match &f.init {
-                Some(oxc_ast::ast::ForStatementInit::VariableDeclaration(vd)) => {
-                    Some(Box::new(convert_ts_var_decl(vd)?))
-                }
-                Some(init) => match init.as_expression() {
-                    Some(e) => Some(Box::new(Stmt::Expression(convert_ts_expr(e)?))),
-                    None => return Err("for初期化式の未対応形式".into()),
-                },
-                None => None,
-            };
-            let test = match &f.test {
-                Some(e) => Some(convert_ts_expr(e)?),
-                None => None,
-            };
-            let update = match &f.update {
-                Some(e) => Some(convert_ts_expr(e)?),
-                None => None,
-            };
-            let body = convert_ts_body_or_stmt(&f.body)?;
-            Ok(Stmt::For {
-                init,
-                test,
-                update,
-                body,
-            })
-        }
-        Statement::ForInStatement(f) => {
-            let (kind, pat) = convert_for_head(&f.left)?;
-            let object = convert_ts_expr(&f.right)?;
-            let body = convert_ts_body_or_stmt(&f.body)?;
-            Ok(Stmt::ForIn {
-                decl: kind,
-                target: pat,
-                object,
-                body,
-            })
-        }
-        Statement::ExpressionStatement(es) => match &es.expression {
-            oxc_ast::ast::Expression::AssignmentExpression(a) => Ok(Stmt::Assign {
-                target: convert_assign_target(&a.left)?,
-                op: convert_assign_op(a.operator)?,
-                value: convert_ts_expr(&a.right)?,
-            }),
-            other => Ok(Stmt::Expression(convert_ts_expr(other)?)),
-        },
-        Statement::ReturnStatement(r) => {
-            let arg = match &r.argument {
-                Some(e) => Some(convert_ts_expr(e)?),
-                None => None,
-            };
-            Ok(Stmt::Return(arg))
-        }
-        Statement::ThrowStatement(t) => Ok(Stmt::Throw(convert_ts_expr(&t.argument)?)),
-        Statement::BreakStatement(b) => Ok(Stmt::Break(
-            b.label.as_ref().map(|l| l.name.to_string()),
-        )),
-        Statement::ContinueStatement(c) => Ok(Stmt::Continue(
-            c.label.as_ref().map(|l| l.name.to_string()),
-        )),
-        Statement::FunctionDeclaration(f) => {
-            let name = f
-                .id
-                .as_ref()
-                .map(|id| id.name.to_string())
-                .ok_or_else(|| "無名関数宣言は未対応".to_string())?;
-            let (params, mut prologue) = convert_params(&f.params)?;
-            let body = match &f.body {
-                Some(b) => convert_ts_body(&b.statements)?,
-                None => return Err("関数ボディ無しは未対応".into()),
-            };
-            prologue.extend(body);
-            let body = prologue;
-            Ok(Stmt::Function {
-                name,
-                params,
-                body,
-                is_generator: f.generator,
-            })
-        }
-        Statement::TryStatement(t) => {
-            let finally = match &t.finalizer {
-                Some(b) => convert_ts_body(&b.body)?,
-                None => Vec::new(),
-            };
-            let body = convert_ts_body(&t.block.body)?;
-            let (param, handler) = match &t.handler {
-                Some(h) => {
-                    let (name, mut prologue) = convert_catch_param(&h.param)?;
-                    prologue.extend(convert_ts_body(&h.body.body)?);
-                    (Some(name), prologue)
-                }
-                None => (None, Vec::new()),
-            };
-            Ok(Stmt::Try {
-                body,
-                param,
-                handler,
-                finally,
-            })
-        }
-        Statement::ForOfStatement(f) => {
-            let (kind, pat) = convert_for_head(&f.left)?;
-            let iterable = convert_ts_expr(&f.right)?;
-            let body = convert_ts_body_or_stmt(&f.body)?;
-            Ok(Stmt::ForOf {
-                decl: kind,
-                target: pat,
-                iterable,
-                body,
-            })
-        }
-        // 空文 `;` は何もしない。
-        Statement::EmptyStatement(_) => Ok(Stmt::Block(Vec::new())),
-        Statement::VariableDeclaration(vd) => convert_ts_var_decl(vd),
-        other => convert_stmt(other),
-    }
-}
-
-fn convert_ts_body_or_stmt(s: &oxc_ast::ast::Statement) -> Result<Vec<Stmt>, String> {
-    match s {
-        oxc_ast::ast::Statement::BlockStatement(b) => convert_ts_body(&b.body),
-        other => Ok(vec![convert_ts_stmt_inner(other)?]),
-    }
-}
-
-fn convert_ts_body(body: &[oxc_ast::ast::Statement]) -> Result<Vec<Stmt>, String> {
-    let mut v = Vec::new();
-    for s in body {
-        if let Some(x) = convert_ts_stmt(s)? {
-            v.push(x);
-        }
-    }
-    Ok(v)
-}
-
-fn convert_ts_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, String> {
-    if vd.declarations.is_empty() {
-        return Err("空の変数宣言".into());
-    }
-    // 複数宣言子 (`let a = 1, b = 2;`) は同一スコープの並びとしてブロックに束ねる。
-    if vd.declarations.len() > 1 {
-        let mut body = Vec::new();
-        for d in &vd.declarations {
-            let target = convert_bind_pattern(&d.id)?;
-            body.push(Stmt::VarDecl {
-                kind: convert_var_kind(vd.kind)?,
-                target,
-                init: match &d.init {
-                    Some(e) => Some(convert_ts_expr(e)?),
-                    None => None,
-                },
-            });
-        }
-        return Ok(Stmt::Block(body));
-    }
-    let d = &vd.declarations[0];
-    let target = convert_bind_pattern(&d.id)?;
-    let init = match &d.init {
-        Some(e) => Some(convert_ts_expr(e)?),
-        None => None,
-    };
-    Ok(Stmt::VarDecl {
-        kind: convert_var_kind(vd.kind)?,
-        target,
-        init,
-    })
-}
-
 /// oxc の BindingPattern を Bang の BindPattern へ変換する。
 fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern, String> {
     match bp {
@@ -286,20 +89,7 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
         oxc_ast::ast::BindingPattern::ObjectPattern(o) => {
             let mut members = Vec::new();
             for prop in &o.properties {
-                let property = match &prop.key {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Some(id.name.to_string()),
-                    oxc_ast::ast::PropertyKey::StringLiteral(s) => Some(s.value.to_string()),
-                    oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                        Some(crate::gc::number_to_index_key(n.value))
-                    }
-                    _ => None,
-                };
-                let computed = match &prop.key {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(_)
-                    | oxc_ast::ast::PropertyKey::StringLiteral(_)
-                    | oxc_ast::ast::PropertyKey::NumericLiteral(_) => None,
-                    other => Some(Box::new(convert_expr_binding_key(other)?)),
-                };
+                let (property, computed) = convert_member_key(&prop.key)?;
                 members.push(ObjectBindMember {
                     property,
                     computed,
@@ -356,109 +146,89 @@ fn convert_bind_pattern(bp: &oxc_ast::ast::BindingPattern) -> Result<BindPattern
     }
 }
 
-/// パターン内の式変換 (TS 対応)。
-fn convert_expr_binding(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
-    convert_ts_expr(e)
-}
-
-/// オブジェクトパターンの計算キーを式へ。
-fn convert_expr_binding_key(k: &oxc_ast::ast::PropertyKey) -> Result<Expr, String> {
+/// オブジェクトパターンのキー (静的キー or 計算キー) を (property, computed) へ。
+/// 宣言パターン・代入パターン・for ヘッドで共通に使う。
+fn convert_member_key(
+    k: &oxc_ast::ast::PropertyKey,
+) -> Result<(Option<String>, Option<Box<Expr>>), String> {
     match k {
-        oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Ok(Expr::String(id.name.to_string())),
-        other => Err(format!("未対応のパターンキー: {other:?}")),
+        oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Ok((Some(id.name.to_string()), None)),
+        oxc_ast::ast::PropertyKey::StringLiteral(s) => Ok((Some(s.value.to_string()), None)),
+        oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
+            Ok((Some(crate::gc::number_to_index_key(n.value)), None))
+        }
+        other => {
+            let e = match other.as_expression() {
+                Some(e) => convert_expr(e)?,
+                None => return Err(format!("未対応のパターンキー: {other:?}")),
+            };
+            Ok((None, Some(Box::new(e))))
+        }
     }
 }
 
 /// 代入文の配列パターン (`[a, b] = arr`) を BindPattern へ。
-fn convert_bind_array_pattern(
-    a: &oxc_ast::ast::ArrayAssignmentTarget,
-) -> Result<Vec<Option<BindPattern>>, String> {
+/// 要素は識別子に限らず、メンバ代入 (`[o.p] = x`) や入れ子パターンも来る。
+fn convert_array_assign_target(
+    a: &oxc_ast::ast::ArrayAssignmentTarget<'_>,
+) -> Result<BindPattern, String> {
     let mut items = Vec::new();
     for el in a.elements.iter() {
         match el {
-            Some(e) => items.push(Some(convert_maybe_default(e)?)),
+            Some(e) => items.push(Some(convert_assign_target_maybe_default(e)?)),
             None => items.push(None),
         }
     }
     if let Some(r) = &a.rest {
-        items.push(Some(BindPattern::ArrayRest(match &r.target {
+        // rest は残り全部を切り出す (SliceFrom) ので、識別子以外は
+        // ArrayRestPat として「切り出し後に分配するパターン」を持たせる。
+        let inner = match &r.target {
             oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => {
-                id.name.to_string()
+                BindPattern::Ident(id.name.to_string())
             }
-            _ => return Err("配列 rest は識別子のみ対応".into()),
-        })));
+            other => convert_assign_target_pattern(other)?,
+        };
+        items.push(Some(BindPattern::ArrayRestPat(Box::new(inner))));
     }
-    Ok(items)
+    Ok(BindPattern::Array(items))
 }
 
-/// AssignmentTargetMaybeDefault → BindPattern (配列要素用)。
-fn convert_maybe_default(
-    t: &oxc_ast::ast::AssignmentTargetMaybeDefault,
+/// オブジェクトの代入ターゲット (`{a, b: c} = x` の左辺) を束縛パターンへ。
+fn convert_object_assign_target(
+    o: &oxc_ast::ast::ObjectAssignmentTarget<'_>,
 ) -> Result<BindPattern, String> {
-    match t {
-        oxc_ast::ast::AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(d) => {
-            let inner = convert_assignment_target_to_bind(&d.binding)?;
-            let def = convert_expr_binding(&d.init)?;
-            Ok(BindPattern::Default(Box::new(inner), Box::new(def)))
-        }
-        oxc_ast::ast::AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {
-            Ok(BindPattern::Ident(id.name.to_string()))
-        }
-        oxc_ast::ast::AssignmentTargetMaybeDefault::StaticMemberExpression(m) => {
-            Ok(BindPattern::Ident(m.property.name.to_string()))
-        }
-        oxc_ast::ast::AssignmentTargetMaybeDefault::ArrayAssignmentTarget(a) => {
-            Ok(BindPattern::Array(convert_bind_array_pattern(a)?))
-        }
-        oxc_ast::ast::AssignmentTargetMaybeDefault::ObjectAssignmentTarget(o) => {
-            Ok(BindPattern::Object(convert_bind_object_pattern(o)?))
-        }
-        other => Err(format!("未対応の分割代入要素: {other:?}")),
-    }
-}
-
-/// 代入文のオブジェクトパターン (`{a} = o`) を BindPattern へ。
-fn convert_bind_object_pattern(
-    o: &oxc_ast::ast::ObjectAssignmentTarget,
-) -> Result<Vec<ObjectBindMember>, String> {
+    use oxc_ast::ast::AssignmentTargetProperty;
     let mut members = Vec::new();
     for prop in &o.properties {
-        let (property, computed, target) = match prop {
-            oxc_ast::ast::AssignmentTargetProperty::AssignmentTargetPropertyIdentifier(p) => {
-                let prop_name = p.binding.name.to_string();
-                let t = match &p.init {
+        match prop {
+            // `{a}` / `{a = 1}`
+            AssignmentTargetProperty::AssignmentTargetPropertyIdentifier(p) => {
+                let name = p.binding.name.to_string();
+                let inner = match &p.init {
                     Some(e) => BindPattern::Default(
-                        Box::new(BindPattern::Ident(prop_name.clone())),
-                        Box::new(convert_expr_binding(e)?),
+                        Box::new(BindPattern::Ident(name.clone())),
+                        Box::new(convert_expr(e)?),
                     ),
-                    None => BindPattern::Ident(prop_name.clone()),
+                    None => BindPattern::Ident(name.clone()),
                 };
-                (Some(prop_name), None, t)
+                members.push(ObjectBindMember {
+                    property: Some(name),
+                    computed: None,
+                    target: inner,
+                    rest: false,
+                });
             }
-            oxc_ast::ast::AssignmentTargetProperty::AssignmentTargetPropertyProperty(p) => {
-                let k = match &p.name {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Some(id.name.to_string()),
-                    oxc_ast::ast::PropertyKey::StringLiteral(s) => Some(s.value.to_string()),
-                    oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                        Some(crate::gc::number_to_index_key(n.value))
-                    }
-                    _ => None,
-                };
-                let c = match &p.name {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(_)
-                    | oxc_ast::ast::PropertyKey::StringLiteral(_)
-                    | oxc_ast::ast::PropertyKey::NumericLiteral(_) => None,
-                    other => Some(Box::new(convert_expr_binding_key(other)?)),
-                };
-                (k, c, convert_maybe_default(&p.binding)?)
+            // `{k: v}` / `{k: v = 1}` / `{[expr]: o.p}`
+            AssignmentTargetProperty::AssignmentTargetPropertyProperty(p) => {
+                let (property, computed) = convert_member_key(&p.name)?;
+                members.push(ObjectBindMember {
+                    property,
+                    computed,
+                    target: convert_assign_target_maybe_default(&p.binding)?,
+                    rest: false,
+                });
             }
-        };
-        members.push(ObjectBindMember {
-            property,
-            computed,
-            target,
-            rest: false,
-        });
+        }
     }
     if let Some(rest) = &o.rest {
         let name = match &rest.target {
@@ -472,9 +242,72 @@ fn convert_bind_object_pattern(
             rest: true,
         });
     }
-    Ok(members)
+    Ok(BindPattern::Object(members))
 }
 
+/// 代入ターゲット (宣言なしの `[a] = x` / `{a} = x` の左辺) を
+/// 束縛パターンへ変換する。メンバ代入 (`o.p` / `a[i]`) は
+/// `BindPattern::Assign` として「代入先」のまま持つ。
+fn convert_assign_target_pattern(
+    t: &oxc_ast::ast::AssignmentTarget<'_>,
+) -> Result<BindPattern, String> {
+    use oxc_ast::ast::AssignmentTarget;
+    match t {
+        AssignmentTarget::AssignmentTargetIdentifier(id) => {
+            Ok(BindPattern::Ident(id.name.to_string()))
+        }
+        AssignmentTarget::ArrayAssignmentTarget(a) => convert_array_assign_target(a),
+        AssignmentTarget::ObjectAssignmentTarget(o) => convert_object_assign_target(o),
+        AssignmentTarget::StaticMemberExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::Member {
+                object: Box::new(convert_expr(&m.object)?),
+                property: m.property.name.to_string(),
+            })))
+        }
+        AssignmentTarget::ComputedMemberExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::Index {
+                object: Box::new(convert_expr(&m.object)?),
+                index: Box::new(convert_expr(&m.expression)?),
+            })))
+        }
+        other => Err(format!("代入ターゲット未対応: {other:?}")),
+    }
+}
+
+/// `a` または `a = 既定値` の形を束縛パターンへ。
+fn convert_assign_target_maybe_default(
+    t: &oxc_ast::ast::AssignmentTargetMaybeDefault<'_>,
+) -> Result<BindPattern, String> {
+    use oxc_ast::ast::AssignmentTargetMaybeDefault;
+    match t {
+        AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(d) => {
+            // 既定値付き (`[a = 1] = x`)。左辺をパターンに、右辺を既定値にする。
+            let inner = convert_assign_target_pattern(&d.binding)?;
+            let default = convert_expr(&d.init)?;
+            Ok(BindPattern::Default(Box::new(inner), Box::new(default)))
+        }
+        AssignmentTargetMaybeDefault::ArrayAssignmentTarget(a) => convert_array_assign_target(a),
+        AssignmentTargetMaybeDefault::ObjectAssignmentTarget(o) => convert_object_assign_target(o),
+        AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {
+            Ok(BindPattern::Ident(id.name.to_string()))
+        }
+        AssignmentTargetMaybeDefault::StaticMemberExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::Member {
+                object: Box::new(convert_expr(&m.object)?),
+                property: m.property.name.to_string(),
+            })))
+        }
+        AssignmentTargetMaybeDefault::ComputedMemberExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::Index {
+                object: Box::new(convert_expr(&m.object)?),
+                index: Box::new(convert_expr(&m.expression)?),
+            })))
+        }
+        other => Err(format!("代入ターゲット未対応: {other:?}")),
+    }
+}
+
+/// 代入演算子 (`+=` 等) を二項演算子へ。`=` は None。
 fn convert_assign_op(op: oxc_ast::ast::AssignmentOperator) -> Result<Option<BinOp>, String> {
     use oxc_ast::ast::AssignmentOperator;
     match op {
@@ -484,8 +317,43 @@ fn convert_assign_op(op: oxc_ast::ast::AssignmentOperator) -> Result<Option<BinO
         AssignmentOperator::Multiplication => Ok(Some(BinOp::Mul)),
         AssignmentOperator::Division => Ok(Some(BinOp::Div)),
         AssignmentOperator::Remainder => Ok(Some(BinOp::Remainder)),
+        AssignmentOperator::BitwiseAnd => Ok(Some(BinOp::BitAnd)),
+        AssignmentOperator::BitwiseOR => Ok(Some(BinOp::BitOr)),
+        AssignmentOperator::BitwiseXOR => Ok(Some(BinOp::BitXor)),
+        AssignmentOperator::ShiftLeft => Ok(Some(BinOp::Shl)),
+        AssignmentOperator::ShiftRight => Ok(Some(BinOp::Shr)),
+        AssignmentOperator::ShiftRightZeroFill => Ok(Some(BinOp::UShr)),
         other => Err(format!("未対応の代入演算子: {other:?}")),
     }
+}
+
+/// 二項演算子を内部表現へ。
+fn convert_bin_op(op: oxc_ast::ast::BinaryOperator) -> Result<BinOp, String> {
+    use oxc_ast::ast::BinaryOperator as B;
+    Ok(match op {
+        B::Addition => BinOp::Add,
+        B::Subtraction => BinOp::Sub,
+        B::Multiplication => BinOp::Mul,
+        B::Division => BinOp::Div,
+        B::Equality => BinOp::Eq,
+        B::Inequality => BinOp::Ne,
+        B::StrictEquality => BinOp::StrictEq,
+        B::StrictInequality => BinOp::StrictNe,
+        B::LessThan => BinOp::Lt,
+        B::LessEqualThan => BinOp::Le,
+        B::GreaterThan => BinOp::Gt,
+        B::GreaterEqualThan => BinOp::Ge,
+        B::Remainder => BinOp::Remainder,
+        B::BitwiseAnd => BinOp::BitAnd,
+        B::BitwiseOR => BinOp::BitOr,
+        B::BitwiseXOR => BinOp::BitXor,
+        B::ShiftLeft => BinOp::Shl,
+        B::ShiftRight => BinOp::Shr,
+        B::ShiftRightZeroFill => BinOp::UShr,
+        B::Instanceof => BinOp::Instanceof,
+        B::In => BinOp::In,
+        other => return Err(format!("未対応の二項演算子: {other:?}")),
+    })
 }
 
 /// 任意チェーン (`a?.b`) の内側要素。JS/TS どちらの入口からでも同じ規則を使う。
@@ -495,18 +363,18 @@ fn convert_chain(c: &oxc_ast::ast::ChainElement) -> Result<Expr, String> {
             let mut args = Vec::new();
             for a in &call.arguments {
                 match a.as_expression() {
-                    Some(e) => args.push(convert_ts_expr(e)?),
+                    Some(e) => args.push(convert_expr(e)?),
                     None => return Err("スプレッド等の引数は未対応".into()),
                 }
             }
             Ok(Expr::OptionalCall {
-                callee: Box::new(convert_ts_expr(&call.callee)?),
+                callee: Box::new(convert_expr(&call.callee)?),
                 args,
             })
         }
-        oxc_ast::ast::ChainElement::TSNonNullExpression(n) => convert_ts_expr(&n.expression),
+        oxc_ast::ast::ChainElement::TSNonNullExpression(n) => convert_expr(&n.expression),
         oxc_ast::ast::ChainElement::StaticMemberExpression(m) => Ok(Expr::OptionalMember {
-            object: Box::new(convert_ts_expr(&m.object)?),
+            object: Box::new(convert_expr(&m.object)?),
             property: m.property.name.to_string(),
         }),
         oxc_ast::ast::ChainElement::ComputedMemberExpression(_) => {
@@ -515,217 +383,6 @@ fn convert_chain(c: &oxc_ast::ast::ChainElement) -> Result<Expr, String> {
         oxc_ast::ast::ChainElement::PrivateFieldExpression(_) => {
             Err("private フィールドは未対応".into())
         }
-    }
-}
-
-/// TS式の変換。型注釈の消去 ( `as` / `satisfies` / `!` / `<T>expr` / `f<T>()` ) は内側だけを残す。
-fn convert_ts_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
-    use oxc_ast::ast::Expression;
-    match e {
-        Expression::TSAsExpression(a) => convert_ts_expr(&a.expression),
-        Expression::TSSatisfiesExpression(a) => convert_ts_expr(&a.expression),
-        Expression::TSNonNullExpression(a) => convert_ts_expr(&a.expression),
-        Expression::TSTypeAssertion(a) => convert_ts_expr(&a.expression),
-        Expression::TSInstantiationExpression(a) => convert_ts_expr(&a.expression),
-        Expression::ParenthesizedExpression(p) => convert_ts_expr(&p.expression),
-        Expression::ChainExpression(c) => convert_chain(&c.expression),
-        Expression::YieldExpression(y) => Ok(Expr::Yield {
-            delegate: y.delegate,
-            value: match &y.argument {
-                Some(e) => Some(Box::new(convert_ts_expr(e)?)),
-                None => None,
-            },
-        }),
-        Expression::FunctionExpression(f) => {
-            let name = f
-                .id
-                .as_ref()
-                .map(|id| id.name.to_string())
-                .unwrap_or_else(|| "<anonymous>".into());
-            let (params, mut prologue) = convert_params(&f.params)?;
-            let body = match &f.body {
-                Some(b) => convert_ts_body(&b.statements)?,
-                None => return Err("関数ボディ無しは未対応".into()),
-            };
-            prologue.extend(body);
-            let body = prologue;
-            Ok(Expr::Function {
-                name,
-                params,
-                body,
-                is_generator: f.generator,
-            })
-        }
-        Expression::ArrowFunctionExpression(a) => {
-            let (params, mut prologue) = arrow_params(a)?;
-            let body = match &a.body {
-                oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => {
-                    convert_ts_body(&b.statements)?
-                }
-                other => match other.as_expression() {
-                    Some(x) => vec![Stmt::Return(Some(convert_ts_expr(x)?))],
-                    None => return Err("アロー関数の本体は未対応".into()),
-                },
-            };
-            prologue.extend(body);
-            let body = prologue;
-            Ok(Expr::Arrow { params, body })
-        }
-        Expression::CallExpression(c) => {
-            let mut args = Vec::new();
-            for a in &c.arguments {
-                match a.as_expression() {
-                    Some(e2) => args.push(convert_ts_expr(e2)?),
-                    None => return Err("スプレッド等の引数は未対応".into()),
-                }
-            }
-            let callee = Box::new(convert_ts_expr(&c.callee)?);
-            if c.optional {
-                Ok(Expr::OptionalCall { callee, args })
-            } else {
-                Ok(Expr::Call { callee, args })
-            }
-        }
-        Expression::BinaryExpression(b) => {
-            let op = match b.operator {
-                oxc_ast::ast::BinaryOperator::Addition => BinOp::Add,
-                oxc_ast::ast::BinaryOperator::Subtraction => BinOp::Sub,
-                oxc_ast::ast::BinaryOperator::Multiplication => BinOp::Mul,
-                oxc_ast::ast::BinaryOperator::Division => BinOp::Div,
-                oxc_ast::ast::BinaryOperator::Equality => BinOp::Eq,
-                oxc_ast::ast::BinaryOperator::Inequality => BinOp::Ne,
-                oxc_ast::ast::BinaryOperator::StrictEquality => BinOp::StrictEq,
-                oxc_ast::ast::BinaryOperator::StrictInequality => BinOp::StrictNe,
-                oxc_ast::ast::BinaryOperator::LessThan => BinOp::Lt,
-                oxc_ast::ast::BinaryOperator::LessEqualThan => BinOp::Le,
-                oxc_ast::ast::BinaryOperator::GreaterThan => BinOp::Gt,
-                oxc_ast::ast::BinaryOperator::GreaterEqualThan => BinOp::Ge,
-                oxc_ast::ast::BinaryOperator::Remainder => BinOp::Remainder,
-                other => return Err(format!("未対応の二項演算子: {other:?}")),
-            };
-            Ok(Expr::Binary {
-                op,
-                left: Box::new(convert_ts_expr(&b.left)?),
-                right: Box::new(convert_ts_expr(&b.right)?),
-            })
-        }
-        Expression::LogicalExpression(l) => {
-            let op = match l.operator {
-                oxc_ast::ast::LogicalOperator::And => LogicOp::And,
-                oxc_ast::ast::LogicalOperator::Or => LogicOp::Or,
-                oxc_ast::ast::LogicalOperator::Coalesce => LogicOp::Nullish,
-            };
-            Ok(Expr::Logical {
-                op,
-                left: Box::new(convert_ts_expr(&l.left)?),
-                right: Box::new(convert_ts_expr(&l.right)?),
-            })
-        }
-        Expression::UnaryExpression(u) => {
-            let op = match u.operator {
-                oxc_ast::ast::UnaryOperator::LogicalNot => UnaryOp::Not,
-                oxc_ast::ast::UnaryOperator::UnaryNegation => UnaryOp::Neg,
-                oxc_ast::ast::UnaryOperator::Typeof => UnaryOp::Typeof,
-                other => return Err(format!("未対応の単項演算子: {other:?}")),
-            };
-            Ok(Expr::Unary {
-                op,
-                expr: Box::new(convert_ts_expr(&u.argument)?),
-            })
-        }
-        Expression::AssignmentExpression(a) => Ok(Expr::Assign {
-            target: convert_assign_target(&a.left)?,
-            op: convert_assign_op(a.operator)?,
-            value: Box::new(convert_ts_expr(&a.right)?),
-        }),
-        Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
-            test: Box::new(convert_ts_expr(&c.test)?),
-            cons: Box::new(convert_ts_expr(&c.consequent)?),
-            alt: Box::new(convert_ts_expr(&c.alternate)?),
-        }),
-        Expression::UpdateExpression(u) => {
-            let target = convert_update_target(&u.argument)?;
-            Ok(Expr::Update {
-                target,
-                inc: u.operator == oxc_ast::ast::UpdateOperator::Increment,
-                prefix: u.prefix,
-            })
-        }
-        Expression::ThisExpression(_) => Ok(Expr::This),
-        Expression::NumericLiteral(n) => Ok(Expr::Number(n.value)),
-        Expression::StringLiteral(s) => Ok(Expr::String(s.value.to_string())),
-        Expression::BooleanLiteral(b) => Ok(Expr::Bool(b.value)),
-        Expression::NullLiteral(_) => Ok(Expr::Null),
-        Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
-        Expression::StaticMemberExpression(m) => {
-            if m.optional {
-                Ok(Expr::OptionalMember {
-                    object: Box::new(convert_ts_expr(&m.object)?),
-                    property: m.property.name.to_string(),
-                })
-            } else {
-                Ok(Expr::Member {
-                    object: Box::new(convert_ts_expr(&m.object)?),
-                    property: m.property.name.to_string(),
-                })
-            }
-        }
-        Expression::ComputedMemberExpression(m) => Ok(Expr::Index {
-            object: Box::new(convert_ts_expr(&m.object)?),
-            index: Box::new(convert_ts_expr(&m.expression)?),
-        }),
-        Expression::ArrayExpression(a) => {
-            let mut items = Vec::new();
-            for el in a.elements.iter() {
-                match el.as_expression() {
-                    Some(e) => items.push(convert_ts_expr(e)?),
-                    None => return Err("配列の穴(spread/elision)は未対応".into()),
-                }
-            }
-            Ok(Expr::Array(items))
-        }
-        Expression::SequenceExpression(seq) => {
-            // カンマ演算子: 各式を順に評評価し、最後の値を返す。
-            let mut items = Vec::new();
-            for e in seq.expressions.iter() {
-                items.push(convert_ts_expr(e)?);
-            }
-            Ok(Expr::Sequence(items))
-        }
-        Expression::ObjectExpression(o) => {
-            let mut props = Vec::new();
-            for p in &o.properties {
-                match p {
-                    oxc_ast::ast::ObjectPropertyKind::ObjectProperty(op) => {
-                        let key = match &op.key {
-                            oxc_ast::ast::PropertyKey::StaticIdentifier(id) => id.name.to_string(),
-                            oxc_ast::ast::PropertyKey::StringLiteral(s) => s.value.to_string(),
-                            oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                                crate::gc::number_to_index_key(n.value)
-                            }
-                            _ => return Err("計算プロパティキーは未対応".into()),
-                        };
-                        props.push(ObjectProp::KeyValue(key, convert_ts_expr(&op.value)?));
-                    }
-                    _ => return Err("getter/setter/spread は未対応".into()),
-                }
-            }
-            Ok(Expr::Object(props))
-        }
-        Expression::TemplateLiteral(t) => {
-            let mut parts = Vec::new();
-            for (i, x) in t.expressions.iter().enumerate() {
-                if let Some(q) = t.quasis.get(i) {
-                    parts.push(TemplatePart::Str(q.value.raw.to_string()));
-                }
-                parts.push(TemplatePart::Expr(convert_ts_expr(x)?));
-            }
-            if let Some(q) = t.quasis.last() {
-                parts.push(TemplatePart::Str(q.value.raw.to_string()));
-            }
-            Ok(Expr::Template(parts))
-        }
-        other => Err(format!("未対応のTS式: {other:?}")),
     }
 }
 
@@ -917,25 +574,11 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
         Statement::ContinueStatement(c) => Ok(Stmt::Continue(
             c.label.as_ref().map(|l| l.name.to_string()),
         )),
+        // TS: 型定義は実行時に何も残さない。
+        Statement::TSInterfaceDeclaration(_)
+        | Statement::TSTypeAliasDeclaration(_) => Ok(Stmt::Block(Vec::new())),
+        Statement::TSEnumDeclaration(e) => convert_ts_enum(e),
         other => Err(format!("未対応の文: {other:?}")),
-    }
-}
-
-/// AssignmentTarget → BindPattern (既定値のネストに使う)。
-fn convert_assignment_target_to_bind(
-    t: &oxc_ast::ast::AssignmentTarget,
-) -> Result<BindPattern, String> {
-    match t {
-        oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => {
-            Ok(BindPattern::Ident(id.name.to_string()))
-        }
-        oxc_ast::ast::AssignmentTarget::ArrayAssignmentTarget(a) => {
-            Ok(BindPattern::Array(convert_bind_array_pattern(a)?))
-        }
-        oxc_ast::ast::AssignmentTarget::ObjectAssignmentTarget(o) => {
-            Ok(BindPattern::Object(convert_bind_object_pattern(o)?))
-        }
-        other => Err(format!("未対応の代入先: {other:?}")),
     }
 }
 
@@ -944,14 +587,10 @@ fn convert_assign_target(
 ) -> Result<AssignTarget, String> {
     match t {
         oxc_ast::ast::AssignmentTarget::ArrayAssignmentTarget(a) => {
-            Ok(AssignTarget::Destructure(BindPattern::Array(
-                convert_bind_array_pattern(a)?,
-            )))
+            Ok(AssignTarget::Destructure(convert_array_assign_target(a)?))
         }
         oxc_ast::ast::AssignmentTarget::ObjectAssignmentTarget(o) => {
-            Ok(AssignTarget::Destructure(BindPattern::Object(
-                convert_bind_object_pattern(o)?,
-            )))
+            Ok(AssignTarget::Destructure(convert_object_assign_target(o)?))
         }
         oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => {
             Ok(AssignTarget::Var(id.name.to_string()))
@@ -1027,13 +666,13 @@ fn convert_update_target(
             Ok(AssignTarget::Var(id.name.to_string()))
         }
         oxc_ast::ast::SimpleAssignmentTarget::StaticMemberExpression(m) => Ok(AssignTarget::Member {
-            object: Box::new(convert_ts_expr(&m.object)?),
+            object: Box::new(convert_expr(&m.object)?),
             property: m.property.name.to_string(),
         }),
         oxc_ast::ast::SimpleAssignmentTarget::ComputedMemberExpression(m) => {
             Ok(AssignTarget::Index {
-                object: Box::new(convert_ts_expr(&m.object)?),
-                index: Box::new(convert_ts_expr(&m.expression)?),
+                object: Box::new(convert_expr(&m.object)?),
+                index: Box::new(convert_expr(&m.expression)?),
             })
         }
         other => Err(format!("未対応の更新対象: {other:?}")),
@@ -1132,129 +771,20 @@ fn convert_for_head(
             VarKind::Assign,
             BindPattern::Ident(id.name.to_string()),
         )),
+        // `for (o.p of x)` / `for (a[i] in x)` のようなメンバ代入先。
+        oxc_ast::ast::ForStatementLeft::StaticMemberExpression(m) => {
+            Ok((VarKind::Assign, BindPattern::Assign(Box::new(AssignTarget::Member {
+                object: Box::new(convert_expr(&m.object)?),
+                property: m.property.name.to_string(),
+            }))))
+        }
+        oxc_ast::ast::ForStatementLeft::ComputedMemberExpression(m) => {
+            Ok((VarKind::Assign, BindPattern::Assign(Box::new(AssignTarget::Index {
+                object: Box::new(convert_expr(&m.object)?),
+                index: Box::new(convert_expr(&m.expression)?),
+            }))))
+        }
         other => Err(format!("for Headsの未対応形式: {other:?}")),
-    }
-}
-
-/// 配列の代入ターゲット (`[a, b] = x` の左辺) を束縛パターンへ。
-fn convert_array_assign_target(
-    a: &oxc_ast::ast::ArrayAssignmentTarget<'_>,
-) -> Result<BindPattern, String> {
-    let mut items = Vec::new();
-    for el in a.elements.iter() {
-        match el {
-            Some(e) => items.push(Some(convert_assign_target_maybe_default(e)?)),
-            None => items.push(None),
-        }
-    }
-    if let Some(r) = &a.rest {
-        // rest は最後の要素。パターンごと ArrayRestPat に入れる。
-        let inner = convert_assign_target_pattern(&r.target)?;
-        items.push(Some(BindPattern::ArrayRestPat(Box::new(inner))));
-    }
-    Ok(BindPattern::Array(items))
-}
-
-/// オブジェクトの代入ターゲット (`{a, b: c} = x` の左辺) を束縛パターンへ。
-fn convert_object_assign_target(
-    o: &oxc_ast::ast::ObjectAssignmentTarget<'_>,
-) -> Result<BindPattern, String> {
-    use oxc_ast::ast::AssignmentTargetProperty;
-    let mut members = Vec::new();
-    for prop in &o.properties {
-        match prop {
-            // `{a}` / `{a = 1}`
-            AssignmentTargetProperty::AssignmentTargetPropertyIdentifier(p) => {
-                let inner = match &p.init {
-                    Some(e) => BindPattern::Default(
-                        Box::new(BindPattern::Ident(p.binding.name.to_string())),
-                        Box::new(convert_expr(e)?),
-                    ),
-                    None => BindPattern::Ident(p.binding.name.to_string()),
-                };
-                members.push(ObjectBindMember {
-                    property: Some(p.binding.name.to_string()),
-                    computed: None,
-                    target: inner,
-                    rest: false,
-                });
-            }
-            // `{k: v}` / `{k: v = 1}`
-            AssignmentTargetProperty::AssignmentTargetPropertyProperty(p) => {
-                let property = match &p.name {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(id) => Some(id.name.to_string()),
-                    oxc_ast::ast::PropertyKey::StringLiteral(s) => Some(s.value.to_string()),
-                    oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                        Some(crate::gc::number_to_index_key(n.value))
-                    }
-                    _ => None,
-                };
-                let computed = match &p.name {
-                    oxc_ast::ast::PropertyKey::StaticIdentifier(_)
-                    | oxc_ast::ast::PropertyKey::StringLiteral(_)
-                    | oxc_ast::ast::PropertyKey::NumericLiteral(_) => None,
-                    other => Some(Box::new(convert_expr_binding_key(other)?)),
-                };
-                members.push(ObjectBindMember {
-                    property,
-                    computed,
-                    target: convert_assign_target_maybe_default(&p.binding)?,
-                    rest: false,
-                });
-            }
-        }
-    }
-    if let Some(rest) = &o.rest {
-        match &rest.target {
-            oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => {
-                members.push(ObjectBindMember {
-                    property: Some(id.name.to_string()),
-                    computed: None,
-                    target: BindPattern::Ident(id.name.to_string()),
-                    rest: true,
-                });
-            }
-            _ => return Err("オブジェクト rest は識別子のみ対応".into()),
-        }
-    }
-    Ok(BindPattern::Object(members))
-}
-
-/// 代入ターゲット (宣言なしの `[a] = x` / `{a} = x` の左辺) を
-/// 束縛パターンへ変換する。メンバ代入 (`o.p` / `a[i]`) は未対応。
-fn convert_assign_target_pattern(
-    t: &oxc_ast::ast::AssignmentTarget<'_>,
-) -> Result<BindPattern, String> {
-    use oxc_ast::ast::AssignmentTarget;
-    match t {
-        AssignmentTarget::AssignmentTargetIdentifier(id) => {
-            Ok(BindPattern::Ident(id.name.to_string()))
-        }
-        AssignmentTarget::ArrayAssignmentTarget(a) => convert_array_assign_target(a),
-        AssignmentTarget::ObjectAssignmentTarget(o) => convert_object_assign_target(o),
-        // `for (o.p of x)` のようなメンバ代入は未対応。
-        other => Err(format!("代入ターゲット未対応: {other:?}")),
-    }
-}
-
-/// `a` または `a = 既定値` の形を束縛パターンへ。
-fn convert_assign_target_maybe_default(
-    t: &oxc_ast::ast::AssignmentTargetMaybeDefault<'_>,
-) -> Result<BindPattern, String> {
-    use oxc_ast::ast::AssignmentTargetMaybeDefault;
-    match t {
-        AssignmentTargetMaybeDefault::AssignmentTargetWithDefault(d) => {
-            // 既定値付き (`[a = 1] = x`)。左辺をパターンに、右辺を既定値にする。
-            let inner = convert_assign_target_pattern(&d.binding)?;
-            let default = convert_expr(&d.init)?;
-            Ok(BindPattern::Default(Box::new(inner), Box::new(default)))
-        }
-        AssignmentTargetMaybeDefault::ArrayAssignmentTarget(a) => convert_array_assign_target(a),
-        AssignmentTargetMaybeDefault::ObjectAssignmentTarget(o) => convert_object_assign_target(o),
-        AssignmentTargetMaybeDefault::AssignmentTargetIdentifier(id) => {
-            Ok(BindPattern::Ident(id.name.to_string()))
-        }
-        other => Err(format!("代入ターゲット未対応: {other:?}")),
     }
 }
 
@@ -1275,6 +805,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::NullLiteral(_) => Ok(Expr::Null),
         Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
         Expression::ParenthesizedExpression(p) => convert_expr(&p.expression),
+        // TS の型注釈・非null断言は実行時に消える (内側だけを残す)。
+        Expression::TSAsExpression(a) => convert_expr(&a.expression),
+        Expression::TSSatisfiesExpression(a) => convert_expr(&a.expression),
+        Expression::TSNonNullExpression(a) => convert_expr(&a.expression),
+        Expression::TSTypeAssertion(a) => convert_expr(&a.expression),
+        Expression::TSInstantiationExpression(a) => convert_expr(&a.expression),
         Expression::ChainExpression(c) => convert_chain(&c.expression),
         Expression::YieldExpression(y) => Ok(Expr::Yield {
             delegate: y.delegate,
@@ -1298,27 +834,15 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         }
         Expression::ThisExpression(_) => Ok(Expr::This),
         Expression::BinaryExpression(b) => {
-            let op = match b.operator {
-                oxc_ast::ast::BinaryOperator::Addition => BinOp::Add,
-                oxc_ast::ast::BinaryOperator::Subtraction => BinOp::Sub,
-                oxc_ast::ast::BinaryOperator::Multiplication => BinOp::Mul,
-                oxc_ast::ast::BinaryOperator::Division => BinOp::Div,
-                oxc_ast::ast::BinaryOperator::Equality => BinOp::Eq,
-                oxc_ast::ast::BinaryOperator::Inequality => BinOp::Ne,
-                oxc_ast::ast::BinaryOperator::StrictEquality => BinOp::StrictEq,
-                oxc_ast::ast::BinaryOperator::StrictInequality => BinOp::StrictNe,
-                oxc_ast::ast::BinaryOperator::LessThan => BinOp::Lt,
-                oxc_ast::ast::BinaryOperator::LessEqualThan => BinOp::Le,
-                oxc_ast::ast::BinaryOperator::GreaterThan => BinOp::Gt,
-                oxc_ast::ast::BinaryOperator::GreaterEqualThan => BinOp::Ge,
-                oxc_ast::ast::BinaryOperator::Remainder => BinOp::Remainder,
-                other => return Err(format!("未対応の二項演算子: {other:?}")),
-            };
+            let op = convert_bin_op(b.operator)?;
             Ok(Expr::Binary {
                 op,
                 left: Box::new(convert_expr(&b.left)?),
                 right: Box::new(convert_expr(&b.right)?),
             })
+        }
+        Expression::PrivateInExpression(_) => {
+            Err("private フィールドの in は未対応".into())
         }
         Expression::LogicalExpression(l) => {
             let op = match l.operator {
@@ -1429,8 +953,11 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let op = match u.operator {
                 oxc_ast::ast::UnaryOperator::LogicalNot => UnaryOp::Not,
                 oxc_ast::ast::UnaryOperator::UnaryNegation => UnaryOp::Neg,
+                oxc_ast::ast::UnaryOperator::UnaryPlus => UnaryOp::Plus,
                 oxc_ast::ast::UnaryOperator::Typeof => UnaryOp::Typeof,
-                other => return Err(format!("未対応の単項演算子: {other:?}")),
+                oxc_ast::ast::UnaryOperator::Void => UnaryOp::Void,
+                oxc_ast::ast::UnaryOperator::BitwiseNot => UnaryOp::BitNot,
+                oxc_ast::ast::UnaryOperator::Delete => UnaryOp::Delete,
             };
             Ok(Expr::Unary {
                 op,
@@ -1440,9 +967,17 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::ArrayExpression(a) => {
             let mut items = Vec::new();
             for el in a.elements.iter() {
-                match el.as_expression() {
-                    Some(e) => items.push(convert_expr(e)?),
-                    None => return Err("配列の穴(spread/elision)は未対応".into()),
+                match el {
+                    oxc_ast::ast::ArrayExpressionElement::Elision(_) => {
+                        items.push(ArrayElem::Hole)
+                    }
+                    oxc_ast::ast::ArrayExpressionElement::SpreadElement(s) => {
+                        items.push(ArrayElem::Spread(convert_expr(&s.argument)?))
+                    }
+                    other => match other.as_expression() {
+                        Some(e) => items.push(ArrayElem::Elem(convert_expr(e)?)),
+                        None => return Err("配列要素の未対応形式".into()),
+                    },
                 }
             }
             Ok(Expr::Array(items))
@@ -1458,18 +993,34 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let mut props = Vec::new();
             for p in &o.properties {
                 match p {
+                    oxc_ast::ast::ObjectPropertyKind::SpreadProperty(sp) => {
+                        props.push(ObjectProp::Spread(convert_expr(&sp.argument)?));
+                    }
                     oxc_ast::ast::ObjectPropertyKind::ObjectProperty(op) => {
+                        // getter/setter は値ではなくアクセサ (未対応)。
+                        if op.kind != oxc_ast::ast::PropertyKind::Init {
+                            return Err("getter/setter は未対応".into());
+                        }
                         let key = match &op.key {
                             oxc_ast::ast::PropertyKey::StaticIdentifier(id) => id.name.to_string(),
                             oxc_ast::ast::PropertyKey::StringLiteral(s) => s.value.to_string(),
                             oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
                                 crate::gc::number_to_index_key(n.value)
                             }
-                            _ => return Err("計算プロパティキーは未対応".into()),
+                            other => match other.as_expression() {
+                                Some(e) => {
+                                    // 計算キー `{[expr]: v}`。
+                                    props.push(ObjectProp::Computed(
+                                        convert_expr(e)?,
+                                        convert_expr(&op.value)?,
+                                    ));
+                                    continue;
+                                }
+                                None => return Err("未対応のプロパティキー".into()),
+                            },
                         };
                         props.push(ObjectProp::KeyValue(key, convert_expr(&op.value)?));
                     }
-                    _ => return Err("getter/setter/spread は未対応".into()),
                 }
             }
             Ok(Expr::Object(props))

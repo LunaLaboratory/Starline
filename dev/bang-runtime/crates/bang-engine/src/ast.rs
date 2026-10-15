@@ -126,6 +126,21 @@ pub enum BindPattern {
     Object(Vec<ObjectBindMember>),
     /// 既定値付き (`a = 1`)
     Default(Box<BindPattern>, Box<Expr>),
+    /// 束縛ではなく代入になる要素 (`[o.p] = v` / `[a[i]] = v` / `{x: o.p} = v`)。
+    /// 分割代入の対象は識別子に限らないため、場所 (place) をそのまま持つ。
+    /// (`AssignTarget` 側が `BindPattern` を抱えるため Box で循環を切る)
+    Assign(Box<AssignTarget>),
+}
+
+/// 配列リテラルの要素。穴 (elision) と展開 (spread) を区別する。
+#[derive(Debug, Clone, PartialEq)]
+pub enum ArrayElem {
+    /// 通常の要素
+    Elem(Expr),
+    /// `...expr` (配列・文字列・generator などを展開する)
+    Spread(Expr),
+    /// `[,,]` の穴。長さにのみ寄与し値は undefined。
+    Hole,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -183,8 +198,8 @@ pub enum Expr {
         callee: Box<Expr>,
         args: Vec<Expr>,
     },
-    /// 配列リテラル `[a, b]`
-    Array(Vec<Expr>),
+    /// 配列リテラル `[a, b]` / `[...xs]` / `[,,]`
+    Array(Vec<ArrayElem>),
     /// オブジェクトリテラル `{ a: 1 }`
     Object(Vec<ObjectProp>),
     /// テンプレートリテラル `` `a${x}b` ``
@@ -264,6 +279,22 @@ pub enum BinOp {
     StrictNe,
     /// `%`
     Remainder,
+    /// `&`
+    BitAnd,
+    /// `|`
+    BitOr,
+    /// `^`
+    BitXor,
+    /// `<<`
+    Shl,
+    /// `>>`
+    Shr,
+    /// `>>>`
+    UShr,
+    /// `x instanceof F` (プロトタイプ連鎖の所属判定)
+    Instanceof,
+    /// `k in obj` (プロパティ存在判定)
+    In,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -282,6 +313,14 @@ pub enum UnaryOp {
     Neg,
     /// `typeof`
     Typeof,
+    /// `void` (常に undefined を返す。副作用のため式は評価する)
+    Void,
+    /// `delete o.p` / `delete a[i]` (結果は真偽値)
+    Delete,
+    /// `+x` (数値への変換)
+    Plus,
+    /// `~x`
+    BitNot,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -298,6 +337,8 @@ pub enum ObjectProp {
     KeyValue(String, Expr),
     /// `[expr]: value`
     Computed(Expr, Expr),
+    /// `...expr` (オブジェクトの展開。後のキーが勝つ)
+    Spread(Expr),
 }
 
 #[derive(Debug, Clone, PartialEq)]

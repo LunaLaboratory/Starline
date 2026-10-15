@@ -1,7 +1,21 @@
 //! Bang内部AST → バイトコードへのコンパイラ。
 
-use crate::ast::{AssignTarget, BinOp, Expr, LogicOp, Stmt, SwitchCase, UnaryOp};
+use crate::ast::{ArrayElem, AssignTarget, BinOp, Expr, LogicOp, Stmt, SwitchCase, UnaryOp};
 use crate::vm::Op;
+
+// 分割代入の `BindPattern::Assign` (メンバ代入) 用のスクラッチスロット番号。
+// コンパイル順に単調増加で割り当てるため、入れ子でも衝突しない。
+thread_local! {
+    static SCRATCH_COUNTER: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+fn next_scratch() -> usize {
+    SCRATCH_COUNTER.with(|c| {
+        let n = c.get();
+        c.set(n + 1);
+        n
+    })
+}
 
 /// 式だけをコンパイルする (値が1つスタックに残る)。
 /// `eval("式")` で、その式の値を呼出結果にしたいとき使う。
@@ -415,6 +429,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         compile_expr(k, ops, loop_ctx)?;
                         compile_expr(v, ops, loop_ctx)?;
                     }
+                    crate::ast::ObjectProp::Spread(_) => {
+                        return Err("enum の spread は未対応".into());
+                    }
                 }
             }
             ops.push(Op::NewObject(props.len()));
@@ -728,6 +745,34 @@ fn compile_destructure(
             // (識別子のときと同じく、このパターンを分配して値を残す)
             compile_destructure(inner, ops, loop_ctx)?;
         }
+        BindPattern::Assign(target) => {
+            // `[o.p] = v` / `{k: a[i]} = v`: 束縛ではなく代入。
+            // 先頭の値をスクラッチへ退避し、代入先の式を評価してから書き戻す
+            // (JS の評価順: 値 → 参照の object/index → 代入)。
+            let slot = next_scratch();
+            ops.push(Op::Stash(slot));
+            match &**target {
+                AssignTarget::Member { object, property } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    ops.push(Op::PushKey(property.clone()));
+                }
+                AssignTarget::Index { object, index } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    compile_expr(index, ops, loop_ctx)?;
+                }
+                AssignTarget::Var(name) => {
+                    // `[x] = v` は Ident として来るはずだが、念のため対応する。
+                    ops.push(Op::Peek);
+                    ops.push(Op::StoreVar(name.clone()));
+                    return Ok(());
+                }
+                AssignTarget::Destructure(_) => {
+                    return Err("分割代入の入れ子への代入先は未対応".into());
+                }
+            }
+            ops.push(Op::Unstash(slot));
+            ops.push(Op::SetIndex);
+        }
         BindPattern::Object(members) => {
             for m in members {
                 if m.rest {
@@ -785,6 +830,34 @@ fn compile_update_member(
         }
         AssignTarget::Var(_) | AssignTarget::Destructure(_) => {
             return Err("変数の更新は Var 系で処理".into());
+        }
+    }
+    Ok(())
+}
+
+/// `delete o.p` / `delete a[i]` / `delete x`。
+/// プロパティ削除は実際に消し、真偽値を返す (JS と同じく識別子は消せない)。
+fn compile_delete(
+    expr: &Expr,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    match expr {
+        Expr::Member { object, property } => {
+            compile_expr(object, ops, loop_ctx)?;
+            ops.push(Op::PushKey(property.clone()));
+            ops.push(Op::DeleteProp);
+        }
+        Expr::Index { object, index } => {
+            compile_expr(object, ops, loop_ctx)?;
+            compile_expr(index, ops, loop_ctx)?;
+            ops.push(Op::DeleteProp);
+        }
+        // それ以外は評価するだけで true (仕様どおり)。
+        _ => {
+            compile_expr(expr, ops, loop_ctx)?;
+            ops.push(Op::Pop);
+            ops.push(Op::ConstBool(true));
         }
     }
     Ok(())
@@ -948,6 +1021,14 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 BinOp::StrictEq => Op::StrictEq,
                 BinOp::StrictNe => Op::StrictNe,
                 BinOp::Remainder => Op::Rem,
+                BinOp::BitAnd => Op::BitAnd,
+                BinOp::BitOr => Op::BitOr,
+                BinOp::BitXor => Op::BitXor,
+                BinOp::Shl => Op::Shl,
+                BinOp::Shr => Op::Shr,
+                BinOp::UShr => Op::UShr,
+                BinOp::Instanceof => Op::Instanceof,
+                BinOp::In => Op::In,
             });
         }
         Expr::Logical { op, left, right } => {
@@ -982,11 +1063,18 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
         }
         Expr::Unary { op, expr } => {
+            if matches!(op, UnaryOp::Delete) {
+                return compile_delete(expr, ops, loop_ctx);
+            }
             compile_expr(expr, ops, loop_ctx)?;
             ops.push(match op {
                 UnaryOp::Not => Op::Not,
                 UnaryOp::Neg => Op::Neg,
                 UnaryOp::Typeof => Op::Typeof,
+                UnaryOp::Void => Op::Void,
+                UnaryOp::Plus => Op::UnaryPlus,
+                UnaryOp::BitNot => Op::BitNot,
+                UnaryOp::Delete => unreachable!("delete は上で分岐済み"),
             });
         }
         Expr::Member { object, property } => {
@@ -999,11 +1087,33 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::GetIndex);
         }
         Expr::Call { callee, args } => {
-            compile_expr(callee, ops, loop_ctx)?;
-            for a in args {
-                compile_expr(a, ops, loop_ctx)?;
+            // メソッド呼出 (`o.m(...)` / `o[k](...)`) は receiver を this に束縛する。
+            match callee.as_ref() {
+                Expr::Member { object, property } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    ops.push(Op::GetMethod(property.clone()));
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::CallMethod(args.len()));
+                }
+                Expr::Index { object, index } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    compile_expr(index, ops, loop_ctx)?;
+                    ops.push(Op::GetMethodIndex);
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::CallMethod(args.len()));
+                }
+                other => {
+                    compile_expr(other, ops, loop_ctx)?;
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::Call(args.len()));
+                }
             }
-            ops.push(Op::Call(args.len()));
         }
         Expr::New { callee, args } => {
             compile_expr(callee, ops, loop_ctx)?;
@@ -1013,25 +1123,67 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::New(args.len()));
         }
         Expr::Array(items) => {
+            // 要素ごとに組立てることで spread / elision を同じ経路で扱う。
+            // スタック上に配列を置いたまま要素式を評価する (配列は GC の根)。
+            ops.push(Op::NewArray(0));
             for it in items {
-                compile_expr(it, ops, loop_ctx)?;
-            }
-            ops.push(Op::NewArray(items.len()));
-        }
-        Expr::Object(props) => {
-            for p in props {
-                match p {
-                    crate::ast::ObjectProp::KeyValue(k, v) => {
-                        ops.push(Op::PushKey(k.clone()));
-                        compile_expr(v, ops, loop_ctx)?;
+                match it {
+                    ArrayElem::Elem(e) => {
+                        compile_expr(e, ops, loop_ctx)?;
+                        ops.push(Op::ArrayAppend);
                     }
-                    crate::ast::ObjectProp::Computed(k, v) => {
-                        compile_expr(k, ops, loop_ctx)?;
-                        compile_expr(v, ops, loop_ctx)?;
+                    ArrayElem::Hole => {
+                        ops.push(Op::ConstUndefined);
+                        ops.push(Op::ArrayAppend);
+                    }
+                    ArrayElem::Spread(e) => {
+                        compile_expr(e, ops, loop_ctx)?;
+                        ops.push(Op::ArraySpread);
                     }
                 }
             }
-            ops.push(Op::NewObject(props.len()));
+        }
+        Expr::Object(props) => {
+            let has_spread = props
+                .iter()
+                .any(|p| matches!(p, crate::ast::ObjectProp::Spread(_)));
+            if !has_spread {
+                for p in props {
+                    match p {
+                        crate::ast::ObjectProp::KeyValue(k, v) => {
+                            ops.push(Op::PushKey(k.clone()));
+                            compile_expr(v, ops, loop_ctx)?;
+                        }
+                        crate::ast::ObjectProp::Computed(k, v) => {
+                            compile_expr(k, ops, loop_ctx)?;
+                            compile_expr(v, ops, loop_ctx)?;
+                        }
+                        crate::ast::ObjectProp::Spread(_) => unreachable!("spread 無しの分岐"),
+                    }
+                }
+                ops.push(Op::NewObject(props.len()));
+            } else {
+                // `{...a, b: 1}` は空オブジェクトへ順に足し込む。
+                ops.push(Op::NewObject(0));
+                for p in props {
+                    match p {
+                        crate::ast::ObjectProp::KeyValue(k, v) => {
+                            ops.push(Op::PushKey(k.clone()));
+                            compile_expr(v, ops, loop_ctx)?;
+                            ops.push(Op::ObjSet);
+                        }
+                        crate::ast::ObjectProp::Computed(k, v) => {
+                            compile_expr(k, ops, loop_ctx)?;
+                            compile_expr(v, ops, loop_ctx)?;
+                            ops.push(Op::ObjSet);
+                        }
+                        crate::ast::ObjectProp::Spread(e) => {
+                            compile_expr(e, ops, loop_ctx)?;
+                            ops.push(Op::ObjSpread);
+                        }
+                    }
+                }
+            }
         }
         Expr::OptionalMember { object, property } => {
             // `obj?.p`: obj が null/undefined なら undefined を返す。

@@ -42,11 +42,24 @@
 - 値スタック + フレームスタック。フレームは 命令列・IP・ローカル環境・レキシカル親スコープ連鎖 を持つ。
 - クロージャは生成時点のスコープ連鎖 (innermost → globals) を `Rc<RefCell<HashMap>>` で捕捉する。
 - 関数呼出は引数数を検証し不一致はエラー。`return` はスタック値を呼出元へ返す。
-- 未実装: this/apply/arguments、Promise/microtask ジョブキュー。
+- `this` 束縛: メソッド呼出 (`o.m()` / `o[k]()`) は `Op::GetMethod`/`Op::GetMethodIndex` +
+  `Op::CallMethod` で receiver を `this` にする。`f.call(thisArg, ...)` / `f.apply(thisArg, arr)`
+  は `Builtin::FuncCall`/`FuncApply` (do_call が特別扱い) で同じ束縛を行う。
+- 分割代入のメンバ代入先 (`[o.p] = v`) の一時退避は `Frame.scratch: HashMap<usize, Value>`
+  (`Op::Stash`/`Op::Unstash`)。コンパイラは順序どおり一意なスロット番号を割り当てる。
+- 未実装: arguments、Promise/microtask ジョブキュー。
 
 ## 6. オブジェクトモデル
 
-- プロトタイプチェーン、プロパティ記述子、Map/Set等を含む内部表現。
+- プロトタイプ連鎖 (実装済・近似): オブジェクトは任意フィールド `__proto__` を持つ。
+  関数の `prototype` は VM 側表 `fn_protos` (関数のヒープ idx → オブジェクト)、
+  `Object.prototype`/`Array.prototype`/`Error.prototype` 等は `builtin_protos` に保持する。
+  `__proto__` を持たないオブジェクトは `Object.prototype` を暗黙の親とし、
+  配列リテラルは `Array.prototype` を暗黙の親とする。
+- プロパティ参照は `get_member` がチェーンを辿る。未知のプロパティは `undefined`。
+  nullish への参照は catch 可能な `TypeError` (`get_member_checked`)。
+- `instanceof` は `F.prototype` から `__proto__` を辿って一致を判定する。
+- 未実装: プロパティ記述子 (getter/setter)、Map/Set 等。
 
 ## 7. GC
 
@@ -74,8 +87,16 @@
 ## 11. エラー・例外
 
 - 構文エラー/実行時エラー/Hostエラーの分類。JS例外への変換規則。
-- 実装済: `throw` と `try/catch` (catch パラメータ任意、finally は未実装 → パース時エラー)。捕捉されない例外は `Err` として返す。
-- 未実装: Error オブジェクト階層 (Error/TypeError 等)、プロパティ `message`。
+- 実装済: `throw` と `try/catch/finally` (catch パラメータ任意)。捕捉されない例外は `Err` として返す。
+- JS の意味論エラー (非関数呼出・非コンストラクタ `new`・不正なプロパティキー・
+  `instanceof` の右辺・nullish のプロパティ参照) は Rust の `Err` ではなく
+  catch 可能な JS 例外 (`Vm.exception`) として投げる。try/catch で捕捉できる。
+- Error 階層 (実装済): `Error` / `TypeError` / `RangeError` / `ReferenceError` /
+  `SyntaxError` / `EvalError` / `URIError`。各コンストラクタは `__call` を持ち
+  呼出・`new` の両方に対応する。プロトタイプは `Error.prototype` を親に持つため
+  `new TypeError() instanceof Error` が真。`name` / `message` を持ち、
+  文字列化は `Name: message`。
+- 未実装: スタックトレース、AggregateError、cause。
 
 ## 12.5 Generator (`function*` / `yield` / `yield*`)
 
