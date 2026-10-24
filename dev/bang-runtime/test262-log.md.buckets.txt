@@ -1,0 +1,63 @@
+total fails: 246
+   52  N !== N ()
+   21  getter/setter は未対応
+   11  TestNError: This code is unreachable (following `yield` statement).
+   10  rest の対象は配列が必要
+    8  inside !== outside ()
+    8  ClassExpression(Class { span: Span { start: N, end: N }, node_id: Cell
+    8  undefined !== null ()
+    6  getter/setter ディスクリプタは未対応
+    6  UintNArray
+    6  IntNArray
+    6  arguments
+    6  N !== null ()
+    5  WithStatement(WithStatement { span: Span { start: N, end: N }, node_id
+    5  Map
+    5  Set
+    4  (no bang error)
+    4  N !== N (Value is retrieved)
+    4  FloatNArray
+    4  TypeError: undefined is not a function
+    4  TypeError: [object] is not a function
+    3  outside !== inside ()
+    3  __in__do__before__break
+    3  exN
+    3  y
+    3  TestNError: This code is unreachable (within `try` block)
+    3  スタック不足
+    2  LABELN
+    2  x
+    2  TestNError: #N.N: "finally" block must be evaluated
+    2  undefined !== N ()
+    2  function !== N ()
+    2  N !== N (`f[N]()` returns `N`)
+    2  UintNClampedArray
+    2  outer
+    2  undefined !== f ()
+    1  N !== N (The value of `count` is `N`)
+    1  TestNError: #N: new false in expression is evaluated to true
+    1  __func
+    1  TestNError: #N.N: new false in expression is evaluated to true
+    1  TestNError: #N: SwitchTest(N) === N. Actual:  SwitchTest(N) ===N
+    1  parseInt
+    1  __in__while
+    1  TestNError: #N: The "while" statement is evaluated as described in the
+    1  f
+    1  TestNError: This code should be unreacheable
+    1  try !== finally (N: try Return, catch Return, finally Return; Completi
+    1  someValue
+    1  e instanceof ReferenceError
+    1  ClassDeclaration(Class { span: Span { start: N, end: N }, node_id: Cel
+    1  isNaN
+    1  TestNError: #N.N: Exception has DontDelete property
+    1  second !== first ()
+    1  未対応の変数種別
+    1  number !== undefined (binding is block-scoped)
+    1  � !== �dN ()
+    1  Proxy
+    1  Obj(N)
+    1  Undefined
+    1  TypeError: Cannot read properties of undefined (reading 'X')
+    1  TestNError: #N: innerX === N. Actual: N
+    1  TestNError: #N: innerX === undefined. Actual: N
+    1  TestNError: #N: __e = Math.E; Math.E = N; Math.E === __e. Actual: N
