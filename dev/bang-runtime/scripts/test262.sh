@@ -83,7 +83,7 @@ for dir in $TEST262_DIRS; do
     else
       if [ $rc -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "- FAIL $name: $(echo "$out" | head -1)" >> "$report"; fi
     fi
-  done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/projects/software/null)
+  done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)
 done
 
 {

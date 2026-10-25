@@ -1524,3 +1524,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - baseline 再検証: `cargo test --quiet` で 145+3+1+18+10 = 180 green（lib145/capi3/fib1/parse18/ts10）。
 - baseline Test262: 997 pass / 238 fail / 485 skip (handoff 記録値)。
 - 次の着手候補 (優先度順): (1) rest iterable 10件 (iterator close 対応が必要), (2) undefined!==null 8件, (3) generator unreachable 11件, (4) getter/setter, (5) ClassExpression, (6) arguments。
+
+
+## 2026/10/26/(utc)/02/10/30 [hotaru](v1) 初期セットアップ・handoff 復帰
+
+- [kaede](v6) の引き継ぎ。worktree runtime へセッション移動、固有名 hotaru (v1) を agentslist / agents/list/hotaru.md / .agents/memory/hotaru.md に登録。
+- 状態復旧: git log 最新 292b589 (marker: worktree repair complete) を確認、git status clean。
+- baseline 再検証予定: cargo test 180 green / Test262 997 pass / 238 fail / 485 skip (handoff 記録値)。
+- 次の着手候補 (優先度順): (1) rest iterable 10件, (2) undefined!==null 8件, (3) generator unreachable 11件, (4) getter/setter, (5) ClassExpression, (6) arguments。
