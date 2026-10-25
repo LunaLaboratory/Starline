@@ -294,6 +294,7 @@ pub fn display_host_value(v: &Value) -> String {    match v {
 enum IterState {
     Keys(std::vec::IntoIter<String>),
     Values(std::vec::IntoIter<Value>),
+    Iter(DestrIter),
 }
 
 impl IterState {
@@ -301,6 +302,7 @@ impl IterState {
         match self {
             IterState::Keys(it) => it.next().map(|k| Value::StrHost(k)),
             IterState::Values(it) => it.next(),
+            IterState::Iter(_) => None,
         }
     }
 }
@@ -1150,11 +1152,28 @@ impl<H: Host> Vm<H> {
                 }
                 Op::ForOfInit => {
                     let target = self.stack.pop().ok_or("スタック不足")?;
-                    let values = self.iterate_values(&target)?;
-                    self.forin.push(IterState::Values(values.into_iter()));
+                    // generator は遅延反復 (pull) して break/return 時に
+                    // 後続コードを実行しないようにする。
+                    if self.gen_id_of(&target).is_some() {
+                        let return_fn = self.get_member(&target, &Value::StrHost("return".to_string())).ok();
+                        let it = DestrIter {
+                            kind: DestrIterKind::IterObj { iter: target, return_fn },
+                            done: false,
+                        };
+                        self.forin.push(IterState::Iter(it));
+                    } else {
+                        let values = self.iterate_values(&target)?;
+                        self.forin.push(IterState::Values(values.into_iter()));
+                    }
                 }
                 Op::ForOfNext => {
-                    let next = self.forin.last_mut().and_then(|it| it.next());
+                    let mut it_state = self.forin.pop().ok_or("反復子不足")?;
+                    let next = match &mut it_state {
+                        IterState::Keys(it) => it.next().map(|k| Value::StrHost(k)),
+                        IterState::Values(it) => it.next(),
+                        IterState::Iter(di) => self.for_of_iter_next(di)?,
+                    };
+                    self.forin.push(it_state);
                     let flag = next.is_some();
                     let v = match next {
                         Some(v) => v,
@@ -1164,7 +1183,13 @@ impl<H: Host> Vm<H> {
                     self.stack.push(Value::Bool(flag));
                 }
                 Op::ForOfEnd => {
-                    self.forin.pop();
+                    if let Some(it_state) = self.forin.pop() {
+                        if let IterState::Iter(mut di) = it_state {
+                            if !di.done {
+                                let _ = self.close_destr_iter(&mut di);
+                            }
+                        }
+                    }
                 }
                 Op::PushHandler(ip) => {
                     let slen = self.stack.len();
@@ -2434,6 +2459,44 @@ impl<H: Host> Vm<H> {
                     }
                 }
                 Ok(())
+            }
+        }
+    }
+
+    /// for-of 用の遅延反復子から次の値を取り出す (done なら None)。
+    fn for_of_iter_next(&mut self, it: &mut DestrIter) -> Result<Option<Value>, String> {
+        if it.done {
+            return Ok(None);
+        }
+        match &mut it.kind {
+            DestrIterKind::Indexed { items, pos } => {
+                if *pos < items.len() {
+                    let v = items[*pos].clone();
+                    *pos += 1;
+                    Ok(Some(v))
+                } else {
+                    it.done = true;
+                    Ok(None)
+                }
+            }
+            DestrIterKind::IterObj { iter, return_fn: _ } => {
+                let iter_clone = iter.clone();
+                let next_fn_key = Value::StrHost("next".to_string());
+                let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
+                let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
+                    Ok(Value::Bool(b)) => b,
+                    _ => false,
+                };
+                if done {
+                    it.done = true;
+                    Ok(None)
+                } else {
+                    let val = self
+                        .get_member(&res, &Value::StrHost("value".to_string()))
+                        .unwrap_or(Value::Undefined);
+                    Ok(Some(val))
+                }
             }
         }
     }
