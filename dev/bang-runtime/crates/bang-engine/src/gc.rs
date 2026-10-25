@@ -63,6 +63,8 @@ pub enum Builtin {
     Eval,
     /// generator の `.next()`。
     GeneratorNext,
+    /// generator の `.return()`。
+    GeneratorReturn,
     /// Test262用: `assert` オブジェクトのメソッド。
     AssertCall,
     AssertSameValue,
@@ -133,7 +135,7 @@ impl Builtin {
             | Builtin::StrSplit => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
             Builtin::ProcessExit => "process",
-            Builtin::GeneratorNext => "generator",
+            Builtin::GeneratorNext | Builtin::GeneratorReturn => "generator",
             Builtin::Eval => "eval",
             Builtin::AssertCall
             | Builtin::AssertSameValue
@@ -177,6 +179,7 @@ impl Builtin {
             Builtin::FsWriteFile => "writeFile",
             Builtin::ProcessExit => "exit",
             Builtin::GeneratorNext => "next",
+            Builtin::GeneratorReturn => "return",
             Builtin::Eval => "eval",
             Builtin::AssertCall => "__call",
             Builtin::AssertSameValue => "sameValue",

@@ -577,3 +577,8 @@
 ## 2026/10/26/(utc+9)/02/48/00 [hotaru](agents/list/hotaru.md)
 - materialize_iterable に一般 iterable 駆動 + sync_call_value を追加 (vm.rs)
 - cargo test 177 green / Test262 1011 pass / 224 fail / 485 skip (per-dir 集計)
+
+## 2026/10/26/(utc+9)/05/00/00 [sango](v1)
+
+- cargo build/test: ok (177 green)
+- test262: 1044 pass / 191 fail / 485 skip

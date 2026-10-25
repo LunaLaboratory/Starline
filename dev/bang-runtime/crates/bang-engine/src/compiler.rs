@@ -785,39 +785,88 @@ fn compile_destructure(
         }
         BindPattern::Array(items) => {
             // 空の配列パターン `[ ]` は何も束縛しないので、右辺の反復子を
-            // 進めない (仕様: Return NormalCompletion(empty))。Materialize を
-            // 呼ばないことで generator を駆動しない。
+            // 進めない (仕様: Return NormalCompletion(empty))。
             if items.is_empty() {
                 return Ok(());
             }
-            // 反復可能な値 (文字列・generator) を配列へ正規化してから分配する。
-            // 代入式の値は元の右辺値のままにする必要があるので、
-            // 元の値を残したまま複製を正規化してスタック先頭に置く。
-            // (この腕の末尾で複製を Pop する)
-            ops.push(Op::Peek);
-            ops.push(Op::Materialize);
-            for (i, item) in items.iter().enumerate() {
-                let Some(p) = item else { continue };
+            // 遅延反復子を初期化する (値はスタックに残す)。
+            ops.push(Op::DestrArrayInit);
+            for item in items.iter() {
+                let Some(p) = item else {
+                    // elision: 要素を1つ消費して捨てる。
+                    ops.push(Op::DestrNext);
+                    ops.push(Op::Pop);
+                    continue;
+                };
                 match p {
-                    // rest は残り全部を切り出して束縛する。
-                    // (パターンが来る場合も SliceFrom で配列にしてから分配する)
-                    BindPattern::ArrayRest(_) | BindPattern::ArrayRestPat(_) => {
-                        ops.push(Op::Peek);
-                        ops.push(Op::SliceFrom(i));
+                    // rest: 残りを配列として集めてから束縛する。
+                    BindPattern::ArrayRest(_) => {
+                        ops.push(Op::DestrRest);
+                        compile_destructure(p, ops, loop_ctx)?;
+                        ops.push(Op::Pop);
+                    }
+                    // rest に Assign ターゲットが来る場合: 収集前に参照評価を行う。
+                    BindPattern::ArrayRestPat(boxed) if matches!(boxed.as_ref(), BindPattern::Assign(_)) => {
+                        if let BindPattern::Assign(target) = boxed.as_ref() {
+                            use crate::ast::AssignTarget;
+                            match target.as_ref() {
+                                AssignTarget::Member { object, property } => {
+                                    let slot_obj = next_scratch();
+                                    let slot_key = next_scratch();
+                                    let slot_val = next_scratch();
+                                    compile_expr(object, ops, loop_ctx)?;
+                                    ops.push(Op::PushKey(property.clone()));
+                                    ops.push(Op::Stash(slot_key));
+                                    ops.push(Op::Stash(slot_obj));
+                                    ops.push(Op::DestrRest);
+                                    ops.push(Op::Stash(slot_val));
+                                    ops.push(Op::Unstash(slot_obj));
+                                    ops.push(Op::Unstash(slot_key));
+                                    ops.push(Op::Unstash(slot_val));
+                                    ops.push(Op::SetIndex);
+                                    ops.push(Op::Pop);
+                                }
+                                AssignTarget::Index { object, index } => {
+                                    let slot_obj = next_scratch();
+                                    let slot_key = next_scratch();
+                                    let slot_val = next_scratch();
+                                    compile_expr(object, ops, loop_ctx)?;
+                                    compile_expr(index, ops, loop_ctx)?;
+                                    ops.push(Op::Stash(slot_key));
+                                    ops.push(Op::Stash(slot_obj));
+                                    ops.push(Op::DestrRest);
+                                    ops.push(Op::Stash(slot_val));
+                                    ops.push(Op::Unstash(slot_obj));
+                                    ops.push(Op::Unstash(slot_key));
+                                    ops.push(Op::Unstash(slot_val));
+                                    ops.push(Op::SetIndex);
+                                    ops.push(Op::Pop);
+                                }
+                                AssignTarget::Var(name) => {
+                                    ops.push(Op::DestrRest);
+                                    ops.push(Op::Peek);
+                                    ops.push(Op::StoreVar(name.clone()));
+                                    ops.push(Op::Pop);
+                                }
+                                AssignTarget::Destructure(_) => {
+                                    return Err("分割代入の入れ子への代入先は未対応".into());
+                                }
+                            }
+                        }
+                    }
+                    BindPattern::ArrayRestPat(_) => {
+                        ops.push(Op::DestrRest);
                         compile_destructure(p, ops, loop_ctx)?;
                         ops.push(Op::Pop);
                     }
                     _ => {
-                        ops.push(Op::Peek);
-                        ops.push(Op::PushKey(i.to_string()));
-                        ops.push(Op::GetIndexDirect);
+                        ops.push(Op::DestrNext);
                         compile_destructure(p, ops, loop_ctx)?;
                         ops.push(Op::Pop);
                     }
                 }
             }
-            // 正規化した複製を捨て、元の右辺値を先頭に残す。
-            ops.push(Op::Pop);
+            ops.push(Op::DestrArrayEnd);
         }
         BindPattern::ArrayRest(name) => {
             // 単独の rest (SliceFrom で切り出し済みの値を束縛)。

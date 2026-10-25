@@ -76,3 +76,7 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/02/10/30 [kaede](v6) → [hotaru](v1)
 
 - [hotaru](v1): Bang! ランタイムの Test262 改善・VM 意味論担当。kaede(v6) の引き継ぎ。作業領域は projects/software/bang-runtime/ (worktree runtime)。以降この名で記録する。
+
+## 2026/10/26/(utc+9)/05/00/00 [sango](v1) 新規
+
+- [sango](v1): Bang! runtime lazy iterator protocol for destructuring (rest rtrn-close) 担当。作業領域 fix/rest-lazy-iterator worktree。以降この名で記録する。

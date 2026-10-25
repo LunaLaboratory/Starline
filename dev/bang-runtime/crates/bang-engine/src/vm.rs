@@ -145,6 +145,14 @@ pub enum Op {
     Materialize,
     /// 分割代入用: 配列の from 以降を切り出す (rest 用)。
     SliceFrom(usize),
+    /// 分割代入 (配列): 反復可能な値から遅延反復子を初期化する (値は残す)。
+    DestrArrayInit,
+    /// 分割代入 (配列): 反復子から次の値を取り出す (値と done を反映)。
+    DestrNext,
+    /// 分割代入 (配列): 残りの要素を配列として集める (rest 用)。
+    DestrRest,
+    /// 分割代入 (配列): 反復子をフレームから解放する。
+    DestrArrayEnd,
     /// 分割代入用: オブジェクトから指定キーを除いたコピーを作る (rest 用)。
     ObjectRest(Vec<String>),
     /// 分割代入用: [obj, key] の形で要素を読む (obj はそのまま残す)。
@@ -296,6 +304,18 @@ impl IterState {
 }
 
 #[derive(Clone)]
+enum DestrIterKind {
+    Indexed { items: Vec<Value>, pos: usize },
+    IterObj { iter: Value, return_fn: Option<Value> },
+}
+
+#[derive(Clone)]
+struct DestrIter {
+    kind: DestrIterKind,
+    done: bool,
+}
+
+#[derive(Clone)]
 struct Frame {
     code: Rc<Vec<Op>>,
     ip: usize,
@@ -312,6 +332,7 @@ struct Frame {
     /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
     /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
     scratch: HashMap<usize, Value>,
+    destructure_iters: Vec<DestrIter>,
 }
 
 /// generator の本体。
@@ -699,6 +720,7 @@ impl<H: Host> Vm<H> {
             construct_this: None,
             gen_id: None,
             scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
@@ -802,6 +824,30 @@ impl<H: Host> Vm<H> {
                     };
                     let rv = self.heap.alloc_arr(rest);
                     self.stack.push(rv);
+                }
+
+                // 分割代入 (配列): 遅延反復子を初期化する (値は残す)。
+                Op::DestrArrayInit => {
+                    let v = self.stack.last().ok_or("スタック不足")?.clone();
+                    let it = self.make_destr_iter(&v)?;
+                    let fr = self.frames.last_mut().ok_or("フレーム不足")?;
+                    fr.destructure_iters.push(it);
+                }
+                // 分割代入 (配列): 反復子から次の値を取り出す。
+                Op::DestrNext => {
+                    let val = self.destr_next_value()?;
+                    self.stack.push(val);
+                }
+                // 分割代入 (配列): 残りの要素を配列として集める (rest 用)。
+                Op::DestrRest => {
+                    let arr = self.destr_collect_rest()?;
+                    self.stack.push(arr);
+                }
+                // 分割代入 (配列): 反復子を解放する。
+                Op::DestrArrayEnd => {
+                    let fr = self.frames.last_mut().ok_or("フレーム不足")?;
+                    let mut it = fr.destructure_iters.pop().ok_or("反復子不足")?;
+                    self.close_destr_iter(&mut it)?;
                 }
                 // 分割代入: 指定キーを除いたオブジェクトのコピーを作る。
                 Op::ObjectRest(exclude) => {
@@ -1365,19 +1411,39 @@ impl<H: Host> Vm<H> {
     /// 例外を unwind する。catch できればスタックへ積んで再開、できなければ false。
     fn unwind_exception(&mut self) -> bool {
         let exc = self.exception.clone().unwrap_or(Value::Undefined);
-        while let Some(fr) = self.frames.last_mut() {
-            if let Some((ip, stack_len, cdepth)) = fr.handlers.pop() {
-                self.stack.truncate(stack_len);
-                // finally 本体の値退避が例外で中断された分を戻す。
-                self.completion_stack.truncate(cdepth);
-                self.exception = None;
-                self.caught_stack.push(exc.clone());
-                self.stack.push(exc);
-                fr.ip = ip;
+        while !self.frames.is_empty() {
+            // 分割代入 (配列) の遅延反復子を閉じる (abnormal completion)。
+            let mut iters = Vec::new();
+            {
+                if let Some(fr) = self.frames.last_mut() {
+                    iters = std::mem::take(&mut fr.destructure_iters);
+                }
+            }
+            for it in iters.iter_mut() {
+                let _ = self.close_destr_iter(it);
+            }
+            // ハンドラがあるか確認する。
+            let handler = {
+                if let Some(fr) = self.frames.last_mut() {
+                    fr.handlers.pop()
+                } else {
+                    None
+                }
+            };
+            if let Some((ip, stack_len, cdepth)) = handler {
+                if let Some(fr) = self.frames.last_mut() {
+                    self.stack.truncate(stack_len);
+                    self.completion_stack.truncate(cdepth);
+                    self.exception = None;
+                    self.caught_stack.push(exc.clone());
+                    self.stack.push(exc);
+                    fr.ip = ip;
+                }
                 return true;
             }
             // generator 実行中に例外が外へ抜けた場合、その generator は完了扱いにする。
-            if let Some(gid) = fr.gen_id {
+            let gen_id = self.frames.last().and_then(|f| f.gen_id);
+            if let Some(gid) = gen_id {
                 if let Some(st) = self.generators.get_mut(&gid) {
                     st.done = true;
                     st.frame = None;
@@ -1472,6 +1538,11 @@ impl<H: Host> Vm<H> {
                 if name == "next" {
                     if let Some(Value::Number(_)) = fields.get("__gen") {
                         return Ok(Value::Method(Builtin::GeneratorNext, Box::new(obj.clone())));
+                    }
+                }
+                if name == "return" {
+                    if let Some(Value::Number(_)) = fields.get("__gen") {
+                        return Ok(Value::Method(Builtin::GeneratorReturn, Box::new(obj.clone())));
                     }
                 }
                 if let Some(v) = fields.get(&name) {
@@ -1675,7 +1746,7 @@ impl<H: Host> Vm<H> {
 
     /// 引数を env に束縛する。足りない分は undefined (JS の既定動作)。
     /// 余った分は無視する (`arguments` は未対応)。
-    fn bind_params(params: &[String], args: &[Value]) -> Env {
+    fn bind_params(params: &[String], args: &[Value], arguments: Value) -> Env {
         let env = new_env();
         {
             let mut m = env.borrow_mut();
@@ -1683,6 +1754,7 @@ impl<H: Host> Vm<H> {
                 let v = args.get(i).cloned().unwrap_or(Value::Undefined);
                 m.insert(p.clone(), v);
             }
+            m.insert("arguments".to_string(), arguments);
         }
         env
     }
@@ -1720,7 +1792,8 @@ impl<H: Host> Vm<H> {
                 if data.is_generator {
                     return self.call_generator(data.clone(), args);
                 }
-                let env = Self::bind_params(&data.params, &args);
+                let arguments = self.heap.alloc_arr(args.clone());
+                let env = Self::bind_params(&data.params, &args, arguments);
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -1730,6 +1803,7 @@ impl<H: Host> Vm<H> {
                     gen_id: None,
                     construct_this: None,
                     scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
                 });
                 Ok(())
             }
@@ -1746,6 +1820,12 @@ impl<H: Host> Vm<H> {
     fn invoke_method(&mut self, b: Builtin, recv: Value, args: Vec<Value>) -> Result<(), String> {
         if b == Builtin::GeneratorNext {
             if let Some(v) = self.generator_next(recv, &args)? {
+                self.stack.push(v);
+            }
+            return Ok(());
+        }
+        if b == Builtin::GeneratorReturn {
+            if let Some(v) = self.generator_return(recv, &args)? {
                 self.stack.push(v);
             }
             return Ok(());
@@ -1784,7 +1864,8 @@ impl<H: Host> Vm<H> {
                 if data.is_generator {
                     return self.call_generator(data.clone(), args);
                 }
-                let env = Self::bind_params(&data.params, &args);
+                let arguments = self.heap.alloc_arr(args.clone());
+                let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut().insert("this".to_string(), this);
                 self.frames.push(Frame {
                     code: data.code.clone(),
@@ -1795,6 +1876,7 @@ impl<H: Host> Vm<H> {
                     gen_id: None,
                     construct_this: None,
                     scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
                 });
                 Ok(())
             }
@@ -1965,7 +2047,8 @@ impl<H: Host> Vm<H> {
                         }
                     }
                 }
-                let env = Self::bind_params(&data.params, &args);
+                let arguments = self.heap.alloc_arr(args.clone());
+                let env = Self::bind_params(&data.params, &args, arguments);
                 {
                     let mut m = env.borrow_mut();
                     m.insert("this".to_string(), this_obj.clone());
@@ -1979,6 +2062,7 @@ impl<H: Host> Vm<H> {
                     gen_id: None,
                     construct_this: Some(this_obj),
                     scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
                 });
                 Ok(())
             }
@@ -2147,7 +2231,6 @@ impl<H: Host> Vm<H> {
                         let return_fn_key = Value::StrHost("return".to_string());
                         let return_fn = self.get_member(&iter_obj, &return_fn_key).ok();
                         let mut out = Vec::new();
-                        let mut closed = false;
                         loop {
                             let next_result = match &next_fn {
                                 Some(nf) if !matches!(nf, Value::Undefined | Value::Null) => {
@@ -2174,17 +2257,14 @@ impl<H: Host> Vm<H> {
                                 }
                                 Err(e) => {
                                     // 例外時: iterator を close する。
-                                    if !closed {
-                                        if let Some(rf) = &return_fn {
-                                            if !matches!(rf, Value::Undefined | Value::Null) {
-                                                let _ = self.sync_call_value(
-                                                    rf.clone(),
-                                                    iter_obj.clone(),
-                                                    Vec::new(),
-                                                );
-                                            }
+                                    if let Some(rf) = &return_fn {
+                                        if !matches!(rf, Value::Undefined | Value::Null) {
+                                            let _ = self.sync_call_value(
+                                                rf.clone(),
+                                                iter_obj.clone(),
+                                                Vec::new(),
+                                            );
                                         }
-                                        closed = true;
                                     }
                                     return Err(e);
                                 }
@@ -2196,6 +2276,155 @@ impl<H: Host> Vm<H> {
                 Ok(v)
             },
             _ => Ok(v),
+        }
+    }
+
+    /// 分割代入 (配列) 用の遅延反復子を作る。
+    fn make_destr_iter(&mut self, v: &Value) -> Result<DestrIter, String> {
+        match v {
+            Value::Arr(_) => {
+                let items = self.heap.as_array(v).unwrap_or_default();
+                Ok(DestrIter { kind: DestrIterKind::Indexed { items, pos: 0 }, done: false })
+            }
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = match v {
+                    Value::StrHost(s) => s.clone(),
+                    _ => self.heap.get_str(v).unwrap_or("").to_string(),
+                };
+                let items: Vec<Value> = s.chars().map(|c| self.heap.alloc_str(&c.to_string())).collect();
+                Ok(DestrIter { kind: DestrIterKind::Indexed { items, pos: 0 }, done: false })
+            }
+            Value::Obj(_) => {
+                // generator オブジェクト。
+                if self.gen_id_of(v).is_some() {
+                    let return_fn = self.get_member(v, &Value::StrHost("return".to_string())).ok();
+                    return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: v.clone(), return_fn }, done: false });
+                }
+                // 一般 iterable: Symbol.iterator を呼んで iterator を取得する。
+                let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
+                let factory = self.get_member(v, &sym_key).ok();
+                if let Some(f) = factory {
+                    if !matches!(f, Value::Undefined | Value::Null) {
+                        let iter_obj = self.sync_call_value(f, v.clone(), Vec::new())?;
+                        let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
+                        return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, return_fn }, done: false });
+                    }
+                }
+                // 反復不可: そのままインデックスアクセスできる値として扱う (従来互換)。
+                Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true })
+            }
+            _ => Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true }),
+        }
+    }
+
+    /// 反復子から次の値を取り出す (done を更新)。
+    fn destr_next_value(&mut self) -> Result<Value, String> {
+        let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+        let mut it = self.frames[fi].destructure_iters.last().cloned().ok_or("反復子不足")?;
+        if it.done {
+            return Ok(Value::Undefined);
+        }
+        let val = match &mut it.kind {
+            DestrIterKind::Indexed { items, pos } => {
+                if *pos < items.len() {
+                    let v = items[*pos].clone();
+                    *pos += 1;
+                    v
+                } else {
+                    it.done = true;
+                    Value::Undefined
+                }
+            }
+            DestrIterKind::IterObj { iter, return_fn: _ } => {
+                let iter_clone = iter.clone();
+                let next_fn_key = Value::StrHost("next".to_string());
+                let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
+                let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
+                    Ok(Value::Bool(b)) => b,
+                    _ => false,
+                };
+                if done {
+                    it.done = true;
+                    Value::Undefined
+                } else {
+                    self.get_member(&res, &Value::StrHost("value".to_string())).unwrap_or(Value::Undefined)
+                }
+            }
+        };
+        // write back
+        let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+        if let Some(slot) = self.frames[fi].destructure_iters.last_mut() {
+            *slot = it;
+        }
+        Ok(val)
+    }
+
+    /// 残りの要素を配列として集める (rest 用)。done になるまで回す。
+    fn destr_collect_rest(&mut self) -> Result<Value, String> {
+        let mut out = Vec::new();
+        loop {
+            let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+            let mut it = self.frames[fi].destructure_iters.last().cloned().ok_or("反復子不足")?;
+            if it.done {
+                break;
+            }
+            match &mut it.kind {
+                DestrIterKind::Indexed { items, pos } => {
+                    if *pos < items.len() {
+                        out.push(items[*pos].clone());
+                        *pos += 1;
+                    } else {
+                        it.done = true;
+                    }
+                }
+                DestrIterKind::IterObj { iter, return_fn: _ } => {
+                    let iter_clone = iter.clone();
+                    let next_fn_key = Value::StrHost("next".to_string());
+                    let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                    let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
+                    let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
+                        Ok(Value::Bool(b)) => b,
+                        _ => false,
+                    };
+                    if done {
+                        it.done = true;
+                    } else {
+                        let val = self.get_member(&res, &Value::StrHost("value".to_string())).unwrap_or(Value::Undefined);
+                        out.push(val);
+                    }
+                }
+            }
+            let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+            if let Some(slot) = self.frames[fi].destructure_iters.last_mut() {
+                *slot = it;
+            }
+            // done 判定。
+            let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+            let it = self.frames[fi].destructure_iters.last().ok_or("反復子不足")?;
+            if it.done {
+                break;
+            }
+        }
+        Ok(self.heap.alloc_arr(out))
+    }
+
+    /// 反復子を閉じる (abnormal completion 時)。
+    fn close_destr_iter(&mut self, it: &mut DestrIter) -> Result<(), String> {
+        if it.done {
+            return Ok(());
+        }
+        it.done = true;
+        match &it.kind {
+            DestrIterKind::Indexed { .. } => Ok(()),
+            DestrIterKind::IterObj { iter, return_fn } => {
+                if let Some(rf) = return_fn {
+                    if !matches!(rf, Value::Undefined | Value::Null) {
+                        let _ = self.sync_call_value(rf.clone(), iter.clone(), Vec::new());
+                    }
+                }
+                Ok(())
+            }
         }
     }
 
@@ -2246,6 +2475,45 @@ impl<H: Host> Vm<H> {
             out.push(value);
         }
         Ok(out)
+    }
+
+    /// generator の `.return()`。中断中なら反復子を閉じて完了させる。
+    fn generator_return(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
+        let id = self.gen_id_of(&recv).ok_or("return は generator にのみ対応")?;
+        let v = args.first().cloned().unwrap_or(Value::Undefined);
+        let already_done = self.generators.get(&id).map(|st| st.done).unwrap_or(true);
+        if already_done {
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.done = true;
+            }
+            return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
+        }
+        // 実行中のフレームがあれば反復子を閉じる。
+        let mut running_iters: Vec<DestrIter> = Vec::new();
+        for fr in self.frames.iter_mut() {
+            if fr.gen_id == Some(id) {
+                running_iters.extend(std::mem::take(&mut fr.destructure_iters));
+            }
+        }
+        for it in running_iters.iter_mut() {
+            let _ = self.close_destr_iter(it);
+        }
+        // 中断状態のフレームがあれば反復子を閉じる。
+        let mut saved_iters: Vec<DestrIter> = Vec::new();
+        if let Some(st) = self.generators.get_mut(&id) {
+            if let Some(fr) = st.frame.as_mut() {
+                saved_iters = std::mem::take(&mut fr.destructure_iters);
+            }
+        }
+        for it in saved_iters.iter_mut() {
+            let _ = self.close_destr_iter(it);
+        }
+        if let Some(st) = self.generators.get_mut(&id) {
+            st.done = true;
+            st.frame = None;
+            st.stack_seg.clear();
+        }
+        Ok(Some(self.gen_result_obj(v, true)?))
     }
 
     /// generator を1ステップ実行して (value, done) を返す。
@@ -2363,7 +2631,8 @@ impl<H: Host> Vm<H> {
             .get(&id)
             .map(|st| st.args.clone())
             .unwrap_or_default();
-        let env = Self::bind_params(&func.params, &args);
+        let arguments = self.heap.alloc_arr(args.clone());
+        let env = Self::bind_params(&func.params, &args, arguments);
         let frame = Frame {
             code: func.code.clone(),
             ip: 0,
@@ -2373,6 +2642,7 @@ impl<H: Host> Vm<H> {
             construct_this: None,
             gen_id: Some(id),
             scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();

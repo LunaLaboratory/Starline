@@ -1540,3 +1540,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - close-on-throw で iterator.return() を呼ぶ (best-effort)。
 - 結果: Test262 pass 997 -> 1011 (+14), fail 238 -> 224, skip 485 維持 (cargo test 177 green)。
 - 10件中 6件が pass (nrml-close-skip / lref)。残り 4件 (rtrn-close) は lazy iterator protocol (target eval 先行) が必要で未対応。
+
+## 2026/10/26/(utc)/... [sango](v1)
+
+- lazy iterator protocol for destructuring 実装完了。4 rtrn-close テスト pass。cargo test 177 green。Test262 1044/191/485。
