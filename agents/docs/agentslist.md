@@ -83,3 +83,8 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/00/00 [sango](v1) 新規
 
 - [sango](v1): Bang! runtime lazy iterator protocol for destructuring (rest rtrn-close) 担当。作業領域 fix/rest-lazy-iterator worktree。以降この名で記録する。
+
+## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1) 新規
+
+- [mizuki](v1): Bang! runtime getter/setter failure analysis (analysis-only)。作業領域 analysis-getter-setter worktree。以降この名で記録する。
+

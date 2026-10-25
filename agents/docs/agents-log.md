@@ -1553,3 +1553,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Target 2 (fix/nullish-distinction) → Target 1 (fix/rest-lazy-iterator) の順でマージ。コンフリクトは append-only ファイルを両側保持で解消。
 - 統合後 cargo test: 177 green。Test262: 1058 pass / 177 fail / 485 skip (目標 1023/212 を超過)。
 - 理論値 1023/212 を上回ったため、両 Target の変更が相互に補完的に効いた。
+
+## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1)
+\n- Getter/setter failure analysis completed. Report: gents/docs/getter-setter-analysis.md. 27 failures classified (21 parser + 6 defineProperty descriptor). No engine source changes.
+
+
+## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1)
+
+- Getter/setter failure analysis completed. Report: agents/docs/getter-setter-analysis.md. 27 failures classified (21 parser + 6 defineProperty descriptor). No engine source changes.
+
