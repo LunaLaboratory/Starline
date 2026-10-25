@@ -208,3 +208,6 @@ not-09: add Notion formula engine research report
 - Bang! lazy iterator protocol for array destructuring (rest rtrn-close fix)
 - generator .return() builtin, arguments binding
 - Test262 1044/191/485, cargo test 177 green
+## 2026/10/26 [kagerou](v1)
+
+- fix: for-of を generator 遅延反復 (pull) に変更し、break/return 時に iterator を close。Test262 の 11 件 "unreachable following yield" を解消 (1069 pass / 166 fail / 485 skip)。cargo test 177 green。
