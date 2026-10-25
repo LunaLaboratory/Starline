@@ -567,3 +567,9 @@
 | 2026/10/16/(utc+9)/00/40/00 | yoin | 比較演算: 文字列の Str/StrHost 表現差を吸収して内容比較、==/!= に null 規則・数値化・同一性、< 系に辞書順を実装 (従来は非数値でエラー) | ok |
 | 2026/10/16/(utc+9)/00/42/00 | yoin | 検証: cargo test 180 green (lib144/capi3/fib1/parse18/ts10)・spec 3件PASS・e2e 7例一致 | ok |
 | 2026/10/16/(utc+9)/00/45/00 | yoin | Test262 全走 (TEST262_DIR=~/test262 scripts/test262.sh): pass=NNN fail=NNN skip=485 (前回 900/335/485) | ok |
+
+## 2026/10/26/(utc+9)/02/10/30 [hotaru](agents/list/hotaru.md)
+- session_move -> D:/Workspace/worktree/runtime
+- cargo test (dev/bang-runtime/crates/bang-engine): 177 green (lib145/capi3/fib1/parse18/ts10)
+- wsl test262.sh: pass=997 fail=238 skip=485 (baseline confirmed)
+- fix: test262.sh redirect 2>/projects/software/null -> 2>/dev/null (reorg artifact)
