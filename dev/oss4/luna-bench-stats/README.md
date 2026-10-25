@@ -23,7 +23,7 @@ Criterion 0.7.0 の**統計計算部**を、仕様のみから独立再実装 (�
 
 数式・定義・受入条件は**すべて**下記 1 ファイルのみに基づく。
 
-`dev/oss4/reports/07-criterion-analysis.md` (LunaLabs 内部、カテゴリ A 解析レポート)
+`projects/software/oss4/reports/07-criterion-analysis.md` (LunaLabs 内部、カテゴリ A 解析レポート)
 
 | 節 | 内容 |
 |---|---|
@@ -142,5 +142,5 @@ cargo test --release     # A6 カバレッジ試験を高速化したい場合
 
 ## 関連
 
-- 仕様: `dev/oss4/reports/07-criterion-analysis.md`
-- 再実装レポート: `dev/oss4/reports/17-b01-criterion-stats-rewrite.md`
+- 仕様: `projects/software/oss4/reports/07-criterion-analysis.md`
+- 再実装レポート: `projects/software/oss4/reports/17-b01-criterion-stats-rewrite.md`

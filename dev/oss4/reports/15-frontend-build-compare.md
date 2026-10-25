@@ -63,7 +63,7 @@
 | 起動コマンド | 該当なし (本番は静的配信)。`vite preview` は**本番非推奨** (公式注記) | `node .next/standalone/server.js` | `node ./dist/server/entry.mjs` (`@astrojs/node` standalone) |
 | host/port 指定 | `preview.host`/`preview.port` (既定 4173)・`--host` は非推奨 | `HOSTNAME`/`PORT` 環境変数 | `HOST`/`PORT` 環境変数 |
 | HTTPS | `preview.https` (TLS+HTTP/2) | 逆プロキシ前提が基本 | `SERVER_KEY_PATH`/`SERVER_CERT_PATH` 環境変数 (or 逆プロキシ) |
-| ログ | 標準出力 (Node の logger) | 標準出力 (journald に流せる) | 標準出力。**7.0.0+ は dev/preview に `--json` JSON ログ・`logs` サブコマンド** (運用サーバではなく dev 向け) |
+| ログ | 標準出力 (Node の logger) | 標準出力 (journald に流せる) | 標準出力。**7.0.0+ は projects/software/preview に `--json` JSON ログ・`logs` サブコマンド** (運用サーバではなく dev 向け) |
 | 再起動 | 該当なし (静的) | systemd `Restart=always` で通常運用可 | 同上 (PID 1 相当の node プロセス) |
 | 静的ファイル配信 | nginx/Caddy など外部 | standalone 単体でも可 (ただし既定で `public`/`.next/static` 未コピー) | standalone 単体で可 (`dist/client/_astro/*` に `Cache-Control: public, max-age=31536000, immutable` を付与) |
 | systemd 親和性 | 静的なら unit 不要 | ◎ (`ExecStart=node server.js`) | ◎ (`ExecStart=node entry.mjs`) |
@@ -75,8 +75,8 @@
 
 | 観点 | Vite | Next.js | Astro |
 |---|---|---|---|
-| dev server 露出リスク | **高い**: `--host` で晒すと `server.fs` 検査・Host 検証・WS トークンが攻撃面に。published GHSA 6件すべてがこの前提 (03 より) | `next dev` は開発用。16 系に MCP エンドポイントの脆弱性あり (05: GHSA-39w2・ただし 14.2 は範囲外) | **dev も Vite ベースなので Vite の脅威モデルを継承**。公式が `--host` を「dev/preview を本番に晒すな」と明示的に警告 |
-| 既定ヘッダ | dev/preview の既定 (CORS は既定 true 等)・`preview.headers` で設定可 | security headers は利用者設定 (middleware) の文化 | `security.csp` 設定 + `@astrojs/node` の `staticHeaders: true` で CSP を `Response` ヘッダ化。`security.checkOrigin` (v7.3.7 で content-type 判定を修正) |
+| dev server 露出リスク | **高い**: `--host` で晒すと `server.fs` 検査・Host 検証・WS トークンが攻撃面に。published GHSA 6件すべてがこの前提 (03 より) | `next dev` は開発用。16 系に MCP エンドポイントの脆弱性あり (05: GHSA-39w2・ただし 14.2 は範囲外) | **dev も Vite ベースなので Vite の脅威モデルを継承**。公式が `--host` を「projects/software/preview を本番に晒すな」と明示的に警告 |
+| 既定ヘッダ | projects/software/preview の既定 (CORS は既定 true 等)・`preview.headers` で設定可 | security headers は利用者設定 (middleware) の文化 | `security.csp` 設定 + `@astrojs/node` の `staticHeaders: true` で CSP を `Response` ヘッダ化。`security.checkOrigin` (v7.3.7 で content-type 判定を修正) |
 | SSR 供給網 | SSR は外部 Node サーバの責務 | standalone の `node_modules` は nft トレース済み最小構成 (Vercel のツール依存) | standalone は `dist/` + **フルの node_modules を別途インストール**する構造 (ミドルウェアモードなら Express/Fastify に組み込める) |
 | 主要 dependency の CVE クラス | rolldown・oxc 等の Rust 製 (03 で 6 CVE は全て dev server 系) | 06 レポートの 6 件が 14.2.35 に対象 (未修正) | published は **1件のみ**: AVIF 画像最適化 RCE (libheif/sharp) `< 7.2.8` で修正済み、現行 7.3.8 は対象外 |
 | サプライチェーン | パッケージ数少なめ・rolldown 集約 | 多数の vendored `compiled/` 同梱 | `sharp` は optionalDependencies (入れなければ画像最適化なし) |
@@ -152,19 +152,19 @@ Astro (一次資料):
 7. https://raw.githubusercontent.com/withastro/astro/main/LICENSE — MIT・`Copyright (c) 2021 Fred K. Schott` (+ sveltejs/kit・vite 由来注記)
 8. https://docs.astro.build/en/guides/on-demand-rendering/ — 既定は全ページプリレンダリング・adapter 前提の SSR・`output: 'server'`
 9. https://docs.astro.build/en/guides/integrations-guide/node/ — `@astrojs/node` v11.1.7・`mode: 'standalone'|'middleware'`・`./dist/server/entry.mjs`・`HOST/PORT`・`SERVER_CERT_PATH/SERVER_KEY_PATH`・`staticHeaders`・`bodySizeLimit` 既定 1GB・middleware mode は Express/Fastify サンプル・`_astro` に immutable Cache-Control
-10. https://docs.astro.build/en/reference/cli-reference/ — `astro dev/build/preview` フラグ・**「Do not use the `--host` flag to expose the dev server and preview server in a production environment」**・`preview` は本番非推奨・`--allowed-hosts` (Vite の allowedHosts 参照)・`--json` JSON ログ・`--background`・`logs` サブコマンド
+10. https://docs.astro.build/en/reference/cli-reference/ — `astro projects/software/build/preview` フラグ・**「Do not use the `--host` flag to expose the dev server and preview server in a production environment」**・`preview` は本番非推奨・`--allowed-hosts` (Vite の allowedHosts 参照)・`--json` JSON ログ・`--background`・`logs` サブコマンド
 11. https://docs.astro.build/en/guides/middleware/ — middleware の責務 (onRequest・locals・sequence・rewrite・error pages)
 
 Next.js (一次資料):
 12. https://nextjs.org/docs/app/api-reference/config/next-config-js/output (v16.4.0 時点の公式) — `output: 'standalone'` の構造・`@vercel/nft` トレース・`server.js`・`PORT`/`HOSTNAME`・`public`/`.next/static` は既定未コピー (手動 cp)・monorepo `outputFileTracingRoot`・`outputFileTracingIncludes/Excludes`
 
 Vite (一次資料):
-13. https://vitejs.dev/guide/build.html — `vite build` の出力は「静的ホスティング向けバンドル」・`build.rolldownOptions`・`build.lib`・ブラウザ要件
-14. https://vitejs.dev/config/preview-options — `preview.port` 既定 4173・`preview.host`・`preview.headers`・`preview.https`
+13. https://vitejs.projects/software/guide/build.html — `vite build` の出力は「静的ホスティング向けバンドル」・`build.rolldownOptions`・`build.lib`・ブラウザ要件
+14. https://vitejs.projects/software/config/preview-options — `preview.port` 既定 4173・`preview.host`・`preview.headers`・`preview.https`
 
 参照した内部資料 (Supervisor 側で提供・本 repo 内):
-15. `dev/oss4/reports/03-vite-analysis.md` — Vite 8.3.4・rolldown 移行・GHSA 6件 (dev server 露出系)・環境変数露出ルール
-16. `dev/oss4/reports/05-nextjs-analysis.md` — Next.js standalone 出力構造 (`writeStandaloneDirectory`)・14.2.35 該当 GHSA 6件・RPi 運用状況・統合工数見積り
+15. `projects/software/oss4/reports/03-vite-analysis.md` — Vite 8.3.4・rolldown 移行・GHSA 6件 (dev server 露出系)・環境変数露出ルール
+16. `projects/software/oss4/reports/05-nextjs-analysis.md` — Next.js standalone 出力構造 (`writeStandaloneDirectory`)・14.2.35 該当 GHSA 6件・RPi 運用状況・統合工数見積り
 
 ---
 
@@ -202,7 +202,7 @@ Vite (一次資料):
 4. **Next.js を使い続けるなら**: 05 の次アクション (rewrites/Server Actions/remotePatterns 使用実態の確認・`__NEXT_PRIVATE_ORIGIN` 設定) を実施し、14.2.35 のリスク受容可否を判断する。
 5. **Astro の活用余地**: 管理画面ではなく docs/status ページの SSG 候補として Supervisor [kagerou] の別カテゴリで評価予定があれば本レポート §7 を引き継ぐ。
 6. **dev 運用の統一**: Vite/Astro の dev server は `--host` 禁止・`allowedHosts` は Allowlist 化を AGENTS/運用規約に追記 (本レポートの「共通の落とし所」を運用ルール化)。
-7. **本レポートの commit** は Supervisor [kagerou] 側で実施 (本サブエージェントは `dev/oss4/reports/15-frontend-build-compare.md` のみを書出した)。
+7. **本レポートの commit** は Supervisor [kagerou] 側で実施 (本サブエージェントは `projects/software/oss4/reports/15-frontend-build-compare.md` のみを書出した)。
 
 
 

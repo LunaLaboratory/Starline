@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # iterate_values を &mut self にして generator を最後まで駆動できるようにする。

@@ -1,8 +1,8 @@
 # lang 構築計画 (草案 v0.2)
 
 - 状態: 要件定義前。未決事項は末尾の確認事項を参照。
-- 作業領域: `dev/lang/`
-- 関連: `dev/runtime/` (空)、技術スタックは MEMORY 記録 (C++/Go/Rust/TS)、実機 RPi4 あり。
+- 作業領域: `projects/software/lang/`
+- 関連: `projects/software/runtime/` (空)、技術スタックは MEMORY 記録 (C++/Go/Rust/TS)、実機 RPi4 あり。
 - 作成: 2026/10/05/(utc)/11/24/00 [suzune]
 - 更新: 2026/10/05/(utc)/11/37/00 [suzune] 方針確定・書きやすさ提案を反映
 - 更新: 2026/10/06/(utc)/05/10/00 [suzune] par 実装状況 (Phase 1-3 完了・Phase 4 保留) と
@@ -32,7 +32,7 @@
 - 非ゴール明示 (例: 最初から最適化器を作らない、GC有無の方針等)。
 - バックエンド方式の選定 (LLVM / Cranelift / C出力 / 自作VM)。
 - 独自機能 (laws・自動並列・自動高速化) の適用範囲の決定 (`9.` 参照)。
-- 成果物: `dev/lang/SPEC.md` の章立て確定。
+- 成果物: `projects/software/lang/SPEC.md` の章立て確定。
 
 ### Phase 1: 言語仕様
 
@@ -184,7 +184,7 @@ ownership/move・LLVM lowering)。
 ### Phase 5: ランタイム・標準ライブラリ
 
 - 低レイヤー基礎 (メモリ、ポインタ/参照、構造体、FFI方針) と最小stdlib (print、文字列、ファイル、プロセス終了コード)。
-- `dev/runtime/` との境界を定義 (lang処理系 vs 実行基盤)。
+- `projects/software/runtime/` との境界を定義 (lang処理系 vs 実行基盤)。
 - 成果物: `stdlib/`、`docs/stdlib.md`。
 
 ### Phase 6: ツール・品質
@@ -195,7 +195,7 @@ ownership/move・LLVM lowering)。
 ## 3. ディレクトリ構成案 (仮)
 
 ```text
-dev/lang/
+projects/software/lang/
   PLAN.md        # 本ファイル
   SPEC.md        # 言語仕様 (Phase 1)
   src/           # 実装

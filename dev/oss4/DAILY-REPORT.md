@@ -1,4 +1,4 @@
-# DAILY-REPORT (dev/oss4) — Supervisor [kagerou](v1)
+# DAILY-REPORT (projects/software/oss4) — Supervisor [kagerou](v1)
 
 更新: 2026-10-11 01:55 JST
 

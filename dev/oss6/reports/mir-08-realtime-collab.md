@@ -600,7 +600,7 @@ Three pillars of user trust:
 
 ### CRDT Libraries Referenced
 
-- **Yjs** — https://yjs.dev/ — Most popular CRDT framework for collaborative editing
+- **Yjs** — https://yjs.projects/software/ — Most popular CRDT framework for collaborative editing
 - **Automerge** — https://automerge.org/ — Rust-based CRDT library
 - **RGA (Replicated Growable Array)** — Sequence CRDT for text editing
 

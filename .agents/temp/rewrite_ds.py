@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # ---- 1) compile_pattern_binding: 末尾 Pop を除去 (呼出側で管理) ----

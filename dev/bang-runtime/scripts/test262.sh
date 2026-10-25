@@ -15,7 +15,7 @@
 #   - negative テストは phase にかかわらず「エラーなら pass」(近似)。
 #
 # 使い方:
-#   TEST262_DIR=~/test262 bash dev/bang-runtime/scripts/test262.sh
+#   TEST262_DIR=~/test262 bash projects/software/bang-runtime/scripts/test262.sh
 #   TEST262_DIR=~/test262 TEST262_DIRS=test/language/expressions bash .../test262.sh
 set -u
 source ~/.cargo/env
@@ -83,7 +83,7 @@ for dir in $TEST262_DIRS; do
     else
       if [ $rc -eq 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "- FAIL $name: $(echo "$out" | head -1)" >> "$report"; fi
     fi
-  done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)
+  done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/projects/software/null)
 done
 
 {

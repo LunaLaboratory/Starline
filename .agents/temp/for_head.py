@@ -1,7 +1,7 @@
 import io
 
 # ---- ast.rs: VarKind に「宣言なし代入」を追加 ----
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """pub enum VarKind {
     Var,
@@ -22,7 +22,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("ast ok")
 
 # ---- parser.rs: 代入ターゲットの for-head に対応 ----
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """        other => Err(format!("for Headsの未対応形式: {other:?}")),

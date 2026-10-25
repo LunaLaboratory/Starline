@@ -247,7 +247,7 @@ r² = 1 - ss_res / ss_tot
 
 #### 4.3 LunaLabs 用途適性 (提案)
 
-対象: Lang コンパイラ・Rust ライブラリの性能比較。`dev/*/Cargo.toml` に criterion / iai / divan の記述は現状 **ゼロ** (grep 確認済み)。よって新規導入の判断になる。
+対象: Lang コンパイラ・Rust ライブラリの性能比較。`projects/software/*/Cargo.toml` に criterion / iai / divan の記述は現状 **ゼロ** (grep 確認済み)。よって新規導入の判断になる。
 
 | 観点 | 評価 |
 |---|---|
@@ -437,7 +437,7 @@ clone: `git clone --depth 1 --filter=blob:none` → `C:\Users\neko-\AppData\Loca
 2. criterion-rs/criterion.rs (0.8.x) での統計定義の差分 — r² バグが修正されているか、CI 既定値が変わっていないか
 3. 実測ベンチマーク (ビルド・実行未実施。静的解析のみ)
 4. `LICENSE-APACHE` の条文精査
-5. `dev/` 配下の Lang コンパイラが実際にどの程度 Rust から計測可能か (LunaLabs 適性の確定)
+5. `projects/software/` 配下の Lang コンパイラが実際にどの程度 Rust から計測可能か (LunaLabs 適性の確定)
 
 ## 次アクション
 

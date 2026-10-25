@@ -2,7 +2,7 @@
 cat "$HOME/test262/test/language/statements/for-of/break-from-finally.js" | tail -25
 echo "=== repro with the real shape ==="
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 cat > /tmp/gt/bf4.js <<'EOF'

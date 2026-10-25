@@ -1,4 +1,4 @@
-# OSS-REGISTER — [asagiri](list/asagiri.md) (dev/oss5/)
+# OSS-REGISTER — [asagiri](list/asagiri.md) (projects/software/oss5/)
 
 `agents/docs/LunaLabs-Popular-OSS-Catalog.md` §5 の全10 OSS。
 ライセンスは **A1 レポートで LICENSE ファイル実読**により確認する (記憶での断定はしない)。

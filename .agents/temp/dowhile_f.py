@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # 1) Expr 側に誤って入った DoWhile を除去し、Stmt 側へ移す

@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = r"C:\Users\neko-\OneDrive\ドキュメント\GitHub\Alice-worktrees\runtime"
-OLD_PATH = "dev/bang-runtime/test262-log.md"
+OLD_PATH = "projects/software/bang-runtime/test262-log.md"
 NEW_PATH = ROOT + r"\dev\bang-runtime\test262-log.md"
 
 

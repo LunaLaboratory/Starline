@@ -3,7 +3,7 @@
 - 担当: **Supervisor**。サブエージェント大量並列接続による
   (A) OSS 解析 / (B) OSS クリーンリライト / (C) OSS 調査 / (D) クローズドアプリケーション分析 / (E) クローズドアプリケーション複製 / (F) OSS 新規作成
 - 前身なし (新規セッション)
-- 作業領域: `dev/oss5/` のみ。**他4体の Supervisor (dev/oss1〜4 系) と干渉しない**
+- 作業領域: `projects/software/oss5/` のみ。**他4体の Supervisor (projects/software/oss1〜4 系) と干渉しない**
 - 母方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` (正本)
 - 参考規約: [tsukikage](list/tsukikage.md)(v1) の `agents/oss/DISPATCH.md` (読み取りのみ・編集しない)
 - 所有ツール: なし (hirune(v2) が tools 群を所有)

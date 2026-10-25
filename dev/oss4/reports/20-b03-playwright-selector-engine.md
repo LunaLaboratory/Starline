@@ -4,13 +4,13 @@
 - 対象: Playwright selector エンジンのサブセット (`luna-selector` v0.1.0)
 - 実施日: 2026/10/11 (JST)
 - 実行者: subagent-B-oss20 (Supervisor [kagerou] 配下・カテゴリ B、仕様来自立実装)
-- 仕様の正本: `dev/oss4/reports/01-playwright-analysis.md` のみ (§6 selector エンジン意味論 / §15.1 selector 解決のデータフロー)
-- 成果物: `dev/oss4/luna-selector/`
+- 仕様の正本: `projects/software/oss4/reports/01-playwright-analysis.md` のみ (§6 selector エンジン意味論 / §15.1 selector 解決のデータフロー)
+- 成果物: `projects/software/oss4/luna-selector/`
 - テスト: `cargo test` を WSL Ubuntu-24.04 で実行し、**全 53 件パス** (単体 8 / 統合 42 / ドキュメント 3)
 
 ## 要約 (3行以内)
 
-1. Playwright の selector エンジン (parse → query → match パイプライン、`css`/`text` エンジン、空白正規化、文書順結果、最内包の text 一致) を Rust 標準ライブラリのみで独立実装し、`dev/oss4/luna-selector` として完結させた。外部 crate 依存ゼロ、DOM は自前の最小 arena 構造体。
+1. Playwright の selector エンジン (parse → query → match パイプライン、`css`/`text` エンジン、空白正規化、文書順結果、最内包の text 一致) を Rust 標準ライブラリのみで独立実装し、`projects/software/oss4/luna-selector` として完結させた。外部 crate 依存ゼロ、DOM は自前の最小 arena 構造体。
 2. 対応構文はタグ名/`*`/`#id`/`.class`/`[attr]` 系 (presence・`=`・`^=`・`$=`・`*=`・`~=`、引用符ありなし)/子孫結合/直接子 `>`/`,` リスト/複合セレクタ、および `css=` と `text=` (部分一致・完全一致)。不正構文は型付き `SelectorError` で Err、未一致は空リスト。
 3. 統合テストは正常系 25 件 (css_selectors 18 + text_selector 7) と異常系・境界 17 件、単体 8 件の計 50 件が全パス。さらに doc-test 3 件を加えた 53 件が全て `ok`。実行ログは下記に転記した。
 
@@ -87,10 +87,10 @@ Vec<NodeId>  (重複排除・文書順) -> Node の複製は query_nodes()
 実行コマンド (WSL Ubuntu-24.04、日本語パスは quote で囲い wslpath は未使用):
 
 ```
-wsl -d Ubuntu-24.04 -- bash -lc "cd /mnt/c/<repo>/dev/oss4/luna-selector && cargo test 2>&1"
+wsl -d Ubuntu-24.04 -- bash -lc "cd /mnt/c/<repo>/projects/software/oss4/luna-selector && cargo test 2>&1"
 ```
 
-転記 (先頭行の Compiling に含まれる絶対パスは ASCII 化のため `<repo>/dev/oss4/luna-selector` に置換):
+転記 (先頭行の Compiling に含まれる絶対パスは ASCII 化のため `<repo>/projects/software/oss4/luna-selector` に置換):
 
 ```
     Finished `test` profile [unoptimized] target(s) in 3.60s
@@ -216,8 +216,8 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ## 次アクション
 
-1. 【起動元/kagerou】commit をお願いする。対象は `dev/oss4/luna-selector/` (Cargo.toml・Cargo.lock・README.md・CHANGELOG.md・src/*・tests/*) と `dev/oss4/reports/20-b03-playwright-selector-engine.md` のみ。`target/` は `.gitignore` (`**/target/`) で除外済みなので混入しない。実行者名 `subagent-B-oss20` は `agents/docs/agentslist.md` に未登録 (本任務は他ファイル編集禁止のため自己追記していない)。必要なら Supervisor 側で登録・または改名されたい。
-2. 【起動元】他のカテゴリ B サブエージェント (`luna-test-mini` v0.1.0、`luna-bench-stats` v0.1.0) と合わせ、`dev/oss4/` 配下の成果物一覧と 0.1.0 到達状況を OSS-REGISTER.md か WAVE2-BRIEFS.md に反映できる。
+1. 【起動元/kagerou】commit をお願いする。対象は `projects/software/oss4/luna-selector/` (Cargo.toml・Cargo.lock・README.md・CHANGELOG.md・src/*・tests/*) と `projects/software/oss4/reports/20-b03-playwright-selector-engine.md` のみ。`target/` は `.gitignore` (`**/target/`) で除外済みなので混入しない。実行者名 `subagent-B-oss20` は `agents/docs/agentslist.md` に未登録 (本任務は他ファイル編集禁止のため自己追記していない)。必要なら Supervisor 側で登録・または改名されたい。
+2. 【起動元】他のカテゴリ B サブエージェント (`luna-test-mini` v0.1.0、`luna-bench-stats` v0.1.0) と合わせ、`projects/software/oss4/` 配下の成果物一覧と 0.1.0 到達状況を OSS-REGISTER.md か WAVE2-BRIEFS.md に反映できる。
 3. 【将来拡張】優先度高い順に (a) `+`/`~` 兄弟結合子、 (b) `:not()`/`:nth-child()` などの主要擬似クラス、 (c) `id=`・`data-testid=`・`role=` エンジン (spec 上は `data-testid` が既定テスト ID 属性名)、 (d) HTML 文字列から DOM を構築する最小パーサ。いずれも既存の AST に条件バリアントを足すだけで拡張できる形にしてある。
 4. 【運用】仕様の正本を `01-playwright-analysis.md` から他レポートに差し替える場合は、README の "What the specification is based on" と CHANGELOG の出典表記を併せて更新すること。
 
@@ -228,7 +228,7 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ## 出典
 
-- 仕様の正本: `dev/oss4/reports/01-playwright-analysis.md`
+- 仕様の正本: `projects/software/oss4/reports/01-playwright-analysis.md`
   - §6 内蔵エンジン一覧 35 種 (`css`・`css:light`・`text`・`id`・`role`・`_react`・... 、既定テスト ID 属性名 `data-testid`)、`SelectorEngine` = `matches` / `query` 2 メソッド、`QueryContext{scope, pierceShadow}`、キャッシュ 7 種、`elementText` + `normalizeWhiteSpace`、`isElementVisible`、`layoutSelectorScore`
   - §13/§15.1 parse -> query -> match パイプライン、Node 側は意味論評価しない (injected script が評価) という分担
 - 本実装で読んだ外部資料: 上記レポート以外に Playwright 関連ソース・ドキュメントは一切参照していない。

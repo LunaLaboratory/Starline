@@ -5,7 +5,7 @@
 - 実施日: 2026/10/11
 - 実行者: subagent-C-16 (Supervisor[kagerou] 配下 / 再投入3回目・レポート未作成からの復帰)
 
-> 前提: `dev/oss4/reports/08-renovate-analysis.md` (44.149.2・AGPL-3.0-only・manager 117) を読み済み。
+> 前提: `projects/software/oss4/reports/08-renovate-analysis.md` (44.149.2・AGPL-3.0-only・manager 117) を読み済み。
 > 本レポートは **重複を避け**、08 が扱わなかった「Dependabot」「自前スクリプト」との**比較軸**を一次資料で埋める。
 
 ## 要約 (3行以内)
@@ -160,9 +160,9 @@
 
 1. **Dependabot の組織単位の一括設定可否** — 「組織の全 repo に既定 `dependabot.yml` を配布する仕組み」があるのか。30 repo 運用の成否に直結するので要確認。
 2. **Dependabot PR の `GITHUB_TOKEN` 権限** — Dependabot が作成した PR 上のワークフローが read-only トークンで実行されるか (サプライチェーン防御として重要)。
-3. **LunaLabs の実 repo 構成** — `dev/bang-runtime`, `dev/lang-language`, `dev/comet` のどれが GitHub 上に private repo として置かれているか。/Obsidian 一体運用で Rust+TS のモノレポなのか、repo 分割なのかで Dependabot の `directory` 指定が変わる。
+3. **LunaLabs の実 repo 構成** — `projects/software/bang-runtime`, `projects/software/lang-language`, `projects/software/comet` のどれが GitHub 上に private repo として置かれているか。/Obsidian 一体運用で Rust+TS のモノレポなのか、repo 分割なのかで Dependabot の `directory` 指定が変わる。
 4. **Cargo の workspace / private registry** — LunaLabs が crates.io のみを使うか、private ミラーを使うか。後者なら Dependabot 側は private registries 設定 (公式に対応済み) が必要。
-5. **`dev/comet` は nested git repo** のため、親 repo の Dependabot が中を追跡できない (AGENTS.md 記載)。この repo だけ別途 `dependabot.yml` が必要か。
+5. **`projects/software/comet` は nested git repo** のため、親 repo の Dependabot が中を追跡できない (AGENTS.md 記載)。この repo だけ別途 `dependabot.yml` が必要か。
 6. **GitHub Actions の無料枠の実消費** — Renovate を GitHub Action で回す場合、private repo では Free 2,000 分/月を消費する。実測値なし。
 
 ---

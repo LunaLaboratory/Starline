@@ -13,7 +13,7 @@ project exists to avoid that exposure for the concepts it re-implements.
 
 - Inputs used: public documentation, the published behaviour of a query and
   alerting pipeline, and the license analysis in
-  `dev/oss5/reports/GRA-A1-analysis.md` (sections 3.2 ngalert, 3.3 accesscontrol
+  `projects/software/oss5/reports/GRA-A1-analysis.md` (sections 3.2 ngalert, 3.3 accesscontrol
   and the clean-room candidate list).
 - **No code was taken from upstream.** No file was read for transcription, and
   no identifier, algorithm or data structure was copied from Grafana, from the

@@ -246,7 +246,7 @@ cmd/trivy/main.go:32 run()
 - **Docker イメージ**: `Dockerfile` (6 行) — `alpine:3.24.2` ベースに `ca-certificates` と `git` を入れ、`contrib/*.tpl` をコピー。goreleaser の docker セクションで TARGETPLATFORM 別バイナリを COPY。
 - **リリース自動化**: `release-please.yaml` (conventional commit によるバージョン決定・CHANGELOG 生成) → `release.yaml` (タグ `v*` push) → `reusable-release.yaml` (goreleaser 実行) → 続いて `deploy-packages` (apt/yum リポジトリへ GitHub App トークンでトリガ)・`update-chart-version` (Helm chart バージョン PR)。署名用 GPG key・Docker Hub・ECR の認証情報は secrets。
 - **カナリア**: `Dockerfile.canary` + `goreleaser-canary.yml` + `canary.yaml`。
-- **CI**: `test.yaml` (ユニット/結合)、`test-docs.yaml` (ドキュメントのコード例検証)、`cache-test-assets.yaml`、`release-pr-check.yaml`、`spdx-cron.yaml`、`mkdocs-dev/latest.yaml` (ドキュメントデプロイ)。
+- **CI**: `test.yaml` (ユニット/結合)、`test-docs.yaml` (ドキュメントのコード例検証)、`cache-test-assets.yaml`、`release-pr-check.yaml`、`spdx-cron.yaml`、`mkdocs-projects/software/latest.yaml` (ドキュメントデプロイ)。
 
 ## 6. 拡張点
 Trivy には複数系統の拡張機構があり、いずれも **init() 自己登録 + レジストリ** パターン。

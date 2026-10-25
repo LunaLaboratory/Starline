@@ -6,7 +6,7 @@ WAL-lite・mini PromQL・exposition format パーサ) を Go 標準ライブラ�
 
 | 項目 | 値 |
 |---|---|
-| モジュール | `lunalabs.dev/oss5/prometheusclean` |
+| モジュール | `lunalabs.projects/software/oss5/prometheusclean` |
 | Go | 1.27 (外部依存ゼロ・`go.mod` の require は空) |
 | ライセンス | Apache-2.0 (`LICENSE` 参照) |
 | 状態 | 完成・`go build ./...`・`go test ./...` 全通過 (詳細は `STATUS.md`) |

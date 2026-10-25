@@ -18,4 +18,4 @@
 - HTML/XML パーサは非搭載 (DOM はプログラムから構築する)。
 
 ### 注意
-- 本実装は設計メモ `dev/oss4/reports/01-playwright-analysis.md` (セクション 6・15.1) のみを仕様として読んで作成した。Playwright のソースコードは読んでいない。
+- 本実装は設計メモ `projects/software/oss4/reports/01-playwright-analysis.md` (セクション 6・15.1) のみを仕様として読んで作成した。Playwright のソースコードは読んでいない。

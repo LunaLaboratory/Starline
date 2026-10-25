@@ -4,9 +4,9 @@
 - 対象: Tokio 1.53.2 の最小サブセット (ミニ single-thread async runtime `luna-rt-mini` v0.1.0)
 - 実施日: 2026/10/11
 - 実行者: kagerou 配下サブエージェント (B-02, 仕様来自立実装)
-- 仕様の正本: `dev/oss4/reports/06-tokio-analysis.md` のみを参照 (Tokio のソースコードは
+- 仕様の正本: `projects/software/oss4/reports/06-tokio-analysis.md` のみを参照 (Tokio のソースコードは
   clone・参照ともに行っていない)
-- 成果物: `dev/oss4/luna-rt-mini/` (外部 crate 依存ゼロ・標準ライブラリのみ)
+- 成果物: `projects/software/oss4/luna-rt-mini/` (外部 crate 依存ゼロ・標準ライブラリのみ)
 - 検証: WSL Ubuntu-24.04 / cargo 1.99.0 (5f94df478 2026-08-27) / rustc 1.99.0
 
 ## 要約 (3行以内)
@@ -25,7 +25,7 @@
 ## 実装内容
 
 ```
-dev/oss4/luna-rt-mini/
+projects/software/oss4/luna-rt-mini/
 ├── Cargo.toml        (11行)  name: luna-rt-mini / license = "MIT OR Apache-2.0" /
 │                              rust-version 1.80 / edition 2021 / [dependencies] は空
 ├── README.md         (61行)  目的・用法・仕様の出所・非目標・既知制限
@@ -113,7 +113,7 @@ sleep が実現する。同時刻に到来した複数エントリは**期限順
 使わない。出力は ASCII のみ (改行多く、テスト名はすべて ASCII)。
 
 ```
-$ wsl -d Ubuntu-24.04 -- bash -lc "cd '<vault>/dev/oss4/luna-rt-mini' && cargo test 2>&1"
+$ wsl -d Ubuntu-24.04 -- bash -lc "cd '<vault>/projects/software/oss4/luna-rt-mini' && cargo test 2>&1"
     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
      Running unittests src/lib.rs (target/debug/deps/luna_rt_mini-0ba5f8bfabb973b7)
 
@@ -284,7 +284,7 @@ warning も 0 件。5 回連続の `cargo test` で全て 59 passed / 0 failed (
 
 ## 出典
 
-- 仕様の正本: `dev/oss4/reports/06-tokio-analysis.md` (Tokio 1.53.2 解析レポート)。
+- 仕様の正本: `projects/software/oss4/reports/06-tokio-analysis.md` (Tokio 1.53.2 解析レポート)。
   参照したのは §4.2 (current_thread スケジューラ / block_on), §4.5 (time driver),
   §5.1 (mpsc), §6 (coop budget), §7 (waker / task header), R1 (task state machine,
   不変条件 I1-I5, 所見 F1-F7), R2 (shutdown 順序), R3 (block_on 実装方式),
@@ -292,7 +292,7 @@ warning も 0 件。5 回連続の `cargo test` で全て 59 passed / 0 failed (
 - Tokio のソースコード (git clone / fetch / ローカル clone) は本タスクでは一切参照して
   いない。クリーンルーム条件を維持。
 - 検証環境: WSL Ubuntu-24.04 x86_64 / cargo 1.99.0 / rustc 1.99.0。
-  実行パスは `/mnt/c/Users/neko-/OneDrive/.../dev/oss4/luna-rt-mini` (日本語パスを含む
+  実行パスは `/mnt/c/Users/neko-/OneDrive/.../projects/software/oss4/luna-rt-mini` (日本語パスを含む
   ため quote 必須、wslpath は未使用)。
 - 本レポートの執筆に際し、AGENTS.md の「ログ・git 操作は Supervisor が実施」の指示に
   従い、サブエージェントからの git コマンド実行・cmdlog 等への書込は行っていない

@@ -31,7 +31,7 @@ print(result.wrapped, result.network_isolated, result.masked_paths)
 1. **fail-closed**: full disk write + full network のときだけ素通し。それ以外は常に包む
 2. **既定で読み専益**: 書き込みは allowlist 形式
 3. **glob は実パスに展開してから mask** (bwrap は glob を bind できない)
-4. **mask の使い分け**: ファイルは `/dev/null` への ro-bind、ディレクトリは tmpfs
+4. **mask の使い分け**: ファイルは `/projects/software/null` への ro-bind、ディレクトリは tmpfs
 5. **symlink 脱出を検出** (`escapes_via_symlink`)
 6. **保護対象** (`.git` 等) は書き込み root 内でも作成禁止
 

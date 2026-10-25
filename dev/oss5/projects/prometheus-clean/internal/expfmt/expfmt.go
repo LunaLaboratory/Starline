@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
 )
 
 // Sample is one line of the exposition format.

@@ -23,12 +23,12 @@
 - 追補7: 監視=DNSログはユーザー情報最大化、L1保存3か月・4GB警告・L2へ移行、緊急度10段階アラート(通知先保留・別DB)、閲覧UI=/management/webui
 - spec-decisions.md (決定済集約・最優先) と spec-open.md (未決定清单) を作成。集約はspec決策の唯一の参照先
 - research-notes.md 作成: napi-rsaddon推奨 (expressway→Node)、ap0仮想インターフェース方式 (STA+AP)。要ユーザー確定
-- 2026-10-05: 独自言語lang構築開始。`dev/lang/` は空であることを確認。`dev/lang/PLAN.md` 草案v0.1作成、用途A/B/C候補を提示しユーザー確認待ち。[suzune]
+- 2026-10-05: 独自言語lang構築開始。`projects/software/lang/` は空であることを確認。`projects/software/lang/PLAN.md` 草案v0.1作成、用途A/B/C候補を提示しユーザー確認待ち。[suzune]
 - 2026-10-05: lang方針確定。用途=C-likeシステム言語(汎用・高速・低レイヤー)、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。PLAN.mdに反映。[suzune]
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録。[suzune]
 - 2026-10-05: 根幹9項目確定 (所有権Rust型・LLVM+Citrus IR・par意味論・Result正式・手書きparser・推論規則・ターゲット順序等)。[suzune]
-- 2026-10-05: Citrus実装開始。`dev/lang/citrusc` (Rust bin crate) 作成、lexer完成・test8件通過。LLVMはWin/WSLとも未導入のためbackendは後段。[suzune]
-- 2026-10-05: 言語名をCitrusからLangに改名。`dev/lang/citrusc`→`dev/lang/langc`、拡張子`.ctr`→`.lang`、IR名もLang IRに統一。[suzune]
+- 2026-10-05: Citrus実装開始。`projects/software/lang/citrusc` (Rust bin crate) 作成、lexer完成・test8件通過。LLVMはWin/WSLとも未導入のためbackendは後段。[suzune]
+- 2026-10-05: 言語名をCitrusからLangに改名。`projects/software/lang/citrusc`→`projects/software/lang/langc`、拡張子`.ctr`→`.lang`、IR名もLang IRに統一。[suzune]
 - 2026-10-05: Lang IR・実行器完成。`langc --run` でhello等4例が実行できる。[suzune]
 - 2026-10-05: codegen完成。LLVM IRテキストを出し、toolchainなしで検証可能にした。ネイティブ化は後段。[suzune]
 - 2026-10-05: runtime・--build連携完成。clang導入は重量級のため確認待ち。[suzune]
@@ -40,14 +40,14 @@
 - 2026-10-05: print拡張 (構造体・Result)。6例でinterp/ネイティブ一致。[suzune]
 - 2026-10-06: LangテストをWSL内に標準化。WSLへrustup 1.99.0・llvmlite 0.50.0・pip導入 (ユーザー空間)。`lang-wsl-e2e.sh` でフルE2E (52 test・6例一致)。[suzune]
 - 2026-10-06: WSL llvmliteはpip版0.50を使用 (distro版0.42+LLVM14はopaque pointer非対応のため不可)。[suzune]
-- 2026-10-05: [natsune](v4) 新規開始。Rust+GoでJS・TSランタイムを `dev/runtime/` に構築予定。要件確認後にPLAN草案を作成する。[natsune]
-- 2026-10-05: 要件確定: language.md準拠 (Rust=Engine/Go=Host・Host ABI・Handle渡し・初期同一プロセス+FFI)、JS先行・TS後続、ES2022→最新ES追従、初期目標=JS基礎構文動作。`dev/runtime/PLAN.md` v0.1作成、確認事項8件を提示。[natsune]
+- 2026-10-05: [natsune](v4) 新規開始。Rust+GoでJS・TSランタイムを `projects/software/runtime/` に構築予定。要件確認後にPLAN草案を作成する。[natsune]
+- 2026-10-05: 要件確定: language.md準拠 (Rust=Engine/Go=Host・Host ABI・Handle渡し・初期同一プロセス+FFI)、JS先行・TS後続、ES2022→最新ES追従、初期目標=JS基礎構文動作。`projects/software/runtime/PLAN.md` v0.1作成、確認事項8件を提示。[natsune]
 - 2026-10-05: 確認事項8件の回答受領。名称=Bang!/cli=bang、C ABI接続、最初からVM、GC=Mark-Sweep、既存crate+Bang内部AST、TS独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md 草案を作成。[natsune]
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入 (sudo不使用)。`crates/bang-engine` scaffold・oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過。[natsune]
 - 2026-10-06: target/誤コミットをmisslog報告、復旧 (gitignore追加+rm --cached) 完了。[natsune]
 - 2026-10-06: Phase 2最小実装 (gc.rs Mark-Sweep / compiler.rs / vm.rs 値スタック+Hostトレイト)。cargo test 6/6通過。`let x = 1 + 2; console.log(x);` がVMで動作。[natsune]
 - 2026-10-06: Phase 3最小実装。Rust capi.rs(C ABI bang_run) + [lib]crate-type静的lib、Go bang-host(cgo)。`bang run examples/hello.js` → `3`。cargo test 6/6維持。[natsune]
-- 2026-10-06: Phase 4着手。if/else・while・break/continue・関数/再帰・代入・論理短絡・レキシカルスコープ(Rc<RefCell>スコープ連鎖)を実装。fib.js 相当の再帰が動作。cargo test 24/24、Rust/Go両経路のE2E一致を確認。検証は `dev/runtime/scripts/test.sh` / `e2e.sh`。[natsune]
+- 2026-10-06: Phase 4着手。if/else・while・break/continue・関数/再帰・代入・論理短絡・レキシカルスコープ(Rc<RefCell>スコープ連鎖)を実装。fib.js 相当の再帰が動作。cargo test 24/24、Rust/Go両経路のE2E一致を確認。検証は `projects/software/runtime/scripts/test.sh` / `e2e.sh`。[natsune]
 - 注意: Go(cgo)のビルドキャッシュは Rust静的libの更新を検知しない。`bang` を作り直す際は `go clean -cache` が必須。[natsune]
 - 2026-10-06: Phase 4続。for/for-in/switch・配列/オブジェクト/テンプレートリテラル・`===`/typeof/単項演算・Array(length,push,pop,join)/String(length,toUpperCase,toLowerCase)を実装。cargo test 45/45、両経路E2E一致。[natsune]
 - 2026-10-06: Phase 4続2。throw/try-catch (フレーム内ハンドラ列で伝播)・関数式/アロー・Math/Array/String拡張。検証は scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262土台、test262 clone は未実施=大容量なので要確認)。[natsune]
@@ -99,8 +99,8 @@
 - 2026-10-07: [yukine](v4) enum Phase B (generic enum) 完了。型パラメータ・値推論・単相化 codegen、cargo test 102/102、E2E 全9例 ALL OK。作業中に4ファイルの未commit変更が消失するインシデント発生 (原因不明、復旧済み、agents-log に記録)。次は Phase C (Result ADT 化)。[yukine]
 - 2026/10/07: [hirune] Alpine未導入を確認(Docker daemon停止中・image確認不可)。導入時はDocker起動→alpine pullから。[hirune]
 - 2026/10/07: [hirune] alpine:3.21 pull済み(12.2MB・digest ce64758a)・起動確認(3.21.8/x86_64)。Docker daemonは既稼働。[hirune]
-- 2026-10-08: [yukine](v4) enum Phase C1 (prelude+登録検証) 完了。core/prelude.lang・driver 注入・sweep 推論・result/show 移行、cargo test 107/107、E2E 全9例 ALL OK。ユーザー再編 (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。[yukine]
-- 2026/10/09: [hirune] CometOS命名確定: HAL=UwU/Kernel=Comet Fusion Kernel/OS=Comet/Web=StellaShip/ Shell=Slash/PKG=CAPS/FS=UFMS/組込=Comet-Asteroid。UwU IF切分案をdev/comet/hal-if.mdに起草。[hirune]
+- 2026-10-08: [yukine](v4) enum Phase C1 (prelude+登録検証) 完了。core/prelude.lang・driver 注入・sweep 推論・result/show 移行、cargo test 107/107、E2E 全9例 ALL OK。ユーザー再編 (projects/software/lang-language 等) に追随。次は Phase C2 (? 接続)。[yukine]
+- 2026/10/09: [hirune] CometOS命名確定: HAL=UwU/Kernel=Comet Fusion Kernel/OS=Comet/Web=StellaShip/ Shell=Slash/PKG=CAPS/FS=UFMS/組込=Comet-Asteroid。UwU IF切分案をprojects/software/comet/hal-if.mdに起草。[hirune]
 - 2026/10/09: [hirune] 大枠確定: UwU=カーネル内部、Asteroid=保留、実行目標ネイティブ+開発Docker、Comet=CLI。[hirune]
 - 2026/10/09: [hirune] 改名: HAL=HARU、UwU=PID1 init+サービス管理(systemd相当)。[hirune]
 - 2026/10/09: [hirune] 大枠: BL=RocketStarter(GRUB2ベース)、コンテナ基盤=独自(名称未定・保留)、検証=AMD64 Win11 Docker、arch当面amd64、Kernel構成・Fusionは後決め。[hirune]
@@ -115,7 +115,7 @@
 - 2026/10/10: [hirune] StellaShip確定: OS内臓ブラウザ基盤、Bang=JS核+CSSランタイム、DOM/WebAPIはStellaShip、Node完全互換目標、DNS/proxy接続点は未定。[hirune]
 - 2026/10/10: [hirune] FS草案採択(UFMS=システム/UAFS=ユーザー・外付け、NTFS/APFS参考)。残件は実装設計時。[hirune]
 - 2026/10/10: [hirune] 保留処理: Asteroid=ESP32向け将来計画、proxy=AES256+公開鍵のSSH的トンネル、desktop=WebコンポーネントのSSH-GUI・sign認証、Go=使用可(Windows直接は避けWSLで実行)、Guardian追加。[hirune]
-- 2026/10/15/(utc+9)/05/26:45: [yoin](v5) Bang! (dev/bang-runtime/) の generator を完成。yield* 委譲・.next(v) 双方向通信・generator 内 for-of まで動く。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green・Test262 501→615 pass。
+- 2026/10/15/(utc+9)/05/26:45: [yoin](v5) Bang! (projects/software/bang-runtime/) の generator を完成。yield* 委譲・.next(v) 双方向通信・generator 内 for-of まで動く。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green・Test262 501→615 pass。
 - 2026/10/15: [yoin](v5) Bang! Test262 501→701 pass。引数既定値・eval 修正 (スプライス時の飛び先補正が要点)・switch スタック残り修正・配列 rest パターン・Array/Object/Symbol グローバル。tests 146 green。
 - 2026/10/15: [yoin](v5) Bang! for-head 分割代入と finally 内 break の無限再転バグ修正。Test262 701→779 pass、tests 149 green。次は Symbol.iterator の for-of 対応 (23件) と do-while/labeled statement。
 - 2026/10/15: [yoin](v5) Bang! do-while + カンマ演算子。Test262 789 pass、tests 118 green。次の狙い: labeled statement (29件)・generator for-of (25件)・配列穴/spread (14件)。

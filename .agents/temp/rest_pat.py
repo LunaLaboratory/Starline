@@ -1,7 +1,7 @@
 import io
 
 # ---- ast.rs: ArrayRestPat を追加 ----
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """    /// 配列パターンの rest 要素 (`...rest`)
     ArrayRest(String),"""
@@ -16,7 +16,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("ast ok")
 
 # ---- parser.rs: rest に任意パターンを許す ----
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """            if let Some(r) = &a.rest {
                 match &r.argument {
@@ -74,7 +74,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("parser ok")
 
 # ---- compiler.rs: ArrayRestPat を処理 ----
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """        BindPattern::ArrayRest(name) => {
             // 単独の rest (SliceFrom で切り出し済みの値を束縛)。

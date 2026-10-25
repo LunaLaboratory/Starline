@@ -5,7 +5,7 @@
   python3 .agents/tools/lang-wsl-check.py [outdir] [--triple <triple>]
   または: tools lang-check [outdir]
 
-- dev/lang-language/langc/examples/*.ll をparse+verifyする。
+- projects/software/lang-language/langc/examples/*.ll をparse+verifyする。
 - outdir指定時はobjectを出す (既定x86-64 Linux。gccでlang_rt.cとlink可能)。
 - `--triple aarch64-unknown-linux-gnu` でARM64向けを確認できる。
 - 要: pip install --user --break-system-packages llvmlite (0.50.0で検証済み)

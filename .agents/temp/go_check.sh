@@ -1,7 +1,7 @@
 #!/bin/bash
 # Go ホスト (bang-host) のビルド+簡易動作確認。
 export PATH="$HOME/go120dist/go/bin:$PATH"
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime
 mkdir -p /tmp/gt
 cd "$BASE/go/bang-host" || exit 1
 go build -a -o "$BASE/target/bang-host" . 2>&1 | tail -5

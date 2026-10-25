@@ -32,7 +32,7 @@ bwrap --dev /dev --proc /proc
        --ro-bind / /
        --bind <writable root> <writable root>   (allowlist の数だけ)
        --tmpfs <protected create target>
-       --ro-bind /dev/null <unreadable file>    または --tmpfs <unreadable dir>
+       --ro-bind /projects/software/null <unreadable file>    または --tmpfs <unreadable dir>
        --ro-bind /proc /proc
        [--tmpfs /run]
        [--unshare-net]

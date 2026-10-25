@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    t: &std::boxed::Box<'_, oxc_ast::ast::ArrayAssignmentTarget<'_>>,"""

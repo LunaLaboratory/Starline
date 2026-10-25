@@ -3,7 +3,7 @@ package pattern
 import (
 	"sort"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
 )
 
 // Bindings holds the metavariable bindings of one match. It is immutable from

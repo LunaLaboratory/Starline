@@ -1,6 +1,6 @@
 #!/bin/bash
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 cp "$HOME/test262/test/language/statements/if/S12.5_A2.js" /tmp/gt/t1.js

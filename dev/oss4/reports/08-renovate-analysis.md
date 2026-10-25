@@ -1004,5 +1004,5 @@ luna-update-rules/
 
 [記録] git コマンドは一切実行していない。clone は行わず取得はダウンロード(読み取り)のみ。対象コードのコピーは行っていない(引用は出典明記の短い抜粋のみ)。
 
-[記録] 変更は出力先ファイル `dev/oss4/reports/08-renovate-analysis.md` のみ。他ファイルの編集・削除は行っていない。`files` 配下ほかのレポートへの干渉はない。
+[記録] 変更は出力先ファイル `projects/software/oss4/reports/08-renovate-analysis.md` のみ。他ファイルの編集・削除は行っていない。`files` 配下ほかのレポートへの干渉はない。
 

@@ -22,7 +22,7 @@
 //! Text is compared after white-space normalisation (trim + collapse).
 //!
 //! The semantics were derived from the design analysis in
-//! `dev/oss4/reports/01-playwright-analysis.md` (section 6 and 15.1). This is
+//! `projects/software/oss4/reports/01-playwright-analysis.md` (section 6 and 15.1). This is
 //! an independent implementation: none of the reference source code was read,
 //! cloned or copied. See `README.md` for the scope and known limitations.
 

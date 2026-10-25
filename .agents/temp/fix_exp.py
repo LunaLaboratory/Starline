@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 # eval の if テスト: then 側は空なので何も出ない (catch は来ない)
 old = 'assert_eq!(vm.host.lines, vec!["then", "else2", "caught", "end"]);'

@@ -5,7 +5,7 @@
 ## 0.1.0 (2026-10-11)
 
 初期リリース。Tokio 1.53.2 の最小サブセットを標準ライブラリのみでクリーンルーム
-実装 (仕様の正本: `dev/oss4/reports/06-tokio-analysis.md`)。
+実装 (仕様の正本: `projects/software/oss4/reports/06-tokio-analysis.md`)。
 
 ### 追加
 

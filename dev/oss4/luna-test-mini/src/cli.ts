@@ -3,7 +3,7 @@
  * luna-test-mini — CLI entry point.
  *
  * Responsibilities (mirroring the control flow described in
- * dev/oss4/reports/02-vitest-analysis.md section 5):
+ * projects/software/oss4/reports/02-vitest-analysis.md section 5):
  *   1. spec collection (file globbing)
  *   2. run each file (describe/test/hooks)
  *   3. report (TAP-ish text + diff diagnostics)

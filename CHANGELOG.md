@@ -2,20 +2,20 @@
 
 ## Unreleased
 - 2026-10-12: [subaru] FusionKernel M3 Kernel A RT core: PIT-calibrated LAPIC timer 1kHz, fixed-priority preemptive scheduler with full-register context switch, 3 RT tasks with period/budget, QEMU-verified [subaru]
-- 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (dev/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
-- 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。dev/comet nested 9c6e7f0
+- 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (projects/software/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
+- 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。projects/software/comet nested 9c6e7f0
 - 2026/10/11: [akebono](agents/list/akebono.md)(v1) RPi 保守担当としてセッション開始。既定IP 192.168.0.14 は不達で、有線 192.168.0.0/24 とホットスポット 192.168.137.0/24 をTCP走査 (12,954目標) しても RPi を発見できず。mDNS/名前解決も失敗。ssh 未接続・ユーザー確認待ち <!-- MARKER-AKEBONO-START-01 -->
 - 2026-10-11: [tsukikage](v1) catalog §1 (コーディングエージェント 6 件) の解析 W1 が完遂。reports/01〜06 を commit。サブエージェントはレート制限で使用不可のため Supervisor 自解析。推奨比較試験 3 件 = OpenHands + Codex CLI + OpenCode。Aider は本体不適用。worktree loss で未 commit 4 レポートを喪失し再作成 (misslog 記録) <!-- MARKER-TSUKIKAGE-W1DONE-04 -->
-- 2026-10-10: [koyoi](v1) slash m2 完了: 値モデル(8型)・算術評価(短絡)・展開エンジン(変数/位置パラ/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。dev/comet nested fc4678b
+- 2026-10-10: [koyoi](v1) slash m2 完了: 値モデル(8型)・算術評価(短絡)・展開エンジン(変数/位置パラ/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。projects/software/comet nested fc4678b
 - 2026-10-10: [akatsuki](agents/list/akatsuki.md)(v1) L2-01 tree-sitter の R (解析・評価) と S (セキュリティ) を Supervisor 直接作成し受入。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD 更新。さらに動作中サブエージェントの部分成果 (tsmini/llvmmini) を外部掃去から保護するため snapshot commit。wave-1 は初回18体同時起動が rate limit で全滅 → 2体/波の再派遣 + R/S の Supervisor 直接実施に戦略変更 <!-- MARKER-AKATSUKI-W1 -->
-- 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5体目) として新規セッション開始。作業領域は `dev/oss5/` (tsukikage=agents/oss・akatsuki=dev/oss2・shinonome=dev/oss3・kagerou=dev/oss4 と非干渉)。自己紹介・agentslist登録・専用記憶初期化・`dev/oss5/PLAN.md` 作成。ユーザー指示によりこのターンはいったん待機 (派遣保留)。commit は自領域ファイルのみ (共有ログの他者未commit行は unstaged のまま)
-- 2026-10-10: [subaru] FusionKernel/HARU 実装開始 (M1)。dev/comet/fusion にワークスペース (fusion-abi/haru/fusion-control)・multiboot2→長モード起動・GRUB2+QEMUでUARTブート検証OK。specは fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 準拠 [subaru]
+- 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5体目) として新規セッション開始。作業領域は `projects/software/oss5/` (tsukikage=agents/oss・akatsuki=projects/software/oss2・shinonome=projects/software/oss3・kagerou=projects/software/oss4 と非干渉)。自己紹介・agentslist登録・専用記憶初期化・`projects/software/oss5/PLAN.md` 作成。ユーザー指示によりこのターンはいったん待機 (派遣保留)。commit は自領域ファイルのみ (共有ログの他者未commit行は unstaged のまま)
+- 2026-10-10: [subaru] FusionKernel/HARU 実装開始 (M1)。projects/software/comet/fusion にワークスペース (fusion-abi/haru/fusion-control)・multiboot2→長モード起動・GRUB2+QEMUでUARTブート検証OK。specは fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 準拠 [subaru]
 - 2026-10-10: [tsukikage](v1) LunaLabs 大量並列運用計画を親方針として採択。PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR を整備。READY 6件をスコアリング (投入はユーザー待機により保留) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
 - 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
 
-- 2026-10-10: [koyoi](v1) slash m1 完了: lexer/AST/parser (位置付き構文エラー)。WSL cargo test 43/43・clippy clean。dev/comet nested 1f95f0f
+- 2026-10-10: [koyoi](v1) slash m1 完了: lexer/AST/parser (位置付き構文エラー)。WSL cargo test 43/43・clippy clean。projects/software/comet nested 1f95f0f
 - 2026-10-10: [koyoi](v1) セッション開始。Slashシェル実装担当として自己紹介・専用記憶を作成しagentslistに登録
-- 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`dev/runtime/`→`dev/bang-runtime/`、`dev/lang/`→`dev/lang-language/`、`dev/cometos/`新設 (comet.md)、`dev/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
+- 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`projects/software/runtime/`→`projects/software/bang-runtime/`、`projects/software/lang/`→`projects/software/lang-language/`、`projects/software/cometos/`新設 (comet.md)、`projects/software/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
 - 2026-10-08: [hirune] Obsidian保管庫AliceとMCP接続 (obsidian-mcp@2、vault id=alice)。`.agents/skills/obsidian/SKILL.md` を作成。設定反映には再起動が必要
 - 2026-10-08: [hirune] AGENTS.mdにObsidian節追加。md記述規約を協議開始
 - 2026-10-08: [hirune] mdlog/userlog/.trash新設、厳格運用をskill・AGENTSに反映
@@ -35,8 +35,8 @@
 - 2026-10-10: [hirune] サブエージェント監査実施、audit-01.md作成
 - 2026-10-10: [hirune] 新toolsで実務検証、rpi-exec旧パス修正
 - 2026-10-10: [hirune] tools commitにlog表示を内包
-- 2026-10-09: [hirune] dev/cometに資料3件(requirements/research/workflow)作成
-- 2026-10-09: [hirune] CometOS命名確定・UwU IF案起草 (dev/comet nested)
+- 2026-10-09: [hirune] projects/software/cometに資料3件(requirements/research/workflow)作成
+- 2026-10-09: [hirune] CometOS命名確定・UwU IF案起草 (projects/software/comet nested)
 - 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成
 - 2026-10-09: internet/ iPhone実機テスト成功 (L2+L3)。DHCP払い出し・ping 3/3応答。Phase 2の手動接続テスト達成
 - 2026-10-09: internet/ Phase 3ルール基盤を適用 (ip_forward・nft NAT+forward・ap_isolate)。残りはIPv6ブロック・E2E検証
@@ -80,13 +80,13 @@
 - 2026-10-06: spec-decisions.md (決定済集約) と spec-open.md (未決定清单) を作成。overview から参照
 - 2026-10-06: research-notes.md 作成 (napi-rs推奨・ap0方式)、spec-open/spec-overview から参照
 - 2026-10-06: [hirune] 決定反映: napi-rs/LAN系バイナリ例外許可、GPIO=ports/gpio、AP隔離最強、cache週2回+統計自動化、Go保留、sign保留
-- 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`dev/lang/PLAN.md` 草案v0.1作成
+- 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`projects/software/lang/PLAN.md` 草案v0.1作成
 - 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
 - 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
 - 2026-10-05: 構文ベース比較 (C/Rust/TS/Python) をPLANに追加、推奨=C骨格+Rust安全装置
 - 2026-10-05: 独自構文の検討をPLANに追記 (C骨格案はフォールバック)
 - 2026-10-05: 構文三軸確定・Bend調査、独自機能 (laws・自動並列) をPLAN `9.` に記録
-- 2026-10-05: 構文たたき台 `dev/lang/SYNTAX.md` 草案v0.1作成
+- 2026-10-05: 構文たたき台 `projects/software/lang/SYNTAX.md` 草案v0.1作成
 - 2026-10-05: 参照・ポインタ表記を確定 (`&T`/`&mut T`/`ptr T`/`p^`)
 - 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録
 - 2026-10-05: 根幹9項目確定 (所有権・LLVM・par・Result・parser等) をSYNTAX v0.3・PLANに記録
@@ -104,8 +104,8 @@
 - 2026-10-05: 耐性テスト・ARM64 object検証・test52件通過
 - 2026-10-05: print拡張 (構造体・Resultネイティブ表示)・6例interp/ネイティブ一致
 - 2026-10-06: LangテストをWSL内標準化 (rustup 1.99.0・llvmlite 0.50.0・gcc 13.3)。`agents/tools/lang-wsl-e2e.sh` 追加、AGENTS環境節更新
-- 2026-10-05: [natsune](v4) セッション開始。dev/runtime でRust+GoによるJS・TSランタイム構築を担当 (要件確認中)
-- 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`dev/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
+- 2026-10-05: [natsune](v4) セッション開始。projects/software/runtime でRust+GoによるJS・TSランタイム構築を担当 (要件確認中)
+- 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`projects/software/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
 - 2026-10-05: 確認事項8件の回答受領。Bang!/bang・C ABI・最初からVM・Mark-Sweep・既存crate+Bang内部AST・TS独自・Test262段階必須・WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md草案を作成
 - 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入、bang-engine scaffold・AST変換層実装、cargo test 3/3通過
 - 2026-10-06: target/誤コミットをmisslog報告、.gitignore+rm --cachedで復旧
@@ -134,16 +134,16 @@
 - 2026-10-07: [haru](v1) RPI: firefox launch fix - .xrdp-session no longer wraps GNOME in `dbus-run-session` (the private bus had no `org.freedesktop.systemd1` owner so no snap could start); stale xrdp session :10 terminated
 - 2026-10-07: enum Phase A-3 — 実行器 (interp EnumVal・codegen tag+inline union・match の switch dispatch・print 表示・examples/enum.lang)。テスト94/94、E2E 全8例 ALL OK。Phase A (非ジェネリック enum+match) 完了。次は Phase B (generic enum)。
 - 2026-10-07: enum Phase B — generic enum (`enum Option[T]`・型引数・値推論・codegen 単相化・examples/enum_generic.lang)。テスト102/102、E2E 全9例 ALL OK。作業消失インシデントから復旧 (agents-log に記録)。次は Phase C (Result ADT 化)。
-- 2026-10-08: enum Phase C1 — prelude (core/prelude.lang の Result[T,E] を通常 enum として注入) + 登録検証テスト。推論は sweep 方式に確定。result/show 例を ADT 形に移行。テスト107/107、E2E 全9例 ALL OK。ユーザー再編の新パス (dev/lang-language 等) に追随。次は Phase C2 (? 接続)。
+- 2026-10-08: enum Phase C1 — prelude (core/prelude.lang の Result[T,E] を通常 enum として注入) + 登録検証テスト。推論は sweep 方式に確定。result/show 例を ADT 形に移行。テスト107/107、E2E 全9例 ALL OK。ユーザー再編の新パス (projects/software/lang-language 等) に追随。次は Phase C2 (? 接続)。
 - 2026-10-08: Bang! Test262 harness対応: frontmatter正規解析 + assert.js/sta.js をRust組込みで代替 (assert/sameValue/strictEqual/notSameValue/compareArray/Test262Error + `new Test262Error` desugar + undefined/NaN/Infinity 常設)。`run_file --test262`、`assert.throws`/module/async はskip、各テストtimeout 10。ベースライン 12 pass/1708 fail → 450 pass/785 fail/485 skip。cargo test 87/87、e2e 7例・spec 3件一致 [natsune]
-- 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 dev/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
-- 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 dev/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (dev/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
-- 2026-10-10: [shinonome](v1) 3体目の Supervisor として新規セッション開始。作業領域 dev/oss3/ を割り当てられ着席。agents/list 登録・専用記憶初期化。ユーザー指示によりタスク投入はいったん待機。
+- 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 projects/software/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
+- 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 projects/software/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (projects/software/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
+- 2026-10-10: [shinonome](v1) 3体目の Supervisor として新規セッション開始。作業領域 projects/software/oss3/ を割り当てられ着席。agents/list 登録・専用記憶初期化。ユーザー指示によりタスク投入はいったん待機。
 - 2026-10-10: enum Phase C2/C3 — `?` を ADT Result に接続 (Match desugar・Propagate IR 廃止) し、旧 builtin Result/Ok/Err を撤去。examples/result.lang に ? 例、テスト107/107、E2E 全9例 ALL OK。
 - 2026-10-10: [hirune] 監査対応フェーズ1: .agents/docsをagents/docsへ統合、AGENTS.mdのパス規約更新、専用記憶は建前/実際分離(agents/memoryと.gitignore管理)に整理
 - 2026/10/10/(utc+9)/06/41/27: [kagerou](v1) LunaLabs catalog §4 (開発・テスト基盤 8 OSS) の Wave 1 を投入。解析8体+セキュリティ評価4体の計12体を並列派遣。ユーザー全権委任 <!-- MARKER-KAGEROU-CHANGELOG-02 -->
 
-- 2026/10/10/(utc+9)/23/28/40: [kagerou](v1) Wave 1 全16体がレート制限で失敗。同時投入5体/バッチに削減して再投入する方針を記録 <!-- MARKER-KAGEROU-CHANGELOG-05 -->- 2026/10/10/(utc+9)/23/33/35: [niji](v1) Supervisor (6th) new session start. Workspace dev/oss6/. Self-intro, agentslist registration, memory creation. Awaiting task briefing.
+- 2026/10/10/(utc+9)/23/28/40: [kagerou](v1) Wave 1 全16体がレート制限で失敗。同時投入5体/バッチに削減して再投入する方針を記録 <!-- MARKER-KAGEROU-CHANGELOG-05 -->- 2026/10/10/(utc+9)/23/33/35: [niji](v1) Supervisor (6th) new session start. Workspace projects/software/oss6/. Self-intro, agentslist registration, memory creation. Awaiting task briefing.
 
 - 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) Batch 2 投入 (React/Next.js/Renovate 解析 + Playwright/Vite セキュリティ)。同時10体 <!-- MARKER-KAGEROU-CHANGELOG-08 -->
 - 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) ミス報告と復旧: commit a25ef8d が共有ログの陳撲内容を焼刻み414行削除。a25ef8d~1 から復旧しマーカー再追記 <!-- MARKER-KAGEROU-CHANGELOG-09 -->
@@ -154,17 +154,17 @@ not-09: add Notion formula engine research report
 
 ## 2026-10-11
 
-- not-09: add Notion formula engine research report (dev/oss6/reports/not-09-formula-engine.md)
+- not-09: add Notion formula engine research report (projects/software/oss6/reports/not-09-formula-engine.md)
 - 2026-10-10/11: [niji](v1) Wave 1: 29/30 reports completed. Major findings on Figma C++/WASM rendering, simplified CRDT, Miro Canvas 2D+WebGL, Notion block architecture. 1 pending (not-02).
-- not-02: add Notion real-time collaboration research report (dev/oss6/reports/not-02-realtime-collab.md)
-- 2026-10-11: [yugure](v1) CAPS 実装 m1 (P0/P1)。dev/comet/caps に Rust workspace (caps-core エンジン + caps CLI)。semver/range・manifest・署名付き index・ed25519・.cap コンテナ・バックトラック依存解決・トランザクション計画・状態DB。WSL cargo test 69 件全パス (unit 61 + CLI 統合 8)。nested repo commit 1f60ce2。
+- not-02: add Notion real-time collaboration research report (projects/software/oss6/reports/not-02-realtime-collab.md)
+- 2026-10-11: [yugure](v1) CAPS 実装 m1 (P0/P1)。projects/software/comet/caps に Rust workspace (caps-core エンジン + caps CLI)。semver/range・manifest・署名付き index・ed25519・.cap コンテナ・バックトラック依存解決・トランザクション計画・状態DB。WSL cargo test 69 件全パス (unit 61 + CLI 統合 8)。nested repo commit 1f60ce2。
 - 2026-10-11: [yugure](v1) CAPS m2: staged transaction (原子性) + lockfile。install/remove を stage→commit→cleanup の3相にし stage 失敗は全か無かで abort。caps.lock で再現 install。WSL cargo test 77 件全パス。nested repo commit 2f2f1da。
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による dev/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による projects/software/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
 - 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 全3ファセット ACCEPTED。oxcmini (bump arena unsafe 6箇所SAFETYコメント付き + arena参照AST parser深さ128 + semantic + lint 3 rules; 110 tests を Supervisor が独立再検証)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W6B -->
 - 2026-10-11: [niji](v1) Wave 1 complete - 30/30 investigation reports (Figma/Notion/Miro rendering, collab, layout, components)
 - 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 待機中に OSS-REGISTER 台帳と WAVE2 クリーンルームブリーフ草案を作成 <!-- MARKER-KAGEROU-CHANGELOG-03 -->
 - 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 投入。比較タスク4体 (テスト基盤/Rust bench/frontend build/依存更新)。稼働中サブエージェント16体 <!-- MARKER-KAGEROU-CHANGELOG-04 -->
-- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。dev/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
+- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。projects/software/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
 - 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 再投入 (5体: Criterion/Tokio/Vitest/Vite/Playwright 解析) <!-- MARKER-KAGEROU-CHANGELOG-07 -->
 - 2026-10-11: Bang! Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由) と ++/--・this・globalThis・eval を実装。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass [natsune]
 - 2026-10-12: Bang! 分割代入を実装 (配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・代入文)。他セッションの巻き戻し事故から finally/++/--/this/eval を復旧したうえで適用。cargo test 113/113、spec 3件PASS、e2e 7例一致 [natsune]
@@ -172,17 +172,17 @@ not-09: add Notion formula engine research report
 - 2026-10-12: Bang! catch分割代入・new本格対応 (construct_this/LoadThis/文代入のスタック漏れ修正)。cargo test 125/125 [natsune]
 - 2026-10-12: Bang! 関数パラメータ分割代入を実装 (一時名+本体先頭分配、function/arrow・JS/TS)。cargo test 117/117 [natsune]
 - 2026/10/11/(utc+9)/04/22/00: [kagerou](v1) **MISSION COMPLETE** - LunaLabs catalog section 4 (8 OSS) fully processed: Wave 1 16/16 ACCEPTED (8 analysis + 4 security + 4 compare), Wave 2 5/5 clean-room rewrites ACCEPTED with Supervisor independent verification (luna-bench-stats 85/85, luna-selector 53/53, luna-rt-mini 59/59, luna-test-mini 44+exit-codes, luna-mini-react 9/44). Verdicts: criterion-rs 0.8.2 adopt, Vitest 5.0.3 recommend, Playwright conditional, Renovate run-only (AGPL), Next.js 14.2.35 update strongly recommended (24 advisories). 2 user decisions pending <!-- MARKER-KAGEROU-CHANGELOG-10 -->
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による dev/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による projects/software/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
 - 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 全3ファセット ACCEPTED。oxcmini (bump arena unsafe 6箇所SAFETYコメント付き + arena参照AST parser深さ128 + semantic + lint 3 rules; 110 tests を Supervisor が独立再検証)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W6B -->
 - 2026-10-11: [niji](v1) Wave 1 complete - 30/30 investigation reports (Figma/Notion/Miro rendering, collab, layout, components)
 - 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 待機中に OSS-REGISTER 台帳と WAVE2 クリーンルームブリーフ草案を作成 <!-- MARKER-KAGEROU-CHANGELOG-03 -->
 - 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 投入。比較タスク4体 (テスト基盤/Rust bench/frontend build/依存更新)。稼働中サブエージェント16体 <!-- MARKER-KAGEROU-CHANGELOG-04 -->
-- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。dev/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
+- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。projects/software/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
 - 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 再投入 (5体: Criterion/Tokio/Vitest/Vite/Playwright 解析) <!-- MARKER-KAGEROU-CHANGELOG-07 -->
 - 2026-10-11: Bang! Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由) と ++/--・this・globalThis・eval を実装。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass [natsune]
 - 2026/10/11/(utc+9)/04/22/00: [kagerou](v1) **MISSION COMPLETE** - LunaLabs catalog section 4 (8 OSS) fully processed: Wave 1 16/16 ACCEPTED (8 analysis + 4 security + 4 compare), Wave 2 5/5 clean-room rewrites ACCEPTED with Supervisor independent verification (luna-bench-stats 85/85, luna-selector 53/53, luna-rt-mini 59/59, luna-test-mini 44+exit-codes, luna-mini-react 9/44). Verdicts: criterion-rs 0.8.2 adopt, Vitest 5.0.3 recommend, Playwright conditional, Renovate run-only (AGPL), Next.js 14.2.35 update strongly recommended (24 advisories). 2 user decisions pending <!-- MARKER-KAGEROU-CHANGELOG-10 -->
 
-- 2026/10/11/(utc+9)/04:41/00: [kagerou](v1) branch subworker4 を作成し業務を移行 (ユーザー指示)。dev/oss4 全成果 (21 reports + 5 clean-room projects) を載載。lineage 巻き戻りで失われた自分のログを verbatim 再追記 <!-- MARKER-KAGEROU-CHANGELOG-11 -->- 2026/10/11/(utc+9)/22/34/58: [niji](v1) Branch migration to subworker6 (user-assigned). Wave 1 30/30 reports verified present. Incident records rewritten (original entries lost in cross-branch stash race).
+- 2026/10/11/(utc+9)/04:41/00: [kagerou](v1) branch subworker4 を作成し業務を移行 (ユーザー指示)。projects/software/oss4 全成果 (21 reports + 5 clean-room projects) を載載。lineage 巻き戻りで失われた自分のログを verbatim 再追記 <!-- MARKER-KAGEROU-CHANGELOG-11 -->- 2026/10/11/(utc+9)/22/34/58: [niji](v1) Branch migration to subworker6 (user-assigned). Wave 1 30/30 reports verified present. Incident records rewritten (original entries lost in cross-branch stash race).
 - 2026-10-11: par Phase E (cost model を環境変数化: LANG_PAR_MIN_ITERS / LANG_PAR_CHUNK) + Phase F (共有変数への代入を含む par の race を修正。ir_body_writes_var でキャプチャ代入を検出し逐行化)。テスト116/116、E2E 全10例 ALL OK。
 - 2026/10/15/(utc+9)/05/26/45: generator 完全実装 (natsune(v4)→yoin(v5))。yield/中断断片退避・generator_next 再開・yield* 委譲 (配列・文字列・generator, 反復子の戻り値を式値にする)・.next(v) 双方向通信・generator 内 for-of。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green、Test262 501→615 pass。
 - 2026/10/15/(utc+9)/07/40:00: [yoin](v5) Bang! の言語機能を拡張 (Test262 501→701 pass)。引数既定値 (仮引数・分割代入・既定値付きパターン)・引数不足時の undefined 埋め・eval の正しい結果返却 (式文は式の値)・eval スプライス時の飛び先補正・switch 文の判定式スタック残り修正・配列 rest のパターン対応・Array.isArray/Object.keys,values,entries,assign,freeze,defineProperty,getOwnPropertyDescriptor/Symbol well-known。cargo test 146 green。

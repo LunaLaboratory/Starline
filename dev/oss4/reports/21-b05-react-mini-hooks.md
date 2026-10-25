@@ -1,10 +1,10 @@
 # 21-b05-react-mini-hooks
 
 - カテゴリ: B (クリーンルームリライト / 仕上げ)
-- 対象: `luna-mini-react` v0.1.0 (`dev/oss4/luna-mini-react/`)
+- 対象: `luna-mini-react` v0.1.0 (`projects/software/oss4/luna-mini-react/`)
 - 実施日: 2026/10/11
 - 実行者: kagerou 配下サブエージェント (B-05、仕上げ担当)
-- 仕様の正本: `dev/oss4/reports/04-react-analysis.md` のみ参照 (§3.1, 3.2, 3.4, 4, 7.4, 8, 10)
+- 仕様の正本: `projects/software/oss4/reports/04-react-analysis.md` のみ参照 (§3.1, 3.2, 3.4, 4, 7.4, 8, 10)
 - 既存成果物: `package.json` 660B / `src/hooks.ts` (hooks 実装、編集・変更なし)
 
 ## 要約 (3行以内)
@@ -14,7 +14,7 @@ hooks を土台に `src/reconciler.ts` (664行) を新規実装し、依存ゼ�
 ## 実装内容
 
 ```
-dev/oss4/luna-mini-react/
+projects/software/oss4/luna-mini-react/
 ├── package.json          (既存・変更なし)
 ├── src/
 │   ├── hooks.ts          (既存・変更なし、482行)

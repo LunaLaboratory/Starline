@@ -4,8 +4,8 @@
 - 対象: vitest ミニマムテストランナー (`luna-test-mini` v0.1.0)
 - 実施日: 2026/10/11
 - 実行者: kagerou 配下サブエージェント (B-04, 仕様来自立実装)
-- 仕様の正本: `dev/oss4/reports/02-vitest-analysis.md` (のみ参照)
-- 成果物: `dev/oss4/luna-test-mini/`
+- 仕様の正本: `projects/software/oss4/reports/02-vitest-analysis.md` (のみ参照)
+- 成果物: `projects/software/oss4/luna-test-mini/`
 
 ## 要約 (3行以内)
 
@@ -16,7 +16,7 @@
 ## 実装内容
 
 ```
-dev/oss4/luna-test-mini/
+projects/software/oss4/luna-test-mini/
 ├── package.json         name: luna-test-mini / license: MIT / type: module / scripts.test / dependencies: {} (空)
 ├── README.md            目的・用法・仕様の出典・非目標・既知制限
 ├── CHANGELOG.md         0.1.0 初期
@@ -235,7 +235,7 @@ EXIT=2
 7. `tests/expect.test.ts` にうっかり `}` が 1 つ多く残り `SyntaxError: Expression expected`。削除。
 8. テスト期待値側の誤り (`anything()` は `0` を通す、shallow な `toEqual` diff は 1 行、CLI の非 verbose 出力に `not ok` は出ない、diff 行の字下げ量) を実挙動に合わせて修正。実装側のバグではなくテスト側の誤りだったもの。
 
-破壊的操作・git 操作・実機接続・sudo は行っていない。上記はすべて `dev/oss4/luna-test-mini/` 内の自己修正。
+破壊的操作・git 操作・実機接続・sudo は行っていない。上記はすべて `projects/software/oss4/luna-test-mini/` 内の自己修正。
 
 ## 次アクション
 
@@ -247,6 +247,6 @@ EXIT=2
 
 ## 出典
 
-1. `dev/oss4/reports/02-vitest-analysis.md` — §5 (制御フロー)、 §7 (expect API)、 §10 (エラー出力フォーマット)、 §15-1 (クリーンルーム候補: 最小テストランナー)。本実装が参照した唯一の資料。
+1. `projects/software/oss4/reports/02-vitest-analysis.md` — §5 (制御フロー)、 §7 (expect API)、 §10 (エラー出力フォーマット)、 §15-1 (クリーンルーム候補: 最小テストランナー)。本実装が参照した唯一の資料。
 2. Node.js v24.19.0 の実行結果 (本レポートのコンソール転記)。
 3. describe/test/hook のスコープと実行順序の一般仕様 (テストフレームワークの公開仕様)。

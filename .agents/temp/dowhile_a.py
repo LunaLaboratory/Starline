@@ -1,7 +1,7 @@
 import io
 
 # ---- ast.rs: DoWhile と Sequence ----
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    /// 三項演算子 `test ? cons : alt`"""
@@ -19,7 +19,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("ast ok")
 
 # ---- parser.rs: do-while と comma ----
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """        Expression::ArrayExpression(a) => {

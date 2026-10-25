@@ -12,7 +12,7 @@ the matching nodes in document order.
 
 The semantics were derived exclusively from the in-repo design analysis
 
-- `dev/oss4/reports/01-playwright-analysis.md`
+- `projects/software/oss4/reports/01-playwright-analysis.md`
   - section 6 ("リバースエンジニアリング: selector エンジンの意味論") - the
     built-in engine list (`css`, `text`, ...), the `parse -> query -> match`
     shape, white-space normalisation for text, document-order results.

@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    assert!(vm.run_source("function* gen() { yield* [1]; }").is_err());"""

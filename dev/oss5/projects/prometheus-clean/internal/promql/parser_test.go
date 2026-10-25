@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
 )
 
 func TestParseSelectors(t *testing.T) {

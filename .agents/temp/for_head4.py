@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # 1) ForStatementLeft から AssignmentTarget を作る (Box を move)

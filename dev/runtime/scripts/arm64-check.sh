@@ -1,7 +1,7 @@
 #!/bin/bash
 # RPi4 (aarch64) 向けビルド確認。
 # WSL上でクロスコンパイルし、RPi4へ渡す aarch64 の静的lib/バイナリを作る手順の確認。
-# 使い方: wsl -- bash dev/runtime/scripts/arm64-check.sh
+# 使い方: wsl -- bash projects/software/runtime/scripts/arm64-check.sh
 set -e
 source ~/.cargo/env
 root="$(cd "$(dirname "$0")/.." && pwd)"

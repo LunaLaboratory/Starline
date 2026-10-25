@@ -30,6 +30,6 @@ and this project adheres to semantic versioning.
 
 ### Notes
 - This is a clean-room reimplementation of the minimal-runner concept
-  documented in `dev/oss4/reports/02-vitest-analysis.md` (section 5,
+  documented in `projects/software/oss4/reports/02-vitest-analysis.md` (section 5,
   "collect -> run -> report", and section 15-1, "minimal test runner").
   No Vitest source code was read, cloned or referenced.

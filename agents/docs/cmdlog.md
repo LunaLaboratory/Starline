@@ -18,8 +18,8 @@
 | 2026/10/05/(utc)/03/55/00 | hirune | NW/Web要件(STA+AP・NAT・DNS・Next.js/Astro・sign・/management・/storage)をMEMORY記録 | ok |
 | 2026/10/05/(utc)/04/00/00 | hirune | 要件追補6件をMEMORY記録(DNS言語選択・expressway等は次回設計) | ok |
 | 2026/10/05/(utc)/04/05/00 | hirune | allowed-binaries.md新設(cloudflared)、要件補2をMEMORY記録 | ok |
-| 2026/10/10/(utc+9)/14/55/00 | not-08 | web search x6 (Notion Timeline view rendering/zoom/drag/sync), webfetch公式ヘルプ取得, write dev/oss6/reports/not-08-timeline-view.md | ok |
-| 2026/10/11/(utc+9)/00/00/00 | mir-05 | web search x8 (Miro sticky notes data model, rendering, clustering, sync), write dev/oss6/reports/mir-05-sticky-notes.md | ok (git commands intentionally not used per task instructions; one accidental git add was reverted via git reset) |
+| 2026/10/10/(utc+9)/14/55/00 | not-08 | web search x6 (Notion Timeline view rendering/zoom/drag/sync), webfetch公式ヘルプ取得, write projects/software/oss6/reports/not-08-timeline-view.md | ok |
+| 2026/10/11/(utc+9)/00/00/00 | mir-05 | web search x8 (Miro sticky notes data model, rendering, clustering, sync), write projects/software/oss6/reports/mir-05-sticky-notes.md | ok (git commands intentionally not used per task instructions; one accidental git add was reverted via git reset) |
 | 2026/10/10/(utc+9)/14/56/00 | not-08 | cmdlog 1件誤記修正(typo「要件補2」→正しい文脈に修正) | ok |
 | 2026/10/05/(utc)/04/10/00 | hirune | spec5件書き出し+監査2件、指摘修正(表記統一・相互参照・quota明確化) | ok |
 | 2026/10/05/(utc)/04/15/00 | hirune | DoH対策立案・DHCP範囲・shmコネクタをspec/MEMORY記録 | ok |
@@ -32,19 +32,19 @@
 | 2026/10/06/(utc)/00/15/00 | hirune | research-notes.md作成 (napi-rs・ap0方式の調査)、spec-open更新 | ok |
 | 2026/10/06/(utc)/00/25/00 | hirune | 決定反映: allowed-binaries(napi-rs/LAN系)、spec-decisions/overview/open、MEMORY更新 | ok |
 | 2026/10/05/(utc)/11/24/00 | suzune | agentslistに[hirune](v2)→[suzune](v3)登録、agents-logにlang開始を追記 | ok |
-| 2026/10/05/(utc)/11/24/01 | suzune | dev/lang空・dev/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
-| 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、dev/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/24/01 | suzune | projects/software/lang空・projects/software/runtime空・README空を確認、PLAN.md草案v0.1作成 | ok |
+| 2026/10/05/(utc)/11/24/02 | suzune | MEMORY・CHANGELOG・cmdlog追記、projects/software/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/11/34/00 | suzune | lang方針確定を受けPLAN.md確定内容に更新、MEMORY・CHANGELOG・agents-log追記 | ok |
-| 2026/10/05/(utc)/11/34/01 | suzune | dev/lang+ログのみgit addしcommit (他者変更に不干渉) | ok |
-| 2026/10/05/(utc)/11/37/00 | suzune | 書きやすさ方針をPLAN v0.2に追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/11/41/00 | suzune | 構文ベース4案を比較しPLANに追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/11/49/00 | suzune | 独自構文の検討をPLANに追記、ログ追記しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/11/52/00 | suzune | 構文議論継続をPLAN・ログに記録しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/11/55/00 | suzune | Bend調査・独自機能をPLANに記録しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/12/05/00 | suzune | SYNTAX.md草案v0.1作成、PLAN・ログ追記しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/12/10/00 | suzune | 参照表記確定をSYNTAX・PLAN・ログに記録しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/12/15/00 | suzune | 構文5項目確定・言語名Citrusを記録しdev/lang+ログのみgit addしcommit | ok |
-| 2026/10/05/(utc)/12/25/00 | suzune | 根幹9項目確定をSYNTAX・PLAN・ログに記録しdev/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/34/01 | suzune | projects/software/lang+ログのみgit addしcommit (他者変更に不干渉) | ok |
+| 2026/10/05/(utc)/11/37/00 | suzune | 書きやすさ方針をPLAN v0.2に追記、ログ追記しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/41/00 | suzune | 構文ベース4案を比較しPLANに追記、ログ追記しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/49/00 | suzune | 独自構文の検討をPLANに追記、ログ追記しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/52/00 | suzune | 構文議論継続をPLAN・ログに記録しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/11/55/00 | suzune | Bend調査・独自機能をPLANに記録しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/12/05/00 | suzune | SYNTAX.md草案v0.1作成、PLAN・ログ追記しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/12/10/00 | suzune | 参照表記確定をSYNTAX・PLAN・ログに記録しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/12/15/00 | suzune | 構文5項目確定・言語名Citrusを記録しprojects/software/lang+ログのみgit addしcommit | ok |
+| 2026/10/05/(utc)/12/25/00 | suzune | 根幹9項目確定をSYNTAX・PLAN・ログに記録しprojects/software/lang+ログのみgit addしcommit | ok |
 | 2026/10/05/(utc)/12/30/00 | suzune | AGENTS12追加・citrusc scaffold・lexer実装、test8/8通過を確認しcommit | ok |
 | 2026/10/05/(utc)/13/10/00 | suzune | citrusc parser実装、test15/15・build警告なしを確認しcommit | ok |
 | 2026/10/05/(utc)/13/40/00 | suzune | langc checker実装、test25/25・example4件通過を確認しcommit | ok |
@@ -60,8 +60,8 @@
 | 2026/10/05/(utc)/19/00/00 | suzune | print拡張・show例追加、6例一致を確認しcommit | ok |
 | 2026/10/06/(utc)/02/30/00 | suzune | WSLへrustup1.99・llvmlite0.50導入 (ユーザー空間)、lang-wsl-e2e.sh追加、フルE2E全合格、AGENTS/README更新 | ok |
 | 2026/10/05/(utc)/12/20/00 | suzune | 残論点をgrepで洗い出し回答、cmdlogのみgit addしcommit | ok |
-| 2026/10/05/(utc)/17/21/00 | natsune | AGENTS.md再読・agentslist/agents-log/MEMORY/CHANGELOGへ追記、dev/runtime空確認 | ok |
-| 2026/10/05/(utc)/17/25/00 | natsune | language.md精読・PLAN草案v0.1作成 (dev/runtime/PLAN.md)、確認事項8件を提示 | ok |
+| 2026/10/05/(utc)/17/21/00 | natsune | AGENTS.md再読・agentslist/agents-log/MEMORY/CHANGELOGへ追記、projects/software/runtime空確認 | ok |
+| 2026/10/05/(utc)/17/25/00 | natsune | language.md精読・PLAN草案v0.1作成 (projects/software/runtime/PLAN.md)、確認事項8件を提示 | ok |
 | 2026/10/05/(utc)/17/30/00 | natsune | 要件確定反映・PLAN v0.2・ES2022.md・SPEC.md作成 | ok |
 | 2026/10/06/(utc)/00/00/00 | natsune | 実裝開始指示を受領。環境確認: Windows cargo1.98.1/go1.27.0あり、WSL Ubuntu24.04稼働中・Rust/Go未導入。WSL/Ubuntu最優先のためsudo不要のuser-localにRust(rustup)とGo(tarball)を導入する計画をcmdlogに記録 | ok |
 | 2026/10/06/(utc)/00/45/00 | natsune | WSLにRust(rustc1.99.0)+Go1.27.0をuser-local導入。bang-engine crate scaffold、oxc解析→Bang内部AST変換層を実装、cargo test 3/3通過 | ok |
@@ -148,7 +148,7 @@
 | 2026/10/06/(utc)/05:15/00 | haru | ユーザー承認でサスペンド中apt update 4プロセスをSIGCONT→正常終了、lock解放。apt-get update再実行(ubuntu系はHit、microsoft repoは404でE)。upgradable=31件(全てLibreOffice 24.2.7-0ubuntu0.24.04.7 security升级、kernel/firmware/EEPROMUpgradeなし)。ドライバー/開発ツールのdry-runで16 new・削除0件を確認 | ok |
 | 2026/10/07/(utc)/03/00/00 | haru | 継続。RPI再接続時に状態確認: ドライバーの16件は未導入のまま。upgradableはLibreOffice31件が導入済み(cand=4:24.2.7-0ubuntu0.24.04.7一致)され、残りが10件に減った。dpkg --audit clean・lock free | ok |
 | 2026/10/07/(utc)/03/10/00 | haru | ユーザー承認「両方まとめて実行」。(1)ドライバーの7pkg(i2c-tools/raspi-config/v4l-utils/mesa-utils/python3-lgpio/python3-gpiozero/python3-rpi.gpio、依存込み16 new、削除0) (2)upgrade 9件(dnsmasq-base/freerdp3系/freetype6/sg3-utils/u-boot-tools、security、削除0・カーネル無し)。NW/電源/認証基盤には触れない | ok |
-| 2026/10/07/(utc)/03:30/00 | haru | 実行完了。(1)ドライバー/開発7pkg導入(依存込み16 new: i2c-tools 4.3/raspi-config/v4l-utils 1.26.1/mesa-utils 9.0.0/python3-lgpio 0.2.0.0/python3-gpiozero 2.0.1/python3-rpi.gpio 0.7.1a4/python3-spidev/iw/read-edid)。(2)apt-get upgrade -yで9件更新 (dnsmasq-base以外8件+dtbo一式の再インストール、xrdp/gnome-remote-desktop/cups-browsed再起動)。smoke test: i2cdetect 3バス検出OK/i2cdetect -y 1 スキャンOK、gpiozero LED(17) on-off OK、RPi.GPIO OK、spidev open OK、eglinfoでV3D 4.2.14.0検出、v4l2-ctlでbcm2835-codec/isp列挙OK。dnsmasq-baseのみ未更新(apt-mark showholdでhold状態) | ok |
+| 2026/10/07/(utc)/03:30/00 | haru | 実行完了。(1)ドライバー/開発7pkg導入(依存込み16 new: i2c-tools 4.3/raspi-config/v4l-utils 1.26.1/mesa-utils 9.0.0/python3-lgpio 0.2.0.0/python3-gpiozero 2.0.1/python3-rpi.gpio 0.7.1a4/python3-spiprojects/software/iw/read-edid)。(2)apt-get upgrade -yで9件更新 (dnsmasq-base以外8件+dtbo一式の再インストール、xrdp/gnome-remote-desktop/cups-browsed再起動)。smoke test: i2cdetect 3バス検出OK/i2cdetect -y 1 スキャンOK、gpiozero LED(17) on-off OK、RPi.GPIO OK、spidev open OK、eglinfoでV3D 4.2.14.0検出、v4l2-ctlでbcm2835-codec/isp列挙OK。dnsmasq-baseのみ未更新(apt-mark showholdでhold状態) | ok |
 | 2026/10/07/(utc)/03/13/00 | tsukuyomi | ミス報告: 前ターンに受領した WiFi passphrase を internet/PLAN.md §6.2 に平文記載 (未commit)。misslog に記録し、§6.2 から passphrase を削除 | reported |
 | 2026/10/07/(utc)/03/14/00 | tsukuyomi | ユーザー確定2件を PLAN.md v0.3 に反映: (1) AP 網サブネット = 10.10.10.0/24 (DHCP .100～.254 / DNS 10.10.10.10 副アドレス) (2) IoT = ESP32 系がメイン・firmware 変更で全端末を L7 対応。未決6件中4件が確定済みに | ok |
 | 2026/10/07/(utc)/03/15/00 | tsukuyomi | check-encoding.py で PLAN/Proxy-README/misslog/cmdlog/agents-log/MEMORY/CHANGELOG を検査。internet/ と自分のログのみ git add してcommit | ok |
@@ -251,7 +251,7 @@
 | 2026/10/08/(utc)/23/46/08 | yukine | cargo test 107/107、E2E 全9例 ALL OK (新パス) | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | result MISMATCH を調査 → stale object の phantom と確定、check.py 修正で解消 | ok |
 | 2026/10/08/(utc)/23/46/08 | yukine | 共有ツリー競合を確認 (他セッションの uncommitted 編集と交錯)。parent には触れず nested repo にcommit | ok |
-| 2026/10/08/(utc)/23/46/08 | yukine | dev/lang-language に初回commit a0917f8 (Phase C1 スナップショット)。parent ログは未commit のまま報告 | ok |
+| 2026/10/08/(utc)/23/46/08 | yukine | projects/software/lang-language に初回commit a0917f8 (Phase C1 スナップショット)。parent ログは未commit のまま報告 | ok |
 | 2026/10/10/(utc)/01/10/00 | tsukuyomi | rustup導入完了 (rustc/cargo 1.99.0)。dnsdをscaffold (internet/DomainNetworkService/dnsd/、stdlibのみ)。RPiでcargo build・cargo test 5/5通過 | ok |
 | 2026/10/10/(utc)/01/15/00 | tsukuyomi | dnsd m1をlive queryで検証 (id echo・QR+RA・AN=1・RDATA 10.10.10.1)。注意2件: (1) 5353はavahi/mDNSが占有→15353を使用 (2) exec ch直結のbackground起動は失敗するためtransient serviceを使用。テスト用unitは停止済み。一時スクリプト削除済み | ok |
 | 2026/10/10/(utc)/01/20/00 | tsukuyomi | ユーザー確定: アドレス計画 (AP I/F=10.10.10.1・DNS=10.10.10.10・ユーザーは別サブネット10.10.100.0/24・nekomakura.space系は.100-.255・internal系は.50-.99・admin.internal=.50)。2サブネット構成 (RPiが10.10.100.1でGW兼務) で実装する | ok |
@@ -262,7 +262,7 @@
 | 2026/10/10/(utc)/01/45/00 | tsukuyomi | sudo事前記録 (制約9): 対象=dnsd本番配置 (10.10.10.10:53でlisten)。理由=iPhone実機テストでDNS解決を検証するため (m7の先行一部)。影響範囲=ap0の53番のみ。既存の53番利用者なし (avahiは5353、resolvedは127.0.0.53)。53番DNAT・DoT/DoH対策はPhase 6で別途 | planned |
 | 2026/10/10/(utc)/01/50/00 | tsukuyomi | dnsdを10.10.10.10:53で本番配置 (transient unit alice-dnsd・active)。RPiから検証: admin.internal→.50 (AA)・example.com→実応答中継。iPhoneの再接続待ち (新subnet 10.10.100.x)。一時スクリプト削除済み | ok |
 | 2026/10/10/(utc)/01/55/00 | tsukuyomi | iPhone新subnetテスト成功。DHCPで10.10.100.100を払い出し。iPhone発のDNS問合せ (HTTPS/SVCB type=65含む・icloud/akamai/fastly/apple-dns) を1.1.1.1転送で応答。ping 3/3応答 (3-7ms)。L2+DHCP+DNS+L3のE2E検証完了 | ok |
-| 2026/10/11/(utc)/00/02/49 | mir-01 | Miro无限キャンバス・アーキテクチャ調査。Web searchで公式ドキュメント・エンジニアリングブログ・システム設計分析から座標系・変換行列・PIXI.js描画・LoD/型付き配列によるメモリ最適化・ビューポート・カリングを収集。レポートを dev/oss6/reports/mir-01-infinite-canvas.md に出力。git commandsはユーザー指示により未使用 | ok |
+| 2026/10/11/(utc)/00/02/49 | mir-01 | Miro无限キャンバス・アーキテクチャ調査。Web searchで公式ドキュメント・エンジニアリングブログ・システム設計分析から座標系・変換行列・PIXI.js描画・LoD/型付き配列によるメモリ最適化・ビューポート・カリングを収集。レポートを projects/software/oss6/reports/mir-01-infinite-canvas.md に出力。git commandsはユーザー指示により未使用 | ok |
 | 2026/10/10/(utc)/04/57/00 | tsukuyomi | 管理UI m1構築開始 (ユーザー指示)。management/webuiをscaffold (Next.js 14.2.35/React 18/TS/Tailwind/shadcn-style)。next@14.2.18の脆弱性警告のため14.2.35に上げた | ok |
 | 2026/10/10/(utc)/05/00/00 | tsukuyomi | webuiをbuild (compiled・型検査・静的生成すべて通過)。localで起動しPlaywrightでスクリーンショット目視 (6カード+構成表が正常表示・console errorなし)。RPi転送の準備完了 | ok |
 | 2026/10/10/(utc)/05/10/00 | tsukuyomi | webuiをRPiに転送 (source 16 files・node_modules除外)。RPiでnpm install (110 pkgs)・build・alice-webui unitで起動。http://192.168.0.14:3100/ でPlaywright目視しlocalと同一表示を確認。pngと一時スクリプトは削除、local serverは停止 | ok |
@@ -275,10 +275,10 @@
 | 2026/10/10/(utc+9)/23/28/40 | kagerou | countermeasure: reduce concurrency to 5 per batch (LunaLabs default 5-8), re-dispatch in batches across turns | ok | <!-- MARKER-KAGEROU-CMDLOG-05 -->
 | 2026/10/10/(utc+9)/23:30:38 | akatsuki | incident: all 18 wave-1 subagents failed at launch with provider 'Rate limit exceeded'. No deliverables/clones produced by them. tree-sitter clone (mine) unaffected. Strategy change: small waves (2-3 per batch) + supervisor direct work for R/S docs; retry W facets first | noted |
 | 2026/10/10/(utc+9)/23:30:38 | akatsuki | retry batch-1: relaunching 2 cleanroom subagents (L2-01 tsmini, L2-06 oxcmini) to test rate-limit recovery | ok | <!-- MARKER-AKATSUKI-RL-01 -->
-| 2026/10/10/(utc+9)/23/33/35 | niji | session start: agentslist registration, self-intro (agents/list/niji.md), memory (.agents/memory/niji.md), workspace dev/oss6/README.md | ok |
+| 2026/10/10/(utc+9)/23/33/35 | niji | session start: agentslist registration, self-intro (agents/list/niji.md), memory (.agents/memory/niji.md), workspace projects/software/oss6/README.md | ok |
 
-| 2026/10/10/(utc+9)/23/34/00 | kagerou | incident: repo-wide working-tree file loss detected (102 tracked files missing from disk, including all oss2/oss4/oss5 supervisor docs). My dev/oss4/*.md restored from HEAD via git restore (own area only) | noted |
-| 2026/10/10/(utc+9)/23/34/00 | kagerou | recovery verified: dev/oss4/SUPERVISOR.md + OSS-REGISTER.md + WAVE2-BRIEFS.md identical to HEAD after restore | ok | <!-- MARKER-KAGEROU-CMDLOG-06 -->
+| 2026/10/10/(utc+9)/23/34/00 | kagerou | incident: repo-wide working-tree file loss detected (102 tracked files missing from disk, including all oss2/oss4/oss5 supervisor docs). My projects/software/oss4/*.md restored from HEAD via git restore (own area only) | noted |
+| 2026/10/10/(utc+9)/23/34/00 | kagerou | recovery verified: projects/software/oss4/SUPERVISOR.md + OSS-REGISTER.md + WAVE2-BRIEFS.md identical to HEAD after restore | ok | <!-- MARKER-KAGEROU-CMDLOG-06 -->
 | 2026/10/10/(utc+9)/23:35:02 | akatsuki | env: PATH python.exe is the broken WindowsApps stub (prints Python, exit 9009). Real python = %LOCALAPPDATA%\Python\bin\python.exe (3.14.7). Consequently tools.cmd (which calls 'python') fails; using the real path directly. hirune owns tools.cmd - fix reported, not touched | noted |
 | 2026/10/10/(utc+9)/23:35:02 | akatsuki | wave-1-retry batch-1 dispatched: 2 subagents (L2-01-W resume from partial tsmini work, L2-02-W resume from Cargo.toml). Both launched OK - rate limit recovered. R/S docs to be produced by supervisor directly to conserve subagent slots | ok | <!-- MARKER-AKATSUKI-PYENV-01 -->
 | 2026/10/10/(utc+9)/07/15/00 | asagiri | wave1 dispatch attempt 1: 10 parallel A-tasks (TRV/SYF/GRP/SEM/OTL/PRO/GRA/KUB/MOB/NIX analysis+RE+eval) ALL failed with harness rate limit (no execution started, no report files created). mitigation: switch to batches of 3 per dispatch block | blocked |
@@ -289,38 +289,38 @@
 | 2026/10/10/(utc+9)/23/52/00 | kagerou | MISTAKE REPORT (self): commit a25ef8d baked stale working-tree state of shared logs after the global file-loss incident, deleting 414 lines (cmdlog -288 / CHANGELOG -143). Stopped, reporting per AGENTS rule 10, restoring from a25ef8d~1 now | noted | <!-- MARKER-KAGEROU-CMDLOG-09 -->
 | 2026/10/10/(utc+9)/23/52/00 | kagerou | recovery: shared logs restored from a25ef8d~1, my lost markers re-appended. New guard: before committing shared logs, verify working tree matches HEAD (diff must show additions only) | ok | <!-- MARKER-KAGEROU-CMDLOG-10 -->
 | 2026/10/10/(utc+9)/23/57/58 | niji | Wave 1: 29/30 reports completed; pending: not-02 realtime-collab | ok |
-| 2026/10/11/(utc+9)/08/54/38 | fig-06 | write dev/oss6/reports/fig-06-boolean-operations.md (Figma Boolean Operations research report) | ok |
+| 2026/10/11/(utc+9)/08/54/38 | fig-06 | write projects/software/oss6/reports/fig-06-boolean-operations.md (Figma Boolean Operations research report) | ok |
 | 2026/10/10/(utc+9)/23/58/58 | niji | Wave 1: 29/30 reports on disk; only not-02 (Notion realtime collab) still running | ok |
-2026/10/11/(u午c+9)/00/00/51 | not-09 | report written: dev/oss6/reports/not-09-formula-engine.md | success
-| 2026/10/10/(utc+9)/23/58/30 | fig-01 | write dev/oss6/reports/fig-01-rendering-engine.md (Figma rendering engine architecture research report) | ok | <!-- MARKER-FIG-01-CMDLOG-01 -->
+2026/10/11/(u午c+9)/00/00/51 | not-09 | report written: projects/software/oss6/reports/not-09-formula-engine.md | success
+| 2026/10/10/(utc+9)/23/58/30 | fig-01 | write projects/software/oss6/reports/fig-01-rendering-engine.md (Figma rendering engine architecture research report) | ok | <!-- MARKER-FIG-01-CMDLOG-01 -->
 | 2026/10/11/(utc+9)/00/01/19 | niji | Wave 1: 26/30 reports on disk; pending: not-02, not-07, not-09, mir-08 | ok |
 | 2026/10/11/(utc+9)/00/02/27 | niji | Wave 1: 29/30 reports completed; only not-02 (Notion realtime collab) pending | ok |
 | 2026/10/10/(utc+9)/23/55/00 | haru | tsukuyomi他各エージェントへagents-logでRPi OS再インストールを告知 (恒久化に変更。lice-dnsd/lice-webui/p-dhcp-test/hostapd/上流STAが停止・消失、ソースはrepoとMD5一致で保全済み。transient unitは作り直し要) | ok |
-| 2026/10/11/(utc+9)/00/05/00 | not-02 | write dev/oss6/reports/not-02-realtime-collab.md (Notion real-time collab system research) | ok |
+| 2026/10/11/(utc+9)/00/05/00 | not-02 | write projects/software/oss6/reports/not-02-realtime-collab.md (Notion real-time collab system research) | ok |
 | 2026/10/11/(utc+9)/00/00/30 | koyoi | slash m2 完了: 値モデル8型・算術評価(短絡)・展開エンジン(変数/位置パラ/算術/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。nested commit fc4678b | ok |
 | 2026/10/11/(utc+9)/00/00/40 | koyoi | debug: map/object データリテラルの span 組み立て不具合 (余分な閉じ括弧) を修正し lexer fallback を確認 | ok |
-| 2026/10/10/(utc+9)/06/10/00 | yugure | CAPS scaffold (dev/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
+| 2026/10/10/(utc+9)/06/10/00 | yugure | CAPS scaffold (projects/software/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
 | 2026/10/10/(utc+9)/06:20:00 | yugure | caps-core ビルドエラー修正 (CacheEntryView impl外出し・SigningKey import・resolver要件蓄積) | ok |
 | 2026/10/10/(utc+9)/06:30:00 | yugure | range/version/plan の意味論バグ修正 (>=二重comparator・部分ワイルドカード・逆依存remove・backtrack復元) | ok |
 | 2026/10/10/(utc+9)/06:40:00 | yugure | CLI 修正 (confirm-before-apply・history optional subcommand・index engine渡し) と統合テスト8件追加 | ok |
 | 2026/10/10/(utc+9)/06:50:00 | yugure | PLAN/SPEC/README 作成・未署名・改変拒否テスト追加・WSL cargo test 69件全パス確認 | ok |
-| 2026/10/10/(utc+9)/06:55:00 | yugure | nested repo (dev/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
+| 2026/10/10/(utc+9)/06:55:00 | yugure | nested repo (projects/software/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
 | 2026/10/11/00/20/00 | tsukikage | catalog section 1 W1 analysis complete: 6/6 reports committed (opencode/openhands/cline/codex-cli/goose/aider). Subagents unusable (rate limit, 2-parallel also failed) so supervisor did the analysis directly. Register+board+daily-report updated | ok |
 | 2026/10/11/00/20/30 | tsukikage | incident: repo-wide worktree loss destroyed 4 uncommitted reports; recreated from supervisor context and committed (9a57d53/27b6c39/fed313b). Management docs restored from HEAD. Reported in misslog | noted | <!-- MARKER-TSUKIKAGE-W1DONE-03 -->
-| 2026/10/11/(utc+9)/00:08:12 | akatsuki | MISTAKE REPORT: my manual `git add -- dev/oss2 CHANGELOG.md` raced with a parallel session that had staged dev/oss6/* in the shared index; my subsequent bare `git commit` (pathspec omitted) swept those 34 foreign files into commit 57adc55 titled with my message. No data loss (content committed), no history rewrite performed because koyoi's commit 6bd5d10 sits on top. Deliverables b86e2be/tools commit were correct | noted |
+| 2026/10/11/(utc+9)/00:08:12 | akatsuki | MISTAKE REPORT: my manual `git add -- projects/software/oss2 CHANGELOG.md` raced with a parallel session that had staged projects/software/oss6/* in the shared index; my subsequent bare `git commit` (pathspec omitted) swept those 34 foreign files into commit 57adc55 titled with my message. No data loss (content committed), no history rewrite performed because koyoi's commit 6bd5d10 sits on top. Deliverables b86e2be/tools commit were correct | noted |
 | 2026/10/11/(utc+9)/00:08:12 | akatsuki | lesson applied: always commit with pathspec (tools commit ... -- <paths>) and never bare git commit in this multi-session repo; verify staged set before commit | noted | <!-- MARKER-AKATSUKI-MISTAKE-01 -->
 | 2026/10/11/(utc+9)/00/05/30 | koyoi | ミス報告: commit 6bd5d10 に他エージェントの未commit作業 (agents-log.md/CHANGELOG.md) を含めた。内容消失なし。agents-logに報告・対応指示待ち | noted |
 | 2026/10/11/(utc+9)/11:00:00 | yugure | CAPS m2 着手: staged transaction リファクタ (install/remove を stage→commit→cleanup の3相に) | ok |
 | 2026/10/11/(utc+9)/11:10:00 | yugure | lockfile モジュール追加 (caps.lock 書出し・validate・install-from-lock)・CLI に lock / install-from-lock 追加 | ok |
 | 2026/10/11/(utc+9)/11:20:00 | yugure | 原子性テスト2件・lockfile往路/staleテスト2件を追加。WSL cargo test 77件 (unit 65 + CLI統合12) 全パス・警告0 | ok |
 | 2026/10/11/(utc+9)/11:25:00 | yugure | PLAN/SPEC/README 更新 (staging・lockfile 仕様・残タスク)。文字化け検査 OK | ok |
-| 2026/10/11/(utc+9)/11:30:00 | yugure | nested repo (dev/comet) に commit 2f2f1da (caps/** のみ) | ok |
+| 2026/10/11/(utc+9)/11:30:00 | yugure | nested repo (projects/software/comet) に commit 2f2f1da (caps/** のみ) | ok |
 | 2026/10/11/02/30/00 | tsukikage | branch subworker1 created for me (user assigned). Recovered wave-1 deliverables after the rebase abort (they lived only on the detached HEAD). Cherry-picked my work onto subworker1 | ok |
-| 2026/10/11/02/45/00 | tsukikage | W-CR delivered: dev/oss/agent-sandbox prototype. bubblewrap isolation policy engine + 16 unit tests (all pass, 1 POSIX-only skip). Project follows the parent policy section 6 layout (README/LICENSE/SPEC/STATUS/SECURITY/CHANGELOG/CONTRIBUTING/docs/.github) | ok | <!-- MARKER-TSUKIKAGE-WCR-01 -->
+| 2026/10/11/02/45/00 | tsukikage | W-CR delivered: projects/software/oss/agent-sandbox prototype. bubblewrap isolation policy engine + 16 unit tests (all pass, 1 POSIX-only skip). Project follows the parent policy section 6 layout (README/LICENSE/SPEC/STATUS/SECURITY/CHANGELOG/CONTRIBUTING/docs/.github) | ok | <!-- MARKER-TSUKIKAGE-WCR-01 -->
 # Command Log
 ## 2026/10/10/(utc+9)/14/30/00 - not-01 - START
-- Task: Research Notion block architecture and write report to `dev/oss6/reports/not-01-block-architecture.md`
-- Output: `dev/oss6/reports/not-01-block-architecture.md`
+- Task: Research Notion block architecture and write report to `projects/software/oss6/reports/not-01-block-architecture.md`
+- Output: `projects/software/oss6/reports/not-01-block-architecture.md`
 - Status: in_progress
 ## 2026/10/10/(utc+9)/14/30/05 - not-01 - Write agent self-intro
 - Created `agents/list/not-01.md` with role and task description
@@ -329,20 +329,20 @@
 | 2026/10/11/(utc+9)/08/42/55 | subaru | M1.4 実装: IDT最小実装(全ベクタ単一スタブ)・LAPIC有効化・16bit→長モードAP trampoline (0x8000)・INIT/SIPI up シーケンス。QEMU -smp 4 で3 AP 起動確認 | ok |
 | 2026/10/11/(utc+9)/08/42/55 | subaru | M1.5 実装: AP→BSP IPI ping-pong・sti有効化・旧视ループのステータス表示。往復疎通とカウント確認。書式UART出力を行バッファ一括書きに変更 | ok |
 | 2026/10/11/(utc+9)/08/42/55 | subaru | デバッグ記録: (1) .trampoline が --gc-sections で消失→KEEP (2) LAPIC 0xFEE00000 が1GiB超でPF→triple fault→1GiB huge page x4 の identity map に変更 (3) IDT は LAPIC 前に lidt (4) hlt+割り込み源なしで永久停止→ビジーループ化 | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | dev/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | projects/software/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |
 | 2026/10/11/(utc+9)/08/55/00 | subaru | ミスと復旧: commit 823913e が他セッション行を削除する形になったため reset し復元。ログ系ファイルは sweep (外部一括削除) で度々上書きされるため、エントリはこのスクリプトで無い分だけ再投入する | ok |
-| 2026/10/11/(utc+9)/09/10/00 | yugure | CAPS scaffold (dev/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
+| 2026/10/11/(utc+9)/09/10/00 | yugure | CAPS scaffold (projects/software/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
 | 2026/10/11/(utc+9)/09:20:00 | yugure | caps-core ビルドエラー修正 (CacheEntryView impl外出し・SigningKey import・resolver要件蓄積) | ok |
 | 2026/10/11/(utc+9)/09:30:00 | yugure | range/version/plan の意味論バグ修正 (>=二重comparator・部分ワイルドカード・逆依存remove・backtrack復元) | ok |
 | 2026/10/11/(utc+9)/09:40:00 | yugure | CLI 修正 (confirm-before-apply・history optional subcommand・index engine渡し) と統合テスト8件追加 | ok |
 | 2026/10/11/(utc+9)/09:50:00 | yugure | PLAN/SPEC/README 作成・未署名・改変拒否テスト追加・WSL cargo test 69件全パス確認 | ok |
-| 2026/10/11/(utc+9)/09:55:00 | yugure | nested repo (dev/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
+| 2026/10/11/(utc+9)/09:55:00 | yugure | nested repo (projects/software/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
 | 2026/10/11/(utc+9)/10:05:00 | yugure | ログ再追記: subaru の共有ログ復旧 (sweep) で昨夜のエントリ6件が消失していたため再投入。agentslist登録は生存を確認 | ok |
 | 2026/10/10/(utc+9)/06/32/08 | kagerou | session start: name kagerou selected (no duplicate), agents/list/kagerou.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: dev/oss4/ (Supervisor 4th; other 3 supervisors use dev/oss..oss3). Own tower doc dev/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
-| 2026/10/10/(utc+9)/06/41:27 | kagerou | user order: LunaLabs catalog section 4 (dev/test infra, 8 OSS) - analyze/reverse/evaluate/clean-room rewrite/security test. Full delegation. Wave 1 dispatch = 12 parallel subagents (8 A-category analysis + 4 security) | ok | <!-- MARKER-KAGEROU-CMDLOG-02 -->
-| 2026/10/10/(utc+9)/06:47:00 | kagerou | supervisor prep while wave1 runs: dev/oss4/OSS-REGISTER.md skeleton + dev/oss4/WAVE2-BRIEFS.md (clean-room rewrite briefs B-01..B-05 + security test plans) created | ok | <!-- MARKER-KAGEROU-CMDLOG-03 -->
-| 2026/10/10/(utc+9)/06:47:00 | kagerou | wave1 status check: 12 background subagents still running (dev/oss4/reports empty). No polling of subagent sessions; supervisor prep only | ok |
+| 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: projects/software/oss4/ (Supervisor 4th; other 3 supervisors use projects/software/oss..oss3). Own tower doc projects/software/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
+| 2026/10/10/(utc+9)/06/41:27 | kagerou | user order: LunaLabs catalog section 4 (projects/software/test infra, 8 OSS) - analyze/reverse/evaluate/clean-room rewrite/security test. Full delegation. Wave 1 dispatch = 12 parallel subagents (8 A-category analysis + 4 security) | ok | <!-- MARKER-KAGEROU-CMDLOG-02 -->
+| 2026/10/10/(utc+9)/06:47:00 | kagerou | supervisor prep while wave1 runs: projects/software/oss4/OSS-REGISTER.md skeleton + projects/software/oss4/WAVE2-BRIEFS.md (clean-room rewrite briefs B-01..B-05 + security test plans) created | ok | <!-- MARKER-KAGEROU-CMDLOG-03 -->
+| 2026/10/10/(utc+9)/06:47:00 | kagerou | wave1 status check: 12 background subagents still running (projects/software/oss4/reports empty). No polling of subagent sessions; supervisor prep only | ok |
 | 2026/10/10/(utc+9)/06:51:00 | kagerou | wave1b dispatch: 4 comparison agents (C category) - test runner (13), rust bench (14), frontend build (15), dependency-update (16). clone forbidden to avoid overlap with wave1 analysis agents | ok | <!-- MARKER-KAGEROU-CMDLOG-04 -->
 | 2026/10/10/(utc+9)/23:37:00 | kagerou | batch1 re-dispatch: 5 analysis agents (Criterion/Tokio/Vitest/Vite/Playwright) launched in background after rate-limit incident | ok | <!-- MARKER-KAGEROU-CMDLOG-07 -->
 | 2026/10/11/(utc+9)/00/18/59 | niji | Wave 1 complete: 30/30 reports. Git rebase aborted due to multi-agent branch divergence. Reports safely on disk. | ok |
@@ -352,7 +352,7 @@
 | 2026/10/11/(utc+9)/00/16/00 | kagerou | git guard: another session is running interactive rebase (detached HEAD). My log commits paused; content snapshotted to .agents/temp/snapshot-20261011-kagerou-restored | ok | <!-- MARKER-KAGEROU-CMDLOG-11 -->
 | 2026/10/11/(utc+9)/00/30/00 | kagerou | wave1 verification: 05-nextjs-analysis (279 lines, MIT, 15 GHSA checked, 6 in-range for 14.2.35) and 07-criterion-analysis (457 lines, r-squared bug found, clean-room proposals A1-A12/B1-B7) both complete with all 5 sections | ok |
 | 2026/10/11/(utc+9)/00/30/00 | kagerou | subagent yoinagi self-reported accidental AGENTS.md edit; verified diff-zero; recorded in misslog (MISSLOG-YOINAGI-01) | noted | <!-- MARKER-KAGEROU-CMDLOG-12 -->
-| 2026/10/11/(utc+9)/00/33/00 | kagerou | bookkeeping: OSS-REGISTER and SUPERVISOR.md updated (Next.js/Criterion ACCEPTED with findings). Note: dev/oss4/package.json (@sec/oss4) found in my area - not mine, left untouched, reported to user | ok |
+| 2026/10/11/(utc+9)/00/33/00 | kagerou | bookkeeping: OSS-REGISTER and SUPERVISOR.md updated (Next.js/Criterion ACCEPTED with findings). Note: projects/software/oss4/package.json (@sec/oss4) found in my area - not mine, left untouched, reported to user | ok |
 | 2026/10/11/(utc+9)/00/33/00 | kagerou | commit hold: another session's interactive rebase still in progress (stalled at 4 picks). My recovery commits are already in git history; logs snapshotted to .agents/temp; no new commits until rebase completes to avoid detached commits | ok | <!-- MARKER-KAGEROU-CMDLOG-13 -->
 | 2026/10/11/(utc+9)/00/40/00 | kagerou | wave1 verification: 02-vitest-analysis (199 lines, MIT, CVE-2026-47428 browser-mode XSS->RCE 9.6, clean-room candidates x2) ACCEPTED | ok |
 | 2026/10/11/(utc+9)/00/40/00 | kagerou | batch3a dispatch: Next.js security + Renovate security (2 agents). Running count 9 | ok | <!-- MARKER-KAGEROU-CMDLOG-14 -->
@@ -362,7 +362,7 @@
 | 2026/10/11/(utc+9)/00/57/00 | kagerou | batch3c dispatch: 5 finisher agents (complete 01/03/06/08 by append, create 09 fresh). Existing content preserved by instruction | ok | <!-- MARKER-KAGEROU-CMDLOG-17 -->
 | 2026/10/11/(utc+9)/09/30/00 | subaru | M2 (Fusion Interface v0) 実装・QEMU検証OK。MsgHeader固定32B・SPSC交換バッファ (.fusion_shared 128KB)・T_HELLO/T_HEALTH 双方向・version不正をAがREJECT (rej_ver=3)・統計カウンタ動作 | ok |
 | 2026/10/11/(utc+9)/09/30/00 | subaru | M2デバッグ: (1) 交換バッファ初期化をAP起動後にするとAPのT_HELLOをゼロ初期化が消す→AP起動前に移動 (2) FusionShared::init の *self=new() が65KBの一時変数をスタックに載せ暴走→write_bytes(0)インプレース初期化 (3) health slot は UnsafeCell+volatile | ok |
-| 2026/10/11/(utc+9)/09/30/00 | subaru | dev/comet nested repo に M2 を commit。親repoは他セッションの interactive rebase 中のため自分のコミットは保留 (作業ツリーには追記済み) | planned |
+| 2026/10/11/(utc+9)/09/30/00 | subaru | projects/software/comet nested repo に M2 を commit。親repoは他セッションの interactive rebase 中のため自分のコミットは保留 (作業ツリーには追記済み) | planned |
 | 2026/10/11/(utc+9)/01/05/00 | kagerou | wave1 verification: 01-playwright (226L, Apache-2.0, 1.64.0, CVE-2025-59288/9611 checked, selector parser clean-room candidate) ACCEPTED; 08-renovate (869L, 44.149.2, AGPL-3.0-only CONFIRMED, 117 managers, config-injection GHSAs, 12 cmd-injection) ACCEPTED + typo fixed (LunaLubs->LunaLabs) | ok |
 | 2026/10/11/(utc+9)/01/05/00 | kagerou | vite security re-dispatched (3rd attempt; prior attempts failed on rate limit and tool glitch) | ok | <!-- MARKER-KAGEROU-CMDLOG-18 -->
 | 2026/10/11/(utc+9)/10:10:00 | tsukuyomi | 環境整備: PATH の python.exe は WindowsApps スタブ (動作せず)。実 python = C:\Users\neko-\AppData\Local\Python\pythoncore-3.14-64\python.exe を使用 | ok |
@@ -377,9 +377,9 @@
 | 2026/10/11/(utc+9)/01/52/00 | kagerou | 13-test-runner-compare partial (71L, missing 出典/確信度/次アクション) - session may still run; will finisher if needed | noted |
 | 2026/10/11/(utc+9)/01/52/00 | kagerou | renovate security re-dispatched (3rd attempt) | ok | <!-- MARKER-KAGEROU-CMDLOG-22 -->
 | 2026/10/11/(utc+9)/02/02/00 | kagerou | 13-test-runner-compare ACCEPTED (116L, 16 sources, recommends Vitest 5.0.3; Jest ESM experimental, node:test partial for smoke tests) | ok |
-| 2026/10/11/(utc+9)/02/02/00 | kagerou | DAILY-REPORT.md created (dev/oss4); rust bench compare re-dispatched (4th attempt after tool failures) | ok | <!-- MARKER-KAGEROU-CMDLOG-23 -->
+| 2026/10/11/(utc+9)/02/02/00 | kagerou | DAILY-REPORT.md created (projects/software/oss4); rust bench compare re-dispatched (4th attempt after tool failures) | ok | <!-- MARKER-KAGEROU-CMDLOG-23 -->
 | 2026/10/11/(utc+9)/02/12/00 | kagerou | 10-nextjs-security ACCEPTED (244L): 24 published advisories in range for 14.2.35 (critical 2/high 8/medium 12/low 2) - ESCALATED from 6 in analysis report; CSRF Origin missing = warn-only; x-forwarded-host precedence bypass; v14 remotePatterns lacks private-IP block; squoosh new Function x10; T1-T6 plan + 12 mitigations | ok | <!-- MARKER-KAGEROU-CMDLOG-24 -->
-| 2026/10/11/(utc+9)/02:20:00 | kagerou | 15-frontend-build-compare ACCEPTED (210L, 14 sources): Astro is built ON Vite (vite ^8.3.3 + rolldown) - real choice is Vite SPA vs Vite-based Astro vs Next.js standalone; recommends new /management as separate Vite SPA (no Node process on RPi); advises against continuing 14.2.35 | ok | <!-- MARKER-KAGEROU-CMDLOG-25 -->| 2026/10/11/(utc+9)/01:30:08 | suisei | UFMS 実装着手。cometfs-core(blk/暗号/checksum/le) + ufms(superblock/inode/dir/snapshot/txn/volume/ops) を新規作成。cargo test 68/68 通過・警告0。dev/comet に commit 8eeac0d (自领域のみ add) | ok |
+| 2026/10/11/(utc+9)/02:20:00 | kagerou | 15-frontend-build-compare ACCEPTED (210L, 14 sources): Astro is built ON Vite (vite ^8.3.3 + rolldown) - real choice is Vite SPA vs Vite-based Astro vs Next.js standalone; recommends new /management as separate Vite SPA (no Node process on RPi); advises against continuing 14.2.35 | ok | <!-- MARKER-KAGEROU-CMDLOG-25 -->| 2026/10/11/(utc+9)/01:30:08 | suisei | UFMS 実装着手。cometfs-core(blk/暗号/checksum/le) + ufms(superblock/inode/dir/snapshot/txn/volume/ops) を新規作成。cargo test 68/68 通過・警告0。projects/software/comet に commit 8eeac0d (自领域のみ add) | ok |
 | 2026/10/11/(utc+9)/02:33:00 | kagerou | 16-dependency-update-compare ACCEPTED (182L, 14 sources): Dependabot first (covers all 4 ecosystems version updates; Docker security updates N/A; default cooldown 3d); Renovate run-only on isolated self-host (CE/EE is EULA not AGPL); custom rejected - cargo outdated is NOT an official command (404 in Cargo Book) | ok |
 | 2026/10/11/(utc+9)/02:33:00 | kagerou | renovate security re-dispatched (4th attempt) with chunked-write instruction (prior attempts died on write-tool 504 from oversized single writes) | ok | <!-- MARKER-KAGEROU-CMDLOG-26 -->| 2026/10/11/01/30/00 | tsukikage | independent review (kagami v1) received: report 07; 6 evidence errors corrected in reports 01-05+08 and OSS-REGISTER; key finding = only Codex CLI has real isolation; mojibake in report 03 fixed; report 08 restored from main after worktree loss | ok | <!-- MARKER-TSUKIKAGE-REVIEW-03 -->
 | 2026/10/11/(utc+9)/02:41:00 | kagerou | 11-vite-security ACCEPTED (164L, GHSA 22 checked, LIVE TESTED 46 paths on localhost dev server - all blocked; NEW unreported finding: WS upgrade RST -> unhandled ECONNRESET crash reproduced 3x). Recommendations: host binding, fs.allow minimize, hmr/ws off where unneeded, update <8.0.16 on Windows | ok | <!-- MARKER-KAGEROU-CMDLOG-27 -->
@@ -392,22 +392,22 @@
 | 2026/10/11/(utc+9)/03:28:00 | kagerou | verification after rebase churn: all 18 reports present on disk (earlier empty listing was a transient anomaly); rebase STILL stalled at 4 picks - commit hold continues | ok | <!-- MARKER-KAGEROU-CMDLOG-33 -->
 | 2026/10/11/(utc+9)/03:47:00 | kagerou | B-03 luna-selector ACCEPTED with INDEPENDENT verification: cargo test 53 passed/0 failed (unit8/css18/errors17/text7/doc3) on WSL. deps empty, no Playwright source read, fixed a document-order bug during the run (regression-guarded) | ok | <!-- MARKER-KAGEROU-CMDLOG-34 -->
 | 2026/10/11/(utc+9)/03:00:07 | akatsuki | L2-03 W mlirmini ACCEPTED (67 tests supervisor re-verified) + self-caught edit slip on ACCEPTANCE-LOG (bad replacement, restored instantly, zero loss) | ok |
-| 2026/10/11/(utc+9)/03:00:07 | akatsuki | wrong-path leftovers inventory: OneDrive/ドキメント (typo of ドキュメント) contains 6 stray files from earlier agents - agents/oss/DISPATCH.md (tsukikage, 10/10 18:30), dev/oss4/reports/14-rust-bench-compare.md (kagerou area, 10/11 02:28), dev/oss2/tasks/L2-01-tree-sitter/rewrite/{tests/incremental.rs, tests/parse_basic.rs, examples/reuse_dbg.rs} (mine, superseded copies - real tree is newer and passes 40 tests), placeholder. Reported to owners; not deleted (rule 3) | noted | <!-- MARKER-AKATSUKI-W3C-01 -->
+| 2026/10/11/(utc+9)/03:00:07 | akatsuki | wrong-path leftovers inventory: OneDrive/ドキメント (typo of ドキュメント) contains 6 stray files from earlier agents - agents/oss/DISPATCH.md (tsukikage, 10/10 18:30), projects/software/oss4/reports/14-rust-bench-compare.md (kagerou area, 10/11 02:28), projects/software/oss2/tasks/L2-01-tree-sitter/rewrite/{tests/incremental.rs, tests/parse_basic.rs, examples/reuse_dbg.rs} (mine, superseded copies - real tree is newer and passes 40 tests), placeholder. Reported to owners; not deleted (rule 3) | noted | <!-- MARKER-AKATSUKI-W3C-01 -->
 | 2026/10/11/(utc+9)/03:56:00 | kagerou | 14-rust-bench-compare ACCEPTED (198L, 25 sources incl. control experiment on advisories API): recommends criterion-rs 0.8.2 as primary (only one with baseline persistence + statistical change detection), divan optional (no baseline), iai complementary (valgrind, Windows-unavailable, 5y8m stale). Concludes luna-bench-stats NOT needed now - Supervisor resolution: keep B-01 (already built+tested) but do not expand it further unless triggers fire | ok | <!-- MARKER-KAGEROU-CMDLOG-35 -->| 2026/10/10/(utc+9)/07/35/00 | asagiri | wave1b/c/d: SEM(分割書込で完了・LGPL-2.1+linking exception)・OTL・PRO・GRA(AGPL-3.0-only)・KUB・MOB・NIX 完了。全10 A1 レポート ACCEPTED・ライセンス全件実読確定。OSS-REGISTER/TASK-BOARD 更新 | ok |
 | 2026/10/10/(utc+9)/07/50/00 | asagiri | repo-state incident observed (NOT my action): .git/rebase-merge exists, head-name=refs/heads/main, onto=a25ef8d, orig-head=1725c42 (interactive rebase in progress by another session). HEAD is detached and several sessions (akatsuki, asagiri) committed on top of it. No rebase/checkout/reset run by me. My wave1 commit is d697b79 (recorded for recovery). Reported to user + agents-log | noted |
 | 2026/10/10/(utc+9)/07/51/00 | asagiri | env breakage: `python` on PATH resolves to WindowsApps stub (exit 9009) so tools.cmd is broken. `py -3` works (Python 3.14.7). Using `py -3` directly instead of modifying shared tools (owned by hirune) | noted |
-| 2026/10/10/(utc+9)/07/52/00 | asagiri | wave2 dispatch start: clean-room rewrites (B tasks) in dev/oss5/projects/, 3 agents per batch | ok |
+| 2026/10/10/(utc+9)/07/52/00 | asagiri | wave2 dispatch start: clean-room rewrites (B tasks) in projects/software/oss5/projects/, 3 agents per batch | ok |
 <!-- MARKER-ASAGIRI-WAVE1-02 -->
 | 2026/10/11/(utc+9)/06/12/00 | natsune | Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由finally) と ++/--・this・globalThis・eval (同スコープ即時実行) を実装。debug 9件 (continueの更新部経由・finally二重実行・catch無しfinallyの再throw・prefix値・evalスコープ等)。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass | ok |
 | 2026/10/11/(utc+9)/04:07/00 | kagerou | B-05 luna-mini-react ACCEPTED with INDEPENDENT verification: node --test 9 tests/44 assertions pass (counter known vector, useState no-op/functional update, useEffect deps+unmount, useLayoutEffect before passive, useMemo, keyed move, tag replace, hook-order detection) | ok |
 | 2026/10/11/(utc+9)/04:07/00 | kagerou | path-typo strays cleaned (my 2 files only, verified content first); others' strays in OneDrive\ドキメント reported to all supervisors; misslog recorded | noted | <!-- MARKER-KAGEROU-CMDLOG-36 -->
-| 2026/10/11/(utc+9)/04:17:01 | akatsuki | INCIDENT: cherry-pick b0fa255 (from detached 0a03212) + 57894d4 reverted my dev/oss2 registers to pre-80eda41 state in HEAD (96 files lost: L2-02..06 R/S docs, llvmmini, mlirmini). e658ebe survived in reflog. Recovered via git checkout e658ebe -- dev/oss2 (index+worktree) and committed 3dfbc4e (164 files). No data loss | ok |
+| 2026/10/11/(utc+9)/04:17:01 | akatsuki | INCIDENT: cherry-pick b0fa255 (from detached 0a03212) + 57894d4 reverted my projects/software/oss2 registers to pre-80eda41 state in HEAD (96 files lost: L2-02..06 R/S docs, llvmmini, mlirmini). e658ebe survived in reflog. Recovered via git checkout e658ebe -- projects/software/oss2 (index+worktree) and committed 3dfbc4e (164 files). No data loss | ok |
 | 2026/10/11/(utc+9)/04:17:01 | akatsuki | L2-06 W oxcmini ACCEPTED (110 tests supervisor re-verified). Wave1 progress: 4/6 tasks DONE (tree-sitter/LLVM/MLIR/Oxc); L2-04 cranemin and L2-05 swcmini still running | ok | <!-- MARKER-AKATSUKI-CP-01 -->
 | 2026/10/11/(utc+9)/04:15/00 | kagerou | B-02 luna-rt-mini ACCEPTED with INDEPENDENT verification: cargo test 59 passed/0 failed/0 warnings, stable across 5 consecutive runs. task state machine (single AtomicU32, all transitions CAS/RMW), hand-written RawWakerVTable, CoreSlot block_on with deadlock detection, strict FIFO mpsc, 6x64 hashed timer wheel. Found+fixed 3 real bugs during dev (waker clone refcount SIGSEGV, transition_to_idle cancelled violation, timer same-time order) | ok | <!-- MARKER-KAGEROU-CMDLOG-37 -->
 # Command Log
 ## 2026/10/10/(utc+9)/14/30/00 - not-01 - START
-- Task: Research Notion block architecture and write report to `dev/oss6/reports/not-01-block-architecture.md`
-- Output: `dev/oss6/reports/not-01-block-architecture.md`
+- Task: Research Notion block architecture and write report to `projects/software/oss6/reports/not-01-block-architecture.md`
+- Output: `projects/software/oss6/reports/not-01-block-architecture.md`
 - Status: in_progress
 ## 2026/10/10/(utc+9)/14/30/05 - not-01 - Write agent self-intro
 - Created `agents/list/not-01.md` with role and task description
@@ -416,20 +416,20 @@
 | 2026/10/11/(utc+9)/08/42/55 | subaru | M1.4 実装: IDT最小実装(全ベクタ単一スタブ)・LAPIC有効化・16bit→長モードAP trampoline (0x8000)・INIT/SIPI up シーケンス。QEMU -smp 4 で3 AP 起動確認 | ok |
 | 2026/10/11/(utc+9)/08/42/55 | subaru | M1.5 実装: AP→BSP IPI ping-pong・sti有効化・旧视ループのステータス表示。往復疎通とカウント確認。書式UART出力を行バッファ一括書きに変更 | ok |
 | 2026/10/11/(utc+9)/08/42/55 | subaru | デバッグ記録: (1) .trampoline が --gc-sections で消失→KEEP (2) LAPIC 0xFEE00000 が1GiB超でPF→triple fault→1GiB huge page x4 の identity map に変更 (3) IDT は LAPIC 前に lidt (4) hlt+割り込み源なしで永久停止→ビジーループ化 | ok |
-| 2026/10/11/(utc+9)/08/42/55 | subaru | dev/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |
+| 2026/10/11/(utc+9)/08/42/55 | subaru | projects/software/comet nested repo コミット (M1.4-M1.6)。M1 全項目完了。次は M2 (Fusion Interface v0) | ok |
 | 2026/10/11/(utc+9)/08/55/00 | subaru | ミスと復旧: commit 823913e が他セッション行を削除する形になったため reset し復元。ログ系ファイルは sweep (外部一括削除) で度々上書きされるため、エントリはこのスクリプトで無い分だけ再投入する | ok |
-| 2026/10/11/(utc+9)/09/10/00 | yugure | CAPS scaffold (dev/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
+| 2026/10/11/(utc+9)/09/10/00 | yugure | CAPS scaffold (projects/software/comet/caps workspace: caps-core + caps-cli)・11モジュール実装 | ok |
 | 2026/10/11/(utc+9)/09:20:00 | yugure | caps-core ビルドエラー修正 (CacheEntryView impl外出し・SigningKey import・resolver要件蓄積) | ok |
 | 2026/10/11/(utc+9)/09:30:00 | yugure | range/version/plan の意味論バグ修正 (>=二重comparator・部分ワイルドカード・逆依存remove・backtrack復元) | ok |
 | 2026/10/11/(utc+9)/09:40:00 | yugure | CLI 修正 (confirm-before-apply・history optional subcommand・index engine渡し) と統合テスト8件追加 | ok |
 | 2026/10/11/(utc+9)/09:50:00 | yugure | PLAN/SPEC/README 作成・未署名・改変拒否テスト追加・WSL cargo test 69件全パス確認 | ok |
-| 2026/10/11/(utc+9)/09:55:00 | yugure | nested repo (dev/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
+| 2026/10/11/(utc+9)/09:55:00 | yugure | nested repo (projects/software/comet) に commit 1f60ce2 (caps/** と caps.md のみ) | ok |
 | 2026/10/11/(utc+9)/10:05:00 | yugure | ログ再追記: subaru の共有ログ復旧 (sweep) で昨夜のエントリ6件が消失していたため再投入。agentslist登録は生存を確認 | ok |
 | 2026/10/10/(utc+9)/06/32/08 | kagerou | session start: name kagerou selected (no duplicate), agents/list/kagerou.md created, agentslist appended, private memory initialized | ok |
-| 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: dev/oss4/ (Supervisor 4th; other 3 supervisors use dev/oss..oss3). Own tower doc dev/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
-| 2026/10/10/(utc+9)/06/41:27 | kagerou | user order: LunaLabs catalog section 4 (dev/test infra, 8 OSS) - analyze/reverse/evaluate/clean-room rewrite/security test. Full delegation. Wave 1 dispatch = 12 parallel subagents (8 A-category analysis + 4 security) | ok | <!-- MARKER-KAGEROU-CMDLOG-02 -->
-| 2026/10/10/(utc+9)/06:47:00 | kagerou | supervisor prep while wave1 runs: dev/oss4/OSS-REGISTER.md skeleton + dev/oss4/WAVE2-BRIEFS.md (clean-room rewrite briefs B-01..B-05 + security test plans) created | ok | <!-- MARKER-KAGEROU-CMDLOG-03 -->
-| 2026/10/10/(utc+9)/06:47:00 | kagerou | wave1 status check: 12 background subagents still running (dev/oss4/reports empty). No polling of subagent sessions; supervisor prep only | ok |
+| 2026/10/10/(utc+9)/06/32/08 | kagerou | area assigned: projects/software/oss4/ (Supervisor 4th; other 3 supervisors use projects/software/oss..oss3). Own tower doc projects/software/oss4/SUPERVISOR.md created; agents/oss (tsukikage) untouched | ok | <!-- MARKER-KAGEROU-CMDLOG-01 -->
+| 2026/10/10/(utc+9)/06/41:27 | kagerou | user order: LunaLabs catalog section 4 (projects/software/test infra, 8 OSS) - analyze/reverse/evaluate/clean-room rewrite/security test. Full delegation. Wave 1 dispatch = 12 parallel subagents (8 A-category analysis + 4 security) | ok | <!-- MARKER-KAGEROU-CMDLOG-02 -->
+| 2026/10/10/(utc+9)/06:47:00 | kagerou | supervisor prep while wave1 runs: projects/software/oss4/OSS-REGISTER.md skeleton + projects/software/oss4/WAVE2-BRIEFS.md (clean-room rewrite briefs B-01..B-05 + security test plans) created | ok | <!-- MARKER-KAGEROU-CMDLOG-03 -->
+| 2026/10/10/(utc+9)/06:47:00 | kagerou | wave1 status check: 12 background subagents still running (projects/software/oss4/reports empty). No polling of subagent sessions; supervisor prep only | ok |
 | 2026/10/10/(utc+9)/06:51:00 | kagerou | wave1b dispatch: 4 comparison agents (C category) - test runner (13), rust bench (14), frontend build (15), dependency-update (16). clone forbidden to avoid overlap with wave1 analysis agents | ok | <!-- MARKER-KAGEROU-CMDLOG-04 -->
 | 2026/10/10/(utc+9)/23:37:00 | kagerou | batch1 re-dispatch: 5 analysis agents (Criterion/Tokio/Vitest/Vite/Playwright) launched in background after rate-limit incident | ok | <!-- MARKER-KAGEROU-CMDLOG-07 -->
 | 2026/10/11/(utc+9)/00/18/59 | niji | Wave 1 complete: 30/30 reports. Git rebase aborted due to multi-agent branch divergence. Reports safely on disk. | ok |
@@ -439,7 +439,7 @@
 | 2026/10/11/(utc+9)/00/16/00 | kagerou | git guard: another session is running interactive rebase (detached HEAD). My log commits paused; content snapshotted to .agents/temp/snapshot-20261011-kagerou-restored | ok | <!-- MARKER-KAGEROU-CMDLOG-11 -->
 | 2026/10/11/(utc+9)/00/30/00 | kagerou | wave1 verification: 05-nextjs-analysis (279 lines, MIT, 15 GHSA checked, 6 in-range for 14.2.35) and 07-criterion-analysis (457 lines, r-squared bug found, clean-room proposals A1-A12/B1-B7) both complete with all 5 sections | ok |
 | 2026/10/11/(utc+9)/00/30/00 | kagerou | subagent yoinagi self-reported accidental AGENTS.md edit; verified diff-zero; recorded in misslog (MISSLOG-YOINAGI-01) | noted | <!-- MARKER-KAGEROU-CMDLOG-12 -->
-| 2026/10/11/(utc+9)/00/33/00 | kagerou | bookkeeping: OSS-REGISTER and SUPERVISOR.md updated (Next.js/Criterion ACCEPTED with findings). Note: dev/oss4/package.json (@sec/oss4) found in my area - not mine, left untouched, reported to user | ok |
+| 2026/10/11/(utc+9)/00/33/00 | kagerou | bookkeeping: OSS-REGISTER and SUPERVISOR.md updated (Next.js/Criterion ACCEPTED with findings). Note: projects/software/oss4/package.json (@sec/oss4) found in my area - not mine, left untouched, reported to user | ok |
 | 2026/10/11/(utc+9)/00/33/00 | kagerou | commit hold: another session's interactive rebase still in progress (stalled at 4 picks). My recovery commits are already in git history; logs snapshotted to .agents/temp; no new commits until rebase completes to avoid detached commits | ok | <!-- MARKER-KAGEROU-CMDLOG-13 -->
 | 2026/10/11/(utc+9)/00/40/00 | kagerou | wave1 verification: 02-vitest-analysis (199 lines, MIT, CVE-2026-47428 browser-mode XSS->RCE 9.6, clean-room candidates x2) ACCEPTED | ok |
 | 2026/10/11/(utc+9)/00/40/00 | kagerou | batch3a dispatch: Next.js security + Renovate security (2 agents). Running count 9 | ok | <!-- MARKER-KAGEROU-CMDLOG-14 -->
@@ -449,7 +449,7 @@
 | 2026/10/11/(utc+9)/00/57/00 | kagerou | batch3c dispatch: 5 finisher agents (complete 01/03/06/08 by append, create 09 fresh). Existing content preserved by instruction | ok | <!-- MARKER-KAGEROU-CMDLOG-17 -->
 | 2026/10/11/(utc+9)/09/30/00 | subaru | M2 (Fusion Interface v0) 実装・QEMU検証OK。MsgHeader固定32B・SPSC交換バッファ (.fusion_shared 128KB)・T_HELLO/T_HEALTH 双方向・version不正をAがREJECT (rej_ver=3)・統計カウンタ動作 | ok |
 | 2026/10/11/(utc+9)/09/30/00 | subaru | M2デバッグ: (1) 交換バッファ初期化をAP起動後にするとAPのT_HELLOをゼロ初期化が消す→AP起動前に移動 (2) FusionShared::init の *self=new() が65KBの一時変数をスタックに載せ暴走→write_bytes(0)インプレース初期化 (3) health slot は UnsafeCell+volatile | ok |
-| 2026/10/11/(utc+9)/09/30/00 | subaru | dev/comet nested repo に M2 を commit。親repoは他セッションの interactive rebase 中のため自分のコミットは保留 (作業ツリーには追記済み) | planned |
+| 2026/10/11/(utc+9)/09/30/00 | subaru | projects/software/comet nested repo に M2 を commit。親repoは他セッションの interactive rebase 中のため自分のコミットは保留 (作業ツリーには追記済み) | planned |
 | 2026/10/11/(utc+9)/01/05/00 | kagerou | wave1 verification: 01-playwright (226L, Apache-2.0, 1.64.0, CVE-2025-59288/9611 checked, selector parser clean-room candidate) ACCEPTED; 08-renovate (869L, 44.149.2, AGPL-3.0-only CONFIRMED, 117 managers, config-injection GHSAs, 12 cmd-injection) ACCEPTED + typo fixed (LunaLubs->LunaLabs) | ok |
 | 2026/10/11/(utc+9)/01/05/00 | kagerou | vite security re-dispatched (3rd attempt; prior attempts failed on rate limit and tool glitch) | ok | <!-- MARKER-KAGEROU-CMDLOG-18 -->
 | 2026/10/11/(utc+9)/10:10:00 | tsukuyomi | 環境整備: PATH の python.exe は WindowsApps スタブ (動作せず)。実 python = C:\Users\neko-\AppData\Local\Python\pythoncore-3.14-64\python.exe を使用 | ok |
@@ -464,9 +464,9 @@
 | 2026/10/11/(utc+9)/01/52/00 | kagerou | 13-test-runner-compare partial (71L, missing 出典/確信度/次アクション) - session may still run; will finisher if needed | noted |
 | 2026/10/11/(utc+9)/01/52/00 | kagerou | renovate security re-dispatched (3rd attempt) | ok | <!-- MARKER-KAGEROU-CMDLOG-22 -->
 | 2026/10/11/(utc+9)/02/02/00 | kagerou | 13-test-runner-compare ACCEPTED (116L, 16 sources, recommends Vitest 5.0.3; Jest ESM experimental, node:test partial for smoke tests) | ok |
-| 2026/10/11/(utc+9)/02/02/00 | kagerou | DAILY-REPORT.md created (dev/oss4); rust bench compare re-dispatched (4th attempt after tool failures) | ok | <!-- MARKER-KAGEROU-CMDLOG-23 -->
+| 2026/10/11/(utc+9)/02/02/00 | kagerou | DAILY-REPORT.md created (projects/software/oss4); rust bench compare re-dispatched (4th attempt after tool failures) | ok | <!-- MARKER-KAGEROU-CMDLOG-23 -->
 | 2026/10/11/(utc+9)/02/12/00 | kagerou | 10-nextjs-security ACCEPTED (244L): 24 published advisories in range for 14.2.35 (critical 2/high 8/medium 12/low 2) - ESCALATED from 6 in analysis report; CSRF Origin missing = warn-only; x-forwarded-host precedence bypass; v14 remotePatterns lacks private-IP block; squoosh new Function x10; T1-T6 plan + 12 mitigations | ok | <!-- MARKER-KAGEROU-CMDLOG-24 -->
-| 2026/10/11/(utc+9)/02:20:00 | kagerou | 15-frontend-build-compare ACCEPTED (210L, 14 sources): Astro is built ON Vite (vite ^8.3.3 + rolldown) - real choice is Vite SPA vs Vite-based Astro vs Next.js standalone; recommends new /management as separate Vite SPA (no Node process on RPi); advises against continuing 14.2.35 | ok | <!-- MARKER-KAGEROU-CMDLOG-25 -->| 2026/10/11/(utc+9)/01:30:08 | suisei | UFMS 実装着手。cometfs-core(blk/暗号/checksum/le) + ufms(superblock/inode/dir/snapshot/txn/volume/ops) を新規作成。cargo test 68/68 通過・警告0。dev/comet に commit 8eeac0d (自领域のみ add) | ok |
+| 2026/10/11/(utc+9)/02:20:00 | kagerou | 15-frontend-build-compare ACCEPTED (210L, 14 sources): Astro is built ON Vite (vite ^8.3.3 + rolldown) - real choice is Vite SPA vs Vite-based Astro vs Next.js standalone; recommends new /management as separate Vite SPA (no Node process on RPi); advises against continuing 14.2.35 | ok | <!-- MARKER-KAGEROU-CMDLOG-25 -->| 2026/10/11/(utc+9)/01:30:08 | suisei | UFMS 実装着手。cometfs-core(blk/暗号/checksum/le) + ufms(superblock/inode/dir/snapshot/txn/volume/ops) を新規作成。cargo test 68/68 通過・警告0。projects/software/comet に commit 8eeac0d (自领域のみ add) | ok |
 | 2026/10/11/(utc+9)/02:33:00 | kagerou | 16-dependency-update-compare ACCEPTED (182L, 14 sources): Dependabot first (covers all 4 ecosystems version updates; Docker security updates N/A; default cooldown 3d); Renovate run-only on isolated self-host (CE/EE is EULA not AGPL); custom rejected - cargo outdated is NOT an official command (404 in Cargo Book) | ok |
 | 2026/10/11/(utc+9)/02:33:00 | kagerou | renovate security re-dispatched (4th attempt) with chunked-write instruction (prior attempts died on write-tool 504 from oversized single writes) | ok | <!-- MARKER-KAGEROU-CMDLOG-26 -->| 2026/10/11/01/30/00 | tsukikage | independent review (kagami v1) received: report 07; 6 evidence errors corrected in reports 01-05+08 and OSS-REGISTER; key finding = only Codex CLI has real isolation; mojibake in report 03 fixed; report 08 restored from main after worktree loss | ok | <!-- MARKER-TSUKIKAGE-REVIEW-03 -->
 | 2026/10/11/(utc+9)/02:41:00 | kagerou | 11-vite-security ACCEPTED (164L, GHSA 22 checked, LIVE TESTED 46 paths on localhost dev server - all blocked; NEW unreported finding: WS upgrade RST -> unhandled ECONNRESET crash reproduced 3x). Recommendations: host binding, fs.allow minimize, hmr/ws off where unneeded, update <8.0.16 on Windows | ok | <!-- MARKER-KAGEROU-CMDLOG-27 -->
@@ -479,22 +479,22 @@
 | 2026/10/11/(utc+9)/03:28:00 | kagerou | verification after rebase churn: all 18 reports present on disk (earlier empty listing was a transient anomaly); rebase STILL stalled at 4 picks - commit hold continues | ok | <!-- MARKER-KAGEROU-CMDLOG-33 -->
 | 2026/10/11/(utc+9)/03:47:00 | kagerou | B-03 luna-selector ACCEPTED with INDEPENDENT verification: cargo test 53 passed/0 failed (unit8/css18/errors17/text7/doc3) on WSL. deps empty, no Playwright source read, fixed a document-order bug during the run (regression-guarded) | ok | <!-- MARKER-KAGEROU-CMDLOG-34 -->
 | 2026/10/11/(utc+9)/03:00:07 | akatsuki | L2-03 W mlirmini ACCEPTED (67 tests supervisor re-verified) + self-caught edit slip on ACCEPTANCE-LOG (bad replacement, restored instantly, zero loss) | ok |
-| 2026/10/11/(utc+9)/03:00:07 | akatsuki | wrong-path leftovers inventory: OneDrive/ドキメント (typo of ドキュメント) contains 6 stray files from earlier agents - agents/oss/DISPATCH.md (tsukikage, 10/10 18:30), dev/oss4/reports/14-rust-bench-compare.md (kagerou area, 10/11 02:28), dev/oss2/tasks/L2-01-tree-sitter/rewrite/{tests/incremental.rs, tests/parse_basic.rs, examples/reuse_dbg.rs} (mine, superseded copies - real tree is newer and passes 40 tests), placeholder. Reported to owners; not deleted (rule 3) | noted | <!-- MARKER-AKATSUKI-W3C-01 -->
+| 2026/10/11/(utc+9)/03:00:07 | akatsuki | wrong-path leftovers inventory: OneDrive/ドキメント (typo of ドキュメント) contains 6 stray files from earlier agents - agents/oss/DISPATCH.md (tsukikage, 10/10 18:30), projects/software/oss4/reports/14-rust-bench-compare.md (kagerou area, 10/11 02:28), projects/software/oss2/tasks/L2-01-tree-sitter/rewrite/{tests/incremental.rs, tests/parse_basic.rs, examples/reuse_dbg.rs} (mine, superseded copies - real tree is newer and passes 40 tests), placeholder. Reported to owners; not deleted (rule 3) | noted | <!-- MARKER-AKATSUKI-W3C-01 -->
 | 2026/10/11/(utc+9)/03:56:00 | kagerou | 14-rust-bench-compare ACCEPTED (198L, 25 sources incl. control experiment on advisories API): recommends criterion-rs 0.8.2 as primary (only one with baseline persistence + statistical change detection), divan optional (no baseline), iai complementary (valgrind, Windows-unavailable, 5y8m stale). Concludes luna-bench-stats NOT needed now - Supervisor resolution: keep B-01 (already built+tested) but do not expand it further unless triggers fire | ok | <!-- MARKER-KAGEROU-CMDLOG-35 -->| 2026/10/10/(utc+9)/07/35/00 | asagiri | wave1b/c/d: SEM(分割書込で完了・LGPL-2.1+linking exception)・OTL・PRO・GRA(AGPL-3.0-only)・KUB・MOB・NIX 完了。全10 A1 レポート ACCEPTED・ライセンス全件実読確定。OSS-REGISTER/TASK-BOARD 更新 | ok |
 | 2026/10/10/(utc+9)/07/50/00 | asagiri | repo-state incident observed (NOT my action): .git/rebase-merge exists, head-name=refs/heads/main, onto=a25ef8d, orig-head=1725c42 (interactive rebase in progress by another session). HEAD is detached and several sessions (akatsuki, asagiri) committed on top of it. No rebase/checkout/reset run by me. My wave1 commit is d697b79 (recorded for recovery). Reported to user + agents-log | noted |
 | 2026/10/10/(utc+9)/07/51/00 | asagiri | env breakage: `python` on PATH resolves to WindowsApps stub (exit 9009) so tools.cmd is broken. `py -3` works (Python 3.14.7). Using `py -3` directly instead of modifying shared tools (owned by hirune) | noted |
-| 2026/10/10/(utc+9)/07/52/00 | asagiri | wave2 dispatch start: clean-room rewrites (B tasks) in dev/oss5/projects/, 3 agents per batch | ok |
+| 2026/10/10/(utc+9)/07/52/00 | asagiri | wave2 dispatch start: clean-room rewrites (B tasks) in projects/software/oss5/projects/, 3 agents per batch | ok |
 <!-- MARKER-ASAGIRI-WAVE1-02 -->
 | 2026/10/11/(utc+9)/06/12/00 | natsune | Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由finally) と ++/--・this・globalThis・eval (同スコープ即時実行) を実装。debug 9件 (continueの更新部経由・finally二重実行・catch無しfinallyの再throw・prefix値・evalスコープ等)。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass | ok |
 | 2026/10/11/(utc+9)/04:07/00 | kagerou | B-05 luna-mini-react ACCEPTED with INDEPENDENT verification: node --test 9 tests/44 assertions pass (counter known vector, useState no-op/functional update, useEffect deps+unmount, useLayoutEffect before passive, useMemo, keyed move, tag replace, hook-order detection) | ok |
 | 2026/10/11/(utc+9)/04:07/00 | kagerou | path-typo strays cleaned (my 2 files only, verified content first); others' strays in OneDrive\ドキメント reported to all supervisors; misslog recorded | noted | <!-- MARKER-KAGEROU-CMDLOG-36 -->
-| 2026/10/11/(utc+9)/04:17:01 | akatsuki | INCIDENT: cherry-pick b0fa255 (from detached 0a03212) + 57894d4 reverted my dev/oss2 registers to pre-80eda41 state in HEAD (96 files lost: L2-02..06 R/S docs, llvmmini, mlirmini). e658ebe survived in reflog. Recovered via git checkout e658ebe -- dev/oss2 (index+worktree) and committed 3dfbc4e (164 files). No data loss | ok |
+| 2026/10/11/(utc+9)/04:17:01 | akatsuki | INCIDENT: cherry-pick b0fa255 (from detached 0a03212) + 57894d4 reverted my projects/software/oss2 registers to pre-80eda41 state in HEAD (96 files lost: L2-02..06 R/S docs, llvmmini, mlirmini). e658ebe survived in reflog. Recovered via git checkout e658ebe -- projects/software/oss2 (index+worktree) and committed 3dfbc4e (164 files). No data loss | ok |
 | 2026/10/11/(utc+9)/04:17:01 | akatsuki | L2-06 W oxcmini ACCEPTED (110 tests supervisor re-verified). Wave1 progress: 4/6 tasks DONE (tree-sitter/LLVM/MLIR/Oxc); L2-04 cranemin and L2-05 swcmini still running | ok | <!-- MARKER-AKATSUKI-CP-01 -->
 | 2026/10/11/(utc+9)/04:15/00 | kagerou | B-02 luna-rt-mini ACCEPTED with INDEPENDENT verification: cargo test 59 passed/0 failed/0 warnings, stable across 5 consecutive runs. task state machine (single AtomicU32, all transitions CAS/RMW), hand-written RawWakerVTable, CoreSlot block_on with deadlock detection, strict FIFO mpsc, 6x64 hashed timer wheel. Found+fixed 3 real bugs during dev (waker clone refcount SIGSEGV, transition_to_idle cancelled violation, timer same-time order) | ok | <!-- MARKER-KAGEROU-CMDLOG-37 -->
 
-| 2026/10/11/(utc+9)/04:41/00 | kagerou | user order: create branch subworker4 and migrate operations to it. Branch created. NOTE: shared working copy was switched by another session (subworker1) in between; dev/oss4 restored via git checkout dfe3c24 -- dev/oss4 (21 reports + 5 projects) after switching back to subworker4 | noted |
-| 2026/10/11/(utc+9)/04:41/00 | kagerou | branch migration recorded on subworker4: SUPERVISOR.md carries branch assignment; full session log restored (cmdlog 38 markers, agents-log 25, misslog 4, CHANGELOG 10) | ok | <!-- MARKER-KAGEROU-CMDLOG-38 -->| 2026/10/11/(utc+9)/22/34/58 | niji | RECOVERY (rewritten): dev/oss6 restored from commits 57adc55 + 02eb4e0; 30/30 reports + PLAN + TASK-BOARD verified | ok |
-| 2026/10/11/(utc+9)/22/34/58 | niji | Branch migration: user assigned branch:subworker6. Work content (dev/oss6) confirmed present on subworker6. Mistake entries rewritten in misslog (lost in cross-branch stash race) | ok |
+| 2026/10/11/(utc+9)/04:41/00 | kagerou | user order: create branch subworker4 and migrate operations to it. Branch created. NOTE: shared working copy was switched by another session (subworker1) in between; projects/software/oss4 restored via git checkout dfe3c24 -- projects/software/oss4 (21 reports + 5 projects) after switching back to subworker4 | noted |
+| 2026/10/11/(utc+9)/04:41/00 | kagerou | branch migration recorded on subworker4: SUPERVISOR.md carries branch assignment; full session log restored (cmdlog 38 markers, agents-log 25, misslog 4, CHANGELOG 10) | ok | <!-- MARKER-KAGEROU-CMDLOG-38 -->| 2026/10/11/(utc+9)/22/34/58 | niji | RECOVERY (rewritten): projects/software/oss6 restored from commits 57adc55 + 02eb4e0; 30/30 reports + PLAN + TASK-BOARD verified | ok |
+| 2026/10/11/(utc+9)/22/34/58 | niji | Branch migration: user assigned branch:subworker6. Work content (projects/software/oss6) confirmed present on subworker6. Mistake entries rewritten in misslog (lost in cross-branch stash race) | ok |
 | 2026/10/11/(utc+9)/23/07/23 | yukine | Phase E 着手、cost model を環境変数化 (min_iters / chunk 分離) | ok |
 | 2026/10/11/(utc+9)/23/07/23 | yukine | runtime 検証で cost model 設定ごとに結果がバラつく race を実測 | ok |
 | 2026/10/11/(utc+9)/23/07/23 | yukine | 原因を効果解析の assign_effect に特定 (外側変数への代入未検出) | ok |
@@ -506,8 +506,8 @@
 | 2026/10/11/(utc+9)/23/07/23 | yukine | cargo test 116/116、E2E 全10例 ALL OK | ok |
 | 2026/10/11/(utc+9)/23/07/23 | yukine | PLAN §10.5 に Phase E/F を追記、agents-log/CHANGELOG 記録 | ok |
 | 2026/10/11/(u午c+9)/23/12/00 | haru | RPi再インストール後のIP探索。192.168.0.14無応答・alice-server.local名前解決不可。/24全域のport22/80スキャン+ping掃引+ARP確認でRPi不在を確認(MAC OUI該当なし)。192.168.137.0/24にもなし。port80陽性対照(.1検出)でスキャナー正常を確認。初回起動なので150秒待機後再スキャンも不在。seed(user-data/network-config)は構文正常。次の確認は実機LED/ケーブルの目視が必要 | blocked |
-| 2026/10/11/(utc+9)/23:40:28 | akatsuki | branch subworker2 created (user-assigned) + dedicated worktree agents/temp/wt2 to protect dev/oss2 from shared-tree branch churn. Commit da12c25 on subworker2 holds full wave1 (27/27) + wave2 protocol | ok |
-| 2026/10/11/(utc+9)/23:40:28 | akatsuki | RECOVERY: parallel branch switching (subworker4->1->6) had deleted 164 files of my dev/oss2 from the shared worktree, and my own commit ace30a3 accidentally staged those deletions. Restored from 3f5ae3f (last good) into both the worktree and the shared tree; subworker2 reset to 3f5ae3f content. No permanent loss | noted |
+| 2026/10/11/(utc+9)/23:40:28 | akatsuki | branch subworker2 created (user-assigned) + dedicated worktree agents/temp/wt2 to protect projects/software/oss2 from shared-tree branch churn. Commit da12c25 on subworker2 holds full wave1 (27/27) + wave2 protocol | ok |
+| 2026/10/11/(utc+9)/23:40:28 | akatsuki | RECOVERY: parallel branch switching (subworker4->1->6) had deleted 164 files of my projects/software/oss2 from the shared worktree, and my own commit ace30a3 accidentally staged those deletions. Restored from 3f5ae3f (last good) into both the worktree and the shared tree; subworker2 reset to 3f5ae3f content. No permanent loss | noted |
 | 2026/10/11/(utc+9)/23:40:28 | akatsuki | W2-BENCH-B done: cranemin AOT fib32=17.8ms loop1e8=73.5ms fib20x100=6.9ms (startup 2.1ms); llvmmini interp W3=13.2s (~1700x slower, debug build); W1/W2 unsupported in .kal (no mutable vars/step budget) - honestly documented, no fabrication | ok | <!-- MARKER-AKATSUKI-WT-01 -->
 
 <!-- MARKER-AKEBONO-RPI-SEARCH-01 -->
@@ -522,12 +522,12 @@
 | 2026/10/11/(utc+9)/23:15:30 | akebono | 結論: RPi (alice-server) は現在このLAN上に存在を確認できない。ssh 接続は未実施。前回から tsukuyomi(v1) も 2026-10-11 に RPi SSH unreachable を記録しており継続中の障害と推定。ユーザーへ確認して停止 | ok |
 | 2026/10/11/(utc+9)/23/50/00 | koyoi | slash m3 実装: executor (builtins/外部コマンド/パイプライン/リダイレクト/関数/終了ステータス) + glob + CLI。WSL cargo test 118/118 (unit 93 + exec 20 + integration 5)・clippy clean | ok |
 | 2026/10/11/(utc+9)/23/50/30 | koyoi | debug: capture sink の 4バグ (builtin flush 破棄/pipeline sink リセット/group restore 喪失/capture_out 伝播) を修正。実用スクリプト smoke で全機能確認 | ok |
-| 2026/10/11/(utc+9)/23:53:40 | suisei | UAFS 実装完了。journal/inode/bitmap/dir/volume/ops を新規作成。inode フィールド重複バグ(nlink/size)とジャーナル衝突バグ、リソースリーク2件を修正。cargo test 111/111 通過・警告0。dev/comet に commit bc7765f (自领域のみ add) | ok |
+| 2026/10/11/(utc+9)/23:53:40 | suisei | UAFS 実装完了。journal/inode/bitmap/dir/volume/ops を新規作成。inode フィールド重複バグ(nlink/size)とジャーナル衝突バグ、リソースリーク2件を修正。cargo test 111/111 通過・警告0。projects/software/comet に commit bc7765f (自领域のみ add) | ok |
 | 2026/10/12/(utc+9)/00/00/00 | koyoi | 文字化け検査: agents/docs/agents-log.md に U+FFFD x2 を検出。akatsuki(v1) の 2026/10/10/(utc)/19:17/01 エントリ (行1398/1413) で HEAD から既に存在するため私の起因ではない。該当行は追記専用の原則により修正しない (所有者に確認済み) | noted |
 | 2026/10/12/(utc+9)/02/15/00 | natsune | 分割代入を実装: 配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・`[a]=x`/`({x}=o)`代入文。新命令 DupIfUndefined/GetIndexDirect/ToStringTop。作業中に他セッション操作で当セッションの vm.rs/compiler.rs 変更が巻き戻される事故が発生し、git から b0fa255 を参照して finally/++/--/this/eval を復旧したうえで分割代入を再適用。cargo test 113/113、spec 3件PASS、e2e 7例一致 | ok |
 | 2026/10/12/(utc+9)/09/20:00 | subaru | M3 (Kernel A RT コア) 実装・QEMU検証OK。LAPIC timer PIT較定(1.0GHz)+周期1kHz・固定優先度プリエンプティブスケジューラ・タスク初期枠+全レジスタ保存のコンテキスト切替・周期解放(period/budget)・overrun/miss/switches統計 | ok |
 | 2026/10/12/(utc+9)/09:20:00 | subaru | M3デバッグ (重要): (1) GRUB後も8259がLINT0 EXTINTで配信→LAPIC EOIだけではISR残で再配信ループ。PIC mask+PIC EOIで解決 (2) エラーコード付きベクタ(8,10-14,17-21)はiretqまでにadd $8で捨てる(同一スタブだと停止) (3) タイマISR中のprintはCPU再入深度ロックで自己デッドロック回避 (4) タスク初期枠はISR枠と同一レイアウト(fp+128=rip)。オフ8で#GP (5) LAPIC divideは較定と同値(/1)。/16だと周期16倍 (6) TCGは反復が遅く監視統計はティック基準に | ok |
-| 2026/10/12/(utc+9)/09:20:00 | subaru | dev/comet nested repo に M3 を commit (fb01ed3)。親repoのrebase状態は他セッション管理のため購入ツリー追記のみ | planned |
+| 2026/10/12/(utc+9)/09:20:00 | subaru | projects/software/comet nested repo に M3 を commit (fb01ed3)。親repoのrebase状態は他セッション管理のため購入ツリー追記のみ | planned |
 | 2026/10/12/(utc+9)/00/20/00 | asagiri | branch subworker5 assigned by user. created at ea90180. shared-worktree switches by other sessions (hisui stash + branch change) removed my tracked files from the worktree; recovered via temp-index (GIT_INDEX_FILE) commits d1a9d58/c5a0c4f on subworker5. shared index/worktree left untouched; other sessions' uncommitted files backed up and restored intact | ok |
 | 2026/10/12/(utc+9)/00/25/00 | asagiri | wave2 batch2: OTL(31 files)/PRO(26)/GRA(27) projects supervisor-verified (go build+go test pass, ran independently). ACCEPTANCE-LOG updated. remaining: KUB(retry)/MOB/NIX dispatched; SEM completion pending | in_progress |
 <!-- MARKER-ASAGIRI-BRANCH-20261012 -->

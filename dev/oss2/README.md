@@ -1,4 +1,4 @@
-# dev/oss2
+# projects/software/oss2
 
 [akatsuki](v1) (Supervisor, 2体目) の作業領域。ユーザー割り当て。
 
@@ -11,7 +11,7 @@
 
 - Supervisor (akatsuki) 自身は実装の細部を抱え込まず、分割してサブエージェントへ委任する
 - サブエージェントは **git 操作禁止**・担当ファイル書込のみ。作業領域衝突を防止する
-- 成果物は `dev/oss2/tasks/<task-id>/` 配下に集約する (レポート・解析・リライトコード)
+- 成果物は `projects/software/oss2/tasks/<task-id>/` 配下に集約する (レポート・解析・リライトコード)
 - commit / CHANGELOG / 共有ログ (`agents/docs/`) は Supervisor が一元管理。自領域のみ `git add`
 - 対象選定・ライセンスと法務の境界は **ユーザー確認を取る** (AGENTS.md 制約3)
 - クローズドアプリケーション複製は **仕様観察 + 独自実装** を原則とし、プロプライエタリ資産は流用しない

@@ -20,7 +20,7 @@
  * a structural `RenderTarget` (the reconciler's fiber) through a narrow
  * seam: the four fields below plus `setUpdateScheduler()`.
  *
- * SPEC SOURCE (the only one): dev/oss4/reports/04-react-analysis.md
+ * SPEC SOURCE (the only one): projects/software/oss4/reports/04-react-analysis.md
  *   - section  4 (hooks: Update / UpdateQueue / Hook / Effect, linked
  *     list via memoizedState, dispatcher swap, mount/update hook)
  *   - section 10 (mini-hooks scope: 4 hooks + hook list + dirty marking)

@@ -1,4 +1,4 @@
-# MISSION REPORT — Supervisor [kagerou](v1) / dev/oss4
+# MISSION REPORT — Supervisor [kagerou](v1) / projects/software/oss4
 
 **任務**: LunaLabs catalog §4 (開発・テスト基盤 8 OSS) の解析・分析・リバースエンジニアリング・評価・クリーンルームリライト・セキュリティテスト (ユーザー全権委任)
 
@@ -13,7 +13,7 @@
 | Wave 1 | 比較調査 (C) | 4 | **全件 ACCEPTED** |
 | Wave 2 | クリーンルームリライト (B) | 5 | **全件 ACCEPTED** (全件 Supervisor 独立検証) |
 
-## 検証済み成果物 (dev/oss4/)
+## 検証済み成果物 (projects/software/oss4/)
 
 | 種別 | 成果物 | 独立検証 |
 |---|---|---|

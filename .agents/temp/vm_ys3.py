@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    /// `yield` 式の評価値 (= 最後に `.next(v)` へ渡された値。未渡なら undefined)。
@@ -26,7 +26,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("MakeIter ok")
 
 # ---- compiler: iter 評価後に MakeIter を挿入 ----
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """    match iter {
         Some(e) => compile_expr(e, ops, loop_ctx)?,

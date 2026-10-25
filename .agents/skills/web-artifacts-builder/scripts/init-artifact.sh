@@ -31,7 +31,7 @@ else
 fi
 
 # Check if pnpm is installed
-if ! command -v pnpm &> /dev/null; then
+if ! command -v pnpm &> /projects/software/null; then
   echo "📦 pnpm not found. Installing pnpm..."
   npm install -g pnpm
 fi

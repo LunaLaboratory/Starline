@@ -118,7 +118,7 @@ def expand_unreadable_globs(patterns: Sequence[str], cwd: Path) -> list[Path]:
 
 
 def _mask_file(path, argv: list[str]) -> None:
-    argv.extend(["--ro-bind", "/dev/null", str(path)])
+    argv.extend(["--ro-bind", "/projects/software/null", str(path)])
 
 
 def _mask_dir(path, argv: list[str]) -> None:

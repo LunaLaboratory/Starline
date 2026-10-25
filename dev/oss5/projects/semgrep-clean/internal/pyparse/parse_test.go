@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
 )
 
 // --- dumpers (test only) ----------------------------------------------

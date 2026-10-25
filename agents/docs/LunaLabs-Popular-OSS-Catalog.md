@@ -49,7 +49,7 @@
 | OSS | 主な用途 | LunaLabsでの用途候補 | リンク |
 |---|---|---|---|
 | Playwright | ブラウザ自動テスト | Webサービス、認証、フロントエンドのE2E試験 | https://github.com/microsoft/playwright |
-| Vitest | JavaScript/TypeScriptテスト | Vite系プロジェクトのユニットテスト | https://github.com/vitest-dev/vitest |
+| Vitest | JavaScript/TypeScriptテスト | Vite系プロジェクトのユニットテスト | https://github.com/vitest-projects/software/vitest |
 | Vite | フロントエンド開発サーバー・ビルド基盤 | Webツールや管理画面のビルド | https://github.com/vitejs/vite |
 | React | UIライブラリ | Web管理画面やエージェント運用画面 | https://github.com/facebook/react |
 | Next.js | ReactベースのWebフレームワーク | Webサービスのフロントエンド・サーバー機能 | https://github.com/vercel/next.js |

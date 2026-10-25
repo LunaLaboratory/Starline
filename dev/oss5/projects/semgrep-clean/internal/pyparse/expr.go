@@ -3,8 +3,8 @@ package pyparse
 import (
 	"fmt"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/lex"
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/lex"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
 )
 
 // binLevels are the left associative binary operator levels, from the

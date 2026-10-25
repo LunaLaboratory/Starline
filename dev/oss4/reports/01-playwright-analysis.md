@@ -44,7 +44,7 @@
 - 【事実】`packages/playwright-core/src/` は `client/`・`server/`・`common/`・`entry/`・`remote/`・`tools/` に分かれ、クライアント API（例: `client/locator.ts`, `client/page.ts`, `client/connection.ts`）はチャンネル経由でサーバ側の Dispatcher（`server/dispatchers/`）を操作する。プロトコル定義は `server/channels.d.ts`。
 - 【事実】トランスポートは `client/jsonPipe.ts`・`client/pipeTransport.ts`・`server/pipeTransport.ts`。ローカルはプロセス間 pipe、リモートは WebSocket（`browserServerImpl.ts`, `remote/`）。
 - 【事実】ブラウザ別プロトコル実装: `server/chromium/`（`crConnection.ts`, `crDevTools.ts` = Chrome DevTools Protocol）、`server/firefox/`（`ffConnection.ts` = Juggler。`firefox/protocol.d.ts`）、`server/webkit/`（`wkConnection.ts`。`webkit/protocol.d.ts`）、`server/bidi/`（`bidiChromium.ts`, `bidiFirefox.ts`, `bidiOverCdp.ts` 等 = WebKit BiDi/W3C BiDi 系の実装）。`server/android/`・`server/electron/` もある。
-- 【事実】ブラウザダウンロード機構: npm install 時に `@playwright/browser-*` の `install.js` が `registry.installBrowsersForNpmInstall(['chromium','chromium-headless-shell','ffmpeg'])` を実行。`server/registry/index.ts` に CDN ミラーの実体: `https://cdn.playwright.dev/dbazure/download/playwright`, `https://playwright.download.prss.microsoft.com/dbazure/download/playwright`, `https://cdn.playwright.dev`。ダウンロードは `oopDownloadBrowserMain.ts` による別プロセス実行、SHA-1 検証（`calculateSha1`）、ロック（`lockfile`）、システム依存インストール（`server/registry/dependencies.ts`）。
+- 【事実】ブラウザダウンロード機構: npm install 時に `@playwright/browser-*` の `install.js` が `registry.installBrowsersForNpmInstall(['chromium','chromium-headless-shell','ffmpeg'])` を実行。`server/registry/index.ts` に CDN ミラーの実体: `https://cdn.playwright.projects/software/dbazure/download/playwright`, `https://playwright.download.prss.microsoft.com/dbazure/download/playwright`, `https://cdn.playwright.dev`。ダウンロードは `oopDownloadBrowserMain.ts` による別プロセス実行、SHA-1 検証（`calculateSha1`）、ロック（`lockfile`）、システム依存インストール（`server/registry/dependencies.ts`）。
 - 【推測】ダウンロード URL は CDN ホスト名で、証明書検証は Node 既定の TLS 検証に従う（現行は安全側。後述 CVE 節参照）。
 
 ### 3. 制御フロー (テスト実行 → locator → action → assertion)
@@ -147,7 +147,7 @@
   2. 本環境の Windows コンソールは cp932 — テスト名・レポートの日本語は ASCII 化または locale 設定が必要（Windows シェル注意事項と整合）。
   3. 並列 worker の既定は CPU 50% — CI では明示的に `workers: N` を指定すべき。
   4. MCP サーバーを LAN に露出させる場合、CVE-2025-9611 のパターン（DNS rebinding）対策として bind 先 127.0.0.1 固定・Host 検証が必須。
-- 【提案】統合方針: 素の `@playwright/test` を LunaLabs の `dev/e2e/`（もしくは webui パッケージ配下）に導入し、共通部分は「薄いラッパ（fixtures と 1 つの設定ファイル）」に留める。Playwright の内部（client/server 分離やプロトコル）に LunaLabs のロジックを混ぜない。レポートは内蔵 HTML reporter をそのまま使い、独自 viewer は作らない。
+- 【提案】統合方針: 素の `@playwright/test` を LunaLabs の `projects/software/e2e/`（もしくは webui パッケージ配下）に導入し、共通部分は「薄いラッパ（fixtures と 1 つの設定ファイル）」に留める。Playwright の内部（client/server 分離やプロトコル）に LunaLabs のロジックを混ぜない。レポートは内蔵 HTML reporter をそのまま使い、独自 viewer は作らない。
 
 ### 12. 統合工数見積 (提案・実測ではない)
 
@@ -262,8 +262,8 @@
 14. `https://api.github.com/repos/microsoft/playwright/releases?per_page=8` （v1.59.1〜v1.64.0 の日付）
 15. `https://security.snyk.io/package/npm/playwright-core` （health 97/100, contributors 470, weekly downloads 96.3M, no known issues）
 16. `https://github.com/advisories?query=playwright+ecosystem%3Anpm` （21 advisories 一覧）
-17. `https://api.osv.dev/v1/vulns/GHSA-7mvr-c777-76hp` （CVE-2025-59288, affected playwright <1.55.1, fix PR #37532）
-18. `https://api.osv.dev/v1/vulns/GHSA-6fg3-hvw7-2fwq` （CVE-2025-9611, @playwright/mcp <0.0.40）
+17. `https://api.osv.projects/software/v1/vulns/GHSA-7mvr-c777-76hp` （CVE-2025-59288, affected playwright <1.55.1, fix PR #37532）
+18. `https://api.osv.projects/software/v1/vulns/GHSA-6fg3-hvw7-2fwq` （CVE-2025-9611, @playwright/mcp <0.0.40）
 19. `packages/playwright/src/reporters/base.ts`, `packages/playwright/src/plugins/{webServerPlugin,gitCommitInfoPlugin}.ts`, `packages/playwright/src/mcp/test/*.ts` （拡張点）
 
 ## 確信度 (high/medium/low) と未検証事項

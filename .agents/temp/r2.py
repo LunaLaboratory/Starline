@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """        if let Some(frame) = self.generators.get_mut(&id).and_then(|st| st.frame.take()) {
             // 中断状態から再開する。スタック断片は yield 時の作業領域を復元する。

@@ -1,7 +1,7 @@
 # DESIGN-NOTES — clean-room record
 
 Task: **L2-06-oxc, facet W** (clean-room rewrite). Crate: `oxcmini`.
-Repo root: `dev/oss2/tasks/L2-06-oxc/rewrite/`. Date of work: 2026-10-11 (UTC+9).
+Repo root: `projects/software/oss2/tasks/L2-06-oxc/rewrite/`. Date of work: 2026-10-11 (UTC+9).
 
 This file records **what was consulted** while writing the crate, so that a
 reviewer can verify the clean-room claim in `LICENSE`. It is a working log, not

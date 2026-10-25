@@ -1,8 +1,8 @@
 package pyparse
 
 import (
-	"lunalabs.dev/oss5/semgrepclean/internal/lex"
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/lex"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
 )
 
 // simpleLine parses one logical line of simple statements, including the

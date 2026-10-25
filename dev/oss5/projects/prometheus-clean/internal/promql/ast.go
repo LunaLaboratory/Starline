@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
 )
 
 // Expr is a parsed PromQL expression.

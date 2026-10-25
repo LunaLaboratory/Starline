@@ -13,12 +13,12 @@
 ## 2. 成果物の置き場所 (2026-10-10 ユーザー確定)
 
 ```
-dev/oss/<project>/      1プロジェクト1ディレクトリ (LunaLabs §6 の構成規準に従う)
+projects/software/oss/<project>/      1プロジェクト1ディレクトリ (LunaLabs §6 の構成規準に従う)
 agents/oss/             Supervisor の司令塔 (規約・台帳・レポート)
 ```
 
 - repo は Obsidian 保管庫 Alice と一体のため、独立 git repo は作らない
-  (nested repo は `dev/comet/` のみ)。PR 運用は git の branch/commit で代替する
+  (nested repo は `projects/software/comet/` のみ)。PR 運用は git の branch/commit で代替する
 - OSS の clone は `C:\Users\neko-\AppData\Local\Temp\opencode\` 配下のみ。repo 内に置かない
 
 ## 3. 状態と優先度 (親方針 §3 から)

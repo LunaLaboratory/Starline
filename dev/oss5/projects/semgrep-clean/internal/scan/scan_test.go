@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/report"
-	"lunalabs.dev/oss5/semgrepclean/internal/rule"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/report"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/rule"
 )
 
 func TestMatchGlob(t *testing.T) {

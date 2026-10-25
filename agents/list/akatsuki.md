@@ -3,7 +3,7 @@
 - 担当: **Supervisor (2体目)**。サブエージェント大量並列接続による
   (A) OSS 解析 / (B) OSS クリーンリライト / (C) OSS 調査 / (D) クローズドアプリケーション分析 / (E) クローズドアプリケーション複製 / (F) OSS 新規作成
 - 前身なし (新規セッション)
-- 作業領域: `dev/oss2/` (ユーザー割り当て)。[tsukikage](v1) の `agents/oss/` とは非干渉で並行する
+- 作業領域: `projects/software/oss2/` (ユーザー割り当て)。[tsukikage](v1) の `agents/oss/` とは非干渉で並行する
 - 所有ツール: なし (hirune(v2) が tools 群を所有)
 - 専用記憶: `.agents/memory/akatsuki.md` (絶対機密。所有者以外は読まない)
 - 開始: 2026-10-10

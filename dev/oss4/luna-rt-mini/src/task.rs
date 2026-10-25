@@ -1,7 +1,7 @@
 //! task.rs - タスク状態機械・手書き waker・JoinHandle。
 //!
 //! 状態機械の bit 配置と遷移規則は仕様の正本
-//! (`dev/oss4/reports/06-tokio-analysis.md` R1, F1-F7) のみに基づく。
+//! (`projects/software/oss4/reports/06-tokio-analysis.md` R1, F1-F7) のみに基づく。
 
 use std::any::Any;
 use std::cell::{RefCell, UnsafeCell};

@@ -1,7 +1,7 @@
 # DESIGN-NOTES.md — what this was built from
 
 Task: **L2-04 Cranelift, facet W (clean-room rewrite)** → crate `cranemin`.
-Working directory: `dev/oss2/tasks/L2-04-cranelift/rewrite/`.
+Working directory: `projects/software/oss2/tasks/L2-04-cranelift/rewrite/`.
 
 This file is the required record of *what was referenced* while writing the
 crate. No upstream source was copied; see the same statement in `LICENSE`.
@@ -203,7 +203,7 @@ OneDrive-synced tree before trusting them.
 
 ```sh
 # inside WSL Ubuntu-24.04 (rustc 1.99.0, GNU as 2.42):
-cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/oss2/tasks/L2-04-cranelift/rewrite
+cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/projects/software/oss2/tasks/L2-04-cranelift/rewrite
 cargo test
 ```
 

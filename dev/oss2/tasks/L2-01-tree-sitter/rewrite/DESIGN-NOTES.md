@@ -11,8 +11,8 @@
   directory did not exist in this environment (only `llvm-project` is present).
   This does not affect clean-room validity — the point of the facet is to design
   independently, from textbook LR/GLR knowledge, not to transcribe upstream code.
-- **Authoritative task documents were also absent.** `dev/oss2/BRIEF-COMMON.md`
-  and `dev/oss2/tasks/L2-01-tree-sitter/BRIEF.md` do not exist in the repo (a
+- **Authoritative task documents were also absent.** `projects/software/oss2/BRIEF-COMMON.md`
+  and `projects/software/oss2/tasks/L2-01-tree-sitter/BRIEF.md` do not exist in the repo (a
   sibling `cmdlog` entry shows the L2-01 clean-room subagent was launched, but
   the brief/clone were not provided). The scope implemented here follows the
   scope summary supplied operationally to this agent (SLR/LALR table generation,

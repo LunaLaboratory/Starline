@@ -141,7 +141,7 @@ verifier subset, two interpreters, an LLVM-IR-style text printer, and tests.
 
 Out of scope (deliberately, and documented in `SPEC.md`):
 
-* code generation — that is `dev/oss2/tasks/L2-04-cranelift`'s job, not this
+* code generation — that is `projects/software/oss2/tasks/L2-04-cranelift`'s job, not this
   one's;
 * bitcode and JIT;
 * first-class functions (functions are called by name only, so `f(g(x))` is

@@ -1,7 +1,7 @@
 #!/bin/bash
 # generator 系の動作確認。WSL 内で完結させる (tmp ファイルを自前で書く)。
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 

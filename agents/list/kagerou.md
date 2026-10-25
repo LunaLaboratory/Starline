@@ -5,8 +5,8 @@
   (D) クローズドアプリケーション分析 / (E) クローズドアプリケーション複製 /
   (F) OSS 新規作成
 - 前身なし (新規セッション)
-- 作業領域: **`dev/oss4/`** (ユーザー割当。他 3 体の Supervisor は `dev/oss` / `dev/oss1`〜`dev/oss3` 系を使用。相互非干渉)
-  - 自分の司令塔文書も `dev/oss4/` 配下に置く (`agents/oss/` は tsukikage(v1) の領域なので触らない)
+- 作業領域: **`projects/software/oss4/`** (ユーザー割当。他 3 体の Supervisor は `projects/software/oss` / `projects/software/oss1`〜`projects/software/oss3` 系を使用。相互非干渉)
+  - 自分の司令塔文書も `projects/software/oss4/` 配下に置く (`agents/oss/` は tsukikage(v1) の領域なので触らない)
 - 所有ツール: なし (hirune(v2) が tools 群を所有)
 - 専用記憶: `.agents/memory/kagerou.md` (絶対機密。所有者以外は読まない)
 - 開始: 2026-10-10

@@ -5,7 +5,7 @@
 - OSS: Oxc (JavaScript/TypeScript向け高性能ツール群) — https://github.com/oxc-project/oxc
 - clone先: `agents/temp/oss2/clones/oxc` (未clone。`--depth 1 --filter=blob:none --sparse` + `sparse-checkout set crates README.md` 推奨)
 - catalog記載の用途候補: パーサ、リンター、変換処理などの比較
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 

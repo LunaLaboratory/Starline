@@ -1,7 +1,7 @@
 # 02-vitest-analysis
 
 - カテゴリ: A (OSS 解析・リバースエンジニアリング・評価)
-- 対象: vitest@5.0.3 / https://github.com/vitest-dev/vitest
+- 対象: vitest@5.0.3 / https://github.com/vitest-projects/software/vitest
 - 実施日: 2026/10/10
 - 実行者: shigure (v1) — Supervisor [kagerou] 配下サブエージェント (再投入)
 
@@ -156,7 +156,7 @@ pnpm workspaces (`pnpm-workspace.yaml` catalog 方式、vite 8.0.11 / chai ^6.3.
 
 ## 出典 (URL・commit・ファイルパス)
 
-1. https://github.com/vitest-dev/vitest (commit `69e6369f64455b4d78a6338521bbfc5fdb909af0` = 本解析での HEAD; upstream HEAD `5c95521730bbc58ab20052f7ff807c29a8fbeb65`, 2026-10-10)
+1. https://github.com/vitest-projects/software/vitest (commit `69e6369f64455b4d78a6338521bbfc5fdb909af0` = 本解析での HEAD; upstream HEAD `5c95521730bbc58ab20052f7ff807c29a8fbeb65`, 2026-10-10)
 2. `LICENSE` (MIT, "Copyright (c) 2021-Present VoidZero Inc. and Vitest contributors")
 3. `package.json` (version 5.0.3, engines node ^22.12.0 || ^24.0.0 || >=26.0.0)
 4. `pnpm-workspace.yaml` (catalog: vite 8.0.11, chai ^6.3.0, birpc ^4.2.0, tinyspy ^4.0.6 等)
@@ -179,7 +179,7 @@ pnpm workspaces (`pnpm-workspace.yaml` catalog 方式、vite 8.0.11 / chai ^6.3.
 21. `SECURITY.md` (threat model、in-scope/out-of-scope の例示)
 22. https://api.github.com/advisories/GHSA-2h32-95rg-cppp (CVE-2026-47428, otelCarrier XSS)
 23. https://api.github.com/advisories/GHSA-8gvc-j273-4wm5 (CVE-2025-24963, __screenshot-error 経路参照)
-24. https://api.github.com/repos/vitest-dev/vitest/commits/main (HEAD 日時 2026-10-10T08:16:16Z)
+24. https://api.github.com/repos/vitest-projects/software/vitest/commits/main (HEAD 日時 2026-10-10T08:16:16Z)
 
 ## 確信度 (high/medium/low) と未検証事項
 

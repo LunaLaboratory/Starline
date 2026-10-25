@@ -1,4 +1,4 @@
-# PLAN — Supervisor [asagiri](list/asagiri.md) (作業領域 dev/oss5/)
+# PLAN — Supervisor [asagiri](list/asagiri.md) (作業領域 projects/software/oss5/)
 
 母方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` (ユーザー提出・正本)。
 この PLAN はその**運用層**。矛盾した場合は母方針を優先する。
@@ -15,26 +15,26 @@
 ## 2. 作業領域と他 Supervisor との関係 (2026-10-10 ユーザー割当)
 
 ```
-dev/oss5/            この Supervisor の専用領域 (他4体は dev/oss1〜4 系で並行)
+projects/software/oss5/            この Supervisor の専用領域 (他4体は projects/software/oss1〜4 系で並行)
 agents/list/asagiri.md   自己紹介
 .agents/memory/asagiri.md  専用記憶 (git 管理外)
 ```
 
-- [tsukikage](list/tsukikage.md)(v1) は `agents/oss/` を司令塔とし成果物を `dev/oss/` へ出力する。
-  **自分の領域 (`dev/oss5/`) で完結**させ、`agents/oss/`・`dev/oss/` には書かない (読み取りは可)
+- [tsukikage](list/tsukikage.md)(v1) は `agents/oss/` を司令塔とし成果物を `projects/software/oss/` へ出力する。
+  **自分の領域 (`projects/software/oss5/`) で完結**させ、`agents/oss/`・`projects/software/oss/` には書かない (読み取りは可)
 - repo は Obsidian 保管庫 Alice と一体のため、独立 git repo は作らない
-  (nested repo は `dev/comet/` のみ)。PR 運用は branch/commit で代替する
+  (nested repo は `projects/software/comet/` のみ)。PR 運用は branch/commit で代替する
 - OSS の clone は `C:\Users\neko-\AppData\Local\Temp\opencode\` 配下のみ。repo 内に置かない
 
 ### 2.1 他 Supervisor との領域分割 (2026-10-10 実績)
 
 | Supervisor | 領域 |
 |---|---|
-| [tsukikage](list/tsukikage.md)(v1) | `agents/oss/` (司令塔) + `dev/oss/` |
-| [akatsuki](list/akatsuki.md)(v1) (2体目) | `dev/oss2/` |
-| [shinonome](list/shinonome.md)(v1) (3体目) | `dev/oss3/` (+ 司令塔 `agents/oss3/`) |
-| [kagerou](list/kagerou.md)(v1) (4体目) | `dev/oss4/` |
-| **[asagiri](list/asagiri.md)(v1) (5体目)** | **`dev/oss5/`** |
+| [tsukikage](list/tsukikage.md)(v1) | `agents/oss/` (司令塔) + `projects/software/oss/` |
+| [akatsuki](list/akatsuki.md)(v1) (2体目) | `projects/software/oss2/` |
+| [shinonome](list/shinonome.md)(v1) (3体目) | `projects/software/oss3/` (+ 司令塔 `agents/oss3/`) |
+| [kagerou](list/kagerou.md)(v1) (4体目) | `projects/software/oss4/` |
+| **[asagiri](list/asagiri.md)(v1) (5体目)** | **`projects/software/oss5/`** |
 
 互いの領域には書かない。読み取りは可。対象選定が重複しそうな場合は
 `agents/docs/agents-log.md` で調整する。
@@ -54,16 +54,16 @@ agents/list/asagiri.md   自己紹介
 - 優先度: P0 (安全・データ損失・ライセンス違反) / P1 (基盤・テンプレート・CI) /
   P2 (独立ライブラリ・ツール) / P3 (実験) / P4 (着手しない)
 
-## 4. ディレクトリ規約 (dev/oss5 内)
+## 4. ディレクトリ規約 (projects/software/oss5 内)
 
 ```
-dev/oss5/PLAN.md          このファイル (運用計画)
-dev/oss5/TASK-BOARD.md    タスク台帳 (ID・状態・担当・優先度・依存)
-dev/oss5/OSS-REGISTER.md  OSS 台帳 (名前・URL・用途・版・ライセンス・採否・確認日)
-dev/oss5/REPO-REGISTER.md 成果物台帳
-dev/oss5/reports/<連番>-<slug>.md   サブエージェントのレポート (1体=1ファイル)
-dev/oss5/projects/<name>/       新規作成したコード (F カテゴリの成果物)
-dev/oss5/ADR/            重要な判断記録
+projects/software/oss5/PLAN.md          このファイル (運用計画)
+projects/software/oss5/TASK-BOARD.md    タスク台帳 (ID・状態・担当・優先度・依存)
+projects/software/oss5/OSS-REGISTER.md  OSS 台帳 (名前・URL・用途・版・ライセンス・採否・確認日)
+projects/software/oss5/REPO-REGISTER.md 成果物台帳
+projects/software/oss5/reports/<連番>-<slug>.md   サブエージェントのレポート (1体=1ファイル)
+projects/software/oss5/projects/<name>/       新規作成したコード (F カテゴリの成果物)
+projects/software/oss5/ADR/            重要な判断記録
 ```
 
 台帳類は必要になった時点で作成する (空虚なファイルを増やさない)。

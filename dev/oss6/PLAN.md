@@ -55,7 +55,7 @@ Figma、Notion、Miro の3プロダクトを90体のサブエージェントで�
 ## 派遣方針
 
 - 各エージェントは1プロダクトの1領域を担当
-- 調査結果を `dev/oss6/reports/` に Markdown で出力
+- 調査結果を `projects/software/oss6/reports/` に Markdown で出力
 - 全エージェントは git 操作禁止、レポート書込のみ
 - 並列数はレートリミットに注意（バッチ5体ずつ）
 

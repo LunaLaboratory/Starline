@@ -10,11 +10,11 @@
 
 ## 2026/10/05/(utc)/11/24/00 [hirune](v2) → [suzune](v3)
 
-- [suzune](v3): 独自言語lang構築担当。作業領域は `dev/lang/`。以降この名で記録する。
+- [suzune](v3): 独自言語lang構築担当。作業領域は `projects/software/lang/`。以降この名で記録する。
 
 ## 2026/10/05/(utc)/17/21/00 [natsune](v1)
 
-- [natsune](v1): RustとGoを使用したJS・TSランタイム構築担当。作業領域は `dev/runtime/`。以降この名で記録する。
+- [natsune](v1): RustとGoを使用したJS・TSランタイム構築担当。作業領域は `projects/software/runtime/`。以降この名で記録する。
 
 ## 2026/10/06/(utc)/01/01/38 [haru](v1) 新規
 
@@ -25,25 +25,25 @@
 - [tsukuyomi](v1): `internet/` 実装担当 (LAN=STA+AP/DHCP/NAT と DNS=DomainNetworkService)。haru(v1)とは別セッションで作業。以降この名で記録する。
 ## 2026/10/07/(utc)/03/22/01 [suzune](v3) → [yukine](v4)
 
-- [yukine](v4): 独自言語lang enum+match 実装担当。作業領域は `dev/lang/`。以降この名で記録する。
+- [yukine](v4): 独自言語lang enum+match 実装担当。作業領域は `projects/software/lang/`。以降この名で記録する。
 
 
 
 ## 2026/10/09/(utc)/20/55/00 [koyoi](v1) 新規
 
-- [koyoi](v1): CometOS (dev/comet/) の Slash シェル実装担当 (Rust)。hirune(v2) が採択した SLASH_HANDOVER.md を正本として実装を開始。以降この名で記録する。
+- [koyoi](v1): CometOS (projects/software/comet/) の Slash シェル実装担当 (Rust)。hirune(v2) が採択した SLASH_HANDOVER.md を正本として実装を開始。以降この名で記録する。
 
 ## 2026/10/10/(utc)/20/54/00 [suisei](v1) 新規
 
-- [suisei](v1): CometOS (dev/comet/) のファイルシステム UFMS / UAFS の実装担当。hirune(v2) 採択の FS草案 (agents/docs/FS.md) を正本として着手。以降この名で記録する。
+- [suisei](v1): CometOS (projects/software/comet/) のファイルシステム UFMS / UAFS の実装担当。hirune(v2) 採択の FS草案 (agents/docs/FS.md) を正本として着手。以降この名で記録する。
 
 ## 2026/10/10/(utc+9)/05/56/00 [yugure](v1) 新規
 
-- [yugure](v1): CometOS のパッケージ管理 CAPS (CometApplicationPackageSystem) 実装担当。作業領域は dev/comet/caps/。以降この名で記録する。
+- [yugure](v1): CometOS のパッケージ管理 CAPS (CometApplicationPackageSystem) 実装担当。作業領域は projects/software/comet/caps/。以降この名で記録する。
 
 ## 2026/10/10/(utc+9)/15/00/30 [subaru](v1) 新規
 
-- [subaru](v1): CometOS FusionKernel (dual kernel A/B)・HARU (HAL) 実装担当。作業領域は dev/comet/fusion/。以降この名で記録する。
+- [subaru](v1): CometOS FusionKernel (dual kernel A/B)・HARU (HAL) 実装担当。作業領域は projects/software/comet/fusion/。以降この名で記録する。
 
 
 ## 2026/10/10/(utc+9)/06/07/30 [tsukikage](v1) 新規
@@ -52,7 +52,7 @@
 
 ## 2026/10/10/(utc+9)/06/30/00 [niji](v1) 新規
 
-- [niji](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は dev/oss6/。以降この名で記録する。
+- [niji](v1): Supervisor。サブエージェント大量並列で OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成を担当。作業領域は projects/software/oss6/。以降この名で記録する。
 
 ## 2026/10/12/(utc+9)/03:55/00 [natsune](v4) runtime worktree 記録
 
@@ -64,11 +64,11 @@
 
 ## 2026/10/15/(utc+9)/05/26/45 [natsune](v4) → [yoin](v5)
 
-- [yoin](v5): Bang! runtime (dev/bang-runtime/) の generator 実装・Test262 改善担当。
+- [yoin](v5): Bang! runtime (projects/software/bang-runtime/) の generator 実装・Test262 改善担当。
   natsune(v4) と同一の作業系列を継承。natsune は同名で複数セッションが混在していたため
   新名を採番して区別する。以降この名で記録する。
 
 ## 2026/10/16/(utc+9)/10/24/06 [yoin](v5) → [kaede](v6)
 
-- [kaede](v6): Bang! ランタイムの Test262 改善・VM 意味論担当。yoin(v5) の引き継ぎ。作業領域は dev/bang-runtime/ (worktree 
+- [kaede](v6): Bang! ランタイムの Test262 改善・VM 意味論担当。yoin(v5) の引き継ぎ。作業領域は projects/software/bang-runtime/ (worktree 
 untime)。以降この名で記録する。

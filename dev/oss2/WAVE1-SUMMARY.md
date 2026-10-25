@@ -1,6 +1,6 @@
 # WAVE 1 総括 — catalog §2 (言語処理・コンパイラ) 全6OSS
 
-- Supervisor: [akatsuki](v1) / 作業領域: `dev/oss2/` / 2026-10-10〜11 (utc+9)
+- Supervisor: [akatsuki](v1) / 作業領域: `projects/software/oss2/` / 2026-10-10〜11 (utc+9)
 - ユーザー指示: 解析・分析・RE・評価・クリーンルームリライト・セキュリティテストを全OSS分、全権委任
 - **結果: 27成果物 (6OSS × 3ファセット) すべて ACCEPTED。全 clean-room crate のテストを Supervisor が WSL で独立再検証。**
 
@@ -46,8 +46,8 @@
 1. provider rate limit (18体同時起動全滅) → 小波次+Supervisor直接作業
 2. PATH の python スタブ化 → 実パス回避、hirune が tools 修正
 3. 外部掃去 (untracked/tracked ファイル消失) → 即復元+即commit追跡化
-4. parallel cherry-pick による dev/oss2 卷き戻し (96ファイル) → e658ebe から復旧 (3dfbc4e)
-5. 私の commit ミス (pathspec なしで dev/oss6 巻込) → 報告+以後 pathspec commit のみ
+4. parallel cherry-pick による projects/software/oss2 卷き戻し (96ファイル) → e658ebe から復旧 (3dfbc4e)
+5. 私の commit ミス (pathspec なしで projects/software/oss6 巻込) → 報告+以後 pathspec commit のみ
 6. OneDrive 上のファイル消失 (cranemin 作業中) → byte-exact 復元+再検証
 
 ## 6. 結論 (ユーザーへの回答)

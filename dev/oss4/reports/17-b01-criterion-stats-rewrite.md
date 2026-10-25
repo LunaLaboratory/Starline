@@ -4,7 +4,7 @@
 - 対象: criterion 0.7.0 統計計算部 (仕様は `07-criterion-analysis.md` §3.1-§3.6 のみ)
 - 実施日: 2026/10/11 (02:08 JST 完了)
 - 実行者: subagent-B-oss17 (Supervisor [kagerou] 配下・カテゴリ B)
-- 成果物: `dev/oss4/luna-bench-stats/`
+- 成果物: `projects/software/oss4/luna-bench-stats/`
 
 ## 要約 (3行以内)
 
@@ -25,7 +25,7 @@
 ### 2.1 ファイル構成
 
 ```
-dev/oss4/luna-bench-stats/
+projects/software/oss4/luna-bench-stats/
 ├── Cargo.toml            (crate name: luna-bench-stats, license = "MIT OR Apache-2.0", deps なし)
 ├── README.md             (目的・用法・仕様の出所・非目標・既知制限)
 ├── CHANGELOG.md          (0.1.0 初期)
@@ -94,14 +94,14 @@ dev/oss4/luna-bench-stats/
 実行コマンド:
 
 ```text
-wsl -d Ubuntu-24.04 -- bash -lc "cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/oss4/luna-bench-stats && cargo test --offline"
+wsl -d Ubuntu-24.04 -- bash -lc "cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/projects/software/oss4/luna-bench-stats && cargo test --offline"
 ```
 
 ### 3.1 全体
 
 ```text
 $ cargo test --offline
-   Compiling luna-bench-stats v0.1.0 (/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/oss4/luna-bench-stats)
+   Compiling luna-bench-stats v0.1.0 (/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/projects/software/oss4/luna-bench-stats)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 4.12s
      Running unittests src/lib.rs (target/debug/deps/luna_bench_stats-e2e1106f571523e1)
 
@@ -310,7 +310,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; fin
 
 ## 6. 次アクション
 
-1. **(即) Supervisor [kagerou] による commit**。対象は `dev/oss4/luna-bench-stats/` と本レポート。
+1. **(即) Supervisor [kagerou] による commit**。対象は `projects/software/oss4/luna-bench-stats/` と本レポート。
    `target/` は除外すること。ライセンス表記 `MIT OR Apache-2.0` の確定 (criterion 0.7.0 と同じ
    デュアル表記)。MIT 側を選ぶ場合は著作権表示の扱いを決める必要がある。
 2. **(即) 上流 (criterion-rs) への issue/PR 判断**。§3.6 の `ss_tot` バグは master でも未修正。
@@ -329,7 +329,7 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; fin
 
 ## 出典
 
-- 仕様 (唯一の入力): `dev/oss4/reports/07-criterion-analysis.md` §3.1-§3.6、受入条件 A1-A12
+- 仕様 (唯一の入力): `projects/software/oss4/reports/07-criterion-analysis.md` §3.1-§3.6、受入条件 A1-A12
   (レポート末尾「提案 A (最有力): 統計計算部 `luna-bench-stats`」)
 - criterion のソースコード: 参照・clone いずれも行っていない
 - 外部資料: なし (依存クレートゼロ、Web 検索なし)

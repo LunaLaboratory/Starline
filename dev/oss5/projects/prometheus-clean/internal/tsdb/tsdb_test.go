@@ -5,8 +5,8 @@ import (
 	"math"
 	"testing"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
-	"lunalabs.dev/oss5/prometheusclean/internal/wal"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/wal"
 )
 
 func mustLabels(t *testing.T, pairs ...string) labels.Labels {

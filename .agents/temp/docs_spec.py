@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/SPEC.md"
+p = "projects/software/bang-runtime/SPEC.md"
 s = io.open(p, encoding="utf-8").read()
 
 sec = """## 12.5 Generator (`function*` / `yield` / `yield*`)

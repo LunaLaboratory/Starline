@@ -10,6 +10,6 @@ for (const x of [1, 2, 3]) {
 }
 console.log('done');
 EOF
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 cargo run --quiet --example run_file -- /tmp/gt/bf.js 2>&1 | head -4

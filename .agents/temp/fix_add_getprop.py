@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    ops.push(Op::LoadVar(it.clone()));
@@ -24,7 +24,7 @@ s = s.replace(old, new)
 io.open(p, "w", encoding="utf-8").write(s)
 print("yield* getprop fixed")
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """                Op::Add => self.binop(|a, b| a + b)?,"""

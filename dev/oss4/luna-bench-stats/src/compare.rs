@@ -1,6 +1,6 @@
 //! 変化検出: Welch の t・mixed ブートストラップ p 値・相対変化・変化判定。
 //!
-//! 仕様: `dev/oss4/reports/07-criterion-analysis.md` §3.5
+//! 仕様: `projects/software/oss4/reports/07-criterion-analysis.md` §3.5
 //! - Welch の t: `t = (x_bar - y_bar) / sqrt(s2_x/n_x + s2_y/n_y)` (`s2` は不偏分散)
 //! - p 値: mixed ブートストラップ分布に対して
 //!   `hits = |{x in dist : x < t}|`, `p = min(hits, n - hits)/n * tails`

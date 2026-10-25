@@ -4,7 +4,7 @@
 //
 // The state machine, the gap policies and the "for" grace period follow the
 // publicly documented behaviour of Grafana unified alerting as summarised in
-// dev/oss5/reports/GRA-A1-analysis.md. The code is an original implementation
+// projects/software/oss5/reports/GRA-A1-analysis.md. The code is an original implementation
 // written for this project.
 package alert
 

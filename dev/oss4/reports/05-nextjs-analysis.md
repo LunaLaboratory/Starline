@@ -271,7 +271,7 @@ Flight の行形式 (テキストプロトコル) の一次資料は同梱 React
 ## 次アクション
 
 1. (即時・ユーザー判断) LunaLabs の WebUI バージョンを **15.5.24 以上 (15.5.x LTS) または 16.3.3 以上**へ更新するかを決める。14.2.35 はメンテナンス終了かつ 6 件の published advisory の影響範囲内。→ 更新するなら 15.5.x が最短 (`releases/lts/*` ref 運用)。
-2. `dev/oss4/reports/` の他レポートと突き合わせ、CometOS の WebUI 方針 (Next.js 継続 vs Vite SPA vs 自作) を Supervisor [kagerou] が一本化する。
+2. `projects/software/oss4/reports/` の他レポートと突き合わせ、CometOS の WebUI 方針 (Next.js 継続 vs Vite SPA vs 自作) を Supervisor [kagerou] が一本化する。
 3. 運用中の `next.config.js` / `middleware.ts` 実態を確認し、CVE-2026-64645 (rewrites)・64649 (Host)・64648 (fetch body) の該当有無を確定させる。standalone 運用でも `__NEXT_PRIVATE_ORIGIN` 設定を推奨。
 4. Windows 開発機上で Next.js サーバを起動する構成があれば CVE-2026-75604 の対象。開発は WSL/Linux 側へ寄せる。
 5. クリーンルーム第 1 候補 (`extract-etag.ts` + `get-max-age.ts`) を別エージェントへ起票。仕様メモ化 → Rust/Go 再実装 → テストベクタ照合。

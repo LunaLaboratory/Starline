@@ -5,7 +5,7 @@ Rust製JSエンジン + Go製HostのJS/TSランタイム (作業中)。
 ## 構成
 
 ```text
-dev/runtime/
+projects/software/runtime/
 ├── language.md          アーキテクチャ (Rust=Engine / Go=Host)
 ├── PLAN.md              構築計画
 ├── SPEC.md              仕様
@@ -21,11 +21,11 @@ dev/runtime/
 前提: rustup (`~/.cargo/env`)、Go (`~/go120dist/go/bin`)。
 
 ```bash
-wsl -- bash dev/runtime/scripts/test.sh     # Rust側テスト (cargo test)
-wsl -- bash dev/runtime/scripts/e2e.sh       # Rust/Go 両経路のE2E一致検証
-wsl -- bash dev/runtime/scripts/spec.sh      # ローカル回帰スイート (tests/local)
-wsl -- bash dev/runtime/scripts/test262.sh   # Test262 (~/test262 を使用)
-wsl -- bash dev/runtime/scripts/arm64-check.sh   # RPi4 (aarch64) 向けビルド確認
+wsl -- bash projects/software/runtime/scripts/test.sh     # Rust側テスト (cargo test)
+wsl -- bash projects/software/runtime/scripts/e2e.sh       # Rust/Go 両経路のE2E一致検証
+wsl -- bash projects/software/runtime/scripts/spec.sh      # ローカル回帰スイート (tests/local)
+wsl -- bash projects/software/runtime/scripts/test262.sh   # Test262 (~/test262 を使用)
+wsl -- bash projects/software/runtime/scripts/arm64-check.sh   # RPi4 (aarch64) 向けビルド確認
 ```
 
 Test262 のチェックアウト (初回のみ・clone はユーザー承認で実施):
@@ -37,7 +37,7 @@ git clone --depth 1 https://github.com/tc39/test262.git ~/test262
 `bang` の使い方:
 
 ```bash
-cd dev/runtime/go/bang-host
+cd projects/software/runtime/go/bang-host
 ./bang run ../../examples/hello.js
 ```
 

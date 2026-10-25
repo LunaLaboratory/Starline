@@ -5,7 +5,7 @@ set -u
 ROOT=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime
 LOG="$ROOT/agents/temp/out.log"
 source ~/.cargo/env
-cd "$ROOT/dev/bang-runtime/crates/bang-engine" || exit 1
+cd "$ROOT/projects/software/bang-runtime/crates/bang-engine" || exit 1
 case "${1:-test}" in
   test) cargo test "$@" > "$LOG" 2>&1 ;;
   build) cargo build > "$LOG" 2>&1 ;;

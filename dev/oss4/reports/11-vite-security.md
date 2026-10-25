@@ -124,7 +124,7 @@ vitejs/vite には計 22 件の GHSA が登録されている。直近 4 件 (20
 4. https://github.com/vitejs/vite/security/advisories/GHSA-v2wj-q39q-566r — CVE-2026-39364 (high, 8.2, `server.fs.deny` bypassed with queries, patch 8.0.5, 2026-04-06)
 5. https://github.com/vitejs/vite/security/advisories/GHSA-4w7w-66w2-5vf9 — CVE-2026-39365 (medium, 6.3, Path Traversal in Optimized Deps `.map` Handling, patch 8.0.5, 2026-04-06)
 6. https://github.com/vitejs/vite/security/advisories (一覧 22 件) — 過去分: GHSA-4r4m-qw57-chr8 (CVE-2025-31125), GHSA-x574-m823-4x7w (CVE-2025-30208), GHSA-356w-63v5-8wf4 (CVE-2025-32395), GHSA-xcj6-pq6g-qj4x (CVE-2025-31486), GHSA-859w-5945-r5v3 (CVE-2025-46565), GHSA-vg6x-rcgg-rjx6 (CVE-2025-24010), GHSA-93m4-6634-74q7 (CVE-2025-62522), GHSA-vfpm-58rq-9qcg, GHSA-rq7h-c2jc-7f22, GHSA-g4jq-h2w9-997c (CVE-2025-58751), GHSA-jqfw-vq24-v9c3 (CVE-2025-58752)
-7. 公式ドキュメント: https://vite.dev/config/server-options (server.fs.allow / server.fs.deny / server.host / server.hmr / server.ws / server.allowedHosts)
+7. 公式ドキュメント: https://vite.projects/software/config/server-options (server.fs.allow / server.fs.deny / server.host / server.hmr / server.ws / server.allowedHosts)
 
 ソースファイル (commit b6c20f6 / v8.3.4, `packages/vite/src/node/` 配列):
 - `server/middlewares/static.ts` (L321 `isFileLoadingAllowed`、L309 `looksLikeWindowsShortNamePath`、L338-343 colon/NTFS ADS 棄却、L258 付近 `isFileServingAllowed`、L359 `checkLoadingAccess`)

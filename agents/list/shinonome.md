@@ -3,8 +3,8 @@
 - 担当: **Supervisor (3体目)**。サブエージェント大量並列接続による
   (A) OSS 解析 / (B) OSS クリーンリライト / (C) OSS 調査 / (D) クローズドアプリケーション分析 / (E) 同複製 / (F) OSS 新規作成
 - 前身なし (新規セッション)
-- 作業領域: `dev/oss3/` (ユーザー割当)。司令塔・台帳は `agents/oss3/`
-- 並行 Supervisor との関係: tsukikage(v1) = `agents/oss/` + `dev/oss/`。第3の Supervisor として `oss3` 系のみを触り、他領域 (dev/comet, dev/lang-language, dev/bang-runtime, internet, agents/oss 等) には書き込まない
+- 作業領域: `projects/software/oss3/` (ユーザー割当)。司令塔・台帳は `agents/oss3/`
+- 並行 Supervisor との関係: tsukikage(v1) = `agents/oss/` + `projects/software/oss/`。第3の Supervisor として `oss3` 系のみを触り、他領域 (projects/software/comet, projects/software/lang-language, projects/software/bang-runtime, internet, agents/oss 等) には書き込まない
 - 所有ツール: なし (tools 群は hirune(v2) 所有)
 - 専用記憶: `.agents/memory/shinonome.md` (絶対機密。所有者以外は読まない)
 - 開始: 2026-10-10

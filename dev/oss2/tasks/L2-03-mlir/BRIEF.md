@@ -5,7 +5,7 @@
 - OSS: MLIR (コンパイラ用の多段階中間表現基盤) — https://github.com/llvm/llvm-project/tree/main/mlir
 - clone先: llvm-project を sparse checkout する場合は `agents/temp/oss2/clones/llvm-project` を L2-02 と共有可 (clone済みなら git 操作せずそのまま読む。未cloneで必要なら `--filter=blob:none --sparse` + `sparse-checkout set mlir mlir/include`)。**L2-02 と同じcloneを使ってもよい。git操作禁止は共通**。
 - catalog記載の用途候補: 将来的な複数バックエンド・高水針IRの検討
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 

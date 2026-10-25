@@ -1,7 +1,7 @@
 /**
  * luna-mini-react: hook + reconciler behaviour
  *
- * Known vectors and their origins (dev/oss4/reports/04-react-analysis.md):
+ * Known vectors and their origins (projects/software/oss4/reports/04-react-analysis.md):
  *   - 7.4 / 8.2 / 8.3: the counter known vector -- one click patches the
  *     changed text node and nothing else
  *   - 8.1: fiber identity survives a re-render (the same instance is reused)

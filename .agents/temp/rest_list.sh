@@ -1,5 +1,5 @@
 #!/bin/bash
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 for f in "$HOME"/test262/test/language/statements/try/dstr/ary-ptrn-rest-*.js; do
   b=$(basename "$f")

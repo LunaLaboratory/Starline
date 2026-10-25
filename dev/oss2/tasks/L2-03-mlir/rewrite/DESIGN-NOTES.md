@@ -70,7 +70,7 @@
 - 実行コマンド (リポジトリルートから):
 
 ```bash
-wsl -- bash -lc 'cd /mnt/c/Users/neko-/OneDrive/*/GitHub/Alice/dev/oss2/tasks/L2-03-mlir/rewrite && cargo test'
+wsl -- bash -lc 'cd /mnt/c/Users/neko-/OneDrive/*/GitHub/Alice/projects/software/oss2/tasks/L2-03-mlir/rewrite && cargo test'
 ```
 
 - 結果 (2026/10/11): **67 passed, 0 failed** (unit 19 + deep_nest 6 + ir_core 8

@@ -3,7 +3,7 @@
  * =====================================================================
  * element -> diff -> fiber tree -> commit -> host instance.
  *
- * How the phases line up with the spec (dev/oss4/reports/04-react-analysis.md
+ * How the phases line up with the spec (projects/software/oss4/reports/04-react-analysis.md
  * is the only source of facts; React's source was NOT read):
  *
  *   3.1  a fiber keeps identity + tree + state + flags + lanes fields

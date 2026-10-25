@@ -4,7 +4,7 @@
 目標モジュール・受け入れ条件・スコープを固定して投入時の判断を速くする。
 
 全ブリーフ共通 (DISPATCH.md §3/§4):
-- 出力先は `dev/oss4/<project>/` 配下。report は `dev/oss4/reports/<連番>-<slug>.md`
+- 出力先は `projects/software/oss4/<project>/` 配下。report は `projects/software/oss4/reports/<連番>-<slug>.md`
 - サブエージェントは git/sudo/実機禁止・clone は Temp 配下・コンソール ASCII のみ
 - **クリーンルーム**: 対象コードは読んでよいがコピーしない。仕様・数式・観測仕様からの独立実装
 - 1プロジェクト1ディレクトリ。README/LICENSE(NOTICE相当の来歴記載)/CHANGELOG を必ず置く

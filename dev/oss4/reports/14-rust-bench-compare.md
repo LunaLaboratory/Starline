@@ -146,7 +146,7 @@ CVE 照会 (該当なしの直接証拠・対照実験で対照性を確認):
 24. https://api.github.com/advisories?ecosystem=rust&severity=critical&per_page=2 — 非空配列を返すことを確認 (21-23 の `[]` が「フィルタ未適用で空」ではないことの対照)
 
 内部資料 (読み参照):
-25. dev/oss4/reports/07-criterion-analysis.md — criterion 0.7.0 の統計解明。本レポートは重複を避け、divan・iai との比較観点のみ展開
+25. projects/software/oss4/reports/07-criterion-analysis.md — criterion 0.7.0 の統計解明。本レポートは重複を避け、divan・iai との比較観点のみ展開
 
 ## 確信度 (high/medium/low) と未検証事項
 
@@ -188,7 +188,7 @@ CVE 照会 (該当なしの直接証拠・対照実験で対照性を確認):
 ## 次アクション
 
 1. **(即・Supervisor 確認) 採用決定**: criterion (criterion-rs 0.8.2) を主軸に採用し、divan は optional (軽量スポット計測)・iai は将来の Linux 限定マイクロ回帰ゲートでのみ検討、という2段構えで合意を取る
-2. **(即) 依存追加の準備**: `dev/*/Cargo.toml` の dev-dependencies に `criterion = "0.8"` + `[[bench]] harness = false` を追加するかを決定 (Lang 側への計測フック設計と併せて report 07 と相同の確認)
+2. **(即) 依存追加の準備**: `projects/software/*/Cargo.toml` の dev-dependencies に `criterion = "0.8"` + `[[bench]] harness = false` を追加するかを決定 (Lang 側への計測フック設計と併せて report 07 と相同の確認)
 3. **(短期・実測)**: WSL Ubuntu で criterion 0.8.2 を1ベンチだけ回し、所要時間 (既定 vs `--quick`) と Linear/Flat の実効サンプリングを確認。report 07 の B1-B7 受け入れ条件に反映
 4. **(短期) CI 設定**: warm-up-time / measurement-time / sample-size の CI 向け縮小値と `--save-baseline` の運用 (artifact 保存) を決める。既定 10〜30秒/ベンチは CI 予算に応じて 5 秒以下へ
 5. **(中期) HTML レポートの共有範囲決定**: report 07 で指摘の HTML エスケープ未対策に対し、レポート共有の可否・脅威モデルを決める

@@ -29,7 +29,7 @@ clone intended for this task was not present. See `DESIGN-NOTES.md`.
 Run in WSL (paths contain Japanese characters, so always quote them):
 
 ```bash
-cd dev/oss2/tasks/L2-01-tree-sitter/rewrite   # from the repo root
+cd projects/software/oss2/tasks/L2-01-tree-sitter/rewrite   # from the repo root
 cargo build
 cargo test
 ```

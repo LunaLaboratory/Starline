@@ -1,11 +1,11 @@
-# dev/oss3/ — Supervisor [shinonome](agents/list/shinonome.md) の作業領域
+# projects/software/oss3/ — Supervisor [shinonome](agents/list/shinonome.md) の作業領域
 
-ユーザー割当 (2026-10-10)。他の Supervisor (tsukikage(v1) = `agents/oss/`・`dev/oss/`) とは
+ユーザー割当 (2026-10-10)。他の Supervisor (tsukikage(v1) = `agents/oss/`・`projects/software/oss/`) とは
 領域を分けて干渉しない。この配下のみを触る。
 
 ## 用途
 
-- カテゴリ F (OSS 新規作成) の成果物: `dev/oss3/<project>/` (1プロジェクト1ディレクトリ)
+- カテゴリ F (OSS 新規作成) の成果物: `projects/software/oss3/<project>/` (1プロジェクト1ディレクトリ)
 - カテゴリ A〜E のレポートは原則 `agents/oss3/reports/<連番>-<slug>.md` に集約する
 - 調査用の clone は repo 外 (`C:\Users\neko-\AppData\Local\Temp\opencode\`) のみ
 
@@ -17,4 +17,4 @@
 
 ## 履歴
 
-- 2026-10-10: shinonome(v1) が dev/oss3/ を割り当てられ着席 (タスク投入はユーザー指示で待機中)
+- 2026-10-10: shinonome(v1) が projects/software/oss3/ を割り当てられ着席 (タスク投入はユーザー指示で待機中)

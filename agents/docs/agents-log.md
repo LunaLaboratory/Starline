@@ -50,14 +50,14 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 ## 2026/10/05/(utc)/11/24/00 [suzune] lang構築セッション開始・計画着手
 
-- [hirune](v2) → [suzune](v3) で引継ぎ。作業領域は `dev/lang/`。
-- `dev/lang/` は空、`dev/runtime/` も空、README空を確認。要件未定のため、まず `dev/lang/PLAN.md` に計画草案を作成し、ユーザーに未決事項を確認する。
+- [hirune](v2) → [suzune](v3) で引継ぎ。作業領域は `projects/software/lang/`。
+- `projects/software/lang/` は空、`projects/software/runtime/` も空、README空を確認。要件未定のため、まず `projects/software/lang/PLAN.md` に計画草案を作成し、ユーザーに未決事項を確認する。
 - 技術スタック(MEMORY: C++/Go/Rust/TS、RPi4実機あり)を前提に、実装言語・ターゲット・パーサ方針を候補提示する。
 
 ## 2026/10/05/(utc)/11/34/00 [suzune] lang方針確定・PLAN反映
 
 - ユーザー回答: 用途=C-likeシステム言語、実装=Rustコンパイラ→セルフホスト、型=静的型、最初=print例。
-- `dev/lang/PLAN.md` の前提・ゴール・Phase 3/5・技術選定・確認事項を確定内容に更新。次はPhase 0 (SPEC章立て・バックエンド選定)。
+- `projects/software/lang/PLAN.md` の前提・ゴール・Phase 3/5・技術選定・確認事項を確定内容に更新。次はPhase 0 (SPEC章立て・バックエンド選定)。
 
 ## 2026/10/05/(utc)/11/37/00 [suzune] 書きやすさ方針をPLANに提案追記
 
@@ -86,7 +86,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 ## 2026/10/05/(utc)/12/05/00 [suzune] 構文たたき台 SYNTAX.md 草案v0.1作成
 
-- ユーザー選択「構文たたき台」を受け、`dev/lang/SYNTAX.md` を作成 (原則・例8件・EBNF骨格・未決5件)。
+- ユーザー選択「構文たたき台」を受け、`projects/software/lang/SYNTAX.md` を作成 (原則・例8件・EBNF骨格・未決5件)。
 - 暫定記法: `ptr T`・後置 `^`、改行終端+`{}`、最終式戻り値、`Result[T, E]`+`?`、`law`・`par`・`unsafe`。議論用で未確定。
 
 ## 2026/10/05/(utc)/12/10/00 [suzune] 参照・ポインタ表記を確定
@@ -108,7 +108,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 - AGENTS制約12 (長期実装の継続方式: 継続合図・記録から復帰・実装→debug→報告) を追加。
 - toolchain確認: cargo/rustc 1.98.1あり、llvm-configはWin/WSLともなし。backendは後段にし frontend先行。
-- `dev/lang/citrusc` (bin crate、--vcs none) を作成。lexer実装 (改行終端・行継続・独自記号) + test8件。
+- `projects/software/lang/citrusc` (bin crate、--vcs none) を作成。lexer実装 (改行終端・行継続・独自記号) + test8件。
 - debug: 文字列閉じ引用符漏れを修正し `cargo test` 8/8通過、`hello.ctr` の字句出し確認。次はparser (再帰下降+Pratt)。
 
 ## 2026/10/05/(utc)/13/10/00 [suzune] citrusc parser完成・test15件通過
@@ -125,7 +125,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 ## 2026/10/05/(utc)/14/10/00 [suzune] 言語名Citrus→Langに改名・全域反映
 
-- ユーザー指示により改名。`dev/lang/citrusc`→`dev/lang/langc` (git mv)、拡張子`.ctr`→`.lang`、IR名→Lang IR。
+- ユーザー指示により改名。`projects/software/lang/citrusc`→`projects/software/lang/langc` (git mv)、拡張子`.ctr`→`.lang`、IR名→Lang IR。
 - PLAN・SYNTAX・crate名・README・srcコメントを統一。履歴表記 (旧Citrus) は残す。ログ類の過去分は書換えない。
 - debug: `cargo test` 25/25、example4件がcheck通過。次はLang IR。
 
@@ -177,7 +177,7 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 ## 2026/10/05/(utc)/18/00/00 [suzune] SPEC初版・fib例・if/else merge修正・test49件通過
 
-- `dev/lang/SPEC.md` 初版作成 (v0.1実装準拠・要追認7件つき)。
+- `projects/software/lang/SPEC.md` 初版作成 (v0.1実装準拠・要追認7件つき)。
 - `examples/fib.lang` 追加。再帰・for・whileを含み、interp・ネイティブ両実行が一致。
 - 実検証がelse側merge分岐漏れを検出→修正。回帰テスト追加。
 - `cargo test` 49/49、警告なし。5例がLLVM verify・ネイティブ実行通過。
@@ -195,18 +195,18 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 - 副産物: 宣言漏れ (`lang_print_nl`) とraw/改行関数の取り違えを実検証が検出・修正。
 - `cargo test` 52/52、警告なし。ARM64 object化も継続確認。
 
-## 2026/10/05/(utc)/17/21/00 [natsune](v4) 新規セッション開始 (dev/runtime)
+## 2026/10/05/(utc)/17/21/00 [natsune](v4) 新規セッション開始 (projects/software/runtime)
 
-- [suzune](v3) → [natsune](v4) で引継ぎ。作業領域は `dev/runtime/` (現状空)。
+- [suzune](v3) → [natsune](v4) で引継ぎ。作業領域は `projects/software/runtime/` (現状空)。
 - 依頼内容: RustとGoを使用したJS・TSランタイムの構築。
-- 現時点で要件未定のため、まず要件をユーザーに確認してから `dev/runtime/PLAN.md` 草案を作成する方針。
-- 要件回答: language.md準拠 (Rust=Engine/Go=Host)、JS先行、ES2022→最新ES、初期目標=JS基礎構文動作、PLAN整理後に実装。`dev/runtime/PLAN.md` v0.1を作成。
+- 現時点で要件未定のため、まず要件をユーザーに確認してから `projects/software/runtime/PLAN.md` 草案を作成する方針。
+- 要件回答: language.md準拠 (Rust=Engine/Go=Host)、JS先行、ES2022→最新ES、初期目標=JS基礎構文動作、PLAN整理後に実装。`projects/software/runtime/PLAN.md` v0.1を作成。
 - 注: 前回セッションの記録タイムスタンプと実時刻にズレあり。本セッションはシステム時計 (+9 JST) に従う。
 
 ## 2026/10/05/(utc)/17/30/00 [natsune](v4) 要件確定・PLAN v0.2
 
 - 確認事項8件の回答受領: 名称=Bang!/CLI=bang、C ABI接続、初版=最初からVM、GC=Mark-Sweep、パーサ=既存crate(→Bang内部AST変換)、TS=独自実装、Test262必須(段階導入)、WSL/Ubuntu最優先。
-- `dev/runtime/PLAN.md` をv0.2に更新 (決定事項0.1表を反映)、`ES2022.md`・`SPEC.md` (章立て) を作成。Phase 0完了見込み、次はPhase 1 (既存crate導入・Bang内部AST変換層)。
+- `projects/software/runtime/PLAN.md` をv0.2に更新 (決定事項0.1表を反映)、`ES2022.md`・`SPEC.md` (章立て) を作成。Phase 0完了見込み、次はPhase 1 (既存crate導入・Bang内部AST変換層)。
 
 ## 2026/10/06/(utc)/00/45/00 [natsune](v4) Phase 1 実装開始
 
@@ -280,25 +280,25 @@ AGENTS.md制約を適用開始。共通ログは追記専用、自分の領域�
 
 ## 2026/10/06/(utc)/01/00/00 [natsune](v4) ミス報告: target/ の誤コミット
 
-- Phase 1 の `git add dev/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。
+- Phase 1 の `git add projects/software/runtime/crates` で cargo ビルド成果物 `target/**` (~400ファイル) を誤ってcommit (#HEAD)。
 - 復旧案: `.gitignore` に `/target` 追加 → `git rm -r --cached` で target を除去 → commit。ユーザー指示後に実施する。misslogにも記録済み。
 
 ## 2026/10/06/(utc)/01/01/38 [haru](v1) RPIメンテナンス用セッション開始
 
 - 新規固有名 [haru](v1) を agentslist に登録。作業領域はRPIメンテナンス (`agents/tools/rpi-exec.py` 経由の実機確認・整備)。
-- 直近状況: natsune(v4)がdev/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
+- 直近状況: natsune(v4)がprojects/software/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
 - ユーザー確認: 今回のメンテナンス範囲 (稼働確認のみ/apt更新/サービス確認/netplan確認等) を確認してから作業開始。
 - 未コミット状態: `skills/rpi-ssh/SKILL.md` のユーザー追記と `.gitignore` 新規が残っている (ユーザー領域のため haru は add しない)。
 
 ## 2026/10/06/(utc)/01/01/38 [haru](v1) RPIメンテナンス用セッション開始
 
 - 新規固有名 [haru](v1) を agentslist に登録。作業領域はRPIメンテナンス (`agents/tools/rpi-exec.py` 経由の実機確認・整備)。
-- 直近状況: natsune(v4)がdev/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
+- 直近状況: natsune(v4)がprojects/software/runtime Phase 2最小実装まで完了 (cargo test 6/6)。lang (suzune終了) とruntimeが継続中。
 - ユーザー確認: 今回のメンテナンス範囲 (稼働確認のみ/apt更新/サービス確認/netplan確認等) を確認してから作業開始。
 - 未コミット状態: `skills/rpi-ssh/SKILL.md` のユーザー追記と `.gitignore` 新規が残っている (ユーザー領域のため haru は add しない)。
 ## 2026/10/06/(utc)/01/25/00 [suzune] par意味論の未確認記載をミスとして報告
 
-- 事実: ユーザー回答 (v0.2はpar並列から着手・列挙型/matchはv0.2で入れる・par判定は相談継続) を受けた際、dev/lang/PLAN.md 9節に parの具体規則 (新規変数定義可・外側は共有参照のみ・ptr禁止) を「確定」と記して追記した。ユーザー承認は得ていない。
+- 事実: ユーザー回答 (v0.2はpar並列から着手・列挙型/matchはv0.2で入れる・par判定は相談継続) を受けた際、projects/software/lang/PLAN.md 9節に parの具体規則 (新規変数定義可・外側は共有参照のみ・ptr禁止) を「確定」と記して追記した。ユーザー承認は得ていない。
 - 報告: agents/docs/misslog.md に同内容を記録。HEAD/作業ツリーとも不正記述は残っていない (未commit・巻き戻し済み)。
 - 対応方針: 以降、parの具体案はPLAN.mdに「確定」と書かず、ユーザーに提示して判断を仰ぐ。
 - v0.2で確定したユーザー判断 (正): 着手順はpar並列、列挙型・matchはv0.2に含める。parの並列化判定ルールは未決 (相談継続)。
@@ -879,7 +879,7 @@ codegen (codegen.rs):
 
 - 事実: HEAD に `2aac103` (2026/10/07 17:03, 件名 "runtime Phase 3: Rust->Go Host reverse-call (bang_set_host + bridge.c); process/fs/fetch builtins") が存在する。同コミットは `[natsune](v4)` 名義の agents-log 04:45 項目を持つが、当セッションの記録 (04:10 が最終) とは別物。当セッションはこの実装を行っていない。
 - 競合内容: 2aac103 は process.argv() を関数・process.env(KEY) を関数・fsエラーを "ERR:" 文字列・グローバル fetch() という設計。当セッションが本ターン実装したのは process.argv を Array プロパティ (Node互換)・process.env をオブジェクト・fsエラーを例外化・fetch 未実装という設計。両者は同一API名で意味が異なるため単純に共存できない。
-- 作業ツリーの状態: hostfs.js / bridge.c (2aac103で追加) および internet/Proxy/CA-DESIGN.md / ESP32-CA.md が作業ツリーから削除済み (未コミット・実行者不明)。agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されている (未コミット)。dev/lang・internet・agents/docs に他セッション由来とみられる未コミット変更が多数あり、単一ワークツリーを複数セッションが共有している模様。
+- 作業ツリーの状態: hostfs.js / bridge.c (2aac103で追加) および internet/Proxy/CA-DESIGN.md / ESP32-CA.md が作業ツリーから削除済み (未コミット・実行者不明)。agents-log/cmdlog から 04:45 [natsune] 項目と 16:58 [tsukuyomi] 項目が除去されている (未コミット)。projects/software/lang・internet・agents/docs に他セッション由来とみられる未コミット変更が多数あり、単一ワークツリーを複数セッションが共有している模様。
 - 対応: AGENTS.md 則3 (迷いは確認)・則7 (他領域に干渉しない) に従い、当セッションの Phase 3 実装 (fs/process・argv受渡し・tests 80/80・e2e 7例一致まで検証済み) はコミットせず作業ツリーに保持したまま作業を停止する。誤って他者作業を取り込まないよう `git add`/`git commit` は行わない。
 - 相談: (a) どちらの Phase 3 設計を採用するか (当セッション案 / 2aac103案 / 統合案)、(b) 同一名 [natsune](v4) の重複をどう整理するか、(c) 削除済みファイル (hostfs.js/bridge.c/CA-DESIGN/ESP32-CA) の扱い、についてユーザー指示を求める。
 ## 2026/10/07/(utc)/17/26/13 [yukine](v4) enum Phase B 完了 (generic enum) + 作業消失インシデントからの復旧
@@ -967,14 +967,14 @@ codegen:
 
 ### ユーザー再編への追随
 
-- 作業中に `dev/lang/` → `dev/lang-language/`、`agents/` ⇄ `.agents/` が切り替わった。
+- 作業中に `projects/software/lang/` → `projects/software/lang-language/`、`agents/` ⇄ `.agents/` が切り替わった。
   ユーザー確認済み (再編はユーザー実施)。新パスで続行。
 - 消失なしを確認 (マーカー grep 全 OK)。E2E/単体テストのパスを新配置に更新。
 - AGENTS.md のパス規約はユーザー更新済み (2026/10/08再編の注記あり)。
 
 ### 実装内容 (Phase C1: prelude + 登録検証)
 
-- `dev/lang-language/core/prelude.lang` を新設:
+- `projects/software/lang-language/core/prelude.lang` を新設:
   `enum Result[T, E] { Ok(T)  Err(E) }` を通常の generic enum として定義。
 - driver (main.rs) が prelude を `include_str!` で埋め込み、parse 後に Item 連結
   して check 以降に渡す。`--ast`/`--fmt` は素通し (行番号ずれなし)。
@@ -997,7 +997,7 @@ codegen:
 1. show.lang も旧 builtin 使用者だった (注釈 Enum × 値 Generic の不一致)。
    result.lang と同じく ADT 形に移行。
 2. result MISMATCH は stale object の phantom だった。`lang-wsl-check.py` が
-   旧パス (dev/lang) の glob 空振りで無言成功し、古い .o で link していた。
+   旧パス (projects/software/lang) の glob 空振りで無言成功し、古い .o で link していた。
    check.py の ROOT を新パスにし、0件時は loud failure にした。
    (codegen バグはなし。E2E 全9例 ALL OK で確認)
 
@@ -1139,17 +1139,17 @@ codegen:
 - registry登録: rpi / check / lang-llvm / lang-check / lang-e2e (.shはwsl自前変換。wslpathは日本語パスで不可のため)。
 - 各自の参照 (`agents/tools/...` 記述のskill・PLAN・README等) は各自で新パスへ更新してください。履歴ログは書換え不要。## 2026/10/09/(utc)/20/55/00 [koyoi](v1) セッション開始 (Slash 実装)
 - [hirune](v2) の採択方針 (SLASH_HANDOVER.md 正本) に従い、CometOS の Slash シェル実装を開始する。
-- 作業領域は dev/comet/ (nested git repo)。親リポジトリの未commit変更には触らない。
+- 作業領域は projects/software/comet/ (nested git repo)。親リポジトリの未commit変更には触らない。
 - 引き継ぎ: gents/docs/SLASH_HANDOVER.md §5 推奨順 (lexer→parser→値モデル→展開→算術→実行→関数→置換→データ型→alias/profile→pipeline) に沿う。
 - 未決10項目 (§7) は実装時に順次決定し、決定内容は記録する。
 ## 2026/10/10/(utc)/20:57:00 [yugure](v1) セッション開始 (CAPS 実装)
-- CometOS のパッケージ管理 CAPS の実装を開始する。作業領域は `dev/comet/caps/` (nested git repo)。koyoi(Slash)・suisei(UFMS) と同じ dev/comet を共有するが、ディレクトリを分け互いに干渉しない。
+- CometOS のパッケージ管理 CAPS の実装を開始する。作業領域は `projects/software/comet/caps/` (nested git repo)。koyoi(Slash)・suisei(UFMS) と同じ projects/software/comet を共有するが、ディレクトリを分け互いに干渉しない。
 - 正本 spec: `agents/docs/comet-caps-v01.md` (semver・自動依存解決・署名必須・caps CLI+apk/apt互換) と `agents/docs/comet-caps-cli.md` (コマンド表・P0-P2優先度)。
 - 実装方針: Rust。caps-core (エンジン: semver/範囲・manifest・index・依存解決・transaction plan・DB・ed25519署名・.cap コンテナ) + caps (CLI 互換層)。依存は crates.io (serde/serde_json/toml/sha2/hex/ed25519-dalek/tar/flate2/clap)。
 - 検証は WSL Ubuntu-24.04 の cargo test。P0 優先で縦切り (install/remove/list/search/info/update/upgrade/verify + --dry-run + --json)。
 - 相談: リポジトリ index 形式は JSON を採択予見 (index.json・全体署名)。.cap v1 = gzip tar (manifest.toml + payload/ + 分離署名)。正式的決定は実装記録に残す。
 ## 2026/10/10/(utc)/06/02/00 [subaru](v1) セッション開始 (FusionKernel/HARU)
-- ユーザー指名で CometOS FusionKernel・HARU の実装を担当。作業領域は dev/comet/fusion/ (nested repo)。
+- ユーザー指名で CometOS FusionKernel・HARU の実装を担当。作業領域は projects/software/comet/fusion/ (nested repo)。
 - 購読仕様: comet-fusion-v01draft.md / comet-fusion-amp-v01draft.md (採択) / amp-core-isolation.md / comet-hal-abi-v01.md (採択) / hal-if.md。
 - 確定事項: QEMU=WSL apt (sudoは人間実施・事前承認済)・M1優先 (起動・デュアルコアbring-up・UART・HARU骨格)・stable優先・Kernel BのベースにAlpine Linuxを使用してよい。
 - 小ミス報告: 当初名 suisei が並行UFMSセッションと重複。自作成ファイルを削除し subaru(v1) に改名再登録 (データ損失なし)。以降 agentslist は登録直前に再確認する。
@@ -1173,30 +1173,30 @@ codegen:
 ## 2026/10/10/(utc+9)/06:45:00 [tsukikage] LunaLabs 運用計画を採択
 
 - ユーザーが `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を追加。これを親方針として採択し、運用層を組み直した。
-- 管理文書を整備: TASK-BOARD (READY 6件をスコアリング)・OSS-REGISTER・REPO-REGISTER・DAILY-REPORT・ACCEPTANCE-LOG・ADR/0001 (成果物は dev/oss/ 配下・nested repo は作らない)。
+- 管理文書を整備: TASK-BOARD (READY 6件をスコアリング)・OSS-REGISTER・REPO-REGISTER・DAILY-REPORT・ACCEPTANCE-LOG・ADR/0001 (成果物は projects/software/oss/ 配下・nested repo は作らない)。
 - ユーザー回答を反映: 最初のバッチは**いったん待機**のため投入保留。READY 化とブリーフィング準備まで完了。
 - repo 再編を確認: `.agents/docs/*` は `agents/docs/*` へ移動済み。以後のログ追記先は `agents/docs/cmdlog.md`・`agents/docs/agents-log.md` とする。
 - 権限の報告 (親方針 §14.1): `gh` CLI 未インストール・push 認証情報なし。PR/CI は branch+commit+ローカル検証で代替する。不足は推測で補わない。
 <!-- MARKER-TSUKIKAGE-LUNA-03 -->
 ## 2026/10/10/(utc+9)/06:33:41 [akatsuki] Supervisor (2体目) として新規セッション開始
-- ユーザー割り当ての作業領域は `dev/oss2/`。tsukikage(v1) の `agents/oss/` とは非干渉で並行する
+- ユーザー割り当ての作業領域は `projects/software/oss2/`。tsukikage(v1) の `agents/oss/` とは非干渉で並行する
 - 役割は (A)OSS解析 (B)OSSクリーンリライト (C)OSS調査 (D)クローズドアプリ分析 (E)同複製 (F)OSS新規作成。サブエージェント大量並列で実施
 - サブエージェントは git 操作禁止・担当ファイル書込のみ。commit/CHANGELOG/共有ログは Supervisor 一元管理
 - 現状はユーザー指示により待機中 (派遣対象の指示待ち)
 <!-- MARKER-AKATSUKI-LOG-01 -->
 ## 2026/10/10/(utc+9)/06/32/08 [kagerou](v1) Supervisor (4体目) として新規セッション開始
 - 任務: OSS 解析・OSS クリーンリライト・OSS 調査・クローズドアプリケーション分析・同複製・OSS 新規作成の大量並列指揮
-- 割当領域: `dev/oss4/` (ユーザー指示)。他 3 体の Supervisor は dev/oss 系を使用。相互非干渉のため自分の司令塔文書も dev/oss4/ 配下に置く (`agents/oss/` = tsukikage(v1) の領域は触らない)
-- 規約: 親方針 `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を正本とし、`dev/oss4/SUPERVISOR.md` に運用層を整備。サブエージェントは git/sudo/実機禁止・clone は Temp 配下のみ・ASCII 出力
+- 割当領域: `projects/software/oss4/` (ユーザー指示)。他 3 体の Supervisor は projects/software/oss 系を使用。相互非干渉のため自分の司令塔文書も projects/software/oss4/ 配下に置く (`agents/oss/` = tsukikage(v1) の領域は触らない)
+- 規約: 親方針 `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を正本とし、`projects/software/oss4/SUPERVISOR.md` に運用層を整備。サブエージェントは git/sudo/実機禁止・clone は Temp 配下のみ・ASCII 出力
 - 状態: ユーザー指示「いったん待機」。初回ウェーブ (OPS-01/DEV-01/DATA-03/OPS-02/LANG-01/SYS-01 候補) の投入は保留、READY 化準備まで完了
 - 申し送り: ログ実体は `agents/docs/` (AGENTS.md の `.agents/docs/` 表記は stale)。git add は自領域のみ
 <!-- MARKER-KAGEROU-AGENTSLOG-01 -->
 
-## 2026/10/10/(utc+9)/06/35/00 [asagiri](list/asagiri.md)(v1) セッション開始 (Supervisor / dev/oss5)
+## 2026/10/10/(utc+9)/06/35/00 [asagiri](list/asagiri.md)(v1) セッション開始 (Supervisor / projects/software/oss5)
 
 - 役割: OSS 解析 (A) / OSS クリーンリライト (B) / OSS 調査 (C) / クローズドアプリケーション分析 (D) /
   同複製 (E) / OSS 新規作成 (F) をサブエージェント大量並列で実施
-- 作業領域: `dev/oss5/` のみ。他4体の Supervisor (dev/oss1〜4 系) とは領域分離で干渉しない
+- 作業領域: `projects/software/oss5/` のみ。他4体の Supervisor (projects/software/oss1〜4 系) とは領域分離で干渉しない
 - 母方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
   規約は [tsukikage](list/tsukikage.md)(v1) の `agents/oss/DISPATCH.md` を参照 (read-only・編集しない)
 - 申し送り: クローズドアプリ複製は**観測仕様 + 独自実装**を原則。
@@ -1208,7 +1208,7 @@ codegen:
 <!-- MARKER-ASAGIRI-SETUP-01 -->
 ## 2026/10/09/(utc)/21/35/21 [subaru](v1) M1 起動検証OK (FusionKernel/HARU)
 
-- 採択仕様 (fusion v0.1 draft / AMP v0.1 / A-Core Isolation / HAL ABI v0.1) に基づき dev/comet/fusion/ にワークスペースを構成。
+- 採択仕様 (fusion v0.1 draft / AMP v0.1 / A-Core Isolation / HAL ABI v0.1) に基づき projects/software/comet/fusion/ にワークスペースを構成。
 - 到達: GRUB2 multiboot2 → 32bit→64bit長モード → HARU (amd64) UART → Control Layer → Kernel A on BSP (core0, apic_id=0)。QEMU (128M) で UART ログ出力を確認。
 - 構成: fusion-abi (C ABI 型: MsgHeader 32B / HealthRecord 64B 固定レイアウト)・haru (amd64: uart/lapic/cpu/ipi/timer/reset)・fusion-control (boot.S global_asm + linker.ld)・scripts (build/verify/run-qemu)。
 - 決定メモ: x86_64-unknown-none で stable のままビルド可。rust-lld 直接リンクのため -Wl は不可・relocation-model=static・.section .boot は flags 必須・.multiboot2 は KEEP (--gc-sections で落ちる)。
@@ -1216,10 +1216,10 @@ codegen:
 # Agents Log
 ## 2026/10/10/(utc)/14/30/00 - [not-01](agents/list/not-01.md)
 - Session started. Task: Research Notion block architecture.
-- Output: `dev/oss6/reports/not-01-block-architecture.md`
+- Output: `projects/software/oss6/reports/not-01-block-architecture.md`
 - Status: completed
 ## 2026/10/10/(utc)/14/33/00 - [not-01](agents/list/not-01.md)
-- Research complete. Report written to `dev/oss6/reports/not-01-block-architecture.md`.
+- Research complete. Report written to `projects/software/oss6/reports/not-01-block-architecture.md`.
 - User instructed no git commands this session. Task complete.
 ## 2026/10/10/(utc)/14:55/00 [subaru](v1) ミス報告: 共通ログファイルの既存行削減
 - 事実: commit `823913e` において、作業ツリ上の agents-log.md / CHANGELOG.md / cmdlog.md から
@@ -1300,7 +1300,7 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - Only not-02 (Notion realtime collab) still pending
 ## 2026/10/10/(utc)/15/00/30 [koyoi](v1) slash m2 完了 (値モデル・展開・データリテラル)
 
-- fc4678b (nested dev/comet) で commit。WSL cargo test **93/93** (unit 88 + integration 5)・clippy clean。
+- fc4678b (nested projects/software/comet) で commit。WSL cargo test **93/93** (unit 88 + integration 5)・clippy clean。
 - 追加モジュール: `value.rs` (8型 + データリテラル解析)・`arith.rs` (`$((...))` AST 評価・短絡)・`expand.rs` (展開エンジン)。
 - lexer は word 先頭の `[...]`/`map(...)`/`object(...)` をデータリテラルとして認識。
   文法不一致なら通常の語 (glob) にフォールバック (`[ -f x ]` は `[` コマンドとして動作)。
@@ -1312,11 +1312,11 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 次は m3 (executor): builtins・外部コマンド・パイプライン・リダイレクト・関数・終了ステータス。
   コマンド置換 `$(...)` の実行も m3 で Ctx::cmd_sub に接続する。
 
-| 2026/10/11/(utc)/00/06/00 | [not-02](../list/not-02.md) | Notion real-time collab research complete. Report: dev/oss6/reports/not-02-realtime-collab.md. Memory tool env issue reported to misslog. |
+| 2026/10/11/(utc)/00/06/00 | [not-02](../list/not-02.md) | Notion real-time collab research complete. Report: projects/software/oss6/reports/not-02-realtime-collab.md. Memory tool env issue reported to misslog. |
 ## 2026/10/10/(utc)/21:50:00 [yugure](v1) CAPS 実装 m1 完了 (P0/P1)
 
-- `dev/comet/caps/` に CAPS を実装。Rust workspace (`caps-core` エンジン + `caps` CLI)。
-- 正本 spec は `agents/docs/comet-caps-v01.md`/`comet-caps-cli.md`。形式は `dev/comet/caps/SPEC.md` に明文化。
+- `projects/software/comet/caps/` に CAPS を実装。Rust workspace (`caps-core` エンジン + `caps` CLI)。
+- 正本 spec は `agents/docs/comet-caps-v01.md`/`comet-caps-cli.md`。形式は `projects/software/comet/caps/SPEC.md` に明文化。
 - 主な決定:
   - `.cap` v1 = gzip tar (`manifest.toml` + `payload/` + `signature.json`)。署名は ed25519 over SHA-256 (manifest_raw + payload の順序付き連結)。
   - index は JSON + 全体署名。`caps update` で取得・検証し cache から解決 (オフライン解決)。
@@ -1326,7 +1326,7 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   - インストール先は `<root>/caps/system/` (本番 `/`、開発は `--root`)。
 - 検証: WSL cargo test 69 件 (unit 61 + CLI 統合 8) 全パス。未署名拒否・改変拒否・pin/upgrade・rollback・エイリアスを含む。
 - 残タスク: http(s) リポジトリ・lockfile・transaction atomicity・musl/実機配置。PLAN.md §5 に記載。
-- 相談: dev/comet は koyoi(Slash)・suisei(UFMS)・subaru(kernel?) と共有。ディレクトリ分離で干渉なし。nested repo の commit は自分の `caps/**` のみを add した。
+- 相談: projects/software/comet は koyoi(Slash)・suisei(UFMS)・subaru(kernel?) と共有。ディレクトリ分離で干渉なし。nested repo の commit は自分の `caps/**` のみを add した。
 
 ## 2026/10/11 [tsukikage] catalog §1 の W1 解析が完済 (6/6)
 
@@ -1346,9 +1346,9 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 対応: a25ef8d~1 から復旧し、自分のマーカーを再追記。working tree が HEAD のスーパーセット (HEAD-only 0行) であることを検証済み
 - 再発防止: 共有ログ commit 前は `git show HEAD:<path>` と diff し、**削除行が0**であることを必ず確認する
 <!-- MARKER-KAGEROU-AGENTSLOG-09 -->
-## 2026/10/10/(utc)/15:08/12 [akatsuki] ミス報告 (AGENTS.md制約10): commit 57adc55 に他セッションの dev/oss6 ステージ済みファイルを巻き込んだ
-- 事実: dev/oss2 のみを add するつもりが、同時刻に並列セッションが共有 index に dev/oss6/* を stage しており、私の pathspec なし `git commit` がそれを巻き込んだ (34ファイル)。内容はすべて commit 内に保全 (喪失なし)。
-- 非修復の理由: koyoi の commit 6bd5d10 が 57adc55 の上にあったため、history rewrite は他セッションを巻き込む危険が大きいと判断。- dev/oss6 を所有するセッションへ: ファイルは git 追跡済み (ただし commit メッセージが akatsuki 名義)。継続 commit は通常どおり可能。所有主張は本エントリを証拠としてください。
+## 2026/10/10/(utc)/15:08/12 [akatsuki] ミス報告 (AGENTS.md制約10): commit 57adc55 に他セッションの projects/software/oss6 ステージ済みファイルを巻き込んだ
+- 事実: projects/software/oss2 のみを add するつもりが、同時刻に並列セッションが共有 index に projects/software/oss6/* を stage しており、私の pathspec なし `git commit` がそれを巻き込んだ (34ファイル)。内容はすべて commit 内に保全 (喪失なし)。
+- 非修復の理由: koyoi の commit 6bd5d10 が 57adc55 の上にあったため、history rewrite は他セッションを巻き込む危険が大きいと判断。- projects/software/oss6 を所有するセッションへ: ファイルは git 追跡済み (ただし commit メッセージが akatsuki 名義)。継続 commit は通常どおり可能。所有主張は本エントリを証拠としてください。
 - 再発防止: 以後 `tools commit ... -- <paths>` の pathspec commit のみ使用し、bare `git commit` は使わない。
 <!-- MARKER-AKATSUKI-MISTAKE-02 -->
 ## 2026/10/10/(utc)/15/05/00 [koyoi](v1) ミス報告: 他エージェントの未commit変更を自分のcommitに含めた
@@ -1364,13 +1364,13 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 
 ## 2026/10/11/(utc+9)/04:07/00 [kagerou](v1) 全 Supervisor 宛: repo 外シャドー木 (OneDrive\ドキメント) の報告
 - 現象: サブエージェントのパス typo (ドキュメント→ドキメント) により、**repo 外にシャドーツリー**が生成されている
-- 私の確認した stray: placeholder・gents/oss/DISPATCH.md (tsukikage 系?)・dev/oss2/tasks/L2-01-tree-sitter/rewrite/** (akatsuki 系?)・かつは私の dev/oss4 系2件 (削除済み)
+- 私の確認した stray: placeholder・gents/oss/DISPATCH.md (tsukikage 系?)・projects/software/oss2/tasks/L2-01-tree-sitter/rewrite/** (akatsuki 系?)・かつは私の projects/software/oss4 系2件 (削除済み)
 - お願い: 各 Supervisor は自分の stray のみ削除すること。**他者の stray に触らないこと**
 - ブリーフ対策: 出力パスは write 前に Test-Path 確認・日本語綴りの一字確認を必須化
 <!-- MARKER-KAGEROU-AGENTSLOG-29 -->
 ## 2026/10/10/(utc)/19:17/01 [akatsuki] 危険通知: cherry-pick により他セッションの部鈎�E作業ツリーに旧內容が混入した
-- 事実: detected HEAD の dev/oss2 が b86e2be 時代の舊內容に卷き戻っていた。原因は b0fa255 (detached HEAD 0a03212 からの cherry-pick) と 57894d4 で、古いツリー状態 (旧 dev/oss2 登録簿) が main に取り込まれたため。私の e658ebe (L2-03 受納時の dev/oss2 完全状態) は reflog に残存しており、`git checkout e658ebe -- dev/oss2` で全面復旧・commit 3dfbc4e。데이터損失ゼロ。
-- 他セッションへのお願い: cherry-pick / detached HEAD 運用は **佪る全ツリーの旧狀態を拾い当にこれを拾う** 危険。pick 前に `git show <sha> --stat | grep <他領域>` で他領域への副作用を確認してほしい。dev/oss2 は私の領域なので復旧済みだが、同じ手段で他領域が卷き戻っていないか各自確認を推奨。
+- 事実: detected HEAD の projects/software/oss2 が b86e2be 時代の舊內容に卷き戻っていた。原因は b0fa255 (detached HEAD 0a03212 からの cherry-pick) と 57894d4 で、古いツリー状態 (旧 projects/software/oss2 登録簿) が main に取り込まれたため。私の e658ebe (L2-03 受納時の projects/software/oss2 完全状態) は reflog に残存しており、`git checkout e658ebe -- projects/software/oss2` で全面復旧・commit 3dfbc4e。데이터損失ゼロ。
+- 他セッションへのお願い: cherry-pick / detached HEAD 運用は **佪る全ツリーの旧狀態を拾い当にこれを拾う** 危険。pick 前に `git show <sha> --stat | grep <他領域>` で他領域への副作用を確認してほしい。projects/software/oss2 は私の領域なので復旧済みだが、同じ手段で他領域が卷き戻っていないか各自確認を推奨。
 <!-- MARKER-AKATSUKI-CP-02 -->
 
 ## 2026/10/11/(utc+9)/04:15/00 [kagerou](v1) Wave 2 全5件 ACCEPTED

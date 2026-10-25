@@ -26,7 +26,7 @@
 | パッケージ | `packages/vite`, `packages/create-vite`, `packages/plugin-legacy` | `packages/` ディレクトリ実体 |
 | workspace 定義 | `pnpm-workspace.yaml` | repo ルート |
 | ビルド | `rolldown --config rolldown.config.ts` (パッケージ側) | `packages/vite/package.json:61` |
-| テスト | vitest (unit) + e2e (`vitest.config.e2e.ts`, bundled dev/build の3系統) | `package.json:26-33` |
+| テスト | vitest (unit) + e2e (`vitest.config.e2e.ts`, bundled projects/software/build の3系統) | `package.json:26-33` |
 | playground | 主要機能別の e2e サンドボックス群 (alias, css, fs-serve, ssr 等) | `playground/` |
 | ネスト repo | 本repoは独立 git repo。CometOS 等の他 nested repo とは無関係 | 当資料の環境情報 |
 
@@ -42,7 +42,7 @@
 
 | 領域 | ファイル | 行数 | 役割 |
 |---|---|---|---|
-| CLI | `src/node/cli.ts` | - | `cac` ベース、dev/build/preview/optimize |
+| CLI | `src/node/cli.ts` | - | `cac` ベース、projects/software/build/preview/optimize |
 | 設定 | `src/node/config.ts` | 2926 | `resolveConfig`・env 読込・server options 正規化・`fsDenyGlob` 生成 |
 | dev server | `src/node/server/index.ts` | 1520 | `createServer` / `_createServer` / middleware 連結 / restart |
 | middleware 群 | `src/node/server/middlewares/*` | - | base/cachedTransform/error/hostCheck/htmlFallback/indexHtml/memoryFiles/notFound/proxy/rejectInvalidRequest/static/time/transform/triggerLazyBundling |
@@ -141,8 +141,8 @@ middleware 連結順 (上から順に評価):
 | `config` | L238 | config | `UserConfig` を部分的に上書き (plugins は除外) |
 | `configEnvironment` | L259 | config | environment 個別設定の事前改変。**plugin は `configEnvironment` を使い、`config` は root の既定値担当**という規約 (`L252-257` コメント) |
 | `configResolved` | L280 | config | 解決後設定の取得・保存 |
-| `configureServer` / `configurePreviewServer` | L295 / L305 | dev/preview | pre/post 関数を返せる内部 middleware 前後のフック |
-| `closeServer` / `closePreviewServer` | L314 / L319 | dev/preview | 後片付け |
+| `configureServer` / `configurePreviewServer` | L295 / L305 | projects/software/preview | pre/post 関数を返せる内部 middleware 前後のフック |
+| `closeServer` / `closePreviewServer` | L314 / L319 | projects/software/preview | 後片付け |
 | `transformIndexHtml` | L340 | dev+build | HTML 変換 (`{ tags, ... }` 返却 or HTML 文字列) |
 | `buildApp` | L346 | build | environment 単位の build 後処理 |
 | `handleHotUpdate` | L362 | dev | **非推奨** (従来 API)。変更モジュール一覧の絞り込み |
@@ -191,7 +191,7 @@ Vite 8 の設計変更 (事実): プラグインは **app plugin** と **environ
 - `createResolveIdHandler` (`L198`) / `createLoadHandler` (`L253`) — 各 hook のマッピング実体
 - `idToPathAndNamespace` (`L303-307`) — Vite 内部 ID の `path:namespace` 分解 (重複定義で型ガード)
 
-`src/node/optimizer/scan.ts` (800行) — `importsRE` (`L113`) と `scanImports` (`L116`)。HTML・JS を es-module-lexer で走査し bare import を抽出。**`@vitejs/devtools` 等が提供する task runner (`getEnv`) との連携** (`env.ts:5, 89-91`) は Vite 8 で `@voidzero-dev/vite-task-client` 経由に統一されている。
+`src/node/optimizer/scan.ts` (800行) — `importsRE` (`L113`) と `scanImports` (`L116`)。HTML・JS を es-module-lexer で走査し bare import を抽出。**`@vitejs/devtools` 等が提供する task runner (`getEnv`) との連携** (`env.ts:5, 89-91`) は Vite 8 で `@voidzero-projects/software/vite-task-client` 経由に統一されている。
 
 キャッシュ構造 (事実): `<root>/node_modules/.vite/deps/_metadata.json` (`METADATA_FILENAME`, `src/node/constants.ts`) がハッシュ→ファイル対応のマニフェスト。`optimizer.ts` (813行) がキャッシュヒット判定・再バンドル判定、`index.ts` (1521行) が dev server への組込。
 
@@ -321,7 +321,7 @@ LunaLabs の webui は **Next.js 14**。Vite はビルドツール/開発サー�
 
 #### 4.5 代替案 (提案)
 
-1. **Vite を dev/preview のみに使い、本番は Next.js に集約** — 変更最小。ただし dev server 2本立ての複雑さは残る
+1. **Vite を projects/software/preview のみに使い、本番は Next.js に集約** — 変更最小。ただし dev server 2本立ての複雑さは残る
 2. **Next.js 14 のまま管理画面を構築** — 追加依存ゼロ。Next 側のビルドは swc で Vite 非依存。管理画面が Next の制約 (App Router 等) に乗るなら最有力
 3. **Vite + React SPA を独立パッケージ化し、docs 的には管理画面は Vite 製** (推奨) — 責務分離が明確。Vite の plugin API で社内規約 (alias, env prefix, license banner) を注入できる
 4. **rspack / Rsbuild** — webpack 互換で Vite より設定移行が容易な場合がある。今回は未評価
@@ -504,11 +504,11 @@ clone 基準パスは上記と同じ (`C:\Users\neko-\AppData\Local\Temp\opencod
 
 ## 次アクション
 
-1. **[推奨・高]** LunaLabs では Vite を **独立パッケージの管理画面ビルダ** として採用判断。Next.js 14 webui はそのまま維持し、Vite は別 SPA を担当させる (責務分離)。`dev/oss4/PLAN` に設計案として記録
+1. **[推奨・高]** LunaLabs では Vite を **独立パッケージの管理画面ビルダ** として採用判断。Next.js 14 webui はそのまま維持し、Vite は別 SPA を担当させる (責務分離)。`projects/software/oss4/PLAN` に設計案として記録
 2. **[高]** セキュリティ運用の確定: dev server は `--host` しない / する場合は `server.fs.strict` + `server.allowedHosts` + `server.ws: false` (または `hmr: false`) を既定化。`server.cors` は必要時のみ有効化。AGENTS.md の「NW切断を招う変更禁止」趣旨と整合
 3. **[高]** バージョン監視: Vite 8.3.4 は GHSA-9jrq-w75r-8gcw (html-proxy XSS, ≤8.3.2 系) の**修正版**なので現行は安全。ただし 8.x は更新が速いため dependabot/renovate 等の自動更新を設定
 4. **[中]** Raspberry Pi での rolldown 事前バンドル検証 (aarch64 ネイティブアドオン)。実機接続が必要なため **kagerou またはユーザー指示後に実施** (本サブエージェントは実機非接続)
-5. **[中]** クリーンルームリライト候補「HMR ワイヤプロトコル + boundary 伝播」の仕様書を `dev/oss4/reports/03-vite-analysis-spec.md` として切り出し (公開 docs + 型定義のみを出典にして再設計)
+5. **[中]** クリーンルームリライト候補「HMR ワイヤプロトコル + boundary 伝播」の仕様書を `projects/software/oss4/reports/03-vite-analysis-spec.md` として切り出し (公開 docs + 型定義のみを出典にして再設計)
 6. **[中]** 代替案評価: Rsbuild / rspack、および「素の Node + rolldown + 自前 WS」案を別カテゴリで調査 (今回未実施)
 7. **[低]** `.env` 運用の明文化: LunaLabs では `envPrefix` はデフォルト `VITE_` を維持し、センシティブ値はサーバ側 API 経由にする規約を AGENTS.md 周辺に追記
 8. **[低]** npm audit / OSV での網羅的脆弱性照合 (GitHub Advisory 以外の情報源)

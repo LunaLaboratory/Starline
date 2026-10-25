@@ -1,6 +1,6 @@
 //! 1 変量記述統計。
 //!
-//! 仕様: `dev/oss4/reports/07-criterion-analysis.md`
+//! 仕様: `projects/software/oss4/reports/07-criterion-analysis.md`
 //! - SS3.1 平均 / 不偏分散 / 標準偏差 / MAD (1.4826 倍)
 //! - SS3.2 percentile 線形補間 (type 7)
 //! - SS3.3 Tukey 法 (mild/severe フェンス・5 分類)

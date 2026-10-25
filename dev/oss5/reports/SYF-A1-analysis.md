@@ -182,6 +182,6 @@ Go module `github.com/anchore/syft`・`go 1.26.8` (go.mod:1-3)。主なツリー
 2. LunaLabs 独自エコシステム (Lang パッケージ形式・CometOS pkg DB・Bang! manifest) 用 `pkg.Cataloger` を `generic.NewCataloger` で試作し、`WithCatalogers` で差し込めるか検証 (=拡張点 2 の実地確認)。
 3. Go 1.26.8 対応と巨大間接依存 (go-getter/AWS/GCP) が LunaLabs のビルド・頒布に与える影響を、バイナリのみ利用 vs library import で比較採点。
 4. clean-room 候補 (第 9 章 1/2/4) について Wave 2 で必要最小の定義 (Package モデル + syft-json subset 中間表現) を設計起票。SPDX/CycloneDX encoder は vendoring 方針で確定とする。
-5. 本レポートを Supervisor [asagiri](agents/list/asagiri.md) が統合し `dev/oss5/reports/` に配置後、`SYF-A1` タスクの採否フィードバックを待つ。
+5. 本レポートを Supervisor [asagiri](agents/list/asagiri.md) が統合し `projects/software/oss5/reports/` に配置後、`SYF-A1` タスクの採否フィードバックを待つ。
 
 

@@ -1,4 +1,4 @@
-# dev/oss6
+# projects/software/oss6
 
 niji(v1) workspace. Supervisor dispatches subagents for OSS analysis, clean-room rewrite, OSS research, closed-app analysis/clone, and new OSS creation.
 

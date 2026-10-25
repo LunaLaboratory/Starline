@@ -1,7 +1,7 @@
 import io
 
 # ---- ast.rs: Yield に delegate フラグを追加 ----
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """    /// `yield expr` / `yield` (generator 内でのみ有効。`yield*` は未対応)。
     Yield {
@@ -19,7 +19,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("ast ok")
 
 # ---- parser.rs: delegate を伝達 ----
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """        Expression::YieldExpression(y) => {
             if y.delegate {

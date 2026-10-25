@@ -446,7 +446,7 @@ All collaboration/attention methods are subject to **Level 1 rate limits** as de
    *Board API including getOnlineUsers for presence discovery.*
 
 5. **Canva Engineering — Real-time Mouse Pointers**  
-   https://www.canva.dev/blog/engineering/realtime-mouse-pointers/  
+   https://www.canva.projects/software/blog/engineering/realtime-mouse-pointers/  
    *Comparative industry perspective on cursor presence architecture (backend-centric vs. P2P).*
 
 6. **Miro System Design Interview Guide**  

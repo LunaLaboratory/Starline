@@ -1,6 +1,6 @@
 //! 線形回帰: 原点通過 OLS の slope と**修正版 r²**。
 //!
-//! 仕様: `dev/oss4/reports/07-criterion-analysis.md` §3.6
+//! 仕様: `projects/software/oss4/reports/07-criterion-analysis.md` §3.6
 //!
 //! - slope: 原点を通る直線 `y = m*x` の OLS
 //!   ```text

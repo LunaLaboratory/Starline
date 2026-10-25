@@ -1,7 +1,7 @@
 import io
 
 # ---- gc.rs: Builtin に Array/Object 系を追加 ----
-p = "dev/bang-runtime/crates/bang-engine/src/gc.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/gc.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """    MathAbs,"""
 new = """    /// Array / Object など Rust 側で実装する静的メソッド。

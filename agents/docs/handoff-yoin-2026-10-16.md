@@ -20,7 +20,7 @@
 Bang! は **JS/TS ランタイム**: Rust = parser/AST/compiler/bytecode VM/GC、Go = CLI/fs/network/process。
 CLI 名は `bang`。Phase 3 の Phase 引数 (argv/env) 設計は **ユーザー保留**。Test262 は段階導入で、
 現在は `test/language/statements/*` + `expressions/assignment` を対象。
-log ファイル: `dev/bang-runtime/test262-log.md` (commit 前は git 保存)。
+log ファイル: `projects/software/bang-runtime/test262-log.md` (commit 前は git 保存)。
 
 ## 3. 環境 & 起動
 
@@ -28,9 +28,9 @@ log ファイル: `dev/bang-runtime/test262-log.md` (commit 前は git 保存)�
 cd /mnt/c/.../Alice-worktrees/runtime
 source ~/.cargo/env
 # Rust
-cd dev/bang-runtime/crates/bang-engine && cargo test          # 全テスト
+cd projects/software/bang-runtime/crates/bang-engine && cargo test          # 全テスト
 # Test262
-cd /mnt/c/.../Alice-worktrees/runtime && TEST262_DIR=~/test262 bash dev/bang-runtime/scripts/test262.sh
+cd /mnt/c/.../Alice-worktrees/runtime && TEST262_DIR=~/test262 bash projects/software/bang-runtime/scripts/test262.sh
 # 個別の Test262 ファイル (読み取り専用)
 bash agents/temp/one.sh test/language/statements/try/S12.14_A12_T1.js
 # encode check
@@ -89,7 +89,7 @@ git status --short
 # 3. テスト green であることを再確認
 wsl -e bash "/mnt/.../agents/temp/run.sh" test
 # 4. Test262 latest
-TEST262_DIR=~/test262 bash dev/bang-runtime/scripts/test262.sh
+TEST262_DIR=~/test262 bash projects/software/bang-runtime/scripts/test262.sh
 ```
 
 ## 8. 優先する次のターゲット (Test262 bucket, 238 fail)

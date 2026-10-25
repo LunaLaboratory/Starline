@@ -7,7 +7,7 @@
 - clone先: `agents/temp/oss2/clones/tree-sitter` (**既にclone済み。HEAD: e9930e0915685efb98a9d325b8f23dfdb9e99559**。再clone不要・git操作禁止)
 - catalog記載の用途候補: Lang の構文ハイライト、エディター連携、構文解析ツール
 - 重要 (catalog注意): Lang 独自言語仕様の代替として扱わない。どの層を使うかを分けて評価する。
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 

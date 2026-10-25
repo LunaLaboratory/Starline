@@ -1,14 +1,14 @@
-# BRIEF-COMMON (dev/oss2 サブエージェント共通規則)
+# BRIEF-COMMON (projects/software/oss2 サブエージェント共通規則)
 
-Supervisor: [akatsuki](v1) / 作業領域: `dev/oss2/` / 方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`
+Supervisor: [akatsuki](v1) / 作業領域: `projects/software/oss2/` / 方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`
 対象カタログ: `agents/docs/LunaLabs-Popular-OSS-Catalog.md` §2 (言語処理・コンパイラ)
 ユーザー指示: 「解析、分析、リバースエンジニアリング、評価、クリーンルームリライト、セキュリティテストを全OSS分。全権委任。」
 
 ## 絶対規則 (違反は重大)
 
 1. **git 操作禁止** (`clone` 以外)。commit/push/fetch/pull/branch/checkout/reset は禁止。clone は `--depth 1` のみ許可。
-2. **書込は自分のタスクディレクトリ配下のみ** (`dev/oss2/tasks/<自分のTASK-ID>/`)。他タスク・他エージェントのファイルは絶対に触らない。
-3. **clone 先は `agents/temp/oss2/clones/<oss名>/` のみ**。リポジトリ内の他場所 (dev/ 等) にクローンしない。
+2. **書込は自分のタスクディレクトリ配下のみ** (`projects/software/oss2/tasks/<自分のTASK-ID>/`)。他タスク・他エージェントのファイルは絶対に触らない。
+3. **clone 先は `agents/temp/oss2/clones/<oss名>/` のみ**。リポジトリ内の他場所 (projects/software/ 等) にクローンしない。
 4. 破壊的操作禁止 (rm -rf / 大量削除 / 権限変更 / sudo / 実機NW操作)。
 5. 秘密情報をファイル・ログ・出力に書かない。
 6. 外部サービスへの攻計・負荷・スキャンは禁止。セキュリティテストは**ローカル解析と公開アドバイザリの調査**のみ。

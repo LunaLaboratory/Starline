@@ -876,7 +876,7 @@ invariants:
 
 ### 短期 (次の調査ターン)
 
-3. **提案 1 の試作**: 「ミニ single-thread runtime (State + Timer Wheel + park)」を `dev/` 配下に実装し、Tokio の RE 所見 (I1-I5 の不変条件) をどこまで再現できるか検証する。目標 600-900 行、loom 相当の state exploration テスト付き。
+3. **提案 1 の試作**: 「ミニ single-thread runtime (State + Timer Wheel + park)」を `projects/software/` 配下に実装し、Tokio の RE 所見 (I1-I5 の不変条件) をどこまで再現できるか検証する。目標 600-900 行、loom 相当の state exploration テスト付き。
 4. **提案 3 の試作 (優先度高)**: hased timer wheel 単体 (約 250-400 行)。`dnsd` の TTL 管理にそのまま使えるため ROI が高い。`start_index` wraparound テストを明示的に書く。
 5. **`RUSTSEC-2021-0072.md` の取得**: advisory-db から 1 ファイル取得して内容を確定させる (5 件中 4 件しか実読できていない)。
 6. **smol / async-std の advisory 確認**: `api.github.com/repos/RustSec/advisory-db/contents/crates/smol` と `.../async-std` を取得。

@@ -442,7 +442,7 @@ The transition from legacy to new Auto Layout (completing in January 2027) requi
 ### Technical Context
 
 10. **Yoga Layout Engine** (Facebook/Meta)
-    - https://www.yogalayout.dev/
+    - https://www.yogalayout.projects/software/
     - Cross-platform flexbox implementation that informed Figma's approach
 
 11. **CSS Flexbox Specification (W3C)**

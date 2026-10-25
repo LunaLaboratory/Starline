@@ -1,4 +1,4 @@
-# TASK-BOARD — Supervisor [asagiri](list/asagiri.md) (dev/oss5/)
+# TASK-BOARD — Supervisor [asagiri](list/asagiri.md) (projects/software/oss5/)
 
 母方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
 対象: `agents/docs/LunaLabs-Popular-OSS-Catalog.md` §5 (セキュリティ・監視・運用) の全10 OSS。
@@ -15,16 +15,16 @@
 
 | ID | OSS | 状態 | 依存 | 成果物 |
 |---|---|---|---|---|
-| TRV-A1 | Trivy | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/TRV-A1-analysis.md` |
-| SYF-A1 | Syft | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/SYF-A1-analysis.md` |
-| GRP-A1 | Grype | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/GRP-A1-analysis.md` |
-| SEM-A1 | Semgrep | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/SEM-A1-analysis.md` |
-| OTL-A1 | OpenTelemetry | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/OTL-A1-analysis.md` |
-| PRO-A1 | Prometheus | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/PRO-A1-analysis.md` |
-| GRA-A1 | Grafana | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/GRA-A1-analysis.md` |
-| KUB-A1 | Kubernetes | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/KUB-A1-analysis.md` |
-| MOB-A1 | Docker/Moby | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/MOB-A1-analysis.md` |
-| NIX-A1 | Nix | IN_PROGRESS | INDEPENDENT | `dev/oss5/reports/NIX-A1-analysis.md` |
+| TRV-A1 | Trivy | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/TRV-A1-analysis.md` |
+| SYF-A1 | Syft | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/SYF-A1-analysis.md` |
+| GRP-A1 | Grype | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/GRP-A1-analysis.md` |
+| SEM-A1 | Semgrep | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/SEM-A1-analysis.md` |
+| OTL-A1 | OpenTelemetry | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/OTL-A1-analysis.md` |
+| PRO-A1 | Prometheus | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/PRO-A1-analysis.md` |
+| GRA-A1 | Grafana | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/GRA-A1-analysis.md` |
+| KUB-A1 | Kubernetes | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/KUB-A1-analysis.md` |
+| MOB-A1 | Docker/Moby | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/MOB-A1-analysis.md` |
+| NIX-A1 | Nix | IN_PROGRESS | INDEPENDENT | `projects/software/oss5/reports/NIX-A1-analysis.md` |
 
 各 A1 のスコープ: ライセンス実確認 / モジュール構成 / 中核コンポーネントの制御フローと
 内部構造 (静的リバースエンジニアリング) / 依存関係とサプライチェーン / ビルド・リリース構成 /
@@ -34,16 +34,16 @@
 
 | ID | OSS | 状態 | 依存 | 成果物 |
 |---|---|---|---|---|
-| TRV-B1 | Trivy | BACKLOG | UPSTREAM: TRV-A1 | `dev/oss5/projects/trivy-clean/` |
-| SYF-B1 | Syft | BACKLOG | UPSTREAM: SYF-A1 | `dev/oss5/projects/syft-clean/` |
-| GRP-B1 | Grype | BACKLOG | UPSTREAM: GRP-A1 | `dev/oss5/projects/grype-clean/` |
-| SEM-B1 | Semgrep | BACKLOG | UPSTREAM: SEM-A1 | `dev/oss5/projects/semgrep-clean/` |
-| OTL-B1 | OpenTelemetry | BACKLOG | UPSTREAM: OTL-A1 | `dev/oss5/projects/otel-clean/` |
-| PRO-B1 | Prometheus | BACKLOG | UPSTREAM: PRO-A1 | `dev/oss5/projects/prometheus-clean/` |
-| GRA-B1 | Grafana | BACKLOG | UPSTREAM: GRA-A1 | `dev/oss5/projects/grafana-clean/` |
-| KUB-B1 | Kubernetes | BACKLOG | UPSTREAM: KUB-A1 | `dev/oss5/projects/kubernetes-clean/` |
-| MOB-B1 | Docker/Moby | BACKLOG | UPSTREAM: MOB-A1 | `dev/oss5/projects/moby-clean/` |
-| NIX-B1 | Nix | BACKLOG | UPSTREAM: NIX-A1 | `dev/oss5/projects/nix-clean/` |
+| TRV-B1 | Trivy | BACKLOG | UPSTREAM: TRV-A1 | `projects/software/oss5/projects/trivy-clean/` |
+| SYF-B1 | Syft | BACKLOG | UPSTREAM: SYF-A1 | `projects/software/oss5/projects/syft-clean/` |
+| GRP-B1 | Grype | BACKLOG | UPSTREAM: GRP-A1 | `projects/software/oss5/projects/grype-clean/` |
+| SEM-B1 | Semgrep | BACKLOG | UPSTREAM: SEM-A1 | `projects/software/oss5/projects/semgrep-clean/` |
+| OTL-B1 | OpenTelemetry | BACKLOG | UPSTREAM: OTL-A1 | `projects/software/oss5/projects/otel-clean/` |
+| PRO-B1 | Prometheus | BACKLOG | UPSTREAM: PRO-A1 | `projects/software/oss5/projects/prometheus-clean/` |
+| GRA-B1 | Grafana | BACKLOG | UPSTREAM: GRA-A1 | `projects/software/oss5/projects/grafana-clean/` |
+| KUB-B1 | Kubernetes | BACKLOG | UPSTREAM: KUB-A1 | `projects/software/oss5/projects/kubernetes-clean/` |
+| MOB-B1 | Docker/Moby | BACKLOG | UPSTREAM: MOB-A1 | `projects/software/oss5/projects/moby-clean/` |
+| NIX-B1 | Nix | BACKLOG | UPSTREAM: NIX-A1 | `projects/software/oss5/projects/nix-clean/` |
 
 ### Wave 2 バッチ2 結果 (2026/10/11・Supervisor 検証済み)
 
@@ -62,16 +62,16 @@ Grafana は **AGPL-3.0**・Semgrep・Nix は **LGPL-2.1** のため copyleft 伝
 
 | ID | 対象 | 状態 | 依存 | 成果物 |
 |---|---|---|---|---|
-| TRV-S1 | trivy-clean | BACKLOG | UPSTREAM: TRV-B1 | `dev/oss5/reports/TRV-S1-sectest.md` |
-| SYF-S1 | syft-clean | BACKLOG | UPSTREAM: SYF-B1 | `dev/oss5/reports/SYF-S1-sectest.md` |
-| GRP-S1 | grype-clean | BACKLOG | UPSTREAM: GRP-B1 | `dev/oss5/reports/GRP-S1-sectest.md` |
-| SEM-S1 | semgrep-clean | BACKLOG | UPSTREAM: SEM-B1 | `dev/oss5/reports/SEM-S1-sectest.md` |
-| OTL-S1 | otel-clean | BACKLOG | UPSTREAM: OTL-B1 | `dev/oss5/reports/OTL-S1-sectest.md` |
-| PRO-S1 | prometheus-clean | BACKLOG | UPSTREAM: PRO-B1 | `dev/oss5/reports/PRO-S1-sectest.md` |
-| GRA-S1 | grafana-clean | BACKLOG | UPSTREAM: GRA-B1 | `dev/oss5/reports/GRA-S1-sectest.md` |
-| KUB-S1 | kubernetes-clean | BACKLOG | UPSTREAM: KUB-B1 | `dev/oss5/reports/KUB-S1-sectest.md` |
-| MOB-S1 | moby-clean | BACKLOG | UPSTREAM: MOB-B1 | `dev/oss5/reports/MOB-S1-sectest.md` |
-| NIX-S1 | nix-clean | BACKLOG | UPSTREAM: NIX-B1 | `dev/oss5/reports/NIX-S1-sectest.md` |
+| TRV-S1 | trivy-clean | BACKLOG | UPSTREAM: TRV-B1 | `projects/software/oss5/reports/TRV-S1-sectest.md` |
+| SYF-S1 | syft-clean | BACKLOG | UPSTREAM: SYF-B1 | `projects/software/oss5/reports/SYF-S1-sectest.md` |
+| GRP-S1 | grype-clean | BACKLOG | UPSTREAM: GRP-B1 | `projects/software/oss5/reports/GRP-S1-sectest.md` |
+| SEM-S1 | semgrep-clean | BACKLOG | UPSTREAM: SEM-B1 | `projects/software/oss5/reports/SEM-S1-sectest.md` |
+| OTL-S1 | otel-clean | BACKLOG | UPSTREAM: OTL-B1 | `projects/software/oss5/reports/OTL-S1-sectest.md` |
+| PRO-S1 | prometheus-clean | BACKLOG | UPSTREAM: PRO-B1 | `projects/software/oss5/reports/PRO-S1-sectest.md` |
+| GRA-S1 | grafana-clean | BACKLOG | UPSTREAM: GRA-B1 | `projects/software/oss5/reports/GRA-S1-sectest.md` |
+| KUB-S1 | kubernetes-clean | BACKLOG | UPSTREAM: KUB-B1 | `projects/software/oss5/reports/KUB-S1-sectest.md` |
+| MOB-S1 | moby-clean | BACKLOG | UPSTREAM: MOB-B1 | `projects/software/oss5/reports/MOB-S1-sectest.md` |
+| NIX-S1 | nix-clean | BACKLOG | UPSTREAM: NIX-B1 | `projects/software/oss5/reports/NIX-S1-sectest.md` |
 
 セキュリティテストは**自分たちの成果物 (クリーンルーム実装) と上流の宣告済みセキュリティ姿勢**に対して行う。
 相手サービスへの負荷・侵入・認証突破・脆弱性悪用は禁止。

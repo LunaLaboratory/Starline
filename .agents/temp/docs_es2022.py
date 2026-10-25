@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/ES2022.md"
+p = "projects/software/bang-runtime/ES2022.md"
 s = io.open(p, encoding="utf-8").read()
 old = "- [~] Test262 段階導入 (ベースライン: 466 pass / 769 fail / 485 skip。"
 assert s.count(old) == 1, s.count(old)

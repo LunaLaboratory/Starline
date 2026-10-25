@@ -10,8 +10,8 @@ package rule
 import (
 	"fmt"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pattern"
-	"lunalabs.dev/oss5/semgrepclean/internal/ruleyaml"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pattern"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/ruleyaml"
 )
 
 // Severities the scanner reports. They are the levels the tool itself emits;

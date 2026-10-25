@@ -99,7 +99,7 @@ test("todo");
 ## 仕様の出典 (spec provenance)
 
 本実装は **クリーンルームリライト**である。参照したのは
-`dev/oss4/reports/02-vitest-analysis.md` のみで、vitest のソースコードは
+`projects/software/oss4/reports/02-vitest-analysis.md` のみで、vitest のソースコードは
 一切読んでいない (clone も行っていない)。
 
 具体化した要件は以下の通り。

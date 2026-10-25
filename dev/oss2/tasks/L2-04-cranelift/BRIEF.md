@@ -5,7 +5,7 @@
 - OSS: Cranelift (コード生成基盤) — https://github.com/bytecodealliance/wasmtime/tree/main/cranelift
 - clone先: `agents/temp/oss2/clones/wasmtime` (未cloneなら `git clone --depth 1 --filter=blob:none --sparse <url>` + `sparse-checkout set cranelift`)。cranelift は wasmtime repo の一部 (standalone 利用も upstream が明示)。
 - catalog記載の用途候補: Lang のコンパイル/JIT方式を比較する候補
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 

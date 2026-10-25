@@ -9,4 +9,4 @@ echo "=== $f ==="
 cat "$f"
 echo
 echo "=== assert.sameValue signature in our VM ==="
-grep -n -A25 'fn assert_builtin' /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine/src/vm.rs | head -45
+grep -n -A25 'fn assert_builtin' /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine/src/vm.rs | head -45

@@ -7,7 +7,7 @@
 //! ## 設計の出所 (クリーンルーム)
 //!
 //! 本クレートは RE レポート
-//! `dev/oss4/reports/06-tokio-analysis.md` (Tokio 1.53.2) のみを仕様の正本として
+//! `projects/software/oss4/reports/06-tokio-analysis.md` (Tokio 1.53.2) のみを仕様の正本として
 //! 独力で書き直したものである。Tokio のソースコードは clone・参照ともに行っていない。
 //! 使用したのはレポートに記述された**構造と制約**のみ:
 //!

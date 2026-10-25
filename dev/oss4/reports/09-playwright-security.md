@@ -38,7 +38,7 @@ Playwright は **E2E テストを実行するツール** であり、その動�
 #### 2.1 ブラウザバイナリのダウンロード / 更新経路
 
 - ダウンロード URL は CDN ミラー固定で、TLS (https) を使用する: `packages/playwright-core/src/server/registry/index.ts:47-51`
-  - 抜粋 (出典明記): `'https://cdn.playwright.dev/dbazure/download/playwright', // ESRP CDN`
+  - 抜粋 (出典明記): `'https://cdn.playwright.projects/software/dbazure/download/playwright', // ESRP CDN`
   - 抜粋: `'https://playwright.download.prss.microsoft.com/dbazure/download/playwright', // Directly hit ESRP CDN`
 - TLS 検証は既定で有効 (Node の `https.request` の既定動作)。`packages/utils/network.ts:61-62` は `rejectUnauthorized` が渡された場合のみ上書きする実装で、ダウンロード側 (`oopDownloadBrowserMain.ts`) は渡していない。
 - `rejectUnauthorized = false` は `packages/playwright-core/src/server/fetch.ts:238` と `:490` にのみ存在し、いずれも **ユーザーが明示的に `ignoreHTTPSErrors` を設定した場合のみ** 発動する (`fetch.ts:237` の `if (params.ignoreHTTPSErrors || defaults.ignoreHTTPSErrors)`)。既定値は `browserContext.ts:847` で `ignoreHTTPSErrors: false`。
@@ -81,7 +81,7 @@ Playwright は **E2E テストを実行するツール** であり、その動�
 
 - 公開パッケージの依存数は極小: `playwright` は `playwright-core` のみ (1件)、`playwright-core` は **依存 0件** (`packages/playwright-core/package.json` に `dependencies` キー自体が存在しない)。実測でも `playwright@1.64.0 -> playwright-core@1.64.0` の 2 パッケージだった。
 - インストールスクリプト: `packages/playwright-browser-chromium/package.json` などブラウザパッケージのみが `"install": "node install.js"` を持つ。`playwright-core` / `playwright` / `@playwright/test` 自身には `scripts` は空 (`packages/playwright-test/package.json:31` に `"scripts": {}`)。
-- リポジトリ開発ツリー (devDependencies) 側は `npm audit --json` で 13 件。ただしこれは **Playwright 自体のランタイム依存ではなく、dev/test 用ツリー**である点を強調する。
+- リポジトリ開発ツリー (devDependencies) 側は `npm audit --json` で 13 件。ただしこれは **Playwright 自体のランタイム依存ではなく、projects/software/test 用ツリー**である点を強調する。
 
 ### 3. CVE / セキュリティアドバイザリ履歴 (一次資料)
 
@@ -416,5 +416,5 @@ register [query = giant string]   -> ACCEPTED
 ### 報告先
 
 - Supervisor: kagerou (カテゴリ Sec)
-- 本レポートは `dev/oss4/reports/09-playwright-security.md` に保存。**レポートは最後まで書き切った** (要約・詳細・出典・確信度・次アクションの全 5 セクション)。
+- 本レポートは `projects/software/oss4/reports/09-playwright-security.md` に保存。**レポートは最後まで書き切った** (要約・詳細・出典・確信度・次アクションの全 5 セクション)。
 

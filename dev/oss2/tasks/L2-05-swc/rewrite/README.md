@@ -61,7 +61,7 @@ assert!(!js.contains("interface"));
 Run in WSL (the repo path contains Japanese characters, so quote it):
 
 ```bash
-cd '/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/dev/oss2/tasks/L2-05-swc/rewrite'
+cd '/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice/projects/software/oss2/tasks/L2-05-swc/rewrite'
 cargo build
 cargo test
 ```

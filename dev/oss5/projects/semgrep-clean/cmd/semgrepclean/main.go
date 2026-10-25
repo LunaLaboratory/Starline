@@ -20,9 +20,9 @@ import (
 	"os"
 	"strings"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/report"
-	"lunalabs.dev/oss5/semgrepclean/internal/rule"
-	"lunalabs.dev/oss5/semgrepclean/internal/scan"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/report"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/rule"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/scan"
 )
 
 // version is the release this tool reports. It is a date, because the tool is

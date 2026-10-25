@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/gc.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/gc.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # enum に追加

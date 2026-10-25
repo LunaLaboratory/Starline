@@ -3,7 +3,7 @@ package index
 import (
 	"testing"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
 )
 
 func mustLabels(t *testing.T, pairs ...string) labels.Labels {

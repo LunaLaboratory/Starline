@@ -130,7 +130,7 @@ function requireCollector(api: string): Collector {
 function normalizeLocation(raw: string): string {
   // Show a repo-relative-ish path: strip long absolute prefixes.
   const normalized = raw.replace(/\\/g, "/");
-  const markers = ["/src/", "/tests/", "/test/", "/dev/"];
+  const markers = ["/src/", "/tests/", "/test/", "/projects/software/"];
   const index = markers.reduce<number>((best, marker) => {
     const at = normalized.lastIndexOf(marker);
     return at > best ? at : best;

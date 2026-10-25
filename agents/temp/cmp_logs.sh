@@ -2,7 +2,7 @@
 # 直前コミットの test262 ログと現行ログを比較する (読み取り専用)。
 cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime || exit 1
 OLD=agents/temp/old-log.md
-NEW=dev/bang-runtime/test262-log.md
+NEW=projects/software/bang-runtime/test262-log.md
 echo "old fails: $(grep -c '^- FAIL' $OLD)  new fails: $(grep -c '^- FAIL' $NEW)"
 echo
 echo "=== スタック不足: old ==="

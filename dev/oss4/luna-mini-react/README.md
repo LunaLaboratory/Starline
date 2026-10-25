@@ -3,7 +3,7 @@
 A minimal, dependency-free React-like hooks + reconciler subset.
 Clean-room implementation: **React's source code was not read** for this
 module. The only source of facts is
-[`dev/oss4/reports/04-react-analysis.md`](../../reports/04-react-analysis.md)
+[`projects/software/oss4/reports/04-react-analysis.md`](../../reports/04-react-analysis.md)
 (sections 3.1, 3.2, 3.4, 4, 7.4, 8 and 10).
 
 Zero npm dependencies, zero build step: the source is TypeScript that Node
@@ -100,5 +100,5 @@ keyed moves, tag replacement, and detection of a changed hook order.
 ## Not done in this pass
 
 `README.md`, `CHANGELOG.md` and the report were finished after the code; see
-`dev/oss4/reports/21-b05-react-mini-hooks.md` for the run notes and the
+`projects/software/oss4/reports/21-b05-react-mini-hooks.md` for the run notes and the
 measured test results.

@@ -445,17 +445,17 @@ containerd 境界: `daemon/internal/containerd/server/embedded/{embedded.go,serv
 
 ## 次アクション
 
-1. **[Wave 2 / MOB-B1]** §9.1 優先度1〜3 を `dev/oss5/projects/moby-clean/` 配下にスキャフォールド。最初に `daemon/server` の HTTP 骨格 + version middleware を clean-room 実装 (差分対象は上記 file:line 参照のみ)。
+1. **[Wave 2 / MOB-B1]** §9.1 優先度1〜3 を `projects/software/oss5/projects/moby-clean/` 配下にスキャフォールド。最初に `daemon/server` の HTTP 骨格 + version middleware を clean-room 実装 (差分対象は上記 file:line 参照のみ)。
 2. **[確認]** 厳密な上流バージョン文字列が必要になったら、Supervisor (asagiri v1) に判断を委ねる。`tools rpi --cmd` 等の実機接続は本タスクでは禁止なので、repo 内に `VERSION` ファイルが存在しない事実を Supervisor に伝えるか、GitHub API (read-only) での tag 取得を別途許可要請する。
 3. **[Wave 3 / MOB-S1]** MOB-B1 完了後、§7.2 の既定値 (seccomp builtin, 14 caps, no-new-privileges=false) を基準に自前実装の差分テストを設計。
 4. **[横展開]** MOB-A1 レポートと既存の TRV/SYF/GRP/SEM/OTL/PRO/GRA/KUB-A1 レポートの間で、共通して「root/sockt ベースの実行基盤」の扱いがテーマになっているはず。KUB-A1 (kubelet) と併せて LunaLabs の隔離戦略として横串で整理する価値がある。
 5. **[未カバー解消]** `github.com/moby/profiles` (seccomp/apparmor プロファイル実体) を別 clone して `MOB-A1` 追補レポート化するか、Wave 2 で必要になった時点で取得する。
-6. **[ログ記録]** 本レポートの作成事実は Supervisor (asagiri v1) 側の `dev/oss5/TASK-BOARD.md` 履歴・`agents/docs/cmdlog.md` 等の共有ログに記録すること。本サブエージェントは出力先ファイル以外を書くことを禁止されているため、**記録は Supervisor 側で実施する**。
+6. **[ログ記録]** 本レポートの作成事実は Supervisor (asagiri v1) 側の `projects/software/oss5/TASK-BOARD.md` 履歴・`agents/docs/cmdlog.md` 等の共有ログに記録すること。本サブエージェントは出力先ファイル以外を書くことを禁止されているため、**記録は Supervisor 側で実施する**。
 7. **[REVIEW]** 本レポートは実行者 (MOB-A1-worker) と Supervisor (asagiri v1) で自己完結している。母方針 §7 に従うなら別エージェントによる REVIEW が未実施。REVIEWER 派遣を Supervisor に要請する。
 
 ## ファイル来歴 (重複防止・上書き防止の記録)
 
-- 本ファイル (`dev/oss5/reports/MOB-A1-analysis.md`) は**新規作成**。作成前に glob で既存の `MOB-A1*.md` が存在しないことを確認 (`reports/` 配下は TRV/SYF/GRP/SEM/OTL/PRO/GRA/KUB/NIX-A1 のみ)。
+- 本ファイル (`projects/software/oss5/reports/MOB-A1-analysis.md`) は**新規作成**。作成前に glob で既存の `MOB-A1*.md` が存在しないことを確認 (`reports/` 配下は TRV/SYF/GRP/SEM/OTL/PRO/GRA/KUB/NIX-A1 のみ)。
 - 分割書込で作成: (1) header〜§3、 (2) §4〜§6、 (3) §7〜§8、 (4) §9〜末尾。各段階で `## 次アクション` をアンカーに使用。
 - 上流コードのコピーは**一切行っていない**。引用したのは data 値 (capabilities 名、バージョン文字列) と API/構造の file:line 参照のみ。
 - git 操作: `git clone --depth 1` のみ。add/commit/push/checkout 等は一切未実行。共有ログへの書込も未実行。

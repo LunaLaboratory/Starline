@@ -1,6 +1,6 @@
 #!/bin/bash
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 echo "--- eval single expr ---"
@@ -22,8 +22,8 @@ cargo run --quiet --example run_file -- /tmp/gt/ev2.js 2>&1 | head -4
 echo "--- test262 switch cases ---"
 for f in cptn-b-final cptn-no-dflt-match-final cptn-b-final; do
   printf '%s: ' "$f"
-  ./target/debug/examples/run_file --test264 "$HOME/test262/test/language/statements/switch/$f.js" 2>/dev/null
-  ./target/debug/examples/run_file --test262 "$HOME/test262/test/language/statements/switch/$f.js" >/dev/null 2>&1 && echo OK || echo "FAIL"
+  ./target/debug/examples/run_file --test264 "$HOME/test262/test/language/statements/switch/$f.js" 2>/projects/software/null
+  ./target/debug/examples/run_file --test262 "$HOME/test262/test/language/statements/switch/$f.js" >/projects/software/null 2>&1 && echo OK || echo "FAIL"
 done
 echo "--- if/S12.5_A2 ---"
-./target/debug/examples/run_file --test262 "$HOME/test262/test/language/statements/if/S12.5_A2.js" >/dev/null 2>&1 && echo OK || echo FAIL
+./target/debug/examples/run_file --test262 "$HOME/test262/test/language/statements/if/S12.5_A2.js" >/projects/software/null 2>&1 && echo OK || echo FAIL

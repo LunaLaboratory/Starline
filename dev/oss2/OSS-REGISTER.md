@@ -1,4 +1,4 @@
-# OSS-REGISTER (akatsuki / dev/oss2)
+# OSS-REGISTER (akatsuki / projects/software/oss2)
 
 方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` §13 に基づく OSS 台帳。
 Wave 1 対象: catalog §2 (言語処理・コンパイラ)。ライセンス・SHA の確定は各 S/R ファセットの検証結果を Supervisor が転記する。
@@ -27,12 +27,12 @@ Wave 1 対象: catalog §2 (言語処理・コンパイラ)。ライセンス・
 
 | OSS | crate | 場所 | テスト (独立再検証) |
 |---|---|---|---|
-| tree-sitter | tsmini | dev/oss2/tasks/L2-01-tree-sitter/rewrite/ | 40 passed |
-| LLVM | llvmmini | dev/oss2/tasks/L2-02-llvm/rewrite/ | 272 passed |
-| MLIR | mlirmini | dev/oss2/tasks/L2-03-mlir/rewrite/ | 67 passed |
-| Oxc | oxcmini | dev/oss2/tasks/L2-06-oxc/rewrite/ | 110 passed |
-| SWC | swcmini | dev/oss2/tasks/L2-05-swc/rewrite/ | 80 passed |
-| Cranelift | cranemin | dev/oss2/tasks/L2-04-cranelift/rewrite/ | 検証待ち |
+| tree-sitter | tsmini | projects/software/oss2/tasks/L2-01-tree-sitter/rewrite/ | 40 passed |
+| LLVM | llvmmini | projects/software/oss2/tasks/L2-02-llvm/rewrite/ | 272 passed |
+| MLIR | mlirmini | projects/software/oss2/tasks/L2-03-mlir/rewrite/ | 67 passed |
+| Oxc | oxcmini | projects/software/oss2/tasks/L2-06-oxc/rewrite/ | 110 passed |
+| SWC | swcmini | projects/software/oss2/tasks/L2-05-swc/rewrite/ | 80 passed |
+| Cranelift | cranemin | projects/software/oss2/tasks/L2-04-cranelift/rewrite/ | 検証待ち |
 
 ## 運用
 

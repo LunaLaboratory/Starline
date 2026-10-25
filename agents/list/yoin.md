@@ -2,7 +2,7 @@
 
 - 名前: yoin (余韻)
 - 担当: Bang! (JS/TS ランタイム, Rust エンジン + Go ホスト) の generator 実装と Test262 ベースライン改善
-- 作業領域: `dev/bang-runtime/` (worktree `runtime`, ブランチ `runtime`)
+- 作業領域: `projects/software/bang-runtime/` (worktree `runtime`, ブランチ `runtime`)
 - 前任: [natsune](v4) → [yoin](v5) (同名セッションの重複があったため新名を採番)
 - 開始: 2026/10/15/(utc+9)/05/26:45
 

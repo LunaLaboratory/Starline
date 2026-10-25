@@ -9,7 +9,7 @@
 - Supervisor セッション初期セットアップ (agents/list/tsukikage.md・agentslist・専用記憶)
 - 親方針 `agents/docs/LunaLabs-Agent-Supervisor-Operations.md` を採択
 - 運用層を整備: PLAN / DISPATCH / TASK-BOARD / OSS-REGISTER / REPO-REGISTER / ACCEPTANCE-LOG / ADR
-- ユーザー確認を実施 (バッチ=待機 / `dev/oss/` / 収集は安全上限つきで容認)
+- ユーザー確認を実施 (バッチ=待機 / `projects/software/oss/` / 収集は安全上限つきで容認)
 - 小ミス1件 (ログ二重追記) を misslog に報告し復旧済み
 
 ### ブロッカー
@@ -45,7 +45,7 @@
 
 - **サブエージェントがレート制限で使用不可能** (6 体同時 = 全滅、2 体同時 = 全滅)。
   親方針の「大量並列」は現状達成できない。W1 は Supervisor 自解析で完遂した
-- dev/oss 実装タスクはユーザー「いったん待機」で保留中
+- projects/software/oss 実装タスクはユーザー「いったん待機」で保留中
 - **repo-wide worktree loss が断続発生**。未 commit ファイルが消える事故を 1 回起こした
   (レポート 4 件を喪失 → 再作成して commit)。以後は「書いたらすぐ commit」
 

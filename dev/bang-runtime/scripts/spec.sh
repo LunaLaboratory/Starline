@@ -1,7 +1,7 @@
 #!/bin/bash
-# ローカル回帰スイート (dev/runtime/tests/local/*.js) を実行し、
+# ローカル回帰スイート (projects/software/runtime/tests/local/*.js) を実行し、
 # 各ファイルの `// EXPECT:` コメントと実際の出力を比較する。
-# 使い方: wsl -- bash dev/runtime/scripts/spec.sh
+# 使い方: wsl -- bash projects/software/runtime/scripts/spec.sh
 set -e
 source ~/.cargo/env
 root="$(cd "$(dirname "$0")/.." && pwd)"

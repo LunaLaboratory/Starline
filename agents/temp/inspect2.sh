@@ -3,7 +3,7 @@
 cd /mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime || exit 1
 python3 - <<'PYEOF'
 import io
-lines = io.open('dev/bang-runtime/test262-log.md', encoding='utf-8').read().split('\n')
+lines = io.open('projects/software/bang-runtime/test262-log.md', encoding='utf-8').read().split('\n')
 for pat in ['N !== undefined ()', 'undefined !== N ()', 'bad completion', 'First iteration: pre-yield']:
     print('===', pat)
     n = 0

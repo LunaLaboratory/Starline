@@ -80,7 +80,7 @@ tools lang-llvm [outdir] [--triple <triple>]
 ```
 (cmdでは `tools`、PowerShellでは `.\tools.cmd`)
 
-`dev/lang-language/langc/examples/*.ll` をparse+verifyする。outdir指定時はobjectを出す (既定x86-64 Linux。WSLのgccで `lang_rt.c` とlink可能)。`--triple aarch64-unknown-linux-gnu` でARM64向けを確認できる。
+`projects/software/lang-language/langc/examples/*.ll` をparse+verifyする。outdir指定時はobjectを出す (既定x86-64 Linux。WSLのgccで `lang_rt.c` とlink可能)。`--triple aarch64-unknown-linux-gnu` でARM64向けを確認できる。
 
 ## lang-wsl-e2e.sh (Lang検証の標準手順)
 **2026/10/06以降、LangのテストはWSLのUbuntu内で実行する。** Windows側のllvmliteは旧版のため使わない。

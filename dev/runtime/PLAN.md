@@ -1,8 +1,8 @@
 # runtime 構築計画 (草案 v0.2)
 
 - 状態: 要件確定。実裝は Phase 0 (SPEC章立て) から開始。
-- 作業領域: `dev/runtime/`
-- 関連: `dev/runtime/language.md` (アーキテクチャ文書)、`dev/lang/` (suzune担当の独自言語。別系統)
+- 作業領域: `projects/software/runtime/`
+- 関連: `projects/software/runtime/language.md` (アーキテクチャ文書)、`projects/software/lang/` (suzune担当の独自言語。別系統)
 - 作成: 2026/10/05/(utc)/17/21/00 [natsune]
 - 更新: 2026/10/05/(utc)/17/30/00 [natsune] 確認事項回答を反映・名称確定
 
@@ -42,7 +42,7 @@
 
 - `SPEC.md` 章立て (パーサ/AST/VM命令セット/オブジェクトモデル/GC/Host ABI/JS API)。
 - `ES2022.md` チェックリスト作成。
-- 成果物: `dev/runtime/SPEC.md`、`dev/runtime/ES2022.md`。
+- 成果物: `projects/software/runtime/SPEC.md`、`projects/software/runtime/ES2022.md`。
 
 ### Phase 1: フロントエンド (Rust)
 

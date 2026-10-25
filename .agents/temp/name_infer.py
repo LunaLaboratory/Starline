@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # 1) 名前推論ヘルパを compile_pattern_binding の直前に置く

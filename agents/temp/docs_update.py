@@ -1,7 +1,7 @@
 import io
 
 # SPEC.md: for-of over generator を実装済みに
-p = "dev/bang-runtime/SPEC.md"
+p = "projects/software/bang-runtime/SPEC.md"
 s = io.open(p, encoding="utf-8").read()
 old = "- for-of で generator を反復するとエラー (`iterate_values` が generator を拒否する)"
 new = """- for-of で generator を反復できる (配列・文字列と同じ先行評価なので
@@ -16,7 +16,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("spec ok")
 
 # ES2022.md: generator 節のチェック更新
-p = "dev/bang-runtime/ES2022.md"
+p = "projects/software/bang-runtime/ES2022.md"
 s = io.open(p, encoding="utf-8").read()
 old = "- [ ] `Symbol.iterator` / for-of のイテレータプロトコル一般"
 new = """- [x] for-of で generator を反復 (`step_all` + `gen_step` で駆動)

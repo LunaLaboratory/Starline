@@ -19,7 +19,7 @@
 - 比較: 同一パスの v14.2.35 と v16.4.0 を読み比べ、セキュリティ制御の差分を抽出。
 - 静的検査: `packages/next/src` 配下 (compiled/vendored を除外) を child_process/eval/require/JSON.parse 他で grep。
 - 動的検査: Node 24.19.0 (`--experimental-strip-types`) で v14.2.35 の `csrf-protection.ts` を直接 import し網羅性テスト (ローカルのみ、ネットワーク送信なし)。
-- 前提: `dev/oss4/reports/05-nextjs-analysis.md` (カテゴリ A) の解析結果は読み参照済み。本レポートは security 評価の観点 (attack surface・コード検査・テスト計画・推奨対策) を追加して深化させる。
+- 前提: `projects/software/oss4/reports/05-nextjs-analysis.md` (カテゴリ A) の解析結果は読み参照済み。本レポートは security 評価の観点 (attack surface・コード検査・テスト計画・推奨対策) を追加して深化させる。
 
 ### 2. アタックサーフェス評価
 
@@ -202,7 +202,7 @@ isCsrfOriginAllowed("evil.com", ["evil.com"]) = true
 12. v16.4.0 `packages/next/src/server/app-render/action-handler.ts` (L713-716 `Origin: null` 分岐)
 13. v14.2.35 `packages/next/src/server/lib/squoosh/{avif,mozjpeg,webp}/*_node_{dec,enc}.js` (`new Function(` 計10件) — v16.4.0 ではヒットなし
 14. v14.2.35 `packages/next/src/cli/next-dev.ts` (L28-29 fork) / `packages/next/src/cli/next-info.ts` (L4, L212 `spawn(tool.bin, ...)`)
-15. 既存解析レポート (読み参照): `dev/oss4/reports/05-nextjs-analysis.md`
+15. 既存解析レポート (読み参照): `projects/software/oss4/reports/05-nextjs-analysis.md`
 
 ※ 対象コードの引用は出典明記の短い抜粋 (識別子名・1-2 行) に限定。ファイル全体の複製は行っていない。
 

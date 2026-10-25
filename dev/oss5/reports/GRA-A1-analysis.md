@@ -127,7 +127,7 @@
   - K8s/API サーバ系: `k8s.io/apiserver`, `k8s.io/kube-aggregator`, `k8s.io/apiextensions-apiserver`, `k8s.io/client-go`, `k8s.io/apimachinery`, `k8s.io/component-base` 等 (enterprise_imports.go:684-829 が import 対象の実態)。
   - 可観測性・ストレージ: `github.com/prometheus/...` (client_golang, common, alertmanager), `github.com/prometheus/prometheus/promql/parser`、`github.com/openfga/openfga`, `github.com/redis/go-redis/v9`, `github.com/m3db/prometheus_remote_client_golang/promremote`。
   - サンドボックス/プロセス: `github.com/hashicorp/go-plugin` (+`runner`), `github.com/hashicorp/go-hclog`, `github.com/hashicorp/golang-lru/v2`, `github.com/puzpuzpuz/xsync/v4`。
-  - シークレット: `gocloud.dev/secrets` (awskms / azurekeyvault / gcpkms / hashivault), `github.com/Azure/*`, `github.com/aws/aws-sdk-go-v2/*`, `filippo.io/age`, `github.com/beevik/etree` (SAML), `github.com/go-jose/go-jose/v4`。
+  - シークレット: `gocloud.projects/software/secrets` (awskms / azurekeyvault / gcpkms / hashivault), `github.com/Azure/*`, `github.com/aws/aws-sdk-go-v2/*`, `filippo.io/age`, `github.com/beevik/etree` (SAML), `github.com/go-jose/go-jose/v4`。
   - クラウド SDK: `cloud.google.com/go/{aiplatform,discoveryengine,kms,storage}`, `github.com/Azure/azure-sdk-for-go/*` (v68.0.0+incompatible)。
   - その他: `github.com/xorm.io/builder` + `pkg/util/xorm`, `gopkg.in/ini.v1` (INI パーサ), `go.opentelemetry.io/otel*`, `google.golang.org/grpc*`, `github.com/stretchr/testify`, `github.com/testcontainers/testcontainers-go`。
 - **workspace**: `go.work` で 38 モジュール。ルート + `apps/` 19 + `pkg/apimachinery`, `pkg/apiserver`, `pkg/build/wire`, `pkg/codegen`, `pkg/infra/features`, `pkg/infra/metrics`, `pkg/plugins`(+`plugins/codegen`), `pkg/storage/unified/*`, `pkg/util/sqlite` 等。合計 `go.mod` ファイル 49 個 (apps/* はさらに独立 module を持つ)。

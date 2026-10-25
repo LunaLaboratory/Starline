@@ -231,13 +231,13 @@
 ## 12. Test262
 
 - 段階導入。Phase 1から構文系 subset、Phase 2で言語機能、Phase 4でES2022全体。
-- 結果は `.agents/temp` ではなく `dev/bang-runtime/test262-log.md` に記録。
+- 結果は `.agents/temp` ではなく `projects/software/bang-runtime/test262-log.md` に記録。
 - harness 方針: assert.js / sta.js のみ対応。harness ソースは前置せず、
   Rust側の組込み (`assert` オブジェクト + `Test262Error` 関数) で代替する
   (`Vm::install_test262`、`run_file --test262`)。
   - `assert(x)` / `sameValue` (SameValue: NaN同値・+0/-0区別) / `strictEqual` /
     `notSameValue` / `compareArray` を実装。
-  - `new Test262Error(msg)` は呼出に desugar する (一般の `new` は未実装)。\n- 最新ベースライン (2026/10/16): pass 997 / fail 238 / skip 485\n  (dev/bang-runtime/test262-log.md)。
+  - `new Test262Error(msg)` は呼出に desugar する (一般の `new` は未実装)。\n- 最新ベースライン (2026/10/16): pass 997 / fail 238 / skip 485\n  (projects/software/bang-runtime/test262-log.md)。
   - `assert.throws` は関数実行が必要なため skip (将来対応)。
   - それ以外の harness / module・async フラグのテストは skip。
 - frontmatter (/*--- ... ---*/) は正規に解析する。negative は phase にかかわらず

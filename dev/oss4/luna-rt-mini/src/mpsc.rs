@@ -1,6 +1,6 @@
 //! mpsc.rs - multi-producer single-consumer channel (FIFO 意味論)。
 //!
-//! 仕様の正本 (`dev/oss4/reports/06-tokio-analysis.md` §5.1) からは
+//! 仕様の正本 (`projects/software/oss4/reports/06-tokio-analysis.md` §5.1) からは
 //! **意味論のみ**を写し取る:
 //! * 厳密な FIFO 順序 (送られた順に届く)。
 //! * bounded は backpressure (容量で送り手を止める)、unbounded は即時完了。

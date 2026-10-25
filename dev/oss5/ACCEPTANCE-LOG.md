@@ -1,4 +1,4 @@
-# ACCEPTANCE-LOG — [asagiri](list/asagiri.md) (dev/oss5/)
+# ACCEPTANCE-LOG — [asagiri](list/asagiri.md) (projects/software/oss5/)
 
 受け入れ判定の記録。Supervisor が**成果物を自ら検証**して判定する (自己申告では受け入れない)。
 

@@ -1,6 +1,6 @@
 //! ブートストラップ: 復元抽出リサンプル・パーセンタイル CI・標準誤差・p 値・mixed ブートストラップ。
 //!
-//! 仕様: `dev/oss4/reports/07-criterion-analysis.md` §3.4
+//! 仕様: `projects/software/oss4/reports/07-criterion-analysis.md` §3.4
 //! - リサンプル: 母サンプルから**同サイズ n を復元抽出 (with replacement)**、1 リサンプルにつき n 回抽定。
 //! - 信頼区間 (基本・percentile 法): `lb = P(50*(1-cl))`, `ub = P(50*(1+cl))` (`cl=0.95` → 2.5 / 97.5)。
 //! - 標準誤差 = ブートストラップ分布自体の標準偏差。

@@ -8,14 +8,14 @@ files = [
     "MEMORY.md",
     "agents/docs/agents-log.md",
     "agents/docs/cmdlog.md",
-    "dev/bang-runtime/ES2022.md",
-    "dev/bang-runtime/SPEC.md",
-    "dev/bang-runtime/test262-log.md",
-    "dev/bang-runtime/crates/bang-engine/src/ast.rs",
-    "dev/bang-runtime/crates/bang-engine/src/compiler.rs",
-    "dev/bang-runtime/crates/bang-engine/src/gc.rs",
-    "dev/bang-runtime/crates/bang-engine/src/parser.rs",
-    "dev/bang-runtime/crates/bang-engine/src/vm.rs",
+    "projects/software/bang-runtime/ES2022.md",
+    "projects/software/bang-runtime/SPEC.md",
+    "projects/software/bang-runtime/test262-log.md",
+    "projects/software/bang-runtime/crates/bang-engine/src/ast.rs",
+    "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs",
+    "projects/software/bang-runtime/crates/bang-engine/src/gc.rs",
+    "projects/software/bang-runtime/crates/bang-engine/src/parser.rs",
+    "projects/software/bang-runtime/crates/bang-engine/src/vm.rs",
 ]
 
 bad_any = False

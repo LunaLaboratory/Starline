@@ -395,7 +395,7 @@ Users report that Miro's auto-routing can sometimes produce suboptimal paths. Wo
 - [Miro PlantUML Sample App (GitHub)](https://github.com/miroapp/miro-plantuml)
 - [Miro OpenAPI Spec (GitHub Gist)](https://gist.github.com/chad-atexpedient/e97ea4b869815216f6d53bd5be0c0ad4)
 - [Miro MCP Server — Connector Handling](https://contextbolt.com/blog/miro-mcp)
-- [Composio Miro Toolkit — Connector Definition](https://docs.composio.dev/toolkits/miro)
+- [Composio Miro Toolkit — Connector Definition](https://docs.composio.projects/software/toolkits/miro)
 
 ---
 

@@ -1,4 +1,4 @@
-# DAILY-REPORT (akatsuki / dev/oss2)
+# DAILY-REPORT (akatsuki / projects/software/oss2)
 
 ## 2026-10-10 (utc+9)
 
@@ -13,8 +13,8 @@
 
 - **障害1 rate limit**: 18体同時起動全滅 → 2体/波 + Supervisor 直接作業 (R/S文書) に戦略変更。
 - **障害2 python スタブ化**: PATH python = WindowsApps stub → 実パス `%LOCALAPPDATA%\Python\bin\python.exe` で回避。hirune が 65e579f で tools 系に py フォールバック修正。
-- **障害3 外部掃去**: dev/oss2 tracked 5ファイル+memory が消失 → git checkout で復旧、memory 再構築。重要成果物は即 commit で追跡化。
-- **ミス (報告済み)**: pathspec なし git commit で並列セッションが stage した dev/oss6 34ファイルを巻き込む (57adc55)。内容保全・history rewrite せず agents-log で報告。以後 pathspec commit のみ。
+- **障害3 外部掃去**: projects/software/oss2 tracked 5ファイル+memory が消失 → git checkout で復旧、memory 再構築。重要成果物は即 commit で追跡化。
+- **ミス (報告済み)**: pathspec なし git commit で並列セッションが stage した projects/software/oss6 34ファイルを巻き込む (57adc55)。内容保全・history rewrite せず agents-log で報告。以後 pathspec commit のみ。
 - **L2-01 tree-sitter 全3ファセット ACCEPTED**: R/S は Supervisor 作成、W (tsmini) はサブエージェントが resume 完成 (40 tests 独立再検証)。
 - 稼働中: L2-02 llvmmini (成長中)、L2-03 mlirmini、L2-04 cranemin (resume)。次: Supervisor が L2-02-R (LLVM解析) を作成予定。
 

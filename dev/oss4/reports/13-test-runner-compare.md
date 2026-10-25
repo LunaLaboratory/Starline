@@ -4,7 +4,7 @@
 - 対象: vitest / jest / node:test
 - 実施日: 2026/10/11
 - 実行者: kagerou-sub-c13 (Supervisor [kagerou] 配下サブエージェント・カテゴリC 再投入)
-- 前提: `dev/oss4/reports/02-vitest-analysis.md` (Vitest 5.0.3 解析) の記載は重複引用せず、比較軸 (Jest・node:test との差分) に限定
+- 前提: `projects/software/oss4/reports/02-vitest-analysis.md` (Vitest 5.0.3 解析) の記載は重複引用せず、比較軸 (Jest・node:test との差分) に限定
 
 ## 要約 (3行以内)
 
@@ -34,7 +34,7 @@
 | 機能: shard | [事実] `--shard=<i>/<n>` + `--reporter=blob` + `--merge-reports` (coverage merge も統合) (features・02) | [事実] `--shard` あり。ただし testSequencer に `shard` メソッド実装が必要 (CLI docs) | [事実] `--test-shard=<i>/<n>` (v20.5.0/v18.19.0 追加) |
 | 機能: browser モード | [事実] `@vitest/browser` (playwright/webdriverio provider) でコンポーネントテスト・visual regression (features) | [事実] 内蔵なし。jsdom environment または別途 Playwright | [事実] 内蔵なし |
 | 機能: API/UI 付属 | [事実] `@vitest/ui` (Web UI、API token 認証) (02) | [事実] なし | [事実] なし (TestsStream で自作可) |
-| 運用: 設定の簡潔さ | [事実] `vitest.config.ts` が Vite config と共有 (test キー)。app と dev/build で同一の transform/resolver (features) | [事実] `jest.config.{js,ts,mjs,mts,cjs,cts,json}` を自動探索。TS config は `@jest-config-loader ts-node` 指定 (config docs) | [事実] 専用設定ファイルはなく CLI フラグ主体 (既定のファイルパターンも Node 側で定義) |
+| 運用: 設定の簡潔さ | [事実] `vitest.config.ts` が Vite config と共有 (test キー)。app と projects/software/build で同一の transform/resolver (features) | [事実] `jest.config.{js,ts,mjs,mts,cjs,cts,json}` を自動探索。TS config は `@jest-config-loader ts-node` 指定 (config docs) | [事実] 専用設定ファイルはなく CLI フラグ主体 (既定のファイルパターンも Node 側で定義) |
 | 運用: CI 親和性 | [事実] 既定で CI (process.env.CI) 判定して run モード。reporters は junit/json/blob/github-actions/html 等 (02・features) | [事実] `--ci`、`--json`、`--reporters` (junit はサードパーティ `jest-junit` を docs が例示)。`--collectTests` で実行なし収集 (30 系 CLI) | [事実] reporters は spec/tap/dot/junit/lcov 内蔵。ただし「バージョン間で出力形式が変わる可能性がありプログラム依存すべきでない」と docs が明記 |
 | 運用: 終了コード規約 | [事実] CLI が算出 (02)。docs 上は unhandled error で exit code が変わると明記 (features) | [事実] `testFailureExitCode` 設定あり (root config のみ有効なオプションの一覧に存在)。既定値の明示値は未確認 | [事実] 「If any tests fail, the process exit code is set to `1`」(docs 明記)。coverage しきい値未達も exit 1 |
 | 運用: レポート形式 | [事実] default/verbose/dot/minimal/tree/tap/json/junit/html/blob/github-actions (02)。junit は内蔵 | [事実] default/custom reporters、`--json`。junit は外部パッケージ方式 | [事実] junit 内蔵、lcov 内蔵、カスタム reporter は stream 実装 |
@@ -57,7 +57,7 @@
 
 ### C. 実行性能に関する注記 [未検証]
 
-- 第三者計測値は出典が一次資料ではないブログが中心で、本調査では採用しなかった。公式の comparison ページ (vitest.dev/guide/comparisons.html) は一次資料だが Vitest 側の主張であり、中立な実測ではない。
+- 第三者計測値は出典が一次資料ではないブログが中心で、本調査では採用しなかった。公式の comparison ページ (vitest.projects/software/guide/comparisons.html) は一次資料だが Vitest 側の主張であり、中立な実測ではない。
 - したがって起動時間・実行時間の比較は **不明**。LunaLabs で判断するには同一ハードウェアでの実測 (次アクション参照) が必要 [提案]。
 
 ### D. LunaLabs での用途評価 [提案]
@@ -86,14 +86,14 @@
 8. https://raw.githubusercontent.com/jestjs/jest/main/website/versioned_docs/version-30.5/Configuration.md (Jest 設定 docs ソース。`coverageProvider` 既定 babel、config ファイル自動探索と TS config の ts-node loader、reporters の jest-junit 例、root 限定オプション一覧に `testFailureExitCode`)
 9. https://api.github.com/repos/jestjs/jest (Jest リポジトリメタ。MIT、45,552 stars、created 2013-12-10、pushed_at 2026-10-08)
 10. https://api.github.com/repos/jestjs/jest/releases?per_page=6 (リリース日。v30.5.2=2026-09-18, v30.5.1=09-01, v30.5.0=08-28, v30.4.2=05-09, v30.4.1=05-08, v30.4.0=05-07)
-11. https://api.github.com/repos/vitest-dev/vitest/releases?per_page=6 (リリース日。v5.0.3=2026-09-30, v5.0.2=09-25, v5.0.1=09-15, v5.0.0=09-03)
+11. https://api.github.com/repos/vitest-projects/software/vitest/releases?per_page=6 (リリース日。v5.0.3=2026-09-30, v5.0.2=09-25, v5.0.1=09-15, v5.0.0=09-03)
 12. https://api.npmjs.org/downloads/point/last-month/jest,vitest (npm DL 数。jest 218,127,606 / vitest 507,368,435、期間 2026-09-09〜2026-10-08)
 13. https://api.github.com/advisories?ecosystem=npm&affects=jest&per_page=100 (jest 0 件) および同 `affects=vitest` (CVE-2026-84373 / CVE-2026-47429 / CVE-2025-24964)、同 `affects=babel-jest`・`affects=ts-jest` (各 0 件)。CVE-2026-47428 は 02 経由で確認 (影響パッケージは @vitest/browser)
 14. https://registry.npmjs.org/jest/latest / https://registry.npmjs.org/vitest/latest (バージョン・engines・license・peerDeps。jest engines `^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0`、vitest engines `^22.12.0 || ^24.0.0 || >=26.0.0`・peer vite `^6.4.0 || ^7.0.0 || ^8.0.0`)
-15. https://vitest.dev/guide/features.html (Vitest features 一覧。Vite config 共有、watch の module graph 再実行、CI 時の run モード自動切替、ESM first、Tinybench benchmark、Projects、snapshot、chai+Jest expect、happy-dom/jsdom、browser mode、v8/istanbul coverage、in-source testing、expect-type 型テスト、sharding+blob+merge-reports、未捕捉エラーの exit code 影響)
+15. https://vitest.projects/software/guide/features.html (Vitest features 一覧。Vite config 共有、watch の module graph 再実行、CI 時の run モード自動切替、ESM first、Tinybench benchmark、Projects、snapshot、chai+Jest expect、happy-dom/jsdom、browser mode、v8/istanbul coverage、in-source testing、expect-type 型テスト、sharding+blob+merge-reports、未捕捉エラーの exit code 影響)
 
 参考 (一次資料ではない参考情報として確認のみ):
-- vitest.dev/guide/comparisons.html (Vitest 公式の比較ページ = プロジェクト側の主張。中立な実測ではないため性能結論には未使用)
+- vitest.projects/software/guide/comparisons.html (Vitest 公式の比較ページ = プロジェクト側の主張。中立な実測ではないため性能結論には未使用)
 
 ## 確信度 (high/medium/low) と未検証事項
 

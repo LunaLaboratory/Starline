@@ -325,8 +325,8 @@ Prometheus は「単体の完成品」であり、LunaLabs のニーズ (大量�
 - `internal/`・`util/` の小パッケージ群は個別未確認。
 
 ## 次アクション
-1. 本レポートを Supervisor [asagiri](agents/list/asagiri.md) が `dev/oss5/OSS-REGISTER.md` に採否登録 (license=Apache-2.0, 版=3.14.0-dev) し、PRO-B1 (clean-room) の起動判断へ。
+1. 本レポートを Supervisor [asagiri](agents/list/asagiri.md) が `projects/software/oss5/OSS-REGISTER.md` に採否登録 (license=Apache-2.0, 版=3.14.0-dev) し、PRO-B1 (clean-room) の起動判断へ。
 2. **PRO-B1 (prometheus-clean) への入力**: §9.1〜9.4 (labels/stripe hash・WAL ページング・XOR chunk・relabel) を第一スコープ候補として提案。開始前にユーザーへ「法律回避のための clean-room 条件 (上流コードを読まず仕様書のみ参照)」の確認を取る。
 3. **実測フェーズ (別タスク推奨)**: Windows 上で `go build ./cmd/prometheus` は Go ツールチェーンが必要 (本環境に Go が未確認のため未実施)。`tsdb` 単体の `go test` が動く環境を整備できれば、Wave 3 の性能比較 (RPi4 実機への組込) の前提になる。
 4. **セキュリティ観点**: 既定 CORS `.*` と認証なしは LunaLabs への導入時に必ず `--web.config.file` またはリバースプロキシで塞ぐ。`remove_all_sd` build tag で攻撃面・バイナリサイズを削減するかを PRO-B1 で検討。
-5. **依存削減検討**: 使わないクラウド SD を build tag で落とした `prometheus-slim` 相当の構成を `dev/oss5/projects/prometheus-slim` として切り出す価値 (TSDB 配下の外部依存は小さいことを確認済み)。
+5. **依存削減検討**: 使わないクラウド SD を build tag で落とした `prometheus-slim` 相当の構成を `projects/software/oss5/projects/prometheus-slim` として切り出す価値 (TSDB 配下の外部依存は小さいことを確認済み)。

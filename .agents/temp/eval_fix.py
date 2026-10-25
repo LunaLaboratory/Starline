@@ -1,7 +1,7 @@
 import io
 
 # ---- compiler.rs: 式だけをコンパイルする公開ヘルパ ----
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {"""
 new = """/// 式だけをコンパイルする (値が1つスタックに残る)。
@@ -19,7 +19,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("compiler: compile_expression added")
 
 # ---- vm.rs: eval を修正 ----
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # call_builtin は「値を積んだか」を返す (eval は後で積むため false)

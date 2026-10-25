@@ -7,7 +7,7 @@ All notable changes to `grafana-clean`. Newest first. The format follows
 
 First working prototype. Created for OSS5 task GRA-B1 as a clean-room,
 Apache-2.0 re-implementation of the Grafana concepts identified in
-`dev/oss5/reports/GRA-A1-analysis.md`. Contains no code derived from upstream
+`projects/software/oss5/reports/GRA-A1-analysis.md`. Contains no code derived from upstream
 Grafana (AGPL-3.0-only).
 
 ### Added

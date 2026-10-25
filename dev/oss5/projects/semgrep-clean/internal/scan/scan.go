@@ -19,10 +19,10 @@ import (
 	"strconv"
 	"strings"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pattern"
-	"lunalabs.dev/oss5/semgrepclean/internal/pyparse"
-	"lunalabs.dev/oss5/semgrepclean/internal/report"
-	"lunalabs.dev/oss5/semgrepclean/internal/rule"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pattern"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyparse"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/report"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/rule"
 )
 
 // Target is one file to scan, already read.

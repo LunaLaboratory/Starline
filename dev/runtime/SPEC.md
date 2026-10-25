@@ -77,4 +77,4 @@
 ## 12. Test262
 
 - 段階導入。Phase 1から構文系 subset、Phase 2で言語機能、Phase 4でES2022全体。
-- 結果は agents/temp ではなく `dev/runtime/test262-log.md` に記録。
+- 結果は agents/temp ではなく `projects/software/runtime/test262-log.md` に記録。

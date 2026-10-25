@@ -1,6 +1,6 @@
 #!/bin/bash
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 run() { echo "--- $1 ---"; printf '%s\n' "$2" > /tmp/gt/m.js; cargo run --quiet --example run_file -- /tmp/gt/m.js 2>&1 | tail -2; }

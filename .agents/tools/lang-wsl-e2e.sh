@@ -4,7 +4,7 @@
 # 内容: cargo test → emit-llvm → llvmlite verify/object → gcc link → interpと一致確認。
 set -e
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-LANG_DIR="$REPO/dev/lang-language/langc"
+LANG_DIR="$REPO/projects/software/lang-language/langc"
 CARGO="${CARGO:-$HOME/.cargo/bin/cargo}"
 OBJ="${LANG_E2E_OBJ:-$HOME/langobj}"
 
@@ -20,7 +20,7 @@ echo "== cargo test =="
 
 echo "== emit-llvm =="
 for n in hello own point result fib show par enum enum_generic; do
-  "$CARGO" run --quiet -- --emit-llvm "examples/$n.lang" >/dev/null
+  "$CARGO" run --quiet -- --emit-llvm "examples/$n.lang" >/projects/software/null
 done
 
 echo "== verify+object =="
@@ -30,9 +30,9 @@ echo "== native vs interp =="
 # 逐次の例は出力順まで比較する。par は並列実行のため順序不定なので sort して比較する。
 FAIL=0
 for n in hello own point result fib show enum enum_generic; do
-  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
+  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/projects/software/null
   NATIVE=$("$OBJ/$n")
-  INTERP=$("$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3)
+  INTERP=$("$CARGO" run --quiet -- --run "examples/$n.lang" 2>/projects/software/null | tail -n +3)
   if [ "$NATIVE" = "$INTERP" ]; then
     echo "$n: MATCH"
   else
@@ -43,10 +43,10 @@ for n in hello own point result fib show enum enum_generic; do
   fi
 done
 for n in par; do
-  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/dev/null
+  gcc -O2 -pthread "$OBJ/$n.o" runtime/lang_rt.c -o "$OBJ/$n" 2>/projects/software/null
   "$OBJ/$n" | sort > "$OBJ/$n.native.sorted"
-  "$CARGO" run --quiet -- --run "examples/$n.lang" 2>/dev/null | tail -n +3 | sort > "$OBJ/$n.interp.sorted"
-  if diff -q "$OBJ/$n.native.sorted" "$OBJ/$n.interp.sorted" > /dev/null; then
+  "$CARGO" run --quiet -- --run "examples/$n.lang" 2>/projects/software/null | tail -n +3 | sort > "$OBJ/$n.interp.sorted"
+  if diff -q "$OBJ/$n.native.sorted" "$OBJ/$n.interp.sorted" > /projects/software/null; then
     echo "$n: MATCH (sorted, parallel)"
   else
     echo "$n: MISMATCH"

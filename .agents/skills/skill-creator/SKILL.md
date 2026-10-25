@@ -239,7 +239,7 @@ Put each with_skill version before its baseline counterpart.
      <workspace>/iteration-N \
      --skill-name "my-skill" \
      --benchmark <workspace>/iteration-N/benchmark.json \
-     > /dev/null 2>&1 &
+     > /projects/software/null 2>&1 &
    VIEWER_PID=$!
    ```
    For iteration 2+, also pass `--previous-workspace <workspace>/iteration-<N-1>`.
@@ -284,7 +284,7 @@ Empty feedback means the user thought it was fine. Focus your improvements on th
 Kill the viewer server when you're done with it:
 
 ```bash
-kill $VIEWER_PID 2>/dev/null
+kill $VIEWER_PID 2>/projects/software/null
 ```
 
 ---

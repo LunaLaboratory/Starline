@@ -5,8 +5,8 @@
 - OSS: SWC (JavaScript/TypeScript向けコンパイラ・ツール群) — https://github.com/swc-project/swc
 - clone先: `agents/temp/oss2/clones/swc` (未clone。`--depth 1 --filter=blob:none --sparse` + `sparse-checkout set crates packages README.md` 推奨。swc は monorepo で多数 crate)
 - catalog記載の用途候補: LunaLabsのJS/TSランタイム周辺ツールを評価
-- 背景: 本repoの `dev/bang-runtime/` (natsune 担当, JS/TSランタイム) が存在。他agent領域は触らない。
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 背景: 本repoの `projects/software/bang-runtime/` (natsune 担当, JS/TSランタイム) が存在。他agent領域は触らない。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 
@@ -44,4 +44,4 @@
 
 ## 依存関係
 
-INDEPENDENT (`dev/bang-runtime/` には触らない)。
+INDEPENDENT (`projects/software/bang-runtime/` には触らない)。

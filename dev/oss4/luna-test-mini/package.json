@@ -1,7 +1,7 @@
 {
   "name": "luna-test-mini",
   "version": "0.1.0",
-  "description": "A minimal, dependency-free test runner for Node.js (clean-room reimplementation inspired by the Vitest minimal-runner concept described in dev/oss4/reports/02-vitest-analysis.md).",
+  "description": "A minimal, dependency-free test runner for Node.js (clean-room reimplementation inspired by the Vitest minimal-runner concept described in projects/software/oss4/reports/02-vitest-analysis.md).",
   "type": "module",
   "license": "MIT",
   "private": false,

@@ -4,7 +4,7 @@
 //!
 //! ## 出典 (唯一の仕様源)
 //!
-//! 数式・定義はすべて `dev/oss4/reports/07-criterion-analysis.md` の SS3 に列挙された
+//! 数式・定義はすべて `projects/software/oss4/reports/07-criterion-analysis.md` の SS3 に列挙された
 //! 定義 (および同レポート末尾の受入条件 A1-A12) にのみ基づく。criterion のソースコードは
 //! 一切読んでいない (クリーンルーム)。
 //!

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Bang! のE2E検証: Rust(staticlib) と Go Host(cgo) の両経路で examples/*.js を実行して一致を比べる。
 # 前提: WSL/Ubuntu に rustup と Go があること (Go は ~/go120dist/go/bin を参照)。
-# 使い方: wsl -- bash dev/runtime/scripts/e2e.sh
+# 使い方: wsl -- bash projects/software/runtime/scripts/e2e.sh
 set -e
 source ~/.cargo/env
 export PATH="$HOME/go120dist/go/bin:$PATH"

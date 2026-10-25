@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 # GetProp は String を取る
 s = s.replace('ops.push(Op::GetProp);\n    ops.push(Op::Call(0));', 'ops.push(Op::GetProp("next".to_string()));\n    ops.push(Op::Call(0));', 1)
@@ -11,7 +11,7 @@ for k in ("done", "value"):
 io.open(p, "w", encoding="utf-8").write(s)
 print("getprop fixed")
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """                match &func.body {
                     GenBody::Func(f) => f.name.clone(),

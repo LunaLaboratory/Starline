@@ -121,7 +121,7 @@
 - 各repoに SECURITY.md は存在せず、脆弱性報告プロセスは opentelemetry community repo / opentelemetry.io に集約 (未カバー: 報告SLA等は未確認)。
 
 ## 8. LunaLabs での評価 (採否・方式・リスク)
-前提: LunaLangs/CometOS/Bang! 等の自前プロダクトがあり (AGENTS.md の dev/ 構成)、テレメトリ基盤の自作 или 採用を検討中と想定。
+前提: LunaLangs/CometOS/Bang! 等の自前プロダクトがあり (AGENTS.md の projects/software/ 構成)、テレメトリ基盤の自作 или 採用を検討中と想定。
 
 - **OTLP wire 仕様 (proto3 定義 + docs/specification.md) の採用: 推奨 (採択)**。traces/metrics/logs は Stable でありフィールドの互換保証が明示 (README Stability Definition)。Grafana/Tempo/Jaeger/Dynatrace 等のエコシステムへの送出がそのまま可能になり、相互運用の面でゼロから独自フォーマットを design するコストが不要。方式: proto定義を言語Generatorもしくは「TracesData サブセットの手作業 wire encode」で組込。
 - **W3C traceparent/tracestate + baggage の採用: 推奨 (採択)**。仕様が小さい (traceparent は1行テキスト) のに効果が大きく、他システム (AWS/GCP/他ベンダAPM等) とのトレース連結ができる。実装コストは1人日以下。

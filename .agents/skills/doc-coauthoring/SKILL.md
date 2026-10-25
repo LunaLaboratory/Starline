@@ -307,7 +307,7 @@ Provide testing instructions:
 For each question, instruct Reader Claude to provide:
 - The answer
 - Whether anything was ambiguous or unclear
-- What knowledge/context the doc assumes is already known
+- What docs/context the doc assumes is already known
 
 Check if Reader Claude gives correct answers or misinterprets anything.
 

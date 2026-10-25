@@ -464,7 +464,7 @@ Figma's variable system supports design token workflows:
 - [Figma Rendering Architecture — Kaelan](https://kaelan.fyi/research/figma-architecture/) — Architecture analysis
 - [Techniques for Rendering Text with WebGL — CSS-Tricks](https://css-tricks.com/techniques-for-rendering-text-with-webgl/) — WebGL text techniques
 - [CJK Typesetting in 2025 — Asian Absolute](https://asianabsolute.co.uk/blog/cjk-typesetting-challenges-workflows-and-best-practices) — CJK in Figma
-- [Figma Typography Variables — Master.dev](https://master.dev/blog/figma-typography-variables/) — Typography variables guide
+- [Figma Typography Variables — Master.dev](https://master.projects/software/blog/figma-typography-variables/) — Typography variables guide
 - [Setting up typography variables in Figma — UX Design](https://uxdesign.cc/set-up-typography-variables-in-figma-359cfea88b68) — Variable setup tutorial
 
 ---

@@ -7,7 +7,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 ## [0.1.0] - 2026-10-11
 
 First working release. Clean-room subset; spec source is
-`dev/oss4/reports/04-react-analysis.md` (React's source was not read).
+`projects/software/oss4/reports/04-react-analysis.md` (React's source was not read).
 
 ### Added
 

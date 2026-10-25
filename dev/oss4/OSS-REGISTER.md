@@ -1,4 +1,4 @@
-# OSS-REGISTER (dev/oss4)
+# OSS-REGISTER (projects/software/oss4)
 
 LunaLabs §7/§13 の台帳。**採否判断は Wave 1 のレポート到着後**に記入する。
 判断材料: ライセンス・保守状況・LunaLabs 要件適性・統合工数・セキュリティ評価。
@@ -8,7 +8,7 @@ LunaLabs §7/§13 の台帳。**採否判断は Wave 1 のレポート到着後*
 | OSS | URL | version/commit | LICENSE (実物確認) | 用途 | 採否 | 根拠 (report 参照) | 確認日 |
 |---|---|---|---|---|---|---|---|
 | Playwright | https://github.com/microsoft/playwright | 1.64.0 (next 1.65.0-next) | Apache-2.0 (実物) | E2E 試験基盤 | 保留→採用推奨 | reports/01 + reports/09 | 2026-10-11 (健全性 97/100。現行版は CVE 対象外。clean-room 候補: selectorParser) |
-| Vitest | https://github.com/vitest-dev/vitest | 5.0.3 (69e6369) | MIT (実物) | TS/JS ユニットテスト | 保留→採用推奨 | reports/02 | 2026-10-11 (browser モード使用時は 5.0.0-beta.3+ 必須) |
+| Vitest | https://github.com/vitest-projects/software/vitest | 5.0.3 (69e6369) | MIT (実物) | TS/JS ユニットテスト | 保留→採用推奨 | reports/02 | 2026-10-11 (browser モード使用時は 5.0.0-beta.3+ 必須) |
 | Vite | https://github.com/vitejs/vite | 8.3.4 (3b72997) | MIT (実物) | Web ビルド/開発サーバー | 保留→限定採用 | reports/03 + reports/11 | 2026-10-11 (rolldown 移行・dev server 6 CVE は 8.3.4 で修正済。HMR プロトコル仕様化は clean-room 候補) |
 | React | https://github.com/facebook/react | 19.3.0 (2026-09-09) | MIT (実物) | Web UI 基盤 | 保留→Next.js 経由で採用 | reports/04 | 2026-10-11 (StellaShip 向けは mini-hooks 再実装を提案) |
 | Next.js | https://github.com/vercel/next.js | 16.5.0-canary.7 / stable 16.4.0 / 運用 14.2.35 | MIT (license.md 実物) | Web フレームワーク (webui 使用中 14.2.35) | 保留→**更新強く推奨** | reports/05 + reports/10 | 2026-10-11 (**14.2.35 は published advisory 24件該当** (critical 2/high 8)。CSRF warn-only・x-forwarded-host 優先・private IP 遮断なし。即効対策+15.5.24+/16.3.3+ 更新を推奨) |

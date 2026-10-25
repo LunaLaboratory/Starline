@@ -238,7 +238,7 @@ echo "$response" | jq -r '.content[] | select(.type == "fallback") | "\(.from.mo
 # Served-by signal - covers sticky turns, which carry no fallback block.
 # Pair with stop_reason: the fallback model can itself refuse.
 if [ "$(echo "$response" | jq -r '.stop_reason')" != "refusal" ] && \
-   echo "$response" | jq -e '[.usage.iterations[]? | select(.type == "fallback_message")] | length > 0' > /dev/null; then
+   echo "$response" | jq -e '[.usage.iterations[]? | select(.type == "fallback_message")] | length > 0' > /projects/software/null; then
   echo "fallback model served this turn"
 fi
 ```

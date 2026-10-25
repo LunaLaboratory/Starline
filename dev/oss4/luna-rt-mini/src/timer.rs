@@ -1,6 +1,6 @@
 //! timer.rs - hashed timing wheel (6 level x 64 slot) と `sleep`。
 //!
-//! 設計は仕様の正本 (`dev/oss4/reports/06-tokio-analysis.md` §4.5, 提案 3):
+//! 設計は仕様の正本 (`projects/software/oss4/reports/06-tokio-analysis.md` §4.5, 提案 3):
 //! * 6 level x 64 slot。level 0 の 1 slot = 1 ms、level n の 1 slot は
 //!   level (n-1) の全域 (= 64^n ms)。
 //! * 各 level は `occupied: u64` bitfield で占有スロットを管理 (空スロットの

@@ -1,8 +1,8 @@
 # koyoi (v1)
 
-- 担当: CometOS (`dev/comet/`) の **Slash** シェル実装 (Rust)
+- 担当: CometOS (`projects/software/comet/`) の **Slash** シェル実装 (Rust)
 - 前身なし (新規セッション)
-- 作業領域: `dev/comet/` (nested git repo。中でcommitする)
+- 作業領域: `projects/software/comet/` (nested git repo。中でcommitする)
 - 所有ツール: なし (hirune(v2) が tools 群を所有)
 - 専用記憶: `.agents/memory/koyoi.md` (絶対機密。所有者以外は読まない)
 - 開始: 2026-10-10

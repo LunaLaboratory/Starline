@@ -15,10 +15,10 @@ import (
 	"math"
 	"sync"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/chunk"
-	"lunalabs.dev/oss5/prometheusclean/internal/index"
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
-	"lunalabs.dev/oss5/prometheusclean/internal/wal"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/chunk"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/index"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/wal"
 )
 
 // MaxSamplesPerChunk bounds how many samples one chunk holds before the series

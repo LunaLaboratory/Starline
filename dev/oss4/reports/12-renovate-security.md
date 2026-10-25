@@ -4,7 +4,7 @@
 - 対象: renovate 44.149.2 (commit `182de2759f0bb31ee6216f4076875948d39c4c1b`) / https://github.com/renovatebot/renovate
 - 実施日: 2026/10/11
 - 実行者: sub-sec-12 (Supervisor [kagerou] 配下サブエージェント)
-- 参照: `dev/oss4/reports/08-renovate-analysis.md` (カテゴリ A・完全解析)
+- 参照: `projects/software/oss4/reports/08-renovate-analysis.md` (カテゴリ A・完全解析)
 
 ## 要約 (3行以内)
 
@@ -249,7 +249,7 @@ LunaLabs にとっての要点は **技術的脆弱性の有無ではなく、�
 | 4 | NVD CVE API 2.0 | `https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=renovate&resultsPerPage=40` | renovate 対象 CVE 21 件。CVE ID・説明・影響バージョン範囲・修正版・CVSS v3.1/v4.0・CWE・対応 GHSA URL |
 | 5 | GitHub Security Advisory ページ (NVD 参照 URL 経由) | `https://github.com/renovatebot/renovate/security/advisories/<GHSA>` | GHSA 12 件の CVE 対応。API 直接取得は 403 のため CVE 参照 URL を介して確認 |
 | 6 | リポジトリ (参照のみ・clone せず) | `https://github.com/renovatebot/renovate` / tag `44.149.2` / commit `182de2759f0bb31ee6216f4076875948d39c4c1b` | LICENSE 実物は 08 解析で AGPL-3.0-only 確認済み (本レポートでは再確認なし) |
-| 7 | 内部前提資料 | `dev/oss4/reports/08-renovate-analysis.md` | バージョン特定・manager 117/datasource 82・config 注入経路・command injection 12 件・ReDoS 対策 (re2) の実装引用 |
+| 7 | 内部前提資料 | `projects/software/oss4/reports/08-renovate-analysis.md` | バージョン特定・manager 117/datasource 82・config 注入経路・command injection 12 件・ReDoS 対策 (re2) の実装引用 |
 
 [未確認事項] 以下は本レポートで確認できていない:
 - GitHub Security Advisories API の直接クエリ (未認証 403)。GHSA 全件の severity 分布は 08 解析および NVD 経由の推定。

@@ -1,6 +1,6 @@
 # REPO-REGISTER
 
-`dev/oss/` 配下の成果物台帳。1プロジェクト1行。
+`projects/software/oss/` 配下の成果物台帳。1プロジェクト1行。
 
 | プロジェクト | 目的 | 状態 (STATUS.md) | ライセンス | 担当 | 検証 (build/test/CI) | 保守 |
 |---|---|---|---|---|---|---|

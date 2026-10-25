@@ -20,7 +20,7 @@ proprietary and permissively licensed products, this project was written from
 the ground up:
 
 - Only **public concepts and documented behaviour** were used as input, chiefly
-  the analysis in `dev/oss5/reports/GRA-A1-analysis.md` (its sections "3.3 RBAC",
+  the analysis in `projects/software/oss5/reports/GRA-A1-analysis.md` (its sections "3.3 RBAC",
   "3.2 ngalert" and "9. Clean-room rewrite candidates").
 - No source file, function body, comment block or data structure was copied,
   translated or mechanically derived from the upstream repository, the Apache-2.0

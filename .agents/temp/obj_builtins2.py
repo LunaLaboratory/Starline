@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/gc.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/gc.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """            Builtin::MathAbs => "abs","""
 new = """            Builtin::ArrayIsArray => "isArray",
@@ -19,7 +19,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("gc operations added")
 
 # ---- vm.rs: object_builtin 実装 + call_builtin 接続 + install ----
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # 1) object_builtin を math_builtin の直前に挿入

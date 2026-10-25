@@ -1,7 +1,7 @@
 import io
 
 # ===== gc.rs: Builtin::GeneratorNext =====
-p = "dev/bang-runtime/crates/bang-engine/src/gc.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/gc.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """    FsReadFile,
     FsWriteFile,
@@ -24,7 +24,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("gc GeneratorNext added")
 
 # ===== vm.rs =====
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 
 # 1) Frame: Clone + gen_id

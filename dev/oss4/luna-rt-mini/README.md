@@ -2,7 +2,7 @@
 
 Tokio 1.53.2 の**最小サブセット**を、標準ライブラリのみ (外部 crate ゼロ) で
 クリーンルーム実装したシングルスレッド async ランタイム。
-仕様の正本は `dev/oss4/reports/06-tokio-analysis.md` のみ。
+仕様の正本は `projects/software/oss4/reports/06-tokio-analysis.md` のみ。
 Tokio のソースコードは clone・参照ともに行っていない。
 
 ## 目的

@@ -1,6 +1,6 @@
 #!/bin/bash
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime
 cd "$BASE" || exit 1
 echo "=== SPEC ==="
 bash scripts/spec.sh 2>&1 | grep -c PASS

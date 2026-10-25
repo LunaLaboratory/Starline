@@ -1,7 +1,7 @@
 import io
 
 # ---- compiler: ArrayRestPat も SliceFrom 側へ ----
-p = "dev/bang-runtime/crates/bang-engine/src/compiler.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/compiler.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """                match p {
                     // rest は残り全部を切り出して束縛する。
@@ -16,7 +16,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("compiler arm ok")
 
 # ---- parser: オブジェクト rest は元の制限に戻す (oxc 自体が拒否するため到了着不能) ----
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """            if let Some(rest) = &o.rest {
                 // rest も任意のパターンを許す (`{a, ...{b}} = x`)。

@@ -347,7 +347,7 @@ declare i64 @sin(i64 %v0);
 
 ## 7. Explicitly out of scope
 
-* Code generation (target: `dev/oss2/tasks/L2-04-cranelift`).
+* Code generation (target: `projects/software/oss2/tasks/L2-04-cranelift`).
 * Bitcode reading/writing, and JIT.
 * First-class / higher-order functions.
 * Any memory model, mutation, or `alloca`/`load`/`store`.

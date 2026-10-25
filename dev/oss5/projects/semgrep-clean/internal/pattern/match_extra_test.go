@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
-	"lunalabs.dev/oss5/semgrepclean/internal/pyparse"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyparse"
 )
 
 // These tests cover the rules the matcher documents but the table above does

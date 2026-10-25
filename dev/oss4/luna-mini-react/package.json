@@ -1,7 +1,7 @@
 {
   "name": "luna-mini-react",
   "version": "0.1.0",
-  "description": "A minimal, dependency-free React-like hooks + reconciler subset (useState/useEffect/useMemo/useRef, minimal diff rendering, 5ms yield scheduler). Clean-room implementation; spec source: dev/oss4/reports/04-react-analysis.md.",
+  "description": "A minimal, dependency-free React-like hooks + reconciler subset (useState/useEffect/useMemo/useRef, minimal diff rendering, 5ms yield scheduler). Clean-room implementation; spec source: projects/software/oss4/reports/04-react-analysis.md.",
   "type": "module",
   "license": "MIT",
   "private": false,

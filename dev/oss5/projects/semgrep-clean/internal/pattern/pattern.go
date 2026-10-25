@@ -17,8 +17,8 @@ import (
 	"fmt"
 	"strings"
 
-	"lunalabs.dev/oss5/semgrepclean/internal/pyast"
-	"lunalabs.dev/oss5/semgrepclean/internal/pyparse"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyast"
+	"lunalabs.projects/software/oss5/semgrepclean/internal/pyparse"
 )
 
 // Node is one node of a compiled pattern.

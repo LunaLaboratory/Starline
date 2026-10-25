@@ -246,7 +246,7 @@ Needs an interactive terminal (except `--web`) - for scripts use `ant beta:sessi
 exec {stream}< <(ant beta:sessions:events stream --session-id "$SID" \
   --transform '{type,text:content.#(type=="text").text,err:error.message}' --format yaml)
 
-ant beta:sessions:events send --session-id "$SID" > /dev/null <<'YAML'
+ant beta:sessions:events send --session-id "$SID" > /projects/software/null <<'YAML'
 events:
   - type: user.message
     content:

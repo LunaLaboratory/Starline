@@ -6,7 +6,7 @@
 - clone先: `agents/temp/oss2/clones/llvm-project` (未clone。**sparse checkout を強く推奨**: `git clone --depth 1 --filter=blob:none --sparse <url>` → `git sparse-checkout set llvm/lib/IR llvm/include/llvm/IR llvm/lib/Analysis llvm/lib/Transforms/Utils llvm/docs`)
 - catalog記載の用途候補: Lang のバックエンド候補の調査
 - 重要 (catalog注意): Lang 独自言語仕様の代替として扱わない。構文解析・IR・最適化・コード生成・エディター連携の層を分けて評価。
-- 共通規則: `dev/oss2/BRIEF-COMMON.md` を必読。
+- 共通規則: `projects/software/oss2/BRIEF-COMMON.md` を必読。
 
 ## ファセット R — 解析・リバースエンジニアリング・評価 → `ANALYSIS.md`
 

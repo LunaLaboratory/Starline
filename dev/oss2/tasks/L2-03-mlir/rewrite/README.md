@@ -19,7 +19,7 @@ MLIR の中核概念 — SSA ベースの多相的 IR、region 入れ子、diale
 ### ビルドとテスト (WSL, リポジトリルートから)
 
 ```bash
-wsl -- bash -lc 'cd /mnt/c/Users/neko-/OneDrive/*/GitHub/Alice/dev/oss2/tasks/L2-03-mlir/rewrite && cargo test'
+wsl -- bash -lc 'cd /mnt/c/Users/neko-/OneDrive/*/GitHub/Alice/projects/software/oss2/tasks/L2-03-mlir/rewrite && cargo test'
 ```
 
 `*` glob は OneDrive 配下の日本語パスをコンソールに書かずに解決するためのもの (`cd` が一意に定まる)。

@@ -1,5 +1,5 @@
 #!/bin/bash
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 for d in for-of for-in try/dstr; do
   for f in "$HOME/test262/test/language/statements/$d"/*.js "$HOME/test262/test/language/statements/$d"/*/*.js; do

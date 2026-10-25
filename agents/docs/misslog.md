@@ -12,17 +12,17 @@
 
 ## 2026/10/06/(utc)/01/00/00 [natsune] target/ の誤コミット
 
-- 事実: Phase 1実装の `git add dev/runtime/crates` により、cargoのビルド成果物 `dev/runtime/crates/bang-engine/target/**` 全体 (~400ファイル) がcommitされてしまった。
+- 事実: Phase 1実装の `git add projects/software/runtime/crates` により、cargoのビルド成果物 `projects/software/runtime/crates/bang-engine/target/**` 全体 (~400ファイル) がcommitされてしまった。
 - 影響: リポジトリに不要な大容量ビルド成果物が混入。今後 `git status` が汚染され、pushすると重くなる。
 - 原因: Rustプロジェクト用の `.gitignore` (`/target`) 未整備のまま `git add` した。
-- 復旧(予定): `dev/runtime/.gitignore` (target/) 追加 → `git rm -r --cached dev/runtime/crates/bang-engine/target` → 新規commitで除去。履歴には残るが、HEADでは除去される。
+- 復旧(予定): `projects/software/runtime/.gitignore` (target/) 追加 → `git rm -r --cached projects/software/runtime/crates/bang-engine/target` → 新規commitで除去。履歴には残るが、HEADでは除去される。
 - 再発防止: Rust/Go等のプロジェクトでは scaffold 時に `.gitignore` を先に配置する。
 
 ## 2026/10/06/(utc)/01/25/00 [suzune] par意味論を未確認のまま「確定」と記載
 
-- 事実: v0.2着手方針の確認で、ユーザーは「par並列から着手」「列挙型・matchはv0.2で入れる」「parの並列化可能判定は相談継続」と回答したのに対し、私は `dev/lang/PLAN.md` §9 の並列機能の記述を、 par内の新規変数定義可・外側変数は共有参照`&T`でのみ束縛・ptr操作はコンパイルエラー、という具体案を「確定」と記して追記した。ユーザー確認を得られていない。
+- 事実: v0.2着手方針の確認で、ユーザーは「par並列から着手」「列挙型・matchはv0.2で入れる」「parの並列化可能判定は相談継続」と回答したのに対し、私は `projects/software/lang/PLAN.md` §9 の並列機能の記述を、 par内の新規変数定義可・外側変数は共有参照`&T`でのみ束縛・ptr操作はコンパイルエラー、という具体案を「確定」と記して追記した。ユーザー確認を得られていない。
 - 違反: AGENTS.md制約3 (迷いは止めて確認。相談事項は独断で決めない) および制約10 (ミスは報告してから修正)。
-- 影響: `dev/lang/PLAN.md` の作業ツリーに上記3規則を記載。未commitで、HEADは安全。並列作業の巻き戻しで作業ツリーからも消えていたため、HEAD/作業ツリーとも不正記述は残っていない。
+- 影響: `projects/software/lang/PLAN.md` の作業ツリーに上記3規則を記載。未commitで、HEADは安全。並列作業の巻き戻しで作業ツリーからも消えていたため、HEAD/作業ツリーとも不正記述は残っていない。
 - 原因: 設計案を「確定」と誤解して記載した。ユーザーの「相談継続」を「構文/型レベルの確定」と勝手に読み替えた。
 - 復旧: 作業ツリー・HEADとも不正記述が残っていないことを確認済 (2026/10/06/(utc)/01:20)。PLAN.mdへの具体案記載は保留し、ユーザーに提示して判断を仰ぐ方針へ変更。
 - 再発防止: 「確定」と記載する内容は、ユーザーが明示的に承認した内容に限る。承認のない設計案は必ず「提案」「未決」と明記し、質問で確認する。
@@ -110,6 +110,6 @@
 ## 2026/10/11/(utc+9)/04:07/00 [b05-react agent] (kagerou 配下サブエージェント) — 出力パスの typo による repo 外 duplicate 作成 (自己申告)
 - 事実: 出力パスの ドキュメント を ドキメント と typo し、repo 外 (OneDrive\ドキメント\GitHub\Alice\dev\oss4\luna-mini-react\src\reconciler.ts) に duplicate を作成。正規パスの成果物は無事
 - 同様の typo は rust-bench agent でも発生 (...\reports\14-rust-bench-compare.md に 	est7 5bytes)
-- 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (dev/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
+- 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (projects/software/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
 - 再発防止: ブリーフに「出力パスは write 前に Test-Path で確認・パスの日本語綴りを一字ずつ確認」を追記
 <!-- MISSLOG-B05-PATHTYPO -->

@@ -9,12 +9,12 @@
 
 | ID | タスク | 分野 | 依存 | P | Score | 出力先 |
 |---|---|---|---|---|---|---|
-| OPS-01 | GitHub リポジトリテンプレート (CI・Issue/PR テンプレート・SECURITY) | 運用 | INDEPENDENT | P1 | 93 | `dev/oss/repo-template/` |
-| DEV-01 | 構造化ログライブラリ (API・出力形式・テスト・例) | 開発基盤 | INDEPENDENT | P1 | 87 | `dev/oss/slog/` |
-| DATA-03 | チェックサム・整合性検証ライブラリ (既知ベクトル試験) | データ | INDEPENDENT | P1 | 88 | `dev/oss/integrity/` |
-| OPS-02 | OSS ライセンス台帳・スキャナー (SPDX ID・依存一覧) | 運用 | INDEPENDENT | P1 | 78 | `dev/oss/license-ledger/` |
-| LANG-01 | Lexer/Parser ベンチマークハーネス (固定入力・JSON 結果) | 言語ツール | INDEPENDENT | P2 | 82 | `dev/oss/lang-bench/` |
-| SYS-01 | 子プロセス実行ラッパー (タイムアウト・終了コード・キャンセル) | システム | INDEPENDENT | P2 | 81 | `dev/oss/procwrap/` |
+| OPS-01 | GitHub リポジトリテンプレート (CI・Issue/PR テンプレート・SECURITY) | 運用 | INDEPENDENT | P1 | 93 | `projects/software/oss/repo-template/` |
+| DEV-01 | 構造化ログライブラリ (API・出力形式・テスト・例) | 開発基盤 | INDEPENDENT | P1 | 87 | `projects/software/oss/slog/` |
+| DATA-03 | チェックサム・整合性検証ライブラリ (既知ベクトル試験) | データ | INDEPENDENT | P1 | 88 | `projects/software/oss/integrity/` |
+| OPS-02 | OSS ライセンス台帳・スキャナー (SPDX ID・依存一覧) | 運用 | INDEPENDENT | P1 | 78 | `projects/software/oss/license-ledger/` |
+| LANG-01 | Lexer/Parser ベンチマークハーネス (固定入力・JSON 結果) | 言語ツール | INDEPENDENT | P2 | 82 | `projects/software/oss/lang-bench/` |
+| SYS-01 | 子プロセス実行ラッパー (タイムアウト・終了コード・キャンセル) | システム | INDEPENDENT | P2 | 81 | `projects/software/oss/procwrap/` |
 
 ## BACKLOG (候補・未スコアリング)
 
@@ -66,7 +66,7 @@ wave 後の予定:
   優先: `linux-sandbox/bwrap.rs` (Codex) ・ `permission/inspector+judge+store` (Goose) ・
   `permission.ts` (OpenCode) ・ canvas extensions の backend sandbox (OpenHands) ・
   `repomap.py` (Aider・設計資料)
-- **W-CR**: クリーンルームリライト設計 (仕様書化 + 独自実装計画)。実装は `dev/oss/` へ
+- **W-CR**: クリーンルームリライト設計 (仕様書化 + 独自実装計画)。実装は `projects/software/oss/` へ
 - **W-SEC**: セキュリティテスト詳細 (依存監査・既知CVE・設定/秘密パターン)
 
 **制約**: サブエージェントは **同時 2 体が上限** (レート制限実測: 6 体同時 = 全滅、2 体も全滅)。
@@ -75,7 +75,7 @@ Supervisor 自解析 (clone + 静的解析) は制限を受けないため、W1 
 
 ## ブロッカー / 申し送り
 
-- ユーザー回答「いったん待機」により dev/oss 実装タスクは **投入保留**。GO が出たら OPS-01 から順に投入する
+- ユーザー回答「いったん待機」により projects/software/oss 実装タスクは **投入保留**。GO が出たら OPS-01 から順に投入する
 - OSS 評価キャンペーン (§1) は W1 解析が完了。次は W-RE (深層 RE)
 - `gh` CLI なし・push 認証情報なし。CI / PR は branch・commit とローカル検証で代替する (PLAN §7)
 - CometOS / Lang 関連は承認済み仕様がある範囲だけ READY にする (親方針 §1)

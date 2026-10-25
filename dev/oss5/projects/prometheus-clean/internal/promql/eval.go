@@ -6,8 +6,8 @@ import (
 	"sort"
 	"time"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
-	"lunalabs.dev/oss5/prometheusclean/internal/tsdb"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/tsdb"
 )
 
 // DefaultLookback is how far back an instant selector looks for a sample.

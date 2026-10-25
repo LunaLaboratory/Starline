@@ -1,7 +1,7 @@
 import io
 
 # ===== 1) ast.rs: Expr::New =====
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 anchor = "    /// `this` (現状はグローバルオブジェクト相当)。"
 assert s.count(anchor) == 1, ("ast anchor", s.count(anchor))
@@ -18,7 +18,7 @@ io.open(p, "w", encoding="utf-8").write(s)
 print("ast New added")
 
 # ===== 2) parser.rs: NewExpression 一般化 (Test262Error 特例は維持) =====
-p = "dev/bang-runtime/crates/bang-engine/src/parser.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/parser.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """        Expression::NewExpression(n) => {
             // `new` は未実装だが、Test262 の `new Test262Error(msg)` だけは

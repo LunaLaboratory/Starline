@@ -98,8 +98,8 @@ class MaskingTests(unittest.TestCase):
             result = build_bwrap_argv(["ls"], policy, base)
             self.assertTrue(result.masked_paths)
             argv = result.argv
-            self.assertIn("/dev/null", argv)
-            i = argv.index("/dev/null")
+            self.assertIn("/projects/software/null", argv)
+            i = argv.index("/projects/software/null")
             self.assertEqual(argv[i - 1], "--ro-bind")
 
     def test_masking_a_directory_uses_tmpfs(self):

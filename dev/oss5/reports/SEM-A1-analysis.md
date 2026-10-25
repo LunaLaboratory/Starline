@@ -71,7 +71,7 @@
 ## 4. 依存関係とサプライチェーン
 - 実行時依存(`cli/pyproject.toml`):attrs・boltons~=21・click~=8.4.2・click-option-group・colorama・exceptiongroup・glom・jsonschema~=4.25.1・**mcp==1.29.0(厳密固定)**・opentelemetry-*(api/sdk/otlp/instrumentation)・packaging・peewee~=3.14・pyjwt[crypto]・requests~=2.22・rich・ruamel.yaml(>=0.18.15)+ruamel.yaml.clib==0.2.15(固定)・semantic-version・tomli・typing-extensions・urllib3~=2.0・wcmatch~=8.3・(winのみ pywin32==311)。純 Python。Python>=3.10。
 - **バイナリ供給(最重要)**:`semgrep-core` は本 repo でビルドせず、**ビルド済みバイナリ**として供給。解決は `semgrep_core.py:compute_executable_path` = (1) `semgrep.bin` パッケージリソース(importlib.resources)→ (2) PATH → (3) インタプリタ同階層。`entrypoint.py:find_semgrep_core_path` も同等。`setup.py` は `linux_detect_libc()`/`get_tag()` でプラットフォーム別タグ選定。Docker では **static musl**(glibc 非依存)バイナリへ COPY(`Dockerfile:7-11`)。
-- 実行時ネットワーク:レジストリ rules は `https://semgrep.dev/...` から取得(`config_resolver.py:85-168`, `r2c` 既定パック `:138`)。`state.app_session.authenticate()`(`cli.py:82`)・テレメトリ(metrics/telemetry.py)。
+- 実行時ネットワーク:レジストリ rules は `https://semgrep.projects/software/...` から取得(`config_resolver.py:85-168`, `r2c` 既定パック `:138`)。`state.app_session.authenticate()`(`cli.py:82`)・テレメトリ(metrics/telemetry.py)。
 - 自身の SCA 管理:CHANGELOG に anyio(→4.14.2)/urllib3(→2.8.0) を**アドバイザリ対応で更新**した記録(1.180.0)。`pyproject [tool.uv] exclude-newer = "1 week"`(SEC-1765 コメント)= 依存のクールダウン方針。
 
 ## 5. ビルド・リレーズ構成
@@ -111,7 +111,7 @@
 
 ### 7.4 テレメトリ・通信・認証
 - メトリクス送信は `SEMGREP_SEND_METRICS` で無効化可。判定: `commands/scan.py:137`・`commands/install.py:261` (`envvar=`) と `mcp/server.py:320` (`(os.environ.get("SEMGREP_SEND_METRICS") or "").lower() in ("off","0","false")`)。
-- ルール取得は `https://semgrep.dev/...` (`config_resolver.py:85-168`、既定パック `r2c` は `:138`)。認証は `app_session.authenticate()` (`cli.py:82`)。
+- ルール取得は `https://semgrep.projects/software/...` (`config_resolver.py:85-168`、既定パック `r2c` は `:138`)。認証は `app_session.authenticate()` (`cli.py:82`)。
 - OpenTelemetry (`opentelemetry-*` ~=1.37.0) + `mcp/utilities/tracing.py` で span/metrics 送出。`mcp/server.py:1051,1149` は `send_metrics=False` を使い分け。
 - MCP 境界防御: `mcp/server.py:167 safe_join`・`:201 validate_absolute_path`・`mcp/utilities/token_verifier.py` (トークン検証)。`commands/ci.py:829-831` は `--enable-nosem`/`--disable-nosem` と org 全体設定の解決。
 

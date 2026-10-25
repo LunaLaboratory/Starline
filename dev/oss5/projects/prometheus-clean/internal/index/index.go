@@ -10,7 +10,7 @@ package index
 import (
 	"sort"
 
-	"lunalabs.dev/oss5/prometheusclean/internal/labels"
+	"lunalabs.projects/software/oss5/prometheusclean/internal/labels"
 )
 
 // Index is a read-mostly inverted index. It is not safe for concurrent use.

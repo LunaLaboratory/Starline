@@ -1,6 +1,6 @@
 import io
 
-p = "dev/bang-runtime/crates/bang-engine/src/vm.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/vm.rs"
 s = io.open(p, encoding="utf-8").read()
 old = """            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
             st.resume_frames = self.frames.len();

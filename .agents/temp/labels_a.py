@@ -1,7 +1,7 @@
 import io
 
 # ---- ast.rs: Break/Continue にラベル、Labeled 文を追加 ----
-p = "dev/bang-runtime/crates/bang-engine/src/ast.rs"
+p = "projects/software/bang-runtime/crates/bang-engine/src/ast.rs"
 s = io.open(p, encoding="utf-8").read()
 
 old = """    While {

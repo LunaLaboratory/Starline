@@ -1,4 +1,4 @@
-# TASK-BOARD (akatsuki / dev/oss2)
+# TASK-BOARD (akatsuki / projects/software/oss2)
 
 管理: [akatsuki](v1) Supervisor。方針: `agents/docs/LunaLabs-Agent-Supervisor-Operations.md`。
 状態: `BACKLOG → READY → IN_PROGRESS → REVIEW → ACCEPTED` (+ BLOCKED / REJECTED)。
@@ -17,7 +17,7 @@
 | L2-05 | SWC | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (swcmini: 80 tests 独立再検証) | **DONE** |
 | L2-06 | Oxc | ACCEPTED (Supervisor) | ACCEPTED (Supervisor) | **ACCEPTED** (oxcmini: 110 tests 独立再検証) | **DONE** |
 
-各タスク: `dev/oss2/tasks/<ID>/BRIEF.md`。共通規則 `dev/oss2/BRIEF-COMMON.md`。
+各タスク: `projects/software/oss2/tasks/<ID>/BRIEF.md`。共通規則 `projects/software/oss2/BRIEF-COMMON.md`。
 サブエージェント規則: git操作禁止 (clone --depth 1 のみ)・自タスクDIR書込のみ・破壊操作禁止・外部への負荷/スキャン禁止。
 
 ## 後続予定 (ユーザー確認なく実施する範囲)

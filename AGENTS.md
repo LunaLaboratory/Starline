@@ -29,9 +29,9 @@
 - エージェント台帳: `agents/docs/agentslist.md` / 自己紹介: `agents/list/<name>.md`
 - 変更履歴: `CHANGELOG.md`
 - skill: `.agents/skills/<name>/SKILL.md`
-- JS/TSランタイム (Bang!): `dev/bang-runtime/`
-- 独自言語 (Lang): `dev/lang-language/`
-- 独自OS (CometOS): `dev/comet/` (注意: nested git repo。親からは追跡されない。中でcommitすること)
+- JS/TSランタイム (Bang!): `projects/software/bang-runtime/`
+- 独自言語 (Lang): `projects/software/lang-language/`
+- 独自OS (CometOS): `projects/software/comet/` (注意: nested git repo。親からは追跡されない。中でcommitすること)
 
 ## Obsidian (保管庫 Alice)
 

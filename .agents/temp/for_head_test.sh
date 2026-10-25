@@ -1,6 +1,6 @@
 #!/bin/bash
 source ~/.cargo/env
-BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/dev/bang-runtime/crates/bang-engine
+BASE=/mnt/c/Users/neko-/OneDrive/ドキュメント/GitHub/Alice-worktrees/runtime/projects/software/bang-runtime/crates/bang-engine
 cd "$BASE" || exit 1
 mkdir -p /tmp/gt
 cat > /tmp/gt/f1.js <<'EOF'
@@ -22,7 +22,7 @@ for d in for-of for-in try/dstr; do
   for f in "$HOME/test262/test/language/statements/$d"/*.js; do
     [ -e "$f" ] || continue
     n=$((n+1))
-    if ./target/debug/examples/run_file --test262 "$f" >/dev/null 2>&1; then ok=$((ok+1)); fi
+    if ./target/debug/examples/run_file --test262 "$f" >/projects/software/null 2>&1; then ok=$((ok+1)); fi
   done
 done
 echo "statement tests: $ok / $n"
