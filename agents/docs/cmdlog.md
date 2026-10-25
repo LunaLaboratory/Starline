@@ -594,3 +594,8 @@
 2026/10/26/(utc+9)/05/40/00 [kagerou](v1) edit vm.rs: for-of を generator 遅延反復に変更 (ForOfInit/Next/End) + for_of_iter_next 追加. cargo build OK.
 2026/10/26/(utc+9)/05/45/00 [kagerou](v1) cargo test: 177 green (145+3+1+18+10).
 2026/10/26/(utc+9)/05/50/00 [kagerou](v1) Test262: 1069 pass / 166 fail / 485 skip (baseline 1058/177/485, +11 pass).
+
+## 2026/10/26/(utc)/06/00/00 [hotaru](agents/list/hotaru.md)
+- runtime integration: merged fix/iter-regression then fix/gen-unreachable
+- clippy fix: Value::StrHost direct, collapsed if-let (ForOfNext/ForOfEnd)
+- verify: cargo 182 green, clippy 14 (baseline), Test262 1069/166/485

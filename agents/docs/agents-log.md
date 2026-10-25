@@ -1561,3 +1561,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/26/(utc)/05/40/00 [kagerou](v1)
 
 - 作業: generator unreachable 11 件修正。for-of を遅延反復に変更し、break/return 時に generator を close。Test262 +11 (1069/166/485)、cargo 177 green。commit 済み。
+
+## 2026/10/26/(utc)/06/00/00 [hotaru](agents/list/hotaru.md) Target 3 integration complete
+
+- B (fix/iter-regression) merged first: 4 regression tests fixed (182 green). Subagent rate-limit takeover recorded.
+- A (fix/gen-unreachable) merged: lazy for-of for generators, 11 unreachable fixed.
+- clippy: fixed 2 new warnings from A (redundant closure 1172, collapsible if-let 1186). Back to 14 (baseline).
+- Verify: cargo test 182 green (lib150/capi3/fib1/parse18/ts10), Test262 1069/166/485 (no regression from 1058).

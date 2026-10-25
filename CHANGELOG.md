@@ -212,3 +212,5 @@ not-09: add Notion formula engine research report
 ## 2026/10/26 [kagerou](v1)
 
 - fix: for-of を generator 遅延反復 (pull) に変更し、break/return 時に iterator を close。Test262 の 11 件 "unreachable following yield" を解消 (1069 pass / 166 fail / 485 skip)。cargo test 177 green。
+
+- 2026/10/26: [hotaru](agents/list/hotaru.md) Target 3 integration (A+B). cargo 182 green, clippy 14 (no new), Test262 1069/166/485.

@@ -1169,7 +1169,7 @@ impl<H: Host> Vm<H> {
                 Op::ForOfNext => {
                     let mut it_state = self.forin.pop().ok_or("反復子不足")?;
                     let next = match &mut it_state {
-                        IterState::Keys(it) => it.next().map(|k| Value::StrHost(k)),
+                        IterState::Keys(it) => it.next().map(Value::StrHost),
                         IterState::Values(it) => it.next(),
                         IterState::Iter(di) => self.for_of_iter_next(di)?,
                     };
@@ -1183,11 +1183,9 @@ impl<H: Host> Vm<H> {
                     self.stack.push(Value::Bool(flag));
                 }
                 Op::ForOfEnd => {
-                    if let Some(it_state) = self.forin.pop() {
-                        if let IterState::Iter(mut di) = it_state {
-                            if !di.done {
-                                let _ = self.close_destr_iter(&mut di);
-                            }
+                    if let Some(IterState::Iter(mut di)) = self.forin.pop() {
+                        if !di.done {
+                            let _ = self.close_destr_iter(&mut di);
                         }
                     }
                 }
