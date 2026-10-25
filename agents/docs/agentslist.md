@@ -92,3 +92,6 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/45/00 [yuzuki](v1) 新規
 
 - [yuzuki](v1): Bang! runtime getter/setter detailed design (Agent B). worktree fix/getter-setter, branch fix/getter-setter. Design-only, no engine source changes. 以降この名で記録する。
+## 2026/10/26/(utc+9)/06/00/00 [shiori](v1) 新規
+
+- [shiori](v1): Bang! runtime ClassExpression 実装担当。作業領域 fix/class-expr worktree。以降この名で記録する。

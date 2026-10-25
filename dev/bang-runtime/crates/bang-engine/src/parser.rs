@@ -5,8 +5,8 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::ast::{
-    ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, ObjectBindMember, ObjectProp, Stmt,
-    SwitchCase, TemplatePart, UnaryOp, VarKind,
+    ArrayElem, AssignTarget, BinOp, BindPattern, ClassMethod, ClassMethodKind, Expr, LogicOp,
+    ObjectBindMember, ObjectProp, Stmt, SwitchCase, TemplatePart, UnaryOp, VarKind,
 };
 
 /// TypeScript ソースをパースし、型を剥がして Bang内部AST へ変換する。
@@ -1024,6 +1024,95 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 }
             }
             Ok(Expr::Object(props))
+        }
+        Expression::ClassExpression(c) => {
+            let name = match &c.id {
+                Some(id) => id.name.to_string(),
+                None => "<anonymous>".to_string(),
+            };
+            // heritage (extends) is parsed but lowering of inheritance is deferred;
+            // keep it as an expression for future use (ignored for now).
+            let heritage = match &c.heritage {
+                Some(h) => Some(Box::new(convert_expr(&h.expression)?)),
+                None => None,
+            };
+            // Walk class body.
+            let mut constructor_params = Vec::new();
+            let mut constructor_body = Vec::new();
+            let mut methods = Vec::new();
+            for elem in &c.body.body {
+                match elem {
+                    oxc_ast::ast::ClassElement::MethodDefinition(md) => {
+                        let (params, mut prologue) = convert_params(&md.value.params)?;
+                        let body_stmts = match &md.value.body {
+                            Some(b) => convert_body(&b.statements)?,
+                            None => Vec::new(),
+                        };
+                        prologue.extend(body_stmts);
+                        let body = prologue;
+                        if md.kind == oxc_ast::ast::MethodDefinitionKind::Constructor {
+                            constructor_params = params;
+                            constructor_body = body;
+                        } else {
+                            let func = Expr::Function {
+                                name: match &md.value.id {
+                                    Some(id) => id.name.to_string(),
+                                    None => "<anonymous>".to_string(),
+                                },
+                                params,
+                                body,
+                                is_generator: md.value.generator,
+                            };
+                            let key = match &md.key {
+                                oxc_ast::ast::PropertyKey::StaticIdentifier(id) => id.name.to_string(),
+                                oxc_ast::ast::PropertyKey::StringLiteral(s) => s.value.to_string(),
+                                oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
+                                    crate::gc::number_to_index_key(n.value)
+                                }
+                                other => match other.as_expression() {
+                                    Some(e) => {
+                                        // computed key not supported for class methods yet
+                                        let _ = convert_expr(e)?;
+                                        return Err("計算キーのメソッドは未対応".into());
+                                    }
+                                    None => return Err("未対応のメソッドキー".into()),
+                                },
+                            };
+                            let kind = match md.kind {
+                                oxc_ast::ast::MethodDefinitionKind::Method => ClassMethodKind::Method,
+                                oxc_ast::ast::MethodDefinitionKind::Get => ClassMethodKind::Get,
+                                oxc_ast::ast::MethodDefinitionKind::Set => ClassMethodKind::Set,
+                                _ => ClassMethodKind::Method,
+                            };
+                            methods.push(ClassMethod {
+                                key,
+                                computed: md.computed,
+                                static_: md.r#static,
+                                kind,
+                                function: Box::new(func),
+                            });
+                        }
+                    }
+                    oxc_ast::ast::ClassElement::PropertyDefinition(_) => {
+                        // fields deferred
+                    }
+                    oxc_ast::ast::ClassElement::StaticBlock(_) => {
+                        // static blocks deferred
+                    }
+                    oxc_ast::ast::ClassElement::AccessorProperty(_) => {
+                        // accessor properties deferred
+                    }
+                    _ => {}
+                }
+            }
+            // If no explicit constructor, leave empty.
+            Ok(Expr::Class {
+                name,
+                heritage,
+                constructor_params,
+                constructor_body,
+                methods,
+            })
         }
         Expression::TemplateLiteral(t) => {
             // quasis[i] が 式[i] の前、quasis[i+1] が式[i] の後に来る。

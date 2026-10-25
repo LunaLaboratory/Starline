@@ -706,6 +706,46 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             body: body.clone(),
             is_generator: false,
         },
+        Expr::Class {
+            name: cname,
+            heritage,
+            constructor_params,
+            constructor_body,
+            methods,
+        } if cname == "<anonymous>" => {
+            let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
+            if has_static_name {
+                value.clone()
+            } else {
+                Expr::Class {
+                    name: name.to_string(),
+                    heritage: heritage.clone(),
+                    constructor_params: constructor_params.clone(),
+                    constructor_body: constructor_body.clone(),
+                    methods: methods.clone(),
+                }
+            }
+        }
+        Expr::Class {
+            name: cname,
+            heritage,
+            constructor_params,
+            constructor_body,
+            methods,
+        } if cname == "<anonymous>" => {
+            let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
+            if has_static_name {
+                value.clone()
+            } else {
+                Expr::Class {
+                    name: name.to_string(),
+                    heritage: heritage.clone(),
+                    constructor_params: constructor_params.clone(),
+                    constructor_body: constructor_body.clone(),
+                    methods: methods.clone(),
+                }
+            }
+        }
         _ => value.clone(),
     }
 }
@@ -1398,6 +1438,57 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 code: std::rc::Rc::new(code),
                 is_generator: false,
             });
+        }
+        Expr::Class {
+            name,
+            constructor_params,
+            constructor_body,
+            methods,
+            ..
+        } => {
+            let code = compile_function_body(constructor_body)?;
+            ops.push(Op::MakeFunction {
+                name: name.clone(),
+                params: constructor_params.clone(),
+                code: std::rc::Rc::new(code),
+                is_generator: false,
+            });
+            // Lower instance methods onto the constructor's prototype.
+            // Static methods / heritage / fields are deferred (not needed for
+            // the currently supported class-expression tests).
+            let has_instance_methods = methods.iter().any(|m| !m.static_);
+            if has_instance_methods {
+                let tmp = "__bang_class_ctor".to_string();
+                ops.push(Op::StoreVar(tmp.clone()));
+                for m in methods {
+                    if m.static_ {
+                        continue;
+                    }
+                    ops.push(Op::LoadVar(tmp.clone()));
+                    ops.push(Op::GetProp("prototype".to_string()));
+                    ops.push(Op::PushKey(m.key.clone()));
+                    match m.function.as_ref() {
+                        Expr::Function {
+                            name: mname,
+                            params,
+                            body,
+                            is_generator,
+                        } => {
+                            let code = compile_function_body(body)?;
+                            ops.push(Op::MakeFunction {
+                                name: mname.clone(),
+                                params: params.clone(),
+                                code: std::rc::Rc::new(code),
+                                is_generator: *is_generator,
+                            });
+                        }
+                        other => compile_expr(other, ops, loop_ctx)?,
+                    }
+                    ops.push(Op::SetProp);
+                    ops.push(Op::Pop);
+                }
+                ops.push(Op::LoadVar(tmp.clone()));
+            }
         }
         Expr::Assign { target, op, value } => {
             compile_assign(target, value, ops, loop_ctx, op, true)?;

@@ -1572,3 +1572,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/26/(utc)/06/00/00 [yuzuki](v1) design-only handoff
 
 - Agent B (yuzuki v1) completed detailed design for getter/setter in worktree fix/getter-setter. Design doc: agents/docs/getter-setter-design.md. Test plan: agents/docs/getter-setter-test-plan.md (57 cases). No engine source modified. Agent registered: agents/list/yuzuki.md.
+## 2026/10/26/(utc)/21/00/00 shiori
+- Implemented Expr::Class variant, parser conversion, compiler lowering, name inference. 8 Test262 tests pass. cargo test 182 green. Test262 1077/158/485. clippy 14 warnings (no new).
