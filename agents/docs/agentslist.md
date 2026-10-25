@@ -88,3 +88,7 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/30/00 [kagerou](v1) 新規
 
 - [kagerou](v1): Bang! runtime generator unreachable (for-of lazy iterator) 修正担当。作業領域 fix/gen-unreachable worktree。Test262 1069 pass / 166 fail / 485 skip、cargo test 177 green。以降この名で記録する。
+
+## 2026/10/26/(utc+9)/05/45/00 [yuzuki](v1) 新規
+
+- [yuzuki](v1): Bang! runtime getter/setter detailed design (Agent B). worktree fix/getter-setter, branch fix/getter-setter. Design-only, no engine source changes. 以降この名で記録する。

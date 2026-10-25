@@ -1568,3 +1568,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - A (fix/gen-unreachable) merged: lazy for-of for generators, 11 unreachable fixed.
 - clippy: fixed 2 new warnings from A (redundant closure 1172, collapsible if-let 1186). Back to 14 (baseline).
 - Verify: cargo test 182 green (lib150/capi3/fib1/parse18/ts10), Test262 1069/166/485 (no regression from 1058).
+
+## 2026/10/26/(utc)/06/00/00 [yuzuki](v1) design-only handoff
+
+- Agent B (yuzuki v1) completed detailed design for getter/setter in worktree fix/getter-setter. Design doc: agents/docs/getter-setter-design.md. Test plan: agents/docs/getter-setter-test-plan.md (57 cases). No engine source modified. Agent registered: agents/list/yuzuki.md.
