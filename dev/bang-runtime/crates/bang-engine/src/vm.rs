@@ -39,6 +39,7 @@ pub enum Op {
     JumpIfTrueKeep(usize),
     /// null/undefined なら値を捨てて飛び、そうでなければ値を戻す。
     JumpIfNullish(usize),
+    JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
     GetMethod(String),
@@ -188,6 +189,7 @@ impl Op {
             | Op::JumpIfFalseKeep(t)
             | Op::JumpIfTrueKeep(t)
             | Op::JumpIfNullish(t)
+            | Op::JumpIfUndefined(t)
             | Op::PushHandler(t) => Some(t),
             _ => None,
         }
@@ -1202,6 +1204,14 @@ impl<H: Host> Vm<H> {
                 Op::JumpIfNullish(t) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     if self.nullish(&v) {
+                        self.frames[fi].ip = t;
+                    } else {
+                        self.stack.push(v);
+                    }
+                }
+                Op::JumpIfUndefined(t) => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    if matches!(v, Value::Undefined) {
                         self.frames[fi].ip = t;
                     } else {
                         self.stack.push(v);

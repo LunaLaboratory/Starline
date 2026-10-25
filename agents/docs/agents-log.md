@@ -1540,3 +1540,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - close-on-throw で iterator.return() を呼ぶ (best-effort)。
 - 結果: Test262 pass 997 -> 1011 (+14), fail 238 -> 224, skip 485 維持 (cargo test 177 green)。
 - 10件中 6件が pass (nrml-close-skip / lref)。残り 4件 (rtrn-close) は lazy iterator protocol (target eval 先行) が必要で未対応。
+
+## 2026/10/26/(utc)/19/00/00 [tsukimi](agents/list/tsukimi.md)
+- fix/nullish-distinction: Target 2 nullish 区別完了。JumpIfUndefined 新設、BindPattern::Default を JumpIfUndefined に変更。cargo test 177 green、Test262 1025 pass / 210 fail / 485 skip (base 1011/224/485)、回帰 0。8件ターゲット全pass。commit 済み。
