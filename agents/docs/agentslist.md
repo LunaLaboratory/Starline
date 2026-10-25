@@ -99,3 +99,6 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1) 新規
 
 - [mizuki](v1): Bang! runtime getter/setter failure analysis (analysis-only)。作業領域 analysis-getter-setter worktree。以降この名で記録する。
+## 2026/10/26/(utc+9)/06/30/00 [shiori](v1) 新規
+
+- [shiori](v1): Bang! runtime ClassExpression 失敗の分析担当 (Agent D)。作業領域は D:\Workspace\worktree\analysis-class-expr (branch analysis/class-expr)。以降この名で記録する。

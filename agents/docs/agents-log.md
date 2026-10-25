@@ -1581,3 +1581,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1)
 
 - Getter/setter failure analysis completed. Report: agents/docs/getter-setter-analysis.md. 27 failures classified (21 parser + 6 defineProperty descriptor). No engine source changes.
+## 2026/10/26/(utc)/06/00/00 [shiori](agents/list/shiori.md) ClassExpression 分析完亁E
+
+- Agent D / worktree analysis/class-expr。ClassExpression 失敗8件を分類・根本原因分析・修正設計を gents/docs/class-expr-analysis.md に記録。エンジンソースは未変更。

@@ -605,3 +605,4 @@
 - 2026/10/26/(utc+9)/06/00/00 shiori: cargo build/test/clippy; Test262 1077/158/485; result ok
 - 2026/10/26/(utc+9)/14/05/00 [yuzuki](v1) commit f8f6f2e0 docs: getter/setter detailed design (8 files) result=ok
 2026/10/26/(utc+9)/04/33/46 [mizuki](v1) analysis: wrote agents/docs/getter-setter-analysis.md (27 failures classified); no engine source changes.
+| 2026/10/26/(utc+9)/06/30/00 | shiori | analysis: ClassExpression 8 failures classified; report written agents/docs/class-expr-analysis.md | ok |
