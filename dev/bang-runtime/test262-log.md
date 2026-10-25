@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/26/03:55
+- 実行日時: 2026/10/26/04:37
 - 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -60,11 +60,10 @@
 - FAIL test/language/statements/for-of/map-contract.js: bang error: 未定義の変数: Map
 - FAIL test/language/statements/for-of/array-contract.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/map-expand-contract.js: bang error: 未定義の変数: Map
-- FAIL test/language/statements/for-of/generator-close-via-return.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (within `try` block)
+- FAIL test/language/statements/for-of/generator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `return` statement)
 - FAIL test/language/statements/for-of/iterator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
 - FAIL test/language/statements/for-of/iterator-next-result-done-attr.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/uint8array.js: bang error: 未定義の変数: Uint8Array
-- FAIL test/language/statements/for-of/break.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/uint16array-mutate.js: bang error: 未定義の変数: Uint16Array
 - FAIL test/language/statements/for-of/int8array-mutate.js: bang error: 未定義の変数: Int8Array
 - FAIL test/language/statements/for-of/scope-body-lex-boundary.js: bang error: assert.sameValue failed: second !== first ()
@@ -81,32 +80,24 @@
 - FAIL test/language/statements/for-of/set-contract-expand.js: bang error: 未定義の変数: Set
 - FAIL test/language/statements/for-of/head-using-fresh-binding-per-iteration.js: bang error: 未対応の変数種別
 - FAIL test/language/statements/for-of/uint16array.js: bang error: 未定義の変数: Uint16Array
-- FAIL test/language/statements/for-of/break-from-finally.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/set-expand-contract.js: bang error: 未定義の変数: Set
 - FAIL test/language/statements/for-of/head-let-destructuring.js: bang error: assert.sameValue failed: number !== undefined (binding is block-scoped)
 - FAIL test/language/statements/for-of/int8array.js: bang error: 未定義の変数: Int8Array
 - FAIL test/language/statements/for-of/cptn-decl-abrupt-empty.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/break-from-catch.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/uint8clampedarray-mutate.js: bang error: 未定義の変数: Uint8ClampedArray
 - FAIL test/language/statements/for-of/iterator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
 - FAIL test/language/statements/for-of/uint32array-mutate.js: bang error: 未定義の変数: Uint32Array
 - FAIL test/language/statements/for-of/cptn-expr-abrupt-empty.js: bang error: スタック不足
 - FAIL test/language/statements/for-of/float32array.js: bang error: 未定義の変数: Float32Array
-- FAIL test/language/statements/for-of/return.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/generic-iterable.js: bang error: assert.sameValue failed: function !== 2 ()
 - FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/head-const-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
-- FAIL test/language/statements/for-of/break-label-from-try.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/return-from-catch.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/int32array.js: bang error: 未定義の変数: Int32Array
 - FAIL test/language/statements/for-of/int16array-mutate.js: bang error: 未定義の変数: Int16Array
 - FAIL test/language/statements/for-of/Array.prototype.Symbol.iterator.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/return-from-finally.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/return-from-try.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/generator-close-via-continue.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (within `try` block)
+- FAIL test/language/statements/for-of/generator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `continue` statement)
 - FAIL test/language/statements/for-of/scope-body-lex-close.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/for-of/set-expand.js: bang error: 未定義の変数: Set
-- FAIL test/language/statements/for-of/break-from-try.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/string-astral-truncated.js: bang error: assert.sameValue failed: � !== �d801 ()
 - FAIL test/language/statements/for-of/head-var-bound-names-in-stmt.js: bang error: assert.sameValue failed: undefined !== 99 ()
 - FAIL test/language/statements/for-of/iterator-close-via-break.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
@@ -147,12 +138,10 @@
 - FAIL test/language/statements/for-of/Array.prototype.entries.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 未定義の変数: Map
-- FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (within `try` block)
+- FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `break` statement)
 - FAIL test/language/statements/for-of/iterator-close-non-throw-get-method-is-null.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/break-label-from-finally.js: bang error: 未定義のラベル: outer
-- FAIL test/language/statements/for-of/break-label-from-catch.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/break-label.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
-- FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: スタック不足
+- FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `throw` statement)
 - FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 未定義の変数: Float32Array
 - FAIL test/language/statements/for-of/array-expand.js: bang error: assert.sameValue failed: 1 !== 2 ()
 - FAIL test/language/statements/for-of/iterator-as-proxy.js: bang error: 未定義の変数: Proxy
@@ -185,8 +174,8 @@
 - FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/expressions/assignment/S11.13.1_A4_T2.js: bang error: 未定義の変数: x
-| pass | 1058 |
-| fail | 177 |
+| pass | 1069 |
+| fail | 166 |
 | skip | 485 (throws=380 harness=103 flag=2) |
 
 ## 失敗詳細
