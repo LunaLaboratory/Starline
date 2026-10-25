@@ -1568,3 +1568,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - A (fix/gen-unreachable) merged: lazy for-of for generators, 11 unreachable fixed.
 - clippy: fixed 2 new warnings from A (redundant closure 1172, collapsible if-let 1186). Back to 14 (baseline).
 - Verify: cargo test 182 green (lib150/capi3/fib1/parse18/ts10), Test262 1069/166/485 (no regression from 1058).
+
+## 2026/10/26/(utc)/21/00/00 shiori
+- Implemented Expr::Class variant, parser conversion, compiler lowering, name inference. 8 Test262 tests pass. cargo test 182 green. Test262 1077/158/485. clippy 14 warnings (no new).

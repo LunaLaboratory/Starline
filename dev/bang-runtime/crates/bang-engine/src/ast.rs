@@ -165,6 +165,23 @@ pub enum VarKind {
     Assign,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClassMethodKind {
+    Constructor,
+    Method,
+    Get,
+    Set,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClassMethod {
+    pub key: String,
+    pub computed: bool,
+    pub static_: bool,
+    pub kind: ClassMethodKind,
+    pub function: Box<Expr>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     Number(f64),
@@ -235,6 +252,14 @@ pub enum Expr {
     Arrow {
         params: Vec<String>,
         body: Vec<Stmt>,
+    },
+    /// クラス弁E(`class {}` / `class Foo { ... }`)、E
+    Class {
+        name: String,
+        heritage: Option<Box<Expr>>,
+        constructor_params: Vec<String>,
+        constructor_body: Vec<Stmt>,
+        methods: Vec<ClassMethod>,
     },
     /// `yield expr` / `yield` (generator 内でのみ有効)。
     /// `delegate` が真なら `yield*` (別の反復子に委譲する)。

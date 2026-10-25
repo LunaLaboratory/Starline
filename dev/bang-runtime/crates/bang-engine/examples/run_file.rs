@@ -43,6 +43,27 @@ fn main() {
         return;
     }
 
+    // `--test262 <file>`: Test262 用の assert/Test262Error を導入して実行する、E
+    if args.get(1).map(|s| s.as_str()) == Some("--test262") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --test262 <file.js>");
+            std::process::exit(2);
+        };
+        let src = match std::fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("read error: {e}");
+                std::process::exit(2);
+            }
+        };
+        let result = bang_engine::capi::run_source_test262(&src);
+        if let Err(e) = result {
+            eprintln!("bang error: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
     let path = match env::args().nth(1) {
         Some(p) => p,
         None => {

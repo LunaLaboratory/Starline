@@ -88,3 +88,8 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/30/00 [kagerou](v1) 新規
 
 - [kagerou](v1): Bang! runtime generator unreachable (for-of lazy iterator) 修正担当。作業領域 fix/gen-unreachable worktree。Test262 1069 pass / 166 fail / 485 skip、cargo test 177 green。以降この名で記録する。
+
+
+## 2026/10/26/(utc+9)/06/00/00 [shiori](v1) 新規
+
+- [shiori](v1): Bang! runtime ClassExpression 実装担当。作業領域 fix/class-expr worktree。以降この名で記録する。
