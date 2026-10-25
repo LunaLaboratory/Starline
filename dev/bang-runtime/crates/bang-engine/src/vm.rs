@@ -5002,4 +5002,90 @@ mod tests {
         .unwrap();
         assert_eq!(vm.host.lines, vec!["12 34 false false 9007199254740991"]);
     }
+
+    #[test]
+    fn iter_destructure_no_close_on_complete() {
+        // 正常終了: iterator を最後まで消費した場合は close 不要.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let closeCalls = 0;",
+            "function makeIter() {",
+            "  let i = 0; const vals = [1,2,3,4];",
+            "  return {",
+            "    next() { if (i < vals.length) { const v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; }",
+            "    , return() { closeCalls++; return {value:undefined, done:true}; }",
+            "  };",
+            "}",
+            "const iterable = {}; iterable[Symbol.iterator] = function() { return makeIter(); };",
+            "const [a, b, ...rest] = iterable;",
+            "console.log('a', a, 'b', b, 'rest', rest.join(','));",
+            "console.log('closeCalls', closeCalls);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["a 1 b 2 rest 3,4", "closeCalls 0"]);
+    }
+
+    #[test]
+    fn iter_exception_propagates_caught() {
+        // 例外終了: throw された例外は catch で捕捉され伝播する.
+        let mut vm2 = Vm::new(RecordHost::new());
+        let src2 = concat!(
+            "function boom() { throw new Error('boom'); }",
+            "try { boom(); } catch (e) { console.log('caught', e.message); }",
+            "console.log('done2');",
+        );
+        vm2.run_source(src2).unwrap();
+        assert_eq!(vm2.host.lines, vec!["caught boom", "done2"]);
+        // TODO: destructuring 中に default 初期化子が throw した場合の
+        // IteratorClose 呼出は未検証 (将来の拡張).
+    }
+
+    #[test]
+    fn gen_throw_is_not_supported_documented() {
+        // generator.throw() は未実装. 現行では TypeError になることを記録する.
+        // TODO: throw() 実装後に本格テストへ格上げする.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } catch (e) { yield 2; } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false"]);
+        // .throw 自体は未対応のため呼ばない (呼ぶと TypeError).
+        let mut vm2 = Vm::new(RecordHost::new());
+        let err = vm2
+            .run_source("function* g() { yield 1; } const it = g(); it.next(); it.throw('boom');")
+            .unwrap_err();
+        assert!(err.contains("not a function") || err.contains("undefined"), "unexpected err: {err}");
+    }
+
+    #[test]
+    fn gen_return_value_protocol() {
+        // generator.return(v): {value:v, done:true} を返すことを検証.
+        // finally 実行は現行未実装のため assert しない (TODO).
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { yield 1; }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.return(9); console.log('r2', r2.value, r2.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "r2 9 true"]);
+    }
+
+    #[test]
+    fn __smoke_gen() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { yield 1; yield 2; }",
+            "const it = g();",
+            "let r1 = it.next(); console.log(r1.value, r1.done);",
+            "let r2 = it.next(); console.log(r2.value, r2.done);",
+            "let r3 = it.next(); console.log(r3.value, r3.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 false", "2 false", "undefined true"]);
+    }
 }
