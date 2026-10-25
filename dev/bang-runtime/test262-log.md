@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/26/03:47
+- 実行日時: 2026/10/26/03:55
 - 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -50,9 +50,6 @@
 - FAIL test/language/statements/try/dstr/obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1173, end: 1181 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1179, end: 1181 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/try/dstr/obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1119, end: 1127 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1125, end: 1127 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/try/dstr/ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/try/dstr/ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/try/dstr/ary-init-iter-close.js: 
 - FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/try/completion-values.js: bang error: assert.sameValue failed: undefined !== 42 ()
 - FAIL test/language/statements/try/S12.14_A6.js: bang error: 未定義の変数: y
@@ -72,7 +69,6 @@
 - FAIL test/language/statements/for-of/int8array-mutate.js: bang error: 未定義の変数: Int8Array
 - FAIL test/language/statements/for-of/scope-body-lex-boundary.js: bang error: assert.sameValue failed: second !== first ()
 - FAIL test/language/statements/for-of/set-contract.js: bang error: 未定義の変数: Set
-- FAIL test/language/statements/for-of/arguments-unmapped.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/iterator-next-result-value-attr.js: bang error: assert.sameValue failed: function !== 45 ()
 - FAIL test/language/statements/for-of/head-let-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
 - FAIL test/language/statements/for-of/iterator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Value is retrieved)
@@ -98,9 +94,8 @@
 - FAIL test/language/statements/for-of/float32array.js: bang error: 未定義の変数: Float32Array
 - FAIL test/language/statements/for-of/return.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/generic-iterable.js: bang error: assert.sameValue failed: function !== 2 ()
-- FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: 未定義の変数: arguments
+- FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/head-const-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
-- FAIL test/language/statements/for-of/arguments-unmapped-aliasing.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/break-label-from-try.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/return-from-catch.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (following `yield` statement).
 - FAIL test/language/statements/for-of/int32array.js: bang error: 未定義の変数: Int32Array
@@ -118,40 +113,24 @@
 - FAIL test/language/statements/for-of/Array.prototype.keys.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/uint32array.js: bang error: 未定義の変数: Uint32Array
 - FAIL test/language/statements/for-of/dstr/obj-prop-put-prop-ref-no-get.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 2 ()
 - FAIL test/language/statements/for-of/dstr/let-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1797, end: 1805 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1803, end: 1805 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/array-elem-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/const-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1801, end: 1809 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1807, end: 1809 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/for-of/dstr/array-elem-iter-rtrn-close.js: 
 - FAIL test/language/statements/for-of/dstr/var-obj-ptrn-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1689, end: 1697 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1695, end: 1697 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/for-of/dstr/let-ary-init-iter-close.js: 
-- FAIL test/language/statements/for-of/dstr/array-rest-iter-rtrn-close.js: bang error: 捕捉されなかった例外: Test262Error: 
 - FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1851, end: 1859 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1857, end: 1859 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
-- FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-list-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-list-rtrn-close.js: 
-- FAIL test/language/statements/for-of/dstr/array-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/for-of/dstr/obj-empty-symbol.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/obj-rest-symbol-val.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/statements/for-of/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
-- FAIL test/language/statements/for-of/dstr/array-elem-trlg-iter-rest-rtrn-close.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/dstr/array-elem-put-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-rest-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/array-elem-put-prop-ref-no-get.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/for-of/dstr/array-iteration.js: bang error: assert.sameValue failed: 3 !== 2 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-init-iter-close.js: 
 - FAIL test/language/statements/for-of/dstr/let-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/for-of/dstr/obj-prop-elem-target-obj-literal-prop-ref.js: bang error: getter/setter は未対応
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-ary-elision-init.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/dstr/obj-rest-to-property-with-setter.js: bang error: getter/setter は未対応
 - FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-init-fn-name-class.js: bang error: 未対応の式: ClassExpression(Class { span: Span { start: 1743, end: 1751 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, decorators: Vec([]), id: None, type_parameters: None, heritage: None, implements: Vec([]), body: ClassBody { span: Span { start: 1749, end: 1751 }, node_id: Cell { value: NodeId(0) }, body: Vec([]) }, type: ClassExpression, abstract: false, declare: false })
 - FAIL test/language/statements/for-of/dstr/var-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
@@ -159,17 +138,14 @@
 - FAIL test/language/statements/for-of/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/statements/for-of/dstr/const-obj-ptrn-empty.js: bang error: getter/setter ディスクリプタは未対応
 - FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/for-of/dstr/var-ary-init-iter-close.js: 
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elision.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/map.js: bang error: 未定義の変数: Map
 - FAIL test/language/statements/for-of/float64array-mutate.js: bang error: 未定義の変数: Float64Array
 - FAIL test/language/statements/for-of/set.js: bang error: 未定義の変数: Set
 - FAIL test/language/statements/for-of/int16array.js: bang error: 未定義の変数: Int16Array
 - FAIL test/language/statements/for-of/uint8array-mutate.js: bang error: 未定義の変数: Uint8Array
 - FAIL test/language/statements/for-of/iterator-next-reference.js: bang error: getter/setter ディスクリプタは未対応
-- FAIL test/language/statements/for-of/arguments-mapped.js: bang error: 未定義の変数: arguments
 - FAIL test/language/statements/for-of/Array.prototype.entries.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: 未定義の変数: arguments
+- FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 未定義の変数: Map
 - FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: 捕捉されなかった例外: Test262Error: This code is unreachable (within `try` block)
 - FAIL test/language/statements/for-of/iterator-close-non-throw-get-method-is-null.js: bang error: getter/setter は未対応
@@ -180,7 +156,7 @@
 - FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 未定義の変数: Float32Array
 - FAIL test/language/statements/for-of/array-expand.js: bang error: assert.sameValue failed: 1 !== 2 ()
 - FAIL test/language/statements/for-of/iterator-as-proxy.js: bang error: 未定義の変数: Proxy
-- FAIL test/language/statements/for-of/arguments-mapped-aliasing.js: bang error: 未定義の変数: arguments
+- FAIL test/language/statements/for-of/arguments-mapped-aliasing.js: bang error: assert.sameValue failed: 2 !== 3 (argument at index 1)
 - FAIL test/language/expressions/assignment/S11.13.1_A7_T4.js: bang error: プロパティキーが不正: Obj(37)
 - FAIL test/language/expressions/assignment/8.12.5-3-b_1.js: bang error: 列挙不可: Undefined
 - FAIL test/language/expressions/assignment/S11.13.1_A5_T3.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 667, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 673, end: 683 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "outerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 685, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([WithStatement(WithStatement { span: Span { start: 689, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 695, end: 705 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 707, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 713, end: 742 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 713, end: 741 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 713, end: 714 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 717, end: 741 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 718, end: 740 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([UnaryExpression(UnaryExpression { span: Span { start: 718, end: 737 }, node_id: Cell { value: NodeId(0) }, operator: Delete, argument: StaticMemberExpression(StaticMemberExpression { span: Span { start: 725, end: 737 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 725, end: 735 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), property: IdentifierName { span: Span { start: 736, end: 737 }, node_id: Cell { value: NodeId(0) }, name: "x" } }) }), NumericLiteral(NumericLiteral { span: Span { start: 739, end: 740 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 })]) }) }) }) })]) }) })]) }) })
@@ -194,32 +170,23 @@
 - FAIL test/language/expressions/assignment/S11.13.1_A2.1_T2.js: bang error: 未定義の変数: y
 - FAIL test/language/expressions/assignment/S8.12.4_A1.js: bang error: 捕捉されなかった例外: Test262Error: #1: __e = Math.E; Math.E = 1; Math.E === __e. Actual: 1
 - FAIL test/language/expressions/assignment/dstr/obj-prop-put-prop-ref-no-get.js: bang error: getter/setter は未対応
-- FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 2 ()
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-target-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
-- FAIL test/language/expressions/assignment/dstr/array-elem-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
-- FAIL test/language/expressions/assignment/dstr/array-elem-iter-rtrn-close.js: 
-- FAIL test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close.js: bang error: 捕捉されなかった例外: Test262Error: 
-- FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
-- FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close.js: 
-- FAIL test/language/expressions/assignment/dstr/array-elision-iter-nrml-close.js: bang error: assert.sameValue failed: 11 !== 1 ()
 - FAIL test/language/expressions/assignment/dstr/obj-empty-symbol.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-target-obj-literal-prop-ref-init-active.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-obj-literal-prop-ref.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/obj-rest-symbol-val.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/expressions/assignment/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
-- FAIL test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-rtrn-close.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-obj-literal-prop-ref-init.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-rest-put-prop-ref-no-get.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-elem-put-prop-ref-no-get.js: bang error: getter/setter は未対応
-- FAIL test/language/expressions/assignment/dstr/array-iteration.js: bang error: assert.sameValue failed: 3 !== 2 ()
 - FAIL test/language/expressions/assignment/dstr/obj-prop-elem-target-obj-literal-prop-ref.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/obj-rest-to-property-with-setter.js: bang error: getter/setter は未対応
 - FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/expressions/assignment/S11.13.1_A4_T2.js: bang error: 未定義の変数: x
-| pass | 1025 |
-| fail | 210 |
+| pass | 1058 |
+| fail | 177 |
 | skip | 485 (throws=380 harness=103 flag=2) |
 
 ## 失敗詳細
