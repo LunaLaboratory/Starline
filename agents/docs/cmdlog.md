@@ -584,3 +584,7 @@
 - edit: compiler.rs jump_target_mut match +JumpIfUndefined; BindPattern::Default: JumpIfNullish -> JumpIfUndefined
 - kept: ?? and optional chaining still JumpIfNullish; loose/strict equality and typeof unchanged
 - verify: cargo test 177 green (lib145/capi3/fib1/parse18/ts10); Test262 1025 pass / 210 fail / 485 skip (base 1011/224/485); 8 target tests now pass; 0 regressions
+## 2026/10/26/(utc+9)/05/00/00 [sango](v1)
+
+- cargo build/test: ok (177 green)
+- test262: 1044 pass / 191 fail / 485 skip

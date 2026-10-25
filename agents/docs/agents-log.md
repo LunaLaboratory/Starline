@@ -1543,3 +1543,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 ## 2026/10/26/(utc)/19/00/00 [tsukimi](agents/list/tsukimi.md)
 - fix/nullish-distinction: Target 2 nullish 区別完了。JumpIfUndefined 新設、BindPattern::Default を JumpIfUndefined に変更。cargo test 177 green、Test262 1025 pass / 210 fail / 485 skip (base 1011/224/485)、回帰 0。8件ターゲット全pass。commit 済み。
+## 2026/10/26/(utc)/... [sango](v1)
+
+- lazy iterator protocol for destructuring 実装完了。4 rtrn-close テスト pass。cargo test 177 green。Test262 1044/191/485。

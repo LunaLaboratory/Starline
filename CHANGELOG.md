@@ -203,3 +203,8 @@ not-09: add Notion formula engine research report
 - 抽象等価 == は undefined == null = true 維持、厳密等価 === は false 維持、typeof 維持。
 - Test262: 1011 -> 1025 pass / 224 -> 210 fail / 485 skip (8 target + 6 関連)、回帰 0。
 - cargo test: 177 green。
+## 2026/10/26 [sango](v1)
+
+- Bang! lazy iterator protocol for array destructuring (rest rtrn-close fix)
+- generator .return() builtin, arguments binding
+- Test262 1044/191/485, cargo test 177 green
