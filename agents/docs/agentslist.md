@@ -84,7 +84,6 @@ untime)。以降この名で記録する。
 
 - [sango](v1): Bang! runtime lazy iterator protocol for destructuring (rest rtrn-close) 担当。作業領域 fix/rest-lazy-iterator worktree。以降この名で記録する。
 
-
 ## 2026/10/26/(utc+9)/05/30/00 [kagerou](v1) 新規
 
 - [kagerou](v1): Bang! runtime generator unreachable (for-of lazy iterator) 修正担当。作業領域 fix/gen-unreachable worktree。Test262 1069 pass / 166 fail / 485 skip、cargo test 177 green。以降この名で記録する。
@@ -97,3 +96,6 @@ untime)。以降この名で記録する。
 - [shiori](v1): Bang! runtime ClassExpression 実装担当。作業領域 fix/class-expr worktree。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/45/00 [yuzuki](v1) 譁ｰ隕・
 - [yuzuki](v1): Bang! runtime getter/setter detailed design (Agent B). worktree fix/getter-setter, branch fix/getter-setter. Design-only, no engine source changes. 莉･髯阪％縺ｮ蜷阪〒險倬鹸縺吶ｋ縲・
+## 2026/10/26/(utc+9)/04/33/46 [mizuki](v1) 新規
+
+- [mizuki](v1): Bang! runtime getter/setter failure analysis (analysis-only)。作業領域 analysis-getter-setter worktree。以降この名で記録する。

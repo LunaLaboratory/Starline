@@ -2,6 +2,7 @@
 
 ## Unreleased
 - 2026-10-26: [shiori](agents/list/shiori.md)(v1) Bang! runtime ClassExpression 実装 (Expr::Class variant, parser/compiler/name inference). 8 Test262 tests pass (try/for-of dstr fn-name-class). cargo test 182 green. Test262 1077 pass / 158 fail / 485 skip. clippy 14 warnings (no new).
+- 2026/10/26: [mizuki](agents/list/mizuki.md)(v1) Bang! runtime getter/setter failure analysis (analysis-only). 27 failures classified (21 parser, 6 Object.defineProperty descriptor). Report: agents/docs/getter-setter-analysis.md. No engine source changes.
 - 2026-10-12: [subaru] FusionKernel M3 Kernel A RT core: PIT-calibrated LAPIC timer 1kHz, fixed-priority preemptive scheduler with full-register context switch, 3 RT tasks with period/budget, QEMU-verified [subaru]
 - 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (projects/software/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
 - 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。projects/software/comet nested 9c6e7f0
