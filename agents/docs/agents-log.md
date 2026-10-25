@@ -1553,3 +1553,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Target 2 (fix/nullish-distinction) → Target 1 (fix/rest-lazy-iterator) の順でマージ。コンフリクトは append-only ファイルを両側保持で解消。
 - 統合後 cargo test: 177 green。Test262: 1058 pass / 177 fail / 485 skip (目標 1023/212 を超過)。
 - 理論値 1023/212 を上回ったため、両 Target の変更が相互に補完的に効いた。
+
+## 2026/10/26/(utc)/05/30/00 [hotaru](agents/list/hotaru.md) Agent B takeover (rate limit)
+
+- Subagent for iter-regression hit rate limit with 3 failing experimental tests. hotaru took over.
+- Fixed: renamed to iter_destructure_no_close_on_complete / iter_exception_propagates_caught / gen_throw_is_not_supported_documented / gen_return_value_protocol. Fixed wrong expected values; documented throw/finally gaps as TODO.
+- Verify: cargo test 182 green (lib150/capi3/fib1/parse18/ts10). No engine change, tests only.

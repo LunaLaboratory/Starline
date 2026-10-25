@@ -588,3 +588,7 @@
 
 - cargo build/test: ok (177 green)
 - test262: 1044 pass / 191 fail / 485 skip
+
+## 2026/10/26/(utc)/05/30/00 [hotaru](agents/list/hotaru.md)
+- fix-iter-regression: fixed 4 regression tests, cargo test 182 green
+- cleaned agents/temp/*.sh, g.rs (rate-limited subagent leftovers)

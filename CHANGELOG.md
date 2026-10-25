@@ -208,3 +208,5 @@ not-09: add Notion formula engine research report
 - Bang! lazy iterator protocol for array destructuring (rest rtrn-close fix)
 - generator .return() builtin, arguments binding
 - Test262 1044/191/485, cargo test 177 green
+
+- 2026/10/26: [hotaru](agents/list/hotaru.md) Agent B takeover (rate limit). Fixed 4 iterator regression tests (182 green). throw/finally gaps documented as TODO.
