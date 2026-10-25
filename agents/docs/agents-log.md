@@ -1546,3 +1546,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/26/(utc)/... [sango](v1)
 
 - lazy iterator protocol for destructuring 実装完了。4 rtrn-close テスト pass。cargo test 177 green。Test262 1044/191/485。
+
+
+## 2026/10/26/(utc)/03/00/00 [hotaru](agents/list/hotaru.md) 統合完了
+
+- Target 2 (fix/nullish-distinction) → Target 1 (fix/rest-lazy-iterator) の順でマージ。コンフリクトは append-only ファイルを両側保持で解消。
+- 統合後 cargo test: 177 green。Test262: 1058 pass / 177 fail / 485 skip (目標 1023/212 を超過)。
+- 理論値 1023/212 を上回ったため、両 Target の変更が相互に補完的に効いた。
