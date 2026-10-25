@@ -588,3 +588,4 @@
 
 - cargo build/test: ok (177 green)
 - test262: 1044 pass / 191 fail / 485 skip
+| 2026/10/26/(utc+9)/06/30/00 | shiori | analysis: ClassExpression 8 failures classified; report written agents/docs/class-expr-analysis.md | ok |

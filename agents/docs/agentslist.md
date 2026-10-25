@@ -83,3 +83,8 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/05/00/00 [sango](v1) 新規
 
 - [sango](v1): Bang! runtime lazy iterator protocol for destructuring (rest rtrn-close) 担当。作業領域 fix/rest-lazy-iterator worktree。以降この名で記録する。
+
+
+## 2026/10/26/(utc+9)/06/30/00 [shiori](v1) 新規
+
+- [shiori](v1): Bang! runtime ClassExpression 失敗の分析担当 (Agent D)。作業領域は D:\Workspace\worktree\analysis-class-expr (branch analysis/class-expr)。以降この名で記録する。

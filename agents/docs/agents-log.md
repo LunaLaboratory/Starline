@@ -1553,3 +1553,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Target 2 (fix/nullish-distinction) → Target 1 (fix/rest-lazy-iterator) の順でマージ。コンフリクトは append-only ファイルを両側保持で解消。
 - 統合後 cargo test: 177 green。Test262: 1058 pass / 177 fail / 485 skip (目標 1023/212 を超過)。
 - 理論値 1023/212 を上回ったため、両 Target の変更が相互に補完的に効いた。
+
+
+## 2026/10/26/(utc)/06/00/00 [shiori](agents/list/shiori.md) ClassExpression 分析完亁E
+
+- Agent D / worktree analysis/class-expr。ClassExpression 失敗8件を分類・根本原因分析・修正設計を gents/docs/class-expr-analysis.md に記録。エンジンソースは未変更。

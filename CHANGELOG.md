@@ -208,3 +208,4 @@ not-09: add Notion formula engine research report
 - Bang! lazy iterator protocol for array destructuring (rest rtrn-close fix)
 - generator .return() builtin, arguments binding
 - Test262 1044/191/485, cargo test 177 green
+- 2026/10/26: [shiori](agents/list/shiori.md)(v1) Bang! ClassExpression 失敗分析: 8件を分類、根本原因 (oxc->Bang 変換未対応) と修正設計 (AST/Parser/Compiler/VM) を agents/docs/class-expr-analysis.md に記録。エンジンソース未変更。
