@@ -195,3 +195,4 @@ not-09: add Notion formula engine research report
 - 2026/10/16/(utc+9)/00/45/00: [yoin](agents/list/yoin.md) Bang! 文の完了値 (eval の戻り値・if/switch/ループ/try の UpdateEmpty・finally の値破棄・finally 経由 break/continue の空値化) を実装。配列パターンの反復可能値対応・switch の fallthrough/ソース順 default/continue 委譲を修正 (無限ループとスタック破壊を解消)。配列の範囲外添字代入・new Array()/new Object()・Error 呼出形と Error.prototype.toString・Array.prototype.concat・文字列比較 (Str/StrHost 差の吸収・緩い比較・辞書順)・値無し関数の undefined 返却を実装。Test262 900→997 pass、tests 180 green。
 
 - 2026/10/26/(utc+9)/02/10/30: [hotaru](agents/list/hotaru.md) hotaru(v1) 引き継ぎセットアップ。worktree runtime へセッション移動、固有名登録、baseline 再検証 (cargo test 177 green, Test262 997/238/485)。test262.sh の reorg 由来パスバグ (2>/projects/software/null) を /dev/null に修正。
+- 2026/10/26/(utc+9)/02/48/00: [hotaru](agents/list/hotaru.md) Target 1 (rest iterable) 一部完了。materialize_iterable に一般 iterable 駆動を追加。Test262 997->1011 pass (+14), fail 238->224。10件中6件 pass、rtrn-close 4件は lazy protocol 残。

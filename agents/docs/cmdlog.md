@@ -573,3 +573,7 @@
 - cargo test (dev/bang-runtime/crates/bang-engine): 177 green (lib145/capi3/fib1/parse18/ts10)
 - wsl test262.sh: pass=997 fail=238 skip=485 (baseline confirmed)
 - fix: test262.sh redirect 2>/projects/software/null -> 2>/dev/null (reorg artifact)
+
+## 2026/10/26/(utc+9)/02/48/00 [hotaru](agents/list/hotaru.md)
+- materialize_iterable に一般 iterable 駆動 + sync_call_value を追加 (vm.rs)
+- cargo test 177 green / Test262 1011 pass / 224 fail / 485 skip (per-dir 集計)

@@ -1532,3 +1532,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 状態復旧: git log 最新 292b589 (marker: worktree repair complete) を確認、git status clean。
 - baseline 再検証予定: cargo test 180 green / Test262 997 pass / 238 fail / 485 skip (handoff 記録値)。
 - 次の着手候補 (優先度順): (1) rest iterable 10件, (2) undefined!==null 8件, (3) generator unreachable 11件, (4) getter/setter, (5) ClassExpression, (6) arguments。
+
+
+## 2026/10/26/(utc)/02/48/00 [hotaru](agents/list/hotaru.md) Target 1: rest iterable
+
+- materialize_iterable を拡張し、一般 iterable (Symbol.iterator を持つオブジェクト) を駆動して配列化する sync_call_value ヘルパを追加。
+- close-on-throw で iterator.return() を呼ぶ (best-effort)。
+- 結果: Test262 pass 997 -> 1011 (+14), fail 238 -> 224, skip 485 維持 (cargo test 177 green)。
+- 10件中 6件が pass (nrml-close-skip / lref)。残り 4件 (rtrn-close) は lazy iterator protocol (target eval 先行) が必要で未対応。

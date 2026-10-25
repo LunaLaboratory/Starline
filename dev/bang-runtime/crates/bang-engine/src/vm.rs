@@ -2071,6 +2071,46 @@ impl<H: Host> Vm<H> {
     /// - 文字列: コードポイントごとの1文字配列
     /// - generator / 内部反復子: 最後まで回して配列化 (消費する)
     /// - それ以外: そのまま (従来どおり添字アクセスで扱う)
+    /// 任意の値を同期的に呼び出す (materialize 用)。
+    /// 戻り値をスタックから取り出して返す。
+    fn sync_call_value(
+        &mut self,
+        callee: Value,
+        this: Value,
+        args: Vec<Value>,
+    ) -> Result<Value, String> {
+        let before_frames = self.frames.len();
+        match &callee {
+            Value::Builtin(b) => {
+                if b.needs_receiver() {
+                    self.invoke_method(*b, this, args)?;
+                } else {
+                    self.call_builtin(*b, args)?;
+                }
+            }
+            Value::Method(b, recv) => {
+                if *b == Builtin::GeneratorNext {
+                    if let Some(v) = self.generator_next(*recv.clone(), &args)? {
+                        self.stack.push(v);
+                    }
+                } else {
+                    self.invoke_method(*b, *recv.clone(), args)?;
+                }
+            }
+            _ => {
+                self.do_call_with_this(callee, this, args)?;
+            }
+        }
+        // フレームが積まれた場合は完了まで回す。
+        if self.frames.len() > before_frames {
+            let depth = self.frames.len();
+            if self.step_all(depth)? {
+                return Err("呼出中にフレームが空になった".into());
+            }
+        }
+        self.stack.pop().ok_or("呼出結果が積まれていない".into())
+    }
+
     fn materialize_iterable(&mut self, v: Value) -> Result<Value, String> {
         match &v {
             Value::Arr(_) => Ok(v),
@@ -2085,12 +2125,75 @@ impl<H: Host> Vm<H> {
                     .collect();
                 Ok(self.heap.alloc_arr(items))
             }
-            Value::Obj(_) => match self.gen_id_of(&v) {
-                Some(id) => {
+            Value::Obj(_) => {
+                // generator オブジェクトは最後まで駆動して配列化する。
+                if let Some(id) = self.gen_id_of(&v) {
                     let items = self.drain_generator(id)?;
-                    Ok(self.heap.alloc_arr(items))
+                    return Ok(self.heap.alloc_arr(items));
                 }
-                None => Ok(v),
+                // 一般 iterable (Symbol.iterator を持つオブジェクト) を駆動する。
+                let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
+                let factory = self.get_member(&v, &sym_key).ok();
+                if let Some(f) = factory {
+                    if !matches!(f, Value::Undefined | Value::Null) {
+                        // iterator を取得する。
+                        let iter_obj = match self.sync_call_value(f, v.clone(), Vec::new()) {
+                            Ok(x) => x,
+                            Err(e) => return Err(e),
+                        };
+                        // next を呼んで値を集める。
+                        let next_fn_key = Value::StrHost("next".to_string());
+                        let next_fn = self.get_member(&iter_obj, &next_fn_key).ok();
+                        let return_fn_key = Value::StrHost("return".to_string());
+                        let return_fn = self.get_member(&iter_obj, &return_fn_key).ok();
+                        let mut out = Vec::new();
+                        let mut closed = false;
+                        loop {
+                            let next_result = match &next_fn {
+                                Some(nf) if !matches!(nf, Value::Undefined | Value::Null) => {
+                                    self.sync_call_value(nf.clone(), iter_obj.clone(), Vec::new())
+                                }
+                                _ => {
+                                    return Err("iterator に next がない".into());
+                                }
+                            };
+                            match next_result {
+                                Ok(res) => {
+                                    // {value, done}
+                                    let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
+                                        Ok(Value::Bool(b)) => b,
+                                        _ => false,
+                                    };
+                                    if done {
+                                        break;
+                                    }
+                                    let val = self
+                                        .get_member(&res, &Value::StrHost("value".to_string()))
+                                        .unwrap_or(Value::Undefined);
+                                    out.push(val);
+                                }
+                                Err(e) => {
+                                    // 例外時: iterator を close する。
+                                    if !closed {
+                                        if let Some(rf) = &return_fn {
+                                            if !matches!(rf, Value::Undefined | Value::Null) {
+                                                let _ = self.sync_call_value(
+                                                    rf.clone(),
+                                                    iter_obj.clone(),
+                                                    Vec::new(),
+                                                );
+                                            }
+                                        }
+                                        closed = true;
+                                    }
+                                    return Err(e);
+                                }
+                            }
+                        }
+                        return Ok(self.heap.alloc_arr(out));
+                    }
+                }
+                Ok(v)
             },
             _ => Ok(v),
         }
