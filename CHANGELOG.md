@@ -196,3 +196,10 @@ not-09: add Notion formula engine research report
 
 - 2026/10/26/(utc+9)/02/10/30: [hotaru](agents/list/hotaru.md) hotaru(v1) 引き継ぎセットアップ。worktree runtime へセッション移動、固有名登録、baseline 再検証 (cargo test 177 green, Test262 997/238/485)。test262.sh の reorg 由来パスバグ (2>/projects/software/null) を /dev/null に修正。
 - 2026/10/26/(utc+9)/02/48/00: [hotaru](agents/list/hotaru.md) Target 1 (rest iterable) 一部完了。materialize_iterable に一般 iterable 駆動を追加。Test262 997->1011 pass (+14), fail 238->224。10件中6件 pass、rtrn-close 4件は lazy protocol 残。
+## 2026/10/26 [tsukimi](agents/list/tsukimi.md) — fix/nullish-distinction
+- Bang! runtime: JumpIfUndefined(usize) op 新設 (undefined のみ jump、null は jump しない)。
+- compiler.rs BindPattern::Default: JumpIfNullish -> JumpIfUndefined (destructure/param defaults)。
+- ?? と optional chaining は JumpIfNullish 維持 (null/undefined 両方 nullish)。
+- 抽象等価 == は undefined == null = true 維持、厳密等価 === は false 維持、typeof 維持。
+- Test262: 1011 -> 1025 pass / 224 -> 210 fail / 485 skip (8 target + 6 関連)、回帰 0。
+- cargo test: 177 green。

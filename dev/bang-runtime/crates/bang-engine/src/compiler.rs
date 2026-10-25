@@ -150,6 +150,7 @@ fn patch(ops: &mut [Op], targets: &[usize], target: usize) {
             | Op::JumpIfFalseKeep(t2)
             | Op::JumpIfTrueKeep(t2)
             | Op::JumpIfNullish(t2)
+            | Op::JumpIfUndefined(t2)
             | Op::PushHandler(t2) => *t2 = target,
             other => panic!("ジャンプ命令のみパッチ対象: {other:?}"),
         }
@@ -769,7 +770,7 @@ fn compile_destructure(
             // [v] -> Peek [v, v] -> nullish なら既定値へ分岐
             ops.push(Op::Peek);
             let ldef = ops.len();
-            ops.push(Op::JumpIfNullish(0));
+            ops.push(Op::JumpIfUndefined(0));
             // 定義済み: テスト用コピーを捨てる -> [v]
             ops.push(Op::Pop);
             let lend = ops.len();

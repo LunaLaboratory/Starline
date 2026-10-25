@@ -76,3 +76,7 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/02/10/30 [kaede](v6) → [hotaru](v1)
 
 - [hotaru](v1): Bang! ランタイムの Test262 改善・VM 意味論担当。kaede(v6) の引き継ぎ。作業領域は projects/software/bang-runtime/ (worktree runtime)。以降この名で記録する。
+
+## 2026/10/26/(utc+9)/04/00/00 [hotaru](v1) → [tsukimi](v1)
+
+- [tsukimi](v1): Bang! ランタイム nullish 区別担当 (Agent B)。worktree fix-nullish-distinction、ブランチ fix/nullish-distinction。JumpIfUndefined 新設、BindPattern::Default を JumpIfUndefined に変更。Test262 1025 pass / 210 fail / 485 skip、cargo test 177 green。以降この名で記録する。

@@ -577,3 +577,10 @@
 ## 2026/10/26/(utc+9)/02/48/00 [hotaru](agents/list/hotaru.md)
 - materialize_iterable に一般 iterable 駆動 + sync_call_value を追加 (vm.rs)
 - cargo test 177 green / Test262 1011 pass / 224 fail / 485 skip (per-dir 集計)
+
+## 2026/10/26/(utc+9)/04/00/00 [tsukimi](agents/list/tsukimi.md)
+- worktree: fix-nullish-distinction (branch fix/nullish-distinction), base commit 1ebc3d1
+- edit: vm.rs Op enum +JumpIfUndefined(usize); jump_target_mut +JumpIfUndefined; dispatch block added (Undefined only)
+- edit: compiler.rs jump_target_mut match +JumpIfUndefined; BindPattern::Default: JumpIfNullish -> JumpIfUndefined
+- kept: ?? and optional chaining still JumpIfNullish; loose/strict equality and typeof unchanged
+- verify: cargo test 177 green (lib145/capi3/fib1/parse18/ts10); Test262 1025 pass / 210 fail / 485 skip (base 1011/224/485); 8 target tests now pass; 0 regressions
