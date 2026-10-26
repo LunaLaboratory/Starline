@@ -117,3 +117,8 @@ untime)。以降この名で記録する。
 ## 2026/10/27/(utc+9)/01/00/00 [hotaru](v1) -> [kuro](v1)
 
 - [kuro](v1): Bang! Runtime ClassExpression heritage 実装担当 (Phase 6B)。worktree fix-class-heritage。共通 lowering、heritage evaluation, Derived.prototype.__proto__ = Base.prototype。Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。以降この名で記録する。
+
+## 2026/10/27/(utc+9)/02/00/00 [yomogi](v1) 新規
+
+- [yomogi](v1): Bang! Runtime Phase 6C (class methods/accessors) design-only. Worktree analysis/class-6c-design. 以降この名で記録する。
+

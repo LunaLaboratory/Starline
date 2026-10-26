@@ -1,154 +1,155 @@
-# CHANGELOG
+﻿# CHANGELOG
 
 ## Unreleased
-- 2026-10-26: [shiori](agents/list/shiori.md)(v1) Bang! runtime ClassExpression 実装 (Expr::Class variant, parser/compiler/name inference). 8 Test262 tests pass (try/for-of dstr fn-name-class). cargo test 182 green. Test262 1077 pass / 158 fail / 485 skip. clippy 14 warnings (no new).
+- 2026/10/27: [yomogi](agents/list/yomogi.md)(v1) Bang! runtime Phase 6C design-only (class methods/accessors). Docs: agents/docs/class-6c-design.md, agents/docs/class-6c-test-plan.md (24+ cases). No engine source changes. Open questions in design §13.
+- 2026-10-26: [shiori](agents/list/shiori.md)(v1) Bang! runtime ClassExpression 螳溯｣・(Expr::Class variant, parser/compiler/name inference). 8 Test262 tests pass (try/for-of dstr fn-name-class). cargo test 182 green. Test262 1077 pass / 158 fail / 485 skip. clippy 14 warnings (no new).
 - 2026/10/26: [mizuki](agents/list/mizuki.md)(v1) Bang! runtime getter/setter failure analysis (analysis-only). 27 failures classified (21 parser, 6 Object.defineProperty descriptor). Report: agents/docs/getter-setter-analysis.md. No engine source changes.
 - 2026-10-12: [subaru] FusionKernel M3 Kernel A RT core: PIT-calibrated LAPIC timer 1kHz, fixed-priority preemptive scheduler with full-register context switch, 3 RT tasks with period/budget, QEMU-verified [subaru]
-- 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 実装完了 (projects/software/comet nested commit bc7765f)。ジャーナリング+エクステント・固定 inode テーブル・ビットマップ空き管理・A/B 二重化スーパーブロック。クラッシュ後リプレイ復旧を統合テストで検証。併せて inode の nlink/size フィールド重複バグ (UFMS/UAFS 両方) と UAFS のリソースリーク 2 件を修正。cargo test 111/111 通過・警告0
-- 2026-10-11: [koyoi](v1) slash m3 完了: executor (builtins 24種・外部コマンド・逐次パイプライン・リダイレクト・関数・終了コード 127/126) + glob + CLI。WSL cargo test 118/118・clippy clean。projects/software/comet nested 9c6e7f0
-- 2026/10/11: [akebono](agents/list/akebono.md)(v1) RPi 保守担当としてセッション開始。既定IP 192.168.0.14 は不達で、有線 192.168.0.0/24 とホットスポット 192.168.137.0/24 をTCP走査 (12,954目標) しても RPi を発見できず。mDNS/名前解決も失敗。ssh 未接続・ユーザー確認待ち <!-- MARKER-AKEBONO-START-01 -->
-- 2026-10-11: [tsukikage](v1) catalog §1 (コーディングエージェント 6 件) の解析 W1 が完遂。reports/01〜06 を commit。サブエージェントはレート制限で使用不可のため Supervisor 自解析。推奨比較試験 3 件 = OpenHands + Codex CLI + OpenCode。Aider は本体不適用。worktree loss で未 commit 4 レポートを喪失し再作成 (misslog 記録) <!-- MARKER-TSUKIKAGE-W1DONE-04 -->
-- 2026-10-10: [koyoi](v1) slash m2 完了: 値モデル(8型)・算術評価(短絡)・展開エンジン(変数/位置パラ/引用/IFS分割)・データリテラル。WSL cargo test 93/93・clippy clean。projects/software/comet nested fc4678b
-- 2026-10-10: [akatsuki](agents/list/akatsuki.md)(v1) L2-01 tree-sitter の R (解析・評価) と S (セキュリティ) を Supervisor 直接作成し受入。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD 更新。さらに動作中サブエージェントの部分成果 (tsmini/llvmmini) を外部掃去から保護するため snapshot commit。wave-1 は初回18体同時起動が rate limit で全滅 → 2体/波の再派遣 + R/S の Supervisor 直接実施に戦略変更 <!-- MARKER-AKATSUKI-W1 -->
-- 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5体目) として新規セッション開始。作業領域は `projects/software/oss5/` (tsukikage=agents/oss・akatsuki=projects/software/oss2・shinonome=projects/software/oss3・kagerou=projects/software/oss4 と非干渉)。自己紹介・agentslist登録・専用記憶初期化・`projects/software/oss5/PLAN.md` 作成。ユーザー指示によりこのターンはいったん待機 (派遣保留)。commit は自領域ファイルのみ (共有ログの他者未commit行は unstaged のまま)
-- 2026-10-10: [subaru] FusionKernel/HARU 実装開始 (M1)。projects/software/comet/fusion にワークスペース (fusion-abi/haru/fusion-control)・multiboot2→長モード起動・GRUB2+QEMUでUARTブート検証OK。specは fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 準拠 [subaru]
-- 2026-10-10: [tsukikage](v1) LunaLabs 大量並列運用計画を親方針として採択。PLAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR を整備。READY 6件をスコアリング (投入はユーザー待機により保留) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
-- 2026-10-10: [tsukikage](v1) Supervisor として新規セッション開始。自己紹介・agentslist登録・専用記憶を作成し、並列派遣規約 (agents/oss/PLAN.md・DISPATCH.md) を整備。対象選定はユーザー確認待ち
+- 2026-10-11: [suisei](agents/list/suisei.md)(v1) UAFS (UniverseAstraFileSystem) 螳溯｣・ｮ御ｺ・(projects/software/comet nested commit bc7765f)縲ゅず繝｣繝ｼ繝翫Μ繝ｳ繧ｰ+繧ｨ繧ｯ繧ｹ繝・Φ繝医・蝗ｺ螳・inode 繝・・繝悶Ν繝ｻ繝薙ャ繝医・繝・・遨ｺ縺咲ｮ｡逅・・A/B 莠碁㍾蛹悶せ繝ｼ繝代・繝悶Ο繝・け縲ゅけ繝ｩ繝・す繝･蠕後Μ繝励Ξ繧､蠕ｩ譌ｧ繧堤ｵｱ蜷医ユ繧ｹ繝医〒讀懆ｨｼ縲ゆｽｵ縺帙※ inode 縺ｮ nlink/size 繝輔ぅ繝ｼ繝ｫ繝蛾㍾隍・ヰ繧ｰ (UFMS/UAFS 荳｡譁ｹ) 縺ｨ UAFS 縺ｮ繝ｪ繧ｽ繝ｼ繧ｹ繝ｪ繝ｼ繧ｯ 2 莉ｶ繧剃ｿｮ豁｣縲Ｄargo test 111/111 騾夐℃繝ｻ隴ｦ蜻・
+- 2026-10-11: [koyoi](v1) slash m3 螳御ｺ・ executor (builtins 24遞ｮ繝ｻ螟夜Κ繧ｳ繝槭Φ繝峨・騾先ｬ｡繝代う繝励Λ繧､繝ｳ繝ｻ繝ｪ繝繧､繝ｬ繧ｯ繝医・髢｢謨ｰ繝ｻ邨ゆｺ・さ繝ｼ繝・127/126) + glob + CLI縲８SL cargo test 118/118繝ｻclippy clean縲Ｑrojects/software/comet nested 9c6e7f0
+- 2026/10/11: [akebono](agents/list/akebono.md)(v1) RPi 菫晏ｮ域球蠖薙→縺励※繧ｻ繝・す繝ｧ繝ｳ髢句ｧ九よ里螳唔P 192.168.0.14 縺ｯ荳埼＃縺ｧ縲∵怏邱・192.168.0.0/24 縺ｨ繝帙ャ繝医せ繝昴ャ繝・192.168.137.0/24 繧探CP襍ｰ譟ｻ (12,954逶ｮ讓・ 縺励※繧・RPi 繧堤匱隕九〒縺阪★縲ＮDNS/蜷榊燕隗｣豎ｺ繧ょ､ｱ謨励Ｔsh 譛ｪ謗･邯壹・繝ｦ繝ｼ繧ｶ繝ｼ遒ｺ隱榊ｾ・■ <!-- MARKER-AKEBONO-START-01 -->
+- 2026-10-11: [tsukikage](v1) catalog ﾂｧ1 (繧ｳ繝ｼ繝・ぅ繝ｳ繧ｰ繧ｨ繝ｼ繧ｸ繧ｧ繝ｳ繝・6 莉ｶ) 縺ｮ隗｣譫・W1 縺悟ｮ碁≠縲Ｓeports/01縲・6 繧・commit縲ゅし繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝医・繝ｬ繝ｼ繝亥宛髯舌〒菴ｿ逕ｨ荳榊庄縺ｮ縺溘ａ Supervisor 閾ｪ隗｣譫舌よ耳螂ｨ豈碑ｼ・ｩｦ鬨・3 莉ｶ = OpenHands + Codex CLI + OpenCode縲・ider 縺ｯ譛ｬ菴謎ｸ埼←逕ｨ縲Ｘorktree loss 縺ｧ譛ｪ commit 4 繝ｬ繝昴・繝医ｒ蝟ｪ螟ｱ縺怜・菴懈・ (misslog 險倬鹸) <!-- MARKER-TSUKIKAGE-W1DONE-04 -->
+- 2026-10-10: [koyoi](v1) slash m2 螳御ｺ・ 蛟､繝｢繝・Ν(8蝙・繝ｻ邂苓｡楢ｩ穂ｾ｡(遏ｭ邨｡)繝ｻ螻暮幕繧ｨ繝ｳ繧ｸ繝ｳ(螟画焚/菴咲ｽｮ繝代Λ/蠑慕畑/IFS蛻・牡)繝ｻ繝・・繧ｿ繝ｪ繝・Λ繝ｫ縲８SL cargo test 93/93繝ｻclippy clean縲Ｑrojects/software/comet nested fc4678b
+- 2026-10-10: [akatsuki](agents/list/akatsuki.md)(v1) L2-01 tree-sitter 縺ｮ R (隗｣譫舌・隧穂ｾ｡) 縺ｨ S (繧ｻ繧ｭ繝･繝ｪ繝・ぅ) 繧・Supervisor 逶ｴ謗･菴懈・縺怜女蜈･縲０SS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD 譖ｴ譁ｰ縲ゅ＆繧峨↓蜍穂ｽ應ｸｭ繧ｵ繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝医・驛ｨ蛻・・譫・(tsmini/llvmmini) 繧貞､夜Κ謗・悉縺九ｉ菫晁ｭｷ縺吶ｋ縺溘ａ snapshot commit縲Ｘave-1 縺ｯ蛻晏屓18菴灘酔譎りｵｷ蜍輔′ rate limit 縺ｧ蜈ｨ貊・竊・2菴・豕｢縺ｮ蜀肴ｴｾ驕｣ + R/S 縺ｮ Supervisor 逶ｴ謗･螳滓命縺ｫ謌ｦ逡･螟画峩 <!-- MARKER-AKATSUKI-W1 -->
+- 2026-10-10: [asagiri](agents/list/asagiri.md)(v1) Supervisor (5菴鍋岼) 縺ｨ縺励※譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ九ゆｽ懈･ｭ鬆伜沺縺ｯ `projects/software/oss5/` (tsukikage=agents/oss繝ｻakatsuki=projects/software/oss2繝ｻshinonome=projects/software/oss3繝ｻkagerou=projects/software/oss4 縺ｨ髱槫ｹｲ貂・縲り・蟾ｱ邏ｹ莉九・agentslist逋ｻ骭ｲ繝ｻ蟆ら畑險俶・蛻晄悄蛹悶・`projects/software/oss5/PLAN.md` 菴懈・縲ゅΘ繝ｼ繧ｶ繝ｼ謖・､ｺ縺ｫ繧医ｊ縺薙・繧ｿ繝ｼ繝ｳ縺ｯ縺・▲縺溘ｓ蠕・ｩ・(豢ｾ驕｣菫晉蕗)縲Ｄommit 縺ｯ閾ｪ鬆伜沺繝輔ぃ繧､繝ｫ縺ｮ縺ｿ (蜈ｱ譛峨Ο繧ｰ縺ｮ莉冶・悴commit陦後・ unstaged 縺ｮ縺ｾ縺ｾ)
+- 2026-10-10: [subaru] FusionKernel/HARU 螳溯｣・幕蟋・(M1)縲Ｑrojects/software/comet/fusion 縺ｫ繝ｯ繝ｼ繧ｯ繧ｹ繝壹・繧ｹ (fusion-abi/haru/fusion-control)繝ｻmultiboot2竊帝聞繝｢繝ｼ繝芽ｵｷ蜍輔・GRUB2+QEMU縺ｧUART繝悶・繝域､懆ｨｼOK縲Ｔpec縺ｯ fusion v0.1 draft/AMP v0.1/A-Core Isolation/HAL ABI v0.1 貅匁侠 [subaru]
+- 2026-10-10: [tsukikage](v1) LunaLabs 螟ｧ驥丈ｸｦ蛻鈴°逕ｨ險育判繧定ｦｪ譁ｹ驥昴→縺励※謗｡謚槭１LAN/DISPATCH/TASK-BOARD/OSS-REGISTER/REPO-REGISTER/DAILY-REPORT/ACCEPTANCE-LOG/ADR 繧呈紛蛯吶３EADY 6莉ｶ繧偵せ繧ｳ繧｢繝ｪ繝ｳ繧ｰ (謚募・縺ｯ繝ｦ繝ｼ繧ｶ繝ｼ蠕・ｩ溘↓繧医ｊ菫晉蕗) <!-- MARKER-TSUKIKAGE-LUNA-04 -->
+- 2026-10-10: [tsukikage](v1) Supervisor 縺ｨ縺励※譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ九り・蟾ｱ邏ｹ莉九・agentslist逋ｻ骭ｲ繝ｻ蟆ら畑險俶・繧剃ｽ懈・縺励∽ｸｦ蛻玲ｴｾ驕｣隕冗ｴ・(agents/oss/PLAN.md繝ｻDISPATCH.md) 繧呈紛蛯吶ょｯｾ雎｡驕ｸ螳壹・繝ｦ繝ｼ繧ｶ繝ｼ遒ｺ隱榊ｾ・■
 
-- 2026-10-10: [koyoi](v1) slash m1 完了: lexer/AST/parser (位置付き構文エラー)。WSL cargo test 43/43・clippy clean。projects/software/comet nested 1f95f0f
-- 2026-10-10: [koyoi](v1) セッション開始。Slashシェル実装担当として自己紹介・専用記憶を作成しagentslistに登録
-- 2026-10-08: [nekomakura_adminuser] リポジトリ再編: `agents/`→`.agents/`、`skills/`→`.agents/skills/`、`projects/software/runtime/`→`projects/software/bang-runtime/`、`projects/software/lang/`→`projects/software/lang-language/`、`projects/software/cometos/`新設 (comet.md)、`projects/software/lang-language/core/prelude.lang` 追加。AGENTS.mdのパス規約を新パスに更新 [natsune記録]
-- 2026-10-08: [hirune] Obsidian保管庫AliceとMCP接続 (obsidian-mcp@2、vault id=alice)。`.agents/skills/obsidian/SKILL.md` を作成。設定反映には再起動が必要
-- 2026-10-08: [hirune] AGENTS.mdにObsidian節追加。md記述規約を協議開始
-- 2026-10-08: [hirune] mdlog/userlog/.trash新設、厳格運用をskill・AGENTSに反映
-- 2026-10-09: [hirune] md記述規約4件確定、obsidian-md skill作成
-- 2026-10-10: [hirune] tools短縮ディスパッチャ(ag.py+registry.json)新設
-- 2026-10-10: [hirune] agents/tools→.agents/tools移行、tools.cmd新設
-- 2026-10-10: [hirune] tools commit/grep/read/wsl追加
-- 2026-10-10: [hirune] CAPS v01・CLI採択
-- 2026-10-10: [hirune] Slash方針採択(handoff文書を正本扱い)
-- 2026-10-10: [hirune] FS草案採択(UFMS/UAFS分離)
-- 2026-10-10: [hirune] 保留項目処理(Asteroid/proxy/desktop/Go使用可・WSL/Guardian)
-- 2026-10-10: [hirune] Obsidian機能採用・memory空間・tools memory追加
-- 2026-10-10: [hirune] AGENTS.md刷新(実機stale修正・nested注意・シェル注意)
-- 2026-10-10: [hirune] 秘密memory使用法をAGENTSに追記
-- 2026-10-10: [hirune] agents/list自己紹介・初期セットアップ規則追加
-- 2026-10-10: [hirune] 新機能解説・風習明文化をAGENTS追加
-- 2026-10-10: [hirune] サブエージェント監査実施、audit-01.md作成
-- 2026-10-10: [hirune] 新toolsで実務検証、rpi-exec旧パス修正
-- 2026-10-10: [hirune] tools commitにlog表示を内包
-- 2026-10-09: [hirune] projects/software/cometに資料3件(requirements/research/workflow)作成
-- 2026-10-09: [hirune] CometOS命名確定・UwU IF案起草 (projects/software/comet nested)
-- 2026-10-08: internet/ Phase 2 AP起動検証。ap0仮想I/F方式でhostapd起動 (AP-ENABLED・ch11・WPA2-PSK)。`internet/AccessPoint/PLAN.md` v0.1を作成
-- 2026-10-09: internet/ iPhone実機テスト成功 (L2+L3)。DHCP払い出し・ping 3/3応答。Phase 2の手動接続テスト達成
-- 2026-10-09: internet/ Phase 3ルール基盤を適用 (ip_forward・nft NAT+forward・ap_isolate)。残りはIPv6ブロック・E2E検証
-- 2026-10-10: internet/ Phase 3残件を処理 (IPv6無効化・ch追従スクリプト)。残りは同時稼働E2E・2端末実証・未決3件
-- 2026-10-10: internet/ DNS m1完了。RPiにrustup導入・dnsdをscaffold・cargo test 5/5・live query検証。`internet/DomainNetworkService/PLAN.md` v0.1を作成
-- 2026-10-10: internet/ 2サブネット移行完了・DNS m2完了 (internal権威・admin→.50・test 9/9)
-- 2026-10-10: internet/ DNS m3完了 (転送・test 7/7・live実応答確認)
-- 2026-10-10: internet/ dnsdを本番配置 (10.10.10.10:53・unit active・RPiから検証済み)
-- 2026-10-10: internet/ 新subnetでiPhone E2E成功 (DHCP・DNS・ping)
-- 2026-10-10: management/webui m1構築 (Next.js 14.2.35)。localでbuild+Playwright目視→RPiでalice-webui unitとして実運用開始
-- 2026-10-10: webuiにsidebar-08を追加しAlice用に置換。local目視→RPi反映し同一表示を確認
-- 2026-10-10: webuiをSPA化 (/転送・#/リンク・タブ連動)。local目視→RPi移植し表示を確認
-- 2026-10-10: webuiを10.10.10.50:3100にbind・netplanでap0アドレスを永続化
-- 2026-10-07: [hirune] spec-os.md作成(ユーザーOS計画)。Web系は再保留
-- 2026-10-07: internet/ Phase 1基盤導入。hostapd 2:2.10-21ubuntu0.4 をRPI実機にapt導入 (serviceはmasked/inactive、APは起動しない)。iw/rfkill/nftables/wpasupplicantは導入済みを確認、brcmfmac firmwareも正常のためドライバ導入不要
-- 2026-10-07: internet/ 上流STA接続を確立 (wlan0: 192.168.137.124/24・ch11・-46dBm)。上流実測192.168.137.0/24。`internet/Station/PLAN.md` v0.1を作成
-- 2026-10-07: internet/PLAN.md v0.3。AP網サブネット=10.10.10.0/24に確定、IoT方針=firmware変更で全端末L7対応に確定。§6.2の平文passphraseを削除 (misslog報告済み)
-- 2026-10-06: [tsukuyomi](v1) 新規開始。`internet/` (LAN=STA+AP/DHCP/NAT と DNS) の実装担当
-- 2026-10-06: internet/PLAN.md v0.1 作成 (Phase 0-7・実機調査記録・未決5件)。許可バイナリ台帳に hostapd/wpa_supplicant/iw/rfkill を追記
-- 2026-10-04: AGENTS.mdに運用制約を追加 (cmdlog記録、不可逆変更禁止、確認優先、skills/agents-log/MEMORY運用、1ターン1commit、CHANGELOG記録)
-- 2026-10-04: ローカルskill追加 agent-chat/commit/memory/debugging、README/LISENCEをadd (空ファイル確認済み)
-- 2026-10-04: upstream skill導入 anthropics19件+mattpocock37件をskills/upstreamにvendor、skillsmp5件を選定(参照のみ)
-- 2026-10-04: agents領域を割当 (temp/docs/tools)、docsからagents/docsへ移行、AGENTSとlocal skillのパス更新
-- 2026-10-04: 環境再確認をAGENTS/MEMORYに記録、定型ツール agents/tools/rpi-exec.py 作成
-- 2026-10-04: 旧docs/3件の削除をステージし移行完了
-- 2026-10-04: testerにsudo付与確認、AGENTSにsudo厳格制御とミス報告規定を追加
-- 2026-10-05: タイムスタンプ形式をyyyy/mm/dd/(utc)/hh/mm/ssに統一、check-encoding.py作成、文字化け3件を復旧
-- 2026-10-05: check-encoding.pyのcp932出力落ち・自己検出を修正
-- 2026-10-05: エージェント固有名制度を追加、[main](v1)→[hirune](v2)を登録
-- 2026-10-05: 技術スタック決定 (C++/Go/Rust/TS) をMEMORYに記録
-- 2026-10-05: NW/Web要件(STA+AP同時・NAT隠蔽・DNS強制cache・Next.js/Astro・sign認証・/management・/storage)をMEMORYに記録
-- 2026-10-05: 要件追補(STA制約許容・Ethernet管理専用・DNS全面仲介・nekomakura.space+CF Tunnel・全自作・shm共有)をMEMORYに記録
-- 2026-10-05: 許可バイナリ台帳新設(cloudflared)、要件追補2(同名内外ドメイン・expressway supervisor・外部利用可・Rust DNS・storage quota)をMEMORYに記録
-- 2026-10-05: spec群5件を書き出し、サブエージェント監査2件実施、指摘の自担当分を修正
-- 2026-10-05: DoH多層対策・DHCP自作・Rust shmコネクタをspec/MEMORYに記録
-- 2026-10-05: 内部DNS=10.10.10.10確定、canary検証・UX影響整理を記録
-- 2026-10-05: DNS例外到達・IPv6 block・DNSSEC自前検証を記録
-- 2026-10-05: PTR拒否・cache階層・不達時fallbackを記録
-- 2026-10-06: spec-observability.md 作成(ログ・監視)、/management/webui をspec，反映
-- 2026-10-06: handoff-wifi.md 作成、WiFi実装を別セッションへ引継ぎ。本セッションは意思決定・仕様策定に専念
-- 2026-10-06: spec-decisions.md (決定済集約) と spec-open.md (未決定清单) を作成。overview から参照
-- 2026-10-06: research-notes.md 作成 (napi-rs推奨・ap0方式)、spec-open/spec-overview から参照
-- 2026-10-06: [hirune] 決定反映: napi-rs/LAN系バイナリ例外許可、GPIO=ports/gpio、AP隔離最強、cache週2回+統計自動化、Go保留、sign保留
-- 2026-10-05: [hirune](v2)→[suzune](v3)引継ぎ、lang構築開始。`projects/software/lang/PLAN.md` 草案v0.1作成
-- 2026-10-05: lang方針確定 (C-like/静的型/Rust→セルフホスト/print例) をPLAN.mdに反映
-- 2026-10-05: 書きやすさ方針の提案をPLAN v0.2に追記
-- 2026-10-05: 構文ベース比較 (C/Rust/TS/Python) をPLANに追加、推奨=C骨格+Rust安全装置
-- 2026-10-05: 独自構文の検討をPLANに追記 (C骨格案はフォールバック)
-- 2026-10-05: 構文三軸確定・Bend調査、独自機能 (laws・自動並列) をPLAN `9.` に記録
-- 2026-10-05: 構文たたき台 `projects/software/lang/SYNTAX.md` 草案v0.1作成
-- 2026-10-05: 参照・ポインタ表記を確定 (`&T`/`&mut T`/`ptr T`/`p^`)
-- 2026-10-05: 言語名Citrus・構文5項目確定をSYNTAX草案v0.2に記録
-- 2026-10-05: 根幹9項目確定 (所有権・LLVM・par・Result・parser等) をSYNTAX v0.3・PLANに記録
-- 2026-10-05: AGENTS制約12追加 (長期実装の継続方式)。citrusc着手: lexer完成・test8件通過
-- 2026-10-05: citrusc parser完成 (AST+再帰下降/Pratt)・test15件通過・build警告なし
-- 2026-10-05: citrusc checker完成 (型・所有権・借用)・test25件通過・example4件check通過
-- 2026-10-05: 言語名Citrus→Langに改名 (langc・.lang・Lang IRに統一)
-- 2026-10-05: Lang IR・実行器完成・test34件通過・`--run`で4例実行
-- 2026-10-05: codegen完成 (LLVM IRテキスト)・test40件通過・`--emit-llvm`で4例出力
-- 2026-10-05: runtime・--build連携完成・test41件通過 (clang導入は確認待ち)
-- 2026-10-05: ネイティブE2E達成 (llvmlite検証・WSL実行・4例一致)
-- 2026-10-05: fmt完成 (`--fmt`・正規形・冪等)・test46件通過
-- 2026-10-05: law静的検査完成 (定数畳み込み・消去・条件表示)・test48件通過
-- 2026-10-05: SPEC初版・fib例・codegen修正・test49件通過・5例ネイティブ一致
-- 2026-10-05: 耐性テスト・ARM64 object検証・test52件通過
-- 2026-10-05: print拡張 (構造体・Resultネイティブ表示)・6例interp/ネイティブ一致
-- 2026-10-06: LangテストをWSL内標準化 (rustup 1.99.0・llvmlite 0.50.0・gcc 13.3)。`agents/tools/lang-wsl-e2e.sh` 追加、AGENTS環境節更新
-- 2026-10-05: [natsune](v4) セッション開始。projects/software/runtime でRust+GoによるJS・TSランタイム構築を担当 (要件確認中)
-- 2026-10-05: 要件確定 (language.md準拠・JS先行・ES2022→最新ES・初期目標=JS基礎構文動作・PLAN整理後に実装)。`projects/software/runtime/PLAN.md` v0.1を作成、確認事項8件を提示
-- 2026-10-05: 確認事項8件の回答受領。Bang!/bang・C ABI・最初からVM・Mark-Sweep・既存crate+Bang内部AST・TS独自・Test262段階必須・WSL/Ubuntu最優先。PLAN v0.2・ES2022.md・SPEC.md草案を作成
-- 2026-10-06: Phase 1着手。WSLにRust1.99.0+Go1.27.0をuser-local導入、bang-engine scaffold・AST変換層実装、cargo test 3/3通過
-- 2026-10-06: target/誤コミットをmisslog報告、.gitignore+rm --cachedで復旧
-- 2026-10-06: Phase 2最小実装 (Mark-Sweep GC/compiler/値スタックVM/Hostトレイト)、cargo test 6/6通過
-- 2026-10-06: Phase 3最小実装 (C ABI capi.rs + Go bang-host cgo)、`bang run hello.js`→3、cargo test 6/6
-- 2026-10-06: Phase 4着手: if/else・while・break/continue・関数宣言/再帰・代入・論理短絡・レキシカルスコープを実装。cargo test 24/24、Rust/Go両経路E2E一致。scripts/ (test.sh, e2e.sh) とREADMEを追加
-- 2026-10-06: Phase 4続: for/for-in/switch・配列/オブジェクト/テンプレートリテラル・===/typeof/単項演算・Array/String組み込みを実装。cargo test 45/45、examples/objects.js で両経路一致
-- 2026-10-06: Phase 4続2: 例外処理(throw/try-catch)・関数式/アロー関数・Math/Array/String組み込み拡張を実装。scripts/spec.sh (ローカル回帰) と scripts/test262.sh (Test262段階導入の土台) を追加
-- 2026-10-06: Phase 5着手: TS独自実装 (型注釈/interface/type alias/as/非NULL/ジェネリク消去) + for-of + 三項演算子。test262 を clone しベースライン (12 pass/1708 fail) を記録。cargo test 65/65
-- 2026-10-07: Phase 5続: TS enum (自動採番+逆引き) と `??`/`?.`/`?.()` を実装。オブジェクトの未定義プロパティをJS仕様どおり undefined に修正、Go側は `go build -a` 必須と判明。arm64-check.sh を追加 (aarch64 check 通過)。cargo test 77/77
-- 2026-10-07: Phase 2強化: GC自動トリガー (128alloc毎) と循環参照テストを追加、`run_file --dump-bc` でバイトコード可観測。cargo test 76/76
-- 2026-10-06: [haru](v1) 新規セッション開始 (RPIメンテナンス担当)。agentslist/agents-log/cmdlogに登録
-- 2026-10-06: par意味論をユーザー確定として記録 (キャプチャ=&T許可/&mut禁止・副作用は証明不能時順次フォールバック・4段階判定・スレッドプールruntime)
-- 2026-10-06: par CPU並列 v0.2 Phase 1 (スレッドプールruntime・本体引き上げ・キャプチャ時逐次フォールバック) + checkerループ変数型確定修正、test54/54
-- 2026-10-06: par CPU並列 v0.2 Phase 2 (ctx でキャプチャ渡し・共有参照/Copy型は並列化・&mut は逐次フォールバック) + 型定義出力位置修正、test56/56
-- 2026-10-06: par v0.2 Phase 3 — 効果解析 (`src/effect.rs`, 効果6分類) による並列安全性ゲート、`LANG_PAR_TRACE` で判定可視化。加えて codegen の参照転送時の多重 deref (segfault) と interpreter の不透明 deref (変更消失) を修正、回帰テスト4件追加。cargo test 69/69、ネイティブE2E 全7例 ALL OK。
-- 2026-10-06: [haru](v1) firefox snap 文字化けを解消。原因はsnapdのmount specにホストフォントbindが不在 (snap install時のIsDirectoryゲート)。firefox snapを再インストールしmount spec再生成、snap内 fc-list:lang=ja が0件→81件に。`rpi-exec.py` に `--stdin` とcp932出力対策を追加
-- 2026-10-06: par cost model (Phase 4) を保留し、次の順序を enum + match に決定。PLAN に実装順序節と §10.0 参照モデル (言語レベルの確定事項) を追加、SPEC §11 に列挙型・match の未決 questions を展開。
-- 2026-10-06: 列挙型/match の仕様を確定 (SPEC §3 EBNF・§4 型・§6.1 新規)。payload付きADT・型パラメータ対応・tag+inline union・直接再帰禁止/Box で間接化・match は式 (enum/bool/整数)・網羅と到達不能 arm はともにコンパイル時 error (Pattern matrix)・所有権は既存 move/borrow に統一。SPEC §11 の未決項目を解決済みへ。
-- 2026-10-06: enum + match の構文細目を確定 (SPEC §6.1)。arm 内束縛は arm 単位スコープ、全 arm の型統一、構築は `Shape.Circle(...)` と修飾し pattern は `Circle(...)` と修飾しない、arm は改行区切り、`Option[T]` を v0.2 に採用 (stdlib 側の型)。SPEC §4 の Option も v0.2 正式に更新。enum + match の仕様が閉じた。
-- 2026-10-06: `Result[T,E]` を特殊組込み型にせず通常 ADT として再定義する方針を確定 (SPEC §6.1)。`?` は専用 `Propagate` を保持したまま Result ADT の上に構築 (意味は match と同値)、v0.2 では Result[T,E] にのみ許可。`Option[T]` も同一 ADT 機構・同一 representation。実装は Phase A-F の段階移行 (enum基盤→generic→Result登録→?接続→旧Result撤去→全回帰)。
-- 2026-10-07: enum Phase A-1 — フロントエンド (lexer の enum/match/=>、AST の EnumDef/Pattern/Match、parser の enum 宣言・match 式・pattern、fmt 対応)。parser/lexer テスト7件追加、cargo test 76/76、E2E 全7例 ALL OK。意味論 (checker/IR/interp/codegen) は Phase A-2/A-3。下流には予告付き error stub。
-- 2026-10-07: enum Phase A-2a — checker (SemTy::Enum・enums 表・構築3形式の検査・match 検査 with pattern coverage・arm 型統一・move 記録・match &x の deref と借用越し束縛制限)。テスト9件追加、cargo test 85/85、E2E 全7例 ALL OK。IR lowering は A-2b。既存の二重 move 検出漏れを SPEC §11.8 に記録 (v0.2 では見送り)。
+- 2026-10-10: [koyoi](v1) slash m1 螳御ｺ・ lexer/AST/parser (菴咲ｽｮ莉倥″讒区枚繧ｨ繝ｩ繝ｼ)縲８SL cargo test 43/43繝ｻclippy clean縲Ｑrojects/software/comet nested 1f95f0f
+- 2026-10-10: [koyoi](v1) 繧ｻ繝・す繝ｧ繝ｳ髢句ｧ九４lash繧ｷ繧ｧ繝ｫ螳溯｣・球蠖薙→縺励※閾ｪ蟾ｱ邏ｹ莉九・蟆ら畑險俶・繧剃ｽ懈・縺預gentslist縺ｫ逋ｻ骭ｲ
+- 2026-10-08: [nekomakura_adminuser] 繝ｪ繝昴ず繝医Μ蜀咲ｷｨ: `agents/`竊蛋.agents/`縲～skills/`竊蛋.agents/skills/`縲～projects/software/runtime/`竊蛋projects/software/bang-runtime/`縲～projects/software/lang/`竊蛋projects/software/lang-language/`縲～projects/software/cometos/`譁ｰ險ｭ (comet.md)縲～projects/software/lang-language/core/prelude.lang` 霑ｽ蜉縲・GENTS.md縺ｮ繝代せ隕冗ｴ・ｒ譁ｰ繝代せ縺ｫ譖ｴ譁ｰ [natsune險倬鹸]
+- 2026-10-08: [hirune] Obsidian菫晉ｮ｡蠎ｫAlice縺ｨMCP謗･邯・(obsidian-mcp@2縲」ault id=alice)縲Ａ.agents/skills/obsidian/SKILL.md` 繧剃ｽ懈・縲りｨｭ螳壼渚譏縺ｫ縺ｯ蜀崎ｵｷ蜍輔′蠢・ｦ・
+- 2026-10-08: [hirune] AGENTS.md縺ｫObsidian遽霑ｽ蜉縲Ｎd險倩ｿｰ隕冗ｴ・ｒ蜊碑ｭｰ髢句ｧ・
+- 2026-10-08: [hirune] mdlog/userlog/.trash譁ｰ險ｭ縲∝宍譬ｼ驕狗畑繧痴kill繝ｻAGENTS縺ｫ蜿肴丐
+- 2026-10-09: [hirune] md險倩ｿｰ隕冗ｴ・莉ｶ遒ｺ螳壹｛bsidian-md skill菴懈・
+- 2026-10-10: [hirune] tools遏ｭ邵ｮ繝・ぅ繧ｹ繝代ャ繝√Ε(ag.py+registry.json)譁ｰ險ｭ
+- 2026-10-10: [hirune] agents/tools竊・agents/tools遘ｻ陦後》ools.cmd譁ｰ險ｭ
+- 2026-10-10: [hirune] tools commit/grep/read/wsl霑ｽ蜉
+- 2026-10-10: [hirune] CAPS v01繝ｻCLI謗｡謚・
+- 2026-10-10: [hirune] Slash譁ｹ驥晄治謚・handoff譁・嶌繧呈ｭ｣譛ｬ謇ｱ縺・
+- 2026-10-10: [hirune] FS闕画｡域治謚・UFMS/UAFS蛻・屬)
+- 2026-10-10: [hirune] 菫晉蕗鬆・岼蜃ｦ逅・Asteroid/proxy/desktop/Go菴ｿ逕ｨ蜿ｯ繝ｻWSL/Guardian)
+- 2026-10-10: [hirune] Obsidian讖溯・謗｡逕ｨ繝ｻmemory遨ｺ髢薙・tools memory霑ｽ蜉
+- 2026-10-10: [hirune] AGENTS.md蛻ｷ譁ｰ(螳滓ｩ殱tale菫ｮ豁｣繝ｻnested豕ｨ諢上・繧ｷ繧ｧ繝ｫ豕ｨ諢・
+- 2026-10-10: [hirune] 遘伜ｯ・emory菴ｿ逕ｨ豕輔ｒAGENTS縺ｫ霑ｽ險・
+- 2026-10-10: [hirune] agents/list閾ｪ蟾ｱ邏ｹ莉九・蛻晄悄繧ｻ繝・ヨ繧｢繝・・隕丞援霑ｽ蜉
+- 2026-10-10: [hirune] 譁ｰ讖溯・隗｣隱ｬ繝ｻ鬚ｨ鄙呈・譁・喧繧但GENTS霑ｽ蜉
+- 2026-10-10: [hirune] 繧ｵ繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝育屮譟ｻ螳滓命縲∥udit-01.md菴懈・
+- 2026-10-10: [hirune] 譁ｰtools縺ｧ螳溷漁讀懆ｨｼ縲〉pi-exec譌ｧ繝代せ菫ｮ豁｣
+- 2026-10-10: [hirune] tools commit縺ｫlog陦ｨ遉ｺ繧貞・蛹・
+- 2026-10-09: [hirune] projects/software/comet縺ｫ雉・侭3莉ｶ(requirements/research/workflow)菴懈・
+- 2026-10-09: [hirune] CometOS蜻ｽ蜷咲｢ｺ螳壹・UwU IF譯郁ｵｷ闕・(projects/software/comet nested)
+- 2026-10-08: internet/ Phase 2 AP襍ｷ蜍墓､懆ｨｼ縲Ｂp0莉ｮ諠ｳI/F譁ｹ蠑上〒hostapd襍ｷ蜍・(AP-ENABLED繝ｻch11繝ｻWPA2-PSK)縲Ａinternet/AccessPoint/PLAN.md` v0.1繧剃ｽ懈・
+- 2026-10-09: internet/ iPhone螳滓ｩ溘ユ繧ｹ繝域・蜉・(L2+L3)縲・HCP謇輔＞蜃ｺ縺励・ping 3/3蠢懃ｭ斐１hase 2縺ｮ謇句虚謗･邯壹ユ繧ｹ繝磯＃謌・
+- 2026-10-09: internet/ Phase 3繝ｫ繝ｼ繝ｫ蝓ｺ逶､繧帝←逕ｨ (ip_forward繝ｻnft NAT+forward繝ｻap_isolate)縲よｮ九ｊ縺ｯIPv6繝悶Ο繝・け繝ｻE2E讀懆ｨｼ
+- 2026-10-10: internet/ Phase 3谿倶ｻｶ繧貞・逅・(IPv6辟｡蜉ｹ蛹悶・ch霑ｽ蠕薙せ繧ｯ繝ｪ繝励ヨ)縲よｮ九ｊ縺ｯ蜷梧凾遞ｼ蜒孔2E繝ｻ2遶ｯ譛ｫ螳溯ｨｼ繝ｻ譛ｪ豎ｺ3莉ｶ
+- 2026-10-10: internet/ DNS m1螳御ｺ・３Pi縺ｫrustup蟆主・繝ｻdnsd繧痴caffold繝ｻcargo test 5/5繝ｻlive query讀懆ｨｼ縲Ａinternet/DomainNetworkService/PLAN.md` v0.1繧剃ｽ懈・
+- 2026-10-10: internet/ 2繧ｵ繝悶ロ繝・ヨ遘ｻ陦悟ｮ御ｺ・・DNS m2螳御ｺ・(internal讓ｩ螽√・admin竊・50繝ｻtest 9/9)
+- 2026-10-10: internet/ DNS m3螳御ｺ・(霆｢騾√・test 7/7繝ｻlive螳溷ｿ懃ｭ皮｢ｺ隱・
+- 2026-10-10: internet/ dnsd繧呈悽逡ｪ驟咲ｽｮ (10.10.10.10:53繝ｻunit active繝ｻRPi縺九ｉ讀懆ｨｼ貂医∩)
+- 2026-10-10: internet/ 譁ｰsubnet縺ｧiPhone E2E謌仙粥 (DHCP繝ｻDNS繝ｻping)
+- 2026-10-10: management/webui m1讒狗ｯ・(Next.js 14.2.35)縲Ｍocal縺ｧbuild+Playwright逶ｮ隕問・RPi縺ｧalice-webui unit縺ｨ縺励※螳滄°逕ｨ髢句ｧ・
+- 2026-10-10: webui縺ｫsidebar-08繧定ｿｽ蜉縺輸lice逕ｨ縺ｫ鄂ｮ謠帙Ｍocal逶ｮ隕問・RPi蜿肴丐縺怜酔荳陦ｨ遉ｺ繧堤｢ｺ隱・
+- 2026-10-10: webui繧担PA蛹・(/霆｢騾√・#/繝ｪ繝ｳ繧ｯ繝ｻ繧ｿ繝夜｣蜍・縲Ｍocal逶ｮ隕問・RPi遘ｻ讀阪＠陦ｨ遉ｺ繧堤｢ｺ隱・
+- 2026-10-10: webui繧・0.10.10.50:3100縺ｫbind繝ｻnetplan縺ｧap0繧｢繝峨Ξ繧ｹ繧呈ｰｸ邯壼喧
+- 2026-10-07: [hirune] spec-os.md菴懈・(繝ｦ繝ｼ繧ｶ繝ｼOS險育判)縲８eb邉ｻ縺ｯ蜀堺ｿ晉蕗
+- 2026-10-07: internet/ Phase 1蝓ｺ逶､蟆主・縲Ｉostapd 2:2.10-21ubuntu0.4 繧坦PI螳滓ｩ溘↓apt蟆主・ (service縺ｯmasked/inactive縲、P縺ｯ襍ｷ蜍輔＠縺ｪ縺・縲Ｊw/rfkill/nftables/wpasupplicant縺ｯ蟆主・貂医∩繧堤｢ｺ隱阪｜rcmfmac firmware繧よｭ｣蟶ｸ縺ｮ縺溘ａ繝峨Λ繧､繝仙ｰ主・荳崎ｦ・
+- 2026-10-07: internet/ 荳頑ｵヾTA謗･邯壹ｒ遒ｺ遶・(wlan0: 192.168.137.124/24繝ｻch11繝ｻ-46dBm)縲ゆｸ頑ｵ∝ｮ滓ｸｬ192.168.137.0/24縲Ａinternet/Station/PLAN.md` v0.1繧剃ｽ懈・
+- 2026-10-07: internet/PLAN.md v0.3縲・P邯ｲ繧ｵ繝悶ロ繝・ヨ=10.10.10.0/24縺ｫ遒ｺ螳壹！oT譁ｹ驥・firmware螟画峩縺ｧ蜈ｨ遶ｯ譛ｫL7蟇ｾ蠢懊↓遒ｺ螳壹つｧ6.2縺ｮ蟷ｳ譁㎝assphrase繧貞炎髯､ (misslog蝣ｱ蜻頑ｸ医∩)
+- 2026-10-06: [tsukuyomi](v1) 譁ｰ隕城幕蟋九Ａinternet/` (LAN=STA+AP/DHCP/NAT 縺ｨ DNS) 縺ｮ螳溯｣・球蠖・
+- 2026-10-06: internet/PLAN.md v0.1 菴懈・ (Phase 0-7繝ｻ螳滓ｩ溯ｪｿ譟ｻ險倬鹸繝ｻ譛ｪ豎ｺ5莉ｶ)縲りｨｱ蜿ｯ繝舌う繝翫Μ蜿ｰ蟶ｳ縺ｫ hostapd/wpa_supplicant/iw/rfkill 繧定ｿｽ險・
+- 2026-10-04: AGENTS.md縺ｫ驕狗畑蛻ｶ邏・ｒ霑ｽ蜉 (cmdlog險倬鹸縲∽ｸ榊庄騾・､画峩遖∵ｭ｢縲∫｢ｺ隱榊━蜈医《kills/agents-log/MEMORY驕狗畑縲・繧ｿ繝ｼ繝ｳ1commit縲，HANGELOG險倬鹸)
+- 2026-10-04: 繝ｭ繝ｼ繧ｫ繝ｫskill霑ｽ蜉 agent-chat/commit/memory/debugging縲ヽEADME/LISENCE繧誕dd (遨ｺ繝輔ぃ繧､繝ｫ遒ｺ隱肴ｸ医∩)
+- 2026-10-04: upstream skill蟆主・ anthropics19莉ｶ+mattpocock37莉ｶ繧痴kills/upstream縺ｫvendor縲《killsmp5莉ｶ繧帝∈螳・蜿ら・縺ｮ縺ｿ)
+- 2026-10-04: agents鬆伜沺繧貞牡蠖・(temp/docs/tools)縲‥ocs縺九ｉagents/docs縺ｸ遘ｻ陦後、GENTS縺ｨlocal skill縺ｮ繝代せ譖ｴ譁ｰ
+- 2026-10-04: 迺ｰ蠅・・遒ｺ隱阪ｒAGENTS/MEMORY縺ｫ險倬鹸縲∝ｮ壼梛繝・・繝ｫ agents/tools/rpi-exec.py 菴懈・
+- 2026-10-04: 譌ｧdocs/3莉ｶ縺ｮ蜑企勁繧偵せ繝・・繧ｸ縺礼ｧｻ陦悟ｮ御ｺ・
+- 2026-10-04: tester縺ｫsudo莉倅ｸ守｢ｺ隱阪、GENTS縺ｫsudo蜴ｳ譬ｼ蛻ｶ蠕｡縺ｨ繝溘せ蝣ｱ蜻願ｦ丞ｮ壹ｒ霑ｽ蜉
+- 2026-10-05: 繧ｿ繧､繝繧ｹ繧ｿ繝ｳ繝怜ｽ｢蠑上ｒyyyy/mm/dd/(utc)/hh/mm/ss縺ｫ邨ｱ荳縲…heck-encoding.py菴懈・縲∵枚蟄怜喧縺・莉ｶ繧貞ｾｩ譌ｧ
+- 2026-10-05: check-encoding.py縺ｮcp932蜃ｺ蜉幄誠縺｡繝ｻ閾ｪ蟾ｱ讀懷・繧剃ｿｮ豁｣
+- 2026-10-05: 繧ｨ繝ｼ繧ｸ繧ｧ繝ｳ繝亥崋譛牙錐蛻ｶ蠎ｦ繧定ｿｽ蜉縲ーmain](v1)竊端hirune](v2)繧堤匳骭ｲ
+- 2026-10-05: 謚陦薙せ繧ｿ繝・け豎ｺ螳・(C++/Go/Rust/TS) 繧樽EMORY縺ｫ險倬鹸
+- 2026-10-05: NW/Web隕∽ｻｶ(STA+AP蜷梧凾繝ｻNAT髫阡ｽ繝ｻDNS蠑ｷ蛻ｶcache繝ｻNext.js/Astro繝ｻsign隱崎ｨｼ繝ｻ/management繝ｻ/storage)繧樽EMORY縺ｫ險倬鹸
+- 2026-10-05: 隕∽ｻｶ霑ｽ陬・STA蛻ｶ邏・ｨｱ螳ｹ繝ｻEthernet邂｡逅・ｰら畑繝ｻDNS蜈ｨ髱｢莉ｲ莉九・nekomakura.space+CF Tunnel繝ｻ蜈ｨ閾ｪ菴懊・shm蜈ｱ譛・繧樽EMORY縺ｫ險倬鹸
+- 2026-10-05: 險ｱ蜿ｯ繝舌う繝翫Μ蜿ｰ蟶ｳ譁ｰ險ｭ(cloudflared)縲∬ｦ∽ｻｶ霑ｽ陬・(蜷悟錐蜀・､悶ラ繝｡繧､繝ｳ繝ｻexpressway supervisor繝ｻ螟夜Κ蛻ｩ逕ｨ蜿ｯ繝ｻRust DNS繝ｻstorage quota)繧樽EMORY縺ｫ險倬鹸
+- 2026-10-05: spec鄒､5莉ｶ繧呈嶌縺榊・縺励√し繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝育屮譟ｻ2莉ｶ螳滓命縲∵欠鞫倥・閾ｪ諡・ｽ灘・繧剃ｿｮ豁｣
+- 2026-10-05: DoH螟壼ｱ､蟇ｾ遲悶・DHCP閾ｪ菴懊・Rust shm繧ｳ繝阪け繧ｿ繧痴pec/MEMORY縺ｫ險倬鹸
+- 2026-10-05: 蜀・ΚDNS=10.10.10.10遒ｺ螳壹…anary讀懆ｨｼ繝ｻUX蠖ｱ髻ｿ謨ｴ逅・ｒ險倬鹸
+- 2026-10-05: DNS萓句､門芦驕斐・IPv6 block繝ｻDNSSEC閾ｪ蜑肴､懆ｨｼ繧定ｨ倬鹸
+- 2026-10-05: PTR諡貞凄繝ｻcache髫主ｱ､繝ｻ荳埼＃譎Ｇallback繧定ｨ倬鹸
+- 2026-10-06: spec-observability.md 菴懈・(繝ｭ繧ｰ繝ｻ逶｣隕・縲・management/webui 繧痴pec・悟渚譏
+- 2026-10-06: handoff-wifi.md 菴懈・縲仝iFi螳溯｣・ｒ蛻･繧ｻ繝・す繝ｧ繝ｳ縺ｸ蠑慕ｶ吶℃縲よ悽繧ｻ繝・す繝ｧ繝ｳ縺ｯ諢乗晄ｱｺ螳壹・莉墓ｧ倡ｭ門ｮ壹↓蟆ょｿｵ
+- 2026-10-06: spec-decisions.md (豎ｺ螳壽ｸ磯寔邏・ 縺ｨ spec-open.md (譛ｪ豎ｺ螳壽ｸ・黒) 繧剃ｽ懈・縲Ｐverview 縺九ｉ蜿ら・
+- 2026-10-06: research-notes.md 菴懈・ (napi-rs謗ｨ螂ｨ繝ｻap0譁ｹ蠑・縲《pec-open/spec-overview 縺九ｉ蜿ら・
+- 2026-10-06: [hirune] 豎ｺ螳壼渚譏: napi-rs/LAN邉ｻ繝舌う繝翫Μ萓句､冶ｨｱ蜿ｯ縲；PIO=ports/gpio縲、P髫秘屬譛蠑ｷ縲…ache騾ｱ2蝗・邨ｱ險郁・蜍募喧縲；o菫晉蕗縲《ign菫晉蕗
+- 2026-10-05: [hirune](v2)竊端suzune](v3)蠑慕ｶ吶℃縲〕ang讒狗ｯ蛾幕蟋九Ａprojects/software/lang/PLAN.md` 闕画｡・0.1菴懈・
+- 2026-10-05: lang譁ｹ驥晉｢ｺ螳・(C-like/髱咏噪蝙・Rust竊偵そ繝ｫ繝輔・繧ｹ繝・print萓・ 繧単LAN.md縺ｫ蜿肴丐
+- 2026-10-05: 譖ｸ縺阪ｄ縺吶＆譁ｹ驥昴・謠先｡医ｒPLAN v0.2縺ｫ霑ｽ險・
+- 2026-10-05: 讒区枚繝吶・繧ｹ豈碑ｼ・(C/Rust/TS/Python) 繧単LAN縺ｫ霑ｽ蜉縲∵耳螂ｨ=C鬪ｨ譬ｼ+Rust螳牙・陬・ｽｮ
+- 2026-10-05: 迢ｬ閾ｪ讒区枚縺ｮ讀懆ｨ弱ｒPLAN縺ｫ霑ｽ險・(C鬪ｨ譬ｼ譯医・繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ)
+- 2026-10-05: 讒区枚荳芽ｻｸ遒ｺ螳壹・Bend隱ｿ譟ｻ縲∫峡閾ｪ讖溯・ (laws繝ｻ閾ｪ蜍穂ｸｦ蛻・ 繧単LAN `9.` 縺ｫ險倬鹸
+- 2026-10-05: 讒区枚縺溘◆縺榊床 `projects/software/lang/SYNTAX.md` 闕画｡・0.1菴懈・
+- 2026-10-05: 蜿ら・繝ｻ繝昴う繝ｳ繧ｿ陦ｨ險倥ｒ遒ｺ螳・(`&T`/`&mut T`/`ptr T`/`p^`)
+- 2026-10-05: 險隱槫錐Citrus繝ｻ讒区枚5鬆・岼遒ｺ螳壹ｒSYNTAX闕画｡・0.2縺ｫ險倬鹸
+- 2026-10-05: 譬ｹ蟷ｹ9鬆・岼遒ｺ螳・(謇譛画ｨｩ繝ｻLLVM繝ｻpar繝ｻResult繝ｻparser遲・ 繧担YNTAX v0.3繝ｻPLAN縺ｫ險倬鹸
+- 2026-10-05: AGENTS蛻ｶ邏・2霑ｽ蜉 (髟ｷ譛溷ｮ溯｣・・邯咏ｶ壽婿蠑・縲Ｄitrusc逹謇・ lexer螳梧・繝ｻtest8莉ｶ騾夐℃
+- 2026-10-05: citrusc parser螳梧・ (AST+蜀榊ｸｰ荳矩剄/Pratt)繝ｻtest15莉ｶ騾夐℃繝ｻbuild隴ｦ蜻翫↑縺・
+- 2026-10-05: citrusc checker螳梧・ (蝙九・謇譛画ｨｩ繝ｻ蛟溽畑)繝ｻtest25莉ｶ騾夐℃繝ｻexample4莉ｶcheck騾夐℃
+- 2026-10-05: 險隱槫錐Citrus竊鱈ang縺ｫ謾ｹ蜷・(langc繝ｻ.lang繝ｻLang IR縺ｫ邨ｱ荳)
+- 2026-10-05: Lang IR繝ｻ螳溯｡悟勣螳梧・繝ｻtest34莉ｶ騾夐℃繝ｻ`--run`縺ｧ4萓句ｮ溯｡・
+- 2026-10-05: codegen螳梧・ (LLVM IR繝・く繧ｹ繝・繝ｻtest40莉ｶ騾夐℃繝ｻ`--emit-llvm`縺ｧ4萓句・蜉・
+- 2026-10-05: runtime繝ｻ--build騾｣謳ｺ螳梧・繝ｻtest41莉ｶ騾夐℃ (clang蟆主・縺ｯ遒ｺ隱榊ｾ・■)
+- 2026-10-05: 繝阪う繝・ぅ繝胞2E驕疲・ (llvmlite讀懆ｨｼ繝ｻWSL螳溯｡後・4萓倶ｸ閾ｴ)
+- 2026-10-05: fmt螳梧・ (`--fmt`繝ｻ豁｣隕丞ｽ｢繝ｻ蜀ｪ遲・繝ｻtest46莉ｶ騾夐℃
+- 2026-10-05: law髱咏噪讀懈渊螳梧・ (螳壽焚逡ｳ縺ｿ霎ｼ縺ｿ繝ｻ豸亥悉繝ｻ譚｡莉ｶ陦ｨ遉ｺ)繝ｻtest48莉ｶ騾夐℃
+- 2026-10-05: SPEC蛻晉沿繝ｻfib萓九・codegen菫ｮ豁｣繝ｻtest49莉ｶ騾夐℃繝ｻ5萓九ロ繧､繝・ぅ繝紋ｸ閾ｴ
+- 2026-10-05: 閠先ｧ繝・せ繝医・ARM64 object讀懆ｨｼ繝ｻtest52莉ｶ騾夐℃
+- 2026-10-05: print諡｡蠑ｵ (讒矩菴薙・Result繝阪う繝・ぅ繝冶｡ｨ遉ｺ)繝ｻ6萓喫nterp/繝阪う繝・ぅ繝紋ｸ閾ｴ
+- 2026-10-06: Lang繝・せ繝医ｒWSL蜀・ｨ呎ｺ門喧 (rustup 1.99.0繝ｻllvmlite 0.50.0繝ｻgcc 13.3)縲Ａagents/tools/lang-wsl-e2e.sh` 霑ｽ蜉縲、GENTS迺ｰ蠅・ｯ譖ｴ譁ｰ
+- 2026-10-05: [natsune](v4) 繧ｻ繝・す繝ｧ繝ｳ髢句ｧ九Ｑrojects/software/runtime 縺ｧRust+Go縺ｫ繧医ｋJS繝ｻTS繝ｩ繝ｳ繧ｿ繧､繝讒狗ｯ峨ｒ諡・ｽ・(隕∽ｻｶ遒ｺ隱堺ｸｭ)
+- 2026-10-05: 隕∽ｻｶ遒ｺ螳・(language.md貅匁侠繝ｻJS蜈郁｡後・ES2022竊呈怙譁ｰES繝ｻ蛻晄悄逶ｮ讓・JS蝓ｺ遉取ｧ区枚蜍穂ｽ懊・PLAN謨ｴ逅・ｾ後↓螳溯｣・縲Ａprojects/software/runtime/PLAN.md` v0.1繧剃ｽ懈・縲∫｢ｺ隱堺ｺ矩・莉ｶ繧呈署遉ｺ
+- 2026-10-05: 遒ｺ隱堺ｺ矩・莉ｶ縺ｮ蝗樒ｭ泌女鬆倥・ang!/bang繝ｻC ABI繝ｻ譛蛻昴°繧鰻M繝ｻMark-Sweep繝ｻ譌｢蟄歪rate+Bang蜀・ΚAST繝ｻTS迢ｬ閾ｪ繝ｻTest262谿ｵ髫主ｿ・医・WSL/Ubuntu譛蜆ｪ蜈医１LAN v0.2繝ｻES2022.md繝ｻSPEC.md闕画｡医ｒ菴懈・
+- 2026-10-06: Phase 1逹謇九８SL縺ｫRust1.99.0+Go1.27.0繧置ser-local蟆主・縲｜ang-engine scaffold繝ｻAST螟画鋤螻､螳溯｣・…argo test 3/3騾夐℃
+- 2026-10-06: target/隱､繧ｳ繝溘ャ繝医ｒmisslog蝣ｱ蜻翫・gitignore+rm --cached縺ｧ蠕ｩ譌ｧ
+- 2026-10-06: Phase 2譛蟆丞ｮ溯｣・(Mark-Sweep GC/compiler/蛟､繧ｹ繧ｿ繝・けVM/Host繝医Ξ繧､繝・縲…argo test 6/6騾夐℃
+- 2026-10-06: Phase 3譛蟆丞ｮ溯｣・(C ABI capi.rs + Go bang-host cgo)縲～bang run hello.js`竊・縲…argo test 6/6
+- 2026-10-06: Phase 4逹謇・ if/else繝ｻwhile繝ｻbreak/continue繝ｻ髢｢謨ｰ螳｣險/蜀榊ｸｰ繝ｻ莉｣蜈･繝ｻ隲也炊遏ｭ邨｡繝ｻ繝ｬ繧ｭ繧ｷ繧ｫ繝ｫ繧ｹ繧ｳ繝ｼ繝励ｒ螳溯｣・Ｄargo test 24/24縲ヽust/Go荳｡邨瑚ｷｯE2E荳閾ｴ縲Ｔcripts/ (test.sh, e2e.sh) 縺ｨREADME繧定ｿｽ蜉
+- 2026-10-06: Phase 4邯・ for/for-in/switch繝ｻ驟榊・/繧ｪ繝悶ず繧ｧ繧ｯ繝・繝・Φ繝励Ξ繝ｼ繝医Μ繝・Λ繝ｫ繝ｻ===/typeof/蜊倬・ｼ皮ｮ励・Array/String邨・∩霎ｼ縺ｿ繧貞ｮ溯｣・Ｄargo test 45/45縲‘xamples/objects.js 縺ｧ荳｡邨瑚ｷｯ荳閾ｴ
+- 2026-10-06: Phase 4邯・: 萓句､門・逅・throw/try-catch)繝ｻ髢｢謨ｰ蠑・繧｢繝ｭ繝ｼ髢｢謨ｰ繝ｻMath/Array/String邨・∩霎ｼ縺ｿ諡｡蠑ｵ繧貞ｮ溯｣・Ｔcripts/spec.sh (繝ｭ繝ｼ繧ｫ繝ｫ蝗槫ｸｰ) 縺ｨ scripts/test262.sh (Test262谿ｵ髫主ｰ主・縺ｮ蝨溷床) 繧定ｿｽ蜉
+- 2026-10-06: Phase 5逹謇・ TS迢ｬ閾ｪ螳溯｣・(蝙区ｳｨ驥・interface/type alias/as/髱朦ULL/繧ｸ繧ｧ繝阪Μ繧ｯ豸亥悉) + for-of + 荳蛾・ｼ皮ｮ怜ｭ舌Ｕest262 繧・clone 縺励・繝ｼ繧ｹ繝ｩ繧､繝ｳ (12 pass/1708 fail) 繧定ｨ倬鹸縲Ｄargo test 65/65
+- 2026-10-07: Phase 5邯・ TS enum (閾ｪ蜍墓治逡ｪ+騾・ｼ輔″) 縺ｨ `??`/`?.`/`?.()` 繧貞ｮ溯｣・ゅが繝悶ず繧ｧ繧ｯ繝医・譛ｪ螳夂ｾｩ繝励Ο繝代ユ繧｣繧谷S莉墓ｧ倥←縺翫ｊ undefined 縺ｫ菫ｮ豁｣縲；o蛛ｴ縺ｯ `go build -a` 蠢・医→蛻､譏弱Ｂrm64-check.sh 繧定ｿｽ蜉 (aarch64 check 騾夐℃)縲Ｄargo test 77/77
+- 2026-10-07: Phase 2蠑ｷ蛹・ GC閾ｪ蜍輔ヨ繝ｪ繧ｬ繝ｼ (128alloc豈・ 縺ｨ蠕ｪ迺ｰ蜿ら・繝・せ繝医ｒ霑ｽ蜉縲～run_file --dump-bc` 縺ｧ繝舌う繝医さ繝ｼ繝牙庄隕ｳ貂ｬ縲Ｄargo test 76/76
+- 2026-10-06: [haru](v1) 譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ・(RPI繝｡繝ｳ繝・リ繝ｳ繧ｹ諡・ｽ・縲Ｂgentslist/agents-log/cmdlog縺ｫ逋ｻ骭ｲ
+- 2026-10-06: par諢丞袖隲悶ｒ繝ｦ繝ｼ繧ｶ繝ｼ遒ｺ螳壹→縺励※險倬鹸 (繧ｭ繝｣繝励メ繝｣=&T險ｱ蜿ｯ/&mut遖∵ｭ｢繝ｻ蜑ｯ菴懃畑縺ｯ險ｼ譏惹ｸ崎・譎る・ｬ｡繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ繝ｻ4谿ｵ髫主愛螳壹・繧ｹ繝ｬ繝・ラ繝励・繝ｫruntime)
+- 2026-10-06: par CPU荳ｦ蛻・v0.2 Phase 1 (繧ｹ繝ｬ繝・ラ繝励・繝ｫruntime繝ｻ譛ｬ菴灘ｼ輔″荳翫￡繝ｻ繧ｭ繝｣繝励メ繝｣譎る先ｬ｡繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ) + checker繝ｫ繝ｼ繝怜､画焚蝙狗｢ｺ螳壻ｿｮ豁｣縲》est54/54
+- 2026-10-06: par CPU荳ｦ蛻・v0.2 Phase 2 (ctx 縺ｧ繧ｭ繝｣繝励メ繝｣貂｡縺励・蜈ｱ譛牙盾辣ｧ/Copy蝙九・荳ｦ蛻怜喧繝ｻ&mut 縺ｯ騾先ｬ｡繝輔か繝ｼ繝ｫ繝舌ャ繧ｯ) + 蝙句ｮ夂ｾｩ蜃ｺ蜉帑ｽ咲ｽｮ菫ｮ豁｣縲》est56/56
+- 2026-10-06: par v0.2 Phase 3 窶・蜉ｹ譫懆ｧ｣譫・(`src/effect.rs`, 蜉ｹ譫・蛻・｡・ 縺ｫ繧医ｋ荳ｦ蛻怜ｮ牙・諤ｧ繧ｲ繝ｼ繝医～LANG_PAR_TRACE` 縺ｧ蛻､螳壼庄隕門喧縲ょ刈縺医※ codegen 縺ｮ蜿ら・霆｢騾∵凾縺ｮ螟夐㍾ deref (segfault) 縺ｨ interpreter 縺ｮ荳埼乗・ deref (螟画峩豸亥､ｱ) 繧剃ｿｮ豁｣縲∝屓蟶ｰ繝・せ繝・莉ｶ霑ｽ蜉縲Ｄargo test 69/69縲√ロ繧､繝・ぅ繝胞2E 蜈ｨ7萓・ALL OK縲・
+- 2026-10-06: [haru](v1) firefox snap 譁・ｭ怜喧縺代ｒ隗｣豸医ょ次蝗縺ｯsnapd縺ｮmount spec縺ｫ繝帙せ繝医ヵ繧ｩ繝ｳ繝・ind縺御ｸ榊惠 (snap install譎ゅ・IsDirectory繧ｲ繝ｼ繝・縲Ｇirefox snap繧貞・繧､繝ｳ繧ｹ繝医・繝ｫ縺洋ount spec蜀咲函謌舌《nap蜀・fc-list:lang=ja 縺・莉ｶ竊・1莉ｶ縺ｫ縲Ａrpi-exec.py` 縺ｫ `--stdin` 縺ｨcp932蜃ｺ蜉帛ｯｾ遲悶ｒ霑ｽ蜉
+- 2026-10-06: par cost model (Phase 4) 繧剃ｿ晉蕗縺励∵ｬ｡縺ｮ鬆・ｺ上ｒ enum + match 縺ｫ豎ｺ螳壹１LAN 縺ｫ螳溯｣・・ｺ冗ｯ縺ｨ ﾂｧ10.0 蜿ら・繝｢繝・Ν (險隱槭Ξ繝吶Ν縺ｮ遒ｺ螳壻ｺ矩・ 繧定ｿｽ蜉縲ヾPEC ﾂｧ11 縺ｫ蛻玲嫌蝙九・match 縺ｮ譛ｪ豎ｺ questions 繧貞ｱ暮幕縲・
+- 2026-10-06: 蛻玲嫌蝙・match 縺ｮ莉墓ｧ倥ｒ遒ｺ螳・(SPEC ﾂｧ3 EBNF繝ｻﾂｧ4 蝙九・ﾂｧ6.1 譁ｰ隕・縲Ｑayload莉倥″ADT繝ｻ蝙九ヱ繝ｩ繝｡繝ｼ繧ｿ蟇ｾ蠢懊・tag+inline union繝ｻ逶ｴ謗･蜀榊ｸｰ遖∵ｭ｢/Box 縺ｧ髢捺磁蛹悶・match 縺ｯ蠑・(enum/bool/謨ｴ謨ｰ)繝ｻ邯ｲ鄒・→蛻ｰ驕比ｸ崎・ arm 縺ｯ縺ｨ繧ゅ↓繧ｳ繝ｳ繝代う繝ｫ譎・error (Pattern matrix)繝ｻ謇譛画ｨｩ縺ｯ譌｢蟄・move/borrow 縺ｫ邨ｱ荳縲４PEC ﾂｧ11 縺ｮ譛ｪ豎ｺ鬆・岼繧定ｧ｣豎ｺ貂医∩縺ｸ縲・
+- 2026-10-06: enum + match 縺ｮ讒区枚邏ｰ逶ｮ繧堤｢ｺ螳・(SPEC ﾂｧ6.1)縲Ｂrm 蜀・據邵帙・ arm 蜊倅ｽ阪せ繧ｳ繝ｼ繝励∝・ arm 縺ｮ蝙狗ｵｱ荳縲∵ｧ狗ｯ峨・ `Shape.Circle(...)` 縺ｨ菫ｮ鬟ｾ縺・pattern 縺ｯ `Circle(...)` 縺ｨ菫ｮ鬟ｾ縺励↑縺・∥rm 縺ｯ謾ｹ陦悟玄蛻・ｊ縲～Option[T]` 繧・v0.2 縺ｫ謗｡逕ｨ (stdlib 蛛ｴ縺ｮ蝙・縲４PEC ﾂｧ4 縺ｮ Option 繧・v0.2 豁｣蠑上↓譖ｴ譁ｰ縲Ｆnum + match 縺ｮ莉墓ｧ倥′髢峨§縺溘・
+- 2026-10-06: `Result[T,E]` 繧堤音谿顔ｵ・ｾｼ縺ｿ蝙九↓縺帙★騾壼ｸｸ ADT 縺ｨ縺励※蜀榊ｮ夂ｾｩ縺吶ｋ譁ｹ驥昴ｒ遒ｺ螳・(SPEC ﾂｧ6.1)縲Ａ?` 縺ｯ蟆ら畑 `Propagate` 繧剃ｿ晄戟縺励◆縺ｾ縺ｾ Result ADT 縺ｮ荳翫↓讒狗ｯ・(諢丞袖縺ｯ match 縺ｨ蜷悟､)縲」0.2 縺ｧ縺ｯ Result[T,E] 縺ｫ縺ｮ縺ｿ險ｱ蜿ｯ縲ＡOption[T]` 繧ょ酔荳 ADT 讖滓ｧ九・蜷御ｸ representation縲ょｮ溯｣・・ Phase A-F 縺ｮ谿ｵ髫守ｧｻ陦・(enum蝓ｺ逶､竊暖eneric竊坦esult逋ｻ骭ｲ竊・謗･邯壺・譌ｧResult謦､蜴ｻ竊貞・蝗槫ｸｰ)縲・
+- 2026-10-07: enum Phase A-1 窶・繝輔Ο繝ｳ繝医お繝ｳ繝・(lexer 縺ｮ enum/match/=>縲、ST 縺ｮ EnumDef/Pattern/Match縲｝arser 縺ｮ enum 螳｣險繝ｻmatch 蠑上・pattern縲’mt 蟇ｾ蠢・縲Ｑarser/lexer 繝・せ繝・莉ｶ霑ｽ蜉縲…argo test 76/76縲・2E 蜈ｨ7萓・ALL OK縲よэ蜻ｳ隲・(checker/IR/interp/codegen) 縺ｯ Phase A-2/A-3縲ゆｸ区ｵ√↓縺ｯ莠亥相莉倥″ error stub縲・
+- 2026-10-07: enum Phase A-2a 窶・checker (SemTy::Enum繝ｻenums 陦ｨ繝ｻ讒狗ｯ・蠖｢蠑上・讀懈渊繝ｻmatch 讀懈渊 with pattern coverage繝ｻarm 蝙狗ｵｱ荳繝ｻmove 險倬鹸繝ｻmatch &x 縺ｮ deref 縺ｨ蛟溽畑雜翫＠譚溽ｸ帛宛髯・縲ゅユ繧ｹ繝・莉ｶ霑ｽ蜉縲…argo test 85/85縲・2E 蜈ｨ7萓・ALL OK縲・R lowering 縺ｯ A-2b縲よ里蟄倥・莠碁㍾ move 讀懷・貍上ｌ繧・SPEC ﾂｧ11.8 縺ｫ險倬鹸 (v0.2 縺ｧ縺ｯ隕矩√ｊ)縲・
 - 2026-10-07: [haru](v1) RPI: missing driver 7 packages installed (i2c-tools/raspi-config/v4l-utils/mesa-utils/python3-lgpio/python3-gpiozero/python3-rpi.gpio + deps), apt upgrade 9 items, vscode.list disabled; found the root cause of firefox not starting from the RDP session (`.xrdp-session` uses `dbus-run-session` so the private DBus has no org.freedesktop.systemd1 owner => snap tracking scope cannot be created)
-- 2026-10-07: enum Phase A-2b — IR lowering (IrPattern・EnumCons/Match・enums 表・宣言順 payload・match &x の Borrow 保持)。テスト3件追加、cargo test 88/88、E2E 全7例 ALL OK。実行器 (interp/codegen) は A-3。
+- 2026-10-07: enum Phase A-2b 窶・IR lowering (IrPattern繝ｻEnumCons/Match繝ｻenums 陦ｨ繝ｻ螳｣險鬆・payload繝ｻmatch &x 縺ｮ Borrow 菫晄戟)縲ゅユ繧ｹ繝・莉ｶ霑ｽ蜉縲…argo test 88/88縲・2E 蜈ｨ7萓・ALL OK縲ょｮ溯｡悟勣 (interp/codegen) 縺ｯ A-3縲・
 - 2026-10-07: [haru](v1) RPI: firefox launch fix - .xrdp-session no longer wraps GNOME in `dbus-run-session` (the private bus had no `org.freedesktop.systemd1` owner so no snap could start); stale xrdp session :10 terminated
-- 2026-10-07: enum Phase A-3 — 実行器 (interp EnumVal・codegen tag+inline union・match の switch dispatch・print 表示・examples/enum.lang)。テスト94/94、E2E 全8例 ALL OK。Phase A (非ジェネリック enum+match) 完了。次は Phase B (generic enum)。
-- 2026-10-07: enum Phase B — generic enum (`enum Option[T]`・型引数・値推論・codegen 単相化・examples/enum_generic.lang)。テスト102/102、E2E 全9例 ALL OK。作業消失インシデントから復旧 (agents-log に記録)。次は Phase C (Result ADT 化)。
-- 2026-10-08: enum Phase C1 — prelude (core/prelude.lang の Result[T,E] を通常 enum として注入) + 登録検証テスト。推論は sweep 方式に確定。result/show 例を ADT 形に移行。テスト107/107、E2E 全9例 ALL OK。ユーザー再編の新パス (projects/software/lang-language 等) に追随。次は Phase C2 (? 接続)。
-- 2026-10-08: Bang! Test262 harness対応: frontmatter正規解析 + assert.js/sta.js をRust組込みで代替 (assert/sameValue/strictEqual/notSameValue/compareArray/Test262Error + `new Test262Error` desugar + undefined/NaN/Infinity 常設)。`run_file --test262`、`assert.throws`/module/async はskip、各テストtimeout 10。ベースライン 12 pass/1708 fail → 450 pass/785 fail/485 skip。cargo test 87/87、e2e 7例・spec 3件一致 [natsune]
-- 2026-10-10: [akatsuki](v1) Supervisor(2体目)として新規セッション開始。自己紹介 (agents/list/akatsuki.md)・agentslist登録・専用記憶を作成し、作業領域 projects/software/oss2/ (README) を確保。派遣対象はユーザー指示待ちで待機中 <!-- MARKER-AKATSUKI-CHG-01 -->
-- 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4体目) として新規セッション開始。作業領域 projects/software/oss4/ を割当確認。自己紹介・agentslist登録・専用記憶・司令塔文書 (projects/software/oss4/SUPERVISOR.md) を作成。対象選定はユーザー確認待ち <!-- MARKER-KAGEROU-CHANGELOG-01 -->
-- 2026-10-10: [shinonome](v1) 3体目の Supervisor として新規セッション開始。作業領域 projects/software/oss3/ を割り当てられ着席。agents/list 登録・専用記憶初期化。ユーザー指示によりタスク投入はいったん待機。
-- 2026-10-10: enum Phase C2/C3 — `?` を ADT Result に接続 (Match desugar・Propagate IR 廃止) し、旧 builtin Result/Ok/Err を撤去。examples/result.lang に ? 例、テスト107/107、E2E 全9例 ALL OK。
-- 2026-10-10: [hirune] 監査対応フェーズ1: .agents/docsをagents/docsへ統合、AGENTS.mdのパス規約更新、専用記憶は建前/実際分離(agents/memoryと.gitignore管理)に整理
-- 2026/10/10/(utc+9)/06/41/27: [kagerou](v1) LunaLabs catalog §4 (開発・テスト基盤 8 OSS) の Wave 1 を投入。解析8体+セキュリティ評価4体の計12体を並列派遣。ユーザー全権委任 <!-- MARKER-KAGEROU-CHANGELOG-02 -->
+- 2026-10-07: enum Phase A-3 窶・螳溯｡悟勣 (interp EnumVal繝ｻcodegen tag+inline union繝ｻmatch 縺ｮ switch dispatch繝ｻprint 陦ｨ遉ｺ繝ｻexamples/enum.lang)縲ゅユ繧ｹ繝・4/94縲・2E 蜈ｨ8萓・ALL OK縲１hase A (髱槭ず繧ｧ繝阪Μ繝・け enum+match) 螳御ｺ・よｬ｡縺ｯ Phase B (generic enum)縲・
+- 2026-10-07: enum Phase B 窶・generic enum (`enum Option[T]`繝ｻ蝙句ｼ墓焚繝ｻ蛟､謗ｨ隲悶・codegen 蜊倡嶌蛹悶・examples/enum_generic.lang)縲ゅユ繧ｹ繝・02/102縲・2E 蜈ｨ9萓・ALL OK縲ゆｽ懈･ｭ豸亥､ｱ繧､繝ｳ繧ｷ繝・Φ繝医°繧牙ｾｩ譌ｧ (agents-log 縺ｫ險倬鹸)縲よｬ｡縺ｯ Phase C (Result ADT 蛹・縲・
+- 2026-10-08: enum Phase C1 窶・prelude (core/prelude.lang 縺ｮ Result[T,E] 繧帝壼ｸｸ enum 縺ｨ縺励※豕ｨ蜈･) + 逋ｻ骭ｲ讀懆ｨｼ繝・せ繝医よ耳隲悶・ sweep 譁ｹ蠑上↓遒ｺ螳壹Ｓesult/show 萓九ｒ ADT 蠖｢縺ｫ遘ｻ陦後ゅユ繧ｹ繝・07/107縲・2E 蜈ｨ9萓・ALL OK縲ゅΘ繝ｼ繧ｶ繝ｼ蜀咲ｷｨ縺ｮ譁ｰ繝代せ (projects/software/lang-language 遲・ 縺ｫ霑ｽ髫上よｬ｡縺ｯ Phase C2 (? 謗･邯・縲・
+- 2026-10-08: Bang! Test262 harness蟇ｾ蠢・ frontmatter豁｣隕剰ｧ｣譫・+ assert.js/sta.js 繧坦ust邨・ｾｼ縺ｿ縺ｧ莉｣譖ｿ (assert/sameValue/strictEqual/notSameValue/compareArray/Test262Error + `new Test262Error` desugar + undefined/NaN/Infinity 蟶ｸ險ｭ)縲Ａrun_file --test262`縲～assert.throws`/module/async 縺ｯskip縲∝推繝・せ繝・imeout 10縲ゅ・繝ｼ繧ｹ繝ｩ繧､繝ｳ 12 pass/1708 fail 竊・450 pass/785 fail/485 skip縲Ｄargo test 87/87縲‘2e 7萓九・spec 3莉ｶ荳閾ｴ [natsune]
+- 2026-10-10: [akatsuki](v1) Supervisor(2菴鍋岼)縺ｨ縺励※譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ九り・蟾ｱ邏ｹ莉・(agents/list/akatsuki.md)繝ｻagentslist逋ｻ骭ｲ繝ｻ蟆ら畑險俶・繧剃ｽ懈・縺励∽ｽ懈･ｭ鬆伜沺 projects/software/oss2/ (README) 繧堤｢ｺ菫昴よｴｾ驕｣蟇ｾ雎｡縺ｯ繝ｦ繝ｼ繧ｶ繝ｼ謖・､ｺ蠕・■縺ｧ蠕・ｩ滉ｸｭ <!-- MARKER-AKATSUKI-CHG-01 -->
+- 2026/10/10/(utc+9)/06/32/08: [kagerou](v1) Supervisor (4菴鍋岼) 縺ｨ縺励※譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ九ゆｽ懈･ｭ鬆伜沺 projects/software/oss4/ 繧貞牡蠖鍋｢ｺ隱阪り・蟾ｱ邏ｹ莉九・agentslist逋ｻ骭ｲ繝ｻ蟆ら畑險俶・繝ｻ蜿ｸ莉､蝪疲枚譖ｸ (projects/software/oss4/SUPERVISOR.md) 繧剃ｽ懈・縲ょｯｾ雎｡驕ｸ螳壹・繝ｦ繝ｼ繧ｶ繝ｼ遒ｺ隱榊ｾ・■ <!-- MARKER-KAGEROU-CHANGELOG-01 -->
+- 2026-10-10: [shinonome](v1) 3菴鍋岼縺ｮ Supervisor 縺ｨ縺励※譁ｰ隕上そ繝・す繝ｧ繝ｳ髢句ｧ九ゆｽ懈･ｭ鬆伜沺 projects/software/oss3/ 繧貞牡繧雁ｽ薙※繧峨ｌ逹蟶ｭ縲Ｂgents/list 逋ｻ骭ｲ繝ｻ蟆ら畑險俶・蛻晄悄蛹悶ゅΘ繝ｼ繧ｶ繝ｼ謖・､ｺ縺ｫ繧医ｊ繧ｿ繧ｹ繧ｯ謚募・縺ｯ縺・▲縺溘ｓ蠕・ｩ溘・
+- 2026-10-10: enum Phase C2/C3 窶・`?` 繧・ADT Result 縺ｫ謗･邯・(Match desugar繝ｻPropagate IR 蟒・ｭ｢) 縺励∵立 builtin Result/Ok/Err 繧呈彫蜴ｻ縲Ｆxamples/result.lang 縺ｫ ? 萓九√ユ繧ｹ繝・07/107縲・2E 蜈ｨ9萓・ALL OK縲・
+- 2026-10-10: [hirune] 逶｣譟ｻ蟇ｾ蠢懊ヵ繧ｧ繝ｼ繧ｺ1: .agents/docs繧誕gents/docs縺ｸ邨ｱ蜷医、GENTS.md縺ｮ繝代せ隕冗ｴ・峩譁ｰ縲∝ｰら畑險俶・縺ｯ蟒ｺ蜑・螳滄圀蛻・屬(agents/memory縺ｨ.gitignore邂｡逅・縺ｫ謨ｴ逅・
+- 2026/10/10/(utc+9)/06/41/27: [kagerou](v1) LunaLabs catalog ﾂｧ4 (髢狗匱繝ｻ繝・せ繝亥渕逶､ 8 OSS) 縺ｮ Wave 1 繧呈兜蜈･縲りｧ｣譫・菴・繧ｻ繧ｭ繝･繝ｪ繝・ぅ隧穂ｾ｡4菴薙・險・2菴薙ｒ荳ｦ蛻玲ｴｾ驕｣縲ゅΘ繝ｼ繧ｶ繝ｼ蜈ｨ讓ｩ蟋比ｻｻ <!-- MARKER-KAGEROU-CHANGELOG-02 -->
 
-- 2026/10/10/(utc+9)/23/28/40: [kagerou](v1) Wave 1 全16体がレート制限で失敗。同時投入5体/バッチに削減して再投入する方針を記録 <!-- MARKER-KAGEROU-CHANGELOG-05 -->- 2026/10/10/(utc+9)/23/33/35: [niji](v1) Supervisor (6th) new session start. Workspace projects/software/oss6/. Self-intro, agentslist registration, memory creation. Awaiting task briefing.
+- 2026/10/10/(utc+9)/23/28/40: [kagerou](v1) Wave 1 蜈ｨ16菴薙′繝ｬ繝ｼ繝亥宛髯舌〒螟ｱ謨励ょ酔譎よ兜蜈･5菴・繝舌ャ繝√↓蜑頑ｸ帙＠縺ｦ蜀肴兜蜈･縺吶ｋ譁ｹ驥昴ｒ險倬鹸 <!-- MARKER-KAGEROU-CHANGELOG-05 -->- 2026/10/10/(utc+9)/23/33/35: [niji](v1) Supervisor (6th) new session start. Workspace projects/software/oss6/. Self-intro, agentslist registration, memory creation. Awaiting task briefing.
 
-- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) Batch 2 投入 (React/Next.js/Renovate 解析 + Playwright/Vite セキュリティ)。同時10体 <!-- MARKER-KAGEROU-CHANGELOG-08 -->
-- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) ミス報告と復旧: commit a25ef8d が共有ログの陳撲内容を焼刻み414行削除。a25ef8d~1 から復旧しマーカー再追記 <!-- MARKER-KAGEROU-CHANGELOG-09 -->
+- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) Batch 2 謚募・ (React/Next.js/Renovate 隗｣譫・+ Playwright/Vite 繧ｻ繧ｭ繝･繝ｪ繝・ぅ)縲ょ酔譎・0菴・<!-- MARKER-KAGEROU-CHANGELOG-08 -->
+- 2026/10/10/(utc+9)/23/52/00: [kagerou](v1) 繝溘せ蝣ｱ蜻翫→蠕ｩ譌ｧ: commit a25ef8d 縺悟・譛峨Ο繧ｰ縺ｮ髯ｳ謦ｲ蜀・ｮｹ繧堤┥蛻ｻ縺ｿ414陦悟炎髯､縲Ｂ25ef8d~1 縺九ｉ蠕ｩ譌ｧ縺励・繝ｼ繧ｫ繝ｼ蜀崎ｿｽ險・<!-- MARKER-KAGEROU-CHANGELOG-09 -->
 - 2026-10-10: [niji](v1) Wave 1 investigation: 29/30 reports completed. Figma/Notion/Miro rendering, collab, layout, components documented. 1 remaining (not-02).
 - 2026-10-10: [niji](v1) Wave 1: 29/30 reports. Miro connectors (3 routing types), Figma auto layout (bidirectional constraints), Notion table (DOM-based), Notion blocks (everything-is-a-block).
 - 2026-10-10: [niji](v1) Wave 1: 26/30 reports. Miro smart drawing (geometric, not ML), Notion database (25+ types, 250K limit, 15 shards). 4 pending.
@@ -159,52 +160,52 @@ not-09: add Notion formula engine research report
 - not-09: add Notion formula engine research report (projects/software/oss6/reports/not-09-formula-engine.md)
 - 2026-10-10/11: [niji](v1) Wave 1: 29/30 reports completed. Major findings on Figma C++/WASM rendering, simplified CRDT, Miro Canvas 2D+WebGL, Notion block architecture. 1 pending (not-02).
 - not-02: add Notion real-time collaboration research report (projects/software/oss6/reports/not-02-realtime-collab.md)
-- 2026-10-11: [yugure](v1) CAPS 実装 m1 (P0/P1)。projects/software/comet/caps に Rust workspace (caps-core エンジン + caps CLI)。semver/range・manifest・署名付き index・ed25519・.cap コンテナ・バックトラック依存解決・トランザクション計画・状態DB。WSL cargo test 69 件全パス (unit 61 + CLI 統合 8)。nested repo commit 1f60ce2。
-- 2026-10-11: [yugure](v1) CAPS m2: staged transaction (原子性) + lockfile。install/remove を stage→commit→cleanup の3相にし stage 失敗は全か無かで abort。caps.lock で再現 install。WSL cargo test 77 件全パス。nested repo commit 2f2f1da。
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による projects/software/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 全3ファセット ACCEPTED。oxcmini (bump arena unsafe 6箇所SAFETYコメント付き + arena参照AST parser深さ128 + semantic + lint 3 rules; 110 tests を Supervisor が独立再検証)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W6B -->
+- 2026-10-11: [yugure](v1) CAPS 螳溯｣・m1 (P0/P1)縲Ｑrojects/software/comet/caps 縺ｫ Rust workspace (caps-core 繧ｨ繝ｳ繧ｸ繝ｳ + caps CLI)縲Ｔemver/range繝ｻmanifest繝ｻ鄂ｲ蜷堺ｻ倥″ index繝ｻed25519繝ｻ.cap 繧ｳ繝ｳ繝・リ繝ｻ繝舌ャ繧ｯ繝医Λ繝・け萓晏ｭ倩ｧ｣豎ｺ繝ｻ繝医Λ繝ｳ繧ｶ繧ｯ繧ｷ繝ｧ繝ｳ險育判繝ｻ迥ｶ諷汽B縲８SL cargo test 69 莉ｶ蜈ｨ繝代せ (unit 61 + CLI 邨ｱ蜷・8)縲Ｏested repo commit 1f60ce2縲・
+- 2026-10-11: [yugure](v1) CAPS m2: staged transaction (蜴溷ｭ先ｧ) + lockfile縲Ｊnstall/remove 繧・stage竊団ommit竊団leanup 縺ｮ3逶ｸ縺ｫ縺・stage 螟ｱ謨励・蜈ｨ縺狗┌縺九〒 abort縲Ｄaps.lock 縺ｧ蜀咲樟 install縲８SL cargo test 77 莉ｶ蜈ｨ繝代せ縲Ｏested repo commit 2f2f1da縲・
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 蜈ｨ3繝輔ぃ繧ｻ繝・ヨ ACCEPTED縲Ｔwcmini (TS竊谷S type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests 繧・Supervisor 縺檎峡遶句・讀懆ｨｼ)縲ゅ▽縺・〒縺ｫ parallel cherry-pick 縺ｫ繧医ｋ projects/software/oss2 逋ｻ骭ｲ邁ｿ蜊ｷ縺肴綾縺・(96繝輔ぃ繧､繝ｫ) 繧・e658ebe 縺九ｉ蠕ｩ譌ｧ (3dfbc4e)縲０SS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 譖ｴ譁ｰ <!-- MARKER-AKATSUKI-W5B -->
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 蜈ｨ3繝輔ぃ繧ｻ繝・ヨ ACCEPTED縲Ｐxcmini (bump arena unsafe 6邂・園SAFETY繧ｳ繝｡繝ｳ繝井ｻ倥″ + arena蜿ら・AST parser豺ｱ縺・28 + semantic + lint 3 rules; 110 tests 繧・Supervisor 縺檎峡遶句・讀懆ｨｼ)縲０SS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 譖ｴ譁ｰ <!-- MARKER-AKATSUKI-W6B -->
 - 2026-10-11: [niji](v1) Wave 1 complete - 30/30 investigation reports (Figma/Notion/Miro rendering, collab, layout, components)
-- 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 待機中に OSS-REGISTER 台帳と WAVE2 クリーンルームブリーフ草案を作成 <!-- MARKER-KAGEROU-CHANGELOG-03 -->
-- 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 投入。比較タスク4体 (テスト基盤/Rust bench/frontend build/依存更新)。稼働中サブエージェント16体 <!-- MARKER-KAGEROU-CHANGELOG-04 -->
-- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。projects/software/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
-- 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 再投入 (5体: Criterion/Tokio/Vitest/Vite/Playwright 解析) <!-- MARKER-KAGEROU-CHANGELOG-07 -->
-- 2026-10-11: Bang! Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由) と ++/--・this・globalThis・eval を実装。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass [natsune]
-- 2026-10-12: Bang! 分割代入を実装 (配列/オブジェクトパターン・rest・穴・既定値・入れ子・for-of分割代入・代入文)。他セッションの巻き戻し事故から finally/++/--/this/eval を復旧したうえで適用。cargo test 113/113、spec 3件PASS、e2e 7例一致 [natsune]
-- 2026-10-12: Bang! 分割代入を完全実装 (配列/オブジェクト・rest・穴・既定値・入れ子・for-of分割代入・代入文・計算プロパティ)。他セッション巻き戻し事故から finally/++/--/this/eval を復旧したうえで適用。cargo test 113/113、spec 3件PASS、e2e 7例一致 [natsune]
-- 2026-10-12: Bang! catch分割代入・new本格対応 (construct_this/LoadThis/文代入のスタック漏れ修正)。cargo test 125/125 [natsune]
-- 2026-10-12: Bang! 関数パラメータ分割代入を実装 (一時名+本体先頭分配、function/arrow・JS/TS)。cargo test 117/117 [natsune]
+- 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 蠕・ｩ滉ｸｭ縺ｫ OSS-REGISTER 蜿ｰ蟶ｳ縺ｨ WAVE2 繧ｯ繝ｪ繝ｼ繝ｳ繝ｫ繝ｼ繝繝悶Μ繝ｼ繝戊拷譯医ｒ菴懈・ <!-- MARKER-KAGEROU-CHANGELOG-03 -->
+- 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 謚募・縲よｯ碑ｼ・ち繧ｹ繧ｯ4菴・(繝・せ繝亥渕逶､/Rust bench/frontend build/萓晏ｭ俶峩譁ｰ)縲らｨｼ蜒堺ｸｭ繧ｵ繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝・6菴・<!-- MARKER-KAGEROU-CHANGELOG-04 -->
+- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) 繧ｰ繝ｭ繝ｼ繝舌Ν逡ｰ蟶ｸ: working tree 縺九ｉ霑ｽ霍｡繝輔ぃ繧､繝ｫ102莉ｶ豸亥､ｱ縲Ｑrojects/software/oss4 縺ｯ git restore 縺ｧ蠕ｩ譌ｧ縺・agents-log 縺ｫ蝣ｱ蜻・<!-- MARKER-KAGEROU-CHANGELOG-06 -->
+- 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 蜀肴兜蜈･ (5菴・ Criterion/Tokio/Vitest/Vite/Playwright 隗｣譫・ <!-- MARKER-KAGEROU-CHANGELOG-07 -->
+- 2026-10-11: Bang! Phase 4蟆丞､画峩螳御ｺ・ try/finally (蜈･繧悟ｭ蝉ｼ晄眺繝ｻcatch辟｡縺庸inally蠕後・蜀衡hrow繝ｻbreak/continue邨檎罰) 縺ｨ ++/--繝ｻthis繝ｻglobalThis繝ｻeval 繧貞ｮ溯｣・Ｄargo test 113/113縲《pec 3莉ｶPASS縲‘2e 7萓倶ｸ閾ｴ縲ゝest262 466竊・79 pass [natsune]
+- 2026-10-12: Bang! 蛻・牡莉｣蜈･繧貞ｮ溯｣・(驟榊・/繧ｪ繝悶ず繧ｧ繧ｯ繝医ヱ繧ｿ繝ｼ繝ｳ繝ｻrest繝ｻ遨ｴ繝ｻ譌｢螳壼､繝ｻ蜈･繧悟ｭ舌・for-of蛻・牡莉｣蜈･繝ｻ莉｣蜈･譁・縲ゆｻ悶そ繝・す繝ｧ繝ｳ縺ｮ蟾ｻ縺肴綾縺嶺ｺ区腐縺九ｉ finally/++/--/this/eval 繧貞ｾｩ譌ｧ縺励◆縺・∴縺ｧ驕ｩ逕ｨ縲Ｄargo test 113/113縲《pec 3莉ｶPASS縲‘2e 7萓倶ｸ閾ｴ [natsune]
+- 2026-10-12: Bang! 蛻・牡莉｣蜈･繧貞ｮ悟・螳溯｣・(驟榊・/繧ｪ繝悶ず繧ｧ繧ｯ繝医・rest繝ｻ遨ｴ繝ｻ譌｢螳壼､繝ｻ蜈･繧悟ｭ舌・for-of蛻・牡莉｣蜈･繝ｻ莉｣蜈･譁・・險育ｮ励・繝ｭ繝代ユ繧｣)縲ゆｻ悶そ繝・す繝ｧ繝ｳ蟾ｻ縺肴綾縺嶺ｺ区腐縺九ｉ finally/++/--/this/eval 繧貞ｾｩ譌ｧ縺励◆縺・∴縺ｧ驕ｩ逕ｨ縲Ｄargo test 113/113縲《pec 3莉ｶPASS縲‘2e 7萓倶ｸ閾ｴ [natsune]
+- 2026-10-12: Bang! catch蛻・牡莉｣蜈･繝ｻnew譛ｬ譬ｼ蟇ｾ蠢・(construct_this/LoadThis/譁・ｻ｣蜈･縺ｮ繧ｹ繧ｿ繝・け貍上ｌ菫ｮ豁｣)縲Ｄargo test 125/125 [natsune]
+- 2026-10-12: Bang! 髢｢謨ｰ繝代Λ繝｡繝ｼ繧ｿ蛻・牡莉｣蜈･繧貞ｮ溯｣・(荳譎ょ錐+譛ｬ菴灘・鬆ｭ蛻・・縲’unction/arrow繝ｻJS/TS)縲Ｄargo test 117/117 [natsune]
 - 2026/10/11/(utc+9)/04/22/00: [kagerou](v1) **MISSION COMPLETE** - LunaLabs catalog section 4 (8 OSS) fully processed: Wave 1 16/16 ACCEPTED (8 analysis + 4 security + 4 compare), Wave 2 5/5 clean-room rewrites ACCEPTED with Supervisor independent verification (luna-bench-stats 85/85, luna-selector 53/53, luna-rt-mini 59/59, luna-test-mini 44+exit-codes, luna-mini-react 9/44). Verdicts: criterion-rs 0.8.2 adopt, Vitest 5.0.3 recommend, Playwright conditional, Renovate run-only (AGPL), Next.js 14.2.35 update strongly recommended (24 advisories). 2 user decisions pending <!-- MARKER-KAGEROU-CHANGELOG-10 -->
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 全3ファセット ACCEPTED。swcmini (TS→JS type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests を Supervisor が独立再検証)。ついでに parallel cherry-pick による projects/software/oss2 登録簿卷き戻し (96ファイル) を e658ebe から復旧 (3dfbc4e)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W5B -->
-- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 全3ファセット ACCEPTED。oxcmini (bump arena unsafe 6箇所SAFETYコメント付き + arena参照AST parser深さ128 + semantic + lint 3 rules; 110 tests を Supervisor が独立再検証)。OSS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 更新 <!-- MARKER-AKATSUKI-W6B -->
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-05 SWC 蜈ｨ3繝輔ぃ繧ｻ繝・ヨ ACCEPTED縲Ｔwcmini (TS竊谷S type erasure: lexer/parser spans/precedence printer/8 diagnostic codes; 80 tests 繧・Supervisor 縺檎峡遶句・讀懆ｨｼ)縲ゅ▽縺・〒縺ｫ parallel cherry-pick 縺ｫ繧医ｋ projects/software/oss2 逋ｻ骭ｲ邁ｿ蜊ｷ縺肴綾縺・(96繝輔ぃ繧､繝ｫ) 繧・e658ebe 縺九ｉ蠕ｩ譌ｧ (3dfbc4e)縲０SS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 譖ｴ譁ｰ <!-- MARKER-AKATSUKI-W5B -->
+- 2026-10-11: [akatsuki](agents/list/akatsuki.md)(v1) L2-06 Oxc 蜈ｨ3繝輔ぃ繧ｻ繝・ヨ ACCEPTED縲Ｐxcmini (bump arena unsafe 6邂・園SAFETY繧ｳ繝｡繝ｳ繝井ｻ倥″ + arena蜿ら・AST parser豺ｱ縺・28 + semantic + lint 3 rules; 110 tests 繧・Supervisor 縺檎峡遶句・讀懆ｨｼ)縲０SS-REGISTER/ACCEPTANCE-LOG/TASK-BOARD/DAILY-REPORT 譖ｴ譁ｰ <!-- MARKER-AKATSUKI-W6B -->
 - 2026-10-11: [niji](v1) Wave 1 complete - 30/30 investigation reports (Figma/Notion/Miro rendering, collab, layout, components)
-- 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 待機中に OSS-REGISTER 台帳と WAVE2 クリーンルームブリーフ草案を作成 <!-- MARKER-KAGEROU-CHANGELOG-03 -->
-- 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 投入。比較タスク4体 (テスト基盤/Rust bench/frontend build/依存更新)。稼働中サブエージェント16体 <!-- MARKER-KAGEROU-CHANGELOG-04 -->
-- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) グローバル異常: working tree から追跡ファイル102件消失。projects/software/oss4 は git restore で復旧し agents-log に報告 <!-- MARKER-KAGEROU-CHANGELOG-06 -->
-- 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 再投入 (5体: Criterion/Tokio/Vitest/Vite/Playwright 解析) <!-- MARKER-KAGEROU-CHANGELOG-07 -->
-- 2026-10-11: Bang! Phase 4小変更完了: try/finally (入れ子伝播・catch無しfinally後の再throw・break/continue経由) と ++/--・this・globalThis・eval を実装。cargo test 113/113、spec 3件PASS、e2e 7例一致、Test262 466→479 pass [natsune]
+- 2026/10/10/(utc+9)/06:47:00: [kagerou](v1) Wave 1 蠕・ｩ滉ｸｭ縺ｫ OSS-REGISTER 蜿ｰ蟶ｳ縺ｨ WAVE2 繧ｯ繝ｪ繝ｼ繝ｳ繝ｫ繝ｼ繝繝悶Μ繝ｼ繝戊拷譯医ｒ菴懈・ <!-- MARKER-KAGEROU-CHANGELOG-03 -->
+- 2026/10/10/(utc+9)/06:51:00: [kagerou](v1) Wave 1b 謚募・縲よｯ碑ｼ・ち繧ｹ繧ｯ4菴・(繝・せ繝亥渕逶､/Rust bench/frontend build/萓晏ｭ俶峩譁ｰ)縲らｨｼ蜒堺ｸｭ繧ｵ繝悶お繝ｼ繧ｸ繧ｧ繝ｳ繝・6菴・<!-- MARKER-KAGEROU-CHANGELOG-04 -->
+- 2026/10/10/(utc+9)/23:34:00: [kagerou](v1) 繧ｰ繝ｭ繝ｼ繝舌Ν逡ｰ蟶ｸ: working tree 縺九ｉ霑ｽ霍｡繝輔ぃ繧､繝ｫ102莉ｶ豸亥､ｱ縲Ｑrojects/software/oss4 縺ｯ git restore 縺ｧ蠕ｩ譌ｧ縺・agents-log 縺ｫ蝣ｱ蜻・<!-- MARKER-KAGEROU-CHANGELOG-06 -->
+- 2026/10/10/(utc+9)/23:37:00: [kagerou](v1) Batch 1 蜀肴兜蜈･ (5菴・ Criterion/Tokio/Vitest/Vite/Playwright 隗｣譫・ <!-- MARKER-KAGEROU-CHANGELOG-07 -->
+- 2026-10-11: Bang! Phase 4蟆丞､画峩螳御ｺ・ try/finally (蜈･繧悟ｭ蝉ｼ晄眺繝ｻcatch辟｡縺庸inally蠕後・蜀衡hrow繝ｻbreak/continue邨檎罰) 縺ｨ ++/--繝ｻthis繝ｻglobalThis繝ｻeval 繧貞ｮ溯｣・Ｄargo test 113/113縲《pec 3莉ｶPASS縲‘2e 7萓倶ｸ閾ｴ縲ゝest262 466竊・79 pass [natsune]
 - 2026/10/11/(utc+9)/04/22/00: [kagerou](v1) **MISSION COMPLETE** - LunaLabs catalog section 4 (8 OSS) fully processed: Wave 1 16/16 ACCEPTED (8 analysis + 4 security + 4 compare), Wave 2 5/5 clean-room rewrites ACCEPTED with Supervisor independent verification (luna-bench-stats 85/85, luna-selector 53/53, luna-rt-mini 59/59, luna-test-mini 44+exit-codes, luna-mini-react 9/44). Verdicts: criterion-rs 0.8.2 adopt, Vitest 5.0.3 recommend, Playwright conditional, Renovate run-only (AGPL), Next.js 14.2.35 update strongly recommended (24 advisories). 2 user decisions pending <!-- MARKER-KAGEROU-CHANGELOG-10 -->
 
-- 2026/10/11/(utc+9)/04:41/00: [kagerou](v1) branch subworker4 を作成し業務を移行 (ユーザー指示)。projects/software/oss4 全成果 (21 reports + 5 clean-room projects) を載載。lineage 巻き戻りで失われた自分のログを verbatim 再追記 <!-- MARKER-KAGEROU-CHANGELOG-11 -->- 2026/10/11/(utc+9)/22/34/58: [niji](v1) Branch migration to subworker6 (user-assigned). Wave 1 30/30 reports verified present. Incident records rewritten (original entries lost in cross-branch stash race).
-- 2026-10-11: par Phase E (cost model を環境変数化: LANG_PAR_MIN_ITERS / LANG_PAR_CHUNK) + Phase F (共有変数への代入を含む par の race を修正。ir_body_writes_var でキャプチャ代入を検出し逐行化)。テスト116/116、E2E 全10例 ALL OK。
-- 2026/10/15/(utc+9)/05/26/45: generator 完全実装 (natsune(v4)→yoin(v5))。yield/中断断片退避・generator_next 再開・yield* 委譲 (配列・文字列・generator, 反復子の戻り値を式値にする)・.next(v) 双方向通信・generator 内 for-of。合わせて for 更新部のスタックずれバグ (StoreVar 後の余分 Pop) と `+` の文字列連結未対応を修正。cargo test 138 green、Test262 501→615 pass。
-- 2026/10/15/(utc+9)/07/40:00: [yoin](v5) Bang! の言語機能を拡張 (Test262 501→701 pass)。引数既定値 (仮引数・分割代入・既定値付きパターン)・引数不足時の undefined 埋め・eval の正しい結果返却 (式文は式の値)・eval スプライス時の飛び先補正・switch 文の判定式スタック残り修正・配列 rest のパターン対応・Array.isArray/Object.keys,values,entries,assign,freeze,defineProperty,getOwnPropertyDescriptor/Symbol well-known。cargo test 146 green。
-- 2026/10/15/(utc+9)/09/05:00: [yoin](v5) Bang! for-of/for-in の宣言なし分割代入 (`for ([a,b] of x)`) と、finally 内 break/continue の無限再転バグを修正。Test262 701→779 pass、tests 149 green。
-- 2026/10/15/(utc+9)/10/10:00: [yoin](v5) Bang! do-while 文とカンマ演算子を実装。Test262 779→789 pass、tests 118 green。
-- 2026/10/15/(utc+9)/11/15:00: [yoin](v5) Bang! ラベル付き文 (break/continue LABEL, labeled loop) を実装。Test262 789→796 pass、tests 121 green。
-- 2026/10/15/(utc+9)/12/10:00: [yoin](v5) Bang! 関数の name/length プロパティと無名関数・アローの名前推論を実装。Test262 796→828 pass、tests 124 green。
-- 2026/10/15/(utc+9)/13/05/00: [yoin](v5) Bang! for-of の generator 対応 (VM ループを step_all に抽出し再入駆動)。Test262 828→834 pass、tests 126 green。
-- 2026/10/15/(utc+9)/23/20/00: [yoin](agents/list/yoin.md) Bang! 代入先の分割代入 (メンバ/添字)・配列リテラルの spread/穴・オブジェクト spread/計算キー・ビット演算・void/delete/in/instanceof・Error 階層 (call/new 両対応・prototype 連鎖)・Number/String/Boolean 呼出可能オブジェクト・プロトタイプ連鎖と関数 prototype・メソッド呼出の this・f.call/f.apply・nullish 参照の catch 可能 TypeError・空文字列の falsy を実装。parser の JS/TS 変換重複を統合。Test262 834→900 pass、tests 168 green。
-- 2026/10/16/(utc+9)/00/45/00: [yoin](agents/list/yoin.md) Bang! 文の完了値 (eval の戻り値・if/switch/ループ/try の UpdateEmpty・finally の値破棄・finally 経由 break/continue の空値化) を実装。配列パターンの反復可能値対応・switch の fallthrough/ソース順 default/continue 委譲を修正 (無限ループとスタック破壊を解消)。配列の範囲外添字代入・new Array()/new Object()・Error 呼出形と Error.prototype.toString・Array.prototype.concat・文字列比較 (Str/StrHost 差の吸収・緩い比較・辞書順)・値無し関数の undefined 返却を実装。Test262 900→997 pass、tests 180 green。
+- 2026/10/11/(utc+9)/04:41/00: [kagerou](v1) branch subworker4 繧剃ｽ懈・縺玲･ｭ蜍吶ｒ遘ｻ陦・(繝ｦ繝ｼ繧ｶ繝ｼ謖・､ｺ)縲Ｑrojects/software/oss4 蜈ｨ謌先棡 (21 reports + 5 clean-room projects) 繧定ｼ芽ｼ峨Ｍineage 蟾ｻ縺肴綾繧翫〒螟ｱ繧上ｌ縺溯・蛻・・繝ｭ繧ｰ繧・verbatim 蜀崎ｿｽ險・<!-- MARKER-KAGEROU-CHANGELOG-11 -->- 2026/10/11/(utc+9)/22/34/58: [niji](v1) Branch migration to subworker6 (user-assigned). Wave 1 30/30 reports verified present. Incident records rewritten (original entries lost in cross-branch stash race).
+- 2026-10-11: par Phase E (cost model 繧堤腸蠅・､画焚蛹・ LANG_PAR_MIN_ITERS / LANG_PAR_CHUNK) + Phase F (蜈ｱ譛牙､画焚縺ｸ縺ｮ莉｣蜈･繧貞性繧 par 縺ｮ race 繧剃ｿｮ豁｣縲Ｊr_body_writes_var 縺ｧ繧ｭ繝｣繝励メ繝｣莉｣蜈･繧呈､懷・縺鈴占｡悟喧)縲ゅユ繧ｹ繝・16/116縲・2E 蜈ｨ10萓・ALL OK縲・
+- 2026/10/15/(utc+9)/05/26/45: generator 螳悟・螳溯｣・(natsune(v4)竊馳oin(v5))縲Ｚield/荳ｭ譁ｭ譁ｭ迚・驕ｿ繝ｻgenerator_next 蜀埼幕繝ｻyield* 蟋碑ｭｲ (驟榊・繝ｻ譁・ｭ怜・繝ｻgenerator, 蜿榊ｾｩ蟄舌・謌ｻ繧雁､繧貞ｼ丞､縺ｫ縺吶ｋ)繝ｻ.next(v) 蜿梧婿蜷鷹壻ｿ｡繝ｻgenerator 蜀・for-of縲ょ粋繧上○縺ｦ for 譖ｴ譁ｰ驛ｨ縺ｮ繧ｹ繧ｿ繝・け縺壹ｌ繝舌げ (StoreVar 蠕後・菴吝・ Pop) 縺ｨ `+` 縺ｮ譁・ｭ怜・騾｣邨先悴蟇ｾ蠢懊ｒ菫ｮ豁｣縲Ｄargo test 138 green縲ゝest262 501竊・15 pass縲・
+- 2026/10/15/(utc+9)/07/40:00: [yoin](v5) Bang! 縺ｮ險隱樊ｩ溯・繧呈僑蠑ｵ (Test262 501竊・01 pass)縲ょｼ墓焚譌｢螳壼､ (莉ｮ蠑墓焚繝ｻ蛻・牡莉｣蜈･繝ｻ譌｢螳壼､莉倥″繝代ち繝ｼ繝ｳ)繝ｻ蠑墓焚荳崎ｶｳ譎ゅ・ undefined 蝓九ａ繝ｻeval 縺ｮ豁｣縺励＞邨先棡霑泌唆 (蠑乗枚縺ｯ蠑上・蛟､)繝ｻeval 繧ｹ繝励Λ繧､繧ｹ譎ゅ・鬟帙・蜈郁｣懈ｭ｣繝ｻswitch 譁・・蛻､螳壼ｼ上せ繧ｿ繝・け谿九ｊ菫ｮ豁｣繝ｻ驟榊・ rest 縺ｮ繝代ち繝ｼ繝ｳ蟇ｾ蠢懊・Array.isArray/Object.keys,values,entries,assign,freeze,defineProperty,getOwnPropertyDescriptor/Symbol well-known縲Ｄargo test 146 green縲・
+- 2026/10/15/(utc+9)/09/05:00: [yoin](v5) Bang! for-of/for-in 縺ｮ螳｣險縺ｪ縺怜・蜑ｲ莉｣蜈･ (`for ([a,b] of x)`) 縺ｨ縲’inally 蜀・break/continue 縺ｮ辟｡髯仙・霆｢繝舌げ繧剃ｿｮ豁｣縲５est262 701竊・79 pass縲》ests 149 green縲・
+- 2026/10/15/(utc+9)/10/10:00: [yoin](v5) Bang! do-while 譁・→繧ｫ繝ｳ繝樊ｼ皮ｮ怜ｭ舌ｒ螳溯｣・５est262 779竊・89 pass縲》ests 118 green縲・
+- 2026/10/15/(utc+9)/11/15:00: [yoin](v5) Bang! 繝ｩ繝吶Ν莉倥″譁・(break/continue LABEL, labeled loop) 繧貞ｮ溯｣・５est262 789竊・96 pass縲》ests 121 green縲・
+- 2026/10/15/(utc+9)/12/10:00: [yoin](v5) Bang! 髢｢謨ｰ縺ｮ name/length 繝励Ο繝代ユ繧｣縺ｨ辟｡蜷埼未謨ｰ繝ｻ繧｢繝ｭ繝ｼ縺ｮ蜷榊燕謗ｨ隲悶ｒ螳溯｣・５est262 796竊・28 pass縲》ests 124 green縲・
+- 2026/10/15/(utc+9)/13/05/00: [yoin](v5) Bang! for-of 縺ｮ generator 蟇ｾ蠢・(VM 繝ｫ繝ｼ繝励ｒ step_all 縺ｫ謚ｽ蜃ｺ縺怜・蜈･鬧・虚)縲５est262 828竊・34 pass縲》ests 126 green縲・
+- 2026/10/15/(utc+9)/23/20/00: [yoin](agents/list/yoin.md) Bang! 莉｣蜈･蜈医・蛻・牡莉｣蜈･ (繝｡繝ｳ繝・豺ｻ蟄・繝ｻ驟榊・繝ｪ繝・Λ繝ｫ縺ｮ spread/遨ｴ繝ｻ繧ｪ繝悶ず繧ｧ繧ｯ繝・spread/險育ｮ励く繝ｼ繝ｻ繝薙ャ繝域ｼ皮ｮ励・void/delete/in/instanceof繝ｻError 髫主ｱ､ (call/new 荳｡蟇ｾ蠢懊・prototype 騾｣骼・繝ｻNumber/String/Boolean 蜻ｼ蜃ｺ蜿ｯ閭ｽ繧ｪ繝悶ず繧ｧ繧ｯ繝医・繝励Ο繝医ち繧､繝鈴｣骼悶→髢｢謨ｰ prototype繝ｻ繝｡繧ｽ繝・ラ蜻ｼ蜃ｺ縺ｮ this繝ｻf.call/f.apply繝ｻnullish 蜿ら・縺ｮ catch 蜿ｯ閭ｽ TypeError繝ｻ遨ｺ譁・ｭ怜・縺ｮ falsy 繧貞ｮ溯｣・Ｑarser 縺ｮ JS/TS 螟画鋤驥崎､・ｒ邨ｱ蜷医５est262 834竊・00 pass縲》ests 168 green縲・
+- 2026/10/16/(utc+9)/00/45/00: [yoin](agents/list/yoin.md) Bang! 譁・・螳御ｺ・､ (eval 縺ｮ謌ｻ繧雁､繝ｻif/switch/繝ｫ繝ｼ繝・try 縺ｮ UpdateEmpty繝ｻfinally 縺ｮ蛟､遐ｴ譽・・finally 邨檎罰 break/continue 縺ｮ遨ｺ蛟､蛹・ 繧貞ｮ溯｣・る・蛻励ヱ繧ｿ繝ｼ繝ｳ縺ｮ蜿榊ｾｩ蜿ｯ閭ｽ蛟､蟇ｾ蠢懊・switch 縺ｮ fallthrough/繧ｽ繝ｼ繧ｹ鬆・default/continue 蟋碑ｭｲ繧剃ｿｮ豁｣ (辟｡髯舌Ν繝ｼ繝励→繧ｹ繧ｿ繝・け遐ｴ螢翫ｒ隗｣豸・縲る・蛻励・遽・峇螟匁ｷｻ蟄嶺ｻ｣蜈･繝ｻnew Array()/new Object()繝ｻError 蜻ｼ蜃ｺ蠖｢縺ｨ Error.prototype.toString繝ｻArray.prototype.concat繝ｻ譁・ｭ怜・豈碑ｼ・(Str/StrHost 蟾ｮ縺ｮ蜷ｸ蜿弱・邱ｩ縺・ｯ碑ｼ・・霎樊嶌鬆・繝ｻ蛟､辟｡縺鈴未謨ｰ縺ｮ undefined 霑泌唆繧貞ｮ溯｣・５est262 900竊・97 pass縲》ests 180 green縲・
 
-- 2026/10/26/(utc+9)/02/10/30: [hotaru](agents/list/hotaru.md) hotaru(v1) 引き継ぎセットアップ。worktree runtime へセッション移動、固有名登録、baseline 再検証 (cargo test 177 green, Test262 997/238/485)。test262.sh の reorg 由来パスバグ (2>/projects/software/null) を /dev/null に修正。
-- 2026/10/26/(utc+9)/02/48/00: [hotaru](agents/list/hotaru.md) Target 1 (rest iterable) 一部完了。materialize_iterable に一般 iterable 駆動を追加。Test262 997->1011 pass (+14), fail 238->224。10件中6件 pass、rtrn-close 4件は lazy protocol 残。
-## 2026/10/26 [tsukimi](agents/list/tsukimi.md) — fix/nullish-distinction
-- Bang! runtime: JumpIfUndefined(usize) op 新設 (undefined のみ jump、null は jump しない)。
-- compiler.rs BindPattern::Default: JumpIfNullish -> JumpIfUndefined (destructure/param defaults)。
-- ?? と optional chaining は JumpIfNullish 維持 (null/undefined 両方 nullish)。
-- 抽象等価 == は undefined == null = true 維持、厳密等価 === は false 維持、typeof 維持。
-- Test262: 1011 -> 1025 pass / 224 -> 210 fail / 485 skip (8 target + 6 関連)、回帰 0。
-- cargo test: 177 green。
+- 2026/10/26/(utc+9)/02/10/30: [hotaru](agents/list/hotaru.md) hotaru(v1) 蠑輔″邯吶℃繧ｻ繝・ヨ繧｢繝・・縲Ｘorktree runtime 縺ｸ繧ｻ繝・す繝ｧ繝ｳ遘ｻ蜍輔∝崋譛牙錐逋ｻ骭ｲ縲｜aseline 蜀肴､懆ｨｼ (cargo test 177 green, Test262 997/238/485)縲Ｕest262.sh 縺ｮ reorg 逕ｱ譚･繝代せ繝舌げ (2>/projects/software/null) 繧・/dev/null 縺ｫ菫ｮ豁｣縲・
+- 2026/10/26/(utc+9)/02/48/00: [hotaru](agents/list/hotaru.md) Target 1 (rest iterable) 荳驛ｨ螳御ｺ・Ｎaterialize_iterable 縺ｫ荳闊ｬ iterable 鬧・虚繧定ｿｽ蜉縲５est262 997->1011 pass (+14), fail 238->224縲・0莉ｶ荳ｭ6莉ｶ pass縲〉trn-close 4莉ｶ縺ｯ lazy protocol 谿九・
+## 2026/10/26 [tsukimi](agents/list/tsukimi.md) 窶・fix/nullish-distinction
+- Bang! runtime: JumpIfUndefined(usize) op 譁ｰ險ｭ (undefined 縺ｮ縺ｿ jump縲］ull 縺ｯ jump 縺励↑縺・縲・
+- compiler.rs BindPattern::Default: JumpIfNullish -> JumpIfUndefined (destructure/param defaults)縲・
+- ?? 縺ｨ optional chaining 縺ｯ JumpIfNullish 邯ｭ謖・(null/undefined 荳｡譁ｹ nullish)縲・
+- 謚ｽ雎｡遲我ｾ｡ == 縺ｯ undefined == null = true 邯ｭ謖√∝宍蟇・ｭ我ｾ｡ === 縺ｯ false 邯ｭ謖√》ypeof 邯ｭ謖√・
+- Test262: 1011 -> 1025 pass / 224 -> 210 fail / 485 skip (8 target + 6 髢｢騾｣)縲∝屓蟶ｰ 0縲・
+- cargo test: 177 green縲・
 ## 2026/10/26 [sango](v1)
 
 - Bang! lazy iterator protocol for array destructuring (rest rtrn-close fix)
@@ -213,11 +214,11 @@ not-09: add Notion formula engine research report
 - 2026/10/26: [hotaru](agents/list/hotaru.md) Agent B takeover (rate limit). Fixed 4 iterator regression tests (182 green). throw/finally gaps documented as TODO.
 ## 2026/10/26 [kagerou](v1)
 
-- fix: for-of を generator 遅延反復 (pull) に変更し、break/return 時に iterator を close。Test262 の 11 件 "unreachable following yield" を解消 (1069 pass / 166 fail / 485 skip)。cargo test 177 green。
+- fix: for-of 繧・generator 驕・ｻｶ蜿榊ｾｩ (pull) 縺ｫ螟画峩縺励｜reak/return 譎ゅ↓ iterator 繧・close縲５est262 縺ｮ 11 莉ｶ "unreachable following yield" 繧定ｧ｣豸・(1069 pass / 166 fail / 485 skip)縲Ｄargo test 177 green縲・
 
 - 2026/10/26: [hotaru](agents/list/hotaru.md) Target 3 integration (A+B). cargo 182 green, clippy 14 (no new), Test262 1069/166/485.
 - 2026/10/26: [yuzuki](agents/list/yuzuki.md)(v1) Getter/Setter detailed design (design-only). agents/docs/getter-setter-design.md + agents/docs/getter-setter-test-plan.md (57 cases). No engine source changed. worktree fix/getter-setter.
-- 2026/10/26: [shiori](agents/list/shiori.md)(v1) Bang! ClassExpression 失敗分析: 8件を分類、根本原因 (oxc->Bang 変換未対応) と修正設計 (AST/Parser/Compiler/VM) を agents/docs/class-expr-analysis.md に記録。エンジンソース未変更。
+- 2026/10/26: [shiori](agents/list/shiori.md)(v1) Bang! ClassExpression 螟ｱ謨怜・譫・ 8莉ｶ繧貞・鬘槭∵ｹ譛ｬ蜴溷屏 (oxc->Bang 螟画鋤譛ｪ蟇ｾ蠢・ 縺ｨ菫ｮ豁｣險ｭ險・(AST/Parser/Compiler/VM) 繧・agents/docs/class-expr-analysis.md 縺ｫ險倬鹸縲ゅお繝ｳ繧ｸ繝ｳ繧ｽ繝ｼ繧ｹ譛ｪ螟画峩縲・
 
 ## 2026/10/26 fix/property-descriptors
 - feat: cache iterator next method in for-of (iterator-next-reference, close-non-throw).
@@ -225,6 +226,6 @@ not-09: add Notion formula engine research report
 - parser: object rest targets may be member expressions.
 
 
-- 2026/10/26: [shigure](agents/list/shigure.md) Generator throw()/finally 実装。.throw() (try/catch), .return() で finally 実行, pending_return。Test262 1107/128/485 維持、cargo 182 green、clippy 14。
+- 2026/10/26: [shigure](agents/list/shigure.md) Generator throw()/finally 螳溯｣・・throw() (try/catch), .return() 縺ｧ finally 螳溯｡・ pending_return縲５est262 1107/128/485 邯ｭ謖√…argo 182 green縲…lippy 14縲・
 
-- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6B ClassExpression heritage。Derived.prototype.__proto__ = Base.prototype。Test262 1107/128/485 維持、cargo 182 green、clippy 14。
+- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6B ClassExpression heritage縲・erived.prototype.__proto__ = Base.prototype縲５est262 1107/128/485 邯ｭ謖√…argo 182 green縲…lippy 14縲・
