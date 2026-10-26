@@ -476,6 +476,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     crate::ast::ObjectProp::Spread(_) => {
                         return Err("enum の spread は未対応".into());
                     }
+                    crate::ast::ObjectProp::Accessor { .. } => {
+                        return Err("enum の accessor は未対応".into());
+                    }
                 }
             }
             ops.push(Op::NewObject(props.len()));
@@ -1322,6 +1325,10 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 .iter()
                 .any(|p| matches!(p, crate::ast::ObjectProp::Spread(_)));
             if !has_spread {
+                let data_count = props
+                    .iter()
+                    .filter(|p| !matches!(p, crate::ast::ObjectProp::Accessor { .. }))
+                    .count();
                 for p in props {
                     match p {
                         crate::ast::ObjectProp::KeyValue(k, v) => {
@@ -1333,9 +1340,28 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             compile_expr(v, ops, loop_ctx)?;
                         }
                         crate::ast::ObjectProp::Spread(_) => unreachable!("spread 無しの分岐"),
+                        crate::ast::ObjectProp::Accessor { .. } => {
+                            // アクセサは後で定義する (ここでは何も積まない)。
+                        }
                     }
                 }
-                ops.push(Op::NewObject(props.len()));
+                ops.push(Op::NewObject(data_count));
+                // アクセサプロパティを定義する。
+                for p in props {
+                    if let crate::ast::ObjectProp::Accessor { is_get, key, computed, key_expr, value } = p {
+                        ops.push(Op::Peek);
+                        if *computed {
+                            if let Some(ke) = key_expr {
+                                compile_expr(ke, ops, loop_ctx)?;
+                            }
+                        } else {
+                            ops.push(Op::PushKey(key.clone()));
+                        }
+                        compile_expr(value, ops, loop_ctx)?;
+                        ops.push(Op::DefineAccessor { is_get: *is_get });
+                        ops.push(Op::Pop);
+                    }
+                }
             } else {
                 // `{...a, b: 1}` は空オブジェクトへ順に足し込む。
                 ops.push(Op::NewObject(0));
@@ -1354,6 +1380,19 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         crate::ast::ObjectProp::Spread(e) => {
                             compile_expr(e, ops, loop_ctx)?;
                             ops.push(Op::ObjSpread);
+                        }
+                        crate::ast::ObjectProp::Accessor { is_get, key, computed, key_expr, value } => {
+                            ops.push(Op::Peek);
+                            if *computed {
+                                if let Some(ke) = key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                }
+                            } else {
+                                ops.push(Op::PushKey(key.clone()));
+                            }
+                            compile_expr(value, ops, loop_ctx)?;
+                            ops.push(Op::DefineAccessor { is_get: *is_get });
+                            ops.push(Op::Pop);
                         }
                     }
                 }

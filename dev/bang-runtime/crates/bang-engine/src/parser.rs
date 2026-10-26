@@ -997,9 +997,29 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                         props.push(ObjectProp::Spread(convert_expr(&sp.argument)?));
                     }
                     oxc_ast::ast::ObjectPropertyKind::ObjectProperty(op) => {
-                        // getter/setter は値ではなくアクセサ (未対応)。
-                        if op.kind != oxc_ast::ast::PropertyKind::Init {
-                            return Err("getter/setter は未対応".into());
+                        let is_get = match op.kind {
+                            oxc_ast::ast::PropertyKind::Get => Some(true),
+                            oxc_ast::ast::PropertyKind::Set => Some(false),
+                            oxc_ast::ast::PropertyKind::Init => None,
+                        };
+                        if let Some(is_get) = is_get {
+                            let (key, computed, key_expr) = match &op.key {
+                                oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
+                                oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
+                                oxc_ast::ast::PropertyKey::NumericLiteral(n) => (crate::gc::number_to_index_key(n.value), false, None),
+                                other => match other.as_expression() {
+                                    Some(e) => (String::new(), true, Some(convert_expr(e)?)),
+                                    None => return Err("未対応のプロパティキー".into()),
+                                },
+                            };
+                            props.push(ObjectProp::Accessor {
+                                is_get,
+                                key,
+                                computed,
+                                key_expr,
+                                value: convert_expr(&op.value)?,
+                            });
+                            continue;
                         }
                         let key = match &op.key {
                             oxc_ast::ast::PropertyKey::StaticIdentifier(id) => id.name.to_string(),
