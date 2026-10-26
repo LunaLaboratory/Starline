@@ -224,3 +224,5 @@ not-09: add Notion formula engine research report
 - feat: support rest to property setter targets (obj-rest-to-property-with-setter).
 - parser: object rest targets may be member expressions.
 
+
+- 2026/10/26: [shigure](agents/list/shigure.md) Generator throw()/finally 実装。.throw() (try/catch), .return() で finally 実行, pending_return。Test262 1107/128/485 維持、cargo 182 green、clippy 14。

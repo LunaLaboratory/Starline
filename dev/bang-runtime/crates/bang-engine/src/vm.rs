@@ -371,6 +371,8 @@ struct GeneratorState {
     done: bool,
     /// 最後に `.next(v)` で渡された値 (yield 式の評価値)。
     sent: Option<Value>,
+    /// `.return(v)` で注入された戻り値 (finally 実行後に使用)。
+    pending_return: Option<Value>,
 }
 
 pub struct Vm<H: Host> {
@@ -1403,10 +1405,18 @@ impl<H: Host> Vm<H> {
                         .and_then(|f| f.gen_id)
                         .and_then(|gid| self.generators.get(&gid))
                         .map(|st| st.resume_stack);
-                    let v = match gen_base {
-                        Some(base) if self.stack.len() <= base => Value::Undefined,
-                        _ => self.stack.pop().unwrap_or(Value::Undefined),
-                    };
+                    let gen_id_for_return = self.frames.last().and_then(|f| f.gen_id);
+                     let pending = gen_id_for_return
+                        .and_then(|gid| self.generators.get_mut(&gid))
+                        .and_then(|st| st.pending_return.take());
+                     let v = if let Some(pr) = pending {
+                        pr
+                     } else {
+                        match gen_base {
+                            Some(base) if self.stack.len() <= base => Value::Undefined,
+                            _ => self.stack.pop().unwrap_or(Value::Undefined),
+                        }
+                     };
                     if self.frames.len() == 1 {
                         self.stack.clear();
                         return Ok(false);
@@ -1616,6 +1626,11 @@ impl<H: Host> Vm<H> {
                 if name == "return" {
                     if let Some(Value::Number(_)) = fields.get("__gen") {
                         return Ok(Value::Method(Builtin::GeneratorReturn, Box::new(obj.clone())));
+                    }
+                }
+                if name == "throw" {
+                    if let Some(Value::Number(_)) = fields.get("__gen") {
+                        return Ok(Value::Method(Builtin::GeneratorThrow, Box::new(obj.clone())));
                     }
                 }
                 if let Some(v) = fields.get(&name) {
@@ -1916,6 +1931,12 @@ impl<H: Host> Vm<H> {
         }
         if b == Builtin::GeneratorReturn {
             if let Some(v) = self.generator_return(recv, &args)? {
+                self.stack.push(v);
+            }
+            return Ok(());
+        }
+        if b == Builtin::GeneratorThrow {
+            if let Some(v) = self.generator_throw(recv, &args)? {
                 self.stack.push(v);
             }
             return Ok(());
@@ -2231,6 +2252,7 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                pending_return: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -2587,6 +2609,7 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                pending_return: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -2650,6 +2673,57 @@ impl<H: Host> Vm<H> {
             st.stack_seg.clear();
         }
         Ok(Some(self.gen_result_obj(v, true)?))
+    }
+
+    fn generator_throw(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
+        let id = self.gen_id_of(&recv).ok_or("throw は generator にのみ対応")?;
+        let e = args.first().cloned().unwrap_or(Value::Undefined);
+        let already_done = self.generators.get(&id).map(|st| st.done).unwrap_or(true);
+        if already_done {
+            // 完了済み generator への throw は例外を投げる。
+            return Err(self.to_js_string(&e).unwrap_or_else(|_| "Error".into()));
+        }
+        // 実行中フレームの反復子を閉じる。
+        let mut running_iters: Vec<DestrIter> = Vec::new();
+        for fr in self.frames.iter_mut() {
+            if fr.gen_id == Some(id) {
+                running_iters.extend(std::mem::take(&mut fr.destructure_iters));
+            }
+        }
+        for it in running_iters.iter_mut() {
+            let _ = self.close_destr_iter(it);
+        }
+        // 中断状態の反復子を閉じる。
+        let mut saved_iters: Vec<DestrIter> = Vec::new();
+        if let Some(st) = self.generators.get_mut(&id) {
+            if let Some(fr) = st.frame.as_mut() {
+                saved_iters = std::mem::take(&mut fr.destructure_iters);
+            }
+        }
+        for it in saved_iters.iter_mut() {
+            let _ = self.close_destr_iter(it);
+        }
+        // 未開始/中断中なら (再) 開いてフレームを積む。
+        self.resume_generator(id)?;
+        // 例外を注入する。
+        self.exception = Some(e);
+        // {value, done} が積まれるまで実行する。
+        let depth = self.frames.len();
+        if self.step_all(depth)? {
+            // フレームが空になった (捕捉されなかった例外)。
+            if let Some(exc) = self.exception.take() {
+                let text = self.to_js_string(&exc).unwrap_or_else(|_| "?".into());
+                return Err(format!("捕捉されなかった例外: {text}"));
+            }
+            return Err("generator の実行中にフレームが空になった".into());
+        }
+        if self.exception.is_some() {
+            let exc = self.exception.take().unwrap_or(Value::Undefined);
+            let text = self.to_js_string(&exc).unwrap_or_else(|_| "?".into());
+            return Err(format!("捕捉されなかった例外: {text}"));
+        }
+        let result = self.stack.pop().ok_or("generator の結果が積まれていない")?;
+        Ok(Some(result))
     }
 
     /// generator を1ステップ実行して (value, done) を返す。
@@ -5254,23 +5328,17 @@ mod tests {
     }
 
     #[test]
-    fn gen_throw_is_not_supported_documented() {
-        // generator.throw() は未実装. 現行では TypeError になることを記録する.
-        // TODO: throw() 実装後に本格テストへ格上げする.
+    fn gen_throw_basic() {
+        // generator.throw() は実装済み: catch で捕捉して次の yield の値を返す.
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(
-            "function* g() { try { yield 1; } catch (e) { yield 2; } }",
+            "function* g() { try { yield 1; } catch (e) { console.log('caught', e); yield 2; } }",
             "const it = g();",
             "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.throw('boom'); console.log('r2', r2.value, r2.done);",
         );
         vm.run_source(src).unwrap();
-        assert_eq!(vm.host.lines, vec!["r1 1 false"]);
-        // .throw 自体は未対応のため呼ばない (呼ぶと TypeError).
-        let mut vm2 = Vm::new(RecordHost::new());
-        let err = vm2
-            .run_source("function* g() { yield 1; } const it = g(); it.next(); it.throw('boom');")
-            .unwrap_err();
-        assert!(err.contains("not a function") || err.contains("undefined"), "unexpected err: {err}");
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "caught boom", "r2 2 false"]);
     }
 
     #[test]

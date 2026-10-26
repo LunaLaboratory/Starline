@@ -107,3 +107,8 @@ untime)。以降この名で記録する。
 
 - [koharu](v1): Bang! runtime property descriptor semantics / for-of iterator caching. Worktree fix/property-descriptors. 以降この名で記録する。
 
+
+
+## 2026/10/26/(utc+9)/08/00/00 [hotaru](v1) -> [shigure](v1)
+
+- [shigure](v1): Bang! Runtime Generator throw()/finally 実装担当。.throw() (Builtin::GeneratorThrow + generator_throw)、.return() で finally 実行 (pending_return)、Return op で pending_return を使用。Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。以降この名で記録する。
