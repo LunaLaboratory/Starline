@@ -122,3 +122,8 @@ untime)。以降この名で記録する。
 
 - [yomogi](v1): Bang! Runtime Phase 6C (class methods/accessors) design-only. Worktree analysis/class-6c-design. 以降この名で記録する。
 
+
+
+## 2026/10/27/(utc+9)/03/00/00 [kuro](v1) static fields (6E1)
+
+- [kuro](v1): Bang! Runtime static fields 実装担当 (Phase 6E1)。worktree fix-class-static-fields。static field を DefineOwnDataProperty 相当で ctor に定義、computed key は class 評価時1回、this=C。Test262 1107/128/485 維持、cargo 192 passed + 4 ignored、clippy 14 (新規なし)。

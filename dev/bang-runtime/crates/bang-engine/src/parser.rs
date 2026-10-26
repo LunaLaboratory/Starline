@@ -1072,6 +1072,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let mut constructor_body = Vec::new();
             let mut methods = Vec::new();
             let mut instance_fields = Vec::new();
+            let mut static_fields = Vec::new();
             for elem in &c.body.body {
                 match elem {
                     oxc_ast::ast::ClassElement::MethodDefinition(md) => {
@@ -1121,10 +1122,6 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                         }
                     }
                     oxc_ast::ast::ClassElement::PropertyDefinition(pd) => {
-                        if pd.r#static {
-                            // static fields deferred to 6E
-                            continue;
-                        }
                         let (key, computed, key_expr) = match &pd.key {
                             oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
                             oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
@@ -1138,12 +1135,17 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                             Some(v) => Some(Box::new(convert_expr(v)?)),
                             None => None,
                         };
-                        instance_fields.push(InstanceField {
+                        let field = InstanceField {
                             key,
                             computed,
                             key_expr,
                             initializer,
-                        });
+                        };
+                        if pd.r#static {
+                            static_fields.push(field);
+                        } else {
+                            instance_fields.push(field);
+                        }
                     }
                     oxc_ast::ast::ClassElement::StaticBlock(_) => {
                         // static blocks deferred
@@ -1162,6 +1164,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 constructor_body,
                 methods,
                 instance_fields,
+                static_fields,
             })
         }
         Expression::TemplateLiteral(t) => {

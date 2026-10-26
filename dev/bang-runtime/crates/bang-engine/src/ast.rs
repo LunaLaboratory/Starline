@@ -270,6 +270,7 @@ pub enum Expr {
         constructor_body: Vec<Stmt>,
         methods: Vec<ClassMethod>,
         instance_fields: Vec<InstanceField>,
+        static_fields: Vec<InstanceField>,
     },
     /// `yield expr` / `yield` (generator 内でのみ有効)。
     /// `delegate` が真なら `yield*` (別の反復子に委譲する)。

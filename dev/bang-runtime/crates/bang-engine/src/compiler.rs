@@ -716,6 +716,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_body,
             methods,
             instance_fields,
+            static_fields,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -728,6 +729,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
                     instance_fields: instance_fields.clone(),
+                    static_fields: static_fields.clone(),
                 }
             }
         }
@@ -738,6 +740,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_body,
             methods,
             instance_fields,
+            static_fields,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -750,6 +753,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
                     instance_fields: instance_fields.clone(),
+                    static_fields: static_fields.clone(),
                 }
             }
         }
@@ -1491,6 +1495,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             constructor_body,
             methods,
             instance_fields,
+            static_fields,
             ..
         } => {
             // heritage がある場合は Base コンストラクタを評価して stash する。
@@ -1754,6 +1759,47 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             ops.push(Op::Pop);
                         }
                     }
+                }
+                ops.push(Op::LoadVar(tmp.clone()));
+            }
+            // static fields: class 定義時に一度だけ実行 (this = C)。
+            if !static_fields.is_empty() {
+                let tmp = "__bang_class_ctor".to_string();
+                ops.push(Op::StoreVar(tmp.clone()));
+                for f in static_fields {
+                    ops.push(Op::LoadVar(tmp.clone()));
+                    if f.computed {
+                        if let Some(ke) = &f.key_expr {
+                            compile_expr(ke, ops, loop_ctx)?;
+                            ops.push(Op::ToStringTop);
+                        } else {
+                            ops.push(Op::PushKey(f.key.clone()));
+                        }
+                    } else {
+                        ops.push(Op::PushKey(f.key.clone()));
+                    }
+                    match &f.initializer {
+                        Some(init) => {
+                            let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                            ops.push(Op::MakeFunction {
+                                name: "<static-field>".to_string(),
+                                params: Vec::new(),
+                                code: std::rc::Rc::new(code),
+                                is_generator: false,
+                            });
+                        }
+                        None => {
+                            let code = compile_function_body(&[])?;
+                            ops.push(Op::MakeFunction {
+                                name: "<static-field>".to_string(),
+                                params: Vec::new(),
+                                code: std::rc::Rc::new(code),
+                                is_generator: false,
+                            });
+                        }
+                    }
+                    ops.push(Op::DefineStaticField);
+                    ops.push(Op::Pop);
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
             }

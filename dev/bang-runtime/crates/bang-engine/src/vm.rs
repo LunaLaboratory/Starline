@@ -45,6 +45,9 @@ pub enum Op {
     SetFuncSuper,
     /// インスタンスフィールドを登録: [ctor, key, init_fn] -> [ctor]。
     RegisterInstanceField,
+    /// static フィールドを定義: [ctor, key, init_fn] -> [ctor]。
+    /// init_fn を this=ctor で呼び、ctor に own data property を定義する。
+    DefineStaticField,
     JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
@@ -944,6 +947,23 @@ impl<H: Host> Vm<H> {
                             .push((key_str, init_fn));
                     }
                     self.stack.push(func);
+                }
+                Op::DefineStaticField => {
+                    let init_fn = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let key_str = match &key {
+                        Value::StrHost(s) => s.clone(),
+                        Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
+                        other => return Err(format!("static フィールドキーが不正: {other:?}")),
+                    };
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    // initializer を this=ctor で評価する。
+                    let val = self.sync_call_value(init_fn, ctor.clone(), Vec::new()).unwrap_or(Value::Undefined);
+                    // DefineOwnDataProperty: ctor に own data property を定義する。
+                    if let Value::Func(i) = &ctor {
+                        self.func_props.entry(*i).or_default().insert(key_str, val);
+                    }
+                    self.stack.push(ctor);
                 }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
@@ -5631,5 +5651,40 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["1 0"]);
+    }
+
+    #[test]
+    fn class_static_field_inherited_setter_bypassed() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { static set x(v) { throw 'setter must not run'; } };",
+            "const C = class extends Base { static x = 42; };",
+            "console.log(C.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn class_static_field_computed_key_and_init_once() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let keys = 0; let inits = 0;",
+            "const C = class { static [++keys] = ++inits; };",
+            "console.log(keys, inits);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 1"]);
+    }
+
+    #[test]
+    fn class_static_field_this_is_ctor() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const C = class { static self = this; };",
+            "console.log(C.self === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
     }
 }
