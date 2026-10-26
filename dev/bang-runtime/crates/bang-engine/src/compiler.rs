@@ -1488,13 +1488,26 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         } => {
             // heritage がある場合は Base コンストラクタを評価して stash する。
             let has_heritage = heritage.is_some();
+            let is_null_heritage = matches!(heritage, Some(h) if matches!(**h, Expr::Null));
             let mut slot_base_proto = 0usize;
+            let mut slot_base_ctor = 0usize;
             if let Some(h) = heritage {
-                compile_expr(h, ops, loop_ctx)?;
-                // Base.prototype を取得して stash。
-                ops.push(Op::GetProp("prototype".to_string()));
-                slot_base_proto = next_scratch();
-                ops.push(Op::Stash(slot_base_proto));
+                if matches!(**h, Expr::Null) {
+                    // extends null: prototype chain ends at null.
+                } else {
+                    compile_expr(h, ops, loop_ctx)?; // Base ctor
+                    // stash Base ctor
+                    slot_base_ctor = next_scratch();
+                    ops.push(Op::Stash(slot_base_ctor));
+                    // Base.prototype を取得して stash。
+                    ops.push(Op::Unstash(slot_base_ctor)); // Base ctor (consume stash)
+                    ops.push(Op::Peek); // keep base ctor
+                    ops.push(Op::GetProp("prototype".to_string())); // Base.prototype
+                    slot_base_proto = next_scratch();
+                    ops.push(Op::Stash(slot_base_proto));
+                    // re-stash Base ctor
+                    ops.push(Op::Stash(slot_base_ctor));
+                }
             }
             let code = compile_function_body(constructor_body)?;
             ops.push(Op::MakeFunction {
@@ -1505,13 +1518,28 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             });
             // heritage がある場合: Derived.prototype.__proto__ = Base.prototype
             if has_heritage {
-                // Derived ctor を peek して prototype を取得。
-                ops.push(Op::Peek);
-                ops.push(Op::GetProp("prototype".to_string()));
-                ops.push(Op::PushKey("__proto__".to_string()));
-                ops.push(Op::Unstash(slot_base_proto)); // Base.prototype
-                ops.push(Op::SetIndex);
-                ops.push(Op::Pop); // discard SetIndex result
+                if is_null_heritage {
+                    // extends null: Derived.prototype.__proto__ = null
+                    ops.push(Op::Peek);
+                    ops.push(Op::GetProp("prototype".to_string()));
+                    ops.push(Op::PushKey("__proto__".to_string()));
+                    ops.push(Op::ConstNull);
+                    ops.push(Op::SetIndex);
+                    ops.push(Op::Pop);
+                } else {
+                    // instance inheritance: Derived.prototype.__proto__ = Base.prototype
+                    ops.push(Op::Peek);
+                    ops.push(Op::GetProp("prototype".to_string()));
+                    ops.push(Op::PushKey("__proto__".to_string()));
+                    ops.push(Op::Unstash(slot_base_proto)); // Base.prototype
+                    ops.push(Op::SetIndex);
+                    ops.push(Op::Pop); // discard SetIndex result
+                    // static inheritance: Derived.__proto__ = Base
+                    ops.push(Op::Peek);
+                    ops.push(Op::Unstash(slot_base_ctor)); // Base ctor
+                    ops.push(Op::SetFuncSuper);
+                    ops.push(Op::Pop); // discard SetFuncSuper result (Derived remains)
+                }
             }
             // (Derived ctor はスタックに残る)
             // Lower instance methods onto the constructor's prototype.

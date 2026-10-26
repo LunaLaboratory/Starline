@@ -41,6 +41,8 @@ pub enum Op {
     JumpIfNullish(usize),
     /// アクセサプロパティ定義: [obj, key, fn] -> [obj]。is_get=true で getter、false で setter。
     DefineAccessor { is_get: bool },
+    /// 関数の静的プロトタイプ (superclass) を設定: [func, super] -> [func]。
+    SetFuncSuper,
     JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
@@ -391,6 +393,8 @@ pub struct Vm<H: Host> {
     /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
     /// `new F()` と `x instanceof F` のために必要 (関数データ自体は不変)。
     fn_protos: HashMap<u32, Value>,
+    /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
+    func_super: HashMap<u32, Value>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
     builtin_protos: HashMap<&'static str, Value>,
     /// 直近の「完了値」(StatementList の値)。`eval` の戻り値に使う。
@@ -414,6 +418,7 @@ impl<H: Host> Vm<H> {
             generators: HashMap::new(),
             next_gen_id: 0,
             fn_protos: HashMap::new(),
+            func_super: HashMap::new(),
             builtin_protos: HashMap::new(),
             completion: None,
             completion_stack: Vec::new(),
@@ -904,6 +909,14 @@ impl<H: Host> Vm<H> {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     self.define_accessor(&obj, &key, is_get, fnv)?;
                     self.stack.push(obj);
+                }
+                Op::SetFuncSuper => {
+                    let sup = self.stack.pop().ok_or("スタック不足")?;
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    if let Value::Func(i) = &func {
+                        self.func_super.insert(*i, sup);
+                    }
+                    self.stack.push(func);
                 }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
@@ -1670,6 +1683,11 @@ impl<H: Host> Vm<H> {
                     )),
                     "prototype" => Ok(self
                         .fn_protos
+                        .get(&heap_idx(obj))
+                        .cloned()
+                        .unwrap_or(Value::Undefined)),
+                    "__proto__" => Ok(self
+                        .func_super
                         .get(&heap_idx(obj))
                         .cloned()
                         .unwrap_or(Value::Undefined)),
