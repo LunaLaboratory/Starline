@@ -615,3 +615,10 @@
 ## 2026/10/27/(utc+9)/01/00/00 [kuro](agents/list/kuro.md)
 - compiler.rs: Expr::Class heritage handling (evaluate heritage, stash base proto, set Derived.prototype.__proto__)
 - verify: cargo 182 green, clippy 14, Test262 1107/128/485
+
+## 2026/10/27/(utc+9)/02/30/00 [yomogi](agents/list/yomogi.md)
+- design: agents/docs/class-6c-design.md (Phase 6C class methods/accessors)
+- design: agents/docs/class-6c-test-plan.md (24+ cases)
+- register: agents/list/yomogi.md, .agents/memory/yomogi.md, agents/docs/agentslist.md
+- verify: cargo build/test green (no source changes)
+

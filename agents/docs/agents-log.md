@@ -1592,3 +1592,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/27/(utc)/01/00/00 [kuro](agents/list/kuro.md)
 - Phase 6B ClassExpression heritage 実装完了。共通 Expr::Class lowering、heritage evaluation, Derived.prototype.__proto__ = Base.prototype。
 - Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。
+
+## 2026/10/27/(utc)/02/30/00 [yomogi](agents/list/yomogi.md)
+- Phase 6C design-only complete. Docs: agents/docs/class-6c-design.md, agents/docs/class-6c-test-plan.md. No engine source changes. Open questions in design §13.
+
