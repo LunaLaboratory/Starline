@@ -5,8 +5,8 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 
 use crate::ast::{
-    ArrayElem, AssignTarget, BinOp, BindPattern, ClassMethod, ClassMethodKind, Expr, LogicOp,
-    ObjectBindMember, ObjectProp, Stmt, SwitchCase, TemplatePart, UnaryOp, VarKind,
+    ArrayElem, AssignTarget, BinOp, BindPattern, ClassMethod, ClassMethodKind, Expr, InstanceField,
+    LogicOp, ObjectBindMember, ObjectProp, Stmt, SwitchCase, TemplatePart, UnaryOp, VarKind,
 };
 
 /// TypeScript ソースをパースし、型を剥がして Bang内部AST へ変換する。
@@ -1071,6 +1071,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let mut constructor_params = Vec::new();
             let mut constructor_body = Vec::new();
             let mut methods = Vec::new();
+            let mut instance_fields = Vec::new();
             for elem in &c.body.body {
                 match elem {
                     oxc_ast::ast::ClassElement::MethodDefinition(md) => {
@@ -1119,8 +1120,30 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                             });
                         }
                     }
-                    oxc_ast::ast::ClassElement::PropertyDefinition(_) => {
-                        // fields deferred
+                    oxc_ast::ast::ClassElement::PropertyDefinition(pd) => {
+                        if pd.r#static {
+                            // static fields deferred to 6E
+                            continue;
+                        }
+                        let (key, computed, key_expr) = match &pd.key {
+                            oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
+                            oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
+                            oxc_ast::ast::PropertyKey::NumericLiteral(n) => (crate::gc::number_to_index_key(n.value), false, None),
+                            other => match other.as_expression() {
+                                Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
+                                None => return Err("未対応のフィールドキー".into()),
+                            },
+                        };
+                        let initializer = match &pd.value {
+                            Some(v) => Some(Box::new(convert_expr(v)?)),
+                            None => None,
+                        };
+                        instance_fields.push(InstanceField {
+                            key,
+                            computed,
+                            key_expr,
+                            initializer,
+                        });
                     }
                     oxc_ast::ast::ClassElement::StaticBlock(_) => {
                         // static blocks deferred
@@ -1138,6 +1161,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 constructor_params,
                 constructor_body,
                 methods,
+                instance_fields,
             })
         }
         Expression::TemplateLiteral(t) => {

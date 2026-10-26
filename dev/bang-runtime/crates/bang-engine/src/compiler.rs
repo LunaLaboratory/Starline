@@ -715,6 +715,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_params,
             constructor_body,
             methods,
+            instance_fields,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -726,6 +727,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_params: constructor_params.clone(),
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
+                    instance_fields: instance_fields.clone(),
                 }
             }
         }
@@ -735,6 +737,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_params,
             constructor_body,
             methods,
+            instance_fields,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -746,6 +749,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_params: constructor_params.clone(),
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
+                    instance_fields: instance_fields.clone(),
                 }
             }
         }
@@ -1486,6 +1490,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             constructor_params,
             constructor_body,
             methods,
+            instance_fields,
             ..
         } => {
             // heritage がある場合は Base コンストラクタを評価して stash する。
@@ -1544,6 +1549,51 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             // (Derived ctor はスタックに残る)
+            // インスタンスフィールドを登録する (computed key は class 定義時に評価済み)。
+            if !instance_fields.is_empty() {
+                let tmp = "__bang_class_ctor".to_string();
+                ops.push(Op::StoreVar(tmp.clone()));
+                for f in instance_fields {
+                    ops.push(Op::LoadVar(tmp.clone()));
+                    // key
+                    if f.computed {
+                        if let Some(ke) = &f.key_expr {
+                            compile_expr(ke, ops, loop_ctx)?;
+                            ops.push(Op::ToStringTop);
+                        } else {
+                            ops.push(Op::PushKey(f.key.clone()));
+                        }
+                    } else {
+                        ops.push(Op::PushKey(f.key.clone()));
+                    }
+                    // initializer (as function or undefined)
+                    match &f.initializer {
+                        Some(init) => {
+                            // wrap in function body
+                            let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                            ops.push(Op::MakeFunction {
+                                name: "<field>".to_string(),
+                                params: Vec::new(),
+                                code: std::rc::Rc::new(code),
+                                is_generator: false,
+                            });
+                        }
+                        None => {
+                            // function returning undefined
+                            let code = compile_function_body(&[])?;
+                            ops.push(Op::MakeFunction {
+                                name: "<field>".to_string(),
+                                params: Vec::new(),
+                                code: std::rc::Rc::new(code),
+                                is_generator: false,
+                            });
+                        }
+                    }
+                    ops.push(Op::RegisterInstanceField);
+                    ops.push(Op::Pop); // discard returned ctor
+                }
+                ops.push(Op::LoadVar(tmp.clone()));
+            }
             // Lower instance methods/accessors onto the constructor's prototype.
             let has_instance = methods.iter().any(|m| !m.static_);
             if has_instance {

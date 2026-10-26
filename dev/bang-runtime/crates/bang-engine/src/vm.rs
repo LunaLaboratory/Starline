@@ -43,6 +43,8 @@ pub enum Op {
     DefineAccessor { is_get: bool },
     /// 関数の静的プロトタイプ (superclass) を設定: [func, super] -> [func]。
     SetFuncSuper,
+    /// インスタンスフィールドを登録: [ctor, key, init_fn] -> [ctor]。
+    RegisterInstanceField,
     JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
@@ -395,6 +397,8 @@ pub struct Vm<H: Host> {
     fn_protos: HashMap<u32, Value>,
     /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
     func_super: HashMap<u32, Value>,
+    /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
+    func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
     func_props: HashMap<u32, BTreeMap<String, Value>>,
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
@@ -422,6 +426,7 @@ impl<H: Host> Vm<H> {
             next_gen_id: 0,
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
+            func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
             builtin_protos: HashMap::new(),
@@ -920,6 +925,23 @@ impl<H: Host> Vm<H> {
                     let func = self.stack.pop().ok_or("スタック不足")?;
                     if let Value::Func(i) = &func {
                         self.func_super.insert(*i, sup);
+                    }
+                    self.stack.push(func);
+                }
+                Op::RegisterInstanceField => {
+                    let init_fn = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let key_str = match &key {
+                        Value::StrHost(s) => s.clone(),
+                        Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
+                        other => return Err(format!("フィールドキーが不正: {other:?}")),
+                    };
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    if let Value::Func(i) = &func {
+                        self.func_instance_fields
+                            .entry(*i)
+                            .or_default()
+                            .push((key_str, init_fn));
                     }
                     self.stack.push(func);
                 }
@@ -2229,6 +2251,19 @@ impl<H: Host> Vm<H> {
                 {
                     let mut m = env.borrow_mut();
                     m.insert("this".to_string(), this_obj.clone());
+                }
+                // Initialize instance fields (base class: before constructor body).
+                if let Some(fields) = self.func_instance_fields.get(&heap_idx(&callee)).cloned() {
+                    for (key, init_fn) in fields {
+                        let val = self.sync_call_value(init_fn, this_obj.clone(), Vec::new()).unwrap_or(Value::Undefined);
+                        // DefineOwnDataProperty: 直接 own data property を定義する
+                        // (prototype 上の setter を呼ばない)。
+                        if let Value::Obj(inst) = this_obj {
+                            if let Some(cell) = self.heap.cell_mut_obj(inst) {
+                                cell.insert(key.clone(), val);
+                            }
+                        }
+                    }
                 }
                 self.frames.push(Frame {
                     code: data.code.clone(),
@@ -5558,4 +5593,43 @@ mod tests {
         // no panic = survival
     }
 
+    #[test]
+    fn class_field_inherited_setter_bypassed() {
+        // instance field は own data property として定義され、prototype の setter を呼ばない。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { set x(v) { throw 'setter must not run'; } };",
+            "const Derived = class extends Base { x = 42; };",
+            "const d = new Derived();",
+            "console.log(d.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn class_field_computed_key_once_initializer_per_instance() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let keys = 0; let inits = 0;",
+            "const C = class { [++keys] = ++inits; };",
+            "new C(); new C();",
+            "console.log(keys, inits);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 2"]);
+    }
+
+    #[test]
+    fn class_field_per_instance_independent() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const D = class { x = []; };",
+            "let a = new D(); let b = new D();",
+            "a.x.push(1);",
+            "console.log(a.x.length, b.x.length);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 0"]);
+    }
 }
