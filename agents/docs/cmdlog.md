@@ -635,3 +635,13 @@
 - compiler.rs: static_elements を順次実行、block は inline (this=C を store/restore)
 - vm.rs: Op::RunStaticBlock (未使用、予備)
 - verify: cargo 195 passed + 4 ignored, clippy 14, Test262 1107/128/485
+
+## 2026/10/27/(utc+9)/05/00/00 [kuro](agents/list/kuro.md)
+- worktree: `git worktree add D:/Workspace/worktree/fix-class-super-property -b fix/class-super-property` (base 9f0f79c)
+- ast.rs: Expr::Super / Expr::SuperCall 追加
+- parser.rs: Expression::Super と `super(...)` を Expr へ変換
+- vm.rs: func_home / Frame.home_object、Op::{DefineMethod, SuperGetProp, SuperGetIndex, SuperSetProp, SuperSetIndex, SuperCompoundProp, SuperCompoundIndex}、super_lookup_context / get_member_with_receiver / set_member_on_base / define_method / define_own_data_prop
+- vm.rs: Func の未知プロパティを undefined に変更 (OrdinaryGet 準拠)
+- compiler.rs: Member/Index/Call/Assign/Update の super 分岐、クラス/object literal メソッドを DefineMethod で定義
+- verify: cargo 207 passed + 4 ignored, clippy は base と同数 (新規なし), Test262 1107/128/485 維持
+- note: scripts/test262.sh は CRLF のため LF 版を scripts/.test262-lf.sh に生成して実行 (commit しない)

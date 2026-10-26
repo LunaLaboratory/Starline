@@ -227,6 +227,12 @@ pub enum Expr {
         object: Box<Expr>,
         index: Box<Expr>,
     },
+    /// `super` (member access の object 位置でのみ使う)。
+    Super,
+    /// `super(...)` (derived constructor)。
+    SuperCall {
+        args: Vec<Expr>,
+    },
     Call {
         callee: Box<Expr>,
         args: Vec<Expr>,

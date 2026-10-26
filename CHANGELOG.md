@@ -233,3 +233,5 @@ not-09: add Notion formula engine research report
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6E1 static fields。DefineOwnDataProperty 相当、computed key 1回、this=C、inherited setter bypass。Test262 1107/128/485 維持、cargo 192 passed + 4 ignored、clippy 14。
 
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6E2 static blocks。StaticElement で source order 維持、inline 実行 (this=C)、例外 abrupt 伝播。Test262 1107/128/485 維持、cargo 195 passed + 4 ignored、clippy 14。
+
+- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6F1 super property access。[[HomeObject]] (func_home / Frame.home_object)、super.foo / super[expr] の読み書きと compound/update、receiver=this の getter/setter、computed key 1回評価、object literal メソッドの home。メソッド定義を DefineMethod (DefineOwnProperty) 化し継承 setter を bypass。super() は 6F2。Test262 1107/128/485 維持、cargo 207 passed + 4 ignored、clippy 新規なし。

@@ -48,6 +48,21 @@ pub enum Op {
     /// static フィールドを定義: [ctor, key, init_fn] -> [ctor]。
     /// init_fn を this=ctor で呼び、ctor に own data property を定義する。
     DefineStaticField,
+    /// メソッド定義: [obj, key, fn] -> [obj]。
+    /// own data property として定義し、fn の [[HomeObject]] を obj にする。
+    DefineMethod,
+    /// `super.name` 読み取り (receiver = 現在の this): [] -> [value]。
+    SuperGetProp(String),
+    /// `super[key]` 読み取り: [key] -> [value]。
+    SuperGetIndex,
+    /// `super.name = value`: [value] -> []。
+    SuperSetProp(String),
+    /// `super[key] = value`: [key, value] -> []。
+    SuperSetIndex,
+    /// `super.name op= rhs`: [old, rhs] -> [new]。
+    SuperCompoundProp(String, crate::ast::BinOp),
+    /// `super[key] op= rhs`: [key, old, rhs] -> [new]。
+    SuperCompoundIndex(crate::ast::BinOp),
     /// static block を実行: [ctor, block_fn] -> [ctor]。
     /// block_fn を this=ctor で呼ぶ。例外はそのまま伝播。
     RunStaticBlock,
@@ -349,6 +364,8 @@ struct Frame {
     /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
     scratch: HashMap<usize, Value>,
     destructure_iters: Vec<DestrIter>,
+    /// `[[HomeObject]]` (Phase 6F1): メソッドが定義されたオブジェクト。
+    home_object: Option<Value>,
 }
 
 /// generator の本体。
@@ -403,6 +420,8 @@ pub struct Vm<H: Host> {
     fn_protos: HashMap<u32, Value>,
     /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
     func_super: HashMap<u32, Value>,
+    /// 関数の [[HomeObject]] (func heap idx -> home object)。
+    func_home: HashMap<u32, Value>,
     /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
     func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
@@ -432,6 +451,7 @@ impl<H: Host> Vm<H> {
             next_gen_id: 0,
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
+            func_home: HashMap::new(),
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
@@ -748,6 +768,7 @@ impl<H: Host> Vm<H> {
             gen_id: None,
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
+            home_object: None,
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
@@ -923,7 +944,12 @@ impl<H: Host> Vm<H> {
                     let fnv = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let fnv_for_home = fnv.clone();
+                    let obj_for_home = obj.clone();
                     self.define_accessor(&obj, &key, is_get, fnv)?;
+                    if let Value::Func(fi) = &fnv_for_home {
+                        self.func_home.insert(*fi, obj_for_home);
+                    }
                     self.stack.push(obj);
                 }
                 Op::SetFuncSuper => {
@@ -967,6 +993,54 @@ impl<H: Host> Vm<H> {
                         self.func_props.entry(*i).or_default().insert(key_str, val);
                     }
                     self.stack.push(ctor);
+                }
+                Op::DefineMethod => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    self.define_method(&obj, &key, func)?;
+                    self.stack.push(obj);
+                }
+                Op::SuperGetProp(name) => {
+                    let (base, receiver) = self.super_lookup_context()?;
+                    let v = self.get_member_with_receiver(&base, &Value::StrHost(name.clone()), &receiver)?;
+                    self.stack.push(v);
+                }
+                Op::SuperGetIndex => {
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let (base, receiver) = self.super_lookup_context()?;
+                    let v = self.get_member_with_receiver(&base, &key, &receiver)?;
+                    self.stack.push(v);
+                }
+                Op::SuperSetProp(name) => {
+                    let value = self.stack.pop().ok_or("スタック不足")?;
+                    let (base, receiver) = self.super_lookup_context()?;
+                    self.set_member_on_base(&base, Value::StrHost(name.clone()), value.clone(), receiver)?;
+                    self.stack.push(value);
+                }
+                Op::SuperSetIndex => {
+                    let value = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let (base, receiver) = self.super_lookup_context()?;
+                    self.set_member_on_base(&base, key, value.clone(), receiver)?;
+                    self.stack.push(value);
+                }
+                Op::SuperCompoundProp(name, op) => {
+                    let rhs = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self.stack.pop().ok_or("スタック不足")?;
+                    let new = self.apply_bin(op, &old, &rhs)?;
+                    let (base, receiver) = self.super_lookup_context()?;
+                    self.set_member_on_base(&base, Value::StrHost(name.clone()), new.clone(), receiver)?;
+                    self.stack.push(new);
+                }
+                Op::SuperCompoundIndex(op) => {
+                    let rhs = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let new = self.apply_bin(op, &old, &rhs)?;
+                    let (base, receiver) = self.super_lookup_context()?;
+                    self.set_member_on_base(&base, key, new.clone(), receiver)?;
+                    self.stack.push(new);
                 }
                 Op::RunStaticBlock => {
                     let block_fn = self.stack.pop().ok_or("スタック不足")?;
@@ -1054,7 +1128,19 @@ impl<H: Host> Vm<H> {
                         };
                         fields.insert(key, pair[1].clone());
                     }
+                    // オブジェクトリテラルのメソッドは home object がそのオブジェクトになる
+                    // (`{ m() { return super.x; } }` の super 解決に必要)。
+                    let method_vals: Vec<Value> = fields
+                        .values()
+                        .filter(|val| matches!(val, Value::Func(_)))
+                        .cloned()
+                        .collect();
                     let v = self.heap.alloc_obj(fields);
+                    for val in method_vals {
+                        if let Value::Func(fi) = val {
+                            self.func_home.insert(fi, v.clone());
+                        }
+                    }
                     self.stack.push(v);
                 }
                 Op::Concat(n) => {
@@ -1771,7 +1857,8 @@ impl<H: Host> Vm<H> {
                         if let Some(sup) = self.func_super.get(&heap_idx(obj)).cloned() {
                             return self.get_member(&sup, key);
                         }
-                        Err(format!("未対応の関数プロパティ: {other}"))
+                        // JS 仕様どおり、存在しないプロパティは undefined。
+                        Ok(Value::Undefined)
                     }
                 }
             }
@@ -1780,6 +1867,172 @@ impl<H: Host> Vm<H> {
     }
 
     /// プロパティ設定。オブジェクトはフィールド更新、配列は添字/ push のみ許可。
+    /// super 用: (base, receiver) を返す。base は HomeObject の prototype。
+    fn super_lookup_context(&self) -> Result<(Value, Value), String> {
+        let home = self.frames.last().and_then(|f| f.home_object.clone());
+        let home = home.ok_or("super はメソッド内でのみ使用可能")?;
+        let receiver = self
+            .lookup("this")
+            .or_else(|| self.globals.borrow().get("globalThis").cloned())
+            .unwrap_or(Value::Undefined);
+        let base = match &home {
+            Value::Obj(_) => match self.heap.get_obj(&home).and_then(|m| m.get("__proto__").cloned()) {
+                Some(p) => p,
+                // 本来の [[Prototype]] が未設定のオブジェクトリテラルは Object.prototype。
+                None => self
+                    .builtin_protos
+                    .get("Object")
+                    .cloned()
+                    .unwrap_or(Value::Undefined),
+            },
+            Value::Func(i) => self.func_super.get(i).cloned().unwrap_or(Value::Undefined),
+            _ => Value::Undefined,
+        };
+        Ok((base, receiver))
+    }
+
+    /// receiver を維持してプロパティを読む (super 用)。
+    fn get_member_with_receiver(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        receiver: &Value,
+    ) -> Result<Value, String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        match obj {
+            Value::Obj(_) => {
+                if let Some(acc) = self.heap.get_accessors(obj).and_then(|m| m.get(&name).cloned()) {
+                    if let Some(get_fn) = acc.get {
+                        return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
+                    }
+                    return Ok(Value::Undefined);
+                }
+                let fields = match self.heap.get_obj(obj) {
+                    Some(f) => f.clone(),
+                    None => return Ok(Value::Undefined),
+                };
+                if let Some(v) = fields.get(&name) {
+                    return Ok(v.clone());
+                }
+                if let Some(p) = fields.get("__proto__").cloned() {
+                    if self.heap.get_obj(&p).is_some() {
+                        let v = self.get_member_with_receiver(&p, key, receiver)?;
+                        if !matches!(v, Value::Undefined) {
+                            return Ok(v);
+                        }
+                    }
+                }
+                Ok(Value::Undefined)
+            }
+            Value::Func(i) => {
+                if let Some(accs) = self.func_accessors.get(i) {
+                    if let Some(acc) = accs.get(&name) {
+                        if let Some(get_fn) = &acc.get {
+                            return self.sync_call_value(get_fn.clone(), receiver.clone(), Vec::new());
+                        }
+                        return Ok(Value::Undefined);
+                    }
+                }
+                if let Some(props) = self.func_props.get(i) {
+                    if let Some(v) = props.get(&name) {
+                        return Ok(v.clone());
+                    }
+                }
+                if let Some(sup) = self.func_super.get(i).cloned() {
+                    return self.get_member_with_receiver(&sup, key, receiver);
+                }
+                Ok(Value::Undefined)
+            }
+            _ => self.get_member(obj, key),
+        }
+    }
+
+    /// receiver を維持して代入する (super 用)。setter があれば呼び、無ければ own property を作る。
+    fn set_member_on_base(
+        &mut self,
+        base: &Value,
+        key: Value,
+        value: Value,
+        receiver: Value,
+    ) -> Result<(), String> {
+        let name = match &key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        // base チェーン上の setter を探す。
+        let mut cur = base.clone();
+        loop {
+            match &cur {
+                Value::Obj(_) => {
+                    if let Some(acc) = self.heap.get_accessors(&cur).and_then(|m| m.get(&name).cloned()) {
+                        if let Some(set_fn) = acc.set {
+                            let _ = self.sync_call_value(set_fn, receiver.clone(), vec![value]);
+                        }
+                        return Ok(());
+                    }
+                    let fields = self.heap.get_obj(&cur).cloned().unwrap_or_default();
+                    if fields.contains_key(&name) {
+                        // data property: receiver に own property を作る。
+                        return self.define_own_data_prop(&receiver, name, value);
+                    }
+                    match fields.get("__proto__").cloned() {
+                        Some(p) if self.heap.get_obj(&p).is_some() => cur = p,
+                        _ => break,
+                    }
+                }
+                Value::Func(i) => {
+                    if let Some(accs) = self.func_accessors.get(i) {
+                        if let Some(acc) = accs.get(&name) {
+                            if let Some(set_fn) = &acc.set {
+                                let _ = self.sync_call_value(set_fn.clone(), receiver.clone(), vec![value]);
+                            }
+                            return Ok(());
+                        }
+                    }
+                    if self
+                        .func_props
+                        .get(i)
+                        .map(|props| props.contains_key(&name))
+                        .unwrap_or(false)
+                    {
+                        // static な data property: receiver に own property を作る。
+                        return self.define_own_data_prop(&receiver, name, value);
+                    }
+                    match self.func_super.get(i).cloned() {
+                        Some(s) => cur = s,
+                        None => break,
+                    }
+                }
+                _ => break,
+            }
+        }
+        // setter 不在: receiver に own data property を定義。
+        self.define_own_data_prop(&receiver, name, value)
+    }
+
+    /// receiver (オブジェクト/関数) に own data property を定義する。
+    fn define_own_data_prop(&mut self, receiver: &Value, name: String, value: Value) -> Result<(), String> {
+        match receiver {
+            Value::Obj(ri) => {
+                if let Some(cell) = self.heap.cell_mut_obj(*ri) {
+                    cell.insert(name, value);
+                }
+            }
+            Value::Func(fi) => {
+                self.func_props.entry(*fi).or_default().insert(name, value);
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn set_member(&mut self, obj: Value, key: Value, value: Value) -> Result<(), String> {
         let name = match &key {
             Value::StrHost(s) => s.clone(),
@@ -2017,6 +2270,7 @@ impl<H: Host> Vm<H> {
                 }
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
+                let home = self.func_home.get(&heap_idx(&callee)).cloned();
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -2027,6 +2281,7 @@ impl<H: Host> Vm<H> {
                     construct_this: None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
+            home_object: home,
                 });
                 Ok(())
             }
@@ -2096,6 +2351,7 @@ impl<H: Host> Vm<H> {
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut().insert("this".to_string(), this);
+                let home = self.func_home.get(&heap_idx(&callee)).cloned();
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -2106,6 +2362,7 @@ impl<H: Host> Vm<H> {
                     construct_this: None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
+            home_object: home,
                 });
                 Ok(())
             }
@@ -2295,6 +2552,11 @@ impl<H: Host> Vm<H> {
                         }
                     }
                 }
+                let home = self
+                    .func_home
+                    .get(&heap_idx(&callee))
+                    .cloned()
+                    .or_else(|| Some(callee.clone()));
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -2305,6 +2567,7 @@ impl<H: Host> Vm<H> {
                     construct_this: Some(this_obj),
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
+            home_object: home,
                 });
                 Ok(())
             }
@@ -2982,6 +3245,7 @@ impl<H: Host> Vm<H> {
             gen_id: Some(id),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
+            home_object: None,
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();
@@ -3713,6 +3977,30 @@ impl<H: Host> Vm<H> {
     }
 
     /// `delete` の実体。オブジェクトからキーを消す。配列は穴 (undefined) にする。
+    /// クラス/オブジェクトリテラルのメソッド定義 (DefineOwnProperty + [[HomeObject]] 設定)。
+    fn define_method(&mut self, obj: &Value, key: &Value, func: Value) -> Result<(), String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        match obj {
+            Value::Obj(i) => {
+                let cell = self.heap.cell_mut_obj(*i).ok_or("オブジェクトでない値")?;
+                cell.insert(name, func.clone());
+            }
+            Value::Func(i) => {
+                self.func_props.entry(*i).or_default().insert(name, func.clone());
+            }
+            _ => return Err("オブジェクトでない値へのメソッド定義".into()),
+        }
+        if let Value::Func(fi) = &func {
+            self.func_home.insert(*fi, obj.clone());
+        }
+        Ok(())
+    }
+
     fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value) -> Result<(), String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
@@ -5738,5 +6026,184 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true false"]);
+    }
+
+    // ---- Phase 6F1: super property access ----
+
+    #[test]
+    fn class_super_method_call_instance() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { hi() { return 'base:' + this.tag; } };",
+            "const D = class extends Base {",
+            "  init() { this.tag = 'd'; }",
+            "  hi() { return super.hi() + '+d'; }",
+            "};",
+            "const d = new D(); d.init();",
+            "console.log(d.hi());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["base:d+d"]);
+    }
+
+    #[test]
+    fn class_super_method_call_static() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { static hi() { return 'base:' + this.k; } };",
+            "const D = class extends Base { static hi() { return super.hi() + '+d'; } };",
+            "D.k = 's';",
+            "console.log(D.hi());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["base:s+d"]);
+    }
+
+    #[test]
+    fn class_super_getter_receiver_is_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { get v() { return this.raw; } };",
+            "const D = class extends Base {",
+            "  init() { this.raw = 7; }",
+            "  read() { return super.v; }",
+            "};",
+            "const d = new D(); d.init();",
+            "console.log(d.read());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    #[test]
+    fn class_super_static_getter_receiver_is_ctor() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { static get v() { return this.raw; } };",
+            "const D = class extends Base { static read() { return super.v; } };",
+            "D.raw = 9;",
+            "console.log(D.read());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["9"]);
+    }
+
+    #[test]
+    fn class_super_set_calls_inherited_setter() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { set v(x) { this.stored = 's:' + x; } };",
+            "const D = class extends Base { write(x) { super.v = x; } };",
+            "const d = new D(); d.write(5);",
+            "console.log(d.stored);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["s:5"]);
+    }
+
+    #[test]
+    fn class_super_set_without_setter_creates_own_property() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { };",
+            "const D = class extends Base { write() { super.n = 3; } };",
+            "const d = new D(); d.write();",
+            "console.log(d.n);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn class_super_computed_key_evaluated_once() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let count = 0;",
+            "const Base = class { hi() { return 'h'; } };",
+            "const D = class extends Base {",
+            "  go() { return super[(count = count + 1, 'hi')](); }",
+            "};",
+            "console.log(new D().go(), count);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["h 1"]);
+    }
+
+    #[test]
+    fn class_super_compound_and_update() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class {",
+            "  get n() { return this.raw; }",
+            "  set n(v) { this.raw = v; }",
+            "};",
+            "const D = class extends Base {",
+            "  init() { this.raw = 1; }",
+            "  add() { super.n += 2; return super.n; }",
+            "  bump() { super.n++; }",
+            "};",
+            "const d = new D(); d.init();",
+            "console.log(d.add());",
+            "d.bump();",
+            "console.log(d.raw);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "4"]);
+    }
+
+    #[test]
+    fn class_super_missing_property_is_undefined() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { };",
+            "const D = class extends Base { read() { return super.zzz; } };",
+            "console.log(new D().read());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["undefined"]);
+    }
+
+    #[test]
+    fn class_super_home_object_is_fixed_at_definition() {
+        // メソッドを別オブジェクトへ代入しても [[HomeObject]] は変わらない。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { m() { return 'base'; } };",
+            "const A = class extends Base { t() { return 'A:' + super.m(); } };",
+            "const B = class extends Base { };",
+            "const b = new B();",
+            "b.t = A.prototype.t;",
+            "console.log(b.t());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["A:base"]);
+    }
+
+    #[test]
+    fn object_literal_super_uses_literal_as_home() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const proto = { greet() { return 'p:' + this.n; } };",
+            "const o = { __proto__: proto, n: 'x', call() { return super.greet(); } };",
+            "console.log(o.call());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["p:x"]);
+    }
+
+    #[test]
+    fn class_method_definition_bypasses_inherited_setter() {
+        // クラスメソッド定義は DefineOwnProperty。継承した setter を呼んではならない。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { set m(v) { throw 'must not run'; } static set s(v) { throw 'no'; } };",
+            "const D = class extends Base {",
+            "  m() { return 'ok'; }",
+            "  static s() { return 's-ok'; }",
+            "};",
+            "console.log(new D().m(), D.s());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["ok s-ok"]);
     }
 }

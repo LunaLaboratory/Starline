@@ -1002,16 +1002,30 @@ fn compile_update_member(
     let op = if inc { BinOp::Add } else { BinOp::Sub };
     match target {
         AssignTarget::Member { object, property } => {
-            compile_expr(object, ops, loop_ctx)?;
-            ops.push(Op::PushKey(property.clone()));
-            ops.push(Op::ConstNumber(1.0));
-            ops.push(Op::Compound(op));
+            if matches!(object.as_ref(), Expr::Super) {
+                ops.push(Op::SuperGetProp(property.clone()));
+                ops.push(Op::ConstNumber(1.0));
+                ops.push(Op::SuperCompoundProp(property.clone(), op));
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                ops.push(Op::PushKey(property.clone()));
+                ops.push(Op::ConstNumber(1.0));
+                ops.push(Op::Compound(op));
+            }
         }
         AssignTarget::Index { object, index } => {
-            compile_expr(object, ops, loop_ctx)?;
-            compile_expr(index, ops, loop_ctx)?;
-            ops.push(Op::ConstNumber(1.0));
-            ops.push(Op::Compound(op));
+            if matches!(object.as_ref(), Expr::Super) {
+                compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::Peek);
+                ops.push(Op::SuperGetIndex);
+                ops.push(Op::ConstNumber(1.0));
+                ops.push(Op::SuperCompoundIndex(op));
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::ConstNumber(1.0));
+                ops.push(Op::Compound(op));
+            }
         }
         AssignTarget::Var(_) | AssignTarget::Destructure(_) => {
             return Err("変数の更新は Var 系で処理".into());
@@ -1087,39 +1101,78 @@ fn compile_assign(
             ops.push(Op::StoreVar(name.clone()));
         }
         (AssignTarget::Member { object, property }, None) => {
-            compile_expr(object, ops, loop_ctx)?;
-            ops.push(Op::PushKey(property.clone()));
-            compile_expr(value, ops, loop_ctx)?;
-            ops.push(Op::SetProp);
-            if !keep_value {
-                ops.push(Op::Pop);
+            if matches!(object.as_ref(), Expr::Super) {
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SuperSetProp(property.clone()));
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                ops.push(Op::PushKey(property.clone()));
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SetProp);
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
             }
         }
         (AssignTarget::Member { object, property }, Some(bin)) => {
-            compile_expr(object, ops, loop_ctx)?;
-            ops.push(Op::PushKey(property.clone()));
-            compile_expr(value, ops, loop_ctx)?;
-            ops.push(Op::Compound(*bin));
-            if !keep_value {
-                ops.push(Op::Pop);
+            if matches!(object.as_ref(), Expr::Super) {
+                // 評価順: super 参照を取得 → 右辺 → 演算して代入。
+                ops.push(Op::SuperGetProp(property.clone()));
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SuperCompoundProp(property.clone(), *bin));
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                ops.push(Op::PushKey(property.clone()));
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::Compound(*bin));
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
             }
         }
         (AssignTarget::Index { object, index }, None) => {
-            compile_expr(object, ops, loop_ctx)?;
-            compile_expr(index, ops, loop_ctx)?;
-            compile_expr(value, ops, loop_ctx)?;
-            ops.push(Op::SetIndex);
-            if !keep_value {
-                ops.push(Op::Pop);
+            if matches!(object.as_ref(), Expr::Super) {
+                compile_expr(index, ops, loop_ctx)?;
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SuperSetIndex);
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                compile_expr(index, ops, loop_ctx)?;
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SetIndex);
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
             }
         }
         (AssignTarget::Index { object, index }, Some(bin)) => {
-            compile_expr(object, ops, loop_ctx)?;
-            compile_expr(index, ops, loop_ctx)?;
-            compile_expr(value, ops, loop_ctx)?;
-            ops.push(Op::Compound(*bin));
-            if !keep_value {
-                ops.push(Op::Pop);
+            if matches!(object.as_ref(), Expr::Super) {
+                // [key, old, rhs] -> SuperCompoundIndex。
+                compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::Peek);
+                ops.push(Op::SuperGetIndex);
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::SuperCompoundIndex(*bin));
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                compile_expr(index, ops, loop_ctx)?;
+                compile_expr(value, ops, loop_ctx)?;
+                ops.push(Op::Compound(*bin));
+                if !keep_value {
+                    ops.push(Op::Pop);
+                }
             }
         }
     }
@@ -1264,18 +1317,51 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 UnaryOp::Delete => unreachable!("delete は上で分岐済み"),
             });
         }
+        Expr::Super => {
+            // super 単体は member access の object 位置でのみ扱う。
+            return Err("super はプロパティアクセスのみ対応".into());
+        }
+        Expr::SuperCall { .. } => {
+            return Err("super() は未対応 (Phase 6F2)".into());
+        }
         Expr::Member { object, property } => {
-            compile_expr(object, ops, loop_ctx)?;
-            ops.push(Op::GetProp(property.clone()));
+            if matches!(object.as_ref(), Expr::Super) {
+                ops.push(Op::SuperGetProp(property.clone()));
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                ops.push(Op::GetProp(property.clone()));
+            }
         }
         Expr::Index { object, index } => {
-            compile_expr(object, ops, loop_ctx)?;
-            compile_expr(index, ops, loop_ctx)?;
-            ops.push(Op::GetIndex);
+            if matches!(object.as_ref(), Expr::Super) {
+                compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::SuperGetIndex);
+            } else {
+                compile_expr(object, ops, loop_ctx)?;
+                compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::GetIndex);
+            }
         }
         Expr::Call { callee, args } => {
             // メソッド呼出 (`o.m(...)` / `o[k](...)`) は receiver を this に束縛する。
             match callee.as_ref() {
+                Expr::Member { object, property } if matches!(object.as_ref(), Expr::Super) => {
+                    ops.push(Op::LoadThis);
+                    ops.push(Op::SuperGetProp(property.clone()));
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::CallMethod(args.len()));
+                }
+                Expr::Index { object, index } if matches!(object.as_ref(), Expr::Super) => {
+                    ops.push(Op::LoadThis);
+                    compile_expr(index, ops, loop_ctx)?;
+                    ops.push(Op::SuperGetIndex);
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::CallMethod(args.len()));
+                }
                 Expr::Member { object, property } => {
                     compile_expr(object, ops, loop_ctx)?;
                     ops.push(Op::GetMethod(property.clone()));
@@ -1673,7 +1759,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 }
                                 other => compile_expr(other, ops, loop_ctx)?,
                             }
-                            ops.push(Op::SetProp);
+                            ops.push(Op::DefineMethod);
                             ops.push(Op::Pop);
                         }
                     }
@@ -1755,7 +1841,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 }
                                 other => compile_expr(other, ops, loop_ctx)?,
                             }
-                            ops.push(Op::SetProp);
+                            ops.push(Op::DefineMethod);
                             ops.push(Op::Pop);
                         }
                     }
