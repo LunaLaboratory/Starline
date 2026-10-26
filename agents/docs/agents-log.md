@@ -1588,3 +1588,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/26/(utc)/08/00/00 [shigure](agents/list/shigure.md)
 - Generator throw()/finally 実装完了。Builtin::GeneratorThrow 追加、generator_throw 実装、.return() で finally 実行 (pending_return)、Return op で pending_return 使用。
 - Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。
+
+## 2026/10/27/(utc)/01/00/00 [kuro](agents/list/kuro.md)
+- Phase 6B ClassExpression heritage 実装完了。共通 Expr::Class lowering、heritage evaluation, Derived.prototype.__proto__ = Base.prototype。
+- Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。

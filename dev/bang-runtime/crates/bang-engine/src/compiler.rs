@@ -1480,11 +1480,22 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         }
         Expr::Class {
             name,
+            heritage,
             constructor_params,
             constructor_body,
             methods,
             ..
         } => {
+            // heritage がある場合は Base コンストラクタを評価して stash する。
+            let has_heritage = heritage.is_some();
+            let mut slot_base_proto = 0usize;
+            if let Some(h) = heritage {
+                compile_expr(h, ops, loop_ctx)?;
+                // Base.prototype を取得して stash。
+                ops.push(Op::GetProp("prototype".to_string()));
+                slot_base_proto = next_scratch();
+                ops.push(Op::Stash(slot_base_proto));
+            }
             let code = compile_function_body(constructor_body)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
@@ -1492,6 +1503,17 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 code: std::rc::Rc::new(code),
                 is_generator: false,
             });
+            // heritage がある場合: Derived.prototype.__proto__ = Base.prototype
+            if has_heritage {
+                // Derived ctor を peek して prototype を取得。
+                ops.push(Op::Peek);
+                ops.push(Op::GetProp("prototype".to_string()));
+                ops.push(Op::PushKey("__proto__".to_string()));
+                ops.push(Op::Unstash(slot_base_proto)); // Base.prototype
+                ops.push(Op::SetIndex);
+                ops.push(Op::Pop); // discard SetIndex result
+            }
+            // (Derived ctor はスタックに残る)
             // Lower instance methods onto the constructor's prototype.
             // Static methods / heritage / fields are deferred (not needed for
             // the currently supported class-expression tests).

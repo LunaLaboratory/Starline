@@ -226,3 +226,5 @@ not-09: add Notion formula engine research report
 
 
 - 2026/10/26: [shigure](agents/list/shigure.md) Generator throw()/finally 実装。.throw() (try/catch), .return() で finally 実行, pending_return。Test262 1107/128/485 維持、cargo 182 green、clippy 14。
+
+- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6B ClassExpression heritage。Derived.prototype.__proto__ = Base.prototype。Test262 1107/128/485 維持、cargo 182 green、clippy 14。
