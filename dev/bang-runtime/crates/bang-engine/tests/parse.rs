@@ -234,7 +234,9 @@ fn parse_compound_assignments() {
 #[test]
 fn unsupported_syntax_is_error() {
     // ES2022 の機能は未実装でも「明示エラー」になること (黙って無視しない)。
-    assert!(bang_engine::parse("class A {}").is_err());
+    // class 宣言は実装済み (Phase 6G: ClassDeclaration)。
+    assert!(bang_engine::parse("class A {}").is_ok());
+    assert!(bang_engine::parse("class B extends A {}").is_ok());
     // 配列/オブジェクトの spread は実装済み。
     assert!(bang_engine::parse("let a = [...b];").is_ok());
     assert!(bang_engine::parse("let c = {...d};").is_ok());

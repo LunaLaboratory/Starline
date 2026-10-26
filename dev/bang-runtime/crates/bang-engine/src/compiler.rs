@@ -193,6 +193,16 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
             ops.push(Op::Pop);
         }
+        Stmt::ClassDecl { name, class } => {
+            // class 宣言は `let C = class C { ... }` 相当 (評価は宣言位置)。
+            compile_pattern_binding(
+                &crate::ast::BindPattern::Ident(name.clone()),
+                Some(class),
+                ops,
+                loop_ctx,
+            )?;
+            ops.push(Op::Pop);
+        }
         Stmt::Assign { target, op, value } => {
             // 代入文の値も完了値にする (JS: `eval("x = 3")` は 3)。
             // 値は一度スタックに残し、SetCompletion が消費する。
