@@ -1558,7 +1558,16 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     match m.kind {
                         crate::ast::ClassMethodKind::Get | crate::ast::ClassMethodKind::Set => {
                             // accessor: DefineAccessor
-                            ops.push(Op::PushKey(m.key.clone()));
+                            if m.computed {
+                                if let Some(ke) = &m.key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                    ops.push(Op::ToStringTop);
+                                } else {
+                                    ops.push(Op::PushKey(m.key.clone()));
+                                }
+                            } else {
+                                ops.push(Op::PushKey(m.key.clone()));
+                            }
                             match m.function.as_ref() {
                                 Expr::Function {
                                     name: mname,
@@ -1582,7 +1591,16 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             ops.push(Op::Pop);
                         }
                         _ => {
-                            ops.push(Op::PushKey(m.key.clone()));
+                            if m.computed {
+                                if let Some(ke) = &m.key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                    ops.push(Op::ToStringTop);
+                                } else {
+                                    ops.push(Op::PushKey(m.key.clone()));
+                                }
+                            } else {
+                                ops.push(Op::PushKey(m.key.clone()));
+                            }
                             match m.function.as_ref() {
                                 Expr::Function {
                                     name: mname,
@@ -1622,7 +1640,16 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     ops.push(Op::LoadVar(tmp.clone()));
                     match m.kind {
                         crate::ast::ClassMethodKind::Get | crate::ast::ClassMethodKind::Set => {
-                            ops.push(Op::PushKey(m.key.clone()));
+                            if m.computed {
+                                if let Some(ke) = &m.key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                    ops.push(Op::ToStringTop);
+                                } else {
+                                    ops.push(Op::PushKey(m.key.clone()));
+                                }
+                            } else {
+                                ops.push(Op::PushKey(m.key.clone()));
+                            }
                             match m.function.as_ref() {
                                 Expr::Function {
                                     name: mname,
@@ -1646,7 +1673,16 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             ops.push(Op::Pop);
                         }
                         _ => {
-                            ops.push(Op::PushKey(m.key.clone()));
+                            if m.computed {
+                                if let Some(ke) = &m.key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                    ops.push(Op::ToStringTop);
+                                } else {
+                                    ops.push(Op::PushKey(m.key.clone()));
+                                }
+                            } else {
+                                ops.push(Op::PushKey(m.key.clone()));
+                            }
                             match m.function.as_ref() {
                                 Expr::Function {
                                     name: mname,

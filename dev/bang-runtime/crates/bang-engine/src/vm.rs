@@ -1741,14 +1741,30 @@ impl<H: Host> Vm<H> {
         };
         match obj {
             Value::Obj(i) => {
-                // アクセサがあれば setter を呼ぶ。
-                if let Some(acc) = self.heap.get_accessors(&Value::Obj(i)).and_then(|m| m.get(&name).cloned()) {
+                // own accessor?
+                let own_acc = self.heap.get_accessors(&Value::Obj(i)).and_then(|m| m.get(&name).cloned());
+                if let Some(acc) = own_acc {
                     if let Some(set_fn) = acc.set {
                         let _ = self.sync_call_value(set_fn, obj.clone(), vec![value]);
                         return Ok(());
                     }
-                    // setter 不在 → sloppy mode では no-op。
+                    // accessor with no setter → sloppy mode no-op.
                     return Ok(());
+                }
+                // inherited accessor? walk prototype chain.
+                let fields = self.heap.get_obj(&Value::Obj(i)).cloned().unwrap_or_default();
+                if let Some(proto) = fields.get("__proto__").cloned() {
+                    if self.heap.get_obj(&proto).is_some() {
+                        if let Some(accs) = self.heap.get_accessors(&proto) {
+                            if let Some(acc) = accs.get(&name) {
+                                if let Some(set_fn) = &acc.set {
+                                    let _ = self.sync_call_value(set_fn.clone(), obj.clone(), vec![value]);
+                                    return Ok(());
+                                }
+                                return Ok(());
+                            }
+                        }
+                    }
                 }
                 let Some(cell) = self.heap.cell_mut_obj(i) else {
                     return Err("オブジェクトでない値への代入".into());

@@ -1094,18 +1094,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                                 body,
                                 is_generator: md.value.generator,
                             };
-                            let key = match &md.key {
-                                oxc_ast::ast::PropertyKey::StaticIdentifier(id) => id.name.to_string(),
-                                oxc_ast::ast::PropertyKey::StringLiteral(s) => s.value.to_string(),
-                                oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                                    crate::gc::number_to_index_key(n.value)
-                                }
+                            let (key, computed, key_expr) = match &md.key {
+                                oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
+                                oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
+                                oxc_ast::ast::PropertyKey::NumericLiteral(n) => (crate::gc::number_to_index_key(n.value), false, None),
                                 other => match other.as_expression() {
-                                    Some(e) => {
-                                        // computed key not supported for class methods yet
-                                        let _ = convert_expr(e)?;
-                                        return Err("計算キーのメソッドは未対応".into());
-                                    }
+                                    Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
                                     None => return Err("未対応のメソッドキー".into()),
                                 },
                             };
@@ -1117,7 +1111,8 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                             };
                             methods.push(ClassMethod {
                                 key,
-                                computed: md.computed,
+                                computed,
+                                key_expr,
                                 static_: md.r#static,
                                 kind,
                                 function: Box::new(func),

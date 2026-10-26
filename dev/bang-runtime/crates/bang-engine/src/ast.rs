@@ -177,6 +177,7 @@ pub enum ClassMethodKind {
 pub struct ClassMethod {
     pub key: String,
     pub computed: bool,
+    pub key_expr: Option<Box<Expr>>,
     pub static_: bool,
     pub kind: ClassMethodKind,
     pub function: Box<Expr>,
