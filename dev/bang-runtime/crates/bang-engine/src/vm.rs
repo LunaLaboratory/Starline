@@ -395,6 +395,9 @@ pub struct Vm<H: Host> {
     fn_protos: HashMap<u32, Value>,
     /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
     func_super: HashMap<u32, Value>,
+    /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
+    func_props: HashMap<u32, BTreeMap<String, Value>>,
+    func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
     builtin_protos: HashMap<&'static str, Value>,
     /// 直近の「完了値」(StatementList の値)。`eval` の戻り値に使う。
@@ -419,6 +422,8 @@ impl<H: Host> Vm<H> {
             next_gen_id: 0,
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
+            func_props: HashMap::new(),
+            func_accessors: HashMap::new(),
             builtin_protos: HashMap::new(),
             completion: None,
             completion_stack: Vec::new(),
@@ -1693,7 +1698,29 @@ impl<H: Host> Vm<H> {
                         .unwrap_or(Value::Undefined)),
                     "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
                     "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
-                    other => Err(format!("未対応の関数プロパティ: {other}")),
+                    other => {
+                        // アクセサプロパティがあれば getter を呼び出す。
+                        let hi = heap_idx(obj);
+                        if let Some(accs) = self.func_accessors.get(&hi) {
+                            if let Some(acc) = accs.get(other) {
+                                if let Some(get_fn) = &acc.get {
+                                    return self.sync_call_value(get_fn.clone(), obj.clone(), Vec::new());
+                                }
+                                return Ok(Value::Undefined);
+                            }
+                        }
+                        // static プロパティ (methods/fields) を検索。
+                        if let Some(props) = self.func_props.get(&heap_idx(obj)) {
+                            if let Some(v) = props.get(other) {
+                                return Ok(v.clone());
+                            }
+                        }
+                        // __proto__ 経由の静的継承。
+                        if let Some(sup) = self.func_super.get(&heap_idx(obj)).cloned() {
+                            return self.get_member(&sup, key);
+                        }
+                        Err(format!("未対応の関数プロパティ: {other}"))
+                    }
                 }
             }
             other => Err(format!("プロパティアクセス不可: {other:?}")),
@@ -1743,6 +1770,21 @@ impl<H: Host> Vm<H> {
                     // 配列への任意プロパティは保持しない (未対応。JS では可能)。
                     Err(_) => Ok(()),
                 }
+            }
+            Value::Func(i) => {
+                // アクセサがあれば setter を呼ぶ。
+                if let Some(accs) = self.func_accessors.get(&i) {
+                    if let Some(acc) = accs.get(&name) {
+                        if let Some(set_fn) = &acc.set {
+                            let _ = self.sync_call_value(set_fn.clone(), obj.clone(), vec![value]);
+                            return Ok(());
+                        }
+                        return Ok(());
+                    }
+                }
+                let props = self.func_props.entry(i).or_default();
+                props.insert(name, value);
+                Ok(())
             }
             other => self.throw_error(
                 "TypeError",
@@ -3603,6 +3645,21 @@ impl<H: Host> Vm<H> {
                     cell.remove(&name);
                 }
                 let accs = self.heap.cell_mut_accessors(*i).ok_or("オブジェクトでない値")?;
+                let entry = accs.entry(name).or_insert(crate::gc::Accessor {
+                    get: None,
+                    set: None,
+                    enumerable: true,
+                    configurable: true,
+                });
+                if is_get {
+                    entry.get = Some(fnv);
+                } else {
+                    entry.set = Some(fnv);
+                }
+                Ok(())
+            }
+            Value::Func(i) => {
+                let accs = self.func_accessors.entry(*i).or_default();
                 let entry = accs.entry(name).or_insert(crate::gc::Accessor {
                     get: None,
                     set: None,

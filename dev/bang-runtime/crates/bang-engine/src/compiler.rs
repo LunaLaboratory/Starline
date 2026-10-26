@@ -1214,6 +1214,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 LogicOp::And => {
                     let jf = ops.len();
                     ops.push(Op::JumpIfFalseKeep(0));
+                    ops.push(Op::Pop);
                     compile_expr(right, ops, loop_ctx)?;
                     let end = ops.len();
                     patch(ops, &[jf], end);
@@ -1221,6 +1222,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 LogicOp::Or => {
                     let jt = ops.len();
                     ops.push(Op::JumpIfTrueKeep(0));
+                    ops.push(Op::Pop);
                     compile_expr(right, ops, loop_ctx)?;
                     let end = ops.len();
                     patch(ops, &[jt], end);
@@ -1542,11 +1544,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             // (Derived ctor はスタックに残る)
-            // Lower instance methods onto the constructor's prototype.
-            // Static methods / heritage / fields are deferred (not needed for
-            // the currently supported class-expression tests).
-            let has_instance_methods = methods.iter().any(|m| !m.static_);
-            if has_instance_methods {
+            // Lower instance methods/accessors onto the constructor's prototype.
+            let has_instance = methods.iter().any(|m| !m.static_);
+            if has_instance {
                 let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
                 for m in methods {
@@ -1555,26 +1555,119 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                     ops.push(Op::LoadVar(tmp.clone()));
                     ops.push(Op::GetProp("prototype".to_string()));
-                    ops.push(Op::PushKey(m.key.clone()));
-                    match m.function.as_ref() {
-                        Expr::Function {
-                            name: mname,
-                            params,
-                            body,
-                            is_generator,
-                        } => {
-                            let code = compile_function_body(body)?;
-                            ops.push(Op::MakeFunction {
-                                name: mname.clone(),
-                                params: params.clone(),
-                                code: std::rc::Rc::new(code),
-                                is_generator: *is_generator,
+                    match m.kind {
+                        crate::ast::ClassMethodKind::Get | crate::ast::ClassMethodKind::Set => {
+                            // accessor: DefineAccessor
+                            ops.push(Op::PushKey(m.key.clone()));
+                            match m.function.as_ref() {
+                                Expr::Function {
+                                    name: mname,
+                                    params,
+                                    body,
+                                    is_generator,
+                                } => {
+                                    let code = compile_function_body(body)?;
+                                    ops.push(Op::MakeFunction {
+                                        name: mname.clone(),
+                                        params: params.clone(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: *is_generator,
+                                    });
+                                }
+                                other => compile_expr(other, ops, loop_ctx)?,
+                            }
+                            ops.push(Op::DefineAccessor {
+                                is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
                             });
+                            ops.push(Op::Pop);
                         }
-                        other => compile_expr(other, ops, loop_ctx)?,
+                        _ => {
+                            ops.push(Op::PushKey(m.key.clone()));
+                            match m.function.as_ref() {
+                                Expr::Function {
+                                    name: mname,
+                                    params,
+                                    body,
+                                    is_generator,
+                                } => {
+                                    let code = compile_function_body(body)?;
+                                    ops.push(Op::MakeFunction {
+                                        name: mname.clone(),
+                                        params: params.clone(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: *is_generator,
+                                    });
+                                }
+                                other => compile_expr(other, ops, loop_ctx)?,
+                            }
+                            ops.push(Op::SetProp);
+                            ops.push(Op::Pop);
+                        }
                     }
-                    ops.push(Op::SetProp);
-                    ops.push(Op::Pop);
+                }
+                ops.push(Op::LoadVar(tmp.clone()));
+            }
+            // Lower static methods/accessors onto the constructor itself.
+            let has_static = methods.iter().any(|m| m.static_);
+            if has_static {
+                let tmp = "__bang_class_ctor".to_string();
+                // ctor should already be in a var from instance pass; if not, store now.
+                if !has_instance {
+                    ops.push(Op::StoreVar(tmp.clone()));
+                }
+                for m in methods {
+                    if !m.static_ {
+                        continue;
+                    }
+                    ops.push(Op::LoadVar(tmp.clone()));
+                    match m.kind {
+                        crate::ast::ClassMethodKind::Get | crate::ast::ClassMethodKind::Set => {
+                            ops.push(Op::PushKey(m.key.clone()));
+                            match m.function.as_ref() {
+                                Expr::Function {
+                                    name: mname,
+                                    params,
+                                    body,
+                                    is_generator,
+                                } => {
+                                    let code = compile_function_body(body)?;
+                                    ops.push(Op::MakeFunction {
+                                        name: mname.clone(),
+                                        params: params.clone(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: *is_generator,
+                                    });
+                                }
+                                other => compile_expr(other, ops, loop_ctx)?,
+                            }
+                            ops.push(Op::DefineAccessor {
+                                is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
+                            });
+                            ops.push(Op::Pop);
+                        }
+                        _ => {
+                            ops.push(Op::PushKey(m.key.clone()));
+                            match m.function.as_ref() {
+                                Expr::Function {
+                                    name: mname,
+                                    params,
+                                    body,
+                                    is_generator,
+                                } => {
+                                    let code = compile_function_body(body)?;
+                                    ops.push(Op::MakeFunction {
+                                        name: mname.clone(),
+                                        params: params.clone(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: *is_generator,
+                                    });
+                                }
+                                other => compile_expr(other, ops, loop_ctx)?,
+                            }
+                            ops.push(Op::SetProp);
+                            ops.push(Op::Pop);
+                        }
+                    }
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
             }
