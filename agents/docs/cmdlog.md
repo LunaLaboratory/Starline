@@ -645,3 +645,12 @@
 - compiler.rs: Member/Index/Call/Assign/Update の super 分岐、クラス/object literal メソッドを DefineMethod で定義
 - verify: cargo 207 passed + 4 ignored, clippy は base と同数 (新規なし), Test262 1107/128/485 維持
 - note: scripts/test262.sh は CRLF のため LF 版を scripts/.test262-lf.sh に生成して実行 (commit しない)
+
+## 2026/10/27/(utc+9)/06/00/00 [kuro](agents/list/kuro.md)
+- ast.rs: Expr::Class に constructor_explicit を追加 (既定 constructor の判定用)
+- parser.rs: `constructor` の有無を constructor_explicit に記録
+- vm.rs: ConstructThis enum (None/Base/Derived)、Frame.construct_this を置換、func_derived / func_default_derived
+- vm.rs: Op::{MarkDerivedCtor, SetCtorHome, SuperCall, SuperCallEnd}、do_new_with (newTarget 引数)、alloc_this / init_instance_fields / sync_new_value / is_this_uninitialized
+- vm.rs: Op::Return の derived 処理 (this 未初期化で ReferenceError、object 返却は許可)、LoadThis の未初期化チェック、組込み ctor 継承時の prototype 付け替え
+- compiler.rs: Expr::SuperCall のコード生成、derived ctor のマーキング、ctor の home 設定
+- verify: cargo 223 passed + 4 ignored, clippy 新規なし, Test262 1107/128/485 維持

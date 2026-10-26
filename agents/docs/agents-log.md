@@ -1611,3 +1611,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - メソッド定義を Op::DefineMethod に変更し、DefineOwnProperty + home 設定を行う (継承 setter を bypass、別オブジェクトへの代入で home が上書きされない)。
 - 未対応: `super()` (6F2)、static block 内 super、arrow 内 super、基底 constructor 内 super。test/language/expressions/super は ClassDeclaration と super() 待ちで 1 pass のまま。
 - Test262 1107/128/485 維持、cargo 207 passed + 4 ignored、clippy は base と同数 (新規なし)。
+
+## 2026/10/27/(utc)/06/00/00 [kuro](agents/list/kuro.md)
+- Phase 6F2 `super()` と derived constructor semantics 実装完了。
+- `ConstructThis { None, Base, Derived{ctor, base, new_target, this} }` を Frame に持たせ、derived ctor は super() まで this 未初期化 (LoadThis と super 参照は ReferenceError)。
+- `super()` は同期呼出ではなく continuation 方式 (`Op::SuperCall` → base を Construct → `Op::SuperCallEnd` で this 束縛 + derived fields 初期化) にした。base ctor の例外は通常のフレーム巻き戻しで catch 可能で、catch 後も this は未初期化のまま (仕様どおり)。
+- newTarget を維持して base を Construct するため、`class D extends B` の instance は D.prototype を持つ。base ctor が object を返した場合はそれが this になる。
+- 既定 derived constructor (`constructor` 未定義) は do_new 側で `super(...args)` 相当を実行し、その後で derived fields を初期化する。明示 constructor は既定扱いしない (`constructor_explicit`)。
+- `extends Error` など組込み ctor 継承で instance の prototype を newTarget のものに修正 (instanceof が成立)。
+- 未対応: spread 引数の `super(...args)`、`new.target` 構文、arrow 内 super/this、static block 内 super、field initializer 内 super。
+- 既知の制限 (pre-existing): `sync_call_value` 経由の呼出し (getter / field initializer 等) が呼出し元 try 内にあると、例外がハンドラへ飛ぶ際に値スタックが乱れ得る。6F2 の super() は continuation 化でこの問題を回避した。
+- Test262 1107/128/485 維持、cargo 223 passed + 4 ignored、clippy 新規なし。
+- 参考: test/language/statements/class の失敗 1337 件中 1301 件が ClassDeclaration 未対応。class 系の準拠率を上げる次善手は ClassDeclaration 対応。
