@@ -852,10 +852,18 @@ impl<H: Host> Vm<H> {
                 Op::ConstNull => self.stack.push(Value::Null),
                 Op::ConstUndefined => self.stack.push(Value::Undefined),
                 Op::LoadVar(name) => {
-                    let v = self
-                        .lookup(&name)
-                        .ok_or_else(|| format!("未定義の変数: {name}"))?;
-                    self.stack.push(v);
+                    // 未束縛の識別子読み取りは ReferenceError (catch 可能)。
+                    // (class 宣言の TDZ: 宣言位置より前の読み取りもここに落ちる)
+                    match self.lookup(&name) {
+                        Some(v) => self.stack.push(v),
+                        None => {
+                            self.throw_error(
+                                "ReferenceError",
+                                &format!("{name} is not defined"),
+                            )?;
+                            continue;
+                        }
+                    }
                 }
                 Op::StoreVar(name) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
@@ -6663,6 +6671,77 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["x"]);
+    }
+
+    // ---- ClassDeclaration ----
+
+    #[test]
+    fn class_declaration_basic() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { constructor() { this.v = 1; } }",
+            "const c = new C();",
+            "console.log(c.v, C.name, typeof C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 C function"]);
+    }
+
+    #[test]
+    fn class_declaration_extends_and_super() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { constructor(v) { this.base = v; } hello() { return 'b'; } }",
+            "class Derived extends Base {",
+            "  constructor() { super(3); }",
+            "  hello() { return super.hello() + 'd'; }",
+            "}",
+            "const d = new Derived();",
+            "console.log(d.base, d.hello(), d instanceof Derived, d instanceof Base);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3 bd true true"]);
+    }
+
+    #[test]
+    fn class_declaration_fields_and_static() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { x = 1; static s = 2; static { this.t = 3; } get g() { return 4; } }",
+            "const c = new C();",
+            "console.log(c.x, C.s, C.t, c.g);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 2 3 4"]);
+    }
+
+    #[test]
+    fn class_declaration_function_scope_and_closure() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function make() {",
+            "  class Local { constructor() { this.ok = true; } }",
+            "  return new Local();",
+            "}",
+            "function later() { return H.name; }",
+            "class H { }",
+            "console.log(make().ok, later());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true H"]);
+    }
+
+    #[test]
+    fn class_declaration_read_before_declaration_is_reference_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let caught = null;",
+            "try { D; } catch (e) { caught = e; }",
+            "class D { }",
+            "console.log(caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true ReferenceError"]);
     }
 
     #[test]

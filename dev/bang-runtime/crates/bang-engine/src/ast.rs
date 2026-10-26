@@ -9,6 +9,12 @@ pub enum Stmt {
         target: BindPattern,
         init: Option<Expr>,
     },
+    /// `class C ... {}` 宣言。`let C = class C ... {}` と同じく
+    /// 宣言位置で評価して現在のスコープに束縛する (lexical declaration)。
+    ClassDecl {
+        name: String,
+        class: Box<Expr>,
+    },
     /// 代入 (`x = v` / `o.p = v` / `a[0] = v`)。
     /// `op` が Some の場合は複合代入 (`x += v` 等)。
     Assign {

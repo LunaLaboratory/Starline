@@ -654,3 +654,13 @@
 - vm.rs: Op::Return の derived 処理 (this 未初期化で ReferenceError、object 返却は許可)、LoadThis の未初期化チェック、組込み ctor 継承時の prototype 付け替え
 - compiler.rs: Expr::SuperCall のコード生成、derived ctor のマーキング、ctor の home 設定
 - verify: cargo 223 passed + 4 ignored, clippy 新規なし, Test262 1107/128/485 維持
+
+## 2026/10/27/(utc+9)/07/00/00 [kuro](agents/list/kuro.md)
+- worktree: `git worktree add D:/Workspace/worktree/fix-class-declaration -b fix/class-declaration` (base 6f98eac9)
+- worktree: `fix-class-super-property` を削除 (マージ済み、runtime に反映済み)
+- ast.rs: `Stmt::ClassDecl { name, class }` 追加
+- parser.rs: class 変換を `convert_class` に共通化し、`Statement::ClassDeclaration` を変換
+- compiler.rs: `Stmt::ClassDecl` を let 相当の binding (compile_pattern_binding) で lowering
+- vm.rs: `Op::LoadVar` の未束縛読み取りを catch 可能な ReferenceError に変更
+- tests/parse.rs: `unsupported_syntax_is_error` の class 宣言アサーションを ok に更新
+- verify: cargo 228 passed + 4 ignored, clippy 新規なし, Test262 1113/122/485 (class 688→1295, super 1→20)

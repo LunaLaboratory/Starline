@@ -482,6 +482,17 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 is_generator: f.generator,
             })
         }
+        Statement::ClassDeclaration(c) => {
+            let name = match &c.id {
+                Some(id) => id.name.to_string(),
+                None => return Err("無名 class 宣言は未対応".into()),
+            };
+            let class = convert_class(c)?;
+            Ok(Stmt::ClassDecl {
+                name,
+                class: Box::new(class),
+            })
+        }
         Statement::ReturnStatement(r) => {
             let arg = match &r.argument {
                 Some(e) => Some(convert_expr(e)?),
@@ -592,6 +603,137 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
         Statement::TSEnumDeclaration(e) => convert_ts_enum(e),
         other => Err(format!("未対応の文: {other:?}")),
     }
+}
+
+/// クラス定義 (`class ... {}`) を `Expr::Class` へ変換する。
+/// ClassExpression / ClassDeclaration の両方から使う共通処理。
+fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
+    let name = match &c.id {
+        Some(id) => id.name.to_string(),
+        None => "<anonymous>".to_string(),
+    };
+    let heritage = match &c.heritage {
+        Some(h) => Some(Box::new(convert_expr(&h.expression)?)),
+        None => None,
+    };
+    // Walk class body.
+    let mut constructor_params = Vec::new();
+    let mut constructor_body = Vec::new();
+    let mut constructor_explicit = false;
+    let mut methods = Vec::new();
+    let mut instance_fields = Vec::new();
+    let mut static_elements = Vec::new();
+    for elem in &c.body.body {
+        match elem {
+            oxc_ast::ast::ClassElement::MethodDefinition(md) => {
+                let (params, mut prologue) = convert_params(&md.value.params)?;
+                let body_stmts = match &md.value.body {
+                    Some(b) => convert_body(&b.statements)?,
+                    None => Vec::new(),
+                };
+                prologue.extend(body_stmts);
+                let body = prologue;
+                if md.kind == oxc_ast::ast::MethodDefinitionKind::Constructor {
+                    constructor_params = params;
+                    constructor_body = body;
+                    constructor_explicit = true;
+                } else {
+                    let func = Expr::Function {
+                        name: match &md.value.id {
+                            Some(id) => id.name.to_string(),
+                            None => "<anonymous>".to_string(),
+                        },
+                        params,
+                        body,
+                        is_generator: md.value.generator,
+                    };
+                    let (key, computed, key_expr) = match &md.key {
+                        oxc_ast::ast::PropertyKey::StaticIdentifier(id) => {
+                            (id.name.to_string(), false, None)
+                        }
+                        oxc_ast::ast::PropertyKey::StringLiteral(s) => {
+                            (s.value.to_string(), false, None)
+                        }
+                        oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
+                            (crate::gc::number_to_index_key(n.value), false, None)
+                        }
+                        other => match other.as_expression() {
+                            Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
+                            None => return Err("未対応のメソッドキー".into()),
+                        },
+                    };
+                    let kind = match md.kind {
+                        oxc_ast::ast::MethodDefinitionKind::Method => ClassMethodKind::Method,
+                        oxc_ast::ast::MethodDefinitionKind::Get => ClassMethodKind::Get,
+                        oxc_ast::ast::MethodDefinitionKind::Set => ClassMethodKind::Set,
+                        _ => ClassMethodKind::Method,
+                    };
+                    methods.push(ClassMethod {
+                        key,
+                        computed,
+                        key_expr,
+                        static_: md.r#static,
+                        kind,
+                        function: Box::new(func),
+                    });
+                }
+            }
+            oxc_ast::ast::ClassElement::PropertyDefinition(pd) => {
+                let (key, computed, key_expr) = match &pd.key {
+                    oxc_ast::ast::PropertyKey::StaticIdentifier(id) => {
+                        (id.name.to_string(), false, None)
+                    }
+                    oxc_ast::ast::PropertyKey::StringLiteral(s) => {
+                        (s.value.to_string(), false, None)
+                    }
+                    oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
+                        (crate::gc::number_to_index_key(n.value), false, None)
+                    }
+                    other => match other.as_expression() {
+                        Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
+                        None => return Err("未対応のフィールドキー".into()),
+                    },
+                };
+                let initializer = match &pd.value {
+                    Some(v) => Some(Box::new(convert_expr(v)?)),
+                    None => None,
+                };
+                let field = InstanceField {
+                    key,
+                    computed,
+                    key_expr,
+                    initializer,
+                };
+                if pd.r#static {
+                    static_elements.push(StaticElement::Field(field));
+                } else {
+                    instance_fields.push(field);
+                }
+            }
+            oxc_ast::ast::ClassElement::StaticBlock(sb) => {
+                let mut body = Vec::new();
+                for st in &sb.body {
+                    body.push(convert_stmt(st)?);
+                }
+                static_elements.push(StaticElement::Block(body));
+            }
+            oxc_ast::ast::ClassElement::AccessorProperty(_) => {
+                // accessor properties deferred
+            }
+            _ => {}
+        }
+    }
+    // If no explicit constructor, leave empty (derived は default ctor を lowering 側で補う)。
+    Ok(Expr::Class {
+        name,
+        heritage,
+        constructor_params,
+        constructor_body,
+        constructor_explicit,
+        methods,
+        instance_fields,
+        static_elements,
+    })
 }
 
 fn convert_assign_target(
@@ -1062,124 +1204,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
             Ok(Expr::Object(props))
         }
-        Expression::ClassExpression(c) => {
-            let name = match &c.id {
-                Some(id) => id.name.to_string(),
-                None => "<anonymous>".to_string(),
-            };
-            // heritage (extends) is parsed but lowering of inheritance is deferred;
-            // keep it as an expression for future use (ignored for now).
-            let heritage = match &c.heritage {
-                Some(h) => Some(Box::new(convert_expr(&h.expression)?)),
-                None => None,
-            };
-            // Walk class body.
-            let mut constructor_params = Vec::new();
-            let mut constructor_body = Vec::new();
-            let mut constructor_explicit = false;
-            let mut methods = Vec::new();
-            let mut instance_fields = Vec::new();
-            let mut static_elements = Vec::new();
-            for elem in &c.body.body {
-                match elem {
-                    oxc_ast::ast::ClassElement::MethodDefinition(md) => {
-                        let (params, mut prologue) = convert_params(&md.value.params)?;
-                        let body_stmts = match &md.value.body {
-                            Some(b) => convert_body(&b.statements)?,
-                            None => Vec::new(),
-                        };
-                        prologue.extend(body_stmts);
-                        let body = prologue;
-                        if md.kind == oxc_ast::ast::MethodDefinitionKind::Constructor {
-                            constructor_params = params;
-                            constructor_body = body;
-                            constructor_explicit = true;
-                        } else {
-                            let func = Expr::Function {
-                                name: match &md.value.id {
-                                    Some(id) => id.name.to_string(),
-                                    None => "<anonymous>".to_string(),
-                                },
-                                params,
-                                body,
-                                is_generator: md.value.generator,
-                            };
-                            let (key, computed, key_expr) = match &md.key {
-                                oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
-                                oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
-                                oxc_ast::ast::PropertyKey::NumericLiteral(n) => (crate::gc::number_to_index_key(n.value), false, None),
-                                other => match other.as_expression() {
-                                    Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
-                                    None => return Err("未対応のメソッドキー".into()),
-                                },
-                            };
-                            let kind = match md.kind {
-                                oxc_ast::ast::MethodDefinitionKind::Method => ClassMethodKind::Method,
-                                oxc_ast::ast::MethodDefinitionKind::Get => ClassMethodKind::Get,
-                                oxc_ast::ast::MethodDefinitionKind::Set => ClassMethodKind::Set,
-                                _ => ClassMethodKind::Method,
-                            };
-                            methods.push(ClassMethod {
-                                key,
-                                computed,
-                                key_expr,
-                                static_: md.r#static,
-                                kind,
-                                function: Box::new(func),
-                            });
-                        }
-                    }
-                    oxc_ast::ast::ClassElement::PropertyDefinition(pd) => {
-                        let (key, computed, key_expr) = match &pd.key {
-                            oxc_ast::ast::PropertyKey::StaticIdentifier(id) => (id.name.to_string(), false, None),
-                            oxc_ast::ast::PropertyKey::StringLiteral(s) => (s.value.to_string(), false, None),
-                            oxc_ast::ast::PropertyKey::NumericLiteral(n) => (crate::gc::number_to_index_key(n.value), false, None),
-                            other => match other.as_expression() {
-                                Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
-                                None => return Err("未対応のフィールドキー".into()),
-                            },
-                        };
-                        let initializer = match &pd.value {
-                            Some(v) => Some(Box::new(convert_expr(v)?)),
-                            None => None,
-                        };
-                        let field = InstanceField {
-                            key,
-                            computed,
-                            key_expr,
-                            initializer,
-                        };
-                        if pd.r#static {
-                            static_elements.push(StaticElement::Field(field));
-                        } else {
-                            instance_fields.push(field);
-                        }
-                    }
-                    oxc_ast::ast::ClassElement::StaticBlock(sb) => {
-                        let mut body = Vec::new();
-                        for st in &sb.body {
-                            body.push(convert_stmt(st)?);
-                        }
-                        static_elements.push(StaticElement::Block(body));
-                    }
-                    oxc_ast::ast::ClassElement::AccessorProperty(_) => {
-                        // accessor properties deferred
-                    }
-                    _ => {}
-                }
-            }
-            // If no explicit constructor, leave empty.
-            Ok(Expr::Class {
-                name,
-                heritage,
-                constructor_params,
-                constructor_body,
-                constructor_explicit,
-                methods,
-                instance_fields,
-                static_elements,
-            })
-        }
+        Expression::ClassExpression(c) => convert_class(c),
         Expression::TemplateLiteral(t) => {
             // quasis[i] が 式[i] の前、quasis[i+1] が式[i] の後に来る。
             let mut parts = Vec::new();

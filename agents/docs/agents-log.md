@@ -1623,3 +1623,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 既知の制限 (pre-existing): `sync_call_value` 経由の呼出し (getter / field initializer 等) が呼出し元 try 内にあると、例外がハンドラへ飛ぶ際に値スタックが乱れ得る。6F2 の super() は continuation 化でこの問題を回避した。
 - Test262 1107/128/485 維持、cargo 223 passed + 4 ignored、clippy 新規なし。
 - 参考: test/language/statements/class の失敗 1337 件中 1301 件が ClassDeclaration 未対応。class 系の準拠率を上げる次善手は ClassDeclaration 対応。
+
+## 2026/10/27/(utc)/07/00/00 [kuro](agents/list/kuro.md)
+- ClassDeclaration 対応完了。parser の class 変換を `convert_class` に共通化し、`Stmt::ClassDecl` を追加。compiler では `let C = class C {...}` と同じ binding として既存 class lowering に流す (ClassExpression と同一 machinery)。
+- heritage / methods / accessors / fields / static / static block / super / super() が class 宣言でもそのまま動作することを確認。
+- 未束縛識別子の読み取り (Op::LoadVar) を hard error から catch 可能な ReferenceError に変更。これにより宣言前アクセス (`try { C } catch {}; class C {}`) が TDZ 相当の ReferenceError として観測できる。
+- テスト追加: class 宣言基本 / extends+super / fields+static / 関数スコープ+closure / 宣言前読み取り (5 件)。
+- Test262: ベースライン 1107 → **1113**、test/language/statements/class 688 → **1295**、test/language/expressions/super 1 → **20**。cargo 228 passed + 4 ignored、clippy 新規なし。
+- 既知の未対応: 同一スコープ再宣言 (JS は SyntaxError、現状は再束縛)、ブロックスコープ (engine 全体に block env が無く class 宣言が block 外へ漏れる)、`typeof 未宣言` は ReferenceError (JS は "undefined")、private elements、spread 引数。
+- class 系の残失敗 730 件の内訳: private method (451) / private field (78) / spread 引数 / computed key の ToPropertyKey / arrow 内 super など。次は 6G private elements が最大レバレッジ。
