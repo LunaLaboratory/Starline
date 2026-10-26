@@ -371,8 +371,6 @@ struct GeneratorState {
     done: bool,
     /// 最後に `.next(v)` で渡された値 (yield 式の評価値)。
     sent: Option<Value>,
-    /// `.return(v)` で注入された戻り値 (finally 実行後に使用)。
-    pending_return: Option<Value>,
 }
 
 pub struct Vm<H: Host> {
@@ -1405,17 +1403,9 @@ impl<H: Host> Vm<H> {
                         .and_then(|f| f.gen_id)
                         .and_then(|gid| self.generators.get(&gid))
                         .map(|st| st.resume_stack);
-                    let gen_id_for_return = self.frames.last().and_then(|f| f.gen_id);
-                     let pending = gen_id_for_return
-                        .and_then(|gid| self.generators.get_mut(&gid))
-                        .and_then(|st| st.pending_return.take());
-                     let v = if let Some(pr) = pending {
-                        pr
-                     } else {
-                        match gen_base {
-                            Some(base) if self.stack.len() <= base => Value::Undefined,
-                            _ => self.stack.pop().unwrap_or(Value::Undefined),
-                        }
+                     let v = match gen_base {
+                        Some(base) if self.stack.len() <= base => Value::Undefined,
+                        _ => self.stack.pop().unwrap_or(Value::Undefined),
                      };
                     if self.frames.len() == 1 {
                         self.stack.clear();
@@ -2252,7 +2242,6 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
-                pending_return: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -2609,7 +2598,6 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
-                pending_return: None,
             },
         );
         let mut fields = BTreeMap::new();
