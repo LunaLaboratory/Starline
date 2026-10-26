@@ -606,3 +606,8 @@
 - 2026/10/26/(utc+9)/14/05/00 [yuzuki](v1) commit f8f6f2e0 docs: getter/setter detailed design (8 files) result=ok
 2026/10/26/(utc+9)/04/33/46 [mizuki](v1) analysis: wrote agents/docs/getter-setter-analysis.md (27 failures classified); no engine source changes.
 | 2026/10/26/(utc+9)/06/30/00 | shiori | analysis: ClassExpression 8 failures classified; report written agents/docs/class-expr-analysis.md | ok |
+
+## 2026/10/26/(utc+9)/08/00/00 [shigure](agents/list/shigure.md)
+- gc.rs: Builtin::GeneratorThrow 追加
+- vm.rs: get_member "throw" arm, invoke_method arm, generator_throw 実装, pending_return フィールド, Return op pending_return 使用, generator_return で finally 実行
+- verify: cargo 182 green, clippy 14, Test262 1107/128/485
