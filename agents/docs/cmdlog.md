@@ -611,3 +611,7 @@
 - gc.rs: Builtin::GeneratorThrow 追加
 - vm.rs: get_member "throw" arm, invoke_method arm, generator_throw 実装, pending_return フィールド, Return op pending_return 使用, generator_return で finally 実行
 - verify: cargo 182 green, clippy 14, Test262 1107/128/485
+
+## 2026/10/27/(utc+9)/01/00/00 [kuro](agents/list/kuro.md)
+- compiler.rs: Expr::Class heritage handling (evaluate heritage, stash base proto, set Derived.prototype.__proto__)
+- verify: cargo 182 green, clippy 14, Test262 1107/128/485

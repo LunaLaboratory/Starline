@@ -112,3 +112,8 @@ untime)。以降この名で記録する。
 ## 2026/10/26/(utc+9)/08/00/00 [hotaru](v1) -> [shigure](v1)
 
 - [shigure](v1): Bang! Runtime Generator throw()/finally 実装担当。.throw() (Builtin::GeneratorThrow + generator_throw)、.return() で finally 実行 (pending_return)、Return op で pending_return を使用。Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。以降この名で記録する。
+
+
+## 2026/10/27/(utc+9)/01/00/00 [hotaru](v1) -> [kuro](v1)
+
+- [kuro](v1): Bang! Runtime ClassExpression heritage 実装担当 (Phase 6B)。worktree fix-class-heritage。共通 lowering、heritage evaluation, Derived.prototype.__proto__ = Base.prototype。Test262 1107/128/485 維持、cargo 182 green、clippy 14 (新規なし)。以降この名で記録する。
