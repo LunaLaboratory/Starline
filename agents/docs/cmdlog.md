@@ -622,3 +622,9 @@
 - register: agents/list/yomogi.md, .agents/memory/yomogi.md, agents/docs/agentslist.md
 - verify: cargo build/test green (no source changes)
 
+
+## 2026/10/27/(utc+9)/03/00/00 [kuro](agents/list/kuro.md)
+- parser.rs: static PropertyDefinition -> static_fields
+- compiler.rs: static field registration (DefineStaticField)
+- vm.rs: Op::DefineStaticField (init_fn called with this=ctor, func_props insert)
+- verify: cargo 192 passed + 4 ignored, clippy 14, Test262 1107/128/485

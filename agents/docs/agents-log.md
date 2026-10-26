@@ -1596,3 +1596,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/27/(utc)/02/30/00 [yomogi](agents/list/yomogi.md)
 - Phase 6C design-only complete. Docs: agents/docs/class-6c-design.md, agents/docs/class-6c-test-plan.md. No engine source changes. Open questions in design §13.
 
+
+## 2026/10/27/(utc)/03/00/00 [kuro](agents/list/kuro.md)
+- Phase 6E1 static fields 実装完了。Op::DefineStaticField、func_props 直接定義 (inherited setter bypass)、computed key 1回、this=C。
+- Test262 1107/128/485 維持、cargo 192 passed + 4 ignored、clippy 14。
