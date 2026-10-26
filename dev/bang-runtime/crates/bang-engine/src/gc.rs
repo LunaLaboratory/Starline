@@ -251,9 +251,21 @@ pub struct FuncData {
     pub is_generator: bool,
 }
 
+/// アクセサプロパティ (getter/setter)。
+#[derive(Clone)]
+pub struct Accessor {
+    pub get: Option<Value>,
+    pub set: Option<Value>,
+    pub enumerable: bool,
+    pub configurable: bool,
+}
+
 enum Cell {
     Str(String),
-    Obj(BTreeMap<String, Value>),
+    Obj {
+        fields: BTreeMap<String, Value>,
+        accessors: BTreeMap<String, Accessor>,
+    },
     Arr(Vec<Value>),
     Func(Rc<FuncData>),
 }
@@ -291,7 +303,10 @@ impl Heap {
     }
 
     pub fn alloc_obj(&mut self, fields: BTreeMap<String, Value>) -> Value {
-        self.alloc(Cell::Obj(fields))
+        self.alloc(Cell::Obj {
+            fields,
+            accessors: BTreeMap::new(),
+        })
     }
 
     pub fn alloc_arr(&mut self, items: Vec<Value>) -> Value {
@@ -313,8 +328,17 @@ impl Heap {
     pub fn cell_mut_obj(&mut self, idx: u32) -> Option<&mut BTreeMap<String, Value>> {
         match &mut self.cells[idx as usize] {
             Some(GcCell {
-                val: Cell::Obj(m), ..
-            }) => Some(m),
+                val: Cell::Obj { fields, .. }, ..
+            }) => Some(fields),
+            _ => None,
+        }
+    }
+
+    pub fn cell_mut_accessors(&mut self, idx: u32) -> Option<&mut BTreeMap<String, Accessor>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { accessors, .. }, ..
+            }) => Some(accessors),
             _ => None,
         }
     }
@@ -390,7 +414,7 @@ impl Heap {
             });
         let v = match &val {
             Cell::Str(_) => Value::Str(idx as u32),
-            Cell::Obj(_) => Value::Obj(idx as u32),
+            Cell::Obj { .. } => Value::Obj(idx as u32),
             Cell::Arr(_) => Value::Arr(idx as u32),
             Cell::Func(_) => Value::Func(idx as u32),
         };
@@ -411,7 +435,17 @@ impl Heap {
     pub fn get_obj(&self, v: &Value) -> Option<&BTreeMap<String, Value>> {
         match v {
             Value::Obj(i) => match &self.cells[*i as usize] {
-                Some(GcCell { val: Cell::Obj(m), .. }) => Some(m),
+                Some(GcCell { val: Cell::Obj { fields, .. }, .. }) => Some(fields),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    pub fn get_accessors(&self, v: &Value) -> Option<&BTreeMap<String, Accessor>> {
+        match v {
+            Value::Obj(i) => match &self.cells[*i as usize] {
+                Some(GcCell { val: Cell::Obj { accessors, .. }, .. }) => Some(accessors),
                 _ => None,
             },
             _ => None,
@@ -445,8 +479,19 @@ impl Heap {
                     }
                     cell.marked = true;
                     match &cell.val {
-                        Cell::Obj(fields) => {
-                            let refs: Vec<Value> = fields.values().cloned().collect();
+                        Cell::Obj { fields, accessors } => {
+                            let mut refs: Vec<Value> = Vec::new();
+                            for v in fields.values() {
+                                refs.push(v.clone());
+                            }
+                            for a in accessors.values() {
+                                if let Some(g) = &a.get {
+                                    refs.push(g.clone());
+                                }
+                                if let Some(s) = &a.set {
+                                    refs.push(s.clone());
+                                }
+                            }
                             for r in refs {
                                 self.mark_value(&r);
                             }
@@ -523,13 +568,13 @@ mod tests {
             _ => panic!("expected obj"),
         };
         if let Some(GcCell {
-            val: Cell::Obj(m), ..
+            val: Cell::Obj { fields: m, .. }, ..
         }) = &mut heap.cells[a_idx as usize]
         {
             m.insert("b".to_string(), b_ref);
         }
         if let Some(GcCell {
-            val: Cell::Obj(m), ..
+            val: Cell::Obj { fields: m, .. }, ..
         }) = &mut heap.cells[b_idx as usize]
         {
             m.insert("a".to_string(), a_ref.clone());
