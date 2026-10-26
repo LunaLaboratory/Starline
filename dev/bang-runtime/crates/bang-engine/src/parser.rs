@@ -659,18 +659,33 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         body,
                         is_generator: md.value.generator,
                     };
-                    let (key, computed, key_expr) = match &md.key {
+                    let (key, computed, key_expr, private) = match &md.key {
+                        oxc_ast::ast::PropertyKey::PrivateIdentifier(id) => {
+                            // static private は Phase 6G3。
+                            if md.r#static {
+                                return Err(
+                                    "static private method/accessor は未対応 (Phase 6G3)"
+                                        .into(),
+                                );
+                            }
+                            (id.name.to_string(), false, None, true)
+                        }
                         oxc_ast::ast::PropertyKey::StaticIdentifier(id) => {
-                            (id.name.to_string(), false, None)
+                            (id.name.to_string(), false, None, false)
                         }
                         oxc_ast::ast::PropertyKey::StringLiteral(s) => {
-                            (s.value.to_string(), false, None)
+                            (s.value.to_string(), false, None, false)
                         }
                         oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                            (crate::gc::number_to_index_key(n.value), false, None)
+                            (crate::gc::number_to_index_key(n.value), false, None, false)
                         }
                         other => match other.as_expression() {
-                            Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
+                            Some(e) => (
+                                String::new(),
+                                true,
+                                Some(Box::new(convert_expr(e)?)),
+                                false,
+                            ),
                             None => return Err("未対応のメソッドキー".into()),
                         },
                     };
@@ -687,6 +702,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         static_: md.r#static,
                         kind,
                         function: Box::new(func),
+                        private,
                     });
                 }
             }
