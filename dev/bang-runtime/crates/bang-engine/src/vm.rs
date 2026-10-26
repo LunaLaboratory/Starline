@@ -39,6 +39,8 @@ pub enum Op {
     JumpIfTrueKeep(usize),
     /// null/undefined なら値を捨てて飛び、そうでなければ値を戻す。
     JumpIfNullish(usize),
+    /// アクセサプロパティ定義: [obj, key, fn] -> [obj]。is_get=true で getter、false で setter。
+    DefineAccessor { is_get: bool },
     JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
@@ -896,6 +898,13 @@ impl<H: Host> Vm<H> {
                     self.set_member(obj, index, value)?;
                     self.stack.push(ret);
                 }
+                Op::DefineAccessor { is_get } => {
+                    let fnv = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    self.define_accessor(&obj, &key, is_get, fnv)?;
+                    self.stack.push(obj);
+                }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
@@ -1524,7 +1533,7 @@ impl<H: Host> Vm<H> {
     }
 
     /// プロパティ取得。配列の length/添字、オブジェクトのプロパティ、組み込みメソッド]。
-    fn get_member(&self, obj: &Value, key: &Value) -> Result<Value, String> {
+    fn get_member(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -1555,8 +1564,9 @@ impl<H: Host> Vm<H> {
                     "concat" => Ok(Value::Method(Builtin::ArrayConcat, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
-                        if let Some(p) = self.builtin_protos.get("Array") {
-                            let v = self.get_member(p, &Value::StrHost(other.to_string()))?;
+                        let p = self.builtin_protos.get("Array").cloned();
+                        if let Some(p) = p {
+                            let v = self.get_member(&p, &Value::StrHost(other.to_string()))?;
                             if !matches!(v, Value::Undefined) {
                                 return Ok(v);
                             }
@@ -1566,6 +1576,13 @@ impl<H: Host> Vm<H> {
                 }
             }
             Value::Obj(_) => {
+                // アクセサプロパティがあれば getter を呼び出す。
+                if let Some(acc) = self.heap.get_accessors(obj).and_then(|m| m.get(&name).cloned()) {
+                    if let Some(get_fn) = acc.get {
+                        return self.sync_call_value(get_fn, obj.clone(), Vec::new());
+                    }
+                    return Ok(Value::Undefined);
+                }
                 let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
                 // generator オブジェクトの `.next` は組込みメソッド。
                 if name == "next" {
@@ -1651,6 +1668,15 @@ impl<H: Host> Vm<H> {
         };
         match obj {
             Value::Obj(i) => {
+                // アクセサがあれば setter を呼ぶ。
+                if let Some(acc) = self.heap.get_accessors(&Value::Obj(i)).and_then(|m| m.get(&name).cloned()) {
+                    if let Some(set_fn) = acc.set {
+                        let _ = self.sync_call_value(set_fn, obj.clone(), vec![value]);
+                        return Ok(());
+                    }
+                    // setter 不在 → sloppy mode では no-op。
+                    return Ok(());
+                }
                 let Some(cell) = self.heap.cell_mut_obj(i) else {
                     return Err("オブジェクトでない値への代入".into());
                 };
@@ -1684,11 +1710,19 @@ impl<H: Host> Vm<H> {
         match obj {
             Value::Obj(_) => {
                 let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
-                Ok(fields
+                let mut keys: Vec<String> = fields
                     .keys()
                     .filter(|k| !k.starts_with("__"))
                     .cloned()
-                    .collect())
+                    .collect();
+                if let Some(accs) = self.heap.get_accessors(obj) {
+                    for k in accs.keys() {
+                        if !k.starts_with("__") && !keys.contains(k) {
+                            keys.push(k.clone());
+                        }
+                    }
+                }
+                Ok(keys)
             }
             Value::Arr(_) => {
                 let n = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
@@ -2808,8 +2842,49 @@ impl<H: Host> Vm<H> {
                         self.heap.get_obj(desc).and_then(|m| m.get("get")),
                         Some(Value::Func(_)) | Some(Value::Builtin(_))
                     );
-                    if has_get {
-                        return Err("getter/setter ディスクリプタは未対応".into());
+                    let has_set = matches!(
+                        self.heap.get_obj(desc).and_then(|m| m.get("set")),
+                        Some(Value::Func(_)) | Some(Value::Builtin(_))
+                    );
+                    if has_get || has_set {
+                        let get_fn = self
+                            .heap
+                            .get_obj(desc)
+                            .and_then(|m| m.get("get").cloned())
+                            .filter(|v| !matches!(v, Value::Undefined));
+                        let set_fn = self
+                            .heap
+                            .get_obj(desc)
+                            .and_then(|m| m.get("set").cloned())
+                            .filter(|v| !matches!(v, Value::Undefined));
+                        let _ef = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned());
+                        let _cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
+                        let obj_idx = match &target {
+                            Value::Obj(i) => *i,
+                            _ => return Err("対象がオブジェクトでない".into()),
+                        };
+                        if let Some(cell) = self.heap.cell_mut_obj(obj_idx) {
+                            cell.remove(&key_str);
+                        }
+                        let accs = self
+                            .heap
+                            .cell_mut_accessors(obj_idx)
+                            .ok_or("対象がオブジェクトでない")?;
+                        let entry = accs.entry(key_str.clone()).or_insert(crate::gc::Accessor {
+                            get: None,
+                            set: None,
+                            enumerable: false,
+                            configurable: false,
+                        });
+                        entry.get = get_fn;
+                        entry.set = set_fn;
+                        if let Some(Value::Bool(b)) = _ef {
+                            entry.enumerable = b;
+                        }
+                        if let Some(Value::Bool(b)) = _cf {
+                            entry.configurable = b;
+                        }
+                        return Ok(Some(target));
                     }
                 }
                 let value = self
@@ -2824,6 +2899,14 @@ impl<H: Host> Vm<H> {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
                 let key_str = self.to_js_string(key)?;
+                if let Some(acc) = self.heap.get_accessors(target).and_then(|m| m.get(&key_str).cloned()) {
+                    let mut m = std::collections::BTreeMap::new();
+                    m.insert("get".to_string(), acc.get.unwrap_or(Value::Undefined));
+                    m.insert("set".to_string(), acc.set.unwrap_or(Value::Undefined));
+                    m.insert("enumerable".to_string(), Value::Bool(acc.enumerable));
+                    m.insert("configurable".to_string(), Value::Bool(acc.configurable));
+                    return Ok(Some(self.heap.alloc_obj(m)));
+                }
                 match self
                     .heap
                     .get_obj(target)
@@ -3396,6 +3479,36 @@ impl<H: Host> Vm<H> {
     }
 
     /// `delete` の実体。オブジェクトからキーを消す。配列は穴 (undefined) にする。
+    fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value) -> Result<(), String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            other => return Err(format!("プロパティキーが不正: {other:?}")),
+        };
+        match obj {
+            Value::Obj(i) => {
+                if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                    cell.remove(&name);
+                }
+                let accs = self.heap.cell_mut_accessors(*i).ok_or("オブジェクトでない値")?;
+                let entry = accs.entry(name).or_insert(crate::gc::Accessor {
+                    get: None,
+                    set: None,
+                    enumerable: true,
+                    configurable: true,
+                });
+                if is_get {
+                    entry.get = Some(fnv);
+                } else {
+                    entry.set = Some(fnv);
+                }
+                Ok(())
+            }
+            _ => Err("オブジェクトでない値への accessor 定義".into()),
+        }
+    }
+
     fn delete_member(&mut self, obj: &Value, key: &Value) -> Result<(), String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
@@ -3407,6 +3520,9 @@ impl<H: Host> Vm<H> {
             Value::Obj(i) => {
                 if let Some(cell) = self.heap.cell_mut_obj(*i) {
                     cell.remove(&name);
+                }
+                if let Some(accs) = self.heap.cell_mut_accessors(*i) {
+                    accs.remove(&name);
                 }
                 Ok(())
             }
@@ -3436,6 +3552,11 @@ impl<H: Host> Vm<H> {
                     let fields = self.heap.get_obj(&cur).cloned().unwrap_or_default();
                     if fields.contains_key(&name) {
                         return Ok(true);
+                    }
+                    if let Some(accs) = self.heap.get_accessors(&cur) {
+                        if accs.contains_key(&name) {
+                            return Ok(true);
+                        }
                     }
                     match fields.get("__proto__").cloned() {
                         Some(Value::Obj(_)) => cur = fields.get("__proto__").cloned().unwrap(),

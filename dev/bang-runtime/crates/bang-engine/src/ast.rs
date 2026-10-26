@@ -364,6 +364,14 @@ pub enum ObjectProp {
     Computed(Expr, Expr),
     /// `...expr` (オブジェクトの展開。後のキーが勝つ)
     Spread(Expr),
+    /// `get name() { ... }` / `set name(v) { ... }`
+    Accessor {
+        is_get: bool,
+        key: String,
+        computed: bool,
+        key_expr: Option<Expr>,
+        value: Expr,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
