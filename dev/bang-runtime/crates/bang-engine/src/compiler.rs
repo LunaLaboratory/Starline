@@ -714,6 +714,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             heritage,
             constructor_params,
             constructor_body,
+            constructor_explicit,
             methods,
             instance_fields,
             static_elements,
@@ -727,30 +728,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     heritage: heritage.clone(),
                     constructor_params: constructor_params.clone(),
                     constructor_body: constructor_body.clone(),
-                    methods: methods.clone(),
-                    instance_fields: instance_fields.clone(),
-                    static_elements: static_elements.clone(),
-                }
-            }
-        }
-        Expr::Class {
-            name: cname,
-            heritage,
-            constructor_params,
-            constructor_body,
-            methods,
-            instance_fields,
-            static_elements,
-        } if cname == "<anonymous>" => {
-            let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
-            if has_static_name {
-                value.clone()
-            } else {
-                Expr::Class {
-                    name: name.to_string(),
-                    heritage: heritage.clone(),
-                    constructor_params: constructor_params.clone(),
-                    constructor_body: constructor_body.clone(),
+                    constructor_explicit: *constructor_explicit,
                     methods: methods.clone(),
                     instance_fields: instance_fields.clone(),
                     static_elements: static_elements.clone(),
@@ -1321,8 +1299,12 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // super 単体は member access の object 位置でのみ扱う。
             return Err("super はプロパティアクセスのみ対応".into());
         }
-        Expr::SuperCall { .. } => {
-            return Err("super() は未対応 (Phase 6F2)".into());
+        Expr::SuperCall { args } => {
+            for a in args {
+                compile_expr(a, ops, loop_ctx)?;
+            }
+            ops.push(Op::SuperCall(args.len()));
+            ops.push(Op::SuperCallEnd);
         }
         Expr::Member { object, property } => {
             if matches!(object.as_ref(), Expr::Super) {
@@ -1579,6 +1561,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             heritage,
             constructor_params,
             constructor_body,
+            constructor_explicit,
             methods,
             instance_fields,
             static_elements,
@@ -1614,6 +1597,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 code: std::rc::Rc::new(code),
                 is_generator: false,
             });
+            // derived class の constructor をマークする。`super()` の解決と
+            // 既定 constructor (constructor 未定義) の扱いに使う。
+            if has_heritage {
+                ops.push(Op::MarkDerivedCtor(!constructor_explicit));
+            }
+            // constructor の [[HomeObject]] は自身の prototype (constructor 内の super 用)。
+            ops.push(Op::SetCtorHome);
             // heritage がある場合: Derived.prototype.__proto__ = Base.prototype
             if has_heritage {
                 if is_null_heritage {

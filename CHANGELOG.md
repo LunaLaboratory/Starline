@@ -235,3 +235,5 @@ not-09: add Notion formula engine research report
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6E2 static blocks。StaticElement で source order 維持、inline 実行 (this=C)、例外 abrupt 伝播。Test262 1107/128/485 維持、cargo 195 passed + 4 ignored、clippy 14。
 
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6F1 super property access。[[HomeObject]] (func_home / Frame.home_object)、super.foo / super[expr] の読み書きと compound/update、receiver=this の getter/setter、computed key 1回評価、object literal メソッドの home。メソッド定義を DefineMethod (DefineOwnProperty) 化し継承 setter を bypass。super() は 6F2。Test262 1107/128/485 維持、cargo 207 passed + 4 ignored、clippy 新規なし。
+
+- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6F2 super() と derived constructor semantics。this 未初期化状態 (ConstructThis)、super() を continuation 方式 (SuperCall/SuperCallEnd) で実装、newTarget 維持、derived instance fields は super() 後、既定 derived constructor、super() 複数回/未呼出/this 先行アクセスを ReferenceError、extends 組込みの instanceof 修正。Test262 1107/128/485 維持、cargo 223 passed + 4 ignored、clippy 新規なし。

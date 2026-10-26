@@ -2,7 +2,7 @@
 //! Rust側は文字列をプリミティブとして渡す (GCオブジェクトは渡さない)。
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::gc::{Builtin, FuncData, Heap, Value};
@@ -63,6 +63,15 @@ pub enum Op {
     SuperCompoundProp(String, crate::ast::BinOp),
     /// `super[key] op= rhs`: [key, old, rhs] -> [new]。
     SuperCompoundIndex(crate::ast::BinOp),
+    /// derived クラスの constructor を登録: [func] -> [func]。
+    /// 引数が true なら `constructor` 未定義の既定 constructor。
+    MarkDerivedCtor(bool),
+    /// `super(...)`: [args..] -> []。base の Construct を起動する。
+    SuperCall(usize),
+    /// `super(...)` の続き: [this] -> [this]。this 束縛と instance fields 初期化。
+    SuperCallEnd,
+    /// class constructor の [[HomeObject]] を自身の prototype にする: [func] -> [func]。
+    SetCtorHome,
     /// static block を実行: [ctor, block_fn] -> [ctor]。
     /// block_fn を this=ctor で呼ぶ。例外はそのまま伝播。
     RunStaticBlock,
@@ -347,6 +356,25 @@ struct DestrIter {
 }
 
 #[derive(Clone)]
+enum ConstructThis {
+    /// コンストラクタ呼出しではない (通常の関数呼出)。
+    None,
+    /// base コンストラクタ / 通常の `new`: this は確定済み。
+    Base(Value),
+    /// derived クラスの constructor: `super()` を呼ぶまで this は未初期化。
+    Derived {
+        /// この derived constructor 自身 (instance fields の初期化に使う)。
+        ctor: Value,
+        /// `super()` で Construct する基底コンストラクタ。
+        base: Value,
+        /// `new` に渡された newTarget (Derived prototype の解決に使う)。
+        new_target: Value,
+        /// `super()` 成功後の this。
+        this: Option<Value>,
+    },
+}
+
+#[derive(Clone)]
 struct Frame {
     code: Rc<Vec<Op>>,
     ip: usize,
@@ -356,8 +384,8 @@ struct Frame {
     parents: Vec<Env>,
     /// try のハンドラ (捕获先IP, 捕获時のスタック位置, 完了値退避の深さ)。
     handlers: Vec<(usize, usize, usize)>,
-    /// `new` 呼出時の this オブジェクト。Return 時に返す値を決めるのに使う。
-    construct_this: Option<Value>,
+    /// `new` 呼出時の this の状態。Return 時に返す値を決めるのに使う。
+    construct_this: ConstructThis,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
     gen_id: Option<u32>,
     /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
@@ -422,6 +450,10 @@ pub struct Vm<H: Host> {
     func_super: HashMap<u32, Value>,
     /// 関数の [[HomeObject]] (func heap idx -> home object)。
     func_home: HashMap<u32, Value>,
+    /// derived クラスの constructor (func heap idx)。
+    func_derived: HashSet<u32>,
+    /// `constructor` 未定義の derived クラス (既定 constructor)。
+    func_default_derived: HashSet<u32>,
     /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
     func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
@@ -452,6 +484,8 @@ impl<H: Host> Vm<H> {
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
             func_home: HashMap::new(),
+            func_derived: HashSet::new(),
+            func_default_derived: HashSet::new(),
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
@@ -764,7 +798,7 @@ impl<H: Host> Vm<H> {
             env,
             parents: vec![self.globals.clone()],
             handlers: Vec::new(),
-            construct_this: None,
+            construct_this: ConstructThis::None,
             gen_id: None,
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -1002,45 +1036,124 @@ impl<H: Host> Vm<H> {
                     self.stack.push(obj);
                 }
                 Op::SuperGetProp(name) => {
-                    let (base, receiver) = self.super_lookup_context()?;
-                    let v = self.get_member_with_receiver(&base, &Value::StrHost(name.clone()), &receiver)?;
-                    self.stack.push(v);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        let v = self.get_member_with_receiver(&base, &Value::StrHost(name.clone()), &receiver)?;
+                        self.stack.push(v);
+                    }
                 }
                 Op::SuperGetIndex => {
                     let key = self.stack.pop().ok_or("スタック不足")?;
-                    let (base, receiver) = self.super_lookup_context()?;
-                    let v = self.get_member_with_receiver(&base, &key, &receiver)?;
-                    self.stack.push(v);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        let v = self.get_member_with_receiver(&base, &key, &receiver)?;
+                        self.stack.push(v);
+                    }
                 }
                 Op::SuperSetProp(name) => {
                     let value = self.stack.pop().ok_or("スタック不足")?;
-                    let (base, receiver) = self.super_lookup_context()?;
-                    self.set_member_on_base(&base, Value::StrHost(name.clone()), value.clone(), receiver)?;
-                    self.stack.push(value);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        self.set_member_on_base(&base, Value::StrHost(name.clone()), value.clone(), receiver)?;
+                        self.stack.push(value);
+                    }
                 }
                 Op::SuperSetIndex => {
                     let value = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
-                    let (base, receiver) = self.super_lookup_context()?;
-                    self.set_member_on_base(&base, key, value.clone(), receiver)?;
-                    self.stack.push(value);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        self.set_member_on_base(&base, key, value.clone(), receiver)?;
+                        self.stack.push(value);
+                    }
                 }
                 Op::SuperCompoundProp(name, op) => {
                     let rhs = self.stack.pop().ok_or("スタック不足")?;
                     let old = self.stack.pop().ok_or("スタック不足")?;
                     let new = self.apply_bin(op, &old, &rhs)?;
-                    let (base, receiver) = self.super_lookup_context()?;
-                    self.set_member_on_base(&base, Value::StrHost(name.clone()), new.clone(), receiver)?;
-                    self.stack.push(new);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        self.set_member_on_base(&base, Value::StrHost(name.clone()), new.clone(), receiver)?;
+                        self.stack.push(new);
+                    }
                 }
                 Op::SuperCompoundIndex(op) => {
                     let rhs = self.stack.pop().ok_or("スタック不足")?;
                     let old = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let new = self.apply_bin(op, &old, &rhs)?;
-                    let (base, receiver) = self.super_lookup_context()?;
-                    self.set_member_on_base(&base, key, new.clone(), receiver)?;
-                    self.stack.push(new);
+                    if let Some((base, receiver)) = self.super_lookup_context()? {
+                        self.set_member_on_base(&base, key, new.clone(), receiver)?;
+                        self.stack.push(new);
+                    }
+                }
+                Op::MarkDerivedCtor(is_default) => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    if let Value::Func(i) = &func {
+                        self.func_derived.insert(*i);
+                        if is_default {
+                            self.func_default_derived.insert(*i);
+                        }
+                    }
+                    self.stack.push(func);
+                }
+                Op::SetCtorHome => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    if let Value::Func(i) = &func {
+                        if let Some(p) = self.fn_protos.get(i).cloned() {
+                            self.func_home.insert(*i, p);
+                        }
+                    }
+                    self.stack.push(func);
+                }
+                Op::SuperCall(nargs) => {
+                    let mut args = Vec::new();
+                    for _ in 0..nargs {
+                        args.insert(0, self.stack.pop().ok_or("スタック不足")?);
+                    }
+                    let fi = self.frames.len() - 1;
+                    let cur = self.frames[fi].construct_this.clone();
+                    let (base, new_target) = match cur {
+                        ConstructThis::Derived {
+                            base, new_target, this: None, ..
+                        } => (base, new_target),
+                        ConstructThis::Derived { this: Some(_), .. } => {
+                            self.throw_error(
+                                "ReferenceError",
+                                "Super constructor may only be called once",
+                            )?;
+                            continue;
+                        }
+                        _ => {
+                            self.throw_error(
+                                "ReferenceError",
+                                "super() is only allowed in a derived constructor",
+                            )?;
+                            continue;
+                        }
+                    };
+                    // base を newTarget=現在の newTarget で Construct する。
+                    // 戻り値はこのフレームの続き (SuperCallEnd) で受け取る。
+                    self.do_new_with(base, args, Some(new_target))?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                }
+                Op::SuperCallEnd => {
+                    // base コンストラクタの結果 (= derived の this)。
+                    let this_obj = self.stack.pop().ok_or("スタック不足")?;
+                    let fi = self.frames.len() - 1;
+                    let ctor = match &self.frames[fi].construct_this {
+                        ConstructThis::Derived { ctor, .. } => ctor.clone(),
+                        _ => return Err("super() の続きが derived constructor 外で実行された".into()),
+                    };
+                    // this を束縛し、derived の instance fields を初期化する。
+                    {
+                        let fr = &mut self.frames[fi];
+                        fr.env
+                            .borrow_mut()
+                            .insert("this".to_string(), this_obj.clone());
+                        if let ConstructThis::Derived { this, .. } = &mut fr.construct_this {
+                            *this = Some(this_obj.clone());
+                        }
+                    }
+                    self.init_instance_fields(&ctor, &this_obj)?;
+                    self.stack.push(this_obj);
                 }
                 Op::RunStaticBlock => {
                     let block_fn = self.stack.pop().ok_or("スタック不足")?;
@@ -1496,6 +1609,14 @@ impl<H: Host> Vm<H> {
                     self.do_new(callee, args)?;
                 }
                 Op::LoadThis => {
+                    // derived constructor の super() 前は this 未初期化 (ReferenceError)。
+                    if self.is_this_uninitialized() {
+                        self.throw_error(
+                            "ReferenceError",
+                            "Must call super constructor before accessing 'this'",
+                        )?;
+                        continue;
+                    }
                     // コンストラクタ等の env 束縛を優先し、無ければ globalThis。
                     let v = self.lookup("this").or_else(|| {
                         self.globals.borrow().get("globalThis").cloned()
@@ -1582,11 +1703,25 @@ impl<H: Host> Vm<H> {
                         // コンストラクタ呼出: オブジェクトを返した場合はそれを、
                         // そうでなければ this を返す (JS の new の意味論)。
                         match fr.construct_this {
-                            Some(t) => match &v {
+                            ConstructThis::Base(t) => match &v {
                                 Value::Obj(_) => self.stack.push(v),
                                 _ => self.stack.push(t),
                             },
-                            None => self.stack.push(v),
+                            ConstructThis::Derived { this, .. } => match &v {
+                                // オブジェクトを明示的に返した場合はそれが new の結果。
+                                Value::Obj(_) => self.stack.push(v),
+                                _ => match this {
+                                    Some(t) => self.stack.push(t),
+                                    None => {
+                                        self.throw_error(
+                                            "ReferenceError",
+                                            "Must call super constructor before returning from derived constructor",
+                                        )?;
+                                        self.stack.push(Value::Undefined);
+                                    }
+                                },
+                            },
+                            ConstructThis::None => self.stack.push(v),
                         }
                     }
                 }
@@ -1868,9 +2003,19 @@ impl<H: Host> Vm<H> {
 
     /// プロパティ設定。オブジェクトはフィールド更新、配列は添字/ push のみ許可。
     /// super 用: (base, receiver) を返す。base は HomeObject の prototype。
-    fn super_lookup_context(&self) -> Result<(Value, Value), String> {
+    /// this が未初期化 (derived constructor の super() 前) なら例外を設定して None。
+    fn super_lookup_context(&mut self) -> Result<Option<(Value, Value)>, String> {
+        if self.is_this_uninitialized() {
+            self.throw_error(
+                "ReferenceError",
+                "Must call super constructor before accessing 'this' or 'super'",
+            )?;
+            return Ok(None);
+        }
         let home = self.frames.last().and_then(|f| f.home_object.clone());
-        let home = home.ok_or("super はメソッド内でのみ使用可能")?;
+        let Some(home) = home else {
+            return Err("super はメソッド内でのみ使用可能".into());
+        };
         let receiver = self
             .lookup("this")
             .or_else(|| self.globals.borrow().get("globalThis").cloned())
@@ -1888,7 +2033,7 @@ impl<H: Host> Vm<H> {
             Value::Func(i) => self.func_super.get(i).cloned().unwrap_or(Value::Undefined),
             _ => Value::Undefined,
         };
-        Ok((base, receiver))
+        Ok(Some((base, receiver)))
     }
 
     /// receiver を維持してプロパティを読む (super 用)。
@@ -2278,7 +2423,7 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
-                    construct_this: None,
+                    construct_this: ConstructThis::None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
@@ -2359,7 +2504,7 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
-                    construct_this: None,
+                    construct_this: ConstructThis::None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
@@ -2512,6 +2657,17 @@ impl<H: Host> Vm<H> {
     /// `new F(args)` の実行。新規オブジェクトを this に束縛して呼ぶ。
     /// 非関数への `new` は JS と同じく TypeError (catch 可能) にする。
     fn do_new(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
+        self.do_new_with(callee, args, None)
+    }
+
+    /// `new F(args)` (newTarget 明示版)。derived の `super()` は
+    /// newTarget を派生クラスのまま引き継いで基底コンストラクタを呼ぶ。
+    fn do_new_with(
+        &mut self,
+        callee: Value,
+        args: Vec<Value>,
+        new_target: Option<Value>,
+    ) -> Result<(), String> {
         match callee {
             Value::Func(_) => {
                 let data = self
@@ -2522,41 +2678,51 @@ impl<H: Host> Vm<H> {
                 if data.is_generator {
                     return Err("generator 関数への new は未対応".into());
                 }
-                let this_obj = self
-                    .heap
-                    .alloc_obj(std::collections::BTreeMap::new());
-                // `new` の this は F.prototype を継承する (instanceof の根拠)。
-                if let Some(p) = self.fn_protos.get(&heap_idx(&callee)).cloned() {
-                    if let Value::Obj(i) = this_obj {
-                        if let Some(c) = self.heap.cell_mut_obj(i) {
-                            c.insert("__proto__".to_string(), p);
+                let nt = new_target.unwrap_or_else(|| callee.clone());
+                let ci = heap_idx(&callee);
+                if self.func_derived.contains(&ci) {
+                    let base = self.func_super.get(&ci).cloned().unwrap_or(Value::Undefined);
+                    if self.func_default_derived.contains(&ci) {
+                        // 既定 constructor: `constructor(...args) { super(...args); }` 相当。
+                        // (instance fields は super() の後に初期化する)
+                        if let Some(this_obj) = self.sync_new_value(base, args, nt)? {
+                            self.init_instance_fields(&callee, &this_obj)?;
+                            self.stack.push(this_obj);
                         }
+                        return Ok(());
                     }
+                    // 明示 constructor: super() まで this は未初期化。
+                    let arguments = self.heap.alloc_arr(args.clone());
+                    let env = Self::bind_params(&data.params, &args, arguments);
+                    let home = self.func_home.get(&ci).cloned();
+                    self.frames.push(Frame {
+                        code: data.code.clone(),
+                        ip: 0,
+                        env,
+                        parents: data.env.clone(),
+                        handlers: Vec::new(),
+                        gen_id: None,
+                        construct_this: ConstructThis::Derived {
+                            ctor: callee.clone(),
+                            base,
+                            new_target: nt,
+                            this: None,
+                        },
+                        scratch: HashMap::new(),
+                        destructure_iters: Vec::new(),
+                        home_object: home,
+                    });
+                    return Ok(());
                 }
+                // 通常/base コンストラクタ: this を確保してから body を実行する。
+                let this_obj = self.alloc_this(&nt);
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
-                {
-                    let mut m = env.borrow_mut();
-                    m.insert("this".to_string(), this_obj.clone());
-                }
+                env.borrow_mut()
+                    .insert("this".to_string(), this_obj.clone());
                 // Initialize instance fields (base class: before constructor body).
-                if let Some(fields) = self.func_instance_fields.get(&heap_idx(&callee)).cloned() {
-                    for (key, init_fn) in fields {
-                        let val = self.sync_call_value(init_fn, this_obj.clone(), Vec::new()).unwrap_or(Value::Undefined);
-                        // DefineOwnDataProperty: 直接 own data property を定義する
-                        // (prototype 上の setter を呼ばない)。
-                        if let Value::Obj(inst) = this_obj {
-                            if let Some(cell) = self.heap.cell_mut_obj(inst) {
-                                cell.insert(key.clone(), val);
-                            }
-                        }
-                    }
-                }
-                let home = self
-                    .func_home
-                    .get(&heap_idx(&callee))
-                    .cloned()
-                    .or_else(|| Some(callee.clone()));
+                self.init_instance_fields(&callee, &this_obj)?;
+                let home = self.func_home.get(&ci).cloned();
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -2564,10 +2730,10 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
-                    construct_this: Some(this_obj),
+                    construct_this: ConstructThis::Base(this_obj),
                     scratch: HashMap::new(),
-            destructure_iters: Vec::new(),
-            home_object: home,
+                    destructure_iters: Vec::new(),
+                    home_object: home,
                 });
                 Ok(())
             }
@@ -2579,9 +2745,18 @@ impl<H: Host> Vm<H> {
                     .and_then(|m| m.get("__call").cloned());
                 match target {
                     Some(v @ Value::Builtin(_)) | Some(v @ Value::Method(_, _)) => {
+                        let nt = new_target.unwrap_or_else(|| callee.clone());
                         self.do_call(v, args)?;
                         // `new` の結果は生成オブジェクト (返り値がオブジェクトならそれ)。
-                        if let Some(Value::Obj(_)) = self.stack.last() {
+                        // 組込みが作ったオブジェクトの prototype は newTarget のものにする
+                        // (`class X extends Error {}` の instanceof を成立させる)。
+                        if let Some(Value::Obj(oi)) = self.stack.last() {
+                            let oi = *oi;
+                            if let Some(p) = self.fn_protos.get(&heap_idx(&nt)).cloned() {
+                                if let Some(c) = self.heap.cell_mut_obj(oi) {
+                                    c.insert("__proto__".to_string(), p);
+                                }
+                            }
                             return Ok(());
                         }
                         let v = self.stack.pop().unwrap_or(Value::Undefined);
@@ -2652,6 +2827,79 @@ impl<H: Host> Vm<H> {
         fields.insert("__gen".to_string(), Value::Number(id as f64));
         let obj = self.heap.alloc_obj(fields);
         Ok(obj)
+    }
+
+    /// `new` 用の this オブジェクトを作る。newTarget の prototype を継承する。
+    fn alloc_this(&mut self, new_target: &Value) -> Value {
+        let this_obj = self.heap.alloc_obj(BTreeMap::new());
+        if let Some(p) = self.fn_protos.get(&heap_idx(new_target)).cloned() {
+            if let Value::Obj(i) = this_obj {
+                if let Some(c) = self.heap.cell_mut_obj(i) {
+                    c.insert("__proto__".to_string(), p);
+                }
+            }
+        }
+        this_obj
+    }
+
+    /// instance fields を this に定義する (InitializeInstanceElements 相当)。
+    /// 初期化子は this を receiver として評価し、own data property として定義する
+    /// (prototype 上の setter は呼ばない)。
+    fn init_instance_fields(&mut self, ctor: &Value, this_obj: &Value) -> Result<(), String> {
+        if let Some(fields) = self.func_instance_fields.get(&heap_idx(ctor)).cloned() {
+            for (key, init_fn) in fields {
+                let val = self
+                    .sync_call_value(init_fn, this_obj.clone(), Vec::new())
+                    .unwrap_or(Value::Undefined);
+                if let Value::Obj(inst) = this_obj {
+                    if let Some(cell) = self.heap.cell_mut_obj(*inst) {
+                        cell.insert(key.clone(), val);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Construct を同期実行して結果のオブジェクトを返す (既定 derived constructor 用)。
+    /// 例外が呼出し元フレームのハンドラで捕まった場合は None
+    /// (値スタックはハンドラが復元済みなので、何も積んではいけない)。
+    fn sync_new_value(
+        &mut self,
+        callee: Value,
+        args: Vec<Value>,
+        new_target: Value,
+    ) -> Result<Option<Value>, String> {
+        let before_frames = self.frames.len();
+        let before_ip = self.frames.last().map(|f| f.ip);
+        self.do_new_with(callee, args, Some(new_target))?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        if self.frames.len() > before_frames {
+            let depth = self.frames.len();
+            if self.step_all(depth)? {
+                return Err("construct 中にフレームが空になった".into());
+            }
+        }
+        // 例外が呼出し元フレームのハンドラで捕まった場合は、値ではなく
+        // ハンドラへ制御が移っている (ip が変わっている) ので何も返さない。
+        let jumped = self.frames.len() == before_frames
+            && self.frames.last().map(|f| f.ip) != before_ip;
+        if jumped || self.exception.is_some() {
+            return Ok(None);
+        }
+        Ok(Some(
+            self.stack.pop().ok_or("construct 結果が積まれていない")?,
+        ))
+    }
+
+    /// derived constructor の this がまだ初期化されていないか。
+    fn is_this_uninitialized(&self) -> bool {
+        matches!(
+            self.frames.last().map(|f| &f.construct_this),
+            Some(ConstructThis::Derived { this: None, .. })
+        )
     }
 
     /// for-of 用の内部反復子 (`make_iter_state`) と同じ表現を返す。
@@ -3241,7 +3489,7 @@ impl<H: Host> Vm<H> {
             env,
             parents: func.env.clone(),
             handlers: Vec::new(),
-            construct_this: None,
+            construct_this: ConstructThis::None,
             gen_id: Some(id),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -6205,5 +6453,230 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["ok s-ok"]);
+    }
+
+    // ---- Phase 6F2: super() / derived constructor ----
+
+    #[test]
+    fn class_derived_super_call_basic() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor(v) { this.base = v; } };",
+            "const D = class extends Base { constructor() { super(1); } };",
+            "const d = new D();",
+            "console.log(d.base, d instanceof D, d instanceof Base);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 true true"]);
+    }
+
+    #[test]
+    fn class_derived_fields_initialized_after_super() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { this.base = 1; } };",
+            "const D = class extends Base { x = this.base + 1; constructor() { super(); } };",
+            "const d = new D();",
+            "console.log(d.base, d.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 2"]);
+    }
+
+    #[test]
+    fn class_derived_this_before_super_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { this.ok = 1; } };",
+            "const D = class extends Base {",
+            "  constructor() { try { this.x = 1; } catch (e) { super(); this.caught = (e !== null); } }",
+            "};",
+            "const d = new D();",
+            "console.log(d.caught, d.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true undefined"]);
+    }
+
+    #[test]
+    fn class_derived_without_super_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { };",
+            "const D = class extends Base { constructor() { } };",
+            "let caught = null;",
+            "try { new D(); } catch (e) { caught = e; }",
+            "console.log(caught !== null);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_derived_double_super_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { };",
+            "const D = class extends Base {",
+            "  constructor() { super(); try { super(); } catch (e) { this.caught = true; } }",
+            "};",
+            "console.log(new D().caught);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_derived_default_constructor_forwards_args() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor(a, b) { this.sum = a + b; } };",
+            "const D = class extends Base { };",
+            "console.log(new D(2, 3).sum);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
+    }
+
+    #[test]
+    fn class_derived_default_constructor_with_fields() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { this.base = 5; } };",
+            "const D = class extends Base { y = this.base * 2; };",
+            "console.log(new D().y);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["10"]);
+    }
+
+    #[test]
+    fn class_derived_base_returning_object_becomes_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { return { o: 9 }; } };",
+            "const D = class extends Base { constructor() { super(); this.mine = 1; } };",
+            "const d = new D();",
+            "console.log(d.o, d.mine);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["9 1"]);
+    }
+
+    #[test]
+    fn class_derived_constructor_returning_object_without_super() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { };",
+            "const D = class extends Base { constructor() { return { z: 1 }; } };",
+            "console.log(new D().z);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn class_derived_multi_level_super_chain() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const A = class { constructor() { this.a = 'A'; } };",
+            "const B = class extends A { constructor() { super(); this.b = 'B'; } };",
+            "const C = class extends B { constructor() { super(); this.c = 'C'; } };",
+            "const c = new C();",
+            "console.log(c.a + c.b + c.c, c instanceof A, c instanceof B, c instanceof C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["ABC true true true"]);
+    }
+
+    #[test]
+    fn class_derived_super_args_evaluated_once_in_order() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let log = [];",
+            "const Base = class { constructor(a, b) { this.s = a + b; } };",
+            "const D = class extends Base {",
+            "  constructor() { super((log.push('a'), 1), (log.push('b'), 2)); }",
+            "};",
+            "const d = new D();",
+            "console.log(d.s, log.join(','));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3 a,b"]);
+    }
+
+    #[test]
+    fn class_extends_builtin_instanceof() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const MyErr = class extends Error {",
+            "  constructor(m) { super(m); this.name = 'MyErr'; }",
+            "};",
+            "const e = new MyErr('boom');",
+            "console.log(e.name, e.message, e instanceof MyErr, e instanceof Error);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["MyErr boom true true"]);
+    }
+
+    #[test]
+    fn class_base_fields_initialized_before_body() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const B = class { x = 1; constructor() { this.y = this.x + 1; } };",
+            "const b = new B();",
+            "console.log(b.x, b.y);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 2"]);
+    }
+
+    #[test]
+    fn class_derived_super_throwing_keeps_this_uninitialized() {
+        // base constructor が throw した場合、this は未初期化のまま (catch しても)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { throw 'boom'; } };",
+            "let msg = null; let uninit = false;",
+            "const D = class extends Base {",
+            "  constructor() {",
+            "    try { super(); } catch (e) { msg = e; }",
+            "    try { this.x = 1; } catch (e2) { uninit = true; }",
+            "  }",
+            "};",
+            "try { new D(); } catch (e3) { }",
+            "console.log(msg, uninit);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["boom true"]);
+    }
+
+    #[test]
+    fn class_derived_default_ctor_base_throw_is_catchable() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const Base = class { constructor() { throw 'x'; } };",
+            "const D = class extends Base { };",
+            "let caught = null;",
+            "try { new D(); } catch (e) { caught = e; }",
+            "console.log(caught);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["x"]);
+    }
+
+    #[test]
+    fn class_derived_extends_null_super_throws_type_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let caught = false;",
+            "const D = class extends null {",
+            "  constructor() { try { super(); } catch (e) { caught = true; } }",
+            "};",
+            "try { new D(); } catch (e2) { }",
+            "console.log(caught);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
     }
 }

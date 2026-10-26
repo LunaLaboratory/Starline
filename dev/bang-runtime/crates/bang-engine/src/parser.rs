@@ -1076,6 +1076,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             // Walk class body.
             let mut constructor_params = Vec::new();
             let mut constructor_body = Vec::new();
+            let mut constructor_explicit = false;
             let mut methods = Vec::new();
             let mut instance_fields = Vec::new();
             let mut static_elements = Vec::new();
@@ -1092,6 +1093,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                         if md.kind == oxc_ast::ast::MethodDefinitionKind::Constructor {
                             constructor_params = params;
                             constructor_body = body;
+                            constructor_explicit = true;
                         } else {
                             let func = Expr::Function {
                                 name: match &md.value.id {
@@ -1172,6 +1174,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 heritage,
                 constructor_params,
                 constructor_body,
+                constructor_explicit,
                 methods,
                 instance_fields,
                 static_elements,

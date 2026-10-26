@@ -281,6 +281,8 @@ pub enum Expr {
         heritage: Option<Box<Expr>>,
         constructor_params: Vec<String>,
         constructor_body: Vec<Stmt>,
+        /// 明示的な `constructor` が書かれたか (false なら既定 constructor)。
+        constructor_explicit: bool,
         methods: Vec<ClassMethod>,
         instance_fields: Vec<InstanceField>,
         static_elements: Vec<StaticElement>,
