@@ -23,6 +23,9 @@ pub enum Value {
     /// レシーバ付きメソッド (this 相当)。配列/文字列の組み込みが使う。
     Method(Builtin, Box<Value>),
     StrHost(String),
+    /// private name (Phase 6G1)。class 評価ごとに一意な id。
+    /// 通常の値としては使えず、private element のキーとしてのみ用いる。
+    PrivateName(u32),
 }
 
 impl Value {
@@ -535,6 +538,28 @@ impl Heap {
 
     pub fn live_count(&self) -> usize {
         self.cells.iter().filter(|c| c.is_some()).count()
+    }
+
+    /// 指定 idx が現在もオブジェクトとして生きているか (GC 後の後始末用)。
+    pub fn is_live_obj(&self, idx: u32) -> bool {
+        matches!(
+            self.cells.get(idx as usize),
+            Some(Some(GcCell {
+                val: Cell::Obj { .. },
+                ..
+            }))
+        )
+    }
+
+    /// 指定 idx が現在も関数として生きているか。
+    pub fn is_live_func(&self, idx: u32) -> bool {
+        matches!(
+            self.cells.get(idx as usize),
+            Some(Some(GcCell {
+                val: Cell::Func(_),
+                ..
+            }))
+        )
     }
 }
 

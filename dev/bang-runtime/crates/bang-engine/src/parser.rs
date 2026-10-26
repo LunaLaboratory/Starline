@@ -282,6 +282,12 @@ fn convert_assign_target_pattern(
                 index: Box::new(convert_expr(&m.expression)?),
             })))
         }
+        AssignmentTarget::PrivateFieldExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::PrivateMember {
+                object: Box::new(convert_expr(&m.object)?),
+                name: m.field.name.to_string(),
+            })))
+        }
         other => Err(format!("代入ターゲット未対応: {other:?}")),
     }
 }
@@ -313,6 +319,12 @@ fn convert_assign_target_maybe_default(
             Ok(BindPattern::Assign(Box::new(AssignTarget::Index {
                 object: Box::new(convert_expr(&m.object)?),
                 index: Box::new(convert_expr(&m.expression)?),
+            })))
+        }
+        AssignmentTargetMaybeDefault::PrivateFieldExpression(m) => {
+            Ok(BindPattern::Assign(Box::new(AssignTarget::PrivateMember {
+                object: Box::new(convert_expr(&m.object)?),
+                name: m.field.name.to_string(),
             })))
         }
         other => Err(format!("代入ターゲット未対応: {other:?}")),
@@ -679,18 +691,26 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                 }
             }
             oxc_ast::ast::ClassElement::PropertyDefinition(pd) => {
-                let (key, computed, key_expr) = match &pd.key {
+                let (key, computed, key_expr, private) = match &pd.key {
+                    oxc_ast::ast::PropertyKey::PrivateIdentifier(id) => {
+                        (id.name.to_string(), false, None, true)
+                    }
                     oxc_ast::ast::PropertyKey::StaticIdentifier(id) => {
-                        (id.name.to_string(), false, None)
+                        (id.name.to_string(), false, None, false)
                     }
                     oxc_ast::ast::PropertyKey::StringLiteral(s) => {
-                        (s.value.to_string(), false, None)
+                        (s.value.to_string(), false, None, false)
                     }
                     oxc_ast::ast::PropertyKey::NumericLiteral(n) => {
-                        (crate::gc::number_to_index_key(n.value), false, None)
+                        (crate::gc::number_to_index_key(n.value), false, None, false)
                     }
                     other => match other.as_expression() {
-                        Some(e) => (String::new(), true, Some(Box::new(convert_expr(e)?))),
+                        Some(e) => (
+                            String::new(),
+                            true,
+                            Some(Box::new(convert_expr(e)?)),
+                            false,
+                        ),
                         None => return Err("未対応のフィールドキー".into()),
                     },
                 };
@@ -703,6 +723,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                     computed,
                     key_expr,
                     initializer,
+                    private,
                 };
                 if pd.r#static {
                     static_elements.push(StaticElement::Field(field));
@@ -757,6 +778,12 @@ fn convert_assign_target(
             Ok(AssignTarget::Index {
                 object: Box::new(convert_expr(&m.object)?),
                 index: Box::new(convert_expr(&m.expression)?),
+            })
+        }
+        oxc_ast::ast::AssignmentTarget::PrivateFieldExpression(m) => {
+            Ok(AssignTarget::PrivateMember {
+                object: Box::new(convert_expr(&m.object)?),
+                name: m.field.name.to_string(),
             })
         }
         other => Err(format!("未対応の代入先: {other:?}")),
@@ -827,6 +854,12 @@ fn convert_update_target(
             Ok(AssignTarget::Index {
                 object: Box::new(convert_expr(&m.object)?),
                 index: Box::new(convert_expr(&m.expression)?),
+            })
+        }
+        oxc_ast::ast::SimpleAssignmentTarget::PrivateFieldExpression(m) => {
+            Ok(AssignTarget::PrivateMember {
+                object: Box::new(convert_expr(&m.object)?),
+                name: m.field.name.to_string(),
             })
         }
         other => Err(format!("未対応の更新対象: {other:?}")),
@@ -1070,6 +1103,10 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::ComputedMemberExpression(m) => Ok(Expr::Index {
             object: Box::new(convert_expr(&m.object)?),
             index: Box::new(convert_expr(&m.expression)?),
+        }),
+        Expression::PrivateFieldExpression(m) => Ok(Expr::PrivateMember {
+            object: Box::new(convert_expr(&m.object)?),
+            name: m.field.name.to_string(),
         }),
         Expression::FunctionExpression(f) => {
             let name = match &f.id {

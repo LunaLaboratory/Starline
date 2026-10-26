@@ -113,6 +113,11 @@ pub enum AssignTarget {
         object: Box<Expr>,
         index: Box<Expr>,
     },
+    /// `obj.#x`
+    PrivateMember {
+        object: Box<Expr>,
+        name: String,
+    },
 }
 
 /// 分割代入の束縛パターン。
@@ -195,6 +200,8 @@ pub struct InstanceField {
     pub computed: bool,
     pub key_expr: Option<Box<Expr>>,
     pub initializer: Option<Box<Expr>>,
+    /// `#x` のように private name で宣言されたフィールド (Phase 6G1)。
+    pub private: bool,
 }
 
 /// クラス static 要素 (Phase 6E2): source order を保持する。
@@ -232,6 +239,11 @@ pub enum Expr {
     Index {
         object: Box<Expr>,
         index: Box<Expr>,
+    },
+    /// `obj.#x` (private field の読み取り)。name は `#` を除いた識別子。
+    PrivateMember {
+        object: Box<Expr>,
+        name: String,
     },
     /// `super` (member access の object 位置でのみ使う)。
     Super,

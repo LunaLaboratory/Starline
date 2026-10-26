@@ -2,6 +2,7 @@
 
 use crate::ast::{ArrayElem, AssignTarget, BinOp, Expr, LogicOp, Stmt, SwitchCase, UnaryOp};
 use crate::vm::Op;
+use std::collections::HashMap;
 
 // 分割代入の `BindPattern::Assign` (メンバ代入) 用のスクラッチスロット番号。
 // コンパイル順に単調増加で割り当てるため、入れ子でも衝突しない。
@@ -14,6 +15,64 @@ fn next_scratch() -> usize {
         let n = c.get();
         c.set(n + 1);
         n
+    })
+}
+
+// private name 環境 (Phase 6G1)。
+// class body ごとに lexical scope を積み、`#x` を「その class 評価で生成した
+// private name を保持する変数」へ解決する。変数名はユーザーが書けない `%` 始まり。
+thread_local! {
+    static PRIVATE_SCOPES: std::cell::RefCell<Vec<HashMap<String, String>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+static PRIVATE_SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// class body の private name scope を push する。drop で必ず pop される。
+struct PrivateScopeGuard;
+
+impl PrivateScopeGuard {
+    fn new() -> Self {
+        PRIVATE_SCOPES.with(|s| s.borrow_mut().push(HashMap::new()));
+        PrivateScopeGuard
+    }
+}
+
+impl Drop for PrivateScopeGuard {
+    fn drop(&mut self) {
+        PRIVATE_SCOPES.with(|s| {
+            s.borrow_mut().pop();
+        });
+    }
+}
+
+/// `#x` を現在の class scope に宣言し、private name を保持する変数名を返す。
+fn private_declare(text: &str) -> Result<String, String> {
+    let seq = PRIVATE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let var = format!("%pn{seq}$#{text}");
+    PRIVATE_SCOPES.with(|s| {
+        let mut stack = s.borrow_mut();
+        let scope = stack
+            .last_mut()
+            .ok_or("private name は class body 内でのみ宣言できる")?;
+        if scope.contains_key(text) {
+            return Err(format!("重複した private name: #{text}"));
+        }
+        scope.insert(text.to_string(), var.clone());
+        Ok(var)
+    })
+}
+
+/// `#x` を lexical class scope から解決する (内側優先)。
+fn private_resolve(text: &str) -> Option<String> {
+    PRIVATE_SCOPES.with(|s| {
+        let stack = s.borrow();
+        for scope in stack.iter().rev() {
+            if let Some(v) = scope.get(text) {
+                return Some(v.clone());
+            }
+        }
+        None
     })
 }
 
@@ -888,6 +947,9 @@ fn compile_destructure(
                                     ops.push(Op::StoreVar(name.clone()));
                                     ops.push(Op::Pop);
                                 }
+                                AssignTarget::PrivateMember { .. } => {
+                                    return Err("分割代入の rest に private field は使えない".into());
+                                }
                                 AssignTarget::Destructure(_) => {
                                     return Err("分割代入の入れ子への代入先は未対応".into());
                                 }
@@ -937,6 +999,18 @@ fn compile_destructure(
                     // `[x] = v` は Ident として来るはずだが、念のため対応する。
                     ops.push(Op::Peek);
                     ops.push(Op::StoreVar(name.clone()));
+                    return Ok(());
+                }
+                AssignTarget::PrivateMember { object, name } => {
+                    // `[obj.#x] = v`: 値 → 参照の順で評価する。
+                    compile_expr(object, ops, loop_ctx)?;
+                    let var = private_resolve(name).ok_or_else(|| {
+                        format!("private name #{name} はこの class で宣言されていない")
+                    })?;
+                    ops.push(Op::LoadVar(var));
+                    ops.push(Op::Unstash(slot));
+                    ops.push(Op::PrivateSet);
+                    ops.push(Op::Pop);
                     return Ok(());
                 }
                 AssignTarget::Destructure(_) => {
@@ -1015,6 +1089,16 @@ fn compile_update_member(
                 ops.push(Op::Compound(op));
             }
         }
+        AssignTarget::PrivateMember { object, name } => {
+            compile_expr(object, ops, loop_ctx)?;
+            let var = private_resolve(name)
+                .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
+            ops.push(Op::LoadVar(var));
+            ops.push(Op::PrivateGetKeep);
+            ops.push(Op::ConstNumber(1.0));
+            ops.push(Op::Bin(op));
+            ops.push(Op::PrivateSet);
+        }
         AssignTarget::Var(_) | AssignTarget::Destructure(_) => {
             return Err("変数の更新は Var 系で処理".into());
         }
@@ -1039,6 +1123,10 @@ fn compile_delete(
             compile_expr(object, ops, loop_ctx)?;
             compile_expr(index, ops, loop_ctx)?;
             ops.push(Op::DeleteProp);
+        }
+        Expr::PrivateMember { .. } => {
+            // `delete obj.#x` は構文エラー (private field は削除できない)。
+            return Err("private field は delete できません".into());
         }
         // それ以外は評価するだけで true (仕様どおり)。
         _ => {
@@ -1161,6 +1249,28 @@ fn compile_assign(
                 if !keep_value {
                     ops.push(Op::Pop);
                 }
+            }
+        }
+        (AssignTarget::PrivateMember { object, name }, op) => {
+            // `obj.#x = v` / `obj.#x op= v`
+            // [obj, pname] を積み、compound では古い値を読んでから右辺を評価する。
+            compile_expr(object, ops, loop_ctx)?;
+            let var = private_resolve(name)
+                .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
+            ops.push(Op::LoadVar(var));
+            match op {
+                Some(bin) => {
+                    ops.push(Op::PrivateGetKeep);
+                    compile_expr(value, ops, loop_ctx)?;
+                    ops.push(Op::Bin(*bin));
+                }
+                None => {
+                    compile_expr(value, ops, loop_ctx)?;
+                }
+            }
+            ops.push(Op::PrivateSet);
+            if !keep_value {
+                ops.push(Op::Pop);
             }
         }
     }
@@ -1334,6 +1444,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::GetIndex);
             }
         }
+        Expr::PrivateMember { object, name } => {
+            compile_expr(object, ops, loop_ctx)?;
+            let var = private_resolve(name)
+                .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
+            ops.push(Op::LoadVar(var));
+            ops.push(Op::PrivateGet);
+        }
         Expr::Call { callee, args } => {
             // メソッド呼出 (`o.m(...)` / `o[k](...)`) は receiver を this に束縛する。
             match callee.as_ref() {
@@ -1366,6 +1483,20 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     compile_expr(object, ops, loop_ctx)?;
                     compile_expr(index, ops, loop_ctx)?;
                     ops.push(Op::GetMethodIndex);
+                    for a in args {
+                        compile_expr(a, ops, loop_ctx)?;
+                    }
+                    ops.push(Op::CallMethod(args.len()));
+                }
+                Expr::PrivateMember { object, name } => {
+                    // `obj.#f(...)` は receiver が obj。
+                    compile_expr(object, ops, loop_ctx)?;
+                    ops.push(Op::Peek);
+                    let var = private_resolve(name).ok_or_else(|| {
+                        format!("private name #{name} はこの class で宣言されていない")
+                    })?;
+                    ops.push(Op::LoadVar(var));
+                    ops.push(Op::PrivateGet);
                     for a in args {
                         compile_expr(a, ops, loop_ctx)?;
                     }
@@ -1600,6 +1731,15 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     ops.push(Op::Stash(slot_base_ctor));
                 }
             }
+            // private name は class 評価ごとに一意。constructor / method / field の
+            // コードをコンパイルする前に lexical scope へ登録し、実行時にも
+            // この時点で新しい private name を生成して変数へ保持する。
+            let _priv_scope = PrivateScopeGuard::new();
+            for f in instance_fields.iter().filter(|f| f.private) {
+                let var = private_declare(&f.key)?;
+                ops.push(Op::PrivateNameNew(f.key.clone()));
+                ops.push(Op::StoreVar(var));
+            }
             let code = compile_function_body(constructor_body)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
@@ -1646,8 +1786,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::StoreVar(tmp.clone()));
                 for f in instance_fields {
                     ops.push(Op::LoadVar(tmp.clone()));
-                    // key
-                    if f.computed {
+                    // key (private は class 評価時に生成した private name を読む)
+                    if f.private {
+                        let var = private_resolve(&f.key).ok_or_else(|| {
+                            format!("private name #{} が見つからない", f.key)
+                        })?;
+                        ops.push(Op::LoadVar(var));
+                    } else if f.computed {
                         if let Some(ke) = &f.key_expr {
                             compile_expr(ke, ops, loop_ctx)?;
                             ops.push(Op::ToStringTop);
@@ -1680,7 +1825,11 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             });
                         }
                     }
-                    ops.push(Op::RegisterInstanceField);
+                    if f.private {
+                        ops.push(Op::RegisterPrivateField);
+                    } else {
+                        ops.push(Op::RegisterInstanceField);
+                    }
                     ops.push(Op::Pop); // discard returned ctor
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
@@ -1855,6 +2004,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 for elem in static_elements {
                     match elem {
                         crate::ast::StaticElement::Field(f) => {
+                            if f.private {
+                                // static private element は Phase 6G3。
+                                // 通常プロパティとして漏らさないよう明示エラーにする。
+                                return Err(
+                                    "static private element は未対応 (Phase 6G3)".into()
+                                );
+                            }
                             ops.push(Op::LoadVar(tmp.clone()));
                             if f.computed {
                                 if let Some(ke) = &f.key_expr {
