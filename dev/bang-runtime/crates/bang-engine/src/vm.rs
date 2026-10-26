@@ -72,6 +72,16 @@ pub enum Op {
     SuperCallEnd,
     /// class constructor の [[HomeObject]] を自身の prototype にする: [func] -> [func]。
     SetCtorHome,
+    /// 新しい private name を作る (class 評価ごとに一意): [] -> [private name]。
+    PrivateNameNew(String),
+    /// private field を instance 初期化用に登録: [ctor, pname, init_fn] -> [ctor]。
+    RegisterPrivateField,
+    /// `obj.#x` 読み取り: [obj, pname] -> [value]。
+    PrivateGet,
+    /// `obj.#x` を残したまま読む (compound/update 用): [obj, pname] -> [obj, pname, value]。
+    PrivateGetKeep,
+    /// `obj.#x = value`: [obj, pname, value] -> [value]。
+    PrivateSet,
     /// static block を実行: [ctor, block_fn] -> [ctor]。
     /// block_fn を this=ctor で呼ぶ。例外はそのまま伝播。
     RunStaticBlock,
@@ -323,6 +333,7 @@ pub fn display_host_value(v: &Value) -> String {    match v {
         Value::Arr(_) => "[array]".into(),
         Value::Str(_) => "[string]".into(),
         Value::StrHost(s) => s.clone(),
+        Value::PrivateName(_) => "[private]".into(),
     }
 }
 
@@ -353,6 +364,13 @@ enum DestrIterKind {
 struct DestrIter {
     kind: DestrIterKind,
     done: bool,
+}
+
+/// private element (Phase 6G1: field のみ。6G2 で method/accessor を追加)。
+#[derive(Clone, Debug)]
+enum PrivateElement {
+    /// private field の値。instance ごとに 1 つ。
+    Field(Value),
 }
 
 #[derive(Clone)]
@@ -454,6 +472,14 @@ pub struct Vm<H: Host> {
     func_derived: HashSet<u32>,
     /// `constructor` 未定義の derived クラス (既定 constructor)。
     func_default_derived: HashSet<u32>,
+    /// private name id -> ソース上の名前 (エラーメッセージ用)。
+    private_names: HashMap<u32, String>,
+    /// 次に発行する private name id。
+    next_private_name: u32,
+    /// instance (obj heap idx) -> private element 集合。
+    private_elements: HashMap<u32, HashMap<u32, PrivateElement>>,
+    /// private field の初期化子 (ctor heap idx -> [(private name id, init_fn)])。
+    func_private_fields: HashMap<u32, Vec<(u32, Value)>>,
     /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
     func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
@@ -486,6 +512,10 @@ impl<H: Host> Vm<H> {
             func_home: HashMap::new(),
             func_derived: HashSet::new(),
             func_default_derived: HashSet::new(),
+            private_names: HashMap::new(),
+            next_private_name: 0,
+            private_elements: HashMap::new(),
+            func_private_fields: HashMap::new(),
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
@@ -1170,6 +1200,55 @@ impl<H: Host> Vm<H> {
                     self.sync_call_value(block_fn, ctor.clone(), Vec::new())?;
                     self.stack.push(ctor);
                 }
+                Op::PrivateNameNew(text) => {
+                    let id = self.next_private_name;
+                    self.next_private_name += 1;
+                    self.private_names.insert(id, text.clone());
+                    self.stack.push(Value::PrivateName(id));
+                }
+                Op::RegisterPrivateField => {
+                    let init_fn = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let id = self.private_name_id(&pname)?;
+                    if let Value::Func(i) = &ctor {
+                        self.func_private_fields
+                            .entry(*i)
+                            .or_default()
+                            .push((id, init_fn));
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::PrivateGet => {
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let v = self.private_get(&obj, &pname)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(v);
+                }
+                Op::PrivateGetKeep => {
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let v = self.private_get(&obj, &pname)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(obj);
+                    self.stack.push(pname);
+                    self.stack.push(v);
+                }
+                Op::PrivateSet => {
+                    let value = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    self.private_set(&obj, &pname, value.clone())?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(value);
+                }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
@@ -1295,6 +1374,7 @@ impl<H: Host> Vm<H> {
                         Value::Func(_) | Value::Builtin(_) => "function",
                         Value::Obj(_) | Value::Arr(_) => "object",
                         Value::Method(_, _) => "function",
+                        Value::PrivateName(_) => "private",
                     };
                     let v = self.heap.alloc_str(t);
                     self.stack.push(v);
@@ -1851,6 +1931,7 @@ impl<H: Host> Vm<H> {
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
             Value::Obj(_) | Value::Arr(_) => "object",
+            Value::PrivateName(_) => "private",
         }
     }
 
@@ -2341,6 +2422,7 @@ impl<H: Host> Vm<H> {
                 Ok("[object Object]".into())
             }
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => Ok("function".into()),
+            Value::PrivateName(_) => Err("private name は文字列化できません".into()),
         }
     }
 
@@ -2863,6 +2945,19 @@ impl<H: Host> Vm<H> {
                     if let Some(cell) = self.heap.cell_mut_obj(*inst) {
                         cell.insert(key.clone(), val);
                     }
+                }
+            }
+        }
+        // private field: 通常プロパティとは別の private element 集合へ追加する。
+        if let Some(pfields) = self.func_private_fields.get(&heap_idx(ctor)).cloned() {
+            for (id, init_fn) in pfields {
+                let val = self
+                    .sync_call_value(init_fn, this_obj.clone(), Vec::new())
+                    .unwrap_or(Value::Undefined);
+                let pname = Value::PrivateName(id);
+                self.private_field_add(this_obj, &pname, val)?;
+                if self.exception.is_some() {
+                    return Ok(());
                 }
             }
         }
@@ -4257,6 +4352,102 @@ impl<H: Host> Vm<H> {
         Ok(())
     }
 
+    /// private name 値から id を取り出す。
+    fn private_name_id(&self, v: &Value) -> Result<u32, String> {
+        match v {
+            Value::PrivateName(id) => Ok(*id),
+            other => Err(format!("private name ではない: {other:?}")),
+        }
+    }
+
+    /// エラーメッセージ用の `#name` 表記。
+    fn private_display(&self, v: &Value) -> String {
+        match self.private_name_id(v) {
+            Ok(id) => match self.private_names.get(&id) {
+                Some(t) => format!("#{t}"),
+                None => format!("#<{id}>"),
+            },
+            Err(_) => "#<private>".to_string(),
+        }
+    }
+
+    /// `PrivateGet`: receiver の private element から field を読む。
+    /// brand 不一致は TypeError (例外を設定して undefined を返す)。
+    fn private_get(&mut self, obj: &Value, pname: &Value) -> Result<Value, String> {
+        let id = self.private_name_id(pname)?;
+        let Value::Obj(oi) = obj else {
+            let name = self.private_display(pname);
+            self.throw_error(
+                "TypeError",
+                &format!("Cannot read private member {name} from an object whose class did not declare it"),
+            )?;
+            return Ok(Value::Undefined);
+        };
+        if let Some(elem) = self.private_elements.get(oi).and_then(|m| m.get(&id)) {
+            match elem {
+                PrivateElement::Field(v) => return Ok(v.clone()),
+            }
+        }
+        let name = self.private_display(pname);
+        self.throw_error(
+            "TypeError",
+            &format!("Cannot read private member {name} from an object whose class did not declare it"),
+        )?;
+        Ok(Value::Undefined)
+    }
+
+    /// `PrivateSet`: receiver の private field を更新する。brand 不一致は TypeError。
+    fn private_set(&mut self, obj: &Value, pname: &Value, value: Value) -> Result<(), String> {
+        let id = self.private_name_id(pname)?;
+        let Value::Obj(oi) = obj else {
+            let name = self.private_display(pname);
+            self.throw_error(
+                "TypeError",
+                &format!("Cannot write private member {name} to an object whose class did not declare it"),
+            )?;
+            return Ok(());
+        };
+        if let Some(elem) = self.private_elements.get_mut(oi).and_then(|m| m.get_mut(&id)) {
+            match elem {
+                PrivateElement::Field(slot) => {
+                    *slot = value;
+                    return Ok(());
+                }
+            }
+        }
+        let name = self.private_display(pname);
+        self.throw_error(
+            "TypeError",
+            &format!("Cannot write private member {name} to an object whose class did not declare it"),
+        )?;
+        Ok(())
+    }
+
+    /// `PrivateFieldAdd`: instance に private field を追加する。
+    /// 同じ private name の二重追加は TypeError。
+    fn private_field_add(&mut self, obj: &Value, pname: &Value, value: Value) -> Result<(), String> {
+        let id = self.private_name_id(pname)?;
+        let Value::Obj(oi) = obj else {
+            let name = self.private_display(pname);
+            self.throw_error(
+                "TypeError",
+                &format!("Cannot add private member {name} to a non-object"),
+            )?;
+            return Ok(());
+        };
+        let entry = self.private_elements.entry(*oi).or_default();
+        if entry.contains_key(&id) {
+            let name = self.private_display(pname);
+            self.throw_error(
+                "TypeError",
+                &format!("Private member {name} is already declared"),
+            )?;
+            return Ok(());
+        }
+        entry.insert(id, PrivateElement::Field(value));
+        Ok(())
+    }
+
     fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value) -> Result<(), String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
@@ -4539,6 +4730,15 @@ impl<H: Host> Vm<H> {
             roots.extend(st.sent.iter().cloned());
         }
         roots.extend(self.globals.borrow().values().cloned());
+        // private field の値と private field 初期化子も生かす。
+        for elems in self.private_elements.values() {
+            roots.extend(elems.values().map(|e| match e {
+                PrivateElement::Field(v) => v.clone(),
+            }));
+        }
+        for fns in self.func_private_fields.values() {
+            roots.extend(fns.iter().map(|(_, f)| f.clone()));
+        }
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
         roots.extend(self.builtin_protos.values().cloned());
@@ -4553,6 +4753,26 @@ impl<H: Host> Vm<H> {
             self.heap.mark_value(&v);
         }
         self.heap.sweep();
+        // 回収された instance / ctor の private 情報は捨てる。
+        // (heap idx は再利用されるため、残すと別オブジェクトに brand が漏れる)
+        let dead_objs: Vec<u32> = self
+            .private_elements
+            .keys()
+            .filter(|i| !self.heap.is_live_obj(**i))
+            .copied()
+            .collect();
+        for i in dead_objs {
+            self.private_elements.remove(&i);
+        }
+        let dead_funcs: Vec<u32> = self
+            .func_private_fields
+            .keys()
+            .filter(|i| !self.heap.is_live_func(**i))
+            .copied()
+            .collect();
+        for i in dead_funcs {
+            self.func_private_fields.remove(&i);
+        }
         self.heap.reset_alloc_count();
     }
 
@@ -6742,6 +6962,114 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true ReferenceError"]);
+    }
+
+    // ---- Phase 6G1: private fields + brand ----
+
+    #[test]
+    fn private_field_get_set() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #x = 1;",
+            "  get() { return this.#x; }",
+            "  set(v) { this.#x = v; }",
+            "}",
+            "const c = new C();",
+            "const before = c.get();",
+            "c.set(42);",
+            "console.log(before, c.get());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 42"]);
+    }
+
+    #[test]
+    fn private_field_per_instance() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #x = []; get() { return this.#x; } }",
+            "const a = new C(); const b = new C();",
+            "a.get().push(1);",
+            "console.log(a.get().length, b.get().length, a.get() === b.get());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 0 false"]);
+    }
+
+    #[test]
+    fn private_field_brand_check_plain_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class A { #x = 1; read(o) { return o.#x; } }",
+            "const a = new A();",
+            "let caught = null;",
+            "try { a.read({}); } catch (e) { caught = e; }",
+            "console.log(caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true TypeError"]);
+    }
+
+    #[test]
+    fn private_name_isolation_between_classes() {
+        // 同じ `#x` でもクラスが違えば別の private name。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class A { #x = 1; read(o) { return o.#x; } }",
+            "class B { #x = 2; }",
+            "const a = new A(); const b = new B();",
+            "let caught = null;",
+            "try { a.read(b); } catch (e) { caught = e; }",
+            "console.log(caught !== null);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn private_field_is_not_a_public_property() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #x = 1; }",
+            "const c = new C();",
+            "console.log(c.x === undefined, Object.keys(c).includes('x'));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false"]);
+    }
+
+    #[test]
+    fn private_field_survives_gc() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #v = []; set(v) { this.#v = v; } get() { return this.#v; } }",
+            "const c = new C();",
+            "c.set([1, 2, 3]);",
+            "let s = '';",
+            "for (let i = 0; i < 200000; i++) { s = 'x' + i; }",
+            "console.log(c.get().length, c.get()[0]);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3 1"]);
+    }
+
+    #[test]
+    fn private_name_lexical_nested_class() {
+        // 外側クラスの private name は nested class からも参照できる (lexical)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Outer {",
+            "  #secret = 5;",
+            "  make() {",
+            "    class Inner { read(o) { return o.#secret; } }",
+            "    return new Inner();",
+            "  }",
+            "}",
+            "console.log(new Outer().make().read(new Outer()));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
     }
 
     #[test]
