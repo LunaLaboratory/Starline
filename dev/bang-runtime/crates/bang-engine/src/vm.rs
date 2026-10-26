@@ -312,7 +312,7 @@ impl IterState {
 #[derive(Clone)]
 enum DestrIterKind {
     Indexed { items: Vec<Value>, pos: usize },
-    IterObj { iter: Value, return_fn: Option<Value> },
+    IterObj { iter: Value, next_fn: Option<Value>, return_fn: Option<Value> },
 }
 
 #[derive(Clone)]
@@ -1164,12 +1164,35 @@ impl<H: Host> Vm<H> {
                     // generator は遅延反復 (pull) して break/return 時に
                     // 後続コードを実行しないようにする。
                     if self.gen_id_of(&target).is_some() {
+                        let next_fn = self.get_member(&target, &Value::StrHost("next".to_string())).ok();
                         let return_fn = self.get_member(&target, &Value::StrHost("return".to_string())).ok();
                         let it = DestrIter {
-                            kind: DestrIterKind::IterObj { iter: target, return_fn },
+                            kind: DestrIterKind::IterObj { iter: target, next_fn, return_fn },
                             done: false,
                         };
                         self.forin.push(IterState::Iter(it));
+                    } else if let Value::Obj(_) = &target {
+                        // iterable object: call Symbol.iterator
+                        let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
+                        let factory = self.get_member(&target, &sym_key).ok();
+                        if let Some(f) = factory {
+                            if !matches!(f, Value::Undefined | Value::Null) {
+                                let iter_obj = self.sync_call_value(f, target.clone(), Vec::new())?;
+                                let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
+                                let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
+                                let it = DestrIter {
+                                    kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn },
+                                    done: false,
+                                };
+                                self.forin.push(IterState::Iter(it));
+                            } else {
+                                let values = self.iterate_values(&target)?;
+                                self.forin.push(IterState::Values(values.into_iter()));
+                            }
+                        } else {
+                            let values = self.iterate_values(&target)?;
+                            self.forin.push(IterState::Values(values.into_iter()));
+                        }
                     } else {
                         let values = self.iterate_values(&target)?;
                         self.forin.push(IterState::Values(values.into_iter()));
@@ -2364,8 +2387,9 @@ impl<H: Host> Vm<H> {
             Value::Obj(_) => {
                 // generator オブジェクト。
                 if self.gen_id_of(v).is_some() {
+                    let next_fn = self.get_member(v, &Value::StrHost("next".to_string())).ok();
                     let return_fn = self.get_member(v, &Value::StrHost("return".to_string())).ok();
-                    return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: v.clone(), return_fn }, done: false });
+                    return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: v.clone(), next_fn, return_fn }, done: false });
                 }
                 // 一般 iterable: Symbol.iterator を呼んで iterator を取得する。
                 let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
@@ -2373,8 +2397,9 @@ impl<H: Host> Vm<H> {
                 if let Some(f) = factory {
                     if !matches!(f, Value::Undefined | Value::Null) {
                         let iter_obj = self.sync_call_value(f, v.clone(), Vec::new())?;
+                        let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
                         let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
-                        return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, return_fn }, done: false });
+                        return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn }, done: false });
                     }
                 }
                 // 反復不可: そのままインデックスアクセスできる値として扱う (従来互換)。
@@ -2402,10 +2427,12 @@ impl<H: Host> Vm<H> {
                     Value::Undefined
                 }
             }
-            DestrIterKind::IterObj { iter, return_fn: _ } => {
+            DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                 let iter_clone = iter.clone();
-                let next_fn_key = Value::StrHost("next".to_string());
-                let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                let next_fn = if let Some(n) = cached_next.clone() { n } else {
+                    let next_fn_key = Value::StrHost("next".to_string());
+                    self.get_member(&iter_clone, &next_fn_key)?
+                };
                 let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
                 let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
                     Ok(Value::Bool(b)) => b,
@@ -2445,10 +2472,12 @@ impl<H: Host> Vm<H> {
                         it.done = true;
                     }
                 }
-                DestrIterKind::IterObj { iter, return_fn: _ } => {
+                DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                     let iter_clone = iter.clone();
-                    let next_fn_key = Value::StrHost("next".to_string());
-                    let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                    let next_fn = if let Some(n) = cached_next.clone() { n } else {
+                        let next_fn_key = Value::StrHost("next".to_string());
+                        self.get_member(&iter_clone, &next_fn_key)?
+                    };
                     let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
                     let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
                         Ok(Value::Bool(b)) => b,
@@ -2484,7 +2513,7 @@ impl<H: Host> Vm<H> {
         it.done = true;
         match &it.kind {
             DestrIterKind::Indexed { .. } => Ok(()),
-            DestrIterKind::IterObj { iter, return_fn } => {
+            DestrIterKind::IterObj { iter, next_fn: _, return_fn } => {
                 if let Some(rf) = return_fn {
                     if !matches!(rf, Value::Undefined | Value::Null) {
                         let _ = self.sync_call_value(rf.clone(), iter.clone(), Vec::new());
@@ -2511,10 +2540,12 @@ impl<H: Host> Vm<H> {
                     Ok(None)
                 }
             }
-            DestrIterKind::IterObj { iter, return_fn: _ } => {
+            DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                 let iter_clone = iter.clone();
-                let next_fn_key = Value::StrHost("next".to_string());
-                let next_fn = self.get_member(&iter_clone, &next_fn_key)?;
+                let next_fn = if let Some(n) = cached_next.clone() { n } else {
+                    let next_fn_key = Value::StrHost("next".to_string());
+                    self.get_member(&iter_clone, &next_fn_key)?
+                };
                 let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
                 let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
                     Ok(Value::Bool(b)) => b,

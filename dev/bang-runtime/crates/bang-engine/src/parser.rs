@@ -231,16 +231,27 @@ fn convert_object_assign_target(
         }
     }
     if let Some(rest) = &o.rest {
-        let name = match &rest.target {
-            oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => id.name.to_string(),
-            other => return Err(format!("オブジェクト rest は識別子のみ対応: {other:?}")),
-        };
-        members.push(ObjectBindMember {
-            property: Some(name.clone()),
-            computed: None,
-            target: BindPattern::Ident(name),
-            rest: true,
-        });
+        match &rest.target {
+            oxc_ast::ast::AssignmentTarget::AssignmentTargetIdentifier(id) => {
+                let name = id.name.to_string();
+                members.push(ObjectBindMember {
+                    property: Some(name.clone()),
+                    computed: None,
+                    target: BindPattern::Ident(name),
+                    rest: true,
+                });
+            }
+            other => {
+                // member/index target: treat as Assign
+                let at = convert_assign_target(other)?;
+                members.push(ObjectBindMember {
+                    property: None,
+                    computed: None,
+                    target: BindPattern::Assign(Box::new(at)),
+                    rest: true,
+                });
+            }
+        }
     }
     Ok(BindPattern::Object(members))
 }
