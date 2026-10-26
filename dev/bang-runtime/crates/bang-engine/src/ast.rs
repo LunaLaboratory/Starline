@@ -191,6 +191,13 @@ pub struct InstanceField {
     pub initializer: Option<Box<Expr>>,
 }
 
+/// クラス static 要素 (Phase 6E2): source order を保持する。
+#[derive(Debug, Clone, PartialEq)]
+pub enum StaticElement {
+    Field(InstanceField),
+    Block(Vec<Stmt>),
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     Number(f64),
@@ -270,7 +277,7 @@ pub enum Expr {
         constructor_body: Vec<Stmt>,
         methods: Vec<ClassMethod>,
         instance_fields: Vec<InstanceField>,
-        static_fields: Vec<InstanceField>,
+        static_elements: Vec<StaticElement>,
     },
     /// `yield expr` / `yield` (generator 内でのみ有効)。
     /// `delegate` が真なら `yield*` (別の反復子に委譲する)。

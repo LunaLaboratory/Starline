@@ -6,7 +6,8 @@ use oxc_span::SourceType;
 
 use crate::ast::{
     ArrayElem, AssignTarget, BinOp, BindPattern, ClassMethod, ClassMethodKind, Expr, InstanceField,
-    LogicOp, ObjectBindMember, ObjectProp, Stmt, SwitchCase, TemplatePart, UnaryOp, VarKind,
+    LogicOp, ObjectBindMember, ObjectProp, StaticElement, Stmt, SwitchCase, TemplatePart, UnaryOp,
+    VarKind,
 };
 
 /// TypeScript ソースをパースし、型を剥がして Bang内部AST へ変換する。
@@ -1072,7 +1073,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let mut constructor_body = Vec::new();
             let mut methods = Vec::new();
             let mut instance_fields = Vec::new();
-            let mut static_fields = Vec::new();
+            let mut static_elements = Vec::new();
             for elem in &c.body.body {
                 match elem {
                     oxc_ast::ast::ClassElement::MethodDefinition(md) => {
@@ -1142,13 +1143,17 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                             initializer,
                         };
                         if pd.r#static {
-                            static_fields.push(field);
+                            static_elements.push(StaticElement::Field(field));
                         } else {
                             instance_fields.push(field);
                         }
                     }
-                    oxc_ast::ast::ClassElement::StaticBlock(_) => {
-                        // static blocks deferred
+                    oxc_ast::ast::ClassElement::StaticBlock(sb) => {
+                        let mut body = Vec::new();
+                        for st in &sb.body {
+                            body.push(convert_stmt(st)?);
+                        }
+                        static_elements.push(StaticElement::Block(body));
                     }
                     oxc_ast::ast::ClassElement::AccessorProperty(_) => {
                         // accessor properties deferred
@@ -1164,7 +1169,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 constructor_body,
                 methods,
                 instance_fields,
-                static_fields,
+                static_elements,
             })
         }
         Expression::TemplateLiteral(t) => {

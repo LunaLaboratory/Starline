@@ -716,7 +716,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_body,
             methods,
             instance_fields,
-            static_fields,
+            static_elements,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -729,7 +729,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
                     instance_fields: instance_fields.clone(),
-                    static_fields: static_fields.clone(),
+                    static_elements: static_elements.clone(),
                 }
             }
         }
@@ -740,7 +740,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             constructor_body,
             methods,
             instance_fields,
-            static_fields,
+            static_elements,
         } if cname == "<anonymous>" => {
             let has_static_name = methods.iter().any(|m| m.static_ && m.key == "name");
             if has_static_name {
@@ -753,7 +753,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
                     constructor_body: constructor_body.clone(),
                     methods: methods.clone(),
                     instance_fields: instance_fields.clone(),
-                    static_fields: static_fields.clone(),
+                    static_elements: static_elements.clone(),
                 }
             }
         }
@@ -1495,7 +1495,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             constructor_body,
             methods,
             instance_fields,
-            static_fields,
+            static_elements,
             ..
         } => {
             // heritage がある場合は Base コンストラクタを評価して stash する。
@@ -1762,44 +1762,62 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
             }
-            // static fields: class 定義時に一度だけ実行 (this = C)。
-            if !static_fields.is_empty() {
+            // static elements: source order で class 定義時に一度だけ実行 (this = C)。
+            if !static_elements.is_empty() {
                 let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
-                for f in static_fields {
-                    ops.push(Op::LoadVar(tmp.clone()));
-                    if f.computed {
-                        if let Some(ke) = &f.key_expr {
-                            compile_expr(ke, ops, loop_ctx)?;
-                            ops.push(Op::ToStringTop);
-                        } else {
-                            ops.push(Op::PushKey(f.key.clone()));
+                for elem in static_elements {
+                    match elem {
+                        crate::ast::StaticElement::Field(f) => {
+                            ops.push(Op::LoadVar(tmp.clone()));
+                            if f.computed {
+                                if let Some(ke) = &f.key_expr {
+                                    compile_expr(ke, ops, loop_ctx)?;
+                                    ops.push(Op::ToStringTop);
+                                } else {
+                                    ops.push(Op::PushKey(f.key.clone()));
+                                }
+                            } else {
+                                ops.push(Op::PushKey(f.key.clone()));
+                            }
+                            match &f.initializer {
+                                Some(init) => {
+                                    let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                                    ops.push(Op::MakeFunction {
+                                        name: "<static-field>".to_string(),
+                                        params: Vec::new(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: false,
+                                    });
+                                }
+                                None => {
+                                    let code = compile_function_body(&[])?;
+                                    ops.push(Op::MakeFunction {
+                                        name: "<static-field>".to_string(),
+                                        params: Vec::new(),
+                                        code: std::rc::Rc::new(code),
+                                        is_generator: false,
+                                    });
+                                }
+                            }
+                            ops.push(Op::DefineStaticField);
+                            ops.push(Op::Pop);
                         }
-                    } else {
-                        ops.push(Op::PushKey(f.key.clone()));
+                        crate::ast::StaticElement::Block(body) => {
+                            // static block: this=C で inline 実行する。
+                            // (関数呼出を介さないため、例外は class evaluation から自然に伝播する)
+                            let slot = next_scratch();
+                            ops.push(Op::LoadThis);
+                            ops.push(Op::Stash(slot));
+                            ops.push(Op::LoadVar(tmp.clone()));
+                            ops.push(Op::StoreVar("this".to_string()));
+                            for stmt in body {
+                                compile_stmt(stmt, ops, loop_ctx)?;
+                            }
+                            ops.push(Op::Unstash(slot));
+                            ops.push(Op::StoreVar("this".to_string()));
+                        }
                     }
-                    match &f.initializer {
-                        Some(init) => {
-                            let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
-                            ops.push(Op::MakeFunction {
-                                name: "<static-field>".to_string(),
-                                params: Vec::new(),
-                                code: std::rc::Rc::new(code),
-                                is_generator: false,
-                            });
-                        }
-                        None => {
-                            let code = compile_function_body(&[])?;
-                            ops.push(Op::MakeFunction {
-                                name: "<static-field>".to_string(),
-                                params: Vec::new(),
-                                code: std::rc::Rc::new(code),
-                                is_generator: false,
-                            });
-                        }
-                    }
-                    ops.push(Op::DefineStaticField);
-                    ops.push(Op::Pop);
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
             }
