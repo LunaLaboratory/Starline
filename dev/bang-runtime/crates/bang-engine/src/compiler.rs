@@ -76,6 +76,73 @@ fn private_resolve(text: &str) -> Option<String> {
     })
 }
 
+/// class メソッド/accessor の関数値をスタックに積む。
+fn compile_method_function(
+    m: &crate::ast::ClassMethod,
+    ops: &mut Vec<Op>,
+    loop_ctx: &mut LoopCtx,
+) -> Result<(), String> {
+    match m.function.as_ref() {
+        Expr::Function {
+            name,
+            params,
+            body,
+            is_generator,
+        } => {
+            let code = compile_function_body(body)?;
+            ops.push(Op::MakeFunction {
+                name: name.clone(),
+                params: params.clone(),
+                code: std::rc::Rc::new(code),
+                is_generator: *is_generator,
+            });
+        }
+        other => compile_expr(other, ops, loop_ctx)?,
+    }
+    Ok(())
+}
+
+/// class 内 private element の種別 (getter/setter は 1 つに統合する)。
+#[derive(Clone, Copy, PartialEq)]
+enum PrivKind {
+    Field,
+    Method,
+    Accessor { get: bool, set: bool },
+}
+
+/// private element を登録する。重複や field/method と accessor の混在は早期エラー。
+fn private_kind_add(
+    kinds: &mut Vec<(String, PrivKind)>,
+    name: &str,
+    kind: PrivKind,
+) -> Result<(), String> {
+    match kinds.iter_mut().find(|(n, _)| n == name) {
+        None => {
+            kinds.push((name.to_string(), kind));
+            Ok(())
+        }
+        Some((_, existing)) => match (*existing, kind) {
+            (
+                PrivKind::Accessor { get: g, set: s },
+                PrivKind::Accessor {
+                    get: ng,
+                    set: ns,
+                },
+            ) => {
+                if (ng && g) || (ns && s) {
+                    return Err(format!("重複した private name: #{name}"));
+                }
+                *existing = PrivKind::Accessor {
+                    get: g || ng,
+                    set: s || ns,
+                };
+                Ok(())
+            }
+            _ => Err(format!("重複した private name: #{name}")),
+        },
+    }
+}
+
 /// 式だけをコンパイルする (値が1つスタックに残る)。
 /// `eval("式")` で、その式の値を呼出結果にしたいとき使う。
 pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
@@ -1734,10 +1801,36 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // private name は class 評価ごとに一意。constructor / method / field の
             // コードをコンパイルする前に lexical scope へ登録し、実行時にも
             // この時点で新しい private name を生成して変数へ保持する。
+            // getter/setter は同じ private name を共有するので、種別を統合してから
+            // 1 回だけ宣言する。
             let _priv_scope = PrivateScopeGuard::new();
+            let mut priv_kinds: Vec<(String, PrivKind)> = Vec::new();
             for f in instance_fields.iter().filter(|f| f.private) {
-                let var = private_declare(&f.key)?;
-                ops.push(Op::PrivateNameNew(f.key.clone()));
+                private_kind_add(&mut priv_kinds, &f.key, PrivKind::Field)?;
+            }
+            for m in methods.iter().filter(|m| m.private) {
+                if m.static_ {
+                    return Err("static private method/accessor は未対応 (Phase 6G3)".into());
+                }
+                let kind = match m.kind {
+                    crate::ast::ClassMethodKind::Method => PrivKind::Method,
+                    crate::ast::ClassMethodKind::Get => PrivKind::Accessor {
+                        get: true,
+                        set: false,
+                    },
+                    crate::ast::ClassMethodKind::Set => PrivKind::Accessor {
+                        get: false,
+                        set: true,
+                    },
+                    crate::ast::ClassMethodKind::Constructor => {
+                        return Err("constructor は private にできない".into());
+                    }
+                };
+                private_kind_add(&mut priv_kinds, &m.key, kind)?;
+            }
+            for (name, _) in &priv_kinds {
+                let var = private_declare(name)?;
+                ops.push(Op::PrivateNameNew(name.clone()));
                 ops.push(Op::StoreVar(var));
             }
             let code = compile_function_body(constructor_body)?;
@@ -1835,12 +1928,36 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::LoadVar(tmp.clone()));
             }
             // Lower instance methods/accessors onto the constructor's prototype.
+            // private メソッド/accessor は prototype ではなく ctor に private element
+            // として登録する (通常の property machinery には載せない)。
             let has_instance = methods.iter().any(|m| !m.static_);
             if has_instance {
                 let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
                 for m in methods {
                     if m.static_ {
+                        continue;
+                    }
+                    if m.private {
+                        ops.push(Op::LoadVar(tmp.clone()));
+                        let var = private_resolve(&m.key).ok_or_else(|| {
+                            format!("private name #{} が見つからない", m.key)
+                        })?;
+                        ops.push(Op::LoadVar(var));
+                        compile_method_function(m, ops, loop_ctx)?;
+                        match m.kind {
+                            crate::ast::ClassMethodKind::Get
+                            | crate::ast::ClassMethodKind::Set => {
+                                ops.push(Op::RegisterPrivateAccessor {
+                                    is_get: matches!(
+                                        m.kind,
+                                        crate::ast::ClassMethodKind::Get
+                                    ),
+                                });
+                            }
+                            _ => ops.push(Op::RegisterPrivateMethod),
+                        }
+                        ops.push(Op::Pop);
                         continue;
                     }
                     ops.push(Op::LoadVar(tmp.clone()));
@@ -1858,23 +1975,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             } else {
                                 ops.push(Op::PushKey(m.key.clone()));
                             }
-                            match m.function.as_ref() {
-                                Expr::Function {
-                                    name: mname,
-                                    params,
-                                    body,
-                                    is_generator,
-                                } => {
-                                    let code = compile_function_body(body)?;
-                                    ops.push(Op::MakeFunction {
-                                        name: mname.clone(),
-                                        params: params.clone(),
-                                        code: std::rc::Rc::new(code),
-                                        is_generator: *is_generator,
-                                    });
-                                }
-                                other => compile_expr(other, ops, loop_ctx)?,
-                            }
+                            compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineAccessor {
                                 is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
                             });
@@ -1891,23 +1992,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             } else {
                                 ops.push(Op::PushKey(m.key.clone()));
                             }
-                            match m.function.as_ref() {
-                                Expr::Function {
-                                    name: mname,
-                                    params,
-                                    body,
-                                    is_generator,
-                                } => {
-                                    let code = compile_function_body(body)?;
-                                    ops.push(Op::MakeFunction {
-                                        name: mname.clone(),
-                                        params: params.clone(),
-                                        code: std::rc::Rc::new(code),
-                                        is_generator: *is_generator,
-                                    });
-                                }
-                                other => compile_expr(other, ops, loop_ctx)?,
-                            }
+                            compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineMethod);
                             ops.push(Op::Pop);
                         }
@@ -1940,23 +2025,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             } else {
                                 ops.push(Op::PushKey(m.key.clone()));
                             }
-                            match m.function.as_ref() {
-                                Expr::Function {
-                                    name: mname,
-                                    params,
-                                    body,
-                                    is_generator,
-                                } => {
-                                    let code = compile_function_body(body)?;
-                                    ops.push(Op::MakeFunction {
-                                        name: mname.clone(),
-                                        params: params.clone(),
-                                        code: std::rc::Rc::new(code),
-                                        is_generator: *is_generator,
-                                    });
-                                }
-                                other => compile_expr(other, ops, loop_ctx)?,
-                            }
+                            compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineAccessor {
                                 is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
                             });
@@ -1973,23 +2042,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             } else {
                                 ops.push(Op::PushKey(m.key.clone()));
                             }
-                            match m.function.as_ref() {
-                                Expr::Function {
-                                    name: mname,
-                                    params,
-                                    body,
-                                    is_generator,
-                                } => {
-                                    let code = compile_function_body(body)?;
-                                    ops.push(Op::MakeFunction {
-                                        name: mname.clone(),
-                                        params: params.clone(),
-                                        code: std::rc::Rc::new(code),
-                                        is_generator: *is_generator,
-                                    });
-                                }
-                                other => compile_expr(other, ops, loop_ctx)?,
-                            }
+                            compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineMethod);
                             ops.push(Op::Pop);
                         }

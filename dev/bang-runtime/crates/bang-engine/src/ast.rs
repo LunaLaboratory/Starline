@@ -192,6 +192,8 @@ pub struct ClassMethod {
     pub static_: bool,
     pub kind: ClassMethodKind,
     pub function: Box<Expr>,
+    /// `#m()` のように private name で宣言されたメソッド/accessor (Phase 6G2)。
+    pub private: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

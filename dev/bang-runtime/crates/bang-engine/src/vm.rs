@@ -76,6 +76,10 @@ pub enum Op {
     PrivateNameNew(String),
     /// private field を instance 初期化用に登録: [ctor, pname, init_fn] -> [ctor]。
     RegisterPrivateField,
+    /// private method を登録: [ctor, pname, fn] -> [ctor]。関数値は共有する。
+    RegisterPrivateMethod,
+    /// private accessor を登録: [ctor, pname, fn] -> [ctor]。get/set は name 単位で統合。
+    RegisterPrivateAccessor { is_get: bool },
     /// `obj.#x` 読み取り: [obj, pname] -> [value]。
     PrivateGet,
     /// `obj.#x` を残したまま読む (compound/update 用): [obj, pname] -> [obj, pname, value]。
@@ -366,11 +370,18 @@ struct DestrIter {
     done: bool,
 }
 
-/// private element (Phase 6G1: field のみ。6G2 で method/accessor を追加)。
+/// private element (Phase 6G2: field / method / accessor)。
 #[derive(Clone, Debug)]
 enum PrivateElement {
     /// private field の値。instance ごとに 1 つ。
     Field(Value),
+    /// private method。関数値は class ごとに共有する。
+    Method(Value),
+    /// private accessor。get/set は private name 単位で統合する。
+    Accessor {
+        get: Option<Value>,
+        set: Option<Value>,
+    },
 }
 
 #[derive(Clone)]
@@ -432,6 +443,10 @@ struct GeneratorState {
     body: GenBody,
     /// 初回起動前の引数 (Func のみ)。
     args: Vec<Value>,
+    /// 呼出時の this (generator 関数も this を保持する)。
+    this: Value,
+    /// 呼出時の [[HomeObject]] (generator メソッドの super 用)。
+    home: Option<Value>,
     /// 中断中のフレーム (初回起動前は None)。
     frame: Option<Frame>,
     /// 中断時の値スタック断片。
@@ -480,6 +495,9 @@ pub struct Vm<H: Host> {
     private_elements: HashMap<u32, HashMap<u32, PrivateElement>>,
     /// private field の初期化子 (ctor heap idx -> [(private name id, init_fn)])。
     func_private_fields: HashMap<u32, Vec<(u32, Value)>>,
+    /// private method/accessor (ctor heap idx -> [(private name id, element)])。
+    /// 関数値は class ごとに共有し、instance には同じ値を登録する。
+    func_private_methods: HashMap<u32, Vec<(u32, PrivateElement)>>,
     /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
     func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
@@ -516,6 +534,7 @@ impl<H: Host> Vm<H> {
             next_private_name: 0,
             private_elements: HashMap::new(),
             func_private_fields: HashMap::new(),
+            func_private_methods: HashMap::new(),
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
@@ -1216,6 +1235,57 @@ impl<H: Host> Vm<H> {
                             .entry(*i)
                             .or_default()
                             .push((id, init_fn));
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::RegisterPrivateMethod => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let id = self.private_name_id(&pname)?;
+                    // private method の [[HomeObject]] は class の prototype。
+                    self.set_private_method_home(&ctor, &func);
+                    if let Value::Func(i) = &ctor {
+                        self.func_private_methods
+                            .entry(*i)
+                            .or_default()
+                            .push((id, PrivateElement::Method(func)));
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::RegisterPrivateAccessor { is_get } => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let id = self.private_name_id(&pname)?;
+                    self.set_private_method_home(&ctor, &func);
+                    if let Value::Func(i) = &ctor {
+                        let list = self.func_private_methods.entry(*i).or_default();
+                        match list.iter_mut().find(|(n, _)| *n == id) {
+                            Some((_, PrivateElement::Accessor { get, set })) => {
+                                if is_get {
+                                    *get = Some(func);
+                                } else {
+                                    *set = Some(func);
+                                }
+                            }
+                            Some((_, elem)) => {
+                                let _ = elem;
+                                let name = self.private_display(&pname);
+                                return Err(format!(
+                                    "private member {name} は accessor として登録できない"
+                                ));
+                            }
+                            None => {
+                                list.push((
+                                    id,
+                                    PrivateElement::Accessor {
+                                        get: if is_get { Some(func.clone()) } else { None },
+                                        set: if is_get { None } else { Some(func.clone()) },
+                                    },
+                                ));
+                            }
+                        }
                     }
                     self.stack.push(ctor);
                 }
@@ -1937,6 +2007,17 @@ impl<H: Host> Vm<H> {
 
     /// プロパティ取得。配列の length/添字、オブジェクトのプロパティ、組み込みメソッド]。
     fn get_member(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
+        self.get_member_recv(obj, key, obj)
+    }
+
+    /// プロパティ取得 (getter に渡す receiver を保持する版)。
+    /// prototype 連鎖をたどっても receiver は元のオブジェクトのまま。
+    fn get_member_recv(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        receiver: &Value,
+    ) -> Result<Value, String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -1982,7 +2063,8 @@ impl<H: Host> Vm<H> {
                 // アクセサプロパティがあれば getter を呼び出す。
                 if let Some(acc) = self.heap.get_accessors(obj).and_then(|m| m.get(&name).cloned()) {
                     if let Some(get_fn) = acc.get {
-                        return self.sync_call_value(get_fn, obj.clone(), Vec::new());
+                        // getter の this は元の receiver (prototype ではない)。
+                        return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
                     }
                     return Ok(Value::Undefined);
                 }
@@ -2009,7 +2091,7 @@ impl<H: Host> Vm<H> {
                 // プロトタイプ連鎖をたどる。
                 if let Some(p) = fields.get("__proto__").cloned() {
                     if self.heap.get_obj(&p).is_some() {
-                        let v = self.get_member(&p, &Value::StrHost(name.clone()))?;
+                        let v = self.get_member_recv(&p, &Value::StrHost(name.clone()), receiver)?;
                         if !matches!(v, Value::Undefined) {
                             return Ok(v);
                         }
@@ -2066,7 +2148,8 @@ impl<H: Host> Vm<H> {
                         if let Some(accs) = self.func_accessors.get(&hi) {
                             if let Some(acc) = accs.get(other) {
                                 if let Some(get_fn) = &acc.get {
-                                    return self.sync_call_value(get_fn.clone(), obj.clone(), Vec::new());
+                                    return self
+                                        .sync_call_value(get_fn.clone(), receiver.clone(), Vec::new());
                                 }
                                 return Ok(Value::Undefined);
                             }
@@ -2079,7 +2162,7 @@ impl<H: Host> Vm<H> {
                         }
                         // __proto__ 経由の静的継承。
                         if let Some(sup) = self.func_super.get(&heap_idx(obj)).cloned() {
-                            return self.get_member(&sup, key);
+                            return self.get_member_recv(&sup, key, receiver);
                         }
                         // JS 仕様どおり、存在しないプロパティは undefined。
                         Ok(Value::Undefined)
@@ -2132,58 +2215,7 @@ impl<H: Host> Vm<H> {
         key: &Value,
         receiver: &Value,
     ) -> Result<Value, String> {
-        let name = match key {
-            Value::StrHost(s) => s.clone(),
-            Value::Number(n) => crate::gc::number_to_index_key(*n),
-            Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
-            other => return Err(format!("プロパティキーが不正: {other:?}")),
-        };
-        match obj {
-            Value::Obj(_) => {
-                if let Some(acc) = self.heap.get_accessors(obj).and_then(|m| m.get(&name).cloned()) {
-                    if let Some(get_fn) = acc.get {
-                        return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
-                    }
-                    return Ok(Value::Undefined);
-                }
-                let fields = match self.heap.get_obj(obj) {
-                    Some(f) => f.clone(),
-                    None => return Ok(Value::Undefined),
-                };
-                if let Some(v) = fields.get(&name) {
-                    return Ok(v.clone());
-                }
-                if let Some(p) = fields.get("__proto__").cloned() {
-                    if self.heap.get_obj(&p).is_some() {
-                        let v = self.get_member_with_receiver(&p, key, receiver)?;
-                        if !matches!(v, Value::Undefined) {
-                            return Ok(v);
-                        }
-                    }
-                }
-                Ok(Value::Undefined)
-            }
-            Value::Func(i) => {
-                if let Some(accs) = self.func_accessors.get(i) {
-                    if let Some(acc) = accs.get(&name) {
-                        if let Some(get_fn) = &acc.get {
-                            return self.sync_call_value(get_fn.clone(), receiver.clone(), Vec::new());
-                        }
-                        return Ok(Value::Undefined);
-                    }
-                }
-                if let Some(props) = self.func_props.get(i) {
-                    if let Some(v) = props.get(&name) {
-                        return Ok(v.clone());
-                    }
-                }
-                if let Some(sup) = self.func_super.get(i).cloned() {
-                    return self.get_member_with_receiver(&sup, key, receiver);
-                }
-                Ok(Value::Undefined)
-            }
-            _ => self.get_member(obj, key),
-        }
+        self.get_member_recv(obj, key, receiver)
     }
 
     /// receiver を維持して代入する (super 用)。setter があれば呼び、無ければ own property を作る。
@@ -2501,7 +2533,8 @@ impl<H: Host> Vm<H> {
                     .ok_or("関数オブジェクトの取得失敗")?;
                 // generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
                 if data.is_generator {
-                    return self.call_generator(data.clone(), args);
+                    let home = self.func_home.get(&heap_idx(&callee)).cloned();
+                    return self.call_generator(data.clone(), args, Value::Undefined, home);
                 }
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
@@ -2581,7 +2614,8 @@ impl<H: Host> Vm<H> {
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
                 if data.is_generator {
-                    return self.call_generator(data.clone(), args);
+                    let home = self.func_home.get(&heap_idx(&callee)).cloned();
+                    return self.call_generator(data.clone(), args, this, home);
                 }
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
@@ -2905,6 +2939,8 @@ impl<H: Host> Vm<H> {
             GeneratorState {
                 body: GenBody::Items { items, next: 0 },
                 args: Vec::new(),
+                this: Value::Undefined,
+                home: None,
                 frame: None,
                 stack_seg: Vec::new(),
                 resume_frames: 0,
@@ -2936,6 +2972,17 @@ impl<H: Host> Vm<H> {
     /// 初期化子は this を receiver として評価し、own data property として定義する
     /// (prototype 上の setter は呼ばない)。
     fn init_instance_fields(&mut self, ctor: &Value, this_obj: &Value) -> Result<(), String> {
+        // private method/accessor は field 初期化より先に brand を付ける
+        // (field initializer から `this.#m()` を呼べるようにする)。
+        if let Some(elems) = self.func_private_methods.get(&heap_idx(ctor)).cloned() {
+            for (id, elem) in elems {
+                let pname = Value::PrivateName(id);
+                self.private_element_add(this_obj, &pname, elem)?;
+                if self.exception.is_some() {
+                    return Ok(());
+                }
+            }
+        }
         if let Some(fields) = self.func_instance_fields.get(&heap_idx(ctor)).cloned() {
             for (key, init_fn) in fields {
                 let val = self
@@ -3339,7 +3386,13 @@ impl<H: Host> Vm<H> {
     }
 
     /// generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
-    fn call_generator(&mut self, data: Rc<FuncData>, args: Vec<Value>) -> Result<(), String> {
+    fn call_generator(
+        &mut self,
+        data: Rc<FuncData>,
+        args: Vec<Value>,
+        this: Value,
+        home: Option<Value>,
+    ) -> Result<(), String> {
         let id = self.next_gen_id;
         self.next_gen_id += 1;
         self.generators.insert(
@@ -3347,6 +3400,8 @@ impl<H: Host> Vm<H> {
             GeneratorState {
                 body: GenBody::Func(data),
                 args,
+                this,
+                home,
                 frame: None,
                 stack_seg: Vec::new(),
                 resume_frames: 0,
@@ -3579,13 +3634,14 @@ impl<H: Host> Vm<H> {
             return Ok(());
         }
         // 初回起動: 引数を束縛したフレームを作る (足りない分は undefined)。
-        let args = self
+        let (args, this, home) = self
             .generators
             .get(&id)
-            .map(|st| st.args.clone())
-            .unwrap_or_default();
+            .map(|st| (st.args.clone(), st.this.clone(), st.home.clone()))
+            .unwrap_or((Vec::new(), Value::Undefined, None));
         let arguments = self.heap.alloc_arr(args.clone());
         let env = Self::bind_params(&func.params, &args, arguments);
+        env.borrow_mut().insert("this".to_string(), this);
         let frame = Frame {
             code: func.code.clone(),
             ip: 0,
@@ -3596,7 +3652,7 @@ impl<H: Host> Vm<H> {
             gen_id: Some(id),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
-            home_object: None,
+            home_object: home,
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();
@@ -4371,8 +4427,8 @@ impl<H: Host> Vm<H> {
         }
     }
 
-    /// `PrivateGet`: receiver の private element から field を読む。
-    /// brand 不一致は TypeError (例外を設定して undefined を返す)。
+    /// `PrivateGet`: receiver の private element を読む (field / method / accessor)。
+    /// brand 不一致や getter 無し accessor は TypeError。
     fn private_get(&mut self, obj: &Value, pname: &Value) -> Result<Value, String> {
         let id = self.private_name_id(pname)?;
         let Value::Obj(oi) = obj else {
@@ -4383,20 +4439,39 @@ impl<H: Host> Vm<H> {
             )?;
             return Ok(Value::Undefined);
         };
-        if let Some(elem) = self.private_elements.get(oi).and_then(|m| m.get(&id)) {
-            match elem {
-                PrivateElement::Field(v) => return Ok(v.clone()),
+        let elem = self
+            .private_elements
+            .get(oi)
+            .and_then(|m| m.get(&id))
+            .cloned();
+        match elem {
+            Some(PrivateElement::Field(v)) => Ok(v),
+            Some(PrivateElement::Method(f)) => Ok(f),
+            Some(PrivateElement::Accessor { get: Some(g), .. }) => {
+                // getter は receiver = アクセス対象のオブジェクトで呼ぶ。
+                self.sync_call_value(g, obj.clone(), Vec::new())
+            }
+            Some(PrivateElement::Accessor { get: None, .. }) => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Private accessor {name} was defined without a getter"),
+                )?;
+                Ok(Value::Undefined)
+            }
+            None => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Cannot read private member {name} from an object whose class did not declare it"),
+                )?;
+                Ok(Value::Undefined)
             }
         }
-        let name = self.private_display(pname);
-        self.throw_error(
-            "TypeError",
-            &format!("Cannot read private member {name} from an object whose class did not declare it"),
-        )?;
-        Ok(Value::Undefined)
     }
 
-    /// `PrivateSet`: receiver の private field を更新する。brand 不一致は TypeError。
+    /// `PrivateSet`: receiver の private field / accessor setter を更新する。
+    /// method への代入や brand 不一致は TypeError。
     fn private_set(&mut self, obj: &Value, pname: &Value, value: Value) -> Result<(), String> {
         let id = self.private_name_id(pname)?;
         let Value::Obj(oi) = obj else {
@@ -4407,25 +4482,74 @@ impl<H: Host> Vm<H> {
             )?;
             return Ok(());
         };
-        if let Some(elem) = self.private_elements.get_mut(oi).and_then(|m| m.get_mut(&id)) {
-            match elem {
-                PrivateElement::Field(slot) => {
+        let elem = self
+            .private_elements
+            .get(oi)
+            .and_then(|m| m.get(&id))
+            .cloned();
+        match elem {
+            Some(PrivateElement::Field(_)) => {
+                if let Some(PrivateElement::Field(slot)) = self
+                    .private_elements
+                    .get_mut(oi)
+                    .and_then(|m| m.get_mut(&id))
+                {
                     *slot = value;
-                    return Ok(());
                 }
+                Ok(())
+            }
+            Some(PrivateElement::Accessor { set: Some(s), .. }) => {
+                self.sync_call_value(s, obj.clone(), vec![value])?;
+                Ok(())
+            }
+            Some(PrivateElement::Accessor { set: None, .. }) => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Private accessor {name} was defined without a setter"),
+                )?;
+                Ok(())
+            }
+            Some(PrivateElement::Method(_)) => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Cannot write private method {name}"),
+                )?;
+                Ok(())
+            }
+            None => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Cannot write private member {name} to an object whose class did not declare it"),
+                )?;
+                Ok(())
             }
         }
-        let name = self.private_display(pname);
-        self.throw_error(
-            "TypeError",
-            &format!("Cannot write private member {name} to an object whose class did not declare it"),
-        )?;
-        Ok(())
     }
 
-    /// `PrivateFieldAdd`: instance に private field を追加する。
+    /// private method/accessor の [[HomeObject]] を class の prototype にする。
+    fn set_private_method_home(&mut self, ctor: &Value, func: &Value) {
+        if let (Value::Func(ci), Value::Func(fi)) = (ctor, func) {
+            if let Some(proto) = self.fn_protos.get(ci).cloned() {
+                self.func_home.insert(*fi, proto);
+            }
+        }
+    }
+
+    /// `PrivateFieldAdd` / private method の登録: instance に private element を追加する。
     /// 同じ private name の二重追加は TypeError。
     fn private_field_add(&mut self, obj: &Value, pname: &Value, value: Value) -> Result<(), String> {
+        self.private_element_add(obj, pname, PrivateElement::Field(value))
+    }
+
+    fn private_element_add(
+        &mut self,
+        obj: &Value,
+        pname: &Value,
+        elem: PrivateElement,
+    ) -> Result<(), String> {
         let id = self.private_name_id(pname)?;
         let Value::Obj(oi) = obj else {
             let name = self.private_display(pname);
@@ -4444,7 +4568,7 @@ impl<H: Host> Vm<H> {
             )?;
             return Ok(());
         }
-        entry.insert(id, PrivateElement::Field(value));
+        entry.insert(id, elem);
         Ok(())
     }
 
@@ -4732,12 +4856,23 @@ impl<H: Host> Vm<H> {
         roots.extend(self.globals.borrow().values().cloned());
         // private field の値と private field 初期化子も生かす。
         for elems in self.private_elements.values() {
-            roots.extend(elems.values().map(|e| match e {
-                PrivateElement::Field(v) => v.clone(),
+            roots.extend(elems.values().flat_map(|e| match e {
+                PrivateElement::Field(v) | PrivateElement::Method(v) => vec![v.clone()],
+                PrivateElement::Accessor { get, set } => {
+                    get.iter().chain(set.iter()).cloned().collect()
+                }
             }));
         }
         for fns in self.func_private_fields.values() {
             roots.extend(fns.iter().map(|(_, f)| f.clone()));
+        }
+        for elems in self.func_private_methods.values() {
+            roots.extend(elems.iter().flat_map(|(_, e)| match e {
+                PrivateElement::Field(v) | PrivateElement::Method(v) => vec![v.clone()],
+                PrivateElement::Accessor { get, set } => {
+                    get.iter().chain(set.iter()).cloned().collect()
+                }
+            }));
         }
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
@@ -4767,11 +4902,13 @@ impl<H: Host> Vm<H> {
         let dead_funcs: Vec<u32> = self
             .func_private_fields
             .keys()
+            .chain(self.func_private_methods.keys())
             .filter(|i| !self.heap.is_live_func(**i))
             .copied()
             .collect();
         for i in dead_funcs {
             self.func_private_fields.remove(&i);
+            self.func_private_methods.remove(&i);
         }
         self.heap.reset_alloc_count();
     }
@@ -7052,6 +7189,180 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["3 1"]);
+    }
+
+    #[test]
+    fn private_method_call() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #m() { return 42; } run() { return this.#m(); } }",
+            "console.log(new C().run());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn private_accessor_merge() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #v = 1;",
+            "  get #x() { return this.#v; }",
+            "  set #x(v) { this.#v = v; }",
+            "  get() { return this.#x; }",
+            "  set(v) { this.#x = v; }",
+            "}",
+            "const c = new C();",
+            "const before = c.get();",
+            "c.set(9);",
+            "console.log(before, c.get());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 9"]);
+    }
+
+    #[test]
+    fn private_method_brand_isolation() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class A { #m() { return 1; } call(o) { return o.#m(); } }",
+            "class B { #m() { return 2; } }",
+            "const a = new A(); const b = new B();",
+            "let caught = null;",
+            "try { a.call(b); } catch (e) { caught = e; }",
+            "console.log(caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true TypeError"]);
+    }
+
+    #[test]
+    fn private_method_identity_shared() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #m() { return 7; }",
+            "  same(a, b) { return a.#m === b.#m; }",
+            "  callOn(o) { return o.#m(); }",
+            "}",
+            "const a = new C(); const b = new C();",
+            "console.log(a.same(a, b), a.callOn(b));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true 7"]);
+    }
+
+    #[test]
+    fn private_method_is_not_a_public_property() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #m() { return 1; } }",
+            "const c = new C();",
+            "console.log(c.m === undefined, Object.keys(c).includes('m'));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false"]);
+    }
+
+    #[test]
+    fn private_method_write_throws_type_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #m() { return 1; } write() { this.#m = 5; } }",
+            "let caught = null;",
+            "try { new C().write(); } catch (e) { caught = e; }",
+            "console.log(caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true TypeError"]);
+    }
+
+    #[test]
+    fn private_accessor_missing_setter_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #n = 1;",
+            "  get #v() { return this.#n; }",
+            "  read() { return this.#v; }",
+            "  write() { this.#v = 2; }",
+            "}",
+            "let caught = null;",
+            "try { new C().write(); } catch (e) { caught = e; }",
+            "console.log(new C().read(), caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 true TypeError"]);
+    }
+
+    #[test]
+    fn private_method_from_field_initializer() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #m() { return 3; } v = this.#m(); }",
+            "console.log(new C().v);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn private_method_super_property() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { hello() { return 'base'; } }",
+            "class D extends Base {",
+            "  #m() { return super.hello() + ':d'; }",
+            "  run() { return this.#m(); }",
+            "}",
+            "console.log(new D().run());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["base:d"]);
+    }
+
+    #[test]
+    fn public_getter_this_is_receiver() {
+        // prototype 上の getter でも this はアクセス元オブジェクト。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const proto = { get x() { return this.v; } };",
+            "const o = { __proto__: proto, v: 3 };",
+            "console.log(o.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3"]);
+    }
+
+    #[test]
+    fn private_getter_returning_private_method() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  *#m(a) { yield a; }",
+            "  get method() { return this.#m; }",
+            "}",
+            "const g = new C().method(1);",
+            "console.log(g.next().value);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn private_generator_method_uses_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #v = 5;",
+            "  *#gen() { yield this.#v; }",
+            "  run() { return this.#gen(); }",
+            "}",
+            "console.log(new C().run().next().value);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
     }
 
     #[test]
