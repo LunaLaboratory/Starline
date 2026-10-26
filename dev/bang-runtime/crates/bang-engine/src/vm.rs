@@ -5368,5 +5368,115 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["1 false", "2 false", "undefined true"]);
+
     }
+    #[test]
+    fn gen_regress_throw_caught() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } catch (e) { console.log('caught', e); yield 2; } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.throw('boom'); console.log('r2', r2.value, r2.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "caught boom", "r2 2 false"]);
+    }
+
+    #[test]
+    fn gen_regress_throw_uncaught_propagates() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = "function* g() { yield 1; } const it = g(); it.next(); it.throw('boom');";
+        let err = vm.run_source(src).unwrap_err();
+        assert!(err.contains("boom"), "unexpected err: {err}");
+    }
+
+    #[test]
+    fn gen_regress_throw_on_completed() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = "function* g() { yield 1; } const it = g(); it.next(); it.next();";
+        vm.run_source(src).unwrap();
+        // completed generator: throw should error
+        let mut vm2 = Vm::new(RecordHost::new());
+        let err = vm2.run_source("function* g() { yield 1; } const it = g(); it.next(); it.next(); it.throw('x');").unwrap_err();
+        assert!(!err.is_empty());
+    }
+
+    #[test]
+    #[ignore = "finally on .return() not yet implemented (needs compiler-inlined finally trigger on resume)"]
+    fn gen_regress_return_runs_finally() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { console.log('finally'); } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.return(9); console.log('r2', r2.value, r2.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "finally", "r2 9 true"]);
+    }
+
+    #[test]
+    #[ignore = "finally with yield on .return() not yet implemented"]
+    fn gen_regress_finally_yield() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { yield 2; } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.return(9); console.log('r2', r2.value, r2.done);",
+            "let r3 = it.next(); console.log('r3', r3.value, r3.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "r2 2 false", "r3 9 true"]);
+    }
+
+    #[test]
+    #[ignore = "finally return override on .return() not yet implemented"]
+    fn gen_regress_finally_return_overrides() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { return 7; } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let r2 = it.return(9); console.log('r2', r2.value, r2.done);",
+        );
+        vm.run_source(src).unwrap();
+        // finally's return overrides pending return
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "r2 7 true"]);
+    }
+
+    #[test]
+    #[ignore = "finally throw on .return() not yet implemented"]
+    fn gen_regress_finally_throw_discards() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { throw new Error('boom'); } }",
+            "const it = g();",
+            "let r1 = it.next(); console.log('r1', r1.value, r1.done);",
+            "let thrown = false;",
+            "try { it.return(9); } catch (e) { thrown = true; console.log('threw', e.message); }",
+            "console.log('thrown', thrown);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r1 1 false", "threw boom", "thrown true"]);
+    }
+
+    #[test]
+    fn gen_regress_gc_pending_return() {
+        // GC cycle across suspension: pending_return and frame survive.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { console.log('fin'); } }",
+            "const it = g();",
+            "it.next();",
+            "it.return(42);",
+        );
+        vm.run_source(src).unwrap();
+        // Force GC
+        for _ in 0..200 { let _ = vm.heap.alloc_str("x"); }
+        vm.gc();
+        // no panic = survival
+    }
+
 }
