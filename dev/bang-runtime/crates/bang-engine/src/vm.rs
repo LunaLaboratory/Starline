@@ -48,6 +48,9 @@ pub enum Op {
     /// static フィールドを定義: [ctor, key, init_fn] -> [ctor]。
     /// init_fn を this=ctor で呼び、ctor に own data property を定義する。
     DefineStaticField,
+    /// static block を実行: [ctor, block_fn] -> [ctor]。
+    /// block_fn を this=ctor で呼ぶ。例外はそのまま伝播。
+    RunStaticBlock,
     JumpIfUndefined(usize),
     GetProp(String),
     /// メソッド呼出用のプロパティ取得: [obj] → [obj, method] (receiver を残す)。
@@ -963,6 +966,13 @@ impl<H: Host> Vm<H> {
                     if let Value::Func(i) = &ctor {
                         self.func_props.entry(*i).or_default().insert(key_str, val);
                     }
+                    self.stack.push(ctor);
+                }
+                Op::RunStaticBlock => {
+                    let block_fn = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    // block を this=ctor で実行する。例外は伝播。
+                    self.sync_call_value(block_fn, ctor.clone(), Vec::new())?;
                     self.stack.push(ctor);
                 }
                 Op::GetIndex => {
@@ -5686,5 +5696,47 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_static_block_source_order() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let log = [];",
+            "const C = class {",
+            "  static a = (log.push('a'), 1);",
+            "  static { log.push('b'); this.x = 2; }",
+            "  static c = (log.push('c'), this.x + 1);",
+            "};",
+            "console.log(log.join(','), C.x, C.c);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["a,b,c 2 3"]);
+    }
+
+    #[test]
+    fn class_static_block_this_is_ctor() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let ok = false;",
+            "const C = class { static { ok = this; } };",
+            "console.log(ok === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_static_block_exception_abrupts() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let caught = null; let reached = false;",
+            "try {",
+            "  const D = class { static { throw 'boom'; } static x = (reached = true); };",
+            "} catch (e) { caught = e; }",
+            "console.log(caught === 'boom', reached);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false"]);
     }
 }

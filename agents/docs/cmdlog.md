@@ -628,3 +628,10 @@
 - compiler.rs: static field registration (DefineStaticField)
 - vm.rs: Op::DefineStaticField (init_fn called with this=ctor, func_props insert)
 - verify: cargo 192 passed + 4 ignored, clippy 14, Test262 1107/128/485
+
+## 2026/10/27/(utc+9)/04/00/00 [kuro](agents/list/kuro.md)
+- ast.rs: StaticElement { Field, Block } 追加
+- parser.rs: static field/block を source order で static_elements に収集
+- compiler.rs: static_elements を順次実行、block は inline (this=C を store/restore)
+- vm.rs: Op::RunStaticBlock (未使用、予備)
+- verify: cargo 195 passed + 4 ignored, clippy 14, Test262 1107/128/485

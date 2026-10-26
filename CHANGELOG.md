@@ -231,3 +231,5 @@ not-09: add Notion formula engine research report
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6B ClassExpression heritage縲・erived.prototype.__proto__ = Base.prototype縲５est262 1107/128/485 邯ｭ謖√…argo 182 green縲…lippy 14縲・
 
 - 2026/10/27: [kuro](agents/list/kuro.md) Phase 6E1 static fields。DefineOwnDataProperty 相当、computed key 1回、this=C、inherited setter bypass。Test262 1107/128/485 維持、cargo 192 passed + 4 ignored、clippy 14。
+
+- 2026/10/27: [kuro](agents/list/kuro.md) Phase 6E2 static blocks。StaticElement で source order 維持、inline 実行 (this=C)、例外 abrupt 伝播。Test262 1107/128/485 維持、cargo 195 passed + 4 ignored、clippy 14。
