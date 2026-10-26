@@ -1604,3 +1604,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/10/27/(utc)/04/00/00 [kuro](agents/list/kuro.md)
 - Phase 6E2 static blocks 実装完了。StaticElement (Field/Block) で source order 維持、block は inline 実行 (this=C)、例外は class evaluation を abrupt 中断。
 - Test262 1107/128/485 維持、cargo 195 passed + 4 ignored、clippy 14。
+
+## 2026/10/27/(utc)/05/00/00 [kuro](agents/list/kuro.md)
+- Phase 6F1 super property access 実装完了。`Expr::Super`/`Expr::SuperCall`、parser の super 検出、VM に func_home / Frame.home_object と SuperGet/Set/Compound 系 Op、compiler に super 分岐。
+- receiver は this を維持するため inherited getter/setter が derived instance を見る。computed key は 1 回評価。super.foo / super[expr] の読み書き、compound/update、static、object literal メソッドまで動作。
+- メソッド定義を Op::DefineMethod に変更し、DefineOwnProperty + home 設定を行う (継承 setter を bypass、別オブジェクトへの代入で home が上書きされない)。
+- 未対応: `super()` (6F2)、static block 内 super、arrow 内 super、基底 constructor 内 super。test/language/expressions/super は ClassDeclaration と super() 待ちで 1 pass のまま。
+- Test262 1107/128/485 維持、cargo 207 passed + 4 ignored、clippy は base と同数 (新規なし)。

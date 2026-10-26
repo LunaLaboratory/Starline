@@ -876,6 +876,10 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                     None => return Err("スプレッド等の引数は未対応".into()),
                 }
             }
+            // super(...) は derived constructor の特別扱い。
+            if matches!(c.callee, oxc_ast::ast::Expression::Super(_)) {
+                return Ok(Expr::SuperCall { args });
+            }
             let callee = Box::new(convert_expr(&c.callee)?);
             if c.optional {
                 Ok(Expr::OptionalCall { callee, args })
@@ -883,6 +887,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 Ok(Expr::Call { callee, args })
             }
         }
+        Expression::Super(_) => Ok(Expr::Super),
         Expression::NewExpression(n) => {
             let mut args = Vec::new();
             for a in &n.arguments {
