@@ -218,3 +218,9 @@ not-09: add Notion formula engine research report
 - 2026/10/26: [hotaru](agents/list/hotaru.md) Target 3 integration (A+B). cargo 182 green, clippy 14 (no new), Test262 1069/166/485.
 - 2026/10/26: [yuzuki](agents/list/yuzuki.md)(v1) Getter/Setter detailed design (design-only). agents/docs/getter-setter-design.md + agents/docs/getter-setter-test-plan.md (57 cases). No engine source changed. worktree fix/getter-setter.
 - 2026/10/26: [shiori](agents/list/shiori.md)(v1) Bang! ClassExpression 失敗分析: 8件を分類、根本原因 (oxc->Bang 変換未対応) と修正設計 (AST/Parser/Compiler/VM) を agents/docs/class-expr-analysis.md に記録。エンジンソース未変更。
+
+## 2026/10/26 fix/property-descriptors
+- feat: cache iterator next method in for-of (iterator-next-reference, close-non-throw).
+- feat: support rest to property setter targets (obj-rest-to-property-with-setter).
+- parser: object rest targets may be member expressions.
+
