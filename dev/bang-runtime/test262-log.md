@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/27/21:41
+- 実行日時: 2026/10/27/22:08
 - 対象ディレクトリ: test/language/statements/class
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -129,7 +129,6 @@
 - FAIL test/language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js: bang error: super はメソッド内でのみ使用可能
 - FAIL test/language/statements/class/elements/private-setter-visible-to-direct-eval-on-initializer.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'v')
 - FAIL test/language/statements/class/elements/private-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
-- FAIL test/language/statements/class/elements/nested-indirect-eval-contains-arguments.js: bang error: assert.sameValue failed:  !== 1 ()
 - FAIL test/language/statements/class/elements/private-static-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
 - FAIL test/language/statements/class/elements/regular-definitions-static-private-methods-with-fields.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL test/language/statements/class/elements/private-getter-is-not-clobbered-by-computed-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
@@ -246,8 +245,8 @@
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
 - FAIL test/language/statements/class/scope-static-gen-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
-| pass | 1787 |
-| fail | 238 |
+| pass | 1788 |
+| fail | 237 |
 | skip | 2342 (throws=843 harness=773 flag=726) |
 
 ## 失敗詳細
