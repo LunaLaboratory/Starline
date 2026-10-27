@@ -181,31 +181,37 @@ fn private_kind_add(
 ) -> Result<(), String> {
     match kinds
         .iter_mut()
-        .find(|(n, st, _)| *n == name && *st == is_static)
+        .find(|(n, _, _)| *n == name)
     {
         None => {
             kinds.push((name.to_string(), is_static, kind));
             Ok(())
         }
-        Some((_, _, existing)) => match (*existing, kind) {
-            (
-                PrivKind::Accessor { get: g, set: s },
-                PrivKind::Accessor {
-                    get: ng,
-                    set: ns,
-                },
-            ) => {
-                if (ng && g) || (ns && s) {
-                    return Err(format!("重複した private name: #{name}"));
-                }
-                *existing = PrivKind::Accessor {
-                    get: g || ng,
-                    set: s || ns,
-                };
-                Ok(())
+        Some((_, existing_static, existing)) => {
+            // 同名 private name で instance/static が異なる場合は SyntaxError 相当。
+            if *existing_static != is_static {
+                return Err(format!("重複した private name: #{name}"));
             }
-            _ => Err(format!("重複した private name: #{name}")),
-        },
+            match (*existing, kind) {
+                (
+                    PrivKind::Accessor { get: g, set: s },
+                    PrivKind::Accessor {
+                        get: ng,
+                        set: ns,
+                    },
+                ) => {
+                    if (ng && g) || (ns && s) {
+                        return Err(format!("重複した private name: #{name}"));
+                    }
+                    *existing = PrivKind::Accessor {
+                        get: g || ng,
+                        set: s || ns,
+                    };
+                    Ok(())
+                }
+                _ => Err(format!("重複した private name: #{name}")),
+            }
+        }
     }
 }
 
