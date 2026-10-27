@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/27/20:54
+- 実行日時: 2026/10/27/21:41
 - 対象ディレクトリ: test/language/statements/class
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -8,7 +8,7 @@
 
 | 結果 | 件数 |
 |------|------|
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(54)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-generator-function-declaration.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
 - FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-call-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
 - FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-parenthesized-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
@@ -24,24 +24,17 @@
 - FAIL test/language/statements/class/gen-method/forbidden-ext/b1/cls-decl-gen-meth-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
 - FAIL test/language/statements/class/scope-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(50)
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(48)
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(48)
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-async-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
 - FAIL test/language/statements/class/scope-static-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
 - FAIL test/language/statements/class/scope-static-setter-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
 - FAIL test/language/statements/class/static-init-expr-new-target.js: bang error: 未対応の式: NewTarget(NewTarget { span: Span { start: 579, end: 589 }, node_id: Cell { value: NodeId(0) } })
 - FAIL test/language/statements/class/accessor-name-static/literal-numeric-non-canonical.js: bang error: assert.sameValue failed: undefined !== get string ()
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
 - FAIL test/language/statements/class/accessor-name-inst/literal-numeric-non-canonical.js: bang error: assert.sameValue failed: undefined !== get string ()
 - FAIL test/language/statements/class/name-binding/expression.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
 - FAIL test/language/statements/class/method/dflt-params-trailing-comma.js: bang error: assert.sameValue failed: 2 !== 1 (length is properly set)
@@ -53,19 +46,16 @@
 - FAIL test/language/statements/class/scope-static-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/class/scope-gen-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/class/scope-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(48)
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(48)
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-generator-function-declaration.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
 - FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(58)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/static-init-scope-lex-derived.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(56)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-generator-function-declaration.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
 - FAIL test/language/statements/class/static-init-scope-lex-close.js: bang error: assert.sameValue failed: first block !== outer scope ()
 - FAIL test/language/statements/class/subclass-builtins/subclass-Uint16Array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint16Array is not defined
 - FAIL test/language/statements/class/subclass-builtins/subclass-Set.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
@@ -98,19 +88,19 @@
 - FAIL test/language/statements/class/static-init-scope-var-open.js: bang error: assert.sameValue failed: second block !== outer scope ()
 - FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
 - FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
 - FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
 - FAIL test/language/statements/class/static-init-scope-private.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-async-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(50)
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-generator-function-declaration.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/scope-setter-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/class/static-init-scope-var-close.js: bang error: assert.sameValue failed: first block !== outer scope ()
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(50)
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
-- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/class-name-ident-await.js: bang error: Cannot use `await` as an identifier in an async context
 - FAIL test/language/statements/class/definition/numeric-property-names.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`)
 - FAIL test/language/statements/class/definition/methods.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`)
@@ -187,8 +177,7 @@
 - FAIL test/language/statements/class/elements/wrapped-in-sc-private-names.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL test/language/statements/class/elements/fields-asi-2.js: bang error: assert.sameValue failed: undefined !== o ()
 - FAIL test/language/statements/class/scope-static-setter-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(58)
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
 - FAIL test/language/statements/class/class-name-ident-await-escaped.js: bang error: Cannot use `await` as an identifier in an async context
 - FAIL test/language/statements/class/static-init-scope-lex-open.js: bang error: assert.sameValue failed: second block !== outer scope ()
@@ -249,17 +238,16 @@
 - FAIL test/language/statements/class/method-static/forbidden-ext/b2/cls-decl-meth-static-forbidden-ext-indirect-access-own-prop-caller-get.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 - FAIL test/language/statements/class/method-static/forbidden-ext/b1/cls-decl-meth-static-forbidden-ext-direct-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/class/method-static/forbidden-ext/b1/cls-decl-meth-static-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(50)
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-async-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/scope-gen-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
-- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(58)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-async-arrow-function-expression.js: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
 - FAIL test/language/statements/class/static-init-super-property.js: bang error: super はメソッド内でのみ使用可能
 - FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
 - FAIL test/language/statements/class/scope-static-gen-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
-- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
-| pass | 1775 |
-| fail | 250 |
+| pass | 1787 |
+| fail | 238 |
 | skip | 2342 (throws=843 harness=773 flag=726) |
 
 ## 失敗詳細
