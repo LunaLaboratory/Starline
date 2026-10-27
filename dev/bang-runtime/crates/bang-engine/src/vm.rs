@@ -70,6 +70,8 @@ pub enum Op {
     MarkDerivedCtor(bool),
     /// `super(...)`: [args..] -> []。base の Construct を起動する。
     SuperCall(usize),
+    /// `super(...spread)` 用: [args_arr] -> []。
+    SuperCallArray,
     /// `super(...)` の続き: [this] -> [this]。this 束縛と instance fields 初期化。
     SuperCallEnd,
     /// class constructor の [[HomeObject]] を自身の prototype にする: [func] -> [func]。
@@ -107,6 +109,12 @@ pub enum Op {
     GetMethodIndex,
     /// メソッド呼出: [obj, method, args...] を pop し this=obj で呼ぶ。
     CallMethod(usize),
+    /// 呼出 (args は配列): [callee, args_arr] -> []。
+    CallArray,
+    /// メソッド呼出 (args は配列): [obj, method, args_arr] -> []。
+    CallMethodArray,
+    /// `new` (args は配列): [callee, args_arr] -> []。
+    NewWithArgsArray,
     /// 完了値の記録: スタック先頭を pop して完了値にする (式文・代入文用)。
     SetCompletion,
     /// 完了値を空にする (if/switch/ループ/try の入口)。
@@ -1213,6 +1221,27 @@ impl<H: Host> Vm<H> {
                         continue;
                     }
                 }
+                Op::SuperCallArray => {
+                    let arr = self.stack.pop().ok_or("スタック不足")?;
+                    let args = self.heap.as_array(&arr).unwrap_or_default();
+                    let fi = self.frames.len() - 1;
+                    let cur = self.frames[fi].construct_this.clone();
+                    let (base, new_target) = match cur {
+                        ConstructThis::Derived { base, new_target, this: None, .. } => (base, new_target),
+                        ConstructThis::Derived { this: Some(_), .. } => {
+                            self.throw_error("ReferenceError", "Super constructor may only be called once")?;
+                            continue;
+                        }
+                        _ => {
+                            self.throw_error("ReferenceError", "super() is only allowed in a derived constructor")?;
+                            continue;
+                        }
+                    };
+                    self.do_new_with(base, args, Some(new_target))?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                }
                 Op::SuperCallEnd => {
                     // base コンストラクタの結果 (= derived の this)。
                     let this_obj = self.stack.pop().ok_or("スタック不足")?;
@@ -1484,6 +1513,31 @@ impl<H: Host> Vm<H> {
                         }
                         other => self.do_call_with_this(other, this, args)?,
                     }
+                }
+                Op::CallArray => {
+                    let args_arr = self.stack.pop().ok_or("スタック不足")?;
+                    let callee = self.stack.pop().ok_or("スタック不足")?;
+                    let args = self.heap.as_array(&args_arr).unwrap_or_default();
+                    self.do_call(callee, args)?;
+                }
+                Op::CallMethodArray => {
+                    let args_arr = self.stack.pop().ok_or("スタック不足")?;
+                    let callee = self.stack.pop().ok_or("スタック不足")?;
+                    let this = self.stack.pop().ok_or("スタック不足")?;
+                    let args = self.heap.as_array(&args_arr).unwrap_or_default();
+                    match callee {
+                        Value::Method(b, recv) => self.invoke_method(b, *recv, args)?,
+                        Value::Builtin(b) if b.needs_receiver() => {
+                            self.invoke_method(b, this, args)?
+                        }
+                        other => self.do_call_with_this(other, this, args)?,
+                    }
+                }
+                Op::NewWithArgsArray => {
+                    let args_arr = self.stack.pop().ok_or("スタック不足")?;
+                    let callee = self.stack.pop().ok_or("スタック不足")?;
+                    let args = self.heap.as_array(&args_arr).unwrap_or_default();
+                    self.do_new(callee, args)?;
                 }
                 Op::SetCompletion => {
                     let v = self.stack.pop().ok_or("スタック不足")?;

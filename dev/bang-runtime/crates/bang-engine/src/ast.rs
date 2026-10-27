@@ -260,6 +260,8 @@ pub enum Expr {
     SuperCall {
         args: Vec<Expr>,
     },
+    /// spread 式 `...expr` (呼出引数・配列・オブジェクトで使う)。
+    Spread(Box<Expr>),
     Call {
         callee: Box<Expr>,
         args: Vec<Expr>,
