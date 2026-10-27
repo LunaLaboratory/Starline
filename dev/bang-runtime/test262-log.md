@@ -1,138 +1,266 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/27/20:17
-- 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
+- 実行日時: 2026/10/27/20:54
+- 対象ディレクトリ: test/language/statements/class
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
 - skip: assert.throws 使用・module/async フラグ
 
 | 結果 | 件数 |
 |------|------|
-- FAIL test/language/statements/block/scope-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/block/scope-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
-- FAIL test/language/statements/break/S12.8_A7.js: bang error: 未定義のラベル: LABEL1
-- FAIL test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js: bang error: assert.sameValue failed: 1 !== 10 (The value of `count` is `10`)
-- FAIL test/language/statements/continue/S12.7_A7.js: bang error: 未定義のラベル: LABEL1
-- FAIL test/language/statements/if/S12.5_A1.2_T1.js: bang error: 捕捉されなかった例外: Test262Error: #2: new false in expression is evaluated to true 
-- FAIL test/language/statements/if/S12.5_A1.2_T2.js: bang error: 捕捉されなかった例外: Test262Error: #5.1: new false in expression is evaluated to true 
-- FAIL(negative expected) test/language/statements/switch/scope-lex-async-function.js
-- FAIL(negative expected) test/language/statements/switch/scope-lex-generator.js
-- FAIL(negative expected) test/language/statements/switch/scope-lex-class.js
-- FAIL(negative expected) test/language/statements/switch/scope-lex-async-generator.js
-- FAIL test/language/statements/switch/S12.11_A1_T2.js: bang error: 捕捉されなかった例外: Test262Error: #3: SwitchTest(2) === 32. Actual:  SwitchTest(2) ===56
-- FAIL test/language/statements/switch/scope-lex-close-case.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/scope-lex-close-dflt.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL(negative expected) test/language/statements/switch/scope-lex-const.js
-- FAIL test/language/statements/switch/scope-lex-open-dflt.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/scope-lex-open-case.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/switch/S12.11_A1_T4.js: bang error: 捕捉されなかった例外: ReferenceError: parseInt is not defined
-- FAIL test/language/statements/while/S12.6.2_A2.js: bang error: 捕捉されなかった例外: ReferenceError: __in__while is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T3.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T2.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T4.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
-- FAIL test/language/statements/while/S12.6.2_A7.js: bang error: 捕捉されなかった例外: Test262Error: #1: The "while" statement is evaluated as described in the Standard
-- FAIL test/language/statements/while/S12.6.2_A10.js: bang error: 捕捉されなかった例外: ReferenceError: f is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T5.js: bang error: 捕捉されなかった例外: Test262Error: This code should be unreacheable
-- FAIL test/language/statements/while/S12.6.2_A9.js: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
-- FAIL test/language/statements/try/S12.14_A13_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: "finally" block must be evaluated
-- FAIL test/language/statements/try/scope-catch-block-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/try/S12.14_A7_T1.js: bang error: 捕捉されなかった例外: ex1
-- FAIL test/language/statements/try/S12.14_A7_T3.js: bang error: 捕捉されなかった例外: ex1
-- FAIL test/language/statements/try/completion-values-fn-finally-return.js: bang error: assert.sameValue failed: try !== finally (1: try Return, catch Return, finally Return; Completion: finally)
-- FAIL test/language/statements/try/scope-catch-param-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
-- FAIL test/language/statements/try/S12.14_A7_T2.js: bang error: 捕捉されなかった例外: ex3
-- FAIL test/language/statements/try/12.14-7.js: bang error: assert failed: e instanceof ReferenceError
-- FAIL test/language/statements/try/scope-catch-block-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
-- FAIL test/language/statements/try/S12.14_A14.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 904, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 909, end: 914 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "myObj" }), body: BlockStatement(BlockStatement { span: Span { start: 915, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ThrowStatement(ThrowStatement { span: Span { start: 921, end: 932 }, node_id: Cell { value: NodeId(0) }, argument: StringLiteral(StringLiteral { span: Span { start: 927, end: 931 }, node_id: Cell { value: NodeId(0) }, lone_surrogates: false, value: "ex", raw: Some("\"ex\"") }) })]) }) })
-- FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/try/completion-values.js: bang error: assert.sameValue failed: undefined !== 42 ()
-- FAIL test/language/statements/try/S12.14_A17.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: Don`t must be exception
-- FAIL test/language/statements/try/S12.14_A4.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: Exception has DontDelete property
-- FAIL test/language/statements/try/scope-catch-param-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/try/S12.14_A13_T3.js: bang error: 捕捉されなかった例外: Test262Error: #1.4: "finally" block must be evaluated
-- FAIL test/language/statements/for-of/map-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/array-contract.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/for-of/map-expand-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/generator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `return` statement)
-- FAIL test/language/statements/for-of/iterator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `throw` statement)
-- FAIL test/language/statements/for-of/iterator-next-result-done-attr.js: bang error: assert.sameValue failed: 1 !== 0 ()
-- FAIL test/language/statements/for-of/uint8array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8Array is not defined
-- FAIL test/language/statements/for-of/uint16array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint16Array is not defined
-- FAIL test/language/statements/for-of/int8array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Int8Array is not defined
-- FAIL test/language/statements/for-of/scope-body-lex-boundary.js: bang error: assert.sameValue failed: second !== first ()
-- FAIL test/language/statements/for-of/set-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/head-let-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
-- FAIL test/language/statements/for-of/iterator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `continue` statement)
-- FAIL test/language/statements/for-of/continue-from-finally.js: bang error: assert.sameValue failed: 4 !== 2 ()
-- FAIL test/language/statements/for-of/uint8clampedarray.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8ClampedArray is not defined
-- FAIL test/language/statements/for-of/map-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/continue-label-from-finally.js: bang error: 未定義のラベル: outer
-- FAIL test/language/statements/for-of/float64array.js: bang error: 捕捉されなかった例外: ReferenceError: Float64Array is not defined
-- FAIL test/language/statements/for-of/int32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Int32Array is not defined
-- FAIL test/language/statements/for-of/set-contract-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/head-using-fresh-binding-per-iteration.js: bang error: 未対応の変数種別
-- FAIL test/language/statements/for-of/uint16array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint16Array is not defined
-- FAIL test/language/statements/for-of/set-expand-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/head-let-destructuring.js: bang error: assert.sameValue failed: number !== undefined (binding is block-scoped)
-- FAIL test/language/statements/for-of/int8array.js: bang error: 捕捉されなかった例外: ReferenceError: Int8Array is not defined
-- FAIL test/language/statements/for-of/cptn-decl-abrupt-empty.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/uint8clampedarray-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8ClampedArray is not defined
-- FAIL test/language/statements/for-of/iterator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `return` statement)
-- FAIL test/language/statements/for-of/uint32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint32Array is not defined
-- FAIL test/language/statements/for-of/cptn-expr-abrupt-empty.js: bang error: スタック不足
-- FAIL test/language/statements/for-of/float32array.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
-- FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
-- FAIL test/language/statements/for-of/head-const-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
-- FAIL test/language/statements/for-of/int32array.js: bang error: 捕捉されなかった例外: ReferenceError: Int32Array is not defined
-- FAIL test/language/statements/for-of/int16array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Int16Array is not defined
-- FAIL test/language/statements/for-of/Array.prototype.Symbol.iterator.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/generator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `continue` statement)
-- FAIL test/language/statements/for-of/scope-body-lex-close.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/for-of/set-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/string-astral-truncated.js: bang error: assert.sameValue failed: � !== �d801 ()
-- FAIL test/language/statements/for-of/head-var-bound-names-in-stmt.js: bang error: assert.sameValue failed: undefined !== 99 ()
-- FAIL test/language/statements/for-of/Array.prototype.keys.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/uint32array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint32Array is not defined
-- FAIL test/language/statements/for-of/dstr/var-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/for-of/dstr/const-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/for-of/dstr/obj-empty-symbol.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
-- FAIL test/language/statements/for-of/dstr/obj-rest-symbol-val.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
-- FAIL test/language/statements/for-of/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
-- FAIL test/language/statements/for-of/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/statements/for-of/dstr/let-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
-- FAIL test/language/statements/for-of/map.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/float64array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Float64Array is not defined
-- FAIL test/language/statements/for-of/set.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/int16array.js: bang error: 捕捉されなかった例外: ReferenceError: Int16Array is not defined
-- FAIL test/language/statements/for-of/uint8array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8Array is not defined
-- FAIL test/language/statements/for-of/Array.prototype.entries.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
-- FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `break` statement)
-- FAIL test/language/statements/for-of/break-label-from-finally.js: bang error: 未定義のラベル: outer
-- FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `throw` statement)
-- FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
-- FAIL test/language/statements/for-of/array-expand.js: bang error: assert.sameValue failed: 1 !== 2 ()
-- FAIL test/language/statements/for-of/iterator-as-proxy.js: bang error: 捕捉されなかった例外: ReferenceError: Proxy is not defined
-- FAIL test/language/statements/for-of/arguments-mapped-aliasing.js: bang error: assert.sameValue failed: 2 !== 3 (argument at index 1)
-- FAIL test/language/expressions/assignment/S11.13.1_A7_T4.js: bang error: プロパティキーが不正: Obj(37)
-- FAIL test/language/expressions/assignment/8.12.5-3-b_1.js: bang error: 列挙不可: Undefined
-- FAIL test/language/expressions/assignment/S11.13.1_A5_T3.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 667, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 673, end: 683 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "outerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 685, end: 748 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([WithStatement(WithStatement { span: Span { start: 689, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 695, end: 705 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), body: BlockStatement(BlockStatement { span: Span { start: 707, end: 746 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 713, end: 742 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 713, end: 741 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 713, end: 714 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 717, end: 741 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 718, end: 740 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([UnaryExpression(UnaryExpression { span: Span { start: 718, end: 737 }, node_id: Cell { value: NodeId(0) }, operator: Delete, argument: StaticMemberExpression(StaticMemberExpression { span: Span { start: 725, end: 737 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 725, end: 735 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "innerScope" }), property: IdentifierName { span: Span { start: 736, end: 737 }, node_id: Cell { value: NodeId(0) }, name: "x" } }) }), NumericLiteral(NumericLiteral { span: Span { start: 739, end: 740 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 })]) }) }) }) })]) }) })]) }) })
-- FAIL test/language/expressions/assignment/11.13.1-4-1.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
-- FAIL test/language/expressions/assignment/S11.13.1_A6_T3.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 603, end: 647 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 609, end: 614 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), body: BlockStatement(BlockStatement { span: Span { start: 616, end: 647 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 622, end: 643 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 622, end: 642 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 622, end: 623 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 626, end: 642 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 627, end: 641 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([AssignmentExpression(AssignmentExpression { span: Span { start: 627, end: 638 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: StaticMemberExpression(StaticMemberExpression { span: Span { start: 627, end: 634 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 627, end: 632 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), property: IdentifierName { span: Span { start: 633, end: 634 }, node_id: Cell { value: NodeId(0) }, name: "x" } }), right: NumericLiteral(NumericLiteral { span: Span { start: 637, end: 638 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 }) }), NumericLiteral(NumericLiteral { span: Span { start: 640, end: 641 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("1"), value: 1.0 })]) }) }) }) })]) }) })
-- FAIL test/language/expressions/assignment/S11.13.1_A5_T2.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 648, end: 691 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 654, end: 659 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), body: BlockStatement(BlockStatement { span: Span { start: 661, end: 691 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 665, end: 689 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 665, end: 688 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 665, end: 666 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 669, end: 688 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 670, end: 687 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([UnaryExpression(UnaryExpression { span: Span { start: 670, end: 684 }, node_id: Cell { value: NodeId(0) }, operator: Delete, argument: StaticMemberExpression(StaticMemberExpression { span: Span { start: 677, end: 684 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 677, end: 682 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), property: IdentifierName { span: Span { start: 683, end: 684 }, node_id: Cell { value: NodeId(0) }, name: "x" } }) }), NumericLiteral(NumericLiteral { span: Span { start: 686, end: 687 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 })]) }) }) }) })]) }) })
-- FAIL test/language/expressions/assignment/S11.13.1_A5_T1.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 682, end: 729 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 688, end: 693 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), body: BlockStatement(BlockStatement { span: Span { start: 695, end: 729 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ExpressionStatement(ExpressionStatement { span: Span { start: 701, end: 725 }, node_id: Cell { value: NodeId(0) }, expression: AssignmentExpression(AssignmentExpression { span: Span { start: 701, end: 724 }, node_id: Cell { value: NodeId(0) }, operator: Assign, left: AssignmentTargetIdentifier(IdentifierReference { span: Span { start: 701, end: 702 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "x" }), right: ParenthesizedExpression(ParenthesizedExpression { span: Span { start: 705, end: 724 }, node_id: Cell { value: NodeId(0) }, expression: SequenceExpression(SequenceExpression { span: Span { start: 706, end: 723 }, node_id: Cell { value: NodeId(0) }, expressions: Vec([UnaryExpression(UnaryExpression { span: Span { start: 706, end: 720 }, node_id: Cell { value: NodeId(0) }, operator: Delete, argument: StaticMemberExpression(StaticMemberExpression { span: Span { start: 713, end: 720 }, node_id: Cell { value: NodeId(0) }, optional: false, object: Identifier(IdentifierReference { span: Span { start: 713, end: 718 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "scope" }), property: IdentifierName { span: Span { start: 719, end: 720 }, node_id: Cell { value: NodeId(0) }, name: "x" } }) }), NumericLiteral(NumericLiteral { span: Span { start: 722, end: 723 }, node_id: Cell { value: NodeId(0) }, base: Decimal, raw: Some("2"), value: 2.0 })]) }) }) }) })]) }) })
-- FAIL test/language/expressions/assignment/S11.13.1_A6_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1: innerX === 2. Actual: 1
-- FAIL test/language/expressions/assignment/S11.13.1_A6_T1.js: bang error: 捕捉されなかった例外: Test262Error: #1: innerX === undefined. Actual: 1
-- FAIL test/language/expressions/assignment/S8.12.4_A1.js: bang error: 捕捉されなかった例外: Test262Error: #1: __e = Math.E; Math.E = 1; Math.E === __e. Actual: 1
-- FAIL test/language/expressions/assignment/dstr/obj-empty-symbol.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
-- FAIL test/language/expressions/assignment/dstr/obj-rest-symbol-val.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
-- FAIL test/language/expressions/assignment/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
-- FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-| pass | 1113 |
-| fail | 122 |
-| skip | 485 (throws=380 harness=103 flag=2) |
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(54)
+- FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-member-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-call-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/decorator/syntax/valid/class-element-decorator-parenthesized-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/decorator/syntax/valid/decorator-parenthesized-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/decorator/syntax/valid/decorator-member-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/decorator/syntax/valid/decorator-call-expr-identifier-reference.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/scope-setter-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/gen-method/dflt-params-trailing-comma.js: bang error: assert.sameValue failed: 2 !== 1 (length is properly set)
+- FAIL test/language/statements/class/gen-method/forbidden-ext/b2/cls-decl-gen-meth-forbidden-ext-indirect-access-own-prop-caller-value.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method/forbidden-ext/b2/cls-decl-gen-meth-forbidden-ext-indirect-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method/forbidden-ext/b2/cls-decl-gen-meth-forbidden-ext-indirect-access-own-prop-caller-get.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method/forbidden-ext/b1/cls-decl-gen-meth-forbidden-ext-direct-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/gen-method/forbidden-ext/b1/cls-decl-gen-meth-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/scope-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(50)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(48)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(48)
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
+- FAIL test/language/statements/class/scope-static-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
+- FAIL test/language/statements/class/scope-static-setter-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
+- FAIL test/language/statements/class/static-init-expr-new-target.js: bang error: 未対応の式: NewTarget(NewTarget { span: Span { start: 579, end: 589 }, node_id: Cell { value: NodeId(0) } })
+- FAIL test/language/statements/class/accessor-name-static/literal-numeric-non-canonical.js: bang error: assert.sameValue failed: undefined !== get string ()
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/accessor-name-inst/literal-numeric-non-canonical.js: bang error: assert.sameValue failed: undefined !== get string ()
+- FAIL test/language/statements/class/name-binding/expression.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
+- FAIL test/language/statements/class/method/dflt-params-trailing-comma.js: bang error: assert.sameValue failed: 2 !== 1 (length is properly set)
+- FAIL test/language/statements/class/method/forbidden-ext/b2/cls-decl-meth-forbidden-ext-indirect-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method/forbidden-ext/b2/cls-decl-meth-forbidden-ext-indirect-access-own-prop-caller-get.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method/forbidden-ext/b2/cls-decl-meth-forbidden-ext-indirect-access-own-prop-caller-value.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method/forbidden-ext/b1/cls-decl-meth-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/method/forbidden-ext/b1/cls-decl-meth-forbidden-ext-direct-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/scope-static-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/scope-gen-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/scope-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(48)
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(48)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(58)
+- FAIL test/language/statements/class/static-init-scope-lex-derived.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(56)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-function-declaration.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/static-init-scope-lex-close.js: bang error: assert.sameValue failed: first block !== outer scope ()
+- FAIL test/language/statements/class/subclass-builtins/subclass-Uint16Array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint16Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Set.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Map.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Array.js: bang error: assert failed: 
+- FAIL test/language/statements/class/subclass-builtins/subclass-Int16Array.js: bang error: 捕捉されなかった例外: ReferenceError: Int16Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Function.js: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Float64Array.js: bang error: 捕捉されなかった例外: ReferenceError: Float64Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Uint8Array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-AggregateError.js: bang error: 捕捉されなかった例外: ReferenceError: AggregateError is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Boolean.js: bang error: assert failed: 
+- FAIL test/language/statements/class/subclass-builtins/subclass-Promise.js: bang error: 捕捉されなかった例外: ReferenceError: Promise is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Number.js: bang error: assert failed: 
+- FAIL test/language/statements/class/subclass-builtins/subclass-SharedArrayBuffer.js: bang error: 捕捉されなかった例外: ReferenceError: SharedArrayBuffer is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Int8Array.js: bang error: 捕捉されなかった例外: ReferenceError: Int8Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-String.js: bang error: assert failed: 
+- FAIL test/language/statements/class/subclass-builtins/subclass-DataView.js: bang error: 捕捉されなかった例外: ReferenceError: DataView is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-BigInt64Array.js: bang error: 捕捉されなかった例外: ReferenceError: BigInt64Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Uint32Array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint32Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Date.js: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Float32Array.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Int32Array.js: bang error: 捕捉されなかった例外: ReferenceError: Int32Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-RegExp.js: bang error: 捕捉されなかった例外: ReferenceError: RegExp is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-WeakMap.js: bang error: 捕捉されなかった例外: ReferenceError: WeakMap is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-WeakRef.js: bang error: 捕捉されなかった例外: ReferenceError: WeakRef is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-Uint8ClampedArray.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8ClampedArray is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-WeakSet.js: bang error: 捕捉されなかった例外: ReferenceError: WeakSet is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-BigUint64Array.js: bang error: 捕捉されなかった例外: ReferenceError: BigUint64Array is not defined
+- FAIL test/language/statements/class/subclass-builtins/subclass-ArrayBuffer.js: bang error: 捕捉されなかった例外: ReferenceError: ArrayBuffer is not defined
+- FAIL test/language/statements/class/static-init-scope-var-open.js: bang error: assert.sameValue failed: second block !== outer scope ()
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-math.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/static-init-scope-private.js: bang error: 捕捉されなかった例外: ReferenceError: C is not defined
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-logical-or.js: bang error: 未対応の代入演算子: LogicalOr
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-generator-function-declaration.js: bang error: プロパティキーが不正: Obj(50)
+- FAIL test/language/statements/class/scope-setter-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/static-init-scope-var-close.js: bang error: assert.sameValue failed: first block !== outer scope ()
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(50)
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-function-expression.js: bang error: プロパティキーが不正: Func(54)
+- FAIL test/language/statements/class/class-name-ident-await.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/definition/numeric-property-names.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`)
+- FAIL test/language/statements/class/definition/methods.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`)
+- FAIL test/language/statements/class/definition/constructor-property.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`, after executing `var desc = Object.getOwnPropertyDescriptor(C.prototype, 'constructor');`)
+- FAIL test/language/statements/class/definition/side-effects-in-extends.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/definition/class-method-returns-promise.js: bang error: 捕捉されなかった例外: ReferenceError: Promise is not defined
+- FAIL test/language/statements/class/definition/implicit-constructor.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/definition/prototype-property.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'configurable')
+- FAIL test/language/statements/class/definition/this-check-ordering.js: bang error: assert.sameValue failed: 0 !== 1 (The value of `baseCalled` is `1`)
+- FAIL test/language/statements/class/definition/basics.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/definition/accessors.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`)
+- FAIL test/language/statements/class/definition/fn-name-static-precedence.js: bang error: assert.sameValue failed: string !== function ()
+- FAIL test/language/statements/class/definition/constructor.js: bang error: assert.sameValue failed: true !== false (The value of `desc.enumerable` is `false`, after executing `var desc = Object.getOwnPropertyDescriptor(C.prototype, 'constructor');`)
+- FAIL test/language/statements/class/definition/fn-length-static-precedence.js: bang error: assert.sameValue failed: number !== function ()
+- FAIL test/language/statements/class/scope-static-gen-meth-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/elements/static-field-anonymous-function-name.js: bang error: assert.sameValue failed: <arrow> !== #field ()
+- FAIL test/language/statements/class/elements/private-static-async-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/private-field-visible-to-direct-eval-on-initializer.js: bang error: assert.sameValue failed: undefined !== 44 ()
+- FAIL test/language/statements/class/elements/arrow-body-private-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/private-method-is-not-a-own-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/nested-private-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/private-generator-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/privatefieldset-evaluation-order-3.js: bang error: スタック不足
+- FAIL test/language/statements/class/elements/private-setter-is-not-a-own-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/indirect-eval-contains-arguments.js: bang error: assert.sameValue failed:  !== 1 ()
+- FAIL test/language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-1.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/elements/private-setter-visible-to-direct-eval-on-initializer.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'v')
+- FAIL test/language/statements/class/elements/private-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/nested-indirect-eval-contains-arguments.js: bang error: assert.sameValue failed:  !== 1 ()
+- FAIL test/language/statements/class/elements/private-static-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/regular-definitions-static-private-methods-with-fields.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-getter-is-not-clobbered-by-computed-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/private-getter-is-not-a-own-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/gen-private-method-static/yield-spread-arr-single.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/gen-private-method-static/yield-spread-obj.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/arrow-body-derived-cls-direct-eval-contains-superproperty-2.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-1.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/elements/wrapped-in-sc-static-private-fields.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/regular-definitions-static-private-fields.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-indirect-eval-contains-arguments.js: bang error: assert.sameValue failed:  !== 1 ()
+- FAIL test/language/statements/class/elements/wrapped-in-sc-static-private-methods.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-getter-visible-to-direct-eval-on-initializer.js: bang error: assert.sameValue failed: undefined !== Test262 ()
+- FAIL test/language/statements/class/elements/private-static-async-generator-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/private-method-visible-to-direct-eval-on-initializer.js: bang error: assert.sameValue failed: undefined !== Test262 ()
+- FAIL test/language/statements/class/elements/regular-definitions-static-private-methods.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/arrow-body-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/regular-definitions-private-names.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-setter-is-not-clobbered-by-computed-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/private-async-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/field-definition-accessor-no-line-terminator.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/nested-private-indirect-eval-contains-arguments.js: bang error: assert.sameValue failed:  !== 1 ()
+- FAIL test/language/statements/class/elements/nested-direct-eval-err-contains-newtarget.js: bang error: assert.sameValue failed: false !== true ()
+- FAIL test/language/statements/class/elements/private-method-is-not-clobbered-by-computed-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/super-access-from-arrow-func-on-field.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/elements/private-methods/prod-private-method.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-methods/prod-private-method-initialize-order.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-methods/prod-private-generator.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/fields-computed-name-propname-constructor.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-field-named-get-followed-by-generator-asi.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-static-ctor-accessor-meth-valid.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-field-named-set-followed-by-generator-asi.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-static-ctor-meth-valid.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-static-ctor-async-meth-valid.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-static-ctor-async-gen-meth-valid.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/syntax/valid/grammar-static-ctor-gen-meth-valid.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/elements/private-async-generator-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/fields-asi-5.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/wrapped-in-sc-static-private-methods-with-fields.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/gen-private-method/yield-spread-arr-single.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/gen-private-method/yield-spread-obj.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/private-static-generator-method-name.js: bang error: assert.sameValue failed: <anonymous> !== #method ()
+- FAIL test/language/statements/class/elements/arrow-body-private-derived-cls-direct-eval-contains-superproperty-2.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/elements/wrapped-in-sc-private-names.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL test/language/statements/class/elements/fields-asi-2.js: bang error: assert.sameValue failed: undefined !== o ()
+- FAIL test/language/statements/class/scope-static-setter-paramsbody-var-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-arrow-function-expression.js: bang error: プロパティキーが不正: Func(58)
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-yield-expression.js: bang error: プロパティキーが不正: Undefined
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
+- FAIL test/language/statements/class/class-name-ident-await-escaped.js: bang error: Cannot use `await` as an identifier in an async context
+- FAIL test/language/statements/class/static-init-scope-lex-open.js: bang error: assert.sameValue failed: second block !== outer scope ()
+- FAIL test/language/statements/class/dstr/private-meth-static-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/gen-meth-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-gen-meth-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/meth-static-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-gen-meth-static-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/meth-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-meth-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-gen-meth-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-meth-static-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/gen-meth-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/meth-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-meth-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/gen-meth-static-dflt-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/gen-meth-static-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/meth-static-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/dstr/private-gen-meth-static-ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL test/language/statements/class/subclass/derived-class-return-override-finally-super-arrow.js: bang error: 捕捉されなかった例外: ReferenceError: Must call super constructor before returning from derived constructor
+- FAIL test/language/statements/class/subclass/derived-class-return-override-catch-finally.js: bang error: 捕捉されなかった例外: ReferenceError: Must call super constructor before returning from derived constructor
+- FAIL test/language/statements/class/subclass/superclass-bound-function.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/subclass/builtins.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8Array is not defined
+- FAIL test/language/statements/class/subclass/derived-class-return-override-for-of-arrow.js: bang error: 捕捉されなかった例外: ReferenceError: Must call super constructor before returning from derived constructor
+- FAIL test/language/statements/class/subclass/superclass-static-method-override.js: bang error: 対象がオブジェクトでない
+- FAIL test/language/statements/class/subclass/builtin-objects/WeakMap/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: WeakMap is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/WeakSet/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: WeakSet is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/ArrayBuffer/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: ArrayBuffer is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/Function/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/GeneratorFunction/regular-subclassing.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/subclass/builtin-objects/Number/regular-subclassing.js: bang error: プロパティアクセス不可: Number(42.0)
+- FAIL test/language/statements/class/subclass/builtin-objects/Map/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/RegExp/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: RegExp is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/Date/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/Array/length.js: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL test/language/statements/class/subclass/builtin-objects/Object/regular-subclassing.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/subclass/builtin-objects/Set/regular-subclassing.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
+- FAIL test/language/statements/class/subclass/builtin-objects/Boolean/regular-subclassing.js: bang error: assert.notSameValue failed: both true (b1 is an Boolean object)
+- FAIL test/language/statements/class/subclass/derived-class-return-override-finally-super.js: bang error: 捕捉されなかった例外: ReferenceError: Must call super constructor before returning from derived constructor
+- FAIL test/language/statements/class/subclass/class-definition-null-proto.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/subclass/class-definition-null-proto-contains-return-override.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/subclass/derived-class-return-override-catch-finally-arrow.js: bang error: 捕捉されなかった例外: ReferenceError: Must call super constructor before returning from derived constructor
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-assignment-expression-logical-and.js: bang error: 未対応の代入演算子: LogicalAnd
+- FAIL test/language/statements/class/syntax/class-body-method-definition-super-property.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/syntax/class-expression-binding-identifier-opt-class-element-list.js: bang error: 捕捉されなかった例外: ReferenceError: B is not defined
+- FAIL test/language/statements/class/scope-name-lex-close.js: bang error: assert.sameValue failed: null !== function (from instance method)
+- FAIL test/language/statements/class/gen-method-static/dflt-params-trailing-comma.js: bang error: assert.sameValue failed: 2 !== 1 (length is properly set)
+- FAIL test/language/statements/class/gen-method-static/forbidden-ext/b2/cls-decl-gen-meth-static-forbidden-ext-indirect-access-own-prop-caller-get.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method-static/forbidden-ext/b2/cls-decl-gen-meth-static-forbidden-ext-indirect-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method-static/forbidden-ext/b2/cls-decl-gen-meth-static-forbidden-ext-indirect-access-own-prop-caller-value.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/gen-method-static/forbidden-ext/b1/cls-decl-gen-meth-static-forbidden-ext-direct-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/gen-method-static/forbidden-ext/b1/cls-decl-gen-meth-static-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-exponetiation-expression.js: bang error: 未対応の二項演算子: Exponential
+- FAIL test/language/statements/class/method-static/dflt-params-trailing-comma.js: bang error: assert.sameValue failed: 2 !== 1 (length is properly set)
+- FAIL test/language/statements/class/method-static/forbidden-ext/b2/cls-decl-meth-static-forbidden-ext-indirect-access-own-prop-caller-value.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method-static/forbidden-ext/b2/cls-decl-meth-static-forbidden-ext-indirect-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method-static/forbidden-ext/b2/cls-decl-meth-static-forbidden-ext-indirect-access-own-prop-caller-get.js: bang error: 捕捉されなかった例外: TypeError: [object] is not a function
+- FAIL test/language/statements/class/method-static/forbidden-ext/b1/cls-decl-meth-static-forbidden-ext-direct-access-prop-caller.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/method-static/forbidden-ext/b1/cls-decl-meth-static-forbidden-ext-direct-access-prop-arguments.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(50)
+- FAIL test/language/statements/class/scope-gen-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-async-arrow-function-expression.js: bang error: プロパティキーが不正: Func(58)
+- FAIL test/language/statements/class/static-init-super-property.js: bang error: super はメソッド内でのみ使用可能
+- FAIL test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-assignment-expression-coalesce.js: bang error: 未対応の代入演算子: LogicalNullish
+- FAIL test/language/statements/class/scope-static-gen-meth-paramsbody-var-open.js: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-assignment-expression-bitwise-or.js: bang error: この演算子は未対応: BitOr
+- FAIL test/language/statements/class/cpn-class-decl-computed-property-name-from-null.js: bang error: プロパティキーが不正: Null
+| pass | 1775 |
+| fail | 250 |
+| skip | 2342 (throws=843 harness=773 flag=726) |
 
 ## 失敗詳細
 
