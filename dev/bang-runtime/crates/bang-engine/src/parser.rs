@@ -3,6 +3,11 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+use std::cell::Cell;
+
+thread_local! {
+    static IN_FUNCTION: Cell<bool> = const { Cell::new(false) };
+}
 
 use crate::ast::{
     ArrayElem, AssignTarget, BinOp, BindPattern, ClassMethod, ClassMethodKind, Expr, InstanceField,
@@ -481,10 +486,12 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 None => return Err("無名関数宣言は未対応".into()),
             };
             let (params, mut prologue) = convert_params(&f.params)?;
+            IN_FUNCTION.with(|c| c.set(true));
             let body = match &f.body {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
             Ok(Stmt::Function {
@@ -641,7 +648,12 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
             oxc_ast::ast::ClassElement::MethodDefinition(md) => {
                 let (params, mut prologue) = convert_params(&md.value.params)?;
                 let body_stmts = match &md.value.body {
-                    Some(b) => convert_body(&b.statements)?,
+                    Some(b) => {
+                        IN_FUNCTION.with(|c| c.set(true));
+                        let r = convert_body(&b.statements)?;
+                        IN_FUNCTION.with(|c| c.set(false));
+                        r
+                    }
                     None => Vec::new(),
                 };
                 prologue.extend(body_stmts);
@@ -1080,6 +1092,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
         }
         Expression::Super(_) => Ok(Expr::Super),
+        Expression::NewTarget(_) => {
+            if !IN_FUNCTION.with(|c| c.get()) {
+                return Err("new.target は関数内でのみ使用可能".into());
+            }
+            Ok(Expr::NewTarget)
+        }
         Expression::NewExpression(n) => {
             let mut args = Vec::new();
             for a in &n.arguments {
@@ -1136,10 +1154,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 None => "<anonymous>".to_string(),
             };
             let (params, mut prologue) = convert_params(&f.params)?;
+            IN_FUNCTION.with(|c| c.set(true));
             let body = match &f.body {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
             Ok(Expr::Function {
@@ -1152,6 +1172,7 @@ is_arrow: false,
         }
         Expression::ArrowFunctionExpression(a) => {
             let (params, mut prologue) = arrow_params(a)?;
+            IN_FUNCTION.with(|c| c.set(true));
             let body = match &a.body {
                 oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => convert_body(&b.statements)?,
                 other => match other.as_expression() {
@@ -1159,6 +1180,7 @@ is_arrow: false,
                     None => return Err("アロー関数の本体は未対応".into()),
                 },
             };
+            IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
             Ok(Expr::Arrow { params, body })

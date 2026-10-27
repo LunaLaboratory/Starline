@@ -257,6 +257,8 @@ pub struct FuncData {
     pub is_generator: bool,
     /// arrow function か。真の場合は lexical `this` / `arguments` / `super` を持つ。
     pub is_arrow: bool,
+    /// arrow function の lexical `new.target` (MakeFunction 時に捕捉)。
+    pub new_target: Option<Value>,
     /// arrow / 非 arrow 共通の [[HomeObject]] (MakeFunction 時に外側フレームから捕捉)。
     /// 非 arrow のメソッド以外では通常 None。
     pub home_object: Option<Value>,
