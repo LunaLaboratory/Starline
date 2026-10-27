@@ -211,12 +211,20 @@ pub enum Op {
     ForOfNext,
     /// for-of の反復子を解放する。
     ForOfEnd,
-    /// try のハンドラを登録する (捕获先のIP)。
-    PushHandler(usize),
+    /// try のハンドラを登録する (catch 先 IP と finally 領域)。
+    /// finally_start が None の場合は finally 無し (try-catch のみ)。
+    PushHandler {
+        catch: usize,
+        finally_start: Option<usize>,
+    },
     /// try のハンドラを取り除く (空なら何もしない)。
     PopHandler,
-    /// finally の後に未捕捉例外を再 throw する (無ければ何もしない)。
+    /// finally 後に未捕捉例外を再 throw する (無ければ何もしない)。
     RethrowIfUncaught,
+    /// abrupt resume (.return() 等) 中に finally 領域の末尾へ到達した際、
+    /// pending があれば次の handler へ進むか generator を完了させる。
+    /// 通常実行時は no-op。
+    CheckAbruptEnd,
     /// catch 部の例外値を処理済みとして pop する。
     PopCaught,
     /// caught_stack の末尾の例外値を投げ直す (catch 無し try-finally 用)。
@@ -264,7 +272,7 @@ pub enum Op {
         /// arrow function か。真の場合は lexical this/super/arguments を持つ。
         is_arrow: bool,
     },
-    Return(Option<usize>),
+    Return(bool),
     Pop,
     Halt,
 }
@@ -281,7 +289,7 @@ impl Op {
             | Op::JumpIfTrueKeep(t)
             | Op::JumpIfNullish(t)
             | Op::JumpIfUndefined(t)
-            | Op::PushHandler(t) => Some(t),
+            | Op::PushHandler { catch: t, .. } => Some(t),
             _ => None,
         }
     }
@@ -436,6 +444,19 @@ enum ConstructThis {
     },
 }
 
+/// try のハンドラ (Phase 8A)。
+/// catch_ip: 例外発生時のジャンプ先。finally_ip: abrupt resume (.return() 等) 時に
+/// finally 実行を開始する位置。finally が無い場合は None (そのまま完了させる)。
+#[derive(Clone)]
+struct Handler {
+    catch_ip: usize,
+    finally_ip: Option<usize>,
+    /// handler 登録時のスタック位置 (unwind 時の復元用)。
+    stack_len: usize,
+    /// 完了値退避の深さ (unwind 時の復元用)。
+    cdepth: usize,
+}
+
 #[derive(Clone)]
 struct Frame {
     code: Rc<Vec<Op>>,
@@ -444,8 +465,8 @@ struct Frame {
     env: Env,
     /// レキシカルな親スコープの連鎖 (クロージャで捕捉)。
     parents: Vec<Env>,
-    /// try のハンドラ (捕获先IP, 捕获時のスタック位置, 完了値退避の深さ)。
-    handlers: Vec<(usize, usize, usize)>,
+    /// try のハンドラ (Phase 8A の Handler 構造体)。
+    handlers: Vec<Handler>,
     /// `new` 呼出時の this の状態。Return 時に返す値を決めるのに使う。
     construct_this: ConstructThis,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
@@ -488,6 +509,12 @@ struct GeneratorState {
     frame: Option<Frame>,
     /// 中断時の値スタック断片。
     stack_seg: Vec<Value>,
+    /// `.return(v)` で注入された戻り値 (finally 実行後に使用)。
+    /// finally 内の明示 return/throw があればそちらが優先される。
+    pending_return: Option<Value>,
+    /// pending_return に対応する caught_stack 上のマーカー (一意オブジェクト)。
+    /// RethrowCaught がこれを検出したら abrupt resume の継続/完了を行う。
+    pending_marker: Option<Value>,
     /// `.next()` 呼出時の frames.len() (復帰先)。
     resume_frames: usize,
     /// `.next()` 呼出時の stack.len() (復帰先)。
@@ -1898,10 +1925,15 @@ impl<H: Host> Vm<H> {
                         }
                     }
                 }
-                Op::PushHandler(ip) => {
+                Op::PushHandler { catch, finally_start } => {
                     let slen = self.stack.len();
                     let cdepth = self.completion_stack.len();
-                    self.frames[fi].handlers.push((ip, slen, cdepth));
+                    self.frames[fi].handlers.push(Handler {
+                        catch_ip: catch,
+                        finally_ip: finally_start,
+                        stack_len: slen,
+                        cdepth,
+                    });
                 }
                 Op::PopHandler => {
                     if let Some(f) = self.frames.last_mut() {
@@ -1944,9 +1976,21 @@ impl<H: Host> Vm<H> {
                 }
                 // caught_stack の末尾を投げ直す (catch 無し try-finally で
                 // finally 実行後に例外を外へ伝播させる)。
+                // abrupt resume 中にマーカーが頂上なら finally 継続/完了へ。
+                // (マーカーは消費せず、完了時に取り除く。ネスト finally 対応)
                 Op::RethrowCaught => {
+                    if self.abrupt_marker_on_top()? {
+                        self.abrupt_finally_end()?;
+                        continue;
+                    }
                     if let Some(v) = self.caught_stack.pop() {
                         self.exception = Some(v);
+                    }
+                }
+                Op::CheckAbruptEnd => {
+                    // try-catch-finally の通常 finally 末尾。abrupt resume 中のみ作用する。
+                    if self.abrupt_marker_on_top()? {
+                        self.abrupt_finally_end()?;
                     }
                 }
                 // finally 後に未捕捉の例外が残っていれば投げ直す。
@@ -2114,7 +2158,7 @@ impl<H: Host> Vm<H> {
                     self.fn_protos.insert(heap_idx(&v), proto);
                     self.stack.push(v);
                 }
-                Op::Return(_) => {
+                Op::Return(explicit) => {
                     // generator の完了時は共有スタックの base 境界を守る:
                     // base より上に値があればそれを、無ければ undefined を返す。
                     // (通常関数は codegen が丁度1値を残すため従来通り pop する)
@@ -2136,6 +2180,35 @@ impl<H: Host> Vm<H> {
                     // generator の完了: {value, done:true} を返し、状態を完了にする。
                     // (new との併用は無いため construct_this より優先する)
                     if let Some(gid) = fr.gen_id {
+                        // abrupt resume (.return()) 中の完了:
+                        // - 明示 return: pending を上書きする (spec: finally 内 return が優先)。
+                        // - fall-through: pending 値を維持する。
+                        let mut v = v;
+                        let pending_set = self
+                            .generators
+                            .get(&gid)
+                            .map(|st| st.pending_return.is_some())
+                            .unwrap_or(false);
+                        if pending_set {
+                            // マーカーを取り除く (caught_stack 上に残さない)。
+                            let marker = self
+                                .generators
+                                .get_mut(&gid)
+                                .and_then(|st| st.pending_marker.take());
+                            if let Some(Value::Obj(mi)) = marker {
+                                self.caught_stack
+                                    .retain(|x| !matches!(x, Value::Obj(oi) if *oi == mi));
+                            }
+                            if explicit {
+                                if let Some(st) = self.generators.get_mut(&gid) {
+                                    st.pending_return = None;
+                                }
+                            } else if let Some(st) = self.generators.get_mut(&gid) {
+                                if let Some(p) = st.pending_return.take() {
+                                    v = p;
+                                }
+                            }
+                        }
                         if let Some(st) = self.generators.get_mut(&gid) {
                             st.done = true;
                             st.frame = None;
@@ -2230,24 +2303,26 @@ impl<H: Host> Vm<H> {
                     None
                 }
             };
-            if let Some((ip, stack_len, cdepth)) = handler {
+            if let Some(h) = handler {
                 if let Some(fr) = self.frames.last_mut() {
-                    self.stack.truncate(stack_len);
-                    self.completion_stack.truncate(cdepth);
+                    self.stack.truncate(h.stack_len);
+                    self.completion_stack.truncate(h.cdepth);
                     self.exception = None;
                     self.caught_stack.push(exc.clone());
                     self.stack.push(exc);
-                    fr.ip = ip;
+                    fr.ip = h.catch_ip;
                 }
                 return true;
             }
             // generator 実行中に例外が外へ抜けた場合、その generator は完了扱いにする。
+            // pending abrupt (.return()) があれば破棄する (throw が優先される)。
             let gen_id = self.frames.last().and_then(|f| f.gen_id);
             if let Some(gid) = gen_id {
                 if let Some(st) = self.generators.get_mut(&gid) {
                     st.done = true;
                     st.frame = None;
                     st.stack_seg.clear();
+                    Self::clear_abrupt_state(st, &mut self.caught_stack);
                 }
             }
             self.frames.pop();
@@ -3224,8 +3299,13 @@ impl<H: Host> Vm<H> {
             }
             // 登録中の例外ハンドラ捕获先も同じだけ後ろへずらす。
             for h in f.handlers.iter_mut() {
-                if h.0 >= at {
-                    h.0 += n;
+                if h.catch_ip >= at {
+                    h.catch_ip += n;
+                }
+                if let Some(fin) = h.finally_ip.as_mut() {
+                    if *fin >= at {
+                        *fin += n;
+                    }
                 }
             }
             code.splice(at..at, ops);
@@ -3410,6 +3490,8 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                pending_return: None,
+                pending_marker: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -3887,6 +3969,8 @@ impl<H: Host> Vm<H> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                pending_return: None,
+                pending_marker: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -3924,6 +4008,10 @@ impl<H: Host> Vm<H> {
             }
             return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
         }
+        // 実行中の generator への .return() は再入になるため未対応。
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            return Err("実行中の generator への再入は未対応".into());
+        }
         // 実行中のフレームがあれば反復子を閉じる。
         let mut running_iters: Vec<DestrIter> = Vec::new();
         for fr in self.frames.iter_mut() {
@@ -3944,12 +4032,156 @@ impl<H: Host> Vm<H> {
         for it in saved_iters.iter_mut() {
             let _ = self.close_destr_iter(it);
         }
+        // 古い abrupt 状態が残っていれば掃除する (二重 .return() 対策)。
         if let Some(st) = self.generators.get_mut(&id) {
-            st.done = true;
-            st.frame = None;
-            st.stack_seg.clear();
+            Self::clear_abrupt_state(st, &mut self.caught_stack);
         }
-        Ok(Some(self.gen_result_obj(v, true)?))
+        // 中断フレームが無ければ (suspended-start 等)、本体を実行せず完了させる。
+        // 残りハンドラが無ければ (try の外で yield していた場合) 即完了させる。
+        let has_handlers = self
+            .generators
+            .get(&id)
+            .and_then(|st| st.frame.as_ref())
+            .map(|fr| !fr.handlers.is_empty())
+            .unwrap_or(false);
+        if !has_handlers {
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.done = true;
+                st.frame = None;
+                st.stack_seg.clear();
+            }
+            return Ok(Some(self.gen_result_obj(v, true)?));
+        }
+        // abrupt resume: pending return を設定し、最も内側の finally から再開する。
+        // try 本体の残りは実行しない (spec: GeneratorResumeAbrupt)。
+        let marker = {
+            let mut fields = BTreeMap::new();
+            fields.insert("__abrupt".to_string(), Value::Bool(true));
+            self.heap.alloc_obj(fields)
+        };
+        let frame = {
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.pending_return = Some(v.clone());
+            st.pending_marker = Some(marker.clone());
+            self.caught_stack.push(marker);
+            let mut fr = st.frame.take().ok_or("generator の再開に失敗")?;
+            // catch のみのハンドラは飛ばす (return 時に catch は実行しない)。
+            // finally を持つ最も内側の handler まで進める。無ければ即完了。
+            let mut fin_ip = None;
+            while let Some(h) = fr.handlers.pop() {
+                if let Some(f) = h.finally_ip {
+                    fin_ip = Some(f);
+                    break;
+                }
+            }
+            match fin_ip {
+                Some(ip) => {
+                    fr.ip = ip;
+                    Some(fr)
+                }
+                None => {
+                    // finally が無い: 即完了させる。
+                    st.pending_return = None;
+                    st.pending_marker = None;
+                    self.caught_stack.pop();
+                    st.done = true;
+                    st.frame = None;
+                    st.stack_seg.clear();
+                    None
+                }
+            }
+        };
+        let Some(frame) = frame else {
+            return Ok(Some(self.gen_result_obj(v, true)?));
+        };
+        // resume と同じ bookkeeping (Yield の base 計算用)。
+        {
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.resume_frames = self.frames.len();
+            st.resume_stack = self.stack.len();
+        }
+        self.frames.push(frame);
+        // 結果は yield-suspend / generator 完了時に積まれる (None で継続)。
+        Ok(None)
+    }
+
+    /// abrupt resume (.return()) の後始末: pending 状態をクリアし、
+    /// caught_stack 上のマーカーを取り除く。
+    fn clear_abrupt_state(st: &mut GeneratorState, caught: &mut Vec<Value>) {
+        st.pending_return = None;
+        if let Some(Value::Obj(mi)) = st.pending_marker.take() {
+            caught.retain(|v| !matches!(v, Value::Obj(oi) if *oi == mi));
+        }
+    }
+
+    /// caught_stack top is this gen's abrupt marker (peek only).
+    fn abrupt_marker_on_top(&self) -> Result<bool, String> {
+        let gid = match self.frames.last().and_then(|f| f.gen_id) {
+            Some(g) => g,
+            None => return Ok(false),
+        };
+        let top_is_marker = match self.generators.get(&gid) {
+            Some(st) => match (&st.pending_marker, self.caught_stack.last()) {
+                (Some(Value::Obj(mi)), Some(Value::Obj(oi))) => oi == mi,
+                _ => false,
+            },
+            None => false,
+        };
+        Ok(top_is_marker)
+    }
+
+    /// abrupt resume 中に finally 領域の末尾へ到達した際の処理。
+    /// 残り handler があれば次へ進む (内側から順に finally を実行)。
+    /// 無ければ pending 値で generator を完了させる。
+    /// 呼出し前にマーカー検証済みであること (RethrowCaught) か、
+    /// is_abrupt_active() で gating されていること (CheckAbruptEnd)。
+    fn abrupt_finally_end(&mut self) -> Result<(), String> {
+        let gid = match self.frames.last().and_then(|f| f.gen_id) {
+            Some(g) => g,
+            None => return Ok(()),
+        };
+        let pending = match self.generators.get(&gid) {
+            Some(st) => st.pending_return.clone(),
+            None => return Ok(()),
+        };
+        let Some(v) = pending else {
+            return Ok(());
+        };
+        // 次の handler があればそこへジャンプ (cascade)。
+        let next = self
+            .frames
+            .last_mut()
+            .and_then(|fr| fr.handlers.pop());
+        match next {
+            Some(h) => {
+                // finally 領域へジャンプ (try 本体は実行しない)。
+                let fin = h.finally_ip.unwrap_or(h.catch_ip);
+                if let Some(fr) = self.frames.last_mut() {
+                    fr.ip = fin;
+                }
+                Ok(())
+            }
+            None => {
+                // No more handlers: complete with the pending value.
+                // The marker is on top (peek-verified); remove it.
+                self.caught_stack.pop();
+                self.frames.pop();
+                if let Some(st) = self.generators.get_mut(&gid) {
+                    st.done = true;
+                    st.frame = None;
+                    st.stack_seg.clear();
+                    st.pending_return = None;
+                    st.pending_marker = None;
+                    let base = st.resume_stack;
+                    if self.stack.len() > base {
+                        self.stack.truncate(base);
+                    }
+                }
+                let wrapped = self.gen_result_obj(v, true)?;
+                self.stack.push(wrapped);
+                Ok(())
+            }
+        }
     }
 
     fn generator_throw(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
@@ -3979,6 +4211,10 @@ impl<H: Host> Vm<H> {
         }
         for it in saved_iters.iter_mut() {
             let _ = self.close_destr_iter(it);
+        }
+        // throw は pending の .return() を置き換える (abrupt が優先)。
+        if let Some(st) = self.generators.get_mut(&id) {
+            Self::clear_abrupt_state(st, &mut self.caught_stack);
         }
         // 未開始/中断中なら (再) 開いてフレームを積む。
         self.resume_generator(id)?;
@@ -5367,6 +5603,9 @@ impl<H: Host> Vm<H> {
             roots.extend(st.stack_seg.iter().cloned());
             roots.extend(st.args.iter().cloned());
             roots.extend(st.sent.iter().cloned());
+            // abrupt resume (.return()) の pending 値とマーカーも生かす。
+            roots.extend(st.pending_return.iter().cloned());
+            roots.extend(st.pending_marker.iter().cloned());
         }
         roots.extend(self.globals.borrow().values().cloned());
         // private field の値と private field 初期化子も生かす。
@@ -6952,6 +7191,59 @@ mod tests {
     }
 
     #[test]
+    fn gen_return_skips_catch_runs_finally() {
+        // .return() must skip catch bodies and run only finally, then complete.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() {",
+            "  try { yield 1; } catch (e) { console.log('catch-must-not-run'); }",
+            "  finally { console.log('fin'); }",
+            "}",
+            "const it = g();",
+            "console.log('n1', it.next().value);",
+            "const r = it.return(9);",
+            "console.log('r', r.value, r.done);",
+            "const r2 = it.next();",
+            "console.log('r2', r2.value, r2.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["n1 1", "fin", "r 9 true", "r2 undefined true"]);
+    }
+
+    #[test]
+    fn gen_return_nested_finally_inside_out() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() {",
+            "  try {",
+            "    try { yield 1; } finally { console.log('inner'); }",
+            "  } finally { console.log('outer'); }",
+            "}",
+            "const it = g();",
+            "it.next();",
+            "const r = it.return(9);",
+            "console.log('r', r.value, r.done);",
+            "console.log('done', it.next().done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["inner", "outer", "r 9 true", "done true"]);
+    }
+
+    #[test]
+    fn gen_return_suspended_start_skips_body() {
+        // .return() before the first next(): no body, no finally runs.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function* g() { try { yield 1; } finally { console.log('fin-must-not-run'); } }",
+            "const it = g();",
+            "const r = it.return(5);",
+            "console.log('r', r.value, r.done);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["r 5 true"]);
+    }
+
+    #[test]
     fn gen_regress_throw_on_completed() {
         let mut vm = Vm::new(RecordHost::new());
         let src = "function* g() { yield 1; } const it = g(); it.next(); it.next();";
@@ -6963,7 +7255,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "finally on .return() not yet implemented (needs compiler-inlined finally trigger on resume)"]
     fn gen_regress_return_runs_finally() {
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(
@@ -6977,7 +7268,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "finally with yield on .return() not yet implemented"]
     fn gen_regress_finally_yield() {
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(
@@ -6992,7 +7282,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "finally return override on .return() not yet implemented"]
     fn gen_regress_finally_return_overrides() {
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(
@@ -7007,7 +7296,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "finally throw on .return() not yet implemented"]
     fn gen_regress_finally_throw_discards() {
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(

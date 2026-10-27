@@ -377,10 +377,26 @@ fn patch(ops: &mut [Op], targets: &[usize], target: usize) {
             | Op::JumpIfFalseKeep(t2)
             | Op::JumpIfTrueKeep(t2)
             | Op::JumpIfNullish(t2)
-            | Op::JumpIfUndefined(t2)
-            | Op::PushHandler(t2) => *t2 = target,
+            | Op::JumpIfUndefined(t2) => *t2 = target,
+            Op::PushHandler { catch, .. } => *catch = target,
             other => panic!("ジャンプ命令のみパッチ対象: {other:?}"),
         }
+    }
+}
+
+/// PushHandler の catch 先を設定する。
+fn set_handler_catch(ops: &mut [Op], at: usize, target: usize) {
+    match &mut ops[at] {
+        Op::PushHandler { catch, .. } => *catch = target,
+        other => panic!("PushHandler の位置が不正: {other:?}"),
+    }
+}
+
+/// PushHandler の finally 開始位置を設定する (abrupt resume 用)。
+fn set_handler_finally(ops: &mut [Op], at: usize, target: usize) {
+    match &mut ops[at] {
+        Op::PushHandler { finally_start, .. } => *finally_start = Some(target),
+        other => panic!("PushHandler の位置が不正: {other:?}"),
     }
 }
 
@@ -766,7 +782,10 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 // 正常系: PushHandler → body → PopHandler → Jump(end)
                 // 例外系: unwind が catch 部へジャンプし、例外値を積む
                 let catch_ip = ops.len();
-                ops.push(Op::PushHandler(0));
+                ops.push(Op::PushHandler {
+                    catch: 0,
+                    finally_start: None,
+                });
                 for s2 in body {
                     compile_stmt(s2, ops, loop_ctx)?;
                 }
@@ -774,7 +793,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 let j = ops.len();
                 ops.push(Op::Jump(0));
                 let catch_at = ops.len();
-                patch(ops, &[catch_ip], catch_at);
+                set_handler_catch(ops, catch_ip, catch_at);
                 // --- catch 部 ---
                 ops.push(Op::PopHandler);
                 match param {
@@ -800,15 +819,22 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 let normal_finally_at = ops.len();
                 patch(ops, &[j], normal_finally_at);
                 if has_finally {
+                    // abrupt resume (.return()) はここから finally を実行する。
+                    set_handler_finally(ops, catch_ip, normal_finally_at);
                     ops.push(Op::SaveCompletion);
                     compile_finally_body(finally, ops, loop_ctx)?;
                     ops.push(Op::RestoreCompletion);
+                    // 通常実行時は no-op。abrupt resume 中は cascade/完了へ。
+                    ops.push(Op::CheckAbruptEnd);
                 }
             } else if has_finally {
                 // catch が無い try-finally: 例外を一時捕捉して finally を実行し、
                 // その後で再 throw する。これにより入れ子の外側 try へ正しく伝播する。
                 let catch_ip = ops.len();
-                ops.push(Op::PushHandler(0));
+                ops.push(Op::PushHandler {
+                    catch: 0,
+                    finally_start: None,
+                });
                 for s2 in body {
                     compile_stmt(s2, ops, loop_ctx)?;
                 }
@@ -816,7 +842,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 let j = ops.len();
                 ops.push(Op::Jump(0));
                 let catch_at = ops.len();
-                patch(ops, &[catch_ip], catch_at);
+                set_handler_catch(ops, catch_ip, catch_at);
+                // abrupt resume も同じ finally 領域から開始する。
+                set_handler_finally(ops, catch_ip, catch_at);
                 // --- finally 部 (例外を捕捉した状態で来る) ---
                 // 注意: ここでは PopHandler しない (unwind が既に pop 済み。
                 // 二重 pop すると外側のハンドラまで消費してしまう)。
@@ -850,7 +878,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 Some(e) => compile_expr(e, ops, loop_ctx)?,
                 None => ops.push(Op::ConstUndefined),
             }
-            ops.push(Op::Return(None));
+            // 明示 return (abrupt resume 中の finally 内 return は pending を上書きする)。
+            ops.push(Op::Return(true));
         }
         Stmt::Break(Some(label)) => {
             compile_labeled_jump(label, true, ops, loop_ctx)?;
@@ -920,7 +949,8 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     // 本体を抜けた関数は undefined を返す。スタックはフレーム間で共有されるので、
     // 値を積まずに Return すると呼出元の値を1つ余計に消費してしまう。
     fops.push(Op::ConstUndefined);
-    fops.push(Op::Return(None));
+    // fall-through 終了 (明示 return ではない。abrupt resume 中は pending を維持する)。
+    fops.push(Op::Return(false));
     Ok(fops)
 }
 
