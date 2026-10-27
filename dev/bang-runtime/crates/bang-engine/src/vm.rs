@@ -63,6 +63,17 @@ pub enum Op {
     SuperCompoundProp(String, crate::ast::BinOp),
     /// `super[key] op= rhs`: [key, old, rhs] -> [new]。
     SuperCompoundIndex(crate::ast::BinOp),
+    /// `SetHomeObject`: [func, home] -> [func]。func の [[HomeObject]] を設定する。
+    SetHomeObject,
+    /// `PushHome`: [home] -> [old_home]。現在フレームの HomeObject を一時的に home にする。
+    PushHome,
+    /// `PopHome`: [old_home] -> []。PushHome の復元。
+    PopHome,
+    /// static block 用: [ctor] -> []。frame の env を複製し `this`=ctor にして入れ替える。
+    /// 終了時は ExitThisEnv で復元する。arrow が複製 env を保持するため lexical this が維持される。
+    EnterThisEnv,
+    /// EnterThisEnv の復元: [] -> []。
+    ExitThisEnv,
     /// `ToPropertyKey` (computed key の変換): [value] -> [key]。
     ToPropertyKey,
     /// derived クラスの constructor を登録: [func] -> [func]。
@@ -1476,6 +1487,51 @@ impl<H: Host> Vm<H> {
                     }
                     self.stack.push(k);
                 }
+                Op::SetHomeObject => {
+                    let home = self.stack.pop().ok_or("スタック不足")?;
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    if let Value::Func(i) = &func {
+                        self.func_home.insert(*i, home.clone());
+                    }
+                    self.stack.push(func);
+                }
+                Op::PushHome => {
+                    let home = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self.frames.last().and_then(|f| f.home_object.clone());
+                    if let Some(f) = self.frames.last_mut() {
+                        f.home_object = Some(home);
+                    }
+                    self.stack.push(old.unwrap_or(Value::Undefined));
+                }
+                Op::PopHome => {
+                    let old = self.stack.pop().ok_or("スタック不足")?;
+                    if let Some(f) = self.frames.last_mut() {
+                        f.home_object = if matches!(old, Value::Undefined) {
+                            None
+                        } else {
+                            Some(old)
+                        };
+                    }
+                }
+                Op::EnterThisEnv => {
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    if let Some(f) = self.frames.last_mut() {
+                        // fresh env に `this` だけ束縛する。他の束縛は parents 経由で
+                        // 解決されるため、外側 `let` への代入は従来通り外に届く。
+                        // arrow はこの fresh env を保持するため lexical this が維持される。
+                        let fresh: Env = Rc::new(RefCell::new(HashMap::new()));
+                        fresh.borrow_mut().insert("this".to_string(), ctor);
+                        let old = std::mem::replace(&mut f.env, fresh);
+                        f.parents.push(old);
+                    }
+                }
+                Op::ExitThisEnv => {
+                    if let Some(f) = self.frames.last_mut() {
+                        if let Some(old) = f.parents.pop() {
+                            f.env = old;
+                        }
+                    }
+                }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
@@ -2043,6 +2099,9 @@ impl<H: Host> Vm<H> {
                         },
                         home_object: home,
                     });
+                    if std::env::var("BANG_DEBUG_ARROW").is_ok() && is_arrow {
+                        eprintln!("DEBUG MakeFunction arrow: nparents={} frame_env_keys={:?} parent0_keys={:?}", self.frames[fi].parents.len() + 1, self.frames[fi].env.borrow().keys().cloned().collect::<Vec<_>>(), self.frames[fi].parents.first().map(|e| e.borrow().keys().cloned().collect::<Vec<_>>()));
+                    }
                     let v = self.heap.alloc_func(data);
                     // 関数の `prototype` を用意する (`new F()` の this と
                     // `x instanceof F` の判定に使う)。constructor も張っておく。
@@ -8052,5 +8111,135 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["3 2"]);
+    }
+
+    // ---- Phase 7E: super in field initializers / static blocks ----
+
+    #[test]
+    fn super_in_instance_field_initializer() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base {",
+            "  constructor() { this.x = 42; }",
+            "  get value() { return this.x; }",
+            "}",
+            "class D extends Base {",
+            "  x = 42;",
+            "  y = super.value;",
+            "}",
+            "console.log(new D().y);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn super_in_static_field_and_block() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { static read() { return this.n; } }",
+            "class D extends Base {",
+            "  static n = 100;",
+            "  static result = super.read();",
+            "  static { this.blockResult = super.read(); }",
+            "}",
+            "console.log(D.result, D.blockResult);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["100 100"]);
+    }
+
+    #[test]
+    fn super_in_field_initializer_arrow() {
+        // Base ctor sets x before derived fields init, so the arrow reads 42
+        // (correct home + receiver through the field-init frame).
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base {",
+            "  constructor() { this.x = 42; }",
+            "  get value() { return this.x; }",
+            "}",
+            "class D extends Base {",
+            "  y = (() => super.value)();",
+            "}",
+            "console.log(new D().y);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn super_in_static_block_arrow() {
+        // arrow created in a static block keeps lexical this=C and home=C
+        // even after the block restores the outer env.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { static read() { return this.n; } }",
+            "class D extends Base {",
+            "  static n = 100;",
+            "  static {",
+            "    const f = () => super.read();",
+            "    this.blockFn = f;",
+            "    const g = () => this;",
+            "    this.whoAmI = g;",
+            "  }",
+            "}",
+            "console.log(D.blockFn(), D.whoAmI() === D);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["100 true"]);
+    }
+
+    #[test]
+    fn super_computed_key_in_field_initializer() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let calls = 0;",
+            "function k() { calls++; return 'value'; }",
+            "class Base { get value() { return 7; } }",
+            "class D extends Base { y = super[k()]; }",
+            "console.log(new D().y, calls);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["7 1"]);
+    }
+
+    #[test]
+    fn super_assign_in_field_initializer() {
+        // Base has only a getter (no setter): sloppy write is a no-op,
+        // then the read sees x=42 set by the Base constructor.
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base {",
+            "  constructor() { this.x = 42; }",
+            "  get value() { return this.x; }",
+            "}",
+            "class D extends Base {",
+            "  y = (super.value = 99, super.value);",
+            "}",
+            "console.log(new D().y);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn static_block_exception_propagates() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { }",
+            "let caught = null;",
+            "try {",
+            "  class E extends Base {",
+            "    static { throw 'boom'; }",
+            "    static after = 1;",
+            "  }",
+            "} catch (e) { caught = e; }",
+            "let missing = null;",
+            "try { E; } catch (e) { missing = e; }",
+            "console.log(caught !== null, missing !== null);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true"]);
     }
 }
