@@ -80,6 +80,14 @@ pub enum Op {
     RegisterPrivateMethod,
     /// private accessor を登録: [ctor, pname, fn] -> [ctor]。get/set は name 単位で統合。
     RegisterPrivateAccessor { is_get: bool },
+    /// `#x in obj`: [obj, pname] -> [bool]。
+    PrivateIn,
+    /// static private field を class 評価時に登録: [ctor, pname, init_fn] -> [ctor]。
+    RegisterPrivateStaticField,
+    /// static private method を登録: [ctor, pname, fn] -> [ctor]。
+    RegisterPrivateStaticMethod,
+    /// static private accessor を登録: [ctor, pname, fn] -> [ctor]。
+    RegisterPrivateStaticAccessor { is_get: bool },
     /// `obj.#x` 読み取り: [obj, pname] -> [value]。
     PrivateGet,
     /// `obj.#x` を残したまま読む (compound/update 用): [obj, pname] -> [obj, pname, value]。
@@ -498,6 +506,8 @@ pub struct Vm<H: Host> {
     /// private method/accessor (ctor heap idx -> [(private name id, element)])。
     /// 関数値は class ごとに共有し、instance には同じ値を登録する。
     func_private_methods: HashMap<u32, Vec<(u32, PrivateElement)>>,
+    /// static private element (ctor heap idx -> private name id -> element)。
+    func_private_elements: HashMap<u32, HashMap<u32, PrivateElement>>,
     /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
     func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
@@ -535,6 +545,7 @@ impl<H: Host> Vm<H> {
             private_elements: HashMap::new(),
             func_private_fields: HashMap::new(),
             func_private_methods: HashMap::new(),
+            func_private_elements: HashMap::new(),
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
@@ -1286,6 +1297,99 @@ impl<H: Host> Vm<H> {
                                 ));
                             }
                         }
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::PrivateIn => {
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let id = self.private_name_id(&pname)?;
+                    let present = match &obj {
+                        Value::Obj(oi) => self
+                            .private_elements
+                            .get(oi)
+                            .map(|m| m.contains_key(&id))
+                            .unwrap_or(false),
+                        Value::Func(fi) => self
+                            .func_private_elements
+                            .get(fi)
+                            .map(|m| m.contains_key(&id))
+                            .unwrap_or(false),
+                        _ => {
+                            let name = self.private_display(&pname);
+                            self.throw_error(
+                                "TypeError",
+                                &format!("Cannot use 'in' operator to search for private member {name} in a non-object"),
+                            )?;
+                            return Ok(false);
+                        }
+                    };
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(Value::Bool(present));
+                }
+                Op::RegisterPrivateStaticField => {
+                    let init_fn = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let val = self.sync_call_value(init_fn, ctor.clone(), Vec::new()).unwrap_or(Value::Undefined);
+                    self.private_element_add(&ctor, &pname, PrivateElement::Field(val))?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::RegisterPrivateStaticMethod => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    self.set_private_method_home_static(&ctor, &func);
+                    self.private_element_add(&ctor, &pname, PrivateElement::Method(func))?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::RegisterPrivateStaticAccessor { is_get } => {
+                    let func = self.stack.pop().ok_or("スタック不足")?;
+                    let pname = self.stack.pop().ok_or("スタック不足")?;
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    self.set_private_method_home_static(&ctor, &func);
+                    let id = self.private_name_id(&pname)?;
+                    let key = match &ctor {
+                        Value::Func(i) => *i,
+                        _ => 0,
+                    };
+                    let entry = self.func_private_elements.entry(key).or_default();
+                    match entry.get_mut(&id) {
+                        Some(PrivateElement::Accessor { get, set }) => {
+                            if is_get {
+                                *get = Some(func);
+                            } else {
+                                *set = Some(func);
+                            }
+                        }
+                        Some(_) => {
+                            let name = self.private_display(&pname);
+                            self.throw_error(
+                                "TypeError",
+                                &format!("private member {name} は accessor として登録できない"),
+                            )?;
+                            return Ok(false);
+                        }
+                        None => {
+                            entry.insert(
+                                id,
+                                PrivateElement::Accessor {
+                                    get: if is_get { Some(func.clone()) } else { None },
+                                    set: if is_get { None } else { Some(func.clone()) },
+                                },
+                            );
+                        }
+                    }
+                    if self.exception.is_some() {
+                        continue;
                     }
                     self.stack.push(ctor);
                 }
@@ -4431,24 +4535,23 @@ impl<H: Host> Vm<H> {
     /// brand 不一致や getter 無し accessor は TypeError。
     fn private_get(&mut self, obj: &Value, pname: &Value) -> Result<Value, String> {
         let id = self.private_name_id(pname)?;
-        let Value::Obj(oi) = obj else {
+        let elem = match obj {
+            Value::Obj(oi) => self.private_elements.get(oi).and_then(|m| m.get(&id)).cloned(),
+            Value::Func(fi) => self.func_private_elements.get(fi).and_then(|m| m.get(&id)).cloned(),
+            _ => None,
+        };
+        if !matches!(obj, Value::Obj(_) | Value::Func(_)) {
             let name = self.private_display(pname);
             self.throw_error(
                 "TypeError",
                 &format!("Cannot read private member {name} from an object whose class did not declare it"),
             )?;
             return Ok(Value::Undefined);
-        };
-        let elem = self
-            .private_elements
-            .get(oi)
-            .and_then(|m| m.get(&id))
-            .cloned();
+        }
         match elem {
             Some(PrivateElement::Field(v)) => Ok(v),
             Some(PrivateElement::Method(f)) => Ok(f),
             Some(PrivateElement::Accessor { get: Some(g), .. }) => {
-                // getter は receiver = アクセス対象のオブジェクトで呼ぶ。
                 self.sync_call_value(g, obj.clone(), Vec::new())
             }
             Some(PrivateElement::Accessor { get: None, .. }) => {
@@ -4470,31 +4573,44 @@ impl<H: Host> Vm<H> {
         }
     }
 
-    /// `PrivateSet`: receiver の private field / accessor setter を更新する。
-    /// method への代入や brand 不一致は TypeError。
     fn private_set(&mut self, obj: &Value, pname: &Value, value: Value) -> Result<(), String> {
         let id = self.private_name_id(pname)?;
-        let Value::Obj(oi) = obj else {
+        let store = matches!(obj, Value::Obj(_) | Value::Func(_));
+        if !store {
             let name = self.private_display(pname);
             self.throw_error(
                 "TypeError",
                 &format!("Cannot write private member {name} to an object whose class did not declare it"),
             )?;
             return Ok(());
+        }
+        let store_map = match obj {
+            Value::Obj(oi) => self.private_elements.get(oi).and_then(|m| m.get(&id)).cloned(),
+            Value::Func(fi) => self.func_private_elements.get(fi).and_then(|m| m.get(&id)).cloned(),
+            _ => None,
         };
-        let elem = self
-            .private_elements
-            .get(oi)
-            .and_then(|m| m.get(&id))
-            .cloned();
-        match elem {
+        match store_map {
             Some(PrivateElement::Field(_)) => {
-                if let Some(PrivateElement::Field(slot)) = self
-                    .private_elements
-                    .get_mut(oi)
-                    .and_then(|m| m.get_mut(&id))
-                {
-                    *slot = value;
+                match obj {
+                    Value::Obj(oi) => {
+                        if let Some(PrivateElement::Field(slot)) = self
+                            .private_elements
+                            .get_mut(oi)
+                            .and_then(|m| m.get_mut(&id))
+                        {
+                            *slot = value;
+                        }
+                    }
+                    Value::Func(fi) => {
+                        if let Some(PrivateElement::Field(slot)) = self
+                            .func_private_elements
+                            .get_mut(fi)
+                            .and_then(|m| m.get_mut(&id))
+                        {
+                            *slot = value;
+                        }
+                    }
+                    _ => {}
                 }
                 Ok(())
             }
@@ -4529,6 +4645,13 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// static private method/accessor の [[HomeObject]] は class 自身。
+    fn set_private_method_home_static(&mut self, ctor: &Value, func: &Value) {
+        if let (Value::Func(_ci), Value::Func(fi)) = (ctor, func) {
+            self.func_home.insert(*fi, ctor.clone());
+        }
+    }
+
     /// private method/accessor の [[HomeObject]] を class の prototype にする。
     fn set_private_method_home(&mut self, ctor: &Value, func: &Value) {
         if let (Value::Func(ci), Value::Func(fi)) = (ctor, func) {
@@ -4551,24 +4674,39 @@ impl<H: Host> Vm<H> {
         elem: PrivateElement,
     ) -> Result<(), String> {
         let id = self.private_name_id(pname)?;
-        let Value::Obj(oi) = obj else {
-            let name = self.private_display(pname);
-            self.throw_error(
-                "TypeError",
-                &format!("Cannot add private member {name} to a non-object"),
-            )?;
-            return Ok(());
-        };
-        let entry = self.private_elements.entry(*oi).or_default();
-        if entry.contains_key(&id) {
-            let name = self.private_display(pname);
-            self.throw_error(
-                "TypeError",
-                &format!("Private member {name} is already declared"),
-            )?;
-            return Ok(());
+        match obj {
+            Value::Obj(oi) => {
+                let entry = self.private_elements.entry(*oi).or_default();
+                if entry.contains_key(&id) {
+                    let name = self.private_display(pname);
+                    self.throw_error(
+                        "TypeError",
+                        &format!("Private member {name} is already declared"),
+                    )?;
+                    return Ok(());
+                }
+                entry.insert(id, elem);
+            }
+            Value::Func(fi) => {
+                let entry = self.func_private_elements.entry(*fi).or_default();
+                if entry.contains_key(&id) {
+                    let name = self.private_display(pname);
+                    self.throw_error(
+                        "TypeError",
+                        &format!("Private member {name} is already declared"),
+                    )?;
+                    return Ok(());
+                }
+                entry.insert(id, elem);
+            }
+            _ => {
+                let name = self.private_display(pname);
+                self.throw_error(
+                    "TypeError",
+                    &format!("Cannot add private member {name} to a non-object"),
+                )?;
+            }
         }
-        entry.insert(id, elem);
         Ok(())
     }
 
@@ -7396,5 +7534,94 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    // ---- Phase 6G3: static private elements + #x in obj ----
+
+    #[test]
+    fn static_private_field_method_accessor() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static #x = 1;",
+            "  static #m() { return 42; }",
+            "  static get #s() { return this.#x + 1; }",
+            "  static set #s(v) { this.#x = v; }",
+            "  static read() { return this.#x; }",
+            "  static run() { return this.#m(); }",
+            "  static getS() { return this.#s; }",
+            "  static setS(v) { this.#s = v; }",
+            "}",
+            "console.log(C.read(), C.run(), C.getS());",
+            "C.setS(9);",
+            "console.log(C.getS(), C.read());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 42 2", "10 9"]);
+    }
+
+    #[test]
+    fn static_private_in_operator() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static #x = 1; static has(o) { return #x in o; } }",
+            "console.log(C.has(C), C.has({}));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false"]);
+    }
+
+    #[test]
+    fn static_private_instance_separation() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class D {",
+            "  #x = 100;",
+            "  static #x = 200;",
+            "  readInst() { return this.#x; }",
+            "  static readStatic() { return this.#x; }",
+            "}",
+            "console.log(new D().readInst(), D.readStatic());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["100 200"]);
+    }
+
+    #[test]
+    fn static_private_brand_mismatch() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class E { static #x = 1; readInst(o) { return o.#x; } }",
+            "let caught = null;",
+            "try { new E().readInst(new E()); } catch (e) { caught = e; }",
+            "console.log(caught !== null, caught.name);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true TypeError"]);
+    }
+
+    #[test]
+    fn static_private_method_identity() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class F { static #m() { return 1; } static same() { return this.#m === this.#m; } }",
+            "console.log(F.same());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn static_private_survives_gc() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class G { static #v = [1, 2, 3]; static get() { return this.#v; } }",
+            "const r = G.get();",
+            "let s = '';",
+            "for (let i = 0; i < 200000; i++) { s = 'x' + i; }",
+            "console.log(r.length, r[1]);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["3 2"]);
     }
 }

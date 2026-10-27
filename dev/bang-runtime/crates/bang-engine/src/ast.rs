@@ -247,6 +247,11 @@ pub enum Expr {
         object: Box<Expr>,
         name: String,
     },
+    /// `#x in obj` (private element の存在確認)。
+    PrivateIn {
+        object: Box<Expr>,
+        name: String,
+    },
     /// `super` (member access の object 位置でのみ使う)。
     Super,
     /// `super(...)` (derived constructor)。
