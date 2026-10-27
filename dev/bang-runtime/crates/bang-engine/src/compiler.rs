@@ -148,6 +148,7 @@ fn compile_method_function(
             params,
             body,
             is_generator,
+            is_arrow,
         } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
@@ -155,6 +156,7 @@ fn compile_method_function(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_arrow: *is_arrow,
             });
         }
         other => compile_expr(other, ops, loop_ctx)?,
@@ -699,6 +701,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             params,
             body,
             is_generator,
+            is_arrow,
         } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
@@ -706,6 +709,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_arrow: *is_arrow,
             });
             ops.push(Op::StoreVar(name.clone()));
         }
@@ -918,6 +922,7 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             params: params.clone(),
             body: body.clone(),
             is_generator: false,
+            is_arrow: true,
         },
         Expr::Class {
             name: cname,
@@ -1833,6 +1838,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             params,
             body,
             is_generator,
+            is_arrow,
         } => {
             let code = compile_function_body(body)?;
             ops.push(Op::MakeFunction {
@@ -1840,6 +1846,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_arrow: *is_arrow,
             });
         }
         Expr::Arrow { params, body } => {
@@ -1849,6 +1856,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: false,
+                is_arrow: true,
             });
         }
         Expr::Class {
@@ -1932,6 +1940,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: constructor_params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: false,
+                is_arrow: false,
             });
             // derived class の constructor をマークする。`super()` の解決と
             // 既定 constructor (constructor 未定義) の扱いに使う。
@@ -1998,6 +2007,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 params: Vec::new(),
                                 code: std::rc::Rc::new(code),
                                 is_generator: false,
+                                is_arrow: false,
                             });
                         }
                         None => {
@@ -2008,6 +2018,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 params: Vec::new(),
                                 code: std::rc::Rc::new(code),
                                 is_generator: false,
+                                is_arrow: false,
                             });
                         }
                     }
@@ -2192,6 +2203,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                             params: Vec::new(),
                                             code: std::rc::Rc::new(code),
                                             is_generator: false,
+                                            is_arrow: false,
                                         });
                                     }
                                     None => {
@@ -2203,6 +2215,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                             params: Vec::new(),
                                             code: std::rc::Rc::new(code),
                                             is_generator: false,
+                                            is_arrow: false,
                                         });
                                     }
                                 }
@@ -2231,6 +2244,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         params: Vec::new(),
                                         code: std::rc::Rc::new(code),
                                         is_generator: false,
+                                        is_arrow: false,
                                     });
                                 }
                                 None => {
@@ -2242,6 +2256,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         params: Vec::new(),
                                         code: std::rc::Rc::new(code),
                                         is_generator: false,
+                                        is_arrow: false,
                                     });
                                 }
                             }

@@ -190,9 +190,11 @@ fn parse_function_and_return() {
             params,
             body,
             is_generator,
+            is_arrow,
         } => {
             assert_eq!(name, "f");
             assert!(!is_generator, "通常関数は generator ではない");
+            assert!(!is_arrow, "通常関数は arrow ではない");
             assert_eq!(params, &vec!["a".to_string(), "b".to_string()]);
             assert!(matches!(&body[0], Stmt::Return(Some(_))));
         }
