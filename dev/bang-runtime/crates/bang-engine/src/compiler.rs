@@ -680,6 +680,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                     crate::ast::ObjectProp::Computed(k, v) => {
                         compile_expr(k, ops, loop_ctx)?;
+                        ops.push(Op::ToPropertyKey);
                         compile_expr(v, ops, loop_ctx)?;
                     }
                     crate::ast::ObjectProp::Spread(_) => {
@@ -1179,7 +1180,7 @@ fn compile_destructure(
                 ops.push(Op::Peek);
                 if let Some(e) = &m.computed {
                     compile_expr(e, ops, loop_ctx)?;
-                    ops.push(Op::ToStringTop);
+                    ops.push(Op::ToPropertyKey);
                 } else if let Some(k) = &m.property {
                     ops.push(Op::PushKey(k.clone()));
                 } else {
@@ -1363,6 +1364,7 @@ fn compile_assign(
             } else {
                 compile_expr(object, ops, loop_ctx)?;
                 compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::ToPropertyKey);
                 compile_expr(value, ops, loop_ctx)?;
                 ops.push(Op::SetIndex);
                 if !keep_value {
@@ -1384,6 +1386,7 @@ fn compile_assign(
             } else {
                 compile_expr(object, ops, loop_ctx)?;
                 compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::ToPropertyKey);
                 compile_expr(value, ops, loop_ctx)?;
                 ops.push(Op::Compound(*bin));
                 if !keep_value {
@@ -1581,6 +1584,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             } else {
                 compile_expr(object, ops, loop_ctx)?;
                 compile_expr(index, ops, loop_ctx)?;
+                ops.push(Op::ToPropertyKey);
                 ops.push(Op::GetIndex);
             }
         }
@@ -1629,6 +1633,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 Expr::Index { object, index } => {
                     compile_expr(object, ops, loop_ctx)?;
                     compile_expr(index, ops, loop_ctx)?;
+                    ops.push(Op::ToPropertyKey);
                     ops.push(Op::GetMethodIndex);
                     for a in args {
                         compile_expr(a, ops, loop_ctx)?;
@@ -1703,6 +1708,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         }
                         crate::ast::ObjectProp::Computed(k, v) => {
                             compile_expr(k, ops, loop_ctx)?;
+                            ops.push(Op::ToPropertyKey);
                             compile_expr(v, ops, loop_ctx)?;
                         }
                         crate::ast::ObjectProp::Spread(_) => unreachable!("spread 無しの分岐"),
@@ -1740,6 +1746,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         }
                         crate::ast::ObjectProp::Computed(k, v) => {
                             compile_expr(k, ops, loop_ctx)?;
+                            ops.push(Op::ToPropertyKey);
                             compile_expr(v, ops, loop_ctx)?;
                             ops.push(Op::ObjSet);
                         }
@@ -1974,7 +1981,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     } else if f.computed {
                         if let Some(ke) = &f.key_expr {
                             compile_expr(ke, ops, loop_ctx)?;
-                            ops.push(Op::ToStringTop);
+                            ops.push(Op::ToPropertyKey);
                         } else {
                             ops.push(Op::PushKey(f.key.clone()));
                         }
@@ -2054,7 +2061,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             if m.computed {
                                 if let Some(ke) = &m.key_expr {
                                     compile_expr(ke, ops, loop_ctx)?;
-                                    ops.push(Op::ToStringTop);
+                                    ops.push(Op::ToPropertyKey);
                                 } else {
                                     ops.push(Op::PushKey(m.key.clone()));
                                 }
@@ -2071,7 +2078,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             if m.computed {
                                 if let Some(ke) = &m.key_expr {
                                     compile_expr(ke, ops, loop_ctx)?;
-                                    ops.push(Op::ToStringTop);
+                                    ops.push(Op::ToPropertyKey);
                                 } else {
                                     ops.push(Op::PushKey(m.key.clone()));
                                 }
@@ -2127,7 +2134,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             if m.computed {
                                 if let Some(ke) = &m.key_expr {
                                     compile_expr(ke, ops, loop_ctx)?;
-                                    ops.push(Op::ToStringTop);
+                                    ops.push(Op::ToPropertyKey);
                                 } else {
                                     ops.push(Op::PushKey(m.key.clone()));
                                 }
@@ -2144,7 +2151,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             if m.computed {
                                 if let Some(ke) = &m.key_expr {
                                     compile_expr(ke, ops, loop_ctx)?;
-                                    ops.push(Op::ToStringTop);
+                                    ops.push(Op::ToPropertyKey);
                                 } else {
                                     ops.push(Op::PushKey(m.key.clone()));
                                 }
@@ -2207,7 +2214,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             if f.computed {
                                 if let Some(ke) = &f.key_expr {
                                     compile_expr(ke, ops, loop_ctx)?;
-                                    ops.push(Op::ToStringTop);
+                                    ops.push(Op::ToPropertyKey);
                                 } else {
                                     ops.push(Op::PushKey(f.key.clone()));
                                 }
