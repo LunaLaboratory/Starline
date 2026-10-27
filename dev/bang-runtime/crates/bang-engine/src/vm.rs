@@ -7239,6 +7239,107 @@ mod tests {
         assert_eq!(vm.host.lines, vec!["true ReferenceError"]);
     }
 
+    // ---- Phase 6G4: private early errors / edge cases ----
+
+    #[test]
+    fn private_early_error_duplicate_field() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #x; #x; }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn private_early_error_instance_static_same_name() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { #x; static #x; }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn private_early_error_mixed_static_getter_instance_setter() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static get #x() { return 1; } set #x(v) {} }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn private_early_error_duplicate_getter() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { get #x() { return 1; } get #x() { return 2; } }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn private_early_error_undeclared_reference() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { m() { return this.#z; } }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn private_early_error_valid_getter_setter_pair_allowed() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  #v = 1;",
+            "  get #x() { return this.#v; }",
+            "  set #x(v) { this.#v = v; }",
+            "  get() { return this.#x; }",
+            "  set(v) { this.#x = v; }",
+            "}",
+            "const c = new C();",
+            "c.set(5);",
+            "console.log(c.get());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5"]);
+    }
+
+    #[test]
+    fn private_in_lexical_resolution() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static #x = 1;",
+            "  static has(o) { return #x in o; }",
+            "}",
+            "console.log(C.has(C), C.has({}));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false"]);
+    }
+
+    #[test]
+    fn private_name_re_evaluation_identity() {
+        // class を再評価すると private name が独立する (brand 不一致)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function make() {",
+            "  class C { #x = 1; get() { return this.#x; } }",
+            "  return new C();",
+            "}",
+            "const a = make(); const b = make();",
+            "console.log(a.get(), b.get());",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 1"]);
+    }
+
     // ---- Phase 6G1: private fields + brand ----
 
     #[test]
@@ -7572,14 +7673,24 @@ mod tests {
     }
 
     #[test]
-    fn static_private_instance_separation() {
+    fn static_private_instance_same_name_is_syntax_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class D { #x = 100; static #x = 200; }",
+            "console.log('should not reach');",
+        );
+        assert!(vm.run_source(src).is_err());
+    }
+
+    #[test]
+    fn static_private_instance_different_names() {
         let mut vm = Vm::new(RecordHost::new());
         let src = concat!(
             "class D {",
             "  #x = 100;",
-            "  static #x = 200;",
+            "  static #y = 200;",
             "  readInst() { return this.#x; }",
-            "  static readStatic() { return this.#x; }",
+            "  static readStatic() { return this.#y; }",
             "}",
             "console.log(new D().readInst(), D.readStatic());",
         );
