@@ -1058,9 +1058,14 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::CallExpression(c) => {
             let mut args = Vec::new();
             for a in &c.arguments {
-                match a.as_expression() {
-                    Some(e2) => args.push(convert_expr(e2)?),
-                    None => return Err("スプレッド等の引数は未対応".into()),
+                match a {
+                    oxc_ast::ast::Argument::SpreadElement(s) => {
+                        args.push(Expr::Spread(Box::new(convert_expr(&s.argument)?)));
+                    }
+                    _ => match a.as_expression() {
+                        Some(e2) => args.push(convert_expr(e2)?),
+                        None => return Err("スプレッド等の引数は未対応".into()),
+                    },
                 }
             }
             // super(...) は derived constructor の特別扱い。
@@ -1078,9 +1083,14 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::NewExpression(n) => {
             let mut args = Vec::new();
             for a in &n.arguments {
-                match a.as_expression() {
-                    Some(e2) => args.push(convert_expr(e2)?),
-                    None => return Err("スプレッド等の引数は未対応".into()),
+                match a {
+                    oxc_ast::ast::Argument::SpreadElement(s) => {
+                        args.push(Expr::Spread(Box::new(convert_expr(&s.argument)?)));
+                    }
+                    _ => match a.as_expression() {
+                        Some(e2) => args.push(convert_expr(e2)?),
+                        None => return Err("スプレッド等の引数は未対応".into()),
+                    },
                 }
             }
             // Test262 の `new Test262Error(msg)` だけは呼出に desugar する

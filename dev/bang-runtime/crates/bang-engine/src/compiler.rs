@@ -220,6 +220,32 @@ fn private_kind_add(
 
 /// 式だけをコンパイルする (値が1つスタックに残る)。
 /// `eval("式")` で、その式の値を呼出結果にしたいとき使う。
+/// 呼出引数をコンパイルする。
+/// spread が含まれる場合は args 配列をスタックに積んで true を返す。
+/// そうでなければ個別に式を評価して false を返す (nargs は args.len())。
+fn compile_call_args(args: &[Expr], ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<bool, String> {
+    if !args.iter().any(|a| matches!(a, Expr::Spread(_))) {
+        for a in args {
+            compile_expr(a, ops, loop_ctx)?;
+        }
+        return Ok(false);
+    }
+    ops.push(Op::NewArray(0));
+    for a in args {
+        match a {
+            Expr::Spread(e) => {
+                compile_expr(e, ops, loop_ctx)?;
+                ops.push(Op::ArraySpread);
+            }
+            _ => {
+                compile_expr(a, ops, loop_ctx)?;
+                ops.push(Op::ArrayAppend);
+            }
+        }
+    }
+    Ok(true)
+}
+
 pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
     compile_expr(e, &mut ops, &mut LoopCtx::none())?;
@@ -1563,15 +1589,20 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 UnaryOp::Delete => unreachable!("delete は上で分岐済み"),
             });
         }
+        Expr::Spread(_) => {
+            return Err("spread は呼出引数・配列・オブジェクト内でのみ使用可能".into());
+        }
         Expr::Super => {
             // super 単体は member access の object 位置でのみ扱う。
             return Err("super はプロパティアクセスのみ対応".into());
         }
         Expr::SuperCall { args } => {
-            for a in args {
-                compile_expr(a, ops, loop_ctx)?;
+            let spread = compile_call_args(args, ops, loop_ctx)?;
+            if spread {
+                ops.push(Op::SuperCallArray);
+            } else {
+                ops.push(Op::SuperCall(args.len()));
             }
-            ops.push(Op::SuperCall(args.len()));
             ops.push(Op::SuperCallEnd);
         }
         Expr::Member { object, property } => {
@@ -1613,37 +1644,45 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 Expr::Member { object, property } if matches!(object.as_ref(), Expr::Super) => {
                     ops.push(Op::LoadThis);
                     ops.push(Op::SuperGetProp(property.clone()));
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallMethodArray);
+                    } else {
+                        ops.push(Op::CallMethod(args.len()));
                     }
-                    ops.push(Op::CallMethod(args.len()));
                 }
                 Expr::Index { object, index } if matches!(object.as_ref(), Expr::Super) => {
                     ops.push(Op::LoadThis);
                     compile_expr(index, ops, loop_ctx)?;
                     ops.push(Op::SuperGetIndex);
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallMethodArray);
+                    } else {
+                        ops.push(Op::CallMethod(args.len()));
                     }
-                    ops.push(Op::CallMethod(args.len()));
                 }
                 Expr::Member { object, property } => {
                     compile_expr(object, ops, loop_ctx)?;
                     ops.push(Op::GetMethod(property.clone()));
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallMethodArray);
+                    } else {
+                        ops.push(Op::CallMethod(args.len()));
                     }
-                    ops.push(Op::CallMethod(args.len()));
                 }
                 Expr::Index { object, index } => {
                     compile_expr(object, ops, loop_ctx)?;
                     compile_expr(index, ops, loop_ctx)?;
                     ops.push(Op::ToPropertyKey);
                     ops.push(Op::GetMethodIndex);
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallMethodArray);
+                    } else {
+                        ops.push(Op::CallMethod(args.len()));
                     }
-                    ops.push(Op::CallMethod(args.len()));
                 }
                 Expr::PrivateMember { object, name } => {
                     // `obj.#f(...)` は receiver が obj。
@@ -1654,26 +1693,32 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     })?;
                     ops.push(Op::LoadVar(var));
                     ops.push(Op::PrivateGet);
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallMethodArray);
+                    } else {
+                        ops.push(Op::CallMethod(args.len()));
                     }
-                    ops.push(Op::CallMethod(args.len()));
                 }
                 other => {
                     compile_expr(other, ops, loop_ctx)?;
-                    for a in args {
-                        compile_expr(a, ops, loop_ctx)?;
+                    let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if spread {
+                        ops.push(Op::CallArray);
+                    } else {
+                        ops.push(Op::Call(args.len()));
                     }
-                    ops.push(Op::Call(args.len()));
                 }
             }
         }
         Expr::New { callee, args } => {
             compile_expr(callee, ops, loop_ctx)?;
-            for a in args {
-                compile_expr(a, ops, loop_ctx)?;
+            let spread = compile_call_args(args, ops, loop_ctx)?;
+            if spread {
+                ops.push(Op::NewWithArgsArray);
+            } else {
+                ops.push(Op::New(args.len()));
             }
-            ops.push(Op::New(args.len()));
         }
         Expr::Array(items) => {
             // 要素ごとに組立てることで spread / elision を同じ経路で扱う。
