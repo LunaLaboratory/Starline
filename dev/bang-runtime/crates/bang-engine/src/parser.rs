@@ -492,6 +492,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 params,
                 body,
                 is_generator: f.generator,
+is_arrow: false,
             })
         }
         Statement::ClassDeclaration(c) => {
@@ -658,6 +659,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         params,
                         body,
                         is_generator: md.value.generator,
+is_arrow: false,
                     };
                     let (key, computed, key_expr, private) = match &md.key {
                         oxc_ast::ast::PropertyKey::PrivateIdentifier(id) => {
@@ -1135,6 +1137,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 params,
                 body,
                 is_generator: f.generator,
+is_arrow: false,
             })
         }
         Expression::ArrowFunctionExpression(a) => {

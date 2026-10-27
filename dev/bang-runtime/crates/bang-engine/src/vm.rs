@@ -240,6 +240,8 @@ pub enum Op {
         code: Rc<Vec<Op>>,
         /// `function*` か。真の場合は呼出で generator オブジェクトを返す。
         is_generator: bool,
+        /// arrow function か。真の場合は lexical this/super/arguments を持つ。
+        is_arrow: bool,
     },
     Return(Option<usize>),
     Pop,
@@ -433,6 +435,8 @@ struct Frame {
     destructure_iters: Vec<DestrIter>,
     /// `[[HomeObject]]` (Phase 6F1): メソッドが定義されたオブジェクト。
     home_object: Option<Value>,
+    /// arrow function か (Phase 7B): lexical this/super/arguments を持つ。
+    is_arrow: bool,
 }
 
 /// generator の本体。
@@ -865,6 +869,7 @@ impl<H: Host> Vm<H> {
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: None,
+            is_arrow: false,
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
@@ -1897,6 +1902,16 @@ impl<H: Host> Vm<H> {
                     self.do_new(callee, args)?;
                 }
                 Op::LoadThis => {
+                    // arrow (lexical this) が derived constructor の super() 前に
+                    // 作られた場合、this は未初期化 (ReferenceError)。
+                    let arrow = self.frames.last().map(|f| f.is_arrow).unwrap_or(false);
+                    if arrow && self.has_uninitialized_derived_ancestor() {
+                        self.throw_error(
+                            "ReferenceError",
+                            "Must call super constructor before accessing 'this'",
+                        )?;
+                        continue;
+                    }
                     // derived constructor の super() 前は this 未初期化 (ReferenceError)。
                     if self.is_this_uninitialized() {
                         self.throw_error(
@@ -1935,16 +1950,26 @@ impl<H: Host> Vm<H> {
                     params,
                     code,
                     is_generator,
+                    is_arrow,
                 } => {
                     // クロージャは生成時点のスコープ連鎖 ( innermost → globals ) を捕捉する。
                     let mut parents = self.frames[fi].parents.clone();
                     parents.push(self.frames[fi].env.clone());
+                    // arrow は lexical this/super/arguments を外側から継承するため、
+                    // 生成時の home_object を保持しておく。
+                    let home = if is_arrow {
+                        self.frames[fi].home_object.clone()
+                    } else {
+                        None
+                    };
                     let data = Rc::new(FuncData {
                         name,
                         params,
                         code,
                         env: parents,
                         is_generator,
+                        is_arrow,
+                        home_object: home,
                     });
                     let v = self.heap.alloc_func(data);
                     // 関数の `prototype` を用意する (`new F()` の this と
@@ -2741,6 +2766,15 @@ impl<H: Host> Vm<H> {
         env
     }
 
+    /// arrow 関数用: パラメータのみ束縛し、`this` / `arguments` は外側 env から継承する。
+    fn bind_params_arrow(params: &[String], args: &[Value], env: Env) {
+        let mut m = env.borrow_mut();
+        for (i, p) in params.iter().enumerate() {
+            let v = args.get(i).cloned().unwrap_or(Value::Undefined);
+            m.insert(p.clone(), v);
+        }
+    }
+
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
             Value::Builtin(b) => {
@@ -2775,9 +2809,31 @@ impl<H: Host> Vm<H> {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
                     return self.call_generator(data.clone(), args, Value::Undefined, home);
                 }
+                let home = if data.is_arrow {
+                    data.home_object.clone()
+                } else {
+                    self.func_home.get(&heap_idx(&callee)).cloned()
+                };
+                if data.is_arrow {
+                    let env = new_env();
+                    Self::bind_params_arrow(&data.params, &args, env.clone());
+                    self.frames.push(Frame {
+                        code: data.code.clone(),
+                        ip: 0,
+                        env,
+                        parents: data.env.clone(),
+                        handlers: Vec::new(),
+                        gen_id: None,
+                        construct_this: ConstructThis::None,
+                        scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
+            home_object: home,
+            is_arrow: true,
+                    });
+                    return Ok(());
+                }
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
-                let home = self.func_home.get(&heap_idx(&callee)).cloned();
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -2789,6 +2845,7 @@ impl<H: Host> Vm<H> {
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
+            is_arrow: false,
                 });
                 Ok(())
             }
@@ -2856,23 +2913,47 @@ impl<H: Host> Vm<H> {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
                     return self.call_generator(data.clone(), args, this, home);
                 }
-                let arguments = self.heap.alloc_arr(args.clone());
-                let env = Self::bind_params(&data.params, &args, arguments);
-                env.borrow_mut().insert("this".to_string(), this);
-                let home = self.func_home.get(&heap_idx(&callee)).cloned();
-                self.frames.push(Frame {
-                    code: data.code.clone(),
-                    ip: 0,
-                    env,
-                    parents: data.env.clone(),
-                    handlers: Vec::new(),
-                    gen_id: None,
-                    construct_this: ConstructThis::None,
-                    scratch: HashMap::new(),
+                let home = if data.is_arrow {
+                    data.home_object.clone()
+                } else {
+                    self.func_home.get(&heap_idx(&callee)).cloned()
+                };
+                if data.is_arrow {
+                    let env = new_env();
+                    Self::bind_params_arrow(&data.params, &args, env.clone());
+                    self.frames.push(Frame {
+                        code: data.code.clone(),
+                        ip: 0,
+                        env,
+                        parents: data.env.clone(),
+                        handlers: Vec::new(),
+                        gen_id: None,
+                        construct_this: ConstructThis::None,
+                        scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
-                });
-                Ok(())
+            is_arrow: true,
+                    });
+                    Ok(())
+                } else {
+                    let arguments = self.heap.alloc_arr(args.clone());
+                    let env = Self::bind_params(&data.params, &args, arguments);
+                    env.borrow_mut().insert("this".to_string(), this);
+                    self.frames.push(Frame {
+                        code: data.code.clone(),
+                        ip: 0,
+                        env,
+                        parents: data.env.clone(),
+                        handlers: Vec::new(),
+                        gen_id: None,
+                        construct_this: ConstructThis::None,
+                        scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
+            home_object: home,
+            is_arrow: false,
+                    });
+                    Ok(())
+                }
             }
             _ => self.do_call(callee, args),
         }
@@ -3041,6 +3122,10 @@ impl<H: Host> Vm<H> {
                 if data.is_generator {
                     return Err("generator 関数への new は未対応".into());
                 }
+                // arrow function は constructor ではない。
+                if data.is_arrow {
+                    return Err("arrow function は constructor ではない".into());
+                }
                 let nt = new_target.unwrap_or_else(|| callee.clone());
                 let ci = heap_idx(&callee);
                 if self.func_derived.contains(&ci) {
@@ -3074,6 +3159,7 @@ impl<H: Host> Vm<H> {
                         scratch: HashMap::new(),
                         destructure_iters: Vec::new(),
                         home_object: home,
+            is_arrow: false,
                     });
                     return Ok(());
                 }
@@ -3097,6 +3183,7 @@ impl<H: Host> Vm<H> {
                     scratch: HashMap::new(),
                     destructure_iters: Vec::new(),
                     home_object: home,
+            is_arrow: false,
                 });
                 Ok(())
             }
@@ -3285,10 +3372,26 @@ impl<H: Host> Vm<H> {
 
     /// derived constructor の this がまだ初期化されていないか。
     fn is_this_uninitialized(&self) -> bool {
-        matches!(
-            self.frames.last().map(|f| &f.construct_this),
-            Some(ConstructThis::Derived { this: None, .. })
-        )
+        let top_arrow = self.frames.last().map(|f| f.is_arrow).unwrap_or(false);
+        if top_arrow {
+            // arrow の this は lexical: 外側の derived ctor が未初期化なら未初期化。
+            self.frames[..self.frames.len().saturating_sub(1)]
+                .iter()
+                .any(|f| matches!(f.construct_this, ConstructThis::Derived { this: None, .. }))
+        } else {
+            matches!(
+                self.frames.last().map(|f| &f.construct_this),
+                Some(ConstructThis::Derived { this: None, .. })
+            )
+        }
+    }
+
+    /// derived constructor が未初期化の this を持つフレームがスタックにあるか
+    /// (arrow の lexical this TDZ 判定用)。
+    fn has_uninitialized_derived_ancestor(&self) -> bool {
+        self.frames[..self.frames.len().saturating_sub(1)]
+            .iter()
+            .any(|f| matches!(f.construct_this, ConstructThis::Derived { this: None, .. }))
     }
 
     /// for-of 用の内部反復子 (`make_iter_state`) と同じ表現を返す。
@@ -3892,6 +3995,7 @@ impl<H: Host> Vm<H> {
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
+            is_arrow: false,
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();

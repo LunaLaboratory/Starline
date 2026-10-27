@@ -80,6 +80,8 @@ pub enum Stmt {
         body: Vec<Stmt>,
         /// `function*` か (generator の場合は呼出で generator オブジェクトを返す)。
         is_generator: bool,
+        /// arrow function か (lexical this/super/arguments を持つ)。
+        is_arrow: bool,
     },
     Return(Option<Expr>),
     /// `break` / `break LABEL` (ラベル付きはループ脱出先の指定)
@@ -294,6 +296,8 @@ pub enum Expr {
         body: Vec<Stmt>,
         /// `function*` か。
         is_generator: bool,
+        /// arrow function か (lexical this/super/arguments を持つ)。
+        is_arrow: bool,
     },
     /// アロー関数 (`(a, b) => { ... }` / `x => x * 2`)。
     Arrow {
