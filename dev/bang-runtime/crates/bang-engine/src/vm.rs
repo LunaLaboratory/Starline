@@ -63,6 +63,8 @@ pub enum Op {
     SuperCompoundProp(String, crate::ast::BinOp),
     /// `super[key] op= rhs`: [key, old, rhs] -> [new]。
     SuperCompoundIndex(crate::ast::BinOp),
+    /// `ToPropertyKey` (computed key の変換): [value] -> [key]。
+    ToPropertyKey,
     /// derived クラスの constructor を登録: [func] -> [func]。
     /// 引数が true なら `constructor` 未定義の既定 constructor。
     MarkDerivedCtor(bool),
@@ -1038,6 +1040,10 @@ impl<H: Host> Vm<H> {
                     let value = self.stack.pop().ok_or("スタック不足")?;
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let index = self.to_property_key(index)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
                     let ret = value.clone();
                     self.set_member(obj, index, value)?;
                     self.stack.push(ret);
@@ -1423,9 +1429,21 @@ impl<H: Host> Vm<H> {
                     }
                     self.stack.push(value);
                 }
+                Op::ToPropertyKey => {
+                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let k = self.to_property_key(v)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
+                    self.stack.push(k);
+                }
                 Op::GetIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let index = self.to_property_key(index)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
                     let v = self.get_member_checked(&obj, &index)?;
                     self.stack.push(v);
                 }
@@ -1437,6 +1455,10 @@ impl<H: Host> Vm<H> {
                 Op::GetMethodIndex => {
                     let index = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.last().cloned().ok_or("スタック不足")?;
+                    let index = self.to_property_key(index)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
                     let v = self.get_member_checked(&obj, &index)?;
                     self.stack.push(v);
                 }
@@ -1657,6 +1679,10 @@ impl<H: Host> Vm<H> {
                     let rhs = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
+                    let key = self.to_property_key(key)?;
+                    if self.exception.is_some() {
+                        continue;
+                    }
                     let old = self.get_member(&obj, &key)?;
                     let new = self.apply_bin(op, &old, &rhs)?;
                     self.set_member(obj.clone(), key.clone(), new.clone())?;
@@ -2559,6 +2585,115 @@ impl<H: Host> Vm<H> {
             }
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => Ok("function".into()),
             Value::PrivateName(_) => Err("private name は文字列化できません".into()),
+        }
+    }
+
+    #[allow(clippy::wrong_self_convention)]
+    fn to_primitive(&mut self, v: Value, hint: &str) -> Result<Value, String> {
+        match v {
+            Value::Undefined
+            | Value::Null
+            | Value::Bool(_)
+            | Value::Number(_)
+            | Value::Str(_)
+            | Value::StrHost(_)
+            | Value::PrivateName(_) => Ok(v),
+            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => {
+                let to_prim = self.get_member(&v, &Value::StrHost("Symbol(Symbol.toPrimitive)".to_string()))?;
+                if matches!(to_prim, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                    let res = self.sync_call_value(to_prim, v.clone(), vec![Value::StrHost(hint.to_string())])?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    if matches!(
+                        res,
+                        Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                    ) {
+                        self.throw_error("TypeError", "Cannot convert object to primitive value")?;
+                        return Ok(Value::Undefined);
+                    }
+                    return Ok(res);
+                }
+                if hint == "string" {
+                    let ts = self.get_member(&v, &Value::StrHost("toString".to_string()))?;
+                    if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = ts {
+                        let res = self.sync_call_value(ts, v.clone(), Vec::new())?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        if !matches!(
+                            res,
+                            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                        ) {
+                            return Ok(res);
+                        }
+                    }
+                    let vo = self.get_member(&v, &Value::StrHost("valueOf".to_string()))?;
+                    if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = vo {
+                        let res = self.sync_call_value(vo, v.clone(), Vec::new())?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        if !matches!(
+                            res,
+                            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                        ) {
+                            return Ok(res);
+                        }
+                    }
+                    self.throw_error("TypeError", "Cannot convert object to primitive value")?;
+                    Ok(Value::Undefined)
+                } else {
+                    let vo = self.get_member(&v, &Value::StrHost("valueOf".to_string()))?;
+                    if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = vo {
+                        let res = self.sync_call_value(vo, v.clone(), Vec::new())?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        if !matches!(
+                            res,
+                            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                        ) {
+                            return Ok(res);
+                        }
+                    }
+                    let ts = self.get_member(&v, &Value::StrHost("toString".to_string()))?;
+                    if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = ts {
+                        let res = self.sync_call_value(ts, v.clone(), Vec::new())?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        if !matches!(
+                            res,
+                            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                        ) {
+                            return Ok(res);
+                        }
+                    }
+                    self.throw_error("TypeError", "Cannot convert object to primitive value")?;
+                    Ok(Value::Undefined)
+                }
+            }
+        }
+    }
+
+    /// `ToPropertyKey` (computed key の変換)。Symbol はそのまま、それ以外は ToString。
+    #[allow(clippy::wrong_self_convention)]
+    fn to_property_key(&mut self, v: Value) -> Result<Value, String> {
+        if matches!(v, Value::Str(_) | Value::StrHost(_) | Value::PrivateName(_)) {
+            return Ok(v);
+        }
+        let prim = self.to_primitive(v, "string")?;
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
+        }
+        match prim {
+            Value::Str(_) | Value::StrHost(_) | Value::PrivateName(_) => Ok(prim),
+            Value::Number(n) => Ok(Value::StrHost(crate::gc::number_to_js_string(n))),
+            Value::Bool(b) => Ok(Value::StrHost(b.to_string())),
+            Value::Null => Ok(Value::StrHost("null".to_string())),
+            Value::Undefined => Ok(Value::StrHost("undefined".to_string())),
+            other => Err(format!("ToPropertyKey: non-primitive {other:?}")),
         }
     }
 
