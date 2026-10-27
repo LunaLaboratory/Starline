@@ -2068,6 +2068,10 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             });
                         }
                     }
+                    // HomeObject = class prototype (instance field initializer の super 用)。
+                    ops.push(Op::LoadVar(tmp.clone()));
+                    ops.push(Op::GetProp("prototype".to_string()));
+                    ops.push(Op::SetHomeObject);
                     if f.private {
                         ops.push(Op::RegisterPrivateField);
                     } else {
@@ -2265,6 +2269,8 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         });
                                     }
                                 }
+                                ops.push(Op::LoadVar(tmp.clone()));
+                                ops.push(Op::SetHomeObject);
                                 ops.push(Op::RegisterPrivateStaticField);
                                 ops.push(Op::Pop); // discard returned ctor
                                 continue;
@@ -2306,24 +2312,28 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                     });
                                 }
                             }
+                            ops.push(Op::LoadVar(tmp.clone()));
+                            ops.push(Op::SetHomeObject);
                             ops.push(Op::DefineStaticField);
                             ops.push(Op::Pop);
                         }
                         crate::ast::StaticElement::Block(body) => {
                             // static block: this=C で inline 実行する。
                             // (関数呼出を介さないため、例外は class evaluation から自然に伝播する)
-                            let slot = next_scratch();
-                            ops.push(Op::LoadThis);
-                            ops.push(Op::Stash(slot));
+                            // EnterThisEnv で frame env を入れ替えるため、終了後の復元漏れが
+                            // arrow の lexical this に影響しない (共有 env の書き換えを避ける)。
                             ops.push(Op::LoadVar(tmp.clone()));
-                            ops.push(Op::StoreVar("this".to_string()));
+                            ops.push(Op::EnterThisEnv);
                             PRIVATE_STATIC.with(|c| c.set(true));
+                            // HomeObject = class (super resolution).
+                            ops.push(Op::LoadVar(tmp.clone()));
+                            ops.push(Op::PushHome);
                             for stmt in body {
                                 compile_stmt(stmt, ops, loop_ctx)?;
                             }
+                            ops.push(Op::PopHome);
                             PRIVATE_STATIC.with(|c| c.set(false));
-                            ops.push(Op::Unstash(slot));
-                            ops.push(Op::StoreVar("this".to_string()));
+                            ops.push(Op::ExitThisEnv);
                         }
                     }
                 }
