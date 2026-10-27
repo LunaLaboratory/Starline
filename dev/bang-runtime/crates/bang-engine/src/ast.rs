@@ -254,6 +254,8 @@ pub enum Expr {
         object: Box<Expr>,
         name: String,
     },
+    /// `new.target` (MetaProperty)。
+    NewTarget,
     /// `super` (member access の object 位置でのみ使う)。
     Super,
     /// `super(...)` (derived constructor)。

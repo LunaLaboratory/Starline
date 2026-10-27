@@ -1514,6 +1514,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::Bool(b) => ops.push(Op::ConstBool(*b)),
         Expr::Null => ops.push(Op::ConstNull),
         Expr::Identifier(name) => ops.push(Op::LoadVar(name.clone())),
+        Expr::NewTarget => ops.push(Op::LoadNewTarget),
         Expr::Binary { op, left, right } => {
             compile_expr(left, ops, loop_ctx)?;
             compile_expr(right, ops, loop_ctx)?;

@@ -242,6 +242,8 @@ pub enum Op {
     New(usize),
     /// `this`: レキシカルenvの束縛 (無ければ globalThis)。
     LoadThis,
+    /// `new.target`: [] -> [value] (未設定なら undefined)。
+    LoadNewTarget,
     MakeFunction {
         name: String,
         params: Vec<String>,
@@ -445,6 +447,8 @@ struct Frame {
     home_object: Option<Value>,
     /// arrow function か (Phase 7B): lexical this/super/arguments を持つ。
     is_arrow: bool,
+    /// `new.target` (Phase 7D): 呼出ごとの構築対象。arrow は lexical に捕捉する。
+    new_target: Option<Value>,
 }
 
 /// generator の本体。
@@ -878,6 +882,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: None,
             is_arrow: false,
+            new_target: None,
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
@@ -1983,6 +1988,14 @@ impl<H: Host> Vm<H> {
                         None => return Err("this が解決できない".into()),
                     }
                 }
+                Op::LoadNewTarget => {
+                    let v = self
+                        .frames
+                        .last()
+                        .and_then(|f| f.new_target.clone())
+                        .unwrap_or(Value::Undefined);
+                    self.stack.push(v);
+                }
                 Op::MakeIter => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     let it = self.make_iter_state(&v)?;
@@ -2023,6 +2036,11 @@ impl<H: Host> Vm<H> {
                         env: parents,
                         is_generator,
                         is_arrow,
+                        new_target: if is_arrow {
+                            self.frames[fi].new_target.clone()
+                        } else {
+                            None
+                        },
                         home_object: home,
                     });
                     let v = self.heap.alloc_func(data);
@@ -2883,6 +2901,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: true,
+            new_target: data.new_target.clone(),
                     });
                     return Ok(());
                 }
@@ -2900,6 +2919,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            new_target: None,
                 });
                 Ok(())
             }
@@ -2987,6 +3007,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: true,
+            new_target: data.new_target.clone(),
                     });
                     Ok(())
                 } else {
@@ -3005,6 +3026,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            new_target: None,
                     });
                     Ok(())
                 }
@@ -3207,13 +3229,14 @@ impl<H: Host> Vm<H> {
                         construct_this: ConstructThis::Derived {
                             ctor: callee.clone(),
                             base,
-                            new_target: nt,
+                            new_target: nt.clone(),
                             this: None,
                         },
                         scratch: HashMap::new(),
                         destructure_iters: Vec::new(),
                         home_object: home,
             is_arrow: false,
+            new_target: Some(nt.clone()),
                     });
                     return Ok(());
                 }
@@ -3238,6 +3261,7 @@ impl<H: Host> Vm<H> {
                     destructure_iters: Vec::new(),
                     home_object: home,
             is_arrow: false,
+            new_target: Some(nt.clone()),
                 });
                 Ok(())
             }
@@ -4050,6 +4074,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            new_target: None,
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
         st.resume_frames = self.frames.len();
