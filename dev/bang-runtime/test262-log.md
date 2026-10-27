@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/28/00:43
+- 実行日時: 2026/10/28/02:18
 - 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -108,7 +108,6 @@
 - FAIL test/language/statements/for-of/Array.prototype.entries.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/generator-close-via-break.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `break` statement)
 - FAIL test/language/statements/for-of/break-label-from-finally.js: bang error: 未定義のラベル: outer
 - FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `throw` statement)
 - FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
@@ -129,8 +128,8 @@
 - FAIL test/language/expressions/assignment/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
 - FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-| pass | 1114 |
-| fail | 121 |
+| pass | 1115 |
+| fail | 120 |
 | skip | 485 (throws=380 harness=103 flag=2) |
 
 ## 失敗詳細
