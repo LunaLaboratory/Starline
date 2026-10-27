@@ -661,13 +661,6 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                     };
                     let (key, computed, key_expr, private) = match &md.key {
                         oxc_ast::ast::PropertyKey::PrivateIdentifier(id) => {
-                            // static private は Phase 6G3。
-                            if md.r#static {
-                                return Err(
-                                    "static private method/accessor は未対応 (Phase 6G3)"
-                                        .into(),
-                                );
-                            }
                             (id.name.to_string(), false, None, true)
                         }
                         oxc_ast::ast::PropertyKey::StaticIdentifier(id) => {
@@ -1044,9 +1037,10 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 right: Box::new(convert_expr(&b.right)?),
             })
         }
-        Expression::PrivateInExpression(_) => {
-            Err("private フィールドの in は未対応".into())
-        }
+        Expression::PrivateInExpression(e) => Ok(Expr::PrivateIn {
+            object: Box::new(convert_expr(&e.right)?),
+            name: e.left.name.to_string(),
+        }),
         Expression::LogicalExpression(l) => {
             let op = match l.operator {
                 oxc_ast::ast::LogicalOperator::And => LogicOp::And,

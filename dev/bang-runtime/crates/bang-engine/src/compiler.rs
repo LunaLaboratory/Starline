@@ -18,22 +18,51 @@ fn next_scratch() -> usize {
     })
 }
 
-// private name 環境 (Phase 6G1)。
+// private name 環境 (Phase 6G1/6G2/6G3)。
 // class body ごとに lexical scope を積み、`#x` を「その class 評価で生成した
 // private name を保持する変数」へ解決する。変数名はユーザーが書けない `%` 始まり。
+// instance / static は別 namespace (同名 `#x` でも別 private name)。
+#[derive(Default)]
+struct PrivScope {
+    instance: HashMap<String, String>,
+    static_: HashMap<String, String>,
+}
+
 thread_local! {
-    static PRIVATE_SCOPES: std::cell::RefCell<Vec<HashMap<String, String>>> =
+    static PRIVATE_SCOPES: std::cell::RefCell<Vec<PrivScope>> =
         const { std::cell::RefCell::new(Vec::new()) };
+    /// 現在コンパイル中のメソッド/フィールドが static か (private name 解決用)。
+    static PRIVATE_STATIC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// 現在コンパイル中のクラス名 (static private name の `C.#x` 解決用)。
+    static CURRENT_CLASS_NAME: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 static PRIVATE_SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+fn private_is_static() -> bool {
+    PRIVATE_STATIC.with(|c| c.get())
+}
+
+fn current_class_name() -> Option<String> {
+    CURRENT_CLASS_NAME.with(|c| c.borrow().clone())
+}
+
+/// `obj.#x` の解決が static private name を指すべきかどうか。
+fn private_prefer_static(obj: &Expr) -> bool {
+    match obj {
+        Expr::This => private_is_static(),
+        Expr::Identifier(n) => current_class_name().as_deref() == Some(n.as_str()),
+        _ => false,
+    }
+}
 
 /// class body の private name scope を push する。drop で必ず pop される。
 struct PrivateScopeGuard;
 
 impl PrivateScopeGuard {
     fn new() -> Self {
-        PRIVATE_SCOPES.with(|s| s.borrow_mut().push(HashMap::new()));
+        PRIVATE_SCOPES.with(|s| s.borrow_mut().push(PrivScope::default()));
         PrivateScopeGuard
     }
 }
@@ -46,8 +75,22 @@ impl Drop for PrivateScopeGuard {
     }
 }
 
+/// class コンパイル中、CURRENT_CLASS_NAME を設定する guard。
+struct ClassNameGuard;
+impl ClassNameGuard {
+    fn new(name: String) -> Self {
+        CURRENT_CLASS_NAME.with(|c| *c.borrow_mut() = Some(name));
+        ClassNameGuard
+    }
+}
+impl Drop for ClassNameGuard {
+    fn drop(&mut self) {
+        CURRENT_CLASS_NAME.with(|c| *c.borrow_mut() = None);
+    }
+}
+
 /// `#x` を現在の class scope に宣言し、private name を保持する変数名を返す。
-fn private_declare(text: &str) -> Result<String, String> {
+fn private_declare(text: &str, is_static: bool) -> Result<String, String> {
     let seq = PRIVATE_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let var = format!("%pn{seq}$#{text}");
     PRIVATE_SCOPES.with(|s| {
@@ -55,22 +98,38 @@ fn private_declare(text: &str) -> Result<String, String> {
         let scope = stack
             .last_mut()
             .ok_or("private name は class body 内でのみ宣言できる")?;
-        if scope.contains_key(text) {
+        let map = if is_static { &mut scope.static_ } else { &mut scope.instance };
+        if map.contains_key(text) {
             return Err(format!("重複した private name: #{text}"));
         }
-        scope.insert(text.to_string(), var.clone());
+        map.insert(text.to_string(), var.clone());
         Ok(var)
     })
 }
 
 /// `#x` を lexical class scope から解決する (内側優先)。
-fn private_resolve(text: &str) -> Option<String> {
+/// `prefer_static` は、アクセス対象が static 文脈 (this が class、または class 名) のとき true。
+fn private_resolve(text: &str, prefer_static: bool) -> Option<String> {
     PRIVATE_SCOPES.with(|s| {
         let stack = s.borrow();
         for scope in stack.iter().rev() {
-            if let Some(v) = scope.get(text) {
+            let first = if prefer_static {
+                &scope.static_
+            } else {
+                &scope.instance
+            };
+            let second = if prefer_static {
+                &scope.instance
+            } else {
+                &scope.static_
+            };
+            if let Some(v) = first.get(text) {
                 return Some(v.clone());
             }
+            if let Some(v) = second.get(text) {
+                return Some(v.clone());
+            }
+            // fall back: nothing
         }
         None
     })
@@ -82,6 +141,7 @@ fn compile_method_function(
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
 ) -> Result<(), String> {
+    PRIVATE_STATIC.with(|c| c.set(m.static_));
     match m.function.as_ref() {
         Expr::Function {
             name,
@@ -99,6 +159,7 @@ fn compile_method_function(
         }
         other => compile_expr(other, ops, loop_ctx)?,
     }
+    PRIVATE_STATIC.with(|c| c.set(false));
     Ok(())
 }
 
@@ -111,17 +172,22 @@ enum PrivKind {
 }
 
 /// private element を登録する。重複や field/method と accessor の混在は早期エラー。
+/// instance と static は別 namespace なので、同名でも static-ness が異なれば共存できる。
 fn private_kind_add(
-    kinds: &mut Vec<(String, PrivKind)>,
+    kinds: &mut Vec<(String, bool, PrivKind)>,
     name: &str,
+    is_static: bool,
     kind: PrivKind,
 ) -> Result<(), String> {
-    match kinds.iter_mut().find(|(n, _)| n == name) {
+    match kinds
+        .iter_mut()
+        .find(|(n, st, _)| *n == name && *st == is_static)
+    {
         None => {
-            kinds.push((name.to_string(), kind));
+            kinds.push((name.to_string(), is_static, kind));
             Ok(())
         }
-        Some((_, existing)) => match (*existing, kind) {
+        Some((_, _, existing)) => match (*existing, kind) {
             (
                 PrivKind::Accessor { get: g, set: s },
                 PrivKind::Accessor {
@@ -142,6 +208,7 @@ fn private_kind_add(
         },
     }
 }
+
 
 /// 式だけをコンパイルする (値が1つスタックに残る)。
 /// `eval("式")` で、その式の値を呼出結果にしたいとき使う。
@@ -1071,7 +1138,7 @@ fn compile_destructure(
                 AssignTarget::PrivateMember { object, name } => {
                     // `[obj.#x] = v`: 値 → 参照の順で評価する。
                     compile_expr(object, ops, loop_ctx)?;
-                    let var = private_resolve(name).ok_or_else(|| {
+                    let var = private_resolve(name, private_prefer_static(object.as_ref())).ok_or_else(|| {
                         format!("private name #{name} はこの class で宣言されていない")
                     })?;
                     ops.push(Op::LoadVar(var));
@@ -1158,7 +1225,7 @@ fn compile_update_member(
         }
         AssignTarget::PrivateMember { object, name } => {
             compile_expr(object, ops, loop_ctx)?;
-            let var = private_resolve(name)
+            let var = private_resolve(name, private_prefer_static(object.as_ref()))
                 .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
             ops.push(Op::LoadVar(var));
             ops.push(Op::PrivateGetKeep);
@@ -1322,7 +1389,7 @@ fn compile_assign(
             // `obj.#x = v` / `obj.#x op= v`
             // [obj, pname] を積み、compound では古い値を読んでから右辺を評価する。
             compile_expr(object, ops, loop_ctx)?;
-            let var = private_resolve(name)
+            let var = private_resolve(name, private_prefer_static(object.as_ref()))
                 .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
             ops.push(Op::LoadVar(var));
             match op {
@@ -1513,10 +1580,17 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         }
         Expr::PrivateMember { object, name } => {
             compile_expr(object, ops, loop_ctx)?;
-            let var = private_resolve(name)
+            let var = private_resolve(name, private_prefer_static(object.as_ref()))
                 .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
             ops.push(Op::LoadVar(var));
             ops.push(Op::PrivateGet);
+        }
+        Expr::PrivateIn { object, name } => {
+            compile_expr(object, ops, loop_ctx)?;
+            let var = private_resolve(name, private_prefer_static(object.as_ref()))
+                .ok_or_else(|| format!("private name #{name} はこの class で宣言されていない"))?;
+            ops.push(Op::LoadVar(var));
+            ops.push(Op::PrivateIn);
         }
         Expr::Call { callee, args } => {
             // メソッド呼出 (`o.m(...)` / `o[k](...)`) は receiver を this に束縛する。
@@ -1559,7 +1633,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     // `obj.#f(...)` は receiver が obj。
                     compile_expr(object, ops, loop_ctx)?;
                     ops.push(Op::Peek);
-                    let var = private_resolve(name).ok_or_else(|| {
+                    let var = private_resolve(name, private_prefer_static(object.as_ref())).ok_or_else(|| {
                         format!("private name #{name} はこの class で宣言されていない")
                     })?;
                     ops.push(Op::LoadVar(var));
@@ -1776,6 +1850,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ..
         } => {
             // heritage がある場合は Base コンストラクタを評価して stash する。
+            let _class_name_guard = ClassNameGuard::new(name.clone());
             let has_heritage = heritage.is_some();
             let is_null_heritage = matches!(heritage, Some(h) if matches!(**h, Expr::Null));
             let mut slot_base_proto = 0usize;
@@ -1804,14 +1879,19 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // getter/setter は同じ private name を共有するので、種別を統合してから
             // 1 回だけ宣言する。
             let _priv_scope = PrivateScopeGuard::new();
-            let mut priv_kinds: Vec<(String, PrivKind)> = Vec::new();
+            let mut priv_kinds: Vec<(String, bool, PrivKind)> = Vec::new();
             for f in instance_fields.iter().filter(|f| f.private) {
-                private_kind_add(&mut priv_kinds, &f.key, PrivKind::Field)?;
+                private_kind_add(&mut priv_kinds, &f.key, false, PrivKind::Field)?;
+            }
+            // static private field の private name も登録する。
+            for se in static_elements.iter() {
+                if let crate::ast::StaticElement::Field(f) = se {
+                    if f.private {
+                        private_kind_add(&mut priv_kinds, &f.key, true, PrivKind::Field)?;
+                    }
+                }
             }
             for m in methods.iter().filter(|m| m.private) {
-                if m.static_ {
-                    return Err("static private method/accessor は未対応 (Phase 6G3)".into());
-                }
                 let kind = match m.kind {
                     crate::ast::ClassMethodKind::Method => PrivKind::Method,
                     crate::ast::ClassMethodKind::Get => PrivKind::Accessor {
@@ -1826,10 +1906,10 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         return Err("constructor は private にできない".into());
                     }
                 };
-                private_kind_add(&mut priv_kinds, &m.key, kind)?;
+                private_kind_add(&mut priv_kinds, &m.key, m.static_, kind)?;
             }
-            for (name, _) in &priv_kinds {
-                let var = private_declare(name)?;
+            for (name, is_static, _) in &priv_kinds {
+                let var = private_declare(name, *is_static)?;
                 ops.push(Op::PrivateNameNew(name.clone()));
                 ops.push(Op::StoreVar(var));
             }
@@ -1881,7 +1961,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     ops.push(Op::LoadVar(tmp.clone()));
                     // key (private は class 評価時に生成した private name を読む)
                     if f.private {
-                        let var = private_resolve(&f.key).ok_or_else(|| {
+                        let var = private_resolve(&f.key, false).ok_or_else(|| {
                             format!("private name #{} が見つからない", f.key)
                         })?;
                         ops.push(Op::LoadVar(var));
@@ -1940,7 +2020,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                     if m.private {
                         ops.push(Op::LoadVar(tmp.clone()));
-                        let var = private_resolve(&m.key).ok_or_else(|| {
+                        let var = private_resolve(&m.key, m.static_).ok_or_else(|| {
                             format!("private name #{} が見つからない", m.key)
                         })?;
                         ops.push(Op::LoadVar(var));
@@ -2012,6 +2092,29 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     if !m.static_ {
                         continue;
                     }
+                    if m.private {
+                        // static private method/accessor -> private element on the ctor.
+                        ops.push(Op::LoadVar(tmp.clone()));
+                        let var = private_resolve(&m.key, m.static_).ok_or_else(|| {
+                            format!("private name #{} が見つからない", m.key)
+                        })?;
+                        ops.push(Op::LoadVar(var));
+                        compile_method_function(m, ops, loop_ctx)?;
+                        match m.kind {
+                            crate::ast::ClassMethodKind::Get
+                            | crate::ast::ClassMethodKind::Set => {
+                                ops.push(Op::RegisterPrivateStaticAccessor {
+                                    is_get: matches!(
+                                        m.kind,
+                                        crate::ast::ClassMethodKind::Get
+                                    ),
+                                });
+                            }
+                            _ => ops.push(Op::RegisterPrivateStaticMethod),
+                        }
+                        ops.push(Op::Pop);
+                        continue;
+                    }
                     ops.push(Op::LoadVar(tmp.clone()));
                     match m.kind {
                         crate::ast::ClassMethodKind::Get | crate::ast::ClassMethodKind::Set => {
@@ -2058,11 +2161,41 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     match elem {
                         crate::ast::StaticElement::Field(f) => {
                             if f.private {
-                                // static private element は Phase 6G3。
-                                // 通常プロパティとして漏らさないよう明示エラーにする。
-                                return Err(
-                                    "static private element は未対応 (Phase 6G3)".into()
-                                );
+                                // static private field: ctor に private element として登録。
+                                // tmp は ctor を指す。
+                                let var = private_resolve(&f.key, true).ok_or_else(|| {
+                                    format!("private name #{} が見つからない", f.key)
+                                })?;
+                                ops.push(Op::LoadVar(tmp.clone()));
+                                ops.push(Op::LoadVar(var));
+                                match &f.initializer {
+                                    Some(init) => {
+                                        PRIVATE_STATIC.with(|c| c.set(true));
+                                        let code = compile_function_body(&[
+                                            Stmt::Return(Some((**init).clone())),
+                                        ])?;
+                                        ops.push(Op::MakeFunction {
+                                            name: "<static-field>".to_string(),
+                                            params: Vec::new(),
+                                            code: std::rc::Rc::new(code),
+                                            is_generator: false,
+                                        });
+                                    }
+                                    None => {
+                                        PRIVATE_STATIC.with(|c| c.set(true));
+                                        let code = compile_function_body(&[])?;
+                                        PRIVATE_STATIC.with(|c| c.set(false));
+                                        ops.push(Op::MakeFunction {
+                                            name: "<static-field>".to_string(),
+                                            params: Vec::new(),
+                                            code: std::rc::Rc::new(code),
+                                            is_generator: false,
+                                        });
+                                    }
+                                }
+                                ops.push(Op::RegisterPrivateStaticField);
+                                ops.push(Op::Pop); // discard returned ctor
+                                continue;
                             }
                             ops.push(Op::LoadVar(tmp.clone()));
                             if f.computed {
@@ -2077,7 +2210,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             }
                             match &f.initializer {
                                 Some(init) => {
+                                        PRIVATE_STATIC.with(|c| c.set(true));
                                     let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                                        PRIVATE_STATIC.with(|c| c.set(false));
                                     ops.push(Op::MakeFunction {
                                         name: "<static-field>".to_string(),
                                         params: Vec::new(),
@@ -2086,7 +2221,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                     });
                                 }
                                 None => {
+                                        PRIVATE_STATIC.with(|c| c.set(true));
                                     let code = compile_function_body(&[])?;
+                                        PRIVATE_STATIC.with(|c| c.set(false));
                                     ops.push(Op::MakeFunction {
                                         name: "<static-field>".to_string(),
                                         params: Vec::new(),
@@ -2106,9 +2243,11 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             ops.push(Op::Stash(slot));
                             ops.push(Op::LoadVar(tmp.clone()));
                             ops.push(Op::StoreVar("this".to_string()));
+                            PRIVATE_STATIC.with(|c| c.set(true));
                             for stmt in body {
                                 compile_stmt(stmt, ops, loop_ctx)?;
                             }
+                            PRIVATE_STATIC.with(|c| c.set(false));
                             ops.push(Op::Unstash(slot));
                             ops.push(Op::StoreVar("this".to_string()));
                         }
