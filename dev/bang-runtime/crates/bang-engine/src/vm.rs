@@ -9,10 +9,40 @@ use crate::gc::{Builtin, FuncData, Heap, Value};
 use crate::parser;
 
 /// スコープ環境。Rc/RefCell にしてクロージャが同一のスコープを参照できるようにする。
-pub type Env = Rc<RefCell<HashMap<String, Value>>>;
+pub type EnvRef = Rc<RefCell<Environment>>;
+pub type Env = EnvRef;
+
+#[derive(Clone, Debug)]
+pub struct Environment {
+    pub parent: Option<EnvRef>,
+    pub bindings: HashMap<String, Value>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum BindingKind {
+    Var,
+    Let,
+    Const,
+    Class,
+    Function,
+    Parameter,
+}
+
+#[derive(Clone, Debug)]
+pub enum BindingState {
+    Uninitialized,
+    Initialized(Value),
+}
+
+#[derive(Clone, Debug)]
+pub struct Binding {
+    pub kind: BindingKind,
+    pub state: BindingState,
+    pub mutable: bool,
+}
 
 fn new_env() -> Env {
-    Rc::new(RefCell::new(HashMap::new()))
+    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new() }))
 }
 
 #[derive(Debug, Clone)]
@@ -624,20 +654,20 @@ impl<H: Host> Vm<H> {
         let obj = self.heap.alloc_obj(console);
         self.globals
             .borrow_mut()
-            .insert("console".to_string(), obj);
+            .bindings.insert("console".to_string(), obj);
 
         // globalThis: 自身を指す空オブジェクト (this の既定値)。
         let g = self.heap.alloc_obj(BTreeMap::new());
-        self.globals.borrow_mut().insert("globalThis".into(), g);
+        self.globals.borrow_mut().bindings.insert("globalThis".into(), g);
 
         // JS の特殊値 (Test262 でも多用されるため常設する)。
         self.globals
             .borrow_mut()
-            .insert("undefined".to_string(), Value::Undefined);
+            .bindings.insert("undefined".to_string(), Value::Undefined);
         self.globals
             .borrow_mut()
-            .insert("NaN".to_string(), Value::Number(f64::NAN));
-        self.globals.borrow_mut().insert(
+            .bindings.insert("NaN".to_string(), Value::Number(f64::NAN));
+        self.globals.borrow_mut().bindings.insert(
             "Infinity".to_string(),
             Value::Number(f64::INFINITY),
         );
@@ -662,7 +692,7 @@ impl<H: Host> Vm<H> {
         // `Array(...)` / `new Array(...)` で呼べるようにする。
         array_obj.insert("__call".to_string(), Value::Builtin(Builtin::ArrayCtor));
         let array_obj = self.heap.alloc_obj(array_obj);
-        self.globals.borrow_mut().insert("Array".into(), array_obj);
+        self.globals.borrow_mut().bindings.insert("Array".into(), array_obj);
 
         // Object: Rust側で実装する静的メソッド。
         let mut object_obj = BTreeMap::new();
@@ -685,7 +715,7 @@ impl<H: Host> Vm<H> {
         // `Object(...)` / `new Object(...)` で呼べるようにする。
         object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
-        self.globals.borrow_mut().insert("Object".into(), object_obj);
+        self.globals.borrow_mut().bindings.insert("Object".into(), object_obj);
 
         self.install_error_builtins();
         self.install_primitive_ctors();
@@ -708,7 +738,7 @@ impl<H: Host> Vm<H> {
             );
         }
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
-        self.globals.borrow_mut().insert("Symbol".into(), symbol_obj);
+        self.globals.borrow_mut().bindings.insert("Symbol".into(), symbol_obj);
 
         // Math: Rust側で計算する (Hostは介在しない)。
         let mut math = BTreeMap::new();
@@ -725,13 +755,13 @@ impl<H: Host> Vm<H> {
             math.insert(name.to_string(), Value::Builtin(b));
         }
         let math_obj = self.heap.alloc_obj(math);
-        self.globals.borrow_mut().insert("Math".into(), math_obj);
+        self.globals.borrow_mut().bindings.insert("Math".into(), math_obj);
 
         // eval: 実行時評価。セキュリティ上は実運用で無効化すべきだが、
         // Test262 の多くのテストが依存するため最小限 (即時実行) を提供する。
         self.globals
             .borrow_mut()
-            .insert("eval".to_string(), Value::Builtin(Builtin::Eval));
+            .bindings.insert("eval".to_string(), Value::Builtin(Builtin::Eval));
 
         // fs: 同一プロセス内の std::fs で実装する (Host ABI 経由の最小形)。
         // 将来 Go Host / IPC へ差し替える際は Host trait の呼び先だけを変える。
@@ -739,7 +769,7 @@ impl<H: Host> Vm<H> {
         fs.insert("readFile".to_string(), Value::Builtin(Builtin::FsReadFile));
         fs.insert("writeFile".to_string(), Value::Builtin(Builtin::FsWriteFile));
         let fs_obj = self.heap.alloc_obj(fs);
-        self.globals.borrow_mut().insert("fs".into(), fs_obj);
+        self.globals.borrow_mut().bindings.insert("fs".into(), fs_obj);
 
         // process: argv は set_argv で上書きされる (既定は ["bang"] のみ)。
         // env は起動時の OS 環境変数をそのまま載せる。
@@ -757,7 +787,7 @@ impl<H: Host> Vm<H> {
         let process_obj = self.heap.alloc_obj(process);
         self.globals
             .borrow_mut()
-            .insert("process".into(), process_obj);
+            .bindings.insert("process".into(), process_obj);
     }
 
     /// オブジェクトに `__proto__` (プロトタイプ連鎖の親) を設定する。
@@ -821,7 +851,7 @@ impl<H: Host> Vm<H> {
             let ctor = self.heap.alloc_obj(ctor);
             self.globals
                 .borrow_mut()
-                .insert(name.to_string(), ctor);
+                .bindings.insert(name.to_string(), ctor);
         }
     }
 
@@ -844,10 +874,10 @@ impl<H: Host> Vm<H> {
             ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
             ctor.insert("__call".to_string(), Value::Builtin(call));
             let ctor = self.heap.alloc_obj(ctor);
-            self.globals.borrow_mut().insert(name.to_string(), ctor);
+            self.globals.borrow_mut().bindings.insert(name.to_string(), ctor);
         }
         // Number の静的プロパティ (Test262 で参照される代表値)。
-        if let Some(Value::Obj(i)) = self.globals.borrow().get("Number").cloned() {
+        if let Some(Value::Obj(i)) = self.globals.borrow().bindings.get("Number").cloned() {
             if let Some(fields) = self.heap.cell_mut_obj(i) {
                 fields.insert("MAX_VALUE".to_string(), Value::Number(f64::MAX));
                 fields.insert("MIN_VALUE".to_string(), Value::Number(f64::MIN_POSITIVE));
@@ -865,7 +895,7 @@ impl<H: Host> Vm<H> {
     pub fn set_argv(&mut self, argv: &[String]) {
         let items: Vec<Value> = argv.iter().map(|s| Value::StrHost(s.clone())).collect();
         let arr = self.heap.alloc_arr(items);
-        if let Some(proc) = self.globals.borrow().get("process").cloned() {
+        if let Some(proc) = self.globals.borrow().bindings.get("process").cloned() {
             if let Value::Obj(i) = proc {
                 if let Some(fields) = self.heap.cell_mut_obj(i) {
                     fields.insert("argv".to_string(), arr);
@@ -897,8 +927,8 @@ impl<H: Host> Vm<H> {
             Value::Builtin(Builtin::AssertCompareArray),
         );
         let obj = self.heap.alloc_obj(assert_obj);
-        self.globals.borrow_mut().insert("assert".into(), obj);
-        self.globals.borrow_mut().insert(
+        self.globals.borrow_mut().bindings.insert("assert".into(), obj);
+        self.globals.borrow_mut().bindings.insert(
             "Test262Error".into(),
             Value::Builtin(Builtin::Test262ErrorFn),
         );
@@ -1347,6 +1377,7 @@ impl<H: Host> Vm<H> {
                         let fr = &mut self.frames[fi];
                         fr.env
                             .borrow_mut()
+                            .bindings
                             .insert("this".to_string(), this_obj.clone());
                         if let ConstructThis::Derived { this, .. } = &mut fr.construct_this {
                             *this = Some(this_obj.clone());
@@ -1595,8 +1626,8 @@ impl<H: Host> Vm<H> {
                         // fresh env に `this` だけ束縛する。他の束縛は parents 経由で
                         // 解決されるため、外側 `let` への代入は従来通り外に届く。
                         // arrow はこの fresh env を保持するため lexical this が維持される。
-                        let fresh: Env = Rc::new(RefCell::new(HashMap::new()));
-                        fresh.borrow_mut().insert("this".to_string(), ctor);
+                        let fresh: Env = new_env();
+                        fresh.borrow_mut().bindings.insert("this".to_string(), ctor);
                         let old = std::mem::replace(&mut f.env, fresh);
                         f.parents.push(old);
                     }
@@ -2130,7 +2161,7 @@ impl<H: Host> Vm<H> {
                     }
                     // コンストラクタ等の env 束縛を優先し、無ければ globalThis。
                     let v = self.lookup("this").or_else(|| {
-                        self.globals.borrow().get("globalThis").cloned()
+                        self.globals.borrow().bindings.get("globalThis").cloned()
                     });
                     match v {
                         Some(v) => self.stack.push(v),
@@ -2193,7 +2224,7 @@ impl<H: Host> Vm<H> {
                         home_object: home,
                     });
                     if std::env::var("BANG_DEBUG_ARROW").is_ok() && is_arrow {
-                        eprintln!("DEBUG MakeFunction arrow: nparents={} frame_env_keys={:?} parent0_keys={:?}", self.frames[fi].parents.len() + 1, self.frames[fi].env.borrow().keys().cloned().collect::<Vec<_>>(), self.frames[fi].parents.first().map(|e| e.borrow().keys().cloned().collect::<Vec<_>>()));
+                        eprintln!("DEBUG MakeFunction arrow: nparents={} frame_env_keys={:?} parent0_keys={:?}", self.frames[fi].parents.len() + 1, self.frames[fi].env.borrow().bindings.keys().cloned().collect::<Vec<_>>(), self.frames[fi].parents.first().map(|e| e.borrow().bindings.keys().cloned().collect::<Vec<_>>()));
                     }
                     let v = self.heap.alloc_func(data);
                     // 関数の `prototype` を用意する (`new F()` の this と
@@ -2600,7 +2631,7 @@ impl<H: Host> Vm<H> {
         };
         let receiver = self
             .lookup("this")
-            .or_else(|| self.globals.borrow().get("globalThis").cloned())
+            .or_else(|| self.globals.borrow().bindings.get("globalThis").cloned())
             .unwrap_or(Value::Undefined);
         let base = match &home {
             Value::Obj(_) => match self.heap.get_obj(&home).and_then(|m| m.get("__proto__").cloned()) {
@@ -3014,9 +3045,9 @@ impl<H: Host> Vm<H> {
             let mut m = env.borrow_mut();
             for (i, p) in params.iter().enumerate() {
                 let v = args.get(i).cloned().unwrap_or(Value::Undefined);
-                m.insert(p.clone(), v);
+                m.bindings.insert(p.clone(), v);
             }
-            m.insert("arguments".to_string(), arguments);
+            m.bindings.insert("arguments".to_string(), arguments);
         }
         env
     }
@@ -3026,7 +3057,7 @@ impl<H: Host> Vm<H> {
         let mut m = env.borrow_mut();
         for (i, p) in params.iter().enumerate() {
             let v = args.get(i).cloned().unwrap_or(Value::Undefined);
-            m.insert(p.clone(), v);
+            m.bindings.insert(p.clone(), v);
         }
     }
 
@@ -3202,7 +3233,7 @@ impl<H: Host> Vm<H> {
                 } else {
                     let arguments = self.heap.alloc_arr(args.clone());
                     let env = Self::bind_params(&data.params, &args, arguments);
-                    env.borrow_mut().insert("this".to_string(), this);
+                    env.borrow_mut().bindings.insert("this".to_string(), this);
                     self.frames.push(Frame {
                         code: data.code.clone(),
                         ip: 0,
@@ -3443,6 +3474,7 @@ impl<H: Host> Vm<H> {
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut()
+                    .bindings
                     .insert("this".to_string(), this_obj.clone());
                 // Initialize instance fields (base class: before constructor body).
                 self.init_instance_fields(&callee, &this_obj)?;
@@ -4417,7 +4449,7 @@ impl<H: Host> Vm<H> {
             .unwrap_or((Vec::new(), Value::Undefined, None));
         let arguments = self.heap.alloc_arr(args.clone());
         let env = Self::bind_params(&func.params, &args, arguments);
-        env.borrow_mut().insert("this".to_string(), this);
+        env.borrow_mut().bindings.insert("this".to_string(), this);
         let frame = Frame {
             code: func.code.clone(),
             ip: 0,
@@ -5041,11 +5073,11 @@ impl<H: Host> Vm<H> {
     fn lookup(&self, name: &str) -> Option<Value> {
         if let Some(f) = self.frames.last() {
             for env in std::iter::once(&f.env).chain(f.parents.iter()) {
-                if let Some(v) = env.borrow().get(name) {
+                if let Some(v) = env.borrow().bindings.get(name) {
                     return Some(v.clone());
                 }
             }
-        } else if let Some(v) = self.globals.borrow().get(name) {
+        } else if let Some(v) = self.globals.borrow().bindings.get(name) {
             return Some(v.clone());
         }
         None
@@ -5060,18 +5092,18 @@ impl<H: Host> Vm<H> {
                 .chain(f.parents.iter().cloned())
                 .collect(),
             None => {
-                self.globals.borrow_mut().insert(name.to_string(), v);
+                self.globals.borrow_mut().bindings.insert(name.to_string(), v);
                 return;
             }
         };
         for env in &chain {
-            if env.borrow().contains_key(name) {
-                env.borrow_mut().insert(name.to_string(), v);
+            if env.borrow().bindings.contains_key(name) {
+                env.borrow_mut().bindings.insert(name.to_string(), v);
                 return;
             }
         }
         if let Some(innermost) = chain.first() {
-            innermost.borrow_mut().insert(name.to_string(), v);
+            innermost.borrow_mut().bindings.insert(name.to_string(), v);
         }
     }
 
@@ -5653,14 +5685,14 @@ impl<H: Host> Vm<H> {
             std::iter::once(&f.env)
                 .chain(f.parents.iter())
         }) {
-            roots.extend(env.borrow().values().cloned());
+            roots.extend(env.borrow().bindings.values().cloned());
         }
         // 中断中の generator が保持する環境・スタック断片も生かす。
         for st in self.generators.values() {
             if let Some(fr) = &st.frame {
-                roots.extend(fr.env.borrow().values().cloned());
+                roots.extend(fr.env.borrow().bindings.values().cloned());
                 for env in fr.parents.iter() {
-                    roots.extend(env.borrow().values().cloned());
+                    roots.extend(env.borrow().bindings.values().cloned());
                 }
             }
             roots.extend(st.stack_seg.iter().cloned());
@@ -5670,7 +5702,7 @@ impl<H: Host> Vm<H> {
             roots.extend(st.pending_return.iter().cloned());
             roots.extend(st.pending_marker.iter().cloned());
         }
-        roots.extend(self.globals.borrow().values().cloned());
+        roots.extend(self.globals.borrow().bindings.values().cloned());
         // private field の値と private field 初期化子も生かす。
         for elems in self.private_elements.values() {
             roots.extend(elems.values().flat_map(|e| match e {

@@ -519,7 +519,7 @@ impl Heap {
                             let refs: Vec<Value> = f
                                 .env
                                 .iter()
-                                .flat_map(|env| env.borrow().values().cloned().collect::<Vec<_>>())
+                                .flat_map(|env| env.borrow().bindings.values().cloned().collect::<Vec<_>>())
                                 .collect();
                             for r in refs {
                                 self.mark_value(&r);
