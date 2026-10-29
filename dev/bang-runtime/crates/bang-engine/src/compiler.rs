@@ -1,6 +1,6 @@
 //! Bang内部AST → バイトコードへのコンパイラ。
 
-use crate::ast::{ArrayElem, AssignTarget, BinOp, Expr, LogicOp, Stmt, SwitchCase, UnaryOp};
+use crate::ast::{ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, Stmt, SwitchCase, UnaryOp, VarKind};
 use crate::vm::Op;
 use std::collections::HashMap;
 
@@ -255,10 +255,27 @@ pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
     for s in stmts {
+        collect_lexical_decls(s, &mut ops);
+    }
+    for s in stmts {
         compile_stmt(s, &mut ops, &mut LoopCtx::none())?;
     }
     ops.push(Op::Halt);
     Ok(ops)
+}
+
+fn collect_lexical_decls(s: &Stmt, ops: &mut Vec<Op>) {
+    match s {
+        Stmt::VarDecl { kind, target, .. } if matches!(kind, VarKind::Let | VarKind::Const) => {
+            if let BindPattern::Ident(name) = target {
+                ops.push(Op::DeclareLexical { name: name.clone(), is_const: matches!(kind, VarKind::Const) });
+            }
+        }
+        Stmt::ClassDecl { name, .. } => {
+            ops.push(Op::DeclareLexical { name: name.clone(), is_const: true });
+        }
+        _ => {}
+    }
 }
 
 /// 未パッチのジャンプ位置。ループの入れ子ごとに持つ。
@@ -944,6 +961,9 @@ fn compile_case_body(
 fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
     for s in body {
+        collect_lexical_decls(s, &mut fops);
+    }
+    for s in body {
         compile_stmt(s, &mut fops, &mut LoopCtx::none())?;
     }
     // 本体を抜けた関数は undefined を返す。スタックはフレーム間で共有されるので、
@@ -1608,6 +1628,12 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::Unary { op, expr } => {
             if matches!(op, UnaryOp::Delete) {
                 return compile_delete(expr, ops, loop_ctx);
+            }
+            if matches!(op, UnaryOp::Typeof) {
+                if let Expr::Identifier(name) = expr.as_ref() {
+                    ops.push(Op::TypeofVar(name.clone()));
+                    return Ok(());
+                }
             }
             compile_expr(expr, ops, loop_ctx)?;
             ops.push(match op {

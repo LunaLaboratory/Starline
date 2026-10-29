@@ -24,6 +24,8 @@ pub enum Op {
     ConstUndefined,
     LoadVar(String),
     StoreVar(String),
+    DeclareLexical { name: String, is_const: bool },
+    TypeofVar(String),
     Add,
     Sub,
     Mul,
@@ -471,6 +473,8 @@ struct Frame {
     construct_this: ConstructThis,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
     gen_id: Option<u32>,
+    lexical_uninitialized: std::collections::HashSet<String>,
+    lexical_const: std::collections::HashSet<String>,
     /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
     /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
     scratch: HashMap<usize, Value>,
@@ -916,6 +920,8 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: None,
@@ -970,22 +976,65 @@ impl<H: Host> Vm<H> {
                 Op::ConstNull => self.stack.push(Value::Null),
                 Op::ConstUndefined => self.stack.push(Value::Undefined),
                 Op::LoadVar(name) => {
-                    // 未束縛の識別子読み取りは ReferenceError (catch 可能)。
-                    // (class 宣言の TDZ: 宣言位置より前の読み取りもここに落ちる)
+                    if let Some(fr) = self.frames.last() {
+                        if fr.lexical_uninitialized.contains(&name) {
+                            self.throw_error("ReferenceError", &format!("Cannot access '{name}' before initialization"))?;
+                            continue;
+                        }
+                    }
                     match self.lookup(&name) {
                         Some(v) => self.stack.push(v),
                         None => {
-                            self.throw_error(
-                                "ReferenceError",
-                                &format!("{name} is not defined"),
-                            )?;
+                            self.throw_error("ReferenceError", &format!("{name} is not defined"))?;
                             continue;
                         }
                     }
                 }
                 Op::StoreVar(name) => {
-                    let v = self.stack.pop().ok_or("スタック不足")?;
+                    let v = self.stack.pop().ok_or("stack underflow")?;
+                    if let Some(fr) = self.frames.last() {
+                        // TDZ: const 再代入は TypeError (初期化後)
+                        if fr.lexical_const.contains(&name) && !fr.lexical_uninitialized.contains(&name) {
+                            self.throw_error("TypeError", &format!("Assignment to constant variable '{name}'"))?;
+                            continue;
+                        }
+                    }
+                    if let Some(fr) = self.frames.last_mut() {
+                        fr.lexical_uninitialized.remove(name.as_str());
+                    }
                     self.store_var(&name, v);
+                }
+                Op::DeclareLexical { name, is_const } => {
+                    if let Some(fr) = self.frames.last_mut() {
+                        fr.lexical_uninitialized.insert(name.clone());
+                        if is_const {
+                            fr.lexical_const.insert(name.clone());
+                        }
+                    }
+                }
+                Op::TypeofVar(name) => {
+                    if let Some(fr) = self.frames.last() {
+                        if fr.lexical_uninitialized.contains(&name) {
+                            self.throw_error("ReferenceError", &format!("Cannot access '{name}' before initialization"))?;
+                            continue;
+                        }
+                    }
+                    let v = self.lookup(&name);
+                    let t = match v {
+                        None => "undefined".to_string(),
+                        Some(val) => match &val {
+                            Value::Undefined => "undefined".to_string(),
+                            Value::Null => "object".to_string(),
+                            Value::Bool(_) => "boolean".to_string(),
+                            Value::Number(_) => "number".to_string(),
+                            Value::Str(_) | Value::StrHost(_) => "string".to_string(),
+                            Value::Func(_) | Value::Builtin(_) => "function".to_string(),
+                            Value::Obj(_) | Value::Arr(_) => "object".to_string(),
+                            Value::Method(_, _) => "function".to_string(),
+                            Value::PrivateName(_) => "private".to_string(),
+                        },
+                    };
+                    self.stack.push(Value::StrHost(t));
                 }
                 Op::Add => {
                     // `+` は片方が文字列なら連結、そうでなければ数値加算。
@@ -3030,6 +3079,8 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3048,6 +3099,8 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                     construct_this: ConstructThis::None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3136,6 +3189,8 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3155,6 +3210,8 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3365,6 +3422,8 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::Derived {
                             ctor: callee.clone(),
                             base,
@@ -3395,6 +3454,8 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
                     construct_this: ConstructThis::Base(this_obj),
                     scratch: HashMap::new(),
                     destructure_iters: Vec::new(),
@@ -4365,6 +4426,8 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: Some(id),
+            lexical_uninitialized: std::collections::HashSet::new(),
+            lexical_const: std::collections::HashSet::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
