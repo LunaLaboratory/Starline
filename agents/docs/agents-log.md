@@ -1642,3 +1642,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 7A〜8A の agents-log 未記録分を本エントリで補完: 7A 汎用 ToPropertyKey、7B arrow lexical this/super、7C spread arguments、7D new.target、7E super in field initializers/static blocks、8A generator .return with finally。
 - 次タスク候補: private elements (6G) が最大レバレッジ (class系残失敗 730件中 private method 451 / private field 78)。
 
+
+## 2026/10/29/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-1 完亁E**
+
+- ブランチ: fix/lexical-environment。コミット be8354ef。
+- 実装: Binding State (lexical_uninitialized/lexical_const on Frame), DeclareLexical/TypeofVar ops, LoadVar/StoreVar TDZ 対応。
+- 検証: cargo test 276 passed / 0 ignored、Test262 1117 pass / 118 fail / 485 skip (gate 1118 から -1)、clippy 新規 warnings なし。
+- 6 必須 TDZ/typeof テスト全 PASS。
+- 9A-2 (Block Scope / Environment Chain) へ進む。
+
