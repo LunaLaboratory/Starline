@@ -1653,3 +1653,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 6 必須 TDZ/typeof テスト全 PASS。
 - 9A-2 (Block Scope / Environment Chain) へ進む。
 
+
+## 2026/10/29/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-2.1 完亁E**
+
+- ブランチ: fix/lexical-block-scope。コミット 0d1a7cb2。
+- 実装: Environment / EnvRef / Binding / BindingState / BindingKind 型導入。Frame.env を EnvRef に変更。GC tracing 更新。
+- 検証: cargo test 276 passed / 0 ignored、Test262 1117 pass / 118 fail / 485 skip (9A-1 から回帰なし)、clippy 新規 warnings なし。
+- LoadVar/StoreVar の意味論は維持 (Binding Resolution 統一は 9A-2.2 で実施)。
+
