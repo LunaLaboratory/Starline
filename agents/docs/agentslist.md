@@ -131,3 +131,7 @@ untime)。以降この名で記録する。
 ## 2026/10/27/(utc+9)/04/00/00 [kuro](v1) static blocks (6E2)
 
 - [kuro](v1): Bang! Runtime static blocks 実装担当 (Phase 6E2)。worktree fix-class-static-blocks。StaticElement で source order 維持、inline 実行 (this=C)、例外 abrupt 伝播。Test262 1107/128/485 維持、cargo 195 passed + 4 ignored、clippy 14。
+
+## 2026/10/29/(utc+9)/00/00/00 [kuro](v1) -> [akari](v1)
+
+- [akari](v1): Bang! ランタイム引き継ぎ担当。runtime worktree (branch runtime) を引き継ぎ。現状: 8A 完亁E(1115/120/485)。以降この名で記録する。

@@ -41,7 +41,7 @@ cd projects/software/runtime/go/bang-host
 ./bang run ../../examples/hello.js
 ```
 
-## 実装状況 (2026/10/06)
+## 実装状況 (2026/10/29, 8A 完了後)
 
 - 構文: 変数宣言/代入(識別子・プロパティ・添字)/ブロック/if-else/while/for/for-in/for-of/switch/break/continue/throw/try-catch/関数宣言/関数式/アロー/return
 - 式: 数値/文字列/bool/null/識別子/二項演算(算術・比較・===)/論理演算(&& || ??)/任意チェーン(?. ?())/単項(! - typeof)/三項/配列リテラル/オブジェクトリテラル/テンプレートリテラル/プロパティ・添字アクセス/呼出

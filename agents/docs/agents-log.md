@@ -1632,3 +1632,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262: ベースライン 1107 → **1113**、test/language/statements/class 688 → **1295**、test/language/expressions/super 1 → **20**。cargo 228 passed + 4 ignored、clippy 新規なし。
 - 既知の未対応: 同一スコープ再宣言 (JS は SyntaxError、現状は再束縛)、ブロックスコープ (engine 全体に block env が無く class 宣言が block 外へ漏れる)、`typeof 未宣言` は ReferenceError (JS は "undefined")、private elements、spread 引数。
 - class 系の残失敗 730 件の内訳: private method (451) / private field (78) / spread 引数 / computed key の ToPropertyKey / arrow 内 super など。次は 6G private elements が最大レバレッジ。
+
+## 2026/10/29/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**runtime引き継ぎ・現状同期**
+
+- 引き継ぎ元: kuro(v1)。runtime worktree branch runtime を引き継ぎ。
+- 現状: 8A (generator .return with finally) 完亁E Test262 1115/120/485、cargo 276 passed + 0 ignored、clippy 新規 warnings なし。
+- 7A〜8A の agents-log 未記録分を本エントリで補完: 7A 汎用 ToPropertyKey、7B arrow lexical this/super、7C spread arguments、7D new.target、7E super in field initializers/static blocks、8A generator .return with finally。
+- 次タスク候補: private elements (6G) が最大レバレッジ (class系残失敗 730件中 private method 451 / private field 78)。
+
