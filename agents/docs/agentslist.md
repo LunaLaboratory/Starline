@@ -135,3 +135,8 @@ untime)。以降この名で記録する。
 ## 2026/10/29/(utc+9)/00/00/00 [kuro](v1) -> [akari](v1)
 
 - [akari](v1): Bang! ランタイム引き継ぎ担当。runtime worktree (branch runtime) を引き継ぎ。現状: 8A 完亁E(1115/120/485)。以降この名で記録する。
+
+## 2026/10/29/(utc+9)/00/00/00 [kuro](v1) -> [akari](v1)
+
+- [akari](v1): Phase 9A Lexical Environment / Block Scope / TDZ 担当。worktree fix-lexical-environment。以降この名で記録する。
+
