@@ -1663,3 +1663,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 276 passed / 0 ignored、Test262 1117 pass / 118 fail / 485 skip (9A-1 から回帰なし)、clippy 新規 warnings なし。
 - LoadVar/StoreVar の意味論は維持 (Binding Resolution 統一は 9A-2.2 で実施)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-2.2.1 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。コミット 7a06148e (Agent A) + 966f9cdc (Agent C) + 8b14d49a (Agent B)。
+- Agent A: Binding Storage 移行 (Environment.bindings = HashMap<String, Binding>)。cargo test 276 passed / 0 ignored。
+- Agent B: 回帰1件特定 (shadowing-loop-variable-in-same-scope-as-continue.js)。原因: block scope 未実装による flat env 上書き。9A-2.4/9C で解決。
+- Agent C: Binding API 設計文書作成 (phase9a2-binding-api.md)。
+- Supervisor 統合検証: Test262 1117 pass / 118 fail / 485 skip (回帰なし)、Cargo 276 passed、Clippy 新規 warnings なし。
+- 次: 9A-2.2 (Binding Resolution 統一) — 9A-2.3 (EnterBlock/ExitBlock) — 9A-2.4 (TDZ/Shadowing)。
+
