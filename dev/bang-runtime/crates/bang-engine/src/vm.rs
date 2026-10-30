@@ -15,7 +15,7 @@ pub type Env = EnvRef;
 #[derive(Clone, Debug)]
 pub struct Environment {
     pub parent: Option<EnvRef>,
-    pub bindings: HashMap<String, Value>,
+    pub bindings: HashMap<String, Binding>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -654,23 +654,20 @@ impl<H: Host> Vm<H> {
         let obj = self.heap.alloc_obj(console);
         self.globals
             .borrow_mut()
-            .bindings.insert("console".to_string(), obj);
+            .bindings.insert("console".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(obj), mutable: true });
 
         // globalThis: 自身を指す空オブジェクト (this の既定値)。
         let g = self.heap.alloc_obj(BTreeMap::new());
-        self.globals.borrow_mut().bindings.insert("globalThis".into(), g);
+        self.globals.borrow_mut().bindings.insert("globalThis".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(g), mutable: true });
 
         // JS の特殊値 (Test262 でも多用されるため常設する)。
         self.globals
             .borrow_mut()
-            .bindings.insert("undefined".to_string(), Value::Undefined);
+            .bindings.insert("undefined".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Undefined), mutable: true });
         self.globals
             .borrow_mut()
-            .bindings.insert("NaN".to_string(), Value::Number(f64::NAN));
-        self.globals.borrow_mut().bindings.insert(
-            "Infinity".to_string(),
-            Value::Number(f64::INFINITY),
-        );
+            .bindings.insert("NaN".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Number(f64::NAN)), mutable: true });
+        self.globals.borrow_mut().bindings.insert("Infinity".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Number(f64::INFINITY),), mutable: true });
 
         // Object.prototype / Array.prototype: `instanceof` とプロトタイプ連鎖の土台。
         let object_proto = self.heap.alloc_obj(BTreeMap::new());
@@ -692,7 +689,7 @@ impl<H: Host> Vm<H> {
         // `Array(...)` / `new Array(...)` で呼べるようにする。
         array_obj.insert("__call".to_string(), Value::Builtin(Builtin::ArrayCtor));
         let array_obj = self.heap.alloc_obj(array_obj);
-        self.globals.borrow_mut().bindings.insert("Array".into(), array_obj);
+        self.globals.borrow_mut().bindings.insert("Array".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(array_obj), mutable: true });
 
         // Object: Rust側で実装する静的メソッド。
         let mut object_obj = BTreeMap::new();
@@ -715,7 +712,7 @@ impl<H: Host> Vm<H> {
         // `Object(...)` / `new Object(...)` で呼べるようにする。
         object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
-        self.globals.borrow_mut().bindings.insert("Object".into(), object_obj);
+        self.globals.borrow_mut().bindings.insert("Object".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(object_obj), mutable: true });
 
         self.install_error_builtins();
         self.install_primitive_ctors();
@@ -738,7 +735,7 @@ impl<H: Host> Vm<H> {
             );
         }
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
-        self.globals.borrow_mut().bindings.insert("Symbol".into(), symbol_obj);
+        self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
 
         // Math: Rust側で計算する (Hostは介在しない)。
         let mut math = BTreeMap::new();
@@ -755,13 +752,13 @@ impl<H: Host> Vm<H> {
             math.insert(name.to_string(), Value::Builtin(b));
         }
         let math_obj = self.heap.alloc_obj(math);
-        self.globals.borrow_mut().bindings.insert("Math".into(), math_obj);
+        self.globals.borrow_mut().bindings.insert("Math".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(math_obj), mutable: true });
 
         // eval: 実行時評価。セキュリティ上は実運用で無効化すべきだが、
         // Test262 の多くのテストが依存するため最小限 (即時実行) を提供する。
         self.globals
             .borrow_mut()
-            .bindings.insert("eval".to_string(), Value::Builtin(Builtin::Eval));
+            .bindings.insert("eval".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::Eval)), mutable: true });
 
         // fs: 同一プロセス内の std::fs で実装する (Host ABI 経由の最小形)。
         // 将来 Go Host / IPC へ差し替える際は Host trait の呼び先だけを変える。
@@ -769,7 +766,7 @@ impl<H: Host> Vm<H> {
         fs.insert("readFile".to_string(), Value::Builtin(Builtin::FsReadFile));
         fs.insert("writeFile".to_string(), Value::Builtin(Builtin::FsWriteFile));
         let fs_obj = self.heap.alloc_obj(fs);
-        self.globals.borrow_mut().bindings.insert("fs".into(), fs_obj);
+        self.globals.borrow_mut().bindings.insert("fs".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(fs_obj), mutable: true });
 
         // process: argv は set_argv で上書きされる (既定は ["bang"] のみ)。
         // env は起動時の OS 環境変数をそのまま載せる。
@@ -787,7 +784,7 @@ impl<H: Host> Vm<H> {
         let process_obj = self.heap.alloc_obj(process);
         self.globals
             .borrow_mut()
-            .bindings.insert("process".into(), process_obj);
+            .bindings.insert("process".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(process_obj), mutable: true });
     }
 
     /// オブジェクトに `__proto__` (プロトタイプ連鎖の親) を設定する。
@@ -851,7 +848,7 @@ impl<H: Host> Vm<H> {
             let ctor = self.heap.alloc_obj(ctor);
             self.globals
                 .borrow_mut()
-                .bindings.insert(name.to_string(), ctor);
+                .bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
         }
     }
 
@@ -874,10 +871,10 @@ impl<H: Host> Vm<H> {
             ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
             ctor.insert("__call".to_string(), Value::Builtin(call));
             let ctor = self.heap.alloc_obj(ctor);
-            self.globals.borrow_mut().bindings.insert(name.to_string(), ctor);
+            self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
         }
         // Number の静的プロパティ (Test262 で参照される代表値)。
-        if let Some(Value::Obj(i)) = self.globals.borrow().bindings.get("Number").cloned() {
+        if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("Number").cloned() {
             if let Some(fields) = self.heap.cell_mut_obj(i) {
                 fields.insert("MAX_VALUE".to_string(), Value::Number(f64::MAX));
                 fields.insert("MIN_VALUE".to_string(), Value::Number(f64::MIN_POSITIVE));
@@ -895,7 +892,7 @@ impl<H: Host> Vm<H> {
     pub fn set_argv(&mut self, argv: &[String]) {
         let items: Vec<Value> = argv.iter().map(|s| Value::StrHost(s.clone())).collect();
         let arr = self.heap.alloc_arr(items);
-        if let Some(proc) = self.globals.borrow().bindings.get("process").cloned() {
+        if let Some(Binding { state: BindingState::Initialized(proc), .. }) = self.globals.borrow().bindings.get("process").cloned() {
             if let Value::Obj(i) = proc {
                 if let Some(fields) = self.heap.cell_mut_obj(i) {
                     fields.insert("argv".to_string(), arr);
@@ -927,11 +924,8 @@ impl<H: Host> Vm<H> {
             Value::Builtin(Builtin::AssertCompareArray),
         );
         let obj = self.heap.alloc_obj(assert_obj);
-        self.globals.borrow_mut().bindings.insert("assert".into(), obj);
-        self.globals.borrow_mut().bindings.insert(
-            "Test262Error".into(),
-            Value::Builtin(Builtin::Test262ErrorFn),
-        );
+        self.globals.borrow_mut().bindings.insert("assert".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(obj), mutable: true });
+        self.globals.borrow_mut().bindings.insert("Test262Error".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::Test262ErrorFn),), mutable: true });
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -1378,7 +1372,7 @@ impl<H: Host> Vm<H> {
                         fr.env
                             .borrow_mut()
                             .bindings
-                            .insert("this".to_string(), this_obj.clone());
+                            .insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_obj.clone()), mutable: true });
                         if let ConstructThis::Derived { this, .. } = &mut fr.construct_this {
                             *this = Some(this_obj.clone());
                         }
@@ -1627,7 +1621,7 @@ impl<H: Host> Vm<H> {
                         // 解決されるため、外側 `let` への代入は従来通り外に届く。
                         // arrow はこの fresh env を保持するため lexical this が維持される。
                         let fresh: Env = new_env();
-                        fresh.borrow_mut().bindings.insert("this".to_string(), ctor);
+                        fresh.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
                         let old = std::mem::replace(&mut f.env, fresh);
                         f.parents.push(old);
                     }
@@ -2161,7 +2155,7 @@ impl<H: Host> Vm<H> {
                     }
                     // コンストラクタ等の env 束縛を優先し、無ければ globalThis。
                     let v = self.lookup("this").or_else(|| {
-                        self.globals.borrow().bindings.get("globalThis").cloned()
+                        self.globals.borrow().bindings.get("globalThis").and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
                     });
                     match v {
                         Some(v) => self.stack.push(v),
@@ -2631,7 +2625,7 @@ impl<H: Host> Vm<H> {
         };
         let receiver = self
             .lookup("this")
-            .or_else(|| self.globals.borrow().bindings.get("globalThis").cloned())
+            .or_else(|| self.globals.borrow().bindings.get("globalThis").and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }))
             .unwrap_or(Value::Undefined);
         let base = match &home {
             Value::Obj(_) => match self.heap.get_obj(&home).and_then(|m| m.get("__proto__").cloned()) {
@@ -3045,9 +3039,9 @@ impl<H: Host> Vm<H> {
             let mut m = env.borrow_mut();
             for (i, p) in params.iter().enumerate() {
                 let v = args.get(i).cloned().unwrap_or(Value::Undefined);
-                m.bindings.insert(p.clone(), v);
+                m.bindings.insert(p.clone(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
             }
-            m.bindings.insert("arguments".to_string(), arguments);
+            m.bindings.insert("arguments".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(arguments), mutable: true });
         }
         env
     }
@@ -3057,7 +3051,7 @@ impl<H: Host> Vm<H> {
         let mut m = env.borrow_mut();
         for (i, p) in params.iter().enumerate() {
             let v = args.get(i).cloned().unwrap_or(Value::Undefined);
-            m.bindings.insert(p.clone(), v);
+            m.bindings.insert(p.clone(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
         }
     }
 
@@ -3233,7 +3227,7 @@ impl<H: Host> Vm<H> {
                 } else {
                     let arguments = self.heap.alloc_arr(args.clone());
                     let env = Self::bind_params(&data.params, &args, arguments);
-                    env.borrow_mut().bindings.insert("this".to_string(), this);
+                    env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this), mutable: true });
                     self.frames.push(Frame {
                         code: data.code.clone(),
                         ip: 0,
@@ -3475,7 +3469,7 @@ impl<H: Host> Vm<H> {
                 let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut()
                     .bindings
-                    .insert("this".to_string(), this_obj.clone());
+                    .insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_obj.clone()), mutable: true });
                 // Initialize instance fields (base class: before constructor body).
                 self.init_instance_fields(&callee, &this_obj)?;
                 let home = self.func_home.get(&ci).cloned();
@@ -4449,7 +4443,7 @@ impl<H: Host> Vm<H> {
             .unwrap_or((Vec::new(), Value::Undefined, None));
         let arguments = self.heap.alloc_arr(args.clone());
         let env = Self::bind_params(&func.params, &args, arguments);
-        env.borrow_mut().bindings.insert("this".to_string(), this);
+        env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this), mutable: true });
         let frame = Frame {
             code: func.code.clone(),
             ip: 0,
@@ -5073,12 +5067,18 @@ impl<H: Host> Vm<H> {
     fn lookup(&self, name: &str) -> Option<Value> {
         if let Some(f) = self.frames.last() {
             for env in std::iter::once(&f.env).chain(f.parents.iter()) {
-                if let Some(v) = env.borrow().bindings.get(name) {
-                    return Some(v.clone());
+                if let Some(b) = env.borrow().bindings.get(name) {
+                    if let BindingState::Initialized(v) = &b.state {
+                        return Some(v.clone());
+                    }
+                    return None;
                 }
             }
-        } else if let Some(v) = self.globals.borrow().bindings.get(name) {
-            return Some(v.clone());
+        } else if let Some(b) = self.globals.borrow().bindings.get(name) {
+            if let BindingState::Initialized(v) = &b.state {
+                return Some(v.clone());
+            }
+            return None;
         }
         None
     }
@@ -5092,18 +5092,18 @@ impl<H: Host> Vm<H> {
                 .chain(f.parents.iter().cloned())
                 .collect(),
             None => {
-                self.globals.borrow_mut().bindings.insert(name.to_string(), v);
+                self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
                 return;
             }
         };
         for env in &chain {
             if env.borrow().bindings.contains_key(name) {
-                env.borrow_mut().bindings.insert(name.to_string(), v);
+                env.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
                 return;
             }
         }
         if let Some(innermost) = chain.first() {
-            innermost.borrow_mut().bindings.insert(name.to_string(), v);
+            innermost.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
         }
     }
 
@@ -5685,14 +5685,14 @@ impl<H: Host> Vm<H> {
             std::iter::once(&f.env)
                 .chain(f.parents.iter())
         }) {
-            roots.extend(env.borrow().bindings.values().cloned());
+            roots.extend(env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
         }
         // 中断中の generator が保持する環境・スタック断片も生かす。
         for st in self.generators.values() {
             if let Some(fr) = &st.frame {
-                roots.extend(fr.env.borrow().bindings.values().cloned());
+                roots.extend(fr.env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
                 for env in fr.parents.iter() {
-                    roots.extend(env.borrow().bindings.values().cloned());
+                    roots.extend(env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
                 }
             }
             roots.extend(st.stack_seg.iter().cloned());
@@ -5702,7 +5702,7 @@ impl<H: Host> Vm<H> {
             roots.extend(st.pending_return.iter().cloned());
             roots.extend(st.pending_marker.iter().cloned());
         }
-        roots.extend(self.globals.borrow().bindings.values().cloned());
+        roots.extend(self.globals.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
         // private field の値と private field 初期化子も生かす。
         for elems in self.private_elements.values() {
             roots.extend(elems.values().flat_map(|e| match e {
