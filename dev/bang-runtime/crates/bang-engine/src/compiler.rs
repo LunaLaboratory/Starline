@@ -449,8 +449,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // 式文の値は「完了値」として記録する (eval の戻り値・ブロック値)。
             ops.push(Op::SetCompletion);
         }
-        Stmt::VarDecl { target, init, .. } => {
-            compile_pattern_binding(target, init.as_ref(), ops, loop_ctx)?;
+        Stmt::VarDecl { kind, target, init, .. } => {
+            let initialize = matches!(kind, crate::ast::VarKind::Let | crate::ast::VarKind::Const);
+            compile_pattern_binding(target, init.as_ref(), ops, loop_ctx, initialize)?;
             ops.push(Op::Pop);
         }
         Stmt::ClassDecl { name, class } => {
@@ -460,6 +461,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 Some(class),
                 ops,
                 loop_ctx,
+                true,
             )?;
             ops.push(Op::Pop);
         }
@@ -610,7 +612,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             // 分割代入 (`for (const [k,v] in o)`) にも対応。
-            compile_destructure(target, ops, loop_ctx)?;
+            compile_destructure(target, ops, loop_ctx, false)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
@@ -648,7 +650,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             // 分割代入 (`for (const [k,v] of arr)`) にも対応。
-            compile_destructure(target, ops, loop_ctx)?;
+            compile_destructure(target, ops, loop_ctx, false)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
@@ -1052,6 +1054,7 @@ fn compile_pattern_binding(
     init: Option<&Expr>,
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
+    initialize: bool,
 ) -> Result<(), String> {
     // `[fn = function () {}]` のような識別子への無名関数は名前を推論する。
     let hinted = match (pattern, init) {
@@ -1062,7 +1065,7 @@ fn compile_pattern_binding(
         Some(e) => compile_expr(e, ops, loop_ctx)?,
         None => ops.push(Op::ConstUndefined),
     }
-    compile_destructure(pattern, ops, loop_ctx)?;
+    compile_destructure(pattern, ops, loop_ctx, initialize)?;
     Ok(())
 }
 
@@ -1073,12 +1076,17 @@ fn compile_destructure(
     pattern: &crate::ast::BindPattern,
     ops: &mut Vec<Op>,
     loop_ctx: &mut LoopCtx,
+    initialize: bool,
 ) -> Result<(), String> {
     use crate::ast::BindPattern;
     match pattern {
         BindPattern::Ident(name) => {
             ops.push(Op::Peek);
-            ops.push(Op::StoreVar(name.clone()));
+            if initialize {
+                ops.push(Op::InitializeBinding(name.clone()));
+            } else {
+                ops.push(Op::StoreVar(name.clone()));
+            }
         }
         BindPattern::Default(inner, default) => {
             // 識別子への無名関数/アローの既定値には名前を推論する
@@ -1102,7 +1110,7 @@ fn compile_destructure(
             compile_expr(&hinted, ops, loop_ctx)?;
             let at_end = ops.len();
             patch(ops, &[lend], at_end);
-            compile_destructure(inner, ops, loop_ctx)?;
+            compile_destructure(inner, ops, loop_ctx, initialize)?;
         }
         BindPattern::Array(items) => {
             // 空の配列パターン `[ ]` は何も束縛しないので、右辺の反復子を
@@ -1123,7 +1131,7 @@ fn compile_destructure(
                     // rest: 残りを配列として集めてから束縛する。
                     BindPattern::ArrayRest(_) => {
                         ops.push(Op::DestrRest);
-                        compile_destructure(p, ops, loop_ctx)?;
+                        compile_destructure(p, ops, loop_ctx, initialize)?;
                         ops.push(Op::Pop);
                     }
                     // rest に Assign ターゲットが来る場合: 収集前に参照評価を行う。
@@ -1180,12 +1188,12 @@ fn compile_destructure(
                     }
                     BindPattern::ArrayRestPat(_) => {
                         ops.push(Op::DestrRest);
-                        compile_destructure(p, ops, loop_ctx)?;
+                        compile_destructure(p, ops, loop_ctx, initialize)?;
                         ops.push(Op::Pop);
                     }
                     _ => {
                         ops.push(Op::DestrNext);
-                        compile_destructure(p, ops, loop_ctx)?;
+                        compile_destructure(p, ops, loop_ctx, initialize)?;
                         ops.push(Op::Pop);
                     }
                 }
@@ -1195,12 +1203,16 @@ fn compile_destructure(
         BindPattern::ArrayRest(name) => {
             // 単独の rest (SliceFrom で切り出し済みの値を束縛)。
             ops.push(Op::Peek);
-            ops.push(Op::StoreVar(name.clone()));
+            if initialize {
+                ops.push(Op::InitializeBinding(name.clone()));
+            } else {
+                ops.push(Op::StoreVar(name.clone()));
+            }
         }
         BindPattern::ArrayRestPat(inner) => {
             // rest にパターン: 先頭には SliceFrom で切った配列が来ている。
             // (識別子のときと同じく、このパターンを分配して値を残す)
-            compile_destructure(inner, ops, loop_ctx)?;
+            compile_destructure(inner, ops, loop_ctx, initialize)?;
         }
         BindPattern::Assign(target) => {
             // `[o.p] = v` / `{k: a[i]} = v`: 束縛ではなく代入。
@@ -1253,7 +1265,7 @@ fn compile_destructure(
                         .filter_map(|o| o.property.clone())
                         .collect();
                     ops.push(Op::ObjectRest(exclude));
-                    compile_destructure(&m.target, ops, loop_ctx)?;
+                    compile_destructure(&m.target, ops, loop_ctx, initialize)?;
                     ops.push(Op::Pop);
                     continue;
                 }
@@ -1268,7 +1280,7 @@ fn compile_destructure(
                     return Err("オブジェクトパターンのキー不明".into());
                 }
                 ops.push(Op::GetIndexDirect);
-                compile_destructure(&m.target, ops, loop_ctx)?;
+                compile_destructure(&m.target, ops, loop_ctx, initialize)?;
                 ops.push(Op::Pop);
             }
         }
@@ -1370,7 +1382,7 @@ fn compile_assign(
 ) -> Result<(), String> {
     match (target, op) {
         (AssignTarget::Destructure(pat), None) => {
-            compile_pattern_binding(pat, Some(value), ops, loop_ctx)?;
+            compile_pattern_binding(pat, Some(value), ops, loop_ctx, false)?;
             // 式として使う場合は右辺値を残す (JS: 代入式は右辺に評価される)。
             if !keep_value {
                 ops.push(Op::Pop);

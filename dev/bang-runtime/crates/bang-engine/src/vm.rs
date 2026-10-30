@@ -55,6 +55,7 @@ pub enum Op {
     LoadVar(String),
     StoreVar(String),
     DeclareLexical { name: String, is_const: bool },
+    InitializeBinding(String),
     TypeofVar(String),
     Add,
     Sub,
@@ -503,8 +504,6 @@ struct Frame {
     construct_this: ConstructThis,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
     gen_id: Option<u32>,
-    lexical_uninitialized: std::collections::HashSet<String>,
-    lexical_const: std::collections::HashSet<String>,
     /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
     /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
     scratch: HashMap<usize, Value>,
@@ -944,8 +943,6 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: None,
@@ -1000,65 +997,67 @@ impl<H: Host> Vm<H> {
                 Op::ConstNull => self.stack.push(Value::Null),
                 Op::ConstUndefined => self.stack.push(Value::Undefined),
                 Op::LoadVar(name) => {
-                    if let Some(fr) = self.frames.last() {
-                        if fr.lexical_uninitialized.contains(&name) {
-                            self.throw_error("ReferenceError", &format!("Cannot access '{name}' before initialization"))?;
-                            continue;
-                        }
-                    }
-                    match self.lookup(&name) {
-                        Some(v) => self.stack.push(v),
-                        None => {
-                            self.throw_error("ReferenceError", &format!("{name} is not defined"))?;
+                    match self.get_binding_value(&name) {
+                        Ok(v) => self.stack.push(v),
+                        Err(e) => {
+                            self.throw_error("ReferenceError", &e)?;
                             continue;
                         }
                     }
                 }
                 Op::StoreVar(name) => {
                     let v = self.stack.pop().ok_or("stack underflow")?;
-                    if let Some(fr) = self.frames.last() {
-                        // TDZ: const 再代入は TypeError (初期化後)
-                        if fr.lexical_const.contains(&name) && !fr.lexical_uninitialized.contains(&name) {
-                            self.throw_error("TypeError", &format!("Assignment to constant variable '{name}'"))?;
-                            continue;
+                    if let Err(e) = self.set_mutable_binding(&name, v) {
+                        if e.starts_with("TypeError:") {
+                            self.throw_error("TypeError", &e["TypeError:".len()..])?;
+                        } else if e.starts_with("ReferenceError:") {
+                            self.throw_error("ReferenceError", &e["ReferenceError:".len()..])?;
+                        } else {
+                            self.throw_error("ReferenceError", &e)?;
                         }
+                        continue;
                     }
-                    if let Some(fr) = self.frames.last_mut() {
-                        fr.lexical_uninitialized.remove(name.as_str());
-                    }
-                    self.store_var(&name, v);
                 }
                 Op::DeclareLexical { name, is_const } => {
-                    if let Some(fr) = self.frames.last_mut() {
-                        fr.lexical_uninitialized.insert(name.clone());
-                        if is_const {
-                            fr.lexical_const.insert(name.clone());
-                        }
+                    let env = match self.frames.last() {
+                        Some(f) => f.env.clone(),
+                        None => self.globals.clone(),
+                    };
+                    let kind = if is_const { BindingKind::Const } else { BindingKind::Let };
+                    self.create_binding(env, &name, kind, !is_const);
+                }
+                Op::InitializeBinding(name) => {
+                    let v = self.stack.pop().ok_or("stack underflow")?;
+                    if let Err(e) = self.initialize_binding(&name, v) {
+                        self.throw_error("ReferenceError", &e)?;
+                        continue;
                     }
                 }
                 Op::TypeofVar(name) => {
-                    if let Some(fr) = self.frames.last() {
-                        if fr.lexical_uninitialized.contains(&name) {
-                            self.throw_error("ReferenceError", &format!("Cannot access '{name}' before initialization"))?;
-                            continue;
+                    match self.get_binding_value(&name) {
+                        Err(_) => {
+                            if self.resolve_binding(&name).is_some() {
+                                self.throw_error("ReferenceError", &format!("Cannot access '{name}' before initialization"))?;
+                                continue;
+                            } else {
+                                self.stack.push(Value::StrHost("undefined".to_string()));
+                            }
+                        }
+                        Ok(v) => {
+                            let t = match v {
+                                Value::Undefined => "undefined".to_string(),
+                                Value::Null => "object".to_string(),
+                                Value::Bool(_) => "boolean".to_string(),
+                                Value::Number(_) => "number".to_string(),
+                                Value::Str(_) | Value::StrHost(_) => "string".to_string(),
+                                Value::Func(_) | Value::Builtin(_) => "function".to_string(),
+                                Value::Obj(_) | Value::Arr(_) => "object".to_string(),
+                                Value::Method(_, _) => "function".to_string(),
+                                Value::PrivateName(_) => "private".to_string(),
+                            };
+                            self.stack.push(Value::StrHost(t));
                         }
                     }
-                    let v = self.lookup(&name);
-                    let t = match v {
-                        None => "undefined".to_string(),
-                        Some(val) => match &val {
-                            Value::Undefined => "undefined".to_string(),
-                            Value::Null => "object".to_string(),
-                            Value::Bool(_) => "boolean".to_string(),
-                            Value::Number(_) => "number".to_string(),
-                            Value::Str(_) | Value::StrHost(_) => "string".to_string(),
-                            Value::Func(_) | Value::Builtin(_) => "function".to_string(),
-                            Value::Obj(_) | Value::Arr(_) => "object".to_string(),
-                            Value::Method(_, _) => "function".to_string(),
-                            Value::PrivateName(_) => "private".to_string(),
-                        },
-                    };
-                    self.stack.push(Value::StrHost(t));
                 }
                 Op::Add => {
                     // `+` は片方が文字列なら連結、そうでなければ数値加算。
@@ -3104,8 +3103,6 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3124,8 +3121,6 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                     construct_this: ConstructThis::None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3214,8 +3209,6 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3235,8 +3228,6 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3447,8 +3438,6 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                         construct_this: ConstructThis::Derived {
                             ctor: callee.clone(),
                             base,
@@ -3480,8 +3469,6 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
                     construct_this: ConstructThis::Base(this_obj),
                     scratch: HashMap::new(),
                     destructure_iters: Vec::new(),
@@ -4452,8 +4439,6 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: Some(id),
-            lexical_uninitialized: std::collections::HashSet::new(),
-            lexical_const: std::collections::HashSet::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
@@ -5063,48 +5048,108 @@ impl<H: Host> Vm<H> {
         Err("配列の更新に失敗".into())
     }
 
-    /// 変数探索: 現在フレーム → レキシカル親スコープ → グローバル環境。
-    fn lookup(&self, name: &str) -> Option<Value> {
+    /// resolve binding location (env containing it).
+    fn resolve_binding(&self, name: &str) -> Option<Env> {
         if let Some(f) = self.frames.last() {
             for env in std::iter::once(&f.env).chain(f.parents.iter()) {
-                if let Some(b) = env.borrow().bindings.get(name) {
-                    if let BindingState::Initialized(v) = &b.state {
-                        return Some(v.clone());
-                    }
-                    return None;
+                if env.borrow().bindings.contains_key(name) {
+                    return Some(env.clone());
                 }
             }
-        } else if let Some(b) = self.globals.borrow().bindings.get(name) {
-            if let BindingState::Initialized(v) = &b.state {
-                return Some(v.clone());
-            }
-            return None;
+        } else if self.globals.borrow().bindings.contains_key(name) {
+            return Some(self.globals.clone());
         }
+        // also check globals as fallback when frames exist? globals already in parents, so ok.
         None
+    }
+
+    fn create_binding(&mut self, env: Env, name: &str, kind: BindingKind, mutable: bool) {
+        env.borrow_mut().bindings.insert(name.to_string(), Binding {
+            kind,
+            state: BindingState::Uninitialized,
+            mutable,
+        });
+    }
+
+    fn initialize_binding(&mut self, name: &str, value: Value) -> Result<(), String> {
+        if let Some(env) = self.resolve_binding(name) {
+            let mut m = env.borrow_mut();
+            if let Some(b) = m.bindings.get_mut(name) {
+                if matches!(b.state, BindingState::Uninitialized) {
+                    b.state = BindingState::Initialized(value);
+                    return Ok(());
+                } else {
+                    // already initialized? treat as set? For safety set value
+                    b.state = BindingState::Initialized(value);
+                    return Ok(());
+                }
+            }
+        }
+        // not found: create Var binding? initialize implies exists; but fallback create in innermost
+        let env = match self.frames.last() {
+            Some(f) => f.env.clone(),
+            None => self.globals.clone(),
+        };
+        env.borrow_mut().bindings.insert(name.to_string(), Binding {
+            kind: BindingKind::Var,
+            state: BindingState::Initialized(value),
+            mutable: true,
+        });
+        Ok(())
+    }
+
+    fn get_binding_value(&self, name: &str) -> Result<Value, String> {
+        if let Some(env) = self.resolve_binding(name) {
+            let b = env.borrow().bindings.get(name).cloned();
+            if let Some(b) = b {
+                match b.state {
+                    BindingState::Uninitialized => Err("Cannot access before initialization".to_string()),
+                    BindingState::Initialized(v) => Ok(v),
+                }
+            } else {
+                Err(format!("{name} is not defined"))
+            }
+        } else {
+            Err(format!("{name} is not defined"))
+        }
+    }
+
+    /// 変数探索: 現在フレーム → レキシカル親スコープ → グローバル環境。
+    fn lookup(&self, name: &str) -> Option<Value> {
+        self.get_binding_value(name).ok()
     }
 
     /// 変数へ代入する。既存の束縛は最も内側の環境から探して **そこを更新** する
     /// (外側のスコープの変数に関数内から代入したとき、影の束縛を作らないため)。
     /// どこにも無ければ現在のフレームの環境に作る。
-    fn store_var(&mut self, name: &str, v: Value) {
-        let chain: Vec<Env> = match self.frames.last() {
-            Some(f) => std::iter::once(f.env.clone())
-                .chain(f.parents.iter().cloned())
-                .collect(),
-            None => {
-                self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
-                return;
+    fn set_mutable_binding(&mut self, name: &str, v: Value) -> Result<(), String> {
+        if let Some(env) = self.resolve_binding(name) {
+            let mut m = env.borrow_mut();
+            if let Some(b) = m.bindings.get_mut(name) {
+                match b.state {
+                    BindingState::Uninitialized => {
+                        return Err(format!("ReferenceError:Cannot access '{name}' before initialization"));
+                    }
+                    BindingState::Initialized(_) => {}
+                }
+                if !b.mutable {
+                    return Err(format!("TypeError:Assignment to constant variable '{name}'"));
+                }
+                b.state = BindingState::Initialized(v);
+                return Ok(());
             }
+        }
+        // undeclared -> create Var binding in innermost env
+        let env = match self.frames.last() {
+            Some(f) => f.env.clone(),
+            None => self.globals.clone(),
         };
-        for env in &chain {
-            if env.borrow().bindings.contains_key(name) {
-                env.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
-                return;
-            }
-        }
-        if let Some(innermost) = chain.first() {
-            innermost.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
-        }
+        env.borrow_mut().bindings.insert(name.to_string(), Binding {
+            kind: BindingKind::Var,
+            state: BindingState::Initialized(v),
+            mutable: true,
+        });
+        Ok(())
     }
 
     /// null/undefined 判定 (`??` と `?.` の基準)。
