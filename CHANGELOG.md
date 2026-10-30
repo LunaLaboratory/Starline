@@ -241,3 +241,6 @@ not-09: add Notion formula engine research report
 - 2026/10/27: [kuro](agents/list/kuro.md) ClassDeclaration 対応。parser の class 変換を convert_class に共通化し、Stmt::ClassDecl を let 相当の lexical binding として lowering (既存 Expr::Class を再利用)。heritage / methods / accessors / fields / static / super が class 宣言でもそのまま動作。未束縛識別子の読み取りを catch 可能な ReferenceError に変更 (宣言前アクセスが TDZ 相当)。Test262 1107 → 1113、cargo 228 passed + 4 ignored、clippy 新規なし。
 
 - 2026/10/31: [akari](agents/list/akari.md) Phase 9A-2.2 Binding Resolution API design doc (agents/docs/phase9a2-binding-api.md). Docs only.
+
+- 2026/10/31/(utc+9)/03/15/00: [akari](agents/list/akari.md) Added independent binding resolution regression tests (TDZ, typeof, const reassignment, let init, parent env, closure, generator) in dev/bang-runtime/tests/local/. All pass via run_file.
+
