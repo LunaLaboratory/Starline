@@ -1751,3 +1751,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262 は 1120 → 1118 (-2) の回帰あり。調査が必要。
 - 次: 9D (Catch / Switch / Early Errors)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**9C 回帰調査・修正完了**
+
+- ブランチ: fix/lexical-block-scope。
+- Agent A: 回帰2件特定 (実際は 5 件の pass→fail、すべて continue を使う for (let) テストがハング)。
+- Agent B: 9B (1120) vs 9C (1118) 差分確認。
+- Agent C: Hoisting/Function Env/Loop Env 監査 (phase9c-regression-agent-c.md)。
+- 修正: per-iteration EnterBlock/ExitBlock を revert。var hoisting + block scope は維持。
+- 検証: Test262 1123 pass / 112 fail / 485 skip (1120 から +3)、Cargo 276 passed、Clippy 新規 warnings なし。
+- per-iteration environment は 9C で再設計が必要 (現在未実装)。
+- 次: 9D (Catch / Switch / Early Errors)。
+
