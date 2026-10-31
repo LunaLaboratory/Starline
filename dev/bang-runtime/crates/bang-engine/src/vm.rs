@@ -5142,7 +5142,7 @@ impl<H: Host> Vm<H> {
             let b = env.borrow().bindings.get(name).cloned();
             if let Some(b) = b {
                 match b.state {
-                    BindingState::Uninitialized => Err("Cannot access before initialization".to_string()),
+                    BindingState::Uninitialized => Err(format!("Cannot access '{}' before initialization", name)),
                     BindingState::Initialized(v) => Ok(v),
                 }
             } else {
