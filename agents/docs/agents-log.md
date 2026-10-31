@@ -1725,3 +1725,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Phase 9A 全体の統合ゲート通過。9A 完了。
 - 次: 9B (Closure / Environment Lifetime)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9B 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。
+- Agent A: Closure Capture 検証 (コード変更不要、既存実装で正常)。
+- Agent B: Closure/Environment テスト 10件 (全 pass) (a533bafb)。
+- Agent C: Environment Lifetime / GC 監査文書 (phase9b-lifetime-audit.md)。
+- Supervisor 統合検証: Test262 1120 pass / 115 fail / 485 skip (回帰なし)、Cargo 276 passed、Clippy 新規 warnings なし。
+- Phase 9B 完了。9A の TDZ/Shadowing/Block Scope/Generator/Closure/GC 基盤を維持。
+- 次: 9C (Hoisting / Loop Scope)。
+
