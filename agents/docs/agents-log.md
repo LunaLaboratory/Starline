@@ -1765,3 +1765,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - per-iteration environment は 9C で再設計が必要 (現在未実装)。
 - 次: 9D (Catch / Switch / Early Errors)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9D 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。
+- Agent A: Catch Scope 実装。
+- Agent B: Switch Scope 実装。
+- Agent C: Early Errors 実装。
+- Agent D: テスト 8件 + 監査文書。
+- Supervisor 統合検証: Test262 1125 pass / 110 fail / 485 skip (9C から +2)、Cargo 276 passed、Clippy 新規 warnings なし。
+- Phase 9D 完了。9A の Lexical Environment 基盤 + 9B Closure + 9C Hoisting/Block Scope + 9D Catch/Switch/Early Errors が完成。
+- Per-Iteration Environment は未実装 (独立設計課題)。
+
