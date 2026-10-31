@@ -642,17 +642,6 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             body,
         } => {
             ops.push(Op::ClearCompletion);
-            let (per_iter_var, per_iter_const) = match init {
-                Some(i) => match &**i {
-                    Stmt::VarDecl { kind, target, .. } if matches!(kind, crate::ast::VarKind::Let | crate::ast::VarKind::Const) => {
-                        if let crate::ast::BindPattern::Ident(n) = target {
-                            (Some(n.clone()), matches!(kind, crate::ast::VarKind::Const))
-                        } else { (None, false) }
-                    }
-                    _ => (None, false),
-                },
-                None => (None, false),
-            };
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
             }
@@ -670,20 +659,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
-            if per_iter_var.is_some() {
-                inner.blocks = 1;
-            }
-            if let Some(name) = &per_iter_var {
-                ops.push(Op::LoadVar(name.clone()));
-                ops.push(Op::EnterBlock);
-                ops.push(Op::DeclareLexical { name: name.clone(), is_const: per_iter_const });
-                ops.push(Op::InitializeBinding(name.clone()));
-            }
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
-            }
-            if per_iter_var.is_some() {
-                ops.push(Op::ExitBlock);
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
             // continue は更新部を経由してから条件へ戻る (JS のセマンティクス)。
