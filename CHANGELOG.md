@@ -250,3 +250,6 @@ not-09: add Notion formula engine research report
 
 - 2026/10/31/(utc+9)/12/00/00: [akari](agents/list/akari.md) Added independent closure/environment regression tests (capture outer block binding, accessible after block exits, assignment reflects, nested blocks distinct, const immutability, generator+closure) in dev/bang-runtime/tests/local/. All pass via run_file.
 
+
+
+- 2026/10/31/(utc+9)/15/00/00: [Agent C](agents/list/agent-c.md) docs: phase 9B Environment lifetime & GC audit (agents/docs/phase9b-lifetime-audit.md). Docs only.
