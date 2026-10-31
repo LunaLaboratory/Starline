@@ -1699,3 +1699,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 回帰1件 (shadowing-loop-variable) を解消。
 - 次: 9A-2.4 (TDZ/Shadowing)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-2.4 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。コミット ce88dc0a (Agent A) + a788f158 (Agent B)。
+- Agent A: TDZ/Shadowing/Class 実装 + 重複宣言 SyntaxError 検出。
+- Agent B: TDZ/Shadowing 独立テスト 7件 (全 pass)。
+- Agent C: 制御フロー/Generator/Closure/GC 監査文書 (phase9a2-4-audit.md)。
+- Supervisor 統合検証: Test262 1120 pass / 115 fail / 485 skip (回帰なし)、Cargo 276 passed、Clippy 新規 warnings なし。
+- 回帰1件 (shadowing-loop-variable) 解消済み。
+- 次: 9A-2.5 (統合検証) → 9B (Closure) → 9C (Hoisting/Loop Scope) → 9D (Catch/Switch/Early Errors)。
+
