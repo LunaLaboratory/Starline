@@ -265,6 +265,20 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
             }
         }
     }
+    // FunctionDeclaration hoisting
+    for s in stmts {
+        if let Stmt::Function { name, params, body, is_generator, is_arrow } = s {
+            let code = compile_function_body(body)?;
+            ops.push(Op::MakeFunction {
+                name: name.clone(),
+                params: params.clone(),
+                code: std::rc::Rc::new(code),
+                is_generator: *is_generator,
+                is_arrow: *is_arrow,
+            });
+            ops.push(Op::StoreVar(name.clone()));
+        }
+    }
     let mut var_names: HashSet<String> = HashSet::new();
     for s in stmts { collect_var_decl_names(s, &mut var_names); }
     {
@@ -281,6 +295,7 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
         collect_lexical_decls(s, &mut ops);
     }
     for s in stmts {
+        if matches!(s, Stmt::Function { .. }) { continue; }
         compile_stmt(s, &mut ops, &mut LoopCtx::none())?;
     }
     ops.push(Op::Halt);
@@ -1121,6 +1136,20 @@ fn compile_case_body(
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
 fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
+    // FunctionDeclaration hoisting
+    for s in body {
+        if let Stmt::Function { name, params, body, is_generator, is_arrow } = s {
+            let code = compile_function_body(body)?;
+            fops.push(Op::MakeFunction {
+                name: name.clone(),
+                params: params.clone(),
+                code: std::rc::Rc::new(code),
+                is_generator: *is_generator,
+                is_arrow: *is_arrow,
+            });
+            fops.push(Op::StoreVar(name.clone()));
+        }
+    }
     let mut var_names: HashSet<String> = HashSet::new();
     for s in body { collect_var_decl_names(s, &mut var_names); }
     for name in &var_names { fops.push(Op::DeclareVar { name: name.clone() }); }
@@ -1143,6 +1172,7 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
         collect_lexical_decls(s, &mut fops);
     }
     for s in body {
+        if matches!(s, Stmt::Function { .. }) { continue; }
         compile_stmt(s, &mut fops, &mut LoopCtx::none())?;
     }
     // 本体を抜けた関数は undefined を返す。スタックはフレーム間で共有されるので、
