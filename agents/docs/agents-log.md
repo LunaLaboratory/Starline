@@ -1779,3 +1779,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Phase 9D 完了。9A の Lexical Environment 基盤 + 9B Closure + 9C Hoisting/Block Scope + 9D Catch/Switch/Early Errors が完成。
 - Per-Iteration Environment は未実装 (独立設計課題)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10A 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット eee7dca2。
+- 実装: FunctionDeclaration をスコープ先頭で MakeFunction + StoreVar (hoisting)。
+- 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
+- 再帰・相互再帰動作確認。
+- 次: 10B (Per-Iteration Environment)。
+
