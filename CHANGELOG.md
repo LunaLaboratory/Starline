@@ -253,3 +253,6 @@ not-09: add Notion formula engine research report
 
 
 - 2026/10/31/(utc+9)/15/00/00: [Agent C](agents/list/agent-c.md) docs: phase 9B Environment lifetime & GC audit (agents/docs/phase9b-lifetime-audit.md). Docs only.
+
+- 2026/10/31/(utc+9)/16/30/00: [Agent C](agents/list/agent-c.md) docs: phase 9C lexical block scope / loop environments / control flow audit (agents/docs/phase9c-audit.md). Docs only.
+
