@@ -598,9 +598,13 @@ is_arrow: false,
             let body = convert_body(&t.block.body)?;
             let (param, handler) = match &t.handler {
                 Some(h) => {
-                    let (name, mut prologue) = convert_catch_param(&h.param)?;
-                    prologue.extend(convert_body(&h.body.body)?);
-                    (Some(name), prologue)
+                    if h.param.is_none() {
+                        (None, convert_body(&h.body.body)?)
+                    } else {
+                        let (name, mut prologue) = convert_catch_param(&h.param)?;
+                        prologue.extend(convert_body(&h.body.body)?);
+                        (Some(name), prologue)
+                    }
                 }
                 None => (None, Vec::new()),
             };
