@@ -16,6 +16,7 @@ pub type Env = EnvRef;
 pub struct Environment {
     pub parent: Option<EnvRef>,
     pub bindings: HashMap<String, Binding>,
+    pub is_block: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -42,7 +43,7 @@ pub struct Binding {
 }
 
 fn new_env() -> Env {
-    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new() }))
+    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false }))
 }
 
 #[derive(Debug, Clone)]
@@ -54,6 +55,8 @@ pub enum Op {
     ConstUndefined,
     LoadVar(String),
     StoreVar(String),
+    EnterBlock,
+    ExitBlock,
     DeclareLexical { name: String, is_const: bool },
     InitializeBinding(String),
     TypeofVar(String),
@@ -1057,6 +1060,19 @@ impl<H: Host> Vm<H> {
                             };
                             self.stack.push(Value::StrHost(t));
                         }
+                    }
+                }
+                Op::EnterBlock => {
+                    let cur = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
+                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true }));
+                    if let Some(fr) = self.frames.last_mut() {
+                        fr.env = new_env;
+                    }
+                }
+                Op::ExitBlock => {
+                    let parent = self.frames.last().and_then(|fr| fr.env.borrow().parent.clone());
+                    if let (Some(fr), Some(p)) = (self.frames.last_mut(), parent) {
+                        fr.env = p;
                     }
                 }
                 Op::Add => {
@@ -5050,14 +5066,26 @@ impl<H: Host> Vm<H> {
 
     /// resolve binding location (env containing it).
     fn resolve_binding(&self, name: &str) -> Option<Env> {
+        eprintln!("DEBUG resolve {} frame_env={:?}", name, self.frames.last().map(|f| f.env.borrow().bindings.keys().cloned().collect::<Vec<_>>()));
         if let Some(f) = self.frames.last() {
             for env in std::iter::once(&f.env).chain(f.parents.iter()) {
-                if env.borrow().bindings.contains_key(name) {
-                    return Some(env.clone());
+                let mut cur = Some(env.clone());
+                while let Some(e) = cur {
+                    if e.borrow().bindings.contains_key(name) {
+                        return Some(e);
+                    }
+                    cur = e.borrow().parent.clone();
                 }
             }
-        } else if self.globals.borrow().bindings.contains_key(name) {
-            return Some(self.globals.clone());
+        }
+        {
+            let mut cur = Some(self.globals.clone());
+            while let Some(e) = cur {
+                if e.borrow().bindings.contains_key(name) {
+                    return Some(e);
+                }
+                cur = e.borrow().parent.clone();
+            }
         }
         // also check globals as fallback when frames exist? globals already in parents, so ok.
         None
@@ -5087,7 +5115,19 @@ impl<H: Host> Vm<H> {
         }
         // not found: create Var binding? initialize implies exists; but fallback create in innermost
         let env = match self.frames.last() {
-            Some(f) => f.env.clone(),
+            Some(f) => {
+                let mut cur = f.env.clone();
+                loop {
+                    let is_block = cur.borrow().is_block;
+                    if !is_block { break; }
+                    let parent = cur.borrow().parent.clone();
+                    match parent {
+                        Some(p) => cur = p,
+                        None => break,
+                    }
+                }
+                cur
+            }
             None => self.globals.clone(),
         };
         env.borrow_mut().bindings.insert(name.to_string(), Binding {
@@ -5141,7 +5181,19 @@ impl<H: Host> Vm<H> {
         }
         // undeclared -> create Var binding in innermost env
         let env = match self.frames.last() {
-            Some(f) => f.env.clone(),
+            Some(f) => {
+                let mut cur = f.env.clone();
+                loop {
+                    let is_block = cur.borrow().is_block;
+                    if !is_block { break; }
+                    let parent = cur.borrow().parent.clone();
+                    match parent {
+                        Some(p) => cur = p,
+                        None => break,
+                    }
+                }
+                cur
+            }
             None => self.globals.clone(),
         };
         env.borrow_mut().bindings.insert(name.to_string(), Binding {

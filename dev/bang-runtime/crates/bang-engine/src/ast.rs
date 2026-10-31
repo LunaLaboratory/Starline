@@ -22,7 +22,7 @@ pub enum Stmt {
         op: Option<BinOp>,
         value: Expr,
     },
-    Block(Vec<Stmt>),
+    Block { body: Vec<Stmt>, scoped: bool },
     If {
         test: Expr,
         cons: Vec<Stmt>,

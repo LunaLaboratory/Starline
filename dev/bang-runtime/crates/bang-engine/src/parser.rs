@@ -444,9 +444,9 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             Ok(Stmt::Expression(convert_expr(&es.expression)?))
         }
         Statement::VariableDeclaration(vd) => convert_var_decl(vd),
-        Statement::BlockStatement(b) => Ok(Stmt::Block(convert_body(&b.body)?)),
+        Statement::BlockStatement(b) => Ok(Stmt::Block { body: convert_body(&b.body)?, scoped: true }),
         // 空文 `;` は何もしない (ブロックで表現)。
-        Statement::EmptyStatement(_) => Ok(Stmt::Block(Vec::new())),
+        Statement::EmptyStatement(_) => Ok(Stmt::Block { body: Vec::new(), scoped: true }),
         Statement::IfStatement(i) => {
             let test = convert_expr(&i.test)?;
             let cons = match &i.consequent {
@@ -619,7 +619,7 @@ is_arrow: false,
         )),
         // TS: 型定義は実行時に何も残さない。
         Statement::TSInterfaceDeclaration(_)
-        | Statement::TSTypeAliasDeclaration(_) => Ok(Stmt::Block(Vec::new())),
+        | Statement::TSTypeAliasDeclaration(_) => Ok(Stmt::Block { body: Vec::new(), scoped: false }),
         Statement::TSEnumDeclaration(e) => convert_ts_enum(e),
         other => Err(format!("未対応の文: {other:?}")),
     }
@@ -907,7 +907,7 @@ fn convert_var_decl(vd: &oxc_ast::ast::VariableDeclaration) -> Result<Stmt, Stri
                 },
             });
         }
-        return Ok(Stmt::Block(body));
+        return Ok(Stmt::Block { body, scoped: false });
     }
     let d = &vd.declarations[0];
     let target = convert_bind_pattern(&d.id)?;

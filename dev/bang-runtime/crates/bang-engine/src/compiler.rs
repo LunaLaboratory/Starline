@@ -293,6 +293,7 @@ struct LoopCtx {
     /// 「finally が空値で途中終了した」扱いになり、完了値は undefined になる
     /// (仕様の UpdateEmpty(F, undefined))。
     in_finally: bool,
+    blocks: usize,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -305,6 +306,7 @@ impl LoopCtx {
             label: None,
             pending_label: None,
             in_finally: false,
+            blocks: 0,
             parent: None,
         }
     }
@@ -317,6 +319,7 @@ impl LoopCtx {
             label: None,
             pending_label: None,
             in_finally: false,
+            blocks: 0,
             parent: Some(Box::new(Self::none())),
         })
     }
@@ -471,9 +474,23 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_assign(target, value, ops, loop_ctx, op, true)?;
             ops.push(Op::SetCompletion);
         }
-        Stmt::Block(body) => {
+        Stmt::Block { body, scoped } => {
+            if *scoped {
+                ops.push(Op::EnterBlock);
+            }
+            for s2 in body {
+                collect_lexical_decls(s2, ops);
+            }
+            let saved_blocks = loop_ctx.blocks;
+            if *scoped {
+                loop_ctx.blocks += 1;
+            }
             for s2 in body {
                 compile_stmt(s2, ops, loop_ctx)?;
+            }
+            loop_ctx.blocks = saved_blocks;
+            if *scoped {
+                ops.push(Op::ExitBlock);
             }
         }
         Stmt::If { test, cons, alt } => {
@@ -898,6 +915,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 None => ops.push(Op::ConstUndefined),
             }
             // 明示 return (abrupt resume 中の finally 内 return は pending を上書きする)。
+            for _ in 0..loop_ctx.blocks {
+                ops.push(Op::ExitBlock);
+            }
             ops.push(Op::Return(true));
         }
         Stmt::Break(Some(label)) => {
@@ -916,6 +936,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::ClearCompletion);
                 ops.push(Op::RequireCompletion);
             }
+            for _ in 0..loop_ctx.blocks {
+                ops.push(Op::ExitBlock);
+            }
             let idx = ops.len();
             ops.push(Op::Jump(0));
             loop_ctx.breaks.push(idx);
@@ -927,6 +950,9 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             if through_finally {
                 ops.push(Op::ClearCompletion);
                 ops.push(Op::RequireCompletion);
+            }
+            for _ in 0..loop_ctx.blocks {
+                ops.push(Op::ExitBlock);
             }
             let idx = ops.len();
             ops.push(Op::Jump(0));

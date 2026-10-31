@@ -33,7 +33,7 @@ fn parse_var_decl() {
 #[test]
 fn parse_block() {
     let ast = bang_engine::parse("{ const a = 1; }").unwrap();
-    assert!(matches!(&ast[0], Stmt::Block(v) if v.len() == 1));
+    assert!(matches!(&ast[0], Stmt::Block { body: v, .. } if v.len() == 1));
 }
 
 #[test]
