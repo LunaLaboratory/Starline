@@ -265,6 +265,11 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
             }
         }
     }
+    {
+        let mut names: HashSet<String> = HashSet::new();
+        for s in stmts { collect_var_decl_names(s, &mut names); }
+        for name in &names { ops.push(Op::DeclareVar { name: name.clone() }); }
+    }
     for s in stmts {
         collect_lexical_decls(s, &mut ops);
     }
@@ -285,6 +290,27 @@ fn collect_lexical_decls(s: &Stmt, ops: &mut Vec<Op>) {
         Stmt::ClassDecl { name, .. } => {
             ops.push(Op::DeclareLexical { name: name.clone(), is_const: true });
         }
+        _ => {}
+    }
+}
+
+fn collect_var_decl_names(s: &Stmt, names: &mut HashSet<String>) {
+    match s {
+        Stmt::VarDecl { kind, target, .. } if matches!(kind, VarKind::Var) => {
+            if let BindPattern::Ident(name) = target {
+                names.insert(name.clone());
+            }
+        }
+        Stmt::Block { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::If { cons, alt, .. } => { for s2 in cons { collect_var_decl_names(s2, names); } for s2 in alt { collect_var_decl_names(s2, names); } }
+        Stmt::While { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::DoWhile { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::For { init, body, .. } => { if let Some(i) = init { collect_var_decl_names(i, names); } for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::ForIn { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::ForOf { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::Switch { cases, .. } => { for c in cases { match c { crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => { for s2 in b { collect_var_decl_names(s2, names); } } } } }
+        Stmt::Try { body, handler, finally, .. } => { for s2 in body { collect_var_decl_names(s2, names); } for s2 in handler { collect_var_decl_names(s2, names); } for s2 in finally { collect_var_decl_names(s2, names); } }
+        Stmt::Labeled { body, .. } => { collect_var_decl_names(body, names); }
         _ => {}
     }
 }
@@ -616,6 +642,17 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             body,
         } => {
             ops.push(Op::ClearCompletion);
+            let (per_iter_var, per_iter_const) = match init {
+                Some(i) => match &**i {
+                    Stmt::VarDecl { kind, target, .. } if matches!(kind, crate::ast::VarKind::Let | crate::ast::VarKind::Const) => {
+                        if let crate::ast::BindPattern::Ident(n) = target {
+                            (Some(n.clone()), matches!(kind, crate::ast::VarKind::Const))
+                        } else { (None, false) }
+                    }
+                    _ => (None, false),
+                },
+                None => (None, false),
+            };
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
             }
@@ -633,8 +670,20 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
+            if per_iter_var.is_some() {
+                inner.blocks = 1;
+            }
+            if let Some(name) = &per_iter_var {
+                ops.push(Op::LoadVar(name.clone()));
+                ops.push(Op::EnterBlock);
+                ops.push(Op::DeclareLexical { name: name.clone(), is_const: per_iter_const });
+                ops.push(Op::InitializeBinding(name.clone()));
+            }
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
+            }
+            if per_iter_var.is_some() {
+                ops.push(Op::ExitBlock);
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
             // continue は更新部を経由してから条件へ戻る (JS のセマンティクス)。
@@ -1025,6 +1074,11 @@ fn compile_case_body(
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
 fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
+    {
+        let mut names: HashSet<String> = HashSet::new();
+        for s in body { collect_var_decl_names(s, &mut names); }
+        for name in &names { fops.push(Op::DeclareVar { name: name.clone() }); }
+    }
     for s in body {
         collect_lexical_decls(s, &mut fops);
     }

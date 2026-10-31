@@ -58,6 +58,7 @@ pub enum Op {
     EnterBlock,
     ExitBlock,
     DeclareLexical { name: String, is_const: bool },
+    DeclareVar { name: String },
     InitializeBinding(String),
     TypeofVar(String),
     Add,
@@ -1028,6 +1029,33 @@ impl<H: Host> Vm<H> {
                     };
                     let kind = if is_const { BindingKind::Const } else { BindingKind::Let };
                     self.create_binding(env, &name, kind, !is_const);
+                }
+                Op::DeclareVar { name } => {
+                    // var hoisting: create binding with undefined in nearest
+                    // non-block (function/global) env if not already present.
+                    if self.resolve_binding(&name).is_none() {
+                        let env = match self.frames.last() {
+                            Some(f) => {
+                                let mut cur = f.env.clone();
+                                loop {
+                                    let is_block = cur.borrow().is_block;
+                                    if !is_block { break; }
+                                    let parent = cur.borrow().parent.clone();
+                                    match parent {
+                                        Some(p) => cur = p,
+                                        None => break,
+                                    }
+                                }
+                                cur
+                            }
+                            None => self.globals.clone(),
+                        };
+                        env.borrow_mut().bindings.insert(name.clone(), Binding {
+                            kind: BindingKind::Var,
+                            state: BindingState::Initialized(Value::Undefined),
+                            mutable: true,
+                        });
+                    }
                 }
                 Op::InitializeBinding(name) => {
                     let v = self.stack.pop().ok_or("stack underflow")?;
