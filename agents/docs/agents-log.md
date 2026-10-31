@@ -1712,3 +1712,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 回帰1件 (shadowing-loop-variable) 解消済み。
 - 次: 9A-2.5 (統合検証) → 9B (Closure) → 9C (Hoisting/Loop Scope) → 9D (Catch/Switch/Early Errors)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-2.5 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。
+- Agent A: Generator/Environment 統合 (dddd3694)。
+- Agent B: Closure/Environment テスト 6件 (8ff97f58)。
+- Agent C: GC/Environment 監査文書 (phase9a2-5-audit.md)。
+- Supervisor 統合検証: Test262 1120 pass / 115 fail / 485 skip (回帰なし)、Cargo 276 passed、Clippy 新規 warnings なし。
+- Phase 9A 全体の統合ゲート通過。9A 完了。
+- 次: 9B (Closure / Environment Lifetime)。
+
