@@ -265,11 +265,18 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
             }
         }
     }
+    let mut var_names: HashSet<String> = HashSet::new();
+    for s in stmts { collect_var_decl_names(s, &mut var_names); }
     {
-        let mut names: HashSet<String> = HashSet::new();
-        for s in stmts { collect_var_decl_names(s, &mut names); }
-        for name in &names { ops.push(Op::DeclareVar { name: name.clone() }); }
+        let mut all_lex: HashSet<String> = HashSet::new();
+        for s in stmts { collect_all_lexical_names(s, &mut all_lex); }
+        for n in &all_lex {
+            if var_names.contains(n) {
+                return Err(format!("SyntaxError: Identifier '{}' has already been declared", n));
+            }
+        }
     }
+    for name in &var_names { ops.push(Op::DeclareVar { name: name.clone() }); }
     for s in stmts {
         collect_lexical_decls(s, &mut ops);
     }
@@ -315,6 +322,23 @@ fn collect_var_decl_names(s: &Stmt, names: &mut HashSet<String>) {
     }
 }
 
+/// collect all lexical names recursively
+fn collect_all_lexical_names(s: &Stmt, out: &mut HashSet<String>) {
+    for n in lexical_decl_names(s) { out.insert(n); }
+    match s {
+        Stmt::Block { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::If { cons, alt, .. } => { for s2 in cons { collect_all_lexical_names(s2, out); } for s2 in alt { collect_all_lexical_names(s2, out); } }
+        Stmt::While { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::DoWhile { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::For { init, body, .. } => { if let Some(i) = init { collect_all_lexical_names(i, out); } for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::ForIn { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::ForOf { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::Switch { cases, .. } => { for c in cases { let body = match c { crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b }; for s2 in body { collect_all_lexical_names(s2, out); } } }
+        Stmt::Try { body, handler, finally, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } for s2 in handler { collect_all_lexical_names(s2, out); } for s2 in finally { collect_all_lexical_names(s2, out); } }
+        Stmt::Labeled { body, .. } => { collect_all_lexical_names(body, out); }
+        _ => {}
+    }
+}
 /// Extract lexical declaration identifier names directly introduced by a statement.
 fn lexical_decl_names(s: &Stmt) -> Vec<String> {
     match s {
@@ -754,14 +778,39 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::Switch { discriminant, cases } => {
+            {
+                let mut seen: HashSet<String> = HashSet::new();
+                for c in cases {
+                    let body = match c { crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b };
+                    for s in body {
+                        for n in lexical_decl_names(s) {
+                            if !seen.insert(n.clone()) { return Err(format!("SyntaxError: Identifier '{}' has already been declared", n)); }
+                        }
+                    }
+                }
+            }
             // 1) 判定式を積み、各 case 値と === 比較する。一致したら判定式を捨てて
             //    本文へ飛ぶ (本文の入口で Pop しないので fallthrough しても
             //    スタックの深さが変わらない)。
             // switch 文の完了値は一致した節の値。空の節なら undefined
             // (直前の文の値を引き継がない)。
+            {
+                let mut seen: HashSet<String> = HashSet::new();
+                for c in cases {
+                    let body = match c {
+                        crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b,
+                    };
+                    for s in body {
+                        for n in lexical_decl_names(s) {
+                            if !seen.insert(n.clone()) {
+                                return Err(format!("SyntaxError: Identifier '{}' has already been declared", n));
+                            }
+                        }
+                    }
+                }
+            }
             ops.push(Op::ClearCompletion);
-            compile_expr(discriminant, ops, loop_ctx)?;
-            // (本文への Jump 位置, case インデックス)
+            compile_expr(discriminant, ops, loop_ctx)?;            // (本文への Jump 位置, case インデックス)
             let mut body_jumps: Vec<(usize, usize)> = Vec::new();
             for (i, c) in cases.iter().enumerate() {
                 if let SwitchCase::Case(test, _) = c {
@@ -895,6 +944,15 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 set_handler_catch(ops, catch_ip, catch_at);
                 // --- catch 部 ---
                 ops.push(Op::PopHandler);
+                if let Some(p) = param {
+                    let mut seen: HashSet<String> = HashSet::new();
+                    for s in handler {
+                        for n in lexical_decl_names(s) {
+                            if n == *p { return Err(format!("SyntaxError: Identifier '{}' has already been declared", n)); }
+                            if !seen.insert(n.clone()) { return Err(format!("SyntaxError: Identifier '{}' has already been declared", n)); }
+                        }
+                    }
+                }
                 match param {
                     Some(name) => ops.push(Op::StoreVar(name.clone())),
                     None => ops.push(Op::Pop),
@@ -1051,10 +1109,23 @@ fn compile_case_body(
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
 fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
+    let mut var_names: HashSet<String> = HashSet::new();
+    for s in body { collect_var_decl_names(s, &mut var_names); }
+    for name in &var_names { fops.push(Op::DeclareVar { name: name.clone() }); }
     {
-        let mut names: HashSet<String> = HashSet::new();
-        for s in body { collect_var_decl_names(s, &mut names); }
-        for name in &names { fops.push(Op::DeclareVar { name: name.clone() }); }
+        let mut seen: HashSet<String> = HashSet::new();
+        for s in body {
+            for n in lexical_decl_names(s) {
+                if !seen.insert(n.clone()) { return Err(format!("SyntaxError: Identifier '{}' has already been declared", n)); }
+            }
+        }
+    }
+    {
+        let mut all_lex: HashSet<String> = HashSet::new();
+        for s in body { collect_all_lexical_names(s, &mut all_lex); }
+        for n in &all_lex {
+            if var_names.contains(n) { return Err(format!("SyntaxError: Identifier '{}' has already been declared", n)); }
+        }
     }
     for s in body {
         collect_lexical_decls(s, &mut fops);
