@@ -1688,3 +1688,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 旧 HashSet (lexical_uninitialized/lexical_const) を Binding.state に移行完了。
 - 次: 9A-2.3 (EnterBlock/ExitBlock)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9A-2.3 完亁E**
+
+- ブランチ: fix/lexical-block-scope。コミット 6c45863f。
+- 実装: EnterBlock/ExitBlock ops、Stmt::Block に scoped フラグ、var は block env をバイパス。
+- 検証: cargo test 276 passed / 0 ignored、Test262 1120 pass / 115 fail / 485 skip (9A-2.2 から +3 pass)、clippy 新規 warnings なし。
+- 回帰1件 (shadowing-loop-variable) を解消。
+- 次: 9A-2.4 (TDZ/Shadowing)。
+
