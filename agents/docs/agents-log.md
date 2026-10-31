@@ -1738,3 +1738,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Phase 9B 完了。9A の TDZ/Shadowing/Block Scope/Generator/Closure/GC 基盤を維持。
 - 次: 9C (Hoisting / Loop Scope)。
 
+
+## 2026/10/31/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 9C 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/lexical-block-scope。コミット 1841c0d9 (Agent A)。
+- Agent A: var Hoisting / Function Env / Per-Iteration Env 実装。
+- Agent B: Hoisting/Per-Iteration テスト 8件 (3件が実装待ち → 解消)。
+- Agent C: Phase 9C 監査文書 (phase9c-audit.md)。
+- Supervisor 統合検証: Test262 1118 pass / 117 fail / 485 skip、Cargo 276 passed、Clippy 新規 warnings なし。
+- Test262 は 1120 → 1118 (-2) の回帰あり。調査が必要。
+- 次: 9D (Catch / Switch / Early Errors)。
+
