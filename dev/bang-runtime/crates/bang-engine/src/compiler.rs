@@ -1,4 +1,4 @@
-//! Bang内部AST → バイトコードへのコンパイラ。
+﻿//! Bang内部AST → バイトコードへのコンパイラ。
 
 use crate::ast::{ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, Stmt, SwitchCase, UnaryOp, VarKind};
 use crate::vm::Op;
@@ -850,6 +850,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 starts[i] = ops.len();
                 compile_case_body(c, ops, &mut inner)?;
             }
+            ops.push(Op::ExitBlock);
             let end = ops.len();
             for (j, i) in &body_jumps {
                 patch(ops, &[*j], starts[*i]);
@@ -953,13 +954,24 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         }
                     }
                 }
+                ops.push(Op::EnterBlock);
+                if let Some(name) = param {
+                    ops.push(Op::DeclareLexical { name: name.clone(), is_const: false });
+                }
+                for s2 in handler {
+                    collect_lexical_decls(s2, ops);
+                }
+                let saved_blocks = loop_ctx.blocks;
+                loop_ctx.blocks += 1;
                 match param {
-                    Some(name) => ops.push(Op::StoreVar(name.clone())),
+                    Some(name) => ops.push(Op::InitializeBinding(name.clone())),
                     None => ops.push(Op::Pop),
                 }
                 for s2 in handler {
                     compile_stmt(s2, ops, loop_ctx)?;
                 }
+                loop_ctx.blocks = saved_blocks;
+                ops.push(Op::ExitBlock);
                 if has_finally {
                     // catch 経由: finally を実行して終わる (正常系 finally へは流れ込ませない)。
                     ops.push(Op::PopCaught);
