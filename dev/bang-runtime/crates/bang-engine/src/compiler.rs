@@ -2,7 +2,7 @@
 
 use crate::ast::{ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, Stmt, SwitchCase, UnaryOp, VarKind};
 use crate::vm::Op;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 // 分割代入の `BindPattern::Assign` (メンバ代入) 用のスクラッチスロット番号。
 // コンパイル順に単調増加で割り当てるため、入れ子でも衝突しない。
@@ -254,6 +254,17 @@ pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
 
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
+    // トップレベルスコープの重複宣言検出。
+    {
+        let mut seen: HashSet<String> = HashSet::new();
+        for s in stmts {
+            for n in lexical_decl_names(s) {
+                if !seen.insert(n.clone()) {
+                    return Err(format!("SyntaxError: Identifier '{}' has already been declared", n));
+                }
+            }
+        }
+    }
     for s in stmts {
         collect_lexical_decls(s, &mut ops);
     }
@@ -275,6 +286,21 @@ fn collect_lexical_decls(s: &Stmt, ops: &mut Vec<Op>) {
             ops.push(Op::DeclareLexical { name: name.clone(), is_const: true });
         }
         _ => {}
+    }
+}
+
+/// Extract lexical declaration identifier names directly introduced by a statement.
+fn lexical_decl_names(s: &Stmt) -> Vec<String> {
+    match s {
+        Stmt::VarDecl { kind, target, .. } if matches!(kind, VarKind::Let | VarKind::Const) => {
+            if let BindPattern::Ident(name) = target {
+                vec![name.clone()]
+            } else {
+                Vec::new()
+            }
+        }
+        Stmt::ClassDecl { name, .. } => vec![name.clone()],
+        _ => Vec::new(),
     }
 }
 
@@ -475,6 +501,17 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::SetCompletion);
         }
         Stmt::Block { body, scoped } => {
+            // 同一スコープ内での let/const/class の重複宣言を検出 (SyntaxError 相当)。
+            {
+                let mut seen: HashSet<String> = HashSet::new();
+                for s2 in body {
+                    for n in lexical_decl_names(s2) {
+                        if !seen.insert(n.clone()) {
+                            return Err(format!("SyntaxError: Identifier '{}' has already been declared", n));
+                        }
+                    }
+                }
+            }
             if *scoped {
                 ops.push(Op::EnterBlock);
             }

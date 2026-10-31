@@ -5066,7 +5066,6 @@ impl<H: Host> Vm<H> {
 
     /// resolve binding location (env containing it).
     fn resolve_binding(&self, name: &str) -> Option<Env> {
-        eprintln!("DEBUG resolve {} frame_env={:?}", name, self.frames.last().map(|f| f.env.borrow().bindings.keys().cloned().collect::<Vec<_>>()));
         if let Some(f) = self.frames.last() {
             for env in std::iter::once(&f.env).chain(f.parents.iter()) {
                 let mut cur = Some(env.clone());
