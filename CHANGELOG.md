@@ -247,3 +247,6 @@ not-09: add Notion formula engine research report
 
 - 2026/10/31/(utc+9)/10/30/00: [akari](agents/list/akari.md) Phase 9A-2.4 TDZ/Shadowing/ClassDecl block scoping verification + duplicate lexical decl detection (compiler.rs/vm.rs); removed debug print. cargo test 244 passed.
 
+
+- 2026/10/31/(utc+9)/12/00/00: [akari](agents/list/akari.md) Added independent closure/environment regression tests (capture outer block binding, accessible after block exits, assignment reflects, nested blocks distinct, const immutability, generator+closure) in dev/bang-runtime/tests/local/. All pass via run_file.
+
