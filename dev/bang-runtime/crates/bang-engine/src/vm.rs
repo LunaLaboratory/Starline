@@ -854,7 +854,7 @@ impl<H: Host> Vm<H> {
                 p
             };
             let mut ctor = BTreeMap::new();
-            ctor.insert("prototype".to_string(), proto);
+            ctor.insert("prototype".to_string(), proto.clone());
             ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
             // 呼出 (`Error("x")`) と `new` の両方に対応する。
             ctor.insert(
@@ -865,6 +865,12 @@ impl<H: Host> Vm<H> {
                 ),
             );
             let ctor = self.heap.alloc_obj(ctor);
+            // prototype.constructor = ctor (Error instance から constructor を辿れるようにする)。
+            if let Value::Obj(i) = &proto {
+                if let Some(c) = self.heap.cell_mut_obj(*i) {
+                    c.insert("constructor".to_string(), ctor.clone());
+                }
+            }
             self.globals
                 .borrow_mut()
                 .bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
