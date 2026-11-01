@@ -1929,3 +1929,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 281 passed、Test262 1130 pass (回帰なし)、Clippy 新規 warnings なし。
 - 非捕捉ループ (closure なし) では env 生成をスキップ。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Parallel ES2022 Development — Integration**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: IteratorClose Completion Integration (ccec96c9)。
+- Agent B: ES2022 Class Features (Private Elements, Static Blocks)。
+- Agent C: ES2022 Built-ins (Array.at, String.at, Object.hasOwn, Error Cause, AggregateError)。
+- Agent D: RegExp Match Indices — 実装不可 (RegExp エンジン未実装)。
+- Agent E: GC-R3 / Strict-Sloppy 監査 (gc-r3-audit.md, strict-sloppy-audit.md)。
+- Supervisor 統合検証: Test262 1132 pass / 103 fail / 485 skip (1130 から +2)、Cargo 282 passed、Clippy 新規 warnings なし。
+- RegExp Match Indices は RegExp エンジン基本実装後に再着手。
+- GC-R3: Rc 循環参照は GC sweep で切断される。完了済み Generator の state cleanup は GC-R1 で実施済み。
+- Strict/Sloppy: 完全未実装。独立フェーズ (SM) として設計が必要。
+
