@@ -1810,3 +1810,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
 - 次: 10B-3 (CreateIterationEnv opcode)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10B-3 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 6daf9cb7。
+- 実装: CreateIterationEnv opcode (Binding copy with kind/mutable/state preserved)。
+- 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
+- 次: 10B-4 (Classic for (let) 実装)。
+
