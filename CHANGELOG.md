@@ -261,3 +261,7 @@ not-09: add Notion formula engine research report
 - 2026/11/02: [Agent E](agents/list/agent-e.md) docs: GC-R3 audit (agents/docs/gc-r3-audit.md) and strict/sloppy audit (agents/docs/strict-sloppy-audit.md). Read-only, no engine source changes.
 
 - 2026/11/02 docs: SM-3 strict early errors research (agents/docs/sm3-early-errors.md) — shizuku
+
+## 2026/11/02 (Agent D)
+- docs: add agents/docs/es2022-audit.md
+- docs: regenerate test262-log.md (1132/103/485)

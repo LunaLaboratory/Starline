@@ -1,6 +1,6 @@
 # Test262 実行ログ
 
-- 実行日時: 2026/10/28/02:18
+- 実行日時: 2026/11/02/06:00
 - 対象ディレクトリ: test/language/statements/block test/language/statements/break test/language/statements/continue test/language/statements/if test/language/statements/switch test/language/statements/while test/language/statements/try test/language/statements/for-of test/language/expressions/assignment
 - 判定: negative はエラー期待 (phase近似)、それ以外は exit 0 期待
 - harness: assert.js/sta.js のみ Rust組込みで代替、その他は skip
@@ -8,10 +8,7 @@
 
 | 結果 | 件数 |
 |------|------|
-- FAIL test/language/statements/block/scope-lex-open.js: bang error: assert.sameValue failed: inside !== outside ()
-- FAIL test/language/statements/block/scope-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/break/S12.8_A7.js: bang error: 未定義のラベル: LABEL1
-- FAIL test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js: bang error: assert.sameValue failed: 1 !== 10 (The value of `count` is `10`)
 - FAIL test/language/statements/continue/S12.7_A7.js: bang error: 未定義のラベル: LABEL1
 - FAIL test/language/statements/if/S12.5_A1.2_T1.js: bang error: 捕捉されなかった例外: Test262Error: #2: new false in expression is evaluated to true 
 - FAIL test/language/statements/if/S12.5_A1.2_T2.js: bang error: 捕捉されなかった例外: Test262Error: #5.1: new false in expression is evaluated to true 
@@ -26,12 +23,7 @@
 - FAIL test/language/statements/switch/scope-lex-open-dflt.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/switch/scope-lex-open-case.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/switch/S12.11_A1_T4.js: bang error: 捕捉されなかった例外: ReferenceError: parseInt is not defined
-- FAIL test/language/statements/while/S12.6.2_A2.js: bang error: 捕捉されなかった例外: ReferenceError: __in__while is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T3.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T2.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
-- FAIL test/language/statements/while/S12.6.2_A4_T4.js: bang error: 捕捉されなかった例外: ReferenceError: __in__do__before__break is not defined
 - FAIL test/language/statements/while/S12.6.2_A7.js: bang error: 捕捉されなかった例外: Test262Error: #1: The "while" statement is evaluated as described in the Standard
-- FAIL test/language/statements/while/S12.6.2_A10.js: bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 - FAIL test/language/statements/while/S12.6.2_A4_T5.js: bang error: 捕捉されなかった例外: Test262Error: This code should be unreacheable
 - FAIL test/language/statements/while/S12.6.2_A9.js: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
 - FAIL test/language/statements/try/S12.14_A13_T2.js: bang error: 捕捉されなかった例外: Test262Error: #1.2: "finally" block must be evaluated
@@ -39,10 +31,8 @@
 - FAIL test/language/statements/try/S12.14_A7_T1.js: bang error: 捕捉されなかった例外: ex1
 - FAIL test/language/statements/try/S12.14_A7_T3.js: bang error: 捕捉されなかった例外: ex1
 - FAIL test/language/statements/try/completion-values-fn-finally-return.js: bang error: assert.sameValue failed: try !== finally (1: try Return, catch Return, finally Return; Completion: finally)
-- FAIL test/language/statements/try/scope-catch-param-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
 - FAIL test/language/statements/try/S12.14_A7_T2.js: bang error: 捕捉されなかった例外: ex3
-- FAIL test/language/statements/try/12.14-7.js: bang error: assert failed: e instanceof ReferenceError
-- FAIL test/language/statements/try/scope-catch-block-lex-close.js: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL test/language/statements/try/scope-catch-block-lex-close.js: bang error: SyntaxError: Identifier 'x' has already been declared
 - FAIL test/language/statements/try/S12.14_A14.js: bang error: 未対応の文: WithStatement(WithStatement { span: Span { start: 904, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, object: Identifier(IdentifierReference { span: Span { start: 909, end: 914 }, node_id: Cell { value: NodeId(0) }, reference_id: Cell { value: None }, name: "myObj" }), body: BlockStatement(BlockStatement { span: Span { start: 915, end: 936 }, node_id: Cell { value: NodeId(0) }, scope_id: Cell { value: None }, body: Vec([ThrowStatement(ThrowStatement { span: Span { start: 921, end: 932 }, node_id: Cell { value: NodeId(0) }, argument: StringLiteral(StringLiteral { span: Span { start: 927, end: 931 }, node_id: Cell { value: NodeId(0) }, lone_surrogates: false, value: "ex", raw: Some("\"ex\"") }) })]) }) })
 - FAIL test/language/statements/try/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js: bang error: assert.sameValue failed: 3 !== 42 ()
 - FAIL test/language/statements/try/completion-values.js: bang error: assert.sameValue failed: undefined !== 42 ()
@@ -53,17 +43,11 @@
 - FAIL test/language/statements/for-of/map-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
 - FAIL test/language/statements/for-of/array-contract.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/map-expand-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
-- FAIL test/language/statements/for-of/generator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `return` statement)
-- FAIL test/language/statements/for-of/iterator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `throw` statement)
 - FAIL test/language/statements/for-of/iterator-next-result-done-attr.js: bang error: assert.sameValue failed: 1 !== 0 ()
 - FAIL test/language/statements/for-of/uint8array.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8Array is not defined
 - FAIL test/language/statements/for-of/uint16array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint16Array is not defined
 - FAIL test/language/statements/for-of/int8array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Int8Array is not defined
-- FAIL test/language/statements/for-of/scope-body-lex-boundary.js: bang error: assert.sameValue failed: second !== first ()
 - FAIL test/language/statements/for-of/set-contract.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
-- FAIL test/language/statements/for-of/head-let-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
-- FAIL test/language/statements/for-of/iterator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `continue` statement)
-- FAIL test/language/statements/for-of/continue-from-finally.js: bang error: assert.sameValue failed: 4 !== 2 ()
 - FAIL test/language/statements/for-of/uint8clampedarray.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8ClampedArray is not defined
 - FAIL test/language/statements/for-of/map-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
 - FAIL test/language/statements/for-of/continue-label-from-finally.js: bang error: 未定義のラベル: outer
@@ -76,17 +60,16 @@
 - FAIL test/language/statements/for-of/head-let-destructuring.js: bang error: assert.sameValue failed: number !== undefined (binding is block-scoped)
 - FAIL test/language/statements/for-of/int8array.js: bang error: 捕捉されなかった例外: ReferenceError: Int8Array is not defined
 - FAIL test/language/statements/for-of/cptn-decl-abrupt-empty.js: bang error: スタック不足
+- FAIL test/language/statements/for-of/yield-from-catch.js: bang error: assert.sameValue failed: 1 !== 2 (Second iteration: pre-yield)
 - FAIL test/language/statements/for-of/uint8clampedarray-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint8ClampedArray is not defined
-- FAIL test/language/statements/for-of/iterator-close-via-return.js: bang error: assert.sameValue failed: 0 !== 1 (Iterator is closed after `return` statement)
 - FAIL test/language/statements/for-of/uint32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Uint32Array is not defined
 - FAIL test/language/statements/for-of/cptn-expr-abrupt-empty.js: bang error: スタック不足
 - FAIL test/language/statements/for-of/float32array.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
 - FAIL test/language/statements/for-of/arguments-unmapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
-- FAIL test/language/statements/for-of/head-const-fresh-binding-per-iteration.js: bang error: assert.sameValue failed: 3 !== 1 (`f[0]()` returns `1`)
 - FAIL test/language/statements/for-of/int32array.js: bang error: 捕捉されなかった例外: ReferenceError: Int32Array is not defined
 - FAIL test/language/statements/for-of/int16array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Int16Array is not defined
+- FAIL test/language/statements/for-of/continue-from-catch.js: bang error: assert.sameValue failed: 1 !== 2 ()
 - FAIL test/language/statements/for-of/Array.prototype.Symbol.iterator.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL test/language/statements/for-of/generator-close-via-continue.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `continue` statement)
 - FAIL test/language/statements/for-of/scope-body-lex-close.js: bang error: assert.sameValue failed: inside !== outside ()
 - FAIL test/language/statements/for-of/set-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Set is not defined
 - FAIL test/language/statements/for-of/string-astral-truncated.js: bang error: assert.sameValue failed: � !== �d801 ()
@@ -109,9 +92,9 @@
 - FAIL test/language/statements/for-of/arguments-mapped-mutation.js: bang error: assert.sameValue failed: 2 !== 4 (argument at index 1)
 - FAIL test/language/statements/for-of/map-contract-expand.js: bang error: 捕捉されなかった例外: ReferenceError: Map is not defined
 - FAIL test/language/statements/for-of/break-label-from-finally.js: bang error: 未定義のラベル: outer
-- FAIL test/language/statements/for-of/generator-close-via-throw.js: bang error: assert.sameValue failed: 0 !== 1 (Generator is closed after `throw` statement)
 - FAIL test/language/statements/for-of/float32array-mutate.js: bang error: 捕捉されなかった例外: ReferenceError: Float32Array is not defined
 - FAIL test/language/statements/for-of/array-expand.js: bang error: assert.sameValue failed: 1 !== 2 ()
+- FAIL test/language/statements/for-of/yield-star-from-catch.js: bang error: assert.sameValue failed: 1 !== 2 (Third iteration: pre-yield)
 - FAIL test/language/statements/for-of/iterator-as-proxy.js: bang error: 捕捉されなかった例外: ReferenceError: Proxy is not defined
 - FAIL test/language/statements/for-of/arguments-mapped-aliasing.js: bang error: assert.sameValue failed: 2 !== 3 (argument at index 1)
 - FAIL test/language/expressions/assignment/8.12.5-3-b_1.js: bang error: 列挙不可: Undefined
@@ -128,8 +111,8 @@
 - FAIL test/language/expressions/assignment/dstr/obj-rest-str-val.js: bang error: assert.sameValue failed: undefined !== f ()
 - FAIL test/language/expressions/assignment/dstr/array-empty-iter-close.js: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL test/language/expressions/assignment/8.14.4-8-b_1.js: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-| pass | 1115 |
-| fail | 120 |
+| pass | 1132 |
+| fail | 103 |
 | skip | 485 (throws=380 harness=103 flag=2) |
 
 ## 失敗詳細
