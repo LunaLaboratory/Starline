@@ -1886,3 +1886,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: for-of closure capture [10,20,30] 正常。
 - ForOfClose op 定義済み (break/return/throw での emission は未実装、将来対応)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10D 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット a73decaa。
+- 実装: IteratorClose (ForOfClose on break/return/throw, return_fn call)。
+- 検証: cargo test 276 passed、Test262 1130 pass (9C から +7)、Clippy 新規 warnings なし。
+- テスト: break 時に iterator closed が正しく呼ばれる。
+
