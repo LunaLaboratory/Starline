@@ -1790,3 +1790,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 再帰・相互再帰動作確認。
 - 次: 10B (Per-Iteration Environment)。
 
+
+## 2026/11/01/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10B-1 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 1bc62a3c。
+- 実装: GC parent-chain traversal (mark_env walks Environment.parent)。
+- 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
+- 次: 10B-2 (Environment / Frame 基盤)。
+
