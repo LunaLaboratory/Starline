@@ -1833,3 +1833,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - per-iteration environment は専用設計セッションで再検討が必要。
 - 次: 9D または Per-Iteration Environment 専用設計。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10B-R 設計文書完成**
+
+- ブランチ: fix/function-hoisting。コミット 46a8f2ba。
+- 成果物: environment-lifecycle.md, completion-unwind.md, loop-bytecode.md, per-iteration-environment.md。
+- 設計承認ゲート: 全項目確定。
+- 次: 10B-4 (Classic for (let) 再実装)。
+
