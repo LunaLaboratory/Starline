@@ -252,6 +252,133 @@ pub fn compile_expression(e: &Expr) -> Result<Vec<Op>, String> {
     Ok(ops)
 }
 
+/// Static gating: returns true if the statements may create functions or use eval,
+/// requiring per-iteration environments for correctness.
+fn contains_closure_or_eval_stmts(stmts: &[Stmt]) -> bool {
+    for s in stmts {
+        if contains_closure_or_eval_stmt(s) {
+            return true;
+        }
+    }
+    false
+}
+
+fn contains_closure_or_eval_stmt(s: &Stmt) -> bool {
+    match s {
+        Stmt::Expression(e) | Stmt::VarDecl { init: Some(e), .. } => contains_closure_or_eval_expr(e),
+        Stmt::VarDecl { .. } => false,
+        Stmt::Block { body, .. } => contains_closure_or_eval_stmts(body),
+        Stmt::If { test, cons, alt } => {
+            contains_closure_or_eval_expr(test)
+                || contains_closure_or_eval_stmts(cons)
+                || contains_closure_or_eval_stmts(alt)
+        }
+        Stmt::While { test, body } => {
+            contains_closure_or_eval_expr(test) || contains_closure_or_eval_stmts(body)
+        }
+        Stmt::DoWhile { body, test } => {
+            contains_closure_or_eval_stmts(body) || contains_closure_or_eval_expr(test)
+        }
+        Stmt::For { init, test, update, body } => {
+            init.as_ref().map_or(false, |s| contains_closure_or_eval_stmt(s))
+                || test.as_ref().map_or(false, |e| contains_closure_or_eval_expr(e))
+                || update.as_ref().map_or(false, |e| contains_closure_or_eval_expr(e))
+                || contains_closure_or_eval_stmts(body)
+        }
+        Stmt::ForIn { body, .. } | Stmt::ForOf { body, .. } => {
+            contains_closure_or_eval_stmts(body)
+        }
+        Stmt::Switch { discriminant, cases } => {
+            contains_closure_or_eval_expr(discriminant)
+                || cases.iter().any(|c| {
+                    let body = match c {
+                        crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b,
+                    };
+                    contains_closure_or_eval_stmts(body)
+                })
+        }
+        Stmt::Try { body, handler, finally, .. } => {
+            contains_closure_or_eval_stmts(body)
+                || contains_closure_or_eval_stmts(handler)
+                || contains_closure_or_eval_stmts(finally)
+        }
+        Stmt::Function { .. } => true,
+        Stmt::Return(Some(e)) => contains_closure_or_eval_expr(e),
+        Stmt::Throw(e) => contains_closure_or_eval_expr(e),
+        Stmt::Assign { value, .. } => contains_closure_or_eval_expr(value),
+        Stmt::Labeled { body, .. } => contains_closure_or_eval_stmt(body),
+        _ => false,
+    }
+}
+
+fn contains_closure_or_eval_expr(e: &Expr) -> bool {
+    match e {
+        Expr::Function { .. } | Expr::Arrow { .. } => true,
+        Expr::Call { callee, args } => {
+            // eval or new Function
+            if let Expr::Identifier(name) = callee.as_ref() {
+                if name == "eval" {
+                    return true;
+                }
+            }
+            if let Expr::Member { object, property } = callee.as_ref() {
+                if property == "eval" {
+                    return true;
+                }
+            }
+            // new Function
+            if let Expr::Identifier(name) = callee.as_ref() {
+                if name == "Function" {
+                    return true;
+                }
+            }
+            contains_closure_or_eval_expr(callee)
+                || args.iter().any(|a| contains_closure_or_eval_expr(a))
+        }
+        Expr::New { callee, args } => {
+            if let Expr::Identifier(name) = callee.as_ref() {
+                if name == "Function" {
+                    return true;
+                }
+            }
+            contains_closure_or_eval_expr(callee)
+                || args.iter().any(|a| contains_closure_or_eval_expr(a))
+        }
+        Expr::Binary { left, right, .. } => {
+            contains_closure_or_eval_expr(left) || contains_closure_or_eval_expr(right)
+        }
+        Expr::Unary { expr, .. } => contains_closure_or_eval_expr(expr),
+        Expr::Conditional { test, cons, alt } => {
+            contains_closure_or_eval_expr(test)
+                || contains_closure_or_eval_expr(cons)
+                || contains_closure_or_eval_expr(alt)
+        }
+        Expr::Logical { left, right, .. } => {
+            contains_closure_or_eval_expr(left) || contains_closure_or_eval_expr(right)
+        }
+        Expr::Member { object, .. } => contains_closure_or_eval_expr(object),
+        Expr::Index { object, index } => {
+            contains_closure_or_eval_expr(object) || contains_closure_or_eval_expr(index)
+        }
+        Expr::Array(elements) => elements.iter().any(|e| match e {
+            crate::ast::ArrayElem::Elem(e) | crate::ast::ArrayElem::Spread(e) => contains_closure_or_eval_expr(e),
+            _ => false,
+        }),
+        Expr::Object(props) => props.iter().any(|p| match p {
+            crate::ast::ObjectProp::KeyValue(_, v) => contains_closure_or_eval_expr(v),
+            crate::ast::ObjectProp::Computed(k, v) => contains_closure_or_eval_expr(k) || contains_closure_or_eval_expr(v),
+            crate::ast::ObjectProp::Spread(e) => contains_closure_or_eval_expr(e),
+            _ => false,
+        }),
+        Expr::Template(parts) => parts.iter().any(|p| match p {
+            crate::ast::TemplatePart::Expr(e) => contains_closure_or_eval_expr(e),
+            _ => false,
+        }),
+        Expr::Yield { value, .. } => value.as_ref().map_or(true, |e| contains_closure_or_eval_expr(e)),
+        _ => false,
+    }
+}
+
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
     // トップレベルスコープの重複宣言検出。
@@ -721,7 +848,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             } else {
                 vec![]
             };
-            let has_per_iter = !per_iter_names.is_empty();
+            let has_per_iter = !per_iter_names.is_empty() && contains_closure_or_eval_stmts(body);
             // init runs in current env (outer)
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
