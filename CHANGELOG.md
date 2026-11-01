@@ -259,3 +259,5 @@ not-09: add Notion formula engine research report
 - 2026/11/01: [agent-c](agents/list/agent-c.md)(v1) Bang! runtime 10B design-only: compiler integration for per-iteration environment. Docs: agents/docs/10b-agent-c-compiler.md. No engine source changes.
 
 - 2026/11/02: [Agent E](agents/list/agent-e.md) docs: GC-R3 audit (agents/docs/gc-r3-audit.md) and strict/sloppy audit (agents/docs/strict-sloppy-audit.md). Read-only, no engine source changes.
+
+- 2026/11/02 docs: SM-3 strict early errors research (agents/docs/sm3-early-errors.md) — shizuku
