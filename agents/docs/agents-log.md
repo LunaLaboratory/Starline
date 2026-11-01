@@ -1875,3 +1875,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 276 passed、Test262 1128 pass (回帰なし)、Clippy 新規 warnings なし。
 - テスト: hoisting、相互再帰、独立ブロック、ネストブロック — 全 PASS。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10C 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット a93a2482。
+- 実装: for-in/for-of lexical binding (per-iteration env, EnterBlock/ExitBlock)。
+- 検証: cargo test 276 passed、Test262 1128 pass (9C から +5)、Clippy 新規 warnings なし。
+- テスト: for-of closure capture [10,20,30] 正常。
+- ForOfClose op 定義済み (break/return/throw での emission は未実装、将来対応)。
+
