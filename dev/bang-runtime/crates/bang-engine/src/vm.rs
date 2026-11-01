@@ -60,6 +60,11 @@ pub enum Op {
     PushLoopEnv,
     PopLoopEnv,
     DeclareLexical { name: String, is_const: bool },
+    /// Per-iteration environment creation for `for (let/const ...)`.
+    /// names: (binding name, kind, mutable). Parent = loop outer env (from loop_contexts).
+    /// Each binding is copied from the current env: Uninitialized stays Uninitialized,
+    /// Initialized(v) becomes Initialized(v.clone()).
+    CreateIterationEnv { names: Vec<(String, BindingKind, bool)> },
     DeclareVar { name: String },
     InitializeBinding(String),
     TypeofVar(String),
@@ -1125,6 +1130,43 @@ impl<H: Host> Vm<H> {
                         if let Some(ctx) = fr.loop_contexts.pop() {
                             fr.env = ctx.outer_env;
                         }
+                    }
+                }
+                Op::CreateIterationEnv { names } => {
+                    // parent = loop outer env (top of loop_contexts), or current env if none
+                    let outer = self.frames.last()
+                        .and_then(|f| f.loop_contexts.last().map(|ctx| ctx.outer_env.clone()))
+                        .or_else(|| self.frames.last().map(|f| f.env.clone()))
+                        .unwrap_or_else(|| self.globals.clone());
+                    let mut new_bindings = HashMap::new();
+                    // resolve current env for copying values
+                    let cur_env = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
+                    for (name, kind, mutable) in names {
+                        // get current value/state from current env chain
+                        let binding = match self.resolve_binding(&name) {
+                            Some(env) => {
+                                let m = env.borrow();
+                                if let Some(b) = m.bindings.get(&name) {
+                                    Binding {
+                                        kind: kind,
+                                        state: b.state.clone(),
+                                        mutable: mutable,
+                                    }
+                                } else {
+                                    Binding { kind: kind, state: BindingState::Uninitialized, mutable: mutable }
+                                }
+                            }
+                            None => Binding { kind: kind, state: BindingState::Uninitialized, mutable: mutable },
+                        };
+                        new_bindings.insert(name.clone(), binding);
+                    }
+                    let new_env = Rc::new(RefCell::new(Environment {
+                        parent: Some(outer),
+                        bindings: new_bindings,
+                        is_block: true,
+                    }));
+                    if let Some(fr) = self.frames.last_mut() {
+                        fr.env = new_env;
                     }
                 }
                 Op::Add => {
