@@ -748,6 +748,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             *loop_ctx = *inner.parent.unwrap();
         }
 Stmt::ForIn {
+            decl,
             target,
             object,
             body,
@@ -762,7 +763,15 @@ Stmt::ForIn {
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             // 分割代入 (`for (const [k,v] in o)`) にも対応。
-            compile_destructure(target, ops, loop_ctx, false)?;
+            let is_lexical = matches!(decl, crate::ast::VarKind::Let | crate::ast::VarKind::Const);
+            let is_const = matches!(decl, crate::ast::VarKind::Const);
+            if is_lexical {
+                ops.push(Op::EnterBlock);
+                if let crate::ast::BindPattern::Ident(n) = target {
+                    ops.push(Op::DeclareLexical { name: n.clone(), is_const });
+                }
+            }
+            compile_destructure(target, ops, loop_ctx, is_lexical)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
@@ -781,11 +790,15 @@ Stmt::ForIn {
             patch(ops, &[jf], end);
             patch(ops, &brk, end);
             ops.push(Op::Pop); // 終端時のキー (Undefined) を捨てる
+            if is_lexical {
+                ops.push(Op::ExitBlock);
+            }
             ops.push(Op::ForInEnd);
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
         Stmt::ForOf {
+            decl,
             target,
             iterable,
             body,
@@ -800,7 +813,15 @@ Stmt::ForIn {
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
             // 分割代入 (`for (const [k,v] of arr)`) にも対応。
-            compile_destructure(target, ops, loop_ctx, false)?;
+            let is_lexical = matches!(decl, crate::ast::VarKind::Let | crate::ast::VarKind::Const);
+            let is_const = matches!(decl, crate::ast::VarKind::Const);
+            if is_lexical {
+                ops.push(Op::EnterBlock);
+                if let crate::ast::BindPattern::Ident(n) = target {
+                    ops.push(Op::DeclareLexical { name: n.clone(), is_const });
+                }
+            }
+            compile_destructure(target, ops, loop_ctx, is_lexical)?;
             ops.push(Op::Pop);
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
@@ -819,6 +840,9 @@ Stmt::ForIn {
             patch(ops, &[jf], end);
             patch(ops, &brk, end);
             ops.push(Op::Pop);
+            if is_lexical {
+                ops.push(Op::ExitBlock);
+            }
             ops.push(Op::ForOfEnd);
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
