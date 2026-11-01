@@ -408,3 +408,143 @@ This is an optimization; correctness is preserved by always creating envs when u
 3. For-in/of: each iteration creates fresh env from oldEnv (not from previous iteration). No value propagation between iterations.
 4. GC: traverse Environment.parent chains (prerequisite). Mark all Initialized values.
 5. 200k performance: static gating skips env allocation for non-capturing loops.
+
+
+## Completion and Environment Restoration
+
+### Completion Semantics
+
+| Completion | CreateIterationEnv? | Update runs? | Environment restoration |
+|------------|---------------------|--------------|------------------------|
+| Normal (test false) | No (loop exits) | No | Frame.env reverts to loop outer env via ExitBlock |
+| Normal (body completes) | Yes (before update) | Yes (in new env) | New env stays current for next iteration |
+| Continue | Yes (before update) | Yes (in new env) | New env stays current for next iteration |
+| Break | No | No | ExitBlock for nested blocks only; per-iteration env retained via Rc for closures |
+| Return | No | No | Frame popped; per-iteration env retained via Rc for closures |
+| Throw | No | No | Frame.env restored to try-entry env by handler dispatch; per-iteration env retained via Rc for closures |
+
+### Environment Restoration Rules
+
+1. **Normal completion (body finishes, test still true):**
+   - CreateIterationEnv creates a new env (parent = loop outer env).
+   - Body already ran in the previous env.
+   - Update runs in the new env.
+   - The new env becomes the current frame.env.
+   - No ExitBlock emitted (env stays current for next iteration's LoadVar).
+
+2. **Continue:**
+   - The `continue` statement jumps to the update label.
+   - Before jumping, ExitBlock is emitted for nested blocks only (not the per-iteration env).
+   - Update runs in the current per-iteration env.
+   - Jump to top. Top: LoadVar reads current value, CreateIterationEnv creates fresh env.
+   - No hang because each iteration creates a NEW env; the previous env is retained via Rc.
+
+3. **Break:**
+   - ExitBlock is emitted for all nested blocks (including per-iteration env if counted).
+   - Jump to loop end. No CreateIterationEnv, no update.
+   - The per-iteration env stays alive via Rc (closures may reference it).
+   - Frame.env reverts to the env at loop entry (or parent if ExitBlock ran).
+
+4. **Return:**
+   - ExitBlock emitted for nested blocks (including per-iteration env).
+   - Op::Return executes. Frame is popped.
+   - Per-iteration env retained via Rc for any closures that captured it.
+
+5. **Throw:**
+   - The thrown value propagates. Frame.env may remain as the per-iteration env.
+   - Handler dispatch (try/catch) must restore frame.env to the env at try-entry.
+   - If no handler, frame is popped (env goes with it; closures retain via Rc).
+
+### Frame Environment Stack
+
+Frame does not need a separate env stack. Environment restoration uses:
+- `Environment.parent` chain (for block/per-iteration envs).
+- `Frame.parents` (captured lexical chain for function/global scope).
+- `ExitBlock` op: `frame.env = frame.env.borrow().parent.clone()` (if present).
+
+For abrupt completions crossing multiple block levels, the compiler emits `ExitBlock` N times (where N = loop_ctx.blocks) before the jump. This includes per-iteration envs and nested block envs.
+
+## Generator and GC Lifecycle
+
+### Suspend (Yield)
+
+1. `Op::Yield` clones the current Frame (including `env` and `parents`) into `GeneratorState.frame`.
+2. Frames are popped to `resume_frames` level.
+3. Value stack segment is saved.
+4. The per-iteration env (if suspended inside one) is retained via Rc (frame.env clone).
+
+### Resume
+
+1. Saved Frame is restored (pushed back).
+2. `env` and `parents` are restored exactly.
+3. Execution continues from saved ip.
+4. If suspended inside a per-iteration env, the same env is current.
+
+### Critical: no double CreateIterationEnv on resume
+
+- If yield occurs inside the body (after CreateIterationEnv), resume continues in the per-iteration env. No new CreateIterationEnv is emitted (it was already executed before yield).
+- If yield occurs in the update expression, resume continues in the per-iteration env. The update completes, then jumps to top. Top: LoadVar reads current value, CreateIterationEnv creates fresh env.
+
+### GC Reachability
+
+Mark roots:
+1. **Active frames**: mark `frame.env` and walk `Environment.parent` chain. Mark all `BindingState::Initialized(Value)` in each env.
+2. **Suspended generators**: mark `gen.frame.env` and walk parent chain. Mark all bindings.
+3. **Closures (Cell::Func)**: mark captured envs via `mark_env` (walk parent chain).
+4. **Globals**: mark `globals` env and parent chain.
+
+Rc vs GC:
+- `Rc<RefCell<Environment>>` keeps environments alive at the Rust level as long as any reference exists (frames, closures, generators, parent chains).
+- GC mark/sweep operates on heap Values, not on `Rc`-managed environments.
+- When a closure becomes unreachable, GC sweep drops `Cell::Func`, releasing `Rc<FuncData>`, which releases captured `EnvRef`s. If no other reference exists, the Environment is dropped.
+- `Rc` cycles (closure -> env -> binding -> closure) are broken by GC sweep (GC drops the cell, releasing the Rc).
+- Risk: `Rc` may keep an environment alive even after GC considers it unreachable, if a Rust reference (e.g., in a suspended generator) still holds it. This is correct behavior (the generator is still reachable).
+
+### Memory reclamation
+
+- `Rc` drop frees the Environment when refcount reaches 0.
+- GC sweep frees heap Values (including Func cells).
+- Order: GC sweep may drop Func cells, releasing EnvRcs. Env drop frees bindings (Value clones decrement Rc for objects).
+- Completed generators: should be cleaned up during GC to release their frames/envs. Currently `self.generators` retains completed entries; cleanup needed.
+
+## Performance and Regression Validation
+
+### 200k Iteration Test Plan
+
+| Case | Condition | Measurement |
+|------|-----------|-------------|
+| A | `for (let i=0; i<200000; i++) { arr[i] = i*2; }` (no closure) | Environment allocation count, execution time, peak memory |
+| B | `for (let i=0; i<200000; i++) { fns.push(() => i); }` (closure) | Environment allocation count, execution time, peak memory, GC count |
+| C | Case B + retain all closures | Max memory, GC sweep behavior |
+| D | Nested `for (let i) { for (let j) { ... } }` (1000x1000) | Environment chain depth, allocation count |
+| E | `for (let i=0; i<200000; i++) { if (i===100000) continue; ... }` | Control flow overhead |
+| F | Generator with `yield` inside loop (1000 iterations) | Suspend/resume cost, env retention |
+
+Measurements:
+- Execution time (ms)
+- Environment allocation count (instrument `new_env` / `EnterBlock` / `CreateIterationEnv`)
+- GC invocation count
+- Peak memory (RSS or heap size)
+- Comparison against baseline (current implementation without per-iteration envs)
+
+Gate: Case A must not regress vs baseline (no env allocation when gated off). Case B allocation count = number of iterations where body contains function creation.
+
+### Test262 Regression Validation
+
+- Baseline: 1125 pass / 110 fail / 485 skip
+- After implementation: run full Test262 suite
+- Gate: pass count >= 1125, no new failures in existing pass set
+- New pass count tracked (per-iteration env may fix some `for (let)` closure tests)
+
+### Independent Tests (Agent E)
+
+1. Basic closure capture: `for (let i=0; i<3; i++) { f.push(() => i); }` → [0,1,2]
+2. Continue: `for (let i=0; i<5; i++) { if (i===2) continue; values.push(i); }` → [0,1,3,4]
+3. Break: loop exits, no env leak
+4. Return inside loop (in function) → env cleaned up
+5. Throw inside loop → env restored by handler
+6. Nested loops → distinct bindings
+7. Generator + loop → suspend/resume preserves env
+8. TDZ: `for (let i=0; i<3; i++) { console.log(i_before_decl); let j = i; }` → ReferenceError
+9. const: `for (const i=0; i<3; i++)` → TypeError on reassign (or parse error)
+10. var: `for (var i=0; i<3; i++) { f.push(() => i); }` → [3,3,3]
