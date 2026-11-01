@@ -2110,9 +2110,25 @@ impl<H: Host> Vm<H> {
                     }
                 }
                 Op::ForOfClose => {
-                    // Close the topmost for-of iterator if present and not done
-                    // (mark done; return_fn call is best-effort and skipped here
-                    //  to avoid borrow checker issues with close_destr_iter)
+                    // Close the topmost for-of iterator if present and not done.
+                    // Extract return_fn and iter (immutable borrow), then call
+                    // return_fn, then mark done.
+                    let close_info = match self.forin.last() {
+                        Some(IterState::Iter(di)) if !di.done => {
+                            match &di.kind {
+                                DestrIterKind::IterObj { iter, return_fn, .. } => {
+                                    (return_fn.clone(), Some(iter.clone()))
+                                }
+                                _ => (None, None),
+                            }
+                        }
+                        _ => (None, None),
+                    };
+                    if let (Some(rf), Some(iter)) = close_info {
+                        if !matches!(rf, Value::Undefined | Value::Null) {
+                            let _ = self.sync_call_value(rf, iter, Vec::new());
+                        }
+                    }
                     if let Some(IterState::Iter(di)) = self.forin.last_mut() {
                         if !di.done {
                             di.done = true;

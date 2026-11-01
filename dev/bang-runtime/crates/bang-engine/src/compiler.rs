@@ -995,6 +995,9 @@ Stmt::ForIn {
         }
         Stmt::Throw(e) => {
             compile_expr(e, ops, loop_ctx)?;
+            for _ in 0..loop_ctx.for_of_depth {
+                ops.push(Op::ForOfClose);
+            }
             ops.push(Op::Throw);
         }
         Stmt::Try {
@@ -1140,6 +1143,9 @@ Stmt::ForIn {
             for _ in 0..loop_ctx.blocks {
                 ops.push(Op::ExitBlock);
             }
+            for _ in 0..loop_ctx.for_of_depth {
+                ops.push(Op::ForOfClose);
+            }
             ops.push(Op::Return(true));
         }
         Stmt::Break(Some(label)) => {
@@ -1160,6 +1166,9 @@ Stmt::ForIn {
             }
             for _ in 0..loop_ctx.blocks {
                 ops.push(Op::ExitBlock);
+            }
+            for _ in 0..loop_ctx.for_of_depth {
+                ops.push(Op::ForOfClose);
             }
             let idx = ops.len();
             ops.push(Op::Jump(0));
