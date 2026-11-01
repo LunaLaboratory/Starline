@@ -145,3 +145,48 @@ Simpler: add `loop_outer_env: Option<EnvRef>` to Frame, set at loop entry. Enter
 9. Verify no regression (1125 pass baseline).
 
 No code changes in this design phase.
+
+
+## Revision (2026/11/01) — Design Corrections
+
+### Correction 1: No "copy back to outer" for continue
+
+The original design proposed "copy back to outer" on continue, which risks infinite loops (as seen in the 9C regression). The correct spec-aligned approach:
+
+- Each iteration creates a **new** env whose parent is the **loop outer env** (constant, not the previous per-iteration env).
+- The value is propagated via `LoadVar` at the start of the next iteration (reading from the current per-iteration env before creating the new one).
+- No "copy back" is needed. The previous per-iteration env stays alive for closures via `Rc`.
+- `continue`: jump to update (in current per-iteration env). Update runs. Jump to top. Top: LoadVar reads current (updated) value, CreateIterationEnv creates fresh env. No hang.
+
+### Correction 2: Static gating is insufficient for `eval`
+
+Static gating based solely on syntax (function-creating constructs) is **insufficient** because:
+- `eval()` can dynamically create functions that capture the loop variable.
+- `new Function(...)` can do the same.
+- Indirect eval bypasses static analysis.
+
+Conservative approach: gate on the **ABSENCE** of:
+- FunctionExpression, ArrowFunction, FunctionDeclaration
+- `eval` / `new Function` (any identifier named `eval` or property access `...eval`)
+- Nested loops (which may contain the above)
+- `yield` / `await` in generator/async contexts
+
+If ANY of these are present (or uncertain), **ALWAYS** create per-iteration envs. Only skip when the body is statically provable to contain no function-creating or eval construct.
+
+Additionally, even for non-capturing loops, if the loop body contains a `break`/`continue`/`return`/`throw` that exits early, the env is created and immediately... no — if gating says skip, no env is created at all, and the loop variable uses the shared loopEnv binding (spec allows this for non-capturing code since binding identity is unobservable without closures).
+
+Edge case: `eval` inside a loop that doesn't create functions but reads the loop variable — eval could observe the binding. Conservative: if `eval` is present, always create per-iteration envs.
+
+### Correction 3: Parent chain for iteration envs
+
+Each per-iteration env's parent is the **loop outer env** (constant), not the previous per-iteration env. This avoids infinite env chains and ensures outer variable access works correctly.
+
+### Correction 4: No ExitBlock on normal path
+
+On normal completion (no break/continue/return/throw), no ExitBlock is emitted for the per-iteration env. The env stays as `frame.env` for the next iteration's LoadVar. The env is retained for closures via Rc. This avoids the env chain growing.
+
+On break/continue/return/throw: nested block ExitBlocks are emitted (via `loop_ctx.blocks`), which may include the per-iteration env if counted. The per-iteration env count should be tracked separately from nested blocks to avoid over-exit.
+
+### Revision status
+
+These corrections supersede the original "copy back to outer" and "static gating" sections. The design is now ready for implementation review.
