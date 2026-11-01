@@ -1,6 +1,7 @@
 ﻿# CHANGELOG
 
 ## Unreleased
+- 2026/11/01: [agent-d](agents/list/agent-d.md)(v1) Bang! runtime Phase 10B design-only: Closure/GC/Performance for per-iteration environments. Docs: agents/docs/10b-agent-d-closure-gc.md. No engine source changes.
 - 2026/10/27: [yomogi](agents/list/yomogi.md)(v1) Bang! runtime Phase 6C design-only (class methods/accessors). Docs: agents/docs/class-6c-design.md, agents/docs/class-6c-test-plan.md (24+ cases). No engine source changes. Open questions in design §13.
 - 2026-10-26: [shiori](agents/list/shiori.md)(v1) Bang! runtime ClassExpression 螳溯｣・(Expr::Class variant, parser/compiler/name inference). 8 Test262 tests pass (try/for-of dstr fn-name-class). cargo test 182 green. Test262 1077 pass / 158 fail / 485 skip. clippy 14 warnings (no new).
 - 2026/10/26: [mizuki](agents/list/mizuki.md)(v1) Bang! runtime getter/setter failure analysis (analysis-only). 27 failures classified (21 parser, 6 Object.defineProperty descriptor). Report: agents/docs/getter-setter-analysis.md. No engine source changes.
