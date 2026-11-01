@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::vm::{Env, Op};
+use crate::vm::{BindingState, Env, Environment, Op};
 
 /// GC管理下のJS値。Str/Obj/Func はヒープインデックス。
 /// StrHost は Host ABI 境界専用 (GC管理外) のRust側文字列。
@@ -288,10 +288,31 @@ struct GcCell {
     val: Cell,
 }
 
+/// Walk an Environment chain, marking all Initialized binding values.
+pub fn mark_env(heap: &mut Heap, env: &Env) {
+    let mut cur = Some(env.clone());
+    while let Some(e) = cur {
+        let vals: Vec<Value> = e
+            .borrow()
+            .bindings
+            .values()
+            .filter_map(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            })
+            .collect();
+        for v in vals {
+            heap.mark_value(&v);
+        }
+        cur = e.borrow().parent.clone();
+    }
+}
+
 pub struct Heap {
     cells: Vec<Option<GcCell>>,
     /// アロケーション回数 (GC自動トリガーの判定に使う)。
     alloc_count: usize,
+    pending_env_marks: Vec<crate::vm::Env>,
 }
 
 impl Heap {
@@ -299,6 +320,7 @@ impl Heap {
         Self {
             cells: Vec::new(),
             alloc_count: 0,
+            pending_env_marks: Vec::new(),
         }
     }
 
@@ -486,46 +508,52 @@ impl Heap {
         }
         match v {
             Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) => {
-                if let Some(cell) = &mut self.cells[*i as usize] {
+                let func_envs = if let Some(cell) = &self.cells[*i as usize] {
                     if cell.marked {
                         return;
                     }
-                    cell.marked = true;
                     match &cell.val {
-                        Cell::Obj { fields, accessors } => {
-                            let mut refs: Vec<Value> = Vec::new();
-                            for v in fields.values() {
-                                refs.push(v.clone());
-                            }
-                            for a in accessors.values() {
-                                if let Some(g) = &a.get {
-                                    refs.push(g.clone());
+                        Cell::Func(f) => Some(f.env.clone()),
+                        _ => None,
+                    }
+                } else {
+                    None
+                };
+                if let Some(cell) = &mut self.cells[*i as usize] {
+                    if !cell.marked {
+                        cell.marked = true;
+                        match &cell.val {
+                            Cell::Obj { fields, accessors } => {
+                                let mut refs: Vec<Value> = Vec::new();
+                                for v in fields.values() {
+                                    refs.push(v.clone());
                                 }
-                                if let Some(s) = &a.set {
-                                    refs.push(s.clone());
+                                for a in accessors.values() {
+                                    if let Some(g) = &a.get {
+                                        refs.push(g.clone());
+                                    }
+                                    if let Some(s) = &a.set {
+                                        refs.push(s.clone());
+                                    }
+                                }
+                                for r in refs {
+                                    self.mark_value(&r);
                                 }
                             }
-                            for r in refs {
-                                self.mark_value(&r);
+                            Cell::Arr(items) => {
+                                let refs: Vec<Value> = items.clone();
+                                for r in refs {
+                                    self.mark_value(&r);
+                                }
                             }
+                            Cell::Str(_) => {}
+                            Cell::Func(_) => {}
                         }
-                        Cell::Arr(items) => {
-                            let refs: Vec<Value> = items.clone();
-                            for r in refs {
-                                self.mark_value(&r);
-                            }
-                        }
-                        Cell::Func(f) => {
-                            let refs: Vec<Value> = f
-                                .env
-                                .iter()
-                                .flat_map(|env| env.borrow().bindings.values().filter_map(|b| match &b.state { crate::vm::BindingState::Initialized(v) => Some(v.clone()), _ => None }).collect::<Vec<_>>())
-                                .collect();
-                            for r in refs {
-                                self.mark_value(&r);
-                            }
-                        }
-                        Cell::Str(_) => {}
+                    }
+                }
+                if let Some(envs) = func_envs {
+                    for env in &envs {
+                        mark_env(self, env);
                     }
                 }
             }

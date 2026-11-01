@@ -5805,20 +5805,28 @@ impl<H: Host> Vm<H> {
     /// GC: スタック・フレーム環境・グローバル環境・中断中 generator をルートに回収する。
     pub fn gc(&mut self) {
         let mut roots: Vec<Value> = self.stack.clone();
-        for env in self.frames.iter().flat_map(|f| {
-            std::iter::once(&f.env)
-                .chain(f.parents.iter())
-        }) {
-            roots.extend(env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
+        let mut envs_to_mark: Vec<Env> = Vec::new();
+        for f in self.frames.iter() {
+            envs_to_mark.push(f.env.clone());
+            for env in f.parents.iter() {
+                envs_to_mark.push(env.clone());
+            }
+        }
+        for st in self.generators.values() {
+            if let Some(fr) = &st.frame {
+                envs_to_mark.push(fr.env.clone());
+                for env in fr.parents.iter() {
+                    envs_to_mark.push(env.clone());
+                }
+            }
+        }
+        envs_to_mark.push(self.globals.clone());
+        for env in envs_to_mark {
+            crate::gc::mark_env(&mut self.heap, &env);
         }
         // 中断中の generator が保持する環境・スタック断片も生かす。
         for st in self.generators.values() {
-            if let Some(fr) = &st.frame {
-                roots.extend(fr.env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
-                for env in fr.parents.iter() {
-                    roots.extend(env.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
-                }
-            }
+            // generator envs already collected above
             roots.extend(st.stack_seg.iter().cloned());
             roots.extend(st.args.iter().cloned());
             roots.extend(st.sent.iter().cloned());
@@ -5826,7 +5834,7 @@ impl<H: Host> Vm<H> {
             roots.extend(st.pending_return.iter().cloned());
             roots.extend(st.pending_marker.iter().cloned());
         }
-        roots.extend(self.globals.borrow().bindings.values().filter_map(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }));
+        // globals already collected above
         // private field の値と private field 初期化子も生かす。
         for elems in self.private_elements.values() {
             roots.extend(elems.values().flat_map(|e| match e {
