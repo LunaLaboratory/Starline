@@ -1908,3 +1908,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Rc 循環参照: GC sweep で Func cell が drop → Rc 解放 → Environment drop。
 - 次: GC-R2 (ストレステスト) または Strict/Sloppy mode。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**GC-R2 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット ae887ce4。
+- 実装: GC stress tests (cycle, nested closure, generator lifecycle, closure escape, long-running)。
+- 検証: cargo test 281 passed (5 new)、Test262 1130 pass (回帰なし)、Clippy 新規 warnings なし。
+- GC/Rc: 到達不能な Closure/Environment の循環参照が解放される。
+- 次: Strict/Sloppy mode または Static Gating。
+
