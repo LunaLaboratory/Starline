@@ -190,3 +190,123 @@ On break/continue/return/throw: nested block ExitBlocks are emitted (via `loop_c
 ### Revision status
 
 These corrections supersede the original "copy back to outer" and "static gating" sections. The design is now ready for implementation review.
+
+
+## Execution Model Timeline (Revision 2)
+
+This section specifies the exact sequence of environment operations across iterations,
+addressing the concern that "copy back" semantics and value propagation must be verified
+independently.
+
+### Classic `for (let x = init; test; update) body`
+
+Environment variables:
+- `outer_env` = the env active when the loop is entered (function/block env).
+- `loop_env` = created once at loop entry (lexical declarations registered here).
+- `iter_env_N` = per-iteration env for iteration N (parent = loop_env's outer, i.e., `outer_env`).
+
+#### Iteration 0 (first):
+
+```
+1. init evaluated in loop_env: x = init_value
+   (loopEnv binding x = init_value, state = Initialized)
+2. test evaluated in loop_env: x < n  (reads loopEnv.x)
+3. [if false: exit loop, env = loop_env's parent (outer_env)]
+4. CreateIterationEnv: 
+     cur = loop_env
+     outer = cur.parent (= outer_env)
+     new_env = Environment { parent: Some(outer), bindings: { x: Uninitialized }, is_block: true }
+     x_val = cur.get_binding_value(x)  // = init_value
+     new_env.bindings[x] = Initialized(x_val)
+     frame.env = new_env  (iter_env_0)
+5. body executes in iter_env_0
+   - x resolves to iter_env_0.x
+   - closures created here capture iter_env_0 (Rc)
+6. update executes in iter_env_0 (e.g., x++)
+   - iter_env_0.x becomes updated value
+7. Jump to step 2 (next iteration)
+```
+
+#### Iteration 1 (subsequent):
+
+```
+1. test evaluated in iter_env_0: x < n  (reads iter_env_0.x = updated value)
+   [NOTE: current env is still iter_env_0 from previous iteration's update]
+2. [if false: exit loop]
+3. CreateIterationEnv:
+     cur = iter_env_0  (current env)
+     outer = cur.parent (= outer_env, NOT iter_env_0)
+     new_env = Environment { parent: Some(outer), bindings: { x: Uninitialized }, is_block: true }
+     x_val = cur.get_binding_value(x)  // = updated value from iter_env_0
+     new_env.bindings[x] = Initialized(x_val)
+     frame.env = new_env  (iter_env_1)
+4. body executes in iter_env_1
+5. update executes in iter_env_1
+6. Jump to step 1 of next iteration
+```
+
+#### Key properties:
+
+- **No "copy back"**: The previous per-iteration env (iter_env_0) is NOT modified. The value is READ from it at the start of the next iteration (step 3, `cur.get_binding_value`), then written into the new env. The old env retains its final value (for closures).
+- **Closures capture distinct values**: A closure created in iteration 0 captures iter_env_0 (whose x = value at that time). Even if later iterations modify their own x, iter_env_0.x is never modified (each iteration has its own binding).
+- **continue**: jumps to step 6 (update) of the current iteration. Update runs in iter_env_N. Jump to step 1 of next iteration. CreateIterationEnv reads from iter_env_N (current). No hang.
+- **break**: exits loop. No CreateIterationEnv. frame.env remains iter_env_N (or reverts if nested blocks). The per-iteration env stays alive via Rc (closures) or is dropped.
+- **return**: frame is popped. Per-iteration env retained by closures via Rc.
+- **throw**: propagates. Per-iteration env retained by closures via Rc. Handler dispatch restores frame.env to try-entry env.
+
+#### Critical distinction: value propagation vs binding identity
+
+- **Value propagation**: iter_env_{N+1}.x = iter_env_N.x (after update). This is a VALUE copy, not a binding reference. The bindings are distinct.
+- **Binding identity**: each iteration has its own Binding object in its own Environment. Closures capture the Environment (and thus the Binding), not the value.
+
+### `for (let x in obj)` / `for (let x of iterable)`
+
+Each iteration creates a fresh env from `oldEnv` (the loop's enclosing env), NOT from the previous iteration:
+
+```
+iter 0:
+  CreateIterationEnv: parent = oldEnv, x = first_value
+  body in iter_env_0
+iter 1:
+  CreateIterationEnv: parent = oldEnv, x = second_value
+  body in iter_env_1
+```
+
+No value propagation between iterations (each iteration's value comes from the iterator). `continue` jumps to next iteration (which creates a fresh env). No copy needed.
+
+### `for (const x of iterable)`
+
+No per-iteration env needed (const binding is immutable, loopEnv binding suffices). But spec says fresh iterationEnv is created for const too. For simplicity and correctness, create per-iteration env for const as well (immutable binding). Performance impact is minimal for const (rare in hot loops).
+
+Actually, per spec: `perIterationLets` is empty for const, so `CreatePerIterationEnvironment` does nothing (no bindings to copy). But a fresh env is still created? No — if perIterationBindings is empty, CreatePerIterationEnvironment returns immediately (step 1: "If perIterationBindings has any elements"). So no new env for const. The const binding stays in loopEnv. Good. We follow spec: only create iteration env if there are per-iteration bindings (let only).
+
+## Static Gating (Performance)
+
+Conservative approach: create per-iteration env UNLESS the loop body is statically proven to contain NO:
+- FunctionExpression / ArrowFunction / FunctionDeclaration
+- `eval` / `new Function` (identifier or property access)
+- Nested loops
+- `yield` / `await`
+
+If ANY of these are present or uncertain → ALWAYS create per-iteration envs.
+If NONE are present → skip per-iteration env (shared binding, spec-equivalent for non-capturing code).
+
+This is an optimization, not a semantic requirement. The gate is conservative (false positives allocate, false negatives would be incorrect). When in doubt, allocate.
+
+## Open Design Questions (for review)
+
+1. Should `CreateIterationEnv` be a single opcode (with bindings list) or multiple ops (EnterBlock + DeclareLexical + InitializeBinding)?
+   - Single opcode is cleaner and ensures atomicity.
+   - Multiple ops allows reuse of existing infrastructure.
+   - Recommendation: single opcode for clarity, but internally uses existing env creation.
+
+2. How to handle the loop outer env reference?
+   - Option A: Store in Frame (`loop_outer_env: Option<EnvRef>`).
+   - Option B: Store in a VM-level stack.
+   - Recommendation: Option A (frame-local, simpler).
+
+3. Should per-iteration envs be created for `for-in`/`for-of` with `var` heads?
+   - No (var is shared). Only lexical heads get iteration envs.
+
+4. How to handle `for (let x = 0; x < n; x++)` where x is never captured?
+   - Static gating skips env creation. x uses loopEnv binding (shared). Correct because binding identity is unobservable without closures.
