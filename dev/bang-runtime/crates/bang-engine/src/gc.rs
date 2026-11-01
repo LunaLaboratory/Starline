@@ -272,6 +272,7 @@ pub struct FuncData {
     /// arrow / 非 arrow 共通の [[HomeObject]] (MakeFunction 時に外側フレームから捕捉)。
     /// 非 arrow のメソッド以外では通常 None。
     pub home_object: Option<Value>,
+    pub is_strict: bool,
 }
 
 /// アクセサプロパティ (getter/setter)。

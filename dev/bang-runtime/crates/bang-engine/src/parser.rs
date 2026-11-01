@@ -491,6 +491,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            let __strict = detect_strict(&body);
             IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
@@ -499,7 +500,8 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 params,
                 body,
                 is_generator: f.generator,
-is_arrow: false,
+                is_arrow: false,
+                is_strict: __strict,
             })
         }
         Statement::ClassDeclaration(c) => {
@@ -675,7 +677,8 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         params,
                         body,
                         is_generator: md.value.generator,
-is_arrow: false,
+                        is_arrow: false,
+                        is_strict: true,
                     };
                     let (key, computed, key_expr, private) = match &md.key {
                         oxc_ast::ast::PropertyKey::PrivateIdentifier(id) => {
@@ -1163,6 +1166,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 Some(b) => convert_body(&b.statements)?,
                 None => return Err("関数ボディ無しは未対応".into()),
             };
+            let __strict = detect_strict(&body);
             IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
@@ -1171,7 +1175,8 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 params,
                 body,
                 is_generator: f.generator,
-is_arrow: false,
+                is_arrow: false,
+                is_strict: __strict,
             })
         }
         Expression::ArrowFunctionExpression(a) => {
@@ -1307,4 +1312,25 @@ is_arrow: false,
         }
         other => Err(format!("未対応の式: {other:?}")),
     }
+}
+
+pub fn detect_strict_program(stmts: &[Stmt]) -> bool {
+    let mut found = false;
+    for s in stmts {
+        match s {
+            Stmt::Expression(Expr::String(v)) if v == "use strict" => { found = true; }
+            _ => break,
+        }
+    }
+    found
+}
+fn detect_strict(body: &[Stmt]) -> bool {
+    let mut found = false;
+    for s in body {
+        match s {
+            Stmt::Expression(Expr::String(v)) if v == "use strict" => { found = true; }
+            _ => break,
+        }
+    }
+    found
 }

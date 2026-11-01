@@ -82,6 +82,7 @@ pub enum Stmt {
         is_generator: bool,
         /// arrow function か (lexical this/super/arguments を持つ)。
         is_arrow: bool,
+        is_strict: bool,
     },
     Return(Option<Expr>),
     /// `break` / `break LABEL` (ラベル付きはループ脱出先の指定)
@@ -302,6 +303,7 @@ pub enum Expr {
         is_generator: bool,
         /// arrow function か (lexical this/super/arguments を持つ)。
         is_arrow: bool,
+        is_strict: bool,
     },
     /// アロー関数 (`(a, b) => { ... }` / `x => x * 2`)。
     Arrow {

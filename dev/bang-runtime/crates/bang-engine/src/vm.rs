@@ -316,6 +316,7 @@ pub enum Op {
         is_generator: bool,
         /// arrow function か。真の場合は lexical this/super/arguments を持つ。
         is_arrow: bool,
+        is_strict: bool,
     },
     Return(bool),
     Pop,
@@ -532,6 +533,7 @@ struct Frame {
     is_arrow: bool,
     /// `new.target` (Phase 7D): 呼出ごとの構築対象。arrow は lexical に捕捉する。
     new_target: Option<Value>,
+    is_strict: bool,
 }
 
 /// generator の本体。
@@ -955,11 +957,16 @@ impl<H: Host> Vm<H> {
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
         let ast = parser::parse(source)?;
+        let strict = parser::detect_strict_program(&ast);
         let ops = crate::compiler::compile(&ast)?;
-        self.run(&ops)
+        self.run_with_strict(&ops, strict)
     }
 
     pub fn run(&mut self, ops: &[Op]) -> Result<(), String> {
+        self.run_with_strict(ops, false)
+    }
+
+    pub fn run_with_strict(&mut self, ops: &[Op], strict: bool) -> Result<(), String> {
         let env = new_env();
         self.frames.push(Frame {
             code: Rc::new(ops.to_vec()),
@@ -974,6 +981,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: None,
             is_arrow: false,
+            is_strict: strict,
             new_target: None,
         });
         // トップフレームが終わったらプログラム終了。
@@ -2344,6 +2352,7 @@ impl<H: Host> Vm<H> {
                     code,
                     is_generator,
                     is_arrow,
+                    is_strict,
                 } => {
                     // クロージャは生成時点のスコープ連鎖 ( innermost → globals ) を捕捉する。
                     let mut parents = self.frames[fi].parents.clone();
@@ -2362,6 +2371,7 @@ impl<H: Host> Vm<H> {
                         env: parents,
                         is_generator,
                         is_arrow,
+                        is_strict: is_strict || self.frames[fi].is_strict,
                         new_target: if is_arrow {
                             self.frames[fi].new_target.clone()
                         } else {
@@ -3268,6 +3278,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: true,
+            is_strict: data.is_strict,
             new_target: data.new_target.clone(),
                     });
                     return Ok(());
@@ -3287,6 +3298,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            is_strict: data.is_strict,
             new_target: None,
                 });
                 Ok(())
@@ -3376,6 +3388,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: true,
+            is_strict: data.is_strict,
             new_target: data.new_target.clone(),
                     });
                     Ok(())
@@ -3396,6 +3409,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            is_strict: data.is_strict,
             new_target: None,
                     });
                     Ok(())
@@ -3612,6 +3626,7 @@ impl<H: Host> Vm<H> {
                         destructure_iters: Vec::new(),
                         home_object: home,
             is_arrow: false,
+            is_strict: data.is_strict,
             new_target: Some(nt.clone()),
                     });
                     return Ok(());
@@ -3639,6 +3654,7 @@ impl<H: Host> Vm<H> {
                     destructure_iters: Vec::new(),
                     home_object: home,
             is_arrow: false,
+            is_strict: data.is_strict,
             new_target: Some(nt.clone()),
                 });
                 Ok(())
@@ -4616,6 +4632,7 @@ impl<H: Host> Vm<H> {
             destructure_iters: Vec::new(),
             home_object: home,
             is_arrow: false,
+            is_strict: func.is_strict,
             new_target: None,
         };
         let st = self.generators.get_mut(&id).ok_or("不明な generator")?;

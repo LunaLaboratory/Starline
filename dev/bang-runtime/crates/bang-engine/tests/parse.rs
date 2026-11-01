@@ -191,6 +191,7 @@ fn parse_function_and_return() {
             body,
             is_generator,
             is_arrow,
+            is_strict: _,
         } => {
             assert_eq!(name, "f");
             assert!(!is_generator, "通常関数は generator ではない");
