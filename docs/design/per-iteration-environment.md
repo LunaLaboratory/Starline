@@ -310,3 +310,101 @@ This is an optimization, not a semantic requirement. The gate is conservative (f
 
 4. How to handle `for (let x = 0; x < n; x++)` where x is never captured?
    - Static gating skips env creation. x uses loopEnv binding (shared). Correct because binding identity is unobservable without closures.
+
+
+## Execution Model (Revision 3 — Corrected CreateIterationEnv Placement)
+
+### Corrected sequence for `for (let x = init; test; update) body`
+
+```
+INITIALIZATION (once):
+  loopEnv = NewDeclarativeEnvironment(outer_env)
+  init evaluated in loopEnv  (x = init_value)
+  perIterationBindings = [x]  (let only; empty for const)
+
+FIRST ITERATION ENV:
+  CreateIterationEnv
+    parent = loopEnv.[[OuterEnv]] (= outer_env)
+    bindings = { x: loopEnv.GetBindingValue(x) }  (= init_value)
+  frame.env = iter_env_0
+
+LOOP:
+  test evaluated in current env (iter_env_0 on first, iter_env_N on subsequent)
+  if false: return iterationResult (restore env to outer_env)
+
+  body evaluated in current env
+    - closures capture current env (iter_env_N) with current x value
+    - closures observe x = value at body execution time
+
+  break / return / throw:
+    normal abrupt completion (no CreateIterationEnv, no update)
+    env restoration per control flow rules
+
+  normal completion / continue:
+    CreateIterationEnv
+      parent = loopEnv.[[OuterEnv]] (= outer_env)
+      bindings = { x: current_env.GetBindingValue(x) }  (= value after body/update)
+    frame.env = iter_env_{N+1}
+
+  update evaluated in iter_env_{N+1}
+    - x++ modifies iter_env_{N+1}.x
+
+  jump to LOOP (test in iter_env_{N+1})
+```
+
+### Value propagation trace
+
+| Step | Environment | x value | Closure captures |
+|------|-------------|---------|------------------|
+| init | loopEnv | 0 | — |
+| CreateIterationEnv (iter 0) | iter_env_0 | 0 (from loopEnv) | — |
+| body (iter 0) | iter_env_0 | 0 | Env0 → x=0 |
+| CreateIterationEnv (iter 1) | iter_env_1 | 0 (from iter_env_0, before update!) | — |
+| update (iter 0) | iter_env_1 | 1 | — |
+| body (iter 1) | iter_env_1 | 1 | Env1 → x=1 |
+| CreateIterationEnv (iter 2) | iter_env_2 | 1 | — |
+| update (iter 1) | iter_env_2 | 2 | — |
+| body (iter 2) | iter_env_2 | 2 | Env2 → x=2 |
+| CreateIterationEnv (iter 3) | iter_env_3 | 2 | — |
+| update (iter 2) | iter_env_3 | 3 | — |
+| test: 3 < 3 → false, exit | — | — | — |
+
+Result: closures capture Env0 (x=0), Env1 (x=1), Env2 (x=2) → [0, 1, 2]. Correct.
+
+### continue semantics
+
+On `continue`:
+1. LoopContinues(continue, labelSet) is true → do not return.
+2. Step 5 (CreateIterationEnv) runs: new env created from current (updated by body).
+3. Step 6 (update) runs in new env.
+4. Next iteration: test in new env.
+
+`continue` does NOT skip update. This matches spec.
+
+### break / return / throw semantics
+
+On `break`/`return`/`throw`:
+1. LoopContinues is false → ForBodyEvaluation returns immediately.
+2. No CreateIterationEnv, no update.
+3. Abrupt completion propagates.
+4. ForLoopEvaluation restores LexicalEnvironment to oldEnv.
+5. Environment restoration: nested block ExitBlocks are emitted by compiler (loop_ctx.blocks count). Per-iteration env is retained via Rc for closures.
+
+### Static Gating (conservative)
+
+Per-iteration env is created UNLESS the loop body is statically proven to contain NONE of:
+- FunctionExpression, ArrowFunction, FunctionDeclaration
+- `eval` / `new Function` (identifier or property access)
+- Nested loops
+- `yield` / `await`
+
+If ANY are present or uncertain → ALWAYS create per-iteration envs.
+This is an optimization; correctness is preserved by always creating envs when uncertain.
+
+### Open design questions (revised)
+
+1. CreateIterationEnv as single opcode (recommended) vs multiple ops.
+2. Loop outer env reference: store in Frame (recommended) vs VM stack.
+3. For-in/of: each iteration creates fresh env from oldEnv (not from previous iteration). No value propagation between iterations.
+4. GC: traverse Environment.parent chains (prerequisite). Mark all Initialized values.
+5. 200k performance: static gating skips env allocation for non-capturing loops.
