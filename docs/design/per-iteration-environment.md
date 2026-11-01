@@ -1,5 +1,11 @@
 # Per-Iteration Environment Design
 
+> This document is the central design for Phase 10B. It references three companion documents:
+> - `environment-lifecycle.md` — Environment creation/restoration/ownership
+> - `completion-unwind.md` — Completion and Environment unwind
+> - `loop-bytecode.md` — LoopContext and opcode responsibilities
+
+
 ## 1. ECMAScript Specification Correspondence
 
 ### 1.1 `for` with lexical declaration (`for (let/const …; …; …)`)
