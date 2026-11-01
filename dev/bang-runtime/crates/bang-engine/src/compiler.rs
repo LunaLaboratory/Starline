@@ -579,6 +579,20 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             if *scoped {
                 ops.push(Op::EnterBlock);
+                // Block-level FunctionDeclaration hoisting
+                for s2 in body {
+                    if let Stmt::Function { name, params, body: fbody, is_generator, is_arrow } = s2 {
+                        let code = compile_function_body(fbody)?;
+                        ops.push(Op::MakeFunction {
+                            name: name.clone(),
+                            params: params.clone(),
+                            code: std::rc::Rc::new(code),
+                            is_generator: *is_generator,
+                            is_arrow: *is_arrow,
+                        });
+                        ops.push(Op::StoreVar(name.clone()));
+                    }
+                }
             }
             for s2 in body {
                 collect_lexical_decls(s2, ops);
@@ -588,6 +602,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 loop_ctx.blocks += 1;
             }
             for s2 in body {
+                if *scoped && matches!(s2, Stmt::Function { .. }) { continue; }
                 compile_stmt(s2, ops, loop_ctx)?;
             }
             loop_ctx.blocks = saved_blocks;
