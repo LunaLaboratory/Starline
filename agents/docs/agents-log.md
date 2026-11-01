@@ -1820,3 +1820,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
 - 次: 10B-4 (Classic for (let) 実装)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**10B-4 試行・revert**
+
+- ブランチ: fix/function-hoisting。
+- per-iteration env の compiler 統合を試みたが、labeled break でハング発生。
+- 原因: per-iteration EnterBlock/ExitBlock の制御フロー統合が不完全。
+- 対応: per-iteration env を revert。var hoisting + block scope + GC parent-chain は維持。
+- 検証: Test262 1123 pass / 112 fail / 485 skip、Cargo 276 passed、Clippy 新規 warnings なし。
+- per-iteration environment は専用設計セッションで再検討が必要。
+- 次: 9D または Per-Iteration Environment 専用設計。
+
