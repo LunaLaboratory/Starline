@@ -1919,3 +1919,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - GC/Rc: 到達不能な Closure/Environment の循環参照が解放される。
 - 次: Strict/Sloppy mode または Static Gating。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Static Gating 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 58003235。
+- 実装: contains_closure_or_eval heuristic for per-iteration env gating。
+- 検証: cargo test 281 passed、Test262 1130 pass (回帰なし)、Clippy 新規 warnings なし。
+- 非捕捉ループ (closure なし) では env 生成をスキップ。
+
