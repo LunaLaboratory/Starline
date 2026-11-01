@@ -1865,3 +1865,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: for-of closure capture [10,20,30] 正常。
 - 次: Block-level FunctionDeclaration Hoisting。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Block-level FunctionDeclaration Hoisting 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 4144c01d。
+- 実装: scoped block で MakeFunction + StoreVar を EnterBlock 後に発行。
+- 検証: cargo test 276 passed、Test262 1128 pass (回帰なし)、Clippy 新規 warnings なし。
+- テスト: hoisting、相互再帰、独立ブロック、ネストブロック — 全 PASS。
+
