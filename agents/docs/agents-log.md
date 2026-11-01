@@ -1843,3 +1843,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 設計承認ゲート: 全項目確定。
 - 次: 10B-4 (Classic for (let) 再実装)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**Phase 10B-4 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 3ecf1a6e。
+- 実装: CreateIterationEnv (parent=loop outer, copy from current env)、body後・update前に生成。
+- 検証: cargo test 276 passed、Test262 1125 pass (回帰なし)、Clippy 新規 warnings なし。
+- テスト: closure capture [0,1,2]、continue [0,1,3,4]、break 3、outer var 13 — 全 PASS。
+- 次: 10B-5 (Generator 統合)。
+
