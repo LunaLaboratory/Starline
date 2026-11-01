@@ -722,6 +722,7 @@ impl<H: Host> Vm<H> {
                 "getOwnPropertyDescriptor",
                 Builtin::ObjectGetOwnPropertyDescriptor,
             ),
+            ("hasOwn", Builtin::ObjectHasOwn),
         ] {
             object_obj.insert(name.to_string(), Value::Builtin(b));
         }
@@ -836,6 +837,7 @@ impl<H: Host> Vm<H> {
 
         for name in [
             "Error",
+            "AggregateError",
             "TypeError",
             "RangeError",
             "ReferenceError",
@@ -1570,6 +1572,15 @@ impl<H: Host> Vm<H> {
                 Op::PrivateIn => {
                     let pname = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
+                    // non-object receiver は TypeError を投げて例外伝播させる。
+                    if !matches!(obj, Value::Obj(_) | Value::Func(_)) {
+                        let name = self.private_display(&pname);
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot use 'in' operator to search for private member {name} in a non-object"),
+                        )?;
+                        continue;
+                    }
                     let id = self.private_name_id(&pname)?;
                     let present = match &obj {
                         Value::Obj(oi) => self
@@ -1582,14 +1593,7 @@ impl<H: Host> Vm<H> {
                             .get(fi)
                             .map(|m| m.contains_key(&id))
                             .unwrap_or(false),
-                        _ => {
-                            let name = self.private_display(&pname);
-                            self.throw_error(
-                                "TypeError",
-                                &format!("Cannot use 'in' operator to search for private member {name} in a non-object"),
-                            )?;
-                            return Ok(false);
-                        }
+                        _ => false,
                     };
                     if self.exception.is_some() {
                         continue;
@@ -2111,8 +2115,6 @@ impl<H: Host> Vm<H> {
                 }
                 Op::ForOfClose => {
                     // Close the topmost for-of iterator if present and not done.
-                    // Extract return_fn and iter (immutable borrow), then call
-                    // return_fn, then mark done.
                     let close_info = match self.forin.last() {
                         Some(IterState::Iter(di)) if !di.done => {
                             match &di.kind {
@@ -2124,14 +2126,22 @@ impl<H: Host> Vm<H> {
                         }
                         _ => (None, None),
                     };
-                    if let (Some(rf), Some(iter)) = close_info {
-                        if !matches!(rf, Value::Undefined | Value::Null) {
-                            let _ = self.sync_call_value(rf, iter, Vec::new());
-                        }
-                    }
+                    // mark done before calling return().
                     if let Some(IterState::Iter(di)) = self.forin.last_mut() {
                         if !di.done {
                             di.done = true;
+                        }
+                    }
+                    if let (Some(rf), Some(iter)) = close_info {
+                        if !matches!(rf, Value::Undefined | Value::Null) {
+                            let res = self.sync_call_value(rf, iter, Vec::new())?;
+                            match res {
+                                Value::Obj(_) | Value::Arr(_) | Value::Func(_)
+                                | Value::Builtin(_) | Value::Method(_, _) => {}
+                                _ => {
+                                    return Err("TypeError: iterator return() must return an object".to_string());
+                                }
+                            }
                         }
                     }
                 }
@@ -2621,6 +2631,7 @@ impl<H: Host> Vm<H> {
                     "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
                     "concat" => Ok(Value::Method(Builtin::ArrayConcat, Box::new(obj.clone()))),
+                    "at" => Ok(Value::Method(Builtin::ArrayAt, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
                         let p = self.builtin_protos.get("Array").cloned();
@@ -2686,6 +2697,7 @@ impl<H: Host> Vm<H> {
                     "indexOf" => Ok(Value::Method(Builtin::StrIndexOf, Box::new(obj.clone()))),
                     "slice" => Ok(Value::Method(Builtin::StrSlice, Box::new(obj.clone()))),
                     "charAt" => Ok(Value::Method(Builtin::StrCharAt, Box::new(obj.clone()))),
+                    "at" => Ok(Value::Method(Builtin::StrAt, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::StrIncludes, Box::new(obj.clone()))),
                     "trim" => Ok(Value::Method(Builtin::StrTrim, Box::new(obj.clone()))),
                     "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
@@ -4111,7 +4123,14 @@ impl<H: Host> Vm<H> {
             DestrIterKind::IterObj { iter, next_fn: _, return_fn } => {
                 if let Some(rf) = return_fn {
                     if !matches!(rf, Value::Undefined | Value::Null) {
-                        let _ = self.sync_call_value(rf.clone(), iter.clone(), Vec::new());
+                        let res = self.sync_call_value(rf.clone(), iter.clone(), Vec::new())?;
+                        match res {
+                            Value::Obj(_) | Value::Arr(_) | Value::Func(_)
+                            | Value::Builtin(_) | Value::Method(_, _) => {}
+                            _ => {
+                                return Err("TypeError: iterator return() must return an object".to_string());
+                            }
+                        }
                     }
                 }
                 Ok(())
@@ -4767,6 +4786,30 @@ impl<H: Host> Vm<H> {
                     None => Value::Undefined,
                 }
             }
+            Builtin::ObjectHasOwn => {
+                let target = args.first().ok_or("Object.hasOwn の対象不足")?;
+                let key = args.get(1).ok_or("Object.hasOwn のキー不足")?;
+                let key_str = self.to_js_string(key)?;
+                match target {
+                    Value::Arr(_) => {
+                        if key_str == "length" {
+                            Value::Bool(true)
+                        } else if let Ok(i) = key_str.parse::<usize>() {
+                            Value::Bool(i < self.heap.as_array(target).map(|a| a.len()).unwrap_or(0))
+                        } else {
+                            Value::Bool(false)
+                        }
+                    }
+                    Value::Obj(_) => {
+                        if key_str == "__proto__" {
+                            Value::Bool(false)
+                        } else {
+                            Value::Bool(self.heap.get_obj(target).map(|m| m.contains_key(&key_str)).unwrap_or(false))
+                        }
+                    }
+                    _ => return Err("Object.hasOwn の対象はオブジェクトが必要".into()),
+                }
+            }
             _ => return Ok(None),
         };
         Ok(Some(v))
@@ -5011,11 +5054,43 @@ impl<H: Host> Vm<H> {
                     Value::StrHost(s) => s.clone(),
                     _ => "Error".to_string(),
                 };
-                let msg = match args.first() {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
-                    _ => String::new(),
+                // AggregateError: AggregateError(errors, message, options)
+                let (msg, errors_val, options_idx) = if name == "AggregateError" {
+                    let m = match args.get(1) {
+                        Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
+                        _ => String::new(),
+                    };
+                    let ev = args.first().cloned().unwrap_or(Value::Undefined);
+                    (m, Some(ev), 2usize)
+                } else {
+                    let m = match args.first() {
+                        Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
+                        _ => String::new(),
+                    };
+                    (m, None, 1usize)
                 };
-                Ok(self.make_error(&name, &msg))
+                let mut e = self.make_error(&name, &msg);
+                // cause option
+                if let Some(opts) = args.get(options_idx) {
+                    if let Value::Obj(_) = opts {
+                        if let Some(cause) = self.heap.get_obj(opts).and_then(|m| m.get("cause").cloned()) {
+                            if let Value::Obj(i) = &e {
+                                if let Some(c) = self.heap.cell_mut_obj(*i) {
+                                    c.insert("cause".to_string(), cause);
+                                }
+                            }
+                        }
+                    }
+                }
+                // AggregateError errors
+                if let Some(ev) = errors_val {
+                    if let Value::Obj(i) = &e {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) {
+                            c.insert("errors".to_string(), ev);
+                        }
+                    }
+                }
+                Ok(e)
             }
             // `e.toString()`: Error 系は "Name: message"、それ以外は "[object Object]"。
             Builtin::ErrorToString => Ok(Value::StrHost(self.to_js_string(&recv)?)),
@@ -5174,6 +5249,35 @@ impl<H: Host> Vm<H> {
                     _ => false,
                 });
                 Ok(Value::Bool(hit))
+            }
+            Builtin::ArrayAt => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let len = items.len() as i64;
+                let i = match args.first() {
+                    Some(Value::Number(n)) => *n as i64,
+                    _ => 0,
+                };
+                let idx = if i < 0 { len + i } else { i };
+                if idx < 0 || idx >= len {
+                    Ok(Value::Undefined)
+                } else {
+                    Ok(items.get(idx as usize).cloned().unwrap_or(Value::Undefined))
+                }
+            }
+            Builtin::StrAt => {
+                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
+                let units: Vec<u16> = s.encode_utf16().collect();
+                let len = units.len() as i64;
+                let i = match args.first() {
+                    Some(Value::Number(n)) => *n as i64,
+                    _ => 0,
+                };
+                let idx = if i < 0 { len + i } else { i };
+                if idx < 0 || idx >= len {
+                    Ok(Value::StrHost(String::new()))
+                } else {
+                    Ok(Value::StrHost(String::from_utf16_lossy(&[units[idx as usize]])))
+                }
             }
             Builtin::ConsoleLog => {
                 let parts: Vec<String> = args.iter().map(display_host_value).collect();
@@ -6238,6 +6342,16 @@ mod tests {
             vm.host.lines,
             vec!["true", "false", "a,b", "1,2", "1", "5"]
         );
+    }
+
+    #[test]
+    fn es2022_builtins_at_hasown_errorcause() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const a = [10,20,30]; console.log(a.at(-1)); console.log(a.at(0)); console.log('abc'.at(-1)); const o = {x: 1}; console.log(Object.hasOwn(o, 'x')); console.log(Object.hasOwn(o, 'toString')); const e = new Error('boom', {cause: 42}); console.log(e.cause); const ae = new AggregateError([1,2], 'agg', {cause: 'c'}); console.log(ae.message); console.log(ae.errors.length); console.log(ae.cause);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["30", "10", "c", "true", "false", "42", "agg", "2", "c"]);
     }
 
     #[test]

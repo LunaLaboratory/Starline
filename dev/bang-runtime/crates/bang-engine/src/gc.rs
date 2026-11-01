@@ -107,6 +107,12 @@ pub enum Builtin {
     ObjectCtor,
     /// `Array.prototype.concat` (1段だけ平坦化する)。
     ArrayConcat,
+    /// `Array.prototype.at`。
+    ArrayAt,
+    /// `String.prototype.at`。
+    StrAt,
+    /// `Object.hasOwn`。
+    ObjectHasOwn,
     /// `Error.prototype.toString`。
     ErrorToString,
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
@@ -156,7 +162,8 @@ impl Builtin {
             | Builtin::ObjectFreeze
             | Builtin::ObjectGetOwnPropertyNames
             | Builtin::ObjectDefineProperty
-            | Builtin::ObjectGetOwnPropertyDescriptor => "object",
+            | Builtin::ObjectGetOwnPropertyDescriptor
+            | Builtin::ObjectHasOwn => "object",
             Builtin::ErrorCtor => "error",
             Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
@@ -219,6 +226,9 @@ impl Builtin {
             Builtin::ArrayCtor => "Array",
             Builtin::ObjectCtor => "Object",
             Builtin::ArrayConcat => "concat",
+            Builtin::ArrayAt => "at",
+            Builtin::StrAt => "at",
+            Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
         }
     }
