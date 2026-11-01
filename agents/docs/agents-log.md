@@ -1896,3 +1896,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 276 passed、Test262 1130 pass (9C から +7)、Clippy 新規 warnings なし。
 - テスト: break 時に iterator closed が正しく呼ばれる。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**GC-R1 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 4040b09c。
+- 実装: Generator 完了時に args/sent/pending_return/pending_marker をクリア。
+- 検証: cargo test 276 passed、Test262 1130 pass (回帰なし)、Clippy 新規 warnings なし。
+- GC parent-chain traversal は 10B-1 で実装済み。
+- Rc 循環参照: GC sweep で Func cell が drop → Rc 解放 → Environment drop。
+- 次: GC-R2 (ストレステスト) または Strict/Sloppy mode。
+
