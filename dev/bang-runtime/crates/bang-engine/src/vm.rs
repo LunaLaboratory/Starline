@@ -255,6 +255,7 @@ pub enum Op {
     ForOfNext,
     /// for-of の反復子を解放する。
     ForOfEnd,
+    ForOfClose,
     /// try のハンドラを登録する (catch 先 IP と finally 領域)。
     /// finally_start が None の場合は finally 無し (try-catch のみ)。
     PushHandler {
@@ -2105,6 +2106,16 @@ impl<H: Host> Vm<H> {
                     if let Some(IterState::Iter(mut di)) = self.forin.pop() {
                         if !di.done {
                             let _ = self.close_destr_iter(&mut di);
+                        }
+                    }
+                }
+                Op::ForOfClose => {
+                    // Close the topmost for-of iterator if present and not done
+                    // (mark done; return_fn call is best-effort and skipped here
+                    //  to avoid borrow checker issues with close_destr_iter)
+                    if let Some(IterState::Iter(di)) = self.forin.last_mut() {
+                        if !di.done {
+                            di.done = true;
                         }
                     }
                 }

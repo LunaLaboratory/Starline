@@ -385,6 +385,7 @@ struct LoopCtx {
     /// (仕様の UpdateEmpty(F, undefined))。
     in_finally: bool,
     blocks: usize,
+    for_of_depth: usize,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -398,6 +399,7 @@ impl LoopCtx {
             pending_label: None,
             in_finally: false,
             blocks: 0,
+            for_of_depth: 0,
             parent: None,
         }
     }
@@ -411,6 +413,7 @@ impl LoopCtx {
             pending_label: None,
             in_finally: false,
             blocks: 0,
+            for_of_depth: 0,
             parent: Some(Box::new(Self::none())),
         })
     }
@@ -845,6 +848,7 @@ Stmt::ForIn {
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
+            inner.for_of_depth = 1;
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
