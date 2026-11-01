@@ -2423,6 +2423,10 @@ impl<H: Host> Vm<H> {
                             st.done = true;
                             st.frame = None;
                             st.stack_seg.clear();
+                            st.args.clear();
+                            st.sent = None;
+                            st.pending_return = None;
+                            st.pending_marker = None;
                         }
                         let wrapped = self.gen_result_obj(v, true)?;
                         self.stack.push(wrapped);
