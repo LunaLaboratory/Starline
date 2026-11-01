@@ -57,6 +57,8 @@ pub enum Op {
     StoreVar(String),
     EnterBlock,
     ExitBlock,
+    PushLoopEnv,
+    PopLoopEnv,
     DeclareLexical { name: String, is_const: bool },
     DeclareVar { name: String },
     InitializeBinding(String),
@@ -495,6 +497,11 @@ struct Handler {
 }
 
 #[derive(Clone)]
+struct LoopContext {
+    outer_env: Env,
+}
+
+#[derive(Clone)]
 struct Frame {
     code: Rc<Vec<Op>>,
     ip: usize,
@@ -508,6 +515,7 @@ struct Frame {
     construct_this: ConstructThis,
     /// generator 実行中の場合の generator id。Yield/Return の振舞いに使う。
     gen_id: Option<u32>,
+    loop_contexts: Vec<LoopContext>,
     /// 分割代入のメンバ代入先を組み立てる間だけ値を持つ退避領域。
     /// (`[o.p] = v` は値 → 参照の順に評価する必要があるため)
     scratch: HashMap<usize, Value>,
@@ -947,6 +955,7 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: None,
+            loop_contexts: Vec::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: None,
@@ -1101,6 +1110,21 @@ impl<H: Host> Vm<H> {
                     let parent = self.frames.last().and_then(|fr| fr.env.borrow().parent.clone());
                     if let (Some(fr), Some(p)) = (self.frames.last_mut(), parent) {
                         fr.env = p;
+                    }
+                }
+                Op::PushLoopEnv => {
+                    if let Some(fr) = self.frames.last() {
+                        let env = fr.env.clone();
+                        if let Some(f) = self.frames.last_mut() {
+                            f.loop_contexts.push(LoopContext { outer_env: env });
+                        }
+                    }
+                }
+                Op::PopLoopEnv => {
+                    if let Some(fr) = self.frames.last_mut() {
+                        if let Some(ctx) = fr.loop_contexts.pop() {
+                            fr.env = ctx.outer_env;
+                        }
                     }
                 }
                 Op::Add => {
@@ -3147,6 +3171,7 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            loop_contexts: Vec::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3165,6 +3190,7 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
+            loop_contexts: Vec::new(),
                     construct_this: ConstructThis::None,
                     scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3253,6 +3279,7 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            loop_contexts: Vec::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3272,6 +3299,7 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            loop_contexts: Vec::new(),
                         construct_this: ConstructThis::None,
                         scratch: HashMap::new(),
             destructure_iters: Vec::new(),
@@ -3482,6 +3510,7 @@ impl<H: Host> Vm<H> {
                         parents: data.env.clone(),
                         handlers: Vec::new(),
                         gen_id: None,
+            loop_contexts: Vec::new(),
                         construct_this: ConstructThis::Derived {
                             ctor: callee.clone(),
                             base,
@@ -3513,6 +3542,7 @@ impl<H: Host> Vm<H> {
                     parents: data.env.clone(),
                     handlers: Vec::new(),
                     gen_id: None,
+            loop_contexts: Vec::new(),
                     construct_this: ConstructThis::Base(this_obj),
                     scratch: HashMap::new(),
                     destructure_iters: Vec::new(),
@@ -4483,6 +4513,7 @@ impl<H: Host> Vm<H> {
             handlers: Vec::new(),
             construct_this: ConstructThis::None,
             gen_id: Some(id),
+            loop_contexts: Vec::new(),
             scratch: HashMap::new(),
             destructure_iters: Vec::new(),
             home_object: home,
