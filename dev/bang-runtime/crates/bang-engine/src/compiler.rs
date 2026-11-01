@@ -513,6 +513,7 @@ struct LoopCtx {
     in_finally: bool,
     blocks: usize,
     for_of_depth: usize,
+    is_for_of: bool,
     parent: Option<Box<LoopCtx>>,
 }
 
@@ -527,6 +528,7 @@ impl LoopCtx {
             in_finally: false,
             blocks: 0,
             for_of_depth: 0,
+            is_for_of: false,
             parent: None,
         }
     }
@@ -541,6 +543,7 @@ impl LoopCtx {
             in_finally: false,
             blocks: 0,
             for_of_depth: 0,
+            is_for_of: false,
             parent: Some(Box::new(Self::none())),
         })
     }
@@ -583,6 +586,30 @@ fn compile_labeled_jump(
 ) -> Result<(), String> {
     let fns = collect_finally_until(loop_ctx, label)
         .ok_or_else(|| format!("未定義のラベル: {label}"))?;
+    // 閉じる for-of 反復子の数を数える.
+    // break: 対象ループを含めて抜けるすべての for-of を閉じる.
+    // continue: 対象ループを除き、内側の for-of のみ閉じる.
+    let mut close_count = 0usize;
+    {
+        let mut cur: Option<&LoopCtx> = Some(loop_ctx);
+        let mut found = false;
+        while let Some(c) = cur {
+            if c.label.as_deref() == Some(label) {
+                if to_breaks && c.is_for_of {
+                    close_count += 1;
+                }
+                found = true;
+                break;
+            }
+            if c.is_for_of {
+                close_count += 1;
+            }
+            cur = c.parent.as_deref();
+        }
+        if !found {
+            return Err(format!("未定義のラベル: {label}"));
+        }
+    }
     // finally 本文は内側から順に実行する (finally 内の break は対象へ抜ける)。
     let mut sub = LoopCtx::none();
     sub.in_finally = true;
@@ -591,6 +618,9 @@ fn compile_labeled_jump(
         // finally を経由した途中終了は値が空 → 完了値は undefined。
         ops.push(Op::ClearCompletion);
         ops.push(Op::RequireCompletion);
+    }
+    for _ in 0..close_count {
+        ops.push(Op::ForOfClose);
     }
     if to_breaks {
         loop_ctx.breaks.append(&mut sub.breaks);
@@ -778,6 +808,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            inner.for_of_depth = outer.for_of_depth;
+            inner.is_for_of = false;
             // `LABEL: for (...)` のラベルは直下のこのループが拾う。
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
@@ -800,6 +832,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            inner.for_of_depth = outer.for_of_depth;
+            inner.is_for_of = false;
             // `LABEL: for (...)` のラベルは直下のこのループが拾う。
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
@@ -867,6 +901,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            inner.for_of_depth = outer.for_of_depth;
+            inner.is_for_of = false;
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
@@ -921,6 +957,8 @@ Stmt::ForIn {
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            inner.for_of_depth = outer.for_of_depth;
+            inner.is_for_of = false;
             // `LABEL: for (...)` のラベルは直下のこのループが拾う。
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
@@ -971,11 +1009,12 @@ Stmt::ForIn {
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
+            inner.for_of_depth = outer.for_of_depth + 1;
+            inner.is_for_of = true;
             // `LABEL: for (...)` のラベルは直下のこのループが拾う。
             // (入れ子のループが横取りしないよう take して使い切りにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
-            inner.for_of_depth = 1;
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
@@ -1294,7 +1333,7 @@ Stmt::ForIn {
             for _ in 0..loop_ctx.blocks {
                 ops.push(Op::ExitBlock);
             }
-            for _ in 0..loop_ctx.for_of_depth {
+            if loop_ctx.is_for_of {
                 ops.push(Op::ForOfClose);
             }
             let idx = ops.len();
