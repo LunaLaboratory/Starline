@@ -548,3 +548,133 @@ Gate: Case A must not regress vs baseline (no env allocation when gated off). Ca
 8. TDZ: `for (let i=0; i<3; i++) { console.log(i_before_decl); let j = i; }` → ReferenceError
 9. const: `for (const i=0; i<3; i++)` → TypeError on reassign (or parse error)
 10. var: `for (var i=0; i<3; i++) { f.push(() => i); }` → [3,3,3]
+
+
+## Revision 4 — Loop Termination, GC/Rc Lifecycle, Static Gating Refinement
+
+### 1. Loop Termination Environment Restoration
+
+The Completion table must distinguish loop env restoration from nested block ExitBlock.
+
+| Completion | CreateIterationEnv | Update runs? | Loop env restoration |
+|------------|-------------------|--------------|---------------------|
+| Normal (test false) | No | No | frame.env → loop outer env (explicit restoration) |
+| Normal (body completes) | Yes (before update) | Yes (new env) | New env stays current |
+| Continue | Yes (before update) | Yes (new env) | New env stays current |
+| Break | No | No | frame.env → loop outer env (explicit restoration) |
+| Return | No | No | Frame popped (env goes with frame) |
+| Throw | No | No | Handler restores frame.env to try-entry env |
+
+Critical distinction:
+- Nested `Stmt::Block` emits its own EnterBlock/ExitBlock (tracked via `loop_ctx.blocks`).
+- The loop's own env (loopEnv + per-iteration env) is restored SEPARATELY.
+- On Break/Return/Throw, the compiler emits `ExitBlock` for `loop_ctx.blocks` (nested blocks + per-iteration env if counted).
+- On normal loop exit (test false), an explicit `ExitBlock` (or env restoration) must be emitted to revert frame.env to loop outer env.
+- On Return/Throw, the frame is popped, so frame.env goes with it. Closures retain per-iteration envs via Rc.
+
+Implementation: after the loop's `end:` label, emit `ExitBlock` (or set frame.env = loop_outer_env) to ensure frame.env is restored. For Return/Throw, the frame pop handles cleanup.
+
+### 2. GC / Rc Lifecycle
+
+#### Mark Phase
+
+GC roots (in order):
+1. Active frames: frame.env + frame.parents (walk Environment.parent chain for each)
+2. Suspended generators: gen.frame.env + gen.frame.parents (walk parent chain)
+3. Globals: globals env + parent chain
+4. Closures (Cell::Func): f.env (walk parent chain for each captured env)
+
+mark_env(env):
+  cur = env
+  while cur is Some:
+    for binding in cur.bindings:
+      if binding.state == Initialized(v): mark_value(v)
+    cur = cur.parent
+
+#### Sweep Phase
+
+- Sweep drops unreachable heap cells (including Func cells).
+- Dropping Func cell releases Rc<FuncData>, which releases captured EnvRefs.
+- If an Environment's refcount reaches 0, it is dropped (Rust Rc handles this).
+- Binding values (Value clones) are dropped, decrementing Rc for objects.
+
+#### Rc Cycle Handling
+
+Cycle: Closure -> Env -> Binding -> Closure (via Rc)
+- Rust Rc cannot collect this cycle.
+- GC breaks the cycle: when the closure becomes unreachable, GC sweep drops the Func cell, releasing the captured EnvRef. If no other reference exists, the Environment drops.
+- Prerequisite: mark_env must traverse parent chains (currently a gap). Without this, outer bindings captured only via parent may be swept while the env is still referenced.
+
+#### Generator Suspend/Resume State
+
+When a generator yields inside a per-iteration env:
+- `Yield` clones the Frame (env + parents) into GeneratorState.frame.
+- The per-iteration env is retained via Rc (frame.env clone).
+- On resume: saved Frame is restored (pushed back), env/parents restored.
+- The saved env must remain valid (not swept) while the generator is reachable.
+- GC must mark suspended generator frames (gen.frame.env + parent chain).
+
+Frame preservation (clone vs move):
+- `Yield` clones the Frame (including env and parents) — the original frame stays on the stack until popped.
+- On suspension, frames are popped to resume_frames level; the saved frame is in GeneratorState.
+- On resume, the saved frame is pushed back. No ownership transfer; clone + restore.
+
+#### Memory Reclamation
+
+- Completed generators: clean up `self.generators` entries during GC to release frames/envs.
+- Per-iteration envs without closures: dropped immediately on ExitBlock (Rc refcount 0).
+- Per-iteration envs with closures: retained until closure becomes unreachable and GC sweeps it.
+
+### 3. Static Gating Refinement
+
+Static gating determines whether per-iteration envs are created. The analysis must cover:
+
+Scope of analysis (all of these):
+- init expression
+- test expression
+- body (including nested blocks, functions, try/catch/finally)
+- update expression
+- nested loops, if/else, switch
+
+Constructs that force per-iteration env creation:
+- FunctionExpression, ArrowFunction, FunctionDeclaration
+- `eval` (direct or indirect) — conservative: any identifier named `eval` or property access `...eval`
+- `new Function(...)` — conservative condition (note: new Function does not capture local lexical env per spec, but treated conservatively)
+- Nested loops (which may contain the above)
+- `yield` / `await` in generator/async contexts
+- `with` statement (if supported)
+- `debugger` (if it can observe bindings)
+
+Safety rule: if ANY of the above are present OR analysis is inconclusive → ALWAYS create per-iteration envs. Only skip when the body is statically provable to contain none of these.
+
+### 4. Binding Copy Specification
+
+When CreateIterationEnv copies bindings from the previous env, the following must be preserved:
+
+- Binding name
+- Current value (Value clone)
+- Mutable flag (let → mutable, const → immutable)
+- Initialized state (always Initialized after copy; TDZ window only in loopEnv, not in per-iteration env)
+- Binding kind (Let/Const)
+
+For destructuring loop heads (`for (const {a,b} of ...)`), all bound names are created in the same per-iteration env and initialized from the destructuring result.
+
+### 5. Implementation Order (finalized)
+
+| Phase | Work | Completion criteria |
+|-------|------|---------------------|
+| 10B-1 | GC parent-chain traversal | Environment parent chain marked in gc.rs |
+| 10B-2 | Environment / Frame foundation | Loop outer env + restoration ops |
+| 10B-3 | CreateIterationEnv opcode | Binding attributes preserved on copy |
+| 10B-4 | Classic `for (let)` | Closure / continue / break normal |
+| 10B-5 | Generator integration | Suspend / Resume normal |
+| 10B-6 | `for-in/of` | Lexical binding per-iteration env |
+| 10B-7 | Static gating | Non-capturing case optimized |
+| 10B-8 | Regression / Performance | Test262 + 200k benchmark |
+
+### 6. Open Design Questions (resolved)
+
+1. CreateIterationEnv: single opcode (confirmed).
+2. Loop outer env: stored in Frame as `loop_outer_env: Option<EnvRef>` (confirmed).
+3. For-in/of with var heads: no per-iteration env (var is shared) (confirmed).
+4. GC parent-chain: prerequisite, must land first (confirmed).
