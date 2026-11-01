@@ -681,8 +681,36 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             body,
         } => {
             ops.push(Op::ClearCompletion);
+            // Save loop outer env
+            ops.push(Op::PushLoopEnv);
+            // Determine if lexical (let/const) loop
+            let is_lexical = match init {
+                Some(i) => matches!(i.as_ref(), Stmt::VarDecl { kind, .. } if matches!(kind, crate::ast::VarKind::Let | crate::ast::VarKind::Const)),
+                None => false,
+            };
+            let per_iter_names: Vec<(String, crate::vm::BindingKind, bool)> = if is_lexical {
+                match init {
+                    Some(i) => match i.as_ref() {
+                        Stmt::VarDecl { kind, target, .. } if matches!(kind, crate::ast::VarKind::Let | crate::ast::VarKind::Const) => {
+                            if let crate::ast::BindPattern::Ident(n) = target {
+                                vec![(n.clone(), if matches!(kind, crate::ast::VarKind::Const) { crate::vm::BindingKind::Const } else { crate::vm::BindingKind::Let }, matches!(kind, crate::ast::VarKind::Const))]
+                            } else { vec![] }
+                        }
+                        _ => vec![],
+                    },
+                    None => vec![],
+                }
+            } else {
+                vec![]
+            };
+            let has_per_iter = !per_iter_names.is_empty();
+            // init runs in current env (outer)
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
+            }
+            // First per-iteration env for lexical loops
+            if has_per_iter {
+                ops.push(Op::CreateIterationEnv { names: per_iter_names.clone() });
             }
             let top = ops.len();
             let mut exits = Vec::new();
@@ -694,15 +722,16 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut inner = LoopCtx::nested();
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
-            // `LABEL: for (...)` のラベルは直下のこのループが拾う。
-            // (入れ子のループが横取りしないよう take して使い回しにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
                 compile_stmt(s2, ops, &mut inner)?;
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
-            // continue は更新部を経由してから条件へ戻る (JS のセマンティクス)。
+            // Per-iteration env for next iteration (before update)
+            if has_per_iter {
+                ops.push(Op::CreateIterationEnv { names: per_iter_names.clone() });
+            }
             let cont_target = ops.len();
             if let Some(u) = update {
                 compile_expr(u, ops, loop_ctx)?;
@@ -713,6 +742,8 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let end = ops.len();
             patch(ops, &exits, end);
             patch(ops, &brk, end);
+            // Restore to loop outer env
+            ops.push(Op::PopLoopEnv);
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
