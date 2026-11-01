@@ -145,3 +145,12 @@ untime)。以降この名で記録する。
 
 - [akari](v1): Phase 9A-2 Block Scope / Environment Chain 担当。worktree fix/lexical-block-scope。以降この名で記録する。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [re0](v1) 新規
+
+- [re0](v1): Bang! runtime RegExp engine design (comparison/investigation). Worktree fix-function-hoisting. 以降この名で記録する。
+
+
+## 2026/11/02/(utc+9)/06/00/00 [shizuku](v1) 新規
+
+- [shizuku](v1): Bang! runtime strict early errors research (SM-3) 担当。worktree fix-function-hoisting。design/research only。以降この名で記録する。
