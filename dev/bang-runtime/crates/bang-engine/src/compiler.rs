@@ -674,7 +674,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
-        Stmt::For {
+                Stmt::For {
             init,
             test,
             update,
@@ -695,7 +695,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let mut outer = std::mem::replace(loop_ctx, LoopCtx::none());
             inner.finally_stack = outer.finally_stack.clone();
             // `LABEL: for (...)` のラベルは直下のこのループが拾う。
-            // (入れ子のループが横取りしないよう take して使い切りにする)
+            // (入れ子のループが横取りしないよう take して使い回しにする)
             inner.label = outer.pending_label.take();
             inner.parent = Some(Box::new(outer));
             for s2 in body {
@@ -716,7 +716,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
-        Stmt::ForIn {
+Stmt::ForIn {
             target,
             object,
             body,

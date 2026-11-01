@@ -1150,13 +1150,13 @@ impl<H: Host> Vm<H> {
                                     Binding {
                                         kind: kind,
                                         state: b.state.clone(),
-                                        mutable: mutable,
+                                        mutable: !mutable,
                                     }
                                 } else {
-                                    Binding { kind: kind, state: BindingState::Uninitialized, mutable: mutable }
+                                    Binding { kind: kind, state: BindingState::Uninitialized, mutable: !mutable }
                                 }
                             }
-                            None => Binding { kind: kind, state: BindingState::Uninitialized, mutable: mutable },
+                            None => Binding { kind: kind, state: BindingState::Uninitialized, mutable: !mutable },
                         };
                         new_bindings.insert(name.clone(), binding);
                     }
