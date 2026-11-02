@@ -1958,3 +1958,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Strict Mode 基盤: Directive Prologue 検出、Context Propagation、Early Errors 実装済み。
 - 次: SM-4 (Strict Runtime Semantics) または SM-5 (Sloppy Mode)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**SM-4 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: SM-4A Strict this Binding (既に実装済み)。
+- Agent B: SM-4B/SM-4C Reference/Property Assignment (undeclared → ReferenceError, readonly → TypeError)。
+- Agent C: SM-4D/SM-4E delete/arguments (strict delete → TypeError, non-linked arguments)。
+- Agent D: SM-4F caller/arguments 仕様調査 (sm4f-caller-arguments.md)。
+- Supervisor 統合検証: Test262 1130 pass / 105 fail / 485 skip (回帰なし)、Cargo 299 passed、Clippy 新規 warnings なし。
+- Strict Runtime Semantics: this binding, undeclared assignment, readonly property, delete, arguments non-linkage 実装済み。
+- 次: SM-5 (Sloppy Mode) または SM-6 (Annex B)。
+
