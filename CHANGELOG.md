@@ -270,3 +270,4 @@ not-09: add Notion formula engine research report
 
 ## 2026/11/03 (hanabi) - SM-6 Annex B research doc
 - Added agents/docs/sm6-annex-b-spec.md (Annex B Block FunctionDeclaration semantics). Docs only.
+- 2026/11/03: [Agent C](agents/list/agent-c.md) docs: BFH audit (agents/docs/sm6-bfh-audit.md). Read-only, no engine source changes.
