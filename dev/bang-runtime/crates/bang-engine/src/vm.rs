@@ -622,6 +622,8 @@ pub struct Vm<H: Host> {
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
     func_props: HashMap<u32, BTreeMap<String, Value>>,
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
+    /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
+    nonconfigurable_props: HashSet<(u32, String)>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
     builtin_protos: HashMap<&'static str, Value>,
     /// 直近の「完了値」(StatementList の値)。`eval` の戻り値に使う。
@@ -658,6 +660,7 @@ impl<H: Host> Vm<H> {
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
+            nonconfigurable_props: HashSet::new(),
             builtin_protos: HashMap::new(),
             completion: None,
             completion_stack: Vec::new(),
@@ -1042,7 +1045,8 @@ impl<H: Host> Vm<H> {
                 }
                 Op::StoreVar(name) => {
                     let v = self.stack.pop().ok_or("stack underflow")?;
-                    if let Err(e) = self.set_mutable_binding(&name, v) {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if let Err(e) = self.set_mutable_binding(&name, v, strict) {
                         if e.starts_with("TypeError:") {
                             self.throw_error("TypeError", &e["TypeError:".len()..])?;
                         } else if e.starts_with("ReferenceError:") {
@@ -1956,8 +1960,9 @@ impl<H: Host> Vm<H> {
                 Op::DeleteProp => {
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
-                    self.delete_member(&obj, &key)?;
-                    self.stack.push(Value::Bool(true));
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    let res = self.delete_member(&obj, &key, strict)?;
+                    self.stack.push(Value::Bool(res));
                 }
                 Op::In => {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
@@ -2861,6 +2866,11 @@ impl<H: Host> Vm<H> {
                         if let Some(acc) = accs.get(&name) {
                             if let Some(set_fn) = &acc.set {
                                 let _ = self.sync_call_value(set_fn.clone(), receiver.clone(), vec![value]);
+                                return Ok(());
+                            }
+                            let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                            if strict {
+                                self.throw_error("TypeError", &format!("Cannot set property '{name}' which has only a getter"))?;
                             }
                             return Ok(());
                         }
@@ -2922,7 +2932,11 @@ impl<H: Host> Vm<H> {
                         let _ = self.sync_call_value(set_fn, obj.clone(), vec![value]);
                         return Ok(());
                     }
-                    // accessor with no setter → sloppy mode no-op.
+                    // accessor with no setter: sloppy no-op, strict TypeError
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                    self.throw_error("TypeError", &format!("Cannot set property '{name}' which has only a getter"))?;
+                    }
                     return Ok(());
                 }
                 // inherited accessor? walk prototype chain.
@@ -2934,6 +2948,10 @@ impl<H: Host> Vm<H> {
                                 if let Some(set_fn) = &acc.set {
                                     let _ = self.sync_call_value(set_fn.clone(), obj.clone(), vec![value]);
                                     return Ok(());
+                                }
+                                let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                                if strict {
+                                    self.throw_error("TypeError", &format!("Cannot set property '{name}' which has only a getter"))?;
                                 }
                                 return Ok(());
                             }
@@ -2968,6 +2986,10 @@ impl<H: Host> Vm<H> {
                         if let Some(set_fn) = &acc.set {
                             let _ = self.sync_call_value(set_fn.clone(), obj.clone(), vec![value]);
                             return Ok(());
+                        }
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("TypeError", &format!("Cannot set property '{name}' which has only a getter"))?;
                         }
                         return Ok(());
                     }
@@ -3255,7 +3277,14 @@ impl<H: Host> Vm<H> {
                 // generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
                 if data.is_generator {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
-                    return self.call_generator(data.clone(), args, Value::Undefined, home);
+                    let this_val = if data.is_strict {
+                        Value::Undefined
+                    } else {
+                        self.globals.borrow().bindings.get("globalThis")
+                            .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
+                            .unwrap_or(Value::Undefined)
+                    };
+                    return self.call_generator(data.clone(), args, this_val, home);
                 }
                 let home = if data.is_arrow {
                     data.home_object.clone()
@@ -3285,6 +3314,14 @@ impl<H: Host> Vm<H> {
                 }
                 let arguments = self.heap.alloc_arr(args.clone());
                 let env = Self::bind_params(&data.params, &args, arguments);
+                let this_val = if data.is_strict {
+                    Value::Undefined
+                } else {
+                    self.globals.borrow().bindings.get("globalThis")
+                        .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
+                        .unwrap_or(Value::Undefined)
+                };
+                env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_val), mutable: true });
                 self.frames.push(Frame {
                     code: data.code.clone(),
                     ip: 0,
@@ -3363,9 +3400,19 @@ impl<H: Host> Vm<H> {
                     .heap
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
+                let this_val = if data.is_strict {
+                    this.clone()
+                } else {
+                    match &this {
+                        Value::Null | Value::Undefined => self.globals.borrow().bindings.get("globalThis")
+                            .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
+                            .unwrap_or(Value::Undefined),
+                        _ => this.clone(),
+                    }
+                };
                 if data.is_generator {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
-                    return self.call_generator(data.clone(), args, this, home);
+                    return self.call_generator(data.clone(), args, this_val, home);
                 }
                 let home = if data.is_arrow {
                     data.home_object.clone()
@@ -3395,7 +3442,7 @@ impl<H: Host> Vm<H> {
                 } else {
                     let arguments = self.heap.alloc_arr(args.clone());
                     let env = Self::bind_params(&data.params, &args, arguments);
-                    env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this), mutable: true });
+                    env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_val), mutable: true });
                     self.frames.push(Frame {
                         code: data.code.clone(),
                         ip: 0,
@@ -4778,13 +4825,28 @@ impl<H: Host> Vm<H> {
                     .get_obj(desc)
                     .and_then(|m| m.get("value").cloned())
                     .unwrap_or(Value::Undefined);
-                self.set_member(target.clone(), Value::StrHost(key_str), value)?;
+                let obj_idx = match &target {
+                    Value::Obj(i) => *i,
+                    _ => return Err("対象がオブジェクトでない".into()),
+                };
+                self.set_member(target.clone(), Value::StrHost(key_str.clone()), value)?;
+                let cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
+                match cf {
+                    Some(Value::Bool(true)) => {
+                        self.nonconfigurable_props.remove(&(obj_idx, key_str.clone()));
+                    }
+                    Some(Value::Bool(false)) => {
+                        self.nonconfigurable_props.insert((obj_idx, key_str.clone()));
+                    }
+                    _ => {}
+                }
                 target
             }
             Builtin::ObjectGetOwnPropertyDescriptor => {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
                 let key_str = self.to_js_string(key)?;
+                let target_idx = match target { Value::Obj(i) => *i, _ => 0 };
                 if let Some(acc) = self.heap.get_accessors(target).and_then(|m| m.get(&key_str).cloned()) {
                     let mut m = std::collections::BTreeMap::new();
                     m.insert("get".to_string(), acc.get.unwrap_or(Value::Undefined));
@@ -4803,7 +4865,9 @@ impl<H: Host> Vm<H> {
                         m.insert("value".to_string(), value);
                         m.insert("writable".to_string(), Value::Bool(true));
                         m.insert("enumerable".to_string(), Value::Bool(true));
-                        m.insert("configurable".to_string(), Value::Bool(true));
+                        let ti = match target { Value::Obj(i) => *i, _ => 0 };
+                        let cfg = !self.nonconfigurable_props.contains(&(ti, key_str.clone()));
+                        m.insert("configurable".to_string(), Value::Bool(cfg));
                         self.heap.alloc_obj(m)
                     }
                     None => Value::Undefined,
@@ -5420,7 +5484,7 @@ impl<H: Host> Vm<H> {
     /// 変数へ代入する。既存の束縛は最も内側の環境から探して **そこを更新** する
     /// (外側のスコープの変数に関数内から代入したとき、影の束縛を作らないため)。
     /// どこにも無ければ現在のフレームの環境に作る。
-    fn set_mutable_binding(&mut self, name: &str, v: Value) -> Result<(), String> {
+    fn set_mutable_binding(&mut self, name: &str, v: Value, strict: bool) -> Result<(), String> {
         if let Some(env) = self.resolve_binding(name) {
             let mut m = env.borrow_mut();
             if let Some(b) = m.bindings.get_mut(name) {
@@ -5436,6 +5500,10 @@ impl<H: Host> Vm<H> {
                 b.state = BindingState::Initialized(v);
                 return Ok(());
             }
+        }
+        // undeclared name
+        if strict {
+            return Err(format!("ReferenceError:'{name}' is not defined"));
         }
         // undeclared -> create Var binding in innermost env
         let env = match self.frames.last() {
@@ -5818,7 +5886,7 @@ impl<H: Host> Vm<H> {
         }
     }
 
-    fn delete_member(&mut self, obj: &Value, key: &Value) -> Result<(), String> {
+    fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -5827,22 +5895,46 @@ impl<H: Host> Vm<H> {
         };
         match obj {
             Value::Obj(i) => {
-                if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                    cell.remove(&name);
+                // accessor property
+                let is_acc = self.heap.get_accessors(obj).map(|m| m.contains_key(&name)).unwrap_or(false);
+                if is_acc {
+                    let cfg = self.heap.get_accessors(obj).and_then(|m| m.get(&name)).map(|a| a.configurable).unwrap_or(true);
+                    if !cfg {
+                        if strict {
+                            return Err("TypeError: Cannot delete property".into());
+                        }
+                        return Ok(false);
+                    }
+                    if let Some(accs) = self.heap.cell_mut_accessors(*i) {
+                        accs.remove(&name);
+                    }
+                    return Ok(true);
                 }
-                if let Some(accs) = self.heap.cell_mut_accessors(*i) {
-                    accs.remove(&name);
+                // data property
+                let exists = self.heap.get_obj(obj).map(|m| m.contains_key(&name)).unwrap_or(false);
+                if exists {
+                    if self.nonconfigurable_props.contains(&(*i, name.clone())) {
+                        if strict {
+                            return Err("TypeError: Cannot delete property".into());
+                        }
+                        return Ok(false);
+                    }
+                    if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                        cell.remove(&name);
+                    }
+                    self.nonconfigurable_props.remove(&(*i, name.clone()));
+                    return Ok(true);
                 }
-                Ok(())
+                Ok(true)
             }
             Value::Arr(_) => {
                 if let Ok(idx) = name.parse::<usize>() {
                     self.heap.arr_set(obj, idx, Value::Undefined);
                 }
-                Ok(())
+                Ok(true)
             }
             // プリミティブへの delete は常に true (実際には何も消えない)。
-            _ => Ok(()),
+            _ => Ok(true),
         }
     }
 
@@ -9101,5 +9193,26 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("function outer() { \"use strict\"; } function f() {} globalThis.__f = f;").unwrap();
         assert!(!strict_of(&mut vm));
+    }
+
+    #[test]
+    fn sm4d_delete_nonconfigurable_strict_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        let r = vm.run_source("\"use strict\"; var o = {}; Object.defineProperty(o, 'x', {value: 1, configurable: false}); delete o.x;");
+        assert!(r.is_err());
+    }
+
+    #[test]
+    fn sm4d_delete_nonconfigurable_sloppy_false() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("var o = {}; Object.defineProperty(o, 'x', {value: 1, configurable: false}); console.log(delete o.x); console.log('x' in o);").unwrap();
+        assert_eq!(vm.host.lines, vec!["false", "true"]);
+    }
+
+    #[test]
+    fn sm4e_strict_arguments_not_linked() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f(a) { \"use strict\"; arguments[0] = 2; return a; } console.log(f(1));").unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
     }
 }
