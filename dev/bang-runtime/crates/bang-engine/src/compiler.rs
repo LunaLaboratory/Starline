@@ -1,4 +1,4 @@
-﻿//! Bang内部AST → バイトコードへのコンパイラ。
+//! Bang内部AST → バイトコードへのコンパイラ。
 
 use crate::ast::{ArrayElem, AssignTarget, BinOp, BindPattern, Expr, LogicOp, Stmt, SwitchCase, UnaryOp, VarKind};
 use crate::vm::Op;
@@ -151,7 +151,7 @@ fn compile_method_function(
             is_arrow,
             is_strict,
         } => {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, *is_strict)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
@@ -381,7 +381,19 @@ fn contains_closure_or_eval_expr(e: &Expr) -> bool {
     }
 }
 
+thread_local! {
+    static ENCLOSING_STRICT: std::cell::Cell<bool> = std::cell::Cell::new(false);
+}
+
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
+    let prev = ENCLOSING_STRICT.get();
+    ENCLOSING_STRICT.set(false);
+    let result = compile_inner(stmts);
+    ENCLOSING_STRICT.set(prev);
+    result
+}
+
+fn compile_inner(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut ops = Vec::new();
     // トップレベルスコープの重複宣言検出。
     {
@@ -397,7 +409,7 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     // FunctionDeclaration hoisting
     for s in stmts {
         if let Stmt::Function { name, params, body, is_generator, is_arrow, is_strict } = s {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, *is_strict)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
@@ -746,7 +758,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 // Block-level FunctionDeclaration hoisting
                 for s2 in body {
                     if let Stmt::Function { name, params, body: fbody, is_generator, is_arrow, is_strict } = s2 {
-                        let code = compile_function_body(fbody)?;
+                        let code = compile_function_body(fbody, *is_strict)?;
                         ops.push(Op::MakeFunction {
                             name: name.clone(),
                             params: params.clone(),
@@ -755,8 +767,18 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             is_arrow: *is_arrow,
                             is_strict: *is_strict,
                         });
-                        ops.push(Op::DeclareVar { name: name.clone() });
-                        ops.push(Op::StoreVar(name.clone()));
+                        if ENCLOSING_STRICT.get() {
+                            // strict mode: block-scoped only
+                            ops.push(Op::DeclareLexical { name: name.clone(), is_const: false });
+                            ops.push(Op::InitializeBinding(name.clone()));
+                        } else {
+                            // sloppy (Annex B): hoisted binding in enclosing env + block binding
+                            ops.push(Op::DeclareVar { name: name.clone() });
+                            ops.push(Op::StoreVar(name.clone()));
+                            ops.push(Op::LoadVar(name.clone()));
+                            ops.push(Op::DeclareLexical { name: name.clone(), is_const: false });
+                            ops.push(Op::InitializeBinding(name.clone()));
+                        }
                     }
                 }
             }
@@ -1156,7 +1178,7 @@ Stmt::ForIn {
             is_arrow,
             is_strict,
         } => {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, *is_strict)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
@@ -1391,12 +1413,20 @@ fn compile_case_body(
 /// i 番目の `case` (default を除く) の cases 内インデックス。
 
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
-fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
+fn compile_function_body(body: &[Stmt], is_strict: bool) -> Result<Vec<Op>, String> {
+    let prev = ENCLOSING_STRICT.get();
+    ENCLOSING_STRICT.set(is_strict);
+    let result = compile_function_body_inner(body);
+    ENCLOSING_STRICT.set(prev);
+    result
+}
+
+fn compile_function_body_inner(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
     // FunctionDeclaration hoisting
     for s in body {
         if let Stmt::Function { name, params, body, is_generator, is_arrow, is_strict } = s {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, *is_strict)?;
             fops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
@@ -2429,7 +2459,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             is_arrow,
             is_strict,
         } => {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, *is_strict)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
@@ -2440,7 +2470,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             });
         }
         Expr::Arrow { params, body } => {
-            let code = compile_function_body(body)?;
+            let code = compile_function_body(body, false)?;
             ops.push(Op::MakeFunction {
                 name: "<arrow>".to_string(),
                 params: params.clone(),
@@ -2525,7 +2555,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::PrivateNameNew(name.clone()));
                 ops.push(Op::StoreVar(var));
             }
-            let code = compile_function_body(constructor_body)?;
+            let code = compile_function_body(constructor_body, true)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: constructor_params.clone(),
@@ -2593,7 +2623,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     match &f.initializer {
                         Some(init) => {
                             // wrap in function body
-                            let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                            let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))], true)?;
                             ops.push(Op::MakeFunction {
                                 name: "<field>".to_string(),
                                 params: Vec::new(),
@@ -2605,7 +2635,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         }
                         None => {
                             // function returning undefined
-                            let code = compile_function_body(&[])?;
+                            let code = compile_function_body(&[], true)?;
                             ops.push(Op::MakeFunction {
                                 name: "<field>".to_string(),
                                 params: Vec::new(),
@@ -2795,7 +2825,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         PRIVATE_STATIC.with(|c| c.set(true));
                                         let code = compile_function_body(&[
                                             Stmt::Return(Some((**init).clone())),
-                                        ])?;
+                                         ], true)?;
                                         ops.push(Op::MakeFunction {
                                             name: "<static-field>".to_string(),
                                             params: Vec::new(),
@@ -2807,7 +2837,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                     }
                                     None => {
                                         PRIVATE_STATIC.with(|c| c.set(true));
-                                        let code = compile_function_body(&[])?;
+                                        let code = compile_function_body(&[], true)?;
                                         PRIVATE_STATIC.with(|c| c.set(false));
                                         ops.push(Op::MakeFunction {
                                             name: "<static-field>".to_string(),
@@ -2839,7 +2869,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             match &f.initializer {
                                 Some(init) => {
                                         PRIVATE_STATIC.with(|c| c.set(true));
-                                    let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))])?;
+                                    let code = compile_function_body(&[Stmt::Return(Some((**init).clone()))], true)?;
                                         PRIVATE_STATIC.with(|c| c.set(false));
                                     ops.push(Op::MakeFunction {
                                         name: "<static-field>".to_string(),
@@ -2852,7 +2882,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 }
                                 None => {
                                         PRIVATE_STATIC.with(|c| c.set(true));
-                                    let code = compile_function_body(&[])?;
+                                    let code = compile_function_body(&[], true)?;
                                         PRIVATE_STATIC.with(|c| c.set(false));
                                     ops.push(Op::MakeFunction {
                                         name: "<static-field>".to_string(),
