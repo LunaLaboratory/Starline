@@ -1972,3 +1972,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Strict Runtime Semantics: this binding, undeclared assignment, readonly property, delete, arguments non-linkage 実装済み。
 - 次: SM-5 (Sloppy Mode) または SM-6 (Annex B)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**SM-4/SM-5 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: SM-4F Strict caller/arguments (ThrowTypeError accessor)。
+- Agent B: SM-5A~5C Sloppy basic semantics (this conversion, undeclared assignment, readonly no-op)。
+- Agent C: SM-5D Mapped Arguments Object (params tracking, get/set member, StoreVar sync)。
+- Agent D: SM-5E/5F Sloppy delete / Eval。
+- Supervisor 統合検証: Test262 1131 pass / 104 fail / 485 skip (1130 から +1)、Cargo 312 passed、Clippy 新規 warnings なし。
+- Strict Runtime Semantics: this, undeclared, readonly, delete, arguments, caller/arguments 実装済み。
+- Sloppy Runtime Semantics: this conversion, mapped arguments, delete, eval 実装済み。
+- 次: SM-6 (Annex B)。
+
