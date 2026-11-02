@@ -1987,3 +1987,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Sloppy Runtime Semantics: this conversion, mapped arguments, delete, eval 実装済み。
 - 次: SM-6 (Annex B)。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**SM-6 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: Annex B spec investigation (sm6-annex-b-spec.md)。
+- Agent B: Annex B additional binding rules 実装 (strict: block-scoped only, sloppy: hoisted + block binding)。
+- Agent C: BFH integration audit (sm6-bfh-audit.md)。
+- Agent D: Test262 Annex B 分類 + テスト 4件 (ae7679a3)。
+- Supervisor 統合検証: Test262 1131 pass / 104 fail / 485 skip (回帰なし)、Cargo 312 passed、Clippy 新規 warnings なし。
+- Annex B: strict mode で block-scoped のみ、sloppy mode で hoisted + block binding。
+- 次: SM-7 (Strict/Sloppy Conformance)。
+
