@@ -118,6 +118,7 @@ pub enum Builtin {
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
     FuncCall,
     FuncApply,
+    ThrowTypeError,
 }
 
 impl Builtin {
@@ -167,6 +168,7 @@ impl Builtin {
             Builtin::ErrorCtor => "error",
             Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
+            Builtin::ThrowTypeError => "function",
             _ => "math",
         }
     }
@@ -230,6 +232,7 @@ impl Builtin {
             Builtin::StrAt => "at",
             Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
+            Builtin::ThrowTypeError => "ThrowTypeError",
         }
     }
 }
