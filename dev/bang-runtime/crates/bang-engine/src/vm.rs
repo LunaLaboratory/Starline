@@ -6134,6 +6134,18 @@ impl<H: Host> Vm<H> {
 mod tests {
     use super::*;
 
+    fn strict_of(vm: &mut Vm<RecordHost>) -> bool {
+        let idx = match vm.globals.borrow().bindings.get("globalThis") {
+            Some(b) => match &b.state {
+                BindingState::Initialized(Value::Obj(i)) => *i,
+                _ => panic!("globalThis not object"),
+            },
+            None => panic!("missing globalThis"),
+        };
+        let val = vm.heap.cell_mut_obj(idx).unwrap().get("__f").cloned().unwrap();
+        vm.heap.get_func(&val).map(|f| f.is_strict).unwrap_or(false)
+    }
+
     #[test]
     fn plus_concatenates_strings() {
         let mut vm = Vm::new(RecordHost::new());
@@ -8997,5 +9009,97 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true true"]);
+    }
+
+    #[test]
+    fn dp_01_script_level_use_strict_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("\"use strict\"; function f() {} globalThis.__f = f;").unwrap();
+        // script context strict propagates to functions defined in it
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn dp_02_function_level_use_strict_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { \"use strict\"; } globalThis.__f = f;").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn dp_03_use_strict_after_statement_not_directive() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { var x = 1; \"use strict\"; } globalThis.__f = f;").unwrap();
+        assert!(!strict_of(&mut vm));
+    }
+
+    #[test]
+    fn dp_04_use_strict_not_at_top_not_directive() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { if (true) { \"use strict\"; } } globalThis.__f = f;").unwrap();
+        assert!(!strict_of(&mut vm));
+    }
+
+    #[test]
+    fn dp_05_non_string_before_use_strict_not_directive() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { 1; \"use strict\"; } globalThis.__f = f;").unwrap();
+        assert!(!strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_01_inner_function_in_strict_function_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function outer() { \"use strict\"; function inner() {} return inner; } globalThis.__f = outer();").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_02_function_in_sloppy_function_sloppy() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function outer() { function inner() {} return inner; } globalThis.__f = outer();").unwrap();
+        assert!(!strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_03_function_in_strict_script_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("\"use strict\"; function f() {} globalThis.__f = f;").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_04_class_method_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("class C { m() {} } globalThis.__f = C.prototype.m;").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_05_class_constructor_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("class C {} globalThis.__f = C;").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_06_function_generated_inside_class_strict() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("class C { m() { function g() { return 1; } return g; } } globalThis.__f = new C().m();").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_07_arrow_function_inherits_strictness() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("\"use strict\"; const a = () => 1; globalThis.__f = a;").unwrap();
+        assert!(strict_of(&mut vm));
+    }
+
+    #[test]
+    fn ct_08_function_outside_strict_function_not_affected() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function outer() { \"use strict\"; } function f() {} globalThis.__f = f;").unwrap();
+        assert!(!strict_of(&mut vm));
     }
 }
