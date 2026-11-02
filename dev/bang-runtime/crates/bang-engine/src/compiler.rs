@@ -1825,6 +1825,9 @@ fn compile_delete(
             compile_expr(index, ops, loop_ctx)?;
             ops.push(Op::DeleteProp);
         }
+        Expr::Identifier(name) => {
+            ops.push(Op::DeleteVar(name.clone()));
+        }
         Expr::PrivateMember { .. } => {
             // `delete obj.#x` は構文エラー (private field は削除できない)。
             return Err("private field は delete できません".into());
@@ -2237,8 +2240,12 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                 }
                 other => {
+                    let is_direct_eval = matches!(other, Expr::Identifier(n) if n == "eval");
                     compile_expr(other, ops, loop_ctx)?;
                     let spread = compile_call_args(args, ops, loop_ctx)?;
+                    if is_direct_eval {
+                        ops.push(Op::EvalDirectHint);
+                    }
                     if spread {
                         ops.push(Op::CallArray);
                     } else {

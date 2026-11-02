@@ -2432,7 +2432,6 @@ impl<H: Host> Vm<H> {
                     let v = self.heap.alloc_func(data.clone());
                     // strict 関数: caller / arguments を %ThrowTypeError% アクセサとして登録。
                     if data.is_strict {
-                        eprintln!("DEBUG strict func {} is_strict=true", data.name);
                         let throw = Value::Builtin(Builtin::ThrowTypeError);
                         let hi = heap_idx(&v);
                         let accs = self.func_accessors.entry(hi).or_default();
@@ -2827,7 +2826,7 @@ impl<H: Host> Vm<H> {
                     other => {
                         // アクセサプロパティがあれば getter を呼び出す。
                         let hi = heap_idx(obj);
-                        eprintln!("DEBUG get func {} hi={} has_accs={}", name, hi, self.func_accessors.contains_key(&hi));
+
                         if let Some(accs) = self.func_accessors.get(&hi) {
                             if let Some(acc) = accs.get(other) {
                                 if let Some(get_fn) = &acc.get {
@@ -3292,6 +3291,7 @@ impl<H: Host> Vm<H> {
             (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => x == y,
             (Value::Func(x), Value::Func(y)) => x == y,
+            (Value::Builtin(x), Value::Builtin(y)) => x == y,
             _ => false,
         };
         self.stack.push(Value::Bool(if want_equal { same } else { !same }));
@@ -3565,7 +3565,6 @@ impl<H: Host> Vm<H> {
     fn call_builtin(&mut self, b: Builtin, args: Vec<Value>) -> Result<bool, String> {
         if b == Builtin::ThrowTypeError {
             self.throw_error("TypeError", "ThrowTypeError")?;
-            eprintln!("DEBUG call_builtin ThrowTypeError, exc={:?}", self.exception.is_some());
             return Ok(false);
         }
         if let Some(v) = self.math_builtin(b, &args)? {
@@ -4084,7 +4083,6 @@ impl<H: Host> Vm<H> {
             }
         }
         if self.exception.is_some() {
-            eprintln!("DEBUG sync_call exception set after call_builtin");
             return Ok(Value::Undefined);
         }
         // フレームが積まれた場合は完了まで回す。
@@ -4985,8 +4983,17 @@ impl<H: Host> Vm<H> {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
                 let key_str = self.to_js_string(key)?;
-                let target_idx = match target { Value::Obj(i) => *i, _ => 0 };
-                if let Some(acc) = self.heap.get_accessors(target).and_then(|m| m.get(&key_str).cloned()) {
+                let target_idx = match target {
+                    Value::Obj(i) => *i,
+                    Value::Func(i) => *i,
+                    _ => 0,
+                };
+                let acc_opt = match target {
+                    Value::Obj(_) => self.heap.get_accessors(target).and_then(|m| m.get(&key_str).cloned()),
+                    Value::Func(_) => self.func_accessors.get(&target_idx).and_then(|m| m.get(&key_str).cloned()),
+                    _ => None,
+                };
+                if let Some(acc) = acc_opt {
                     let mut m = std::collections::BTreeMap::new();
                     m.insert("get".to_string(), acc.get.unwrap_or(Value::Undefined));
                     m.insert("set".to_string(), acc.set.unwrap_or(Value::Undefined));
@@ -5215,6 +5222,7 @@ impl<H: Host> Vm<H> {
             (Value::Obj(x), Value::Obj(y))
             | (Value::Arr(x), Value::Arr(y))
             | (Value::Func(x), Value::Func(y)) => x == y,
+            (Value::Builtin(x), Value::Builtin(y)) => x == y,
             _ => false,
         }
     }
@@ -5235,6 +5243,7 @@ impl<H: Host> Vm<H> {
             (Value::Obj(x), Value::Obj(y))
             | (Value::Arr(x), Value::Arr(y))
             | (Value::Func(x), Value::Func(y)) => x == y,
+            (Value::Builtin(x), Value::Builtin(y)) => x == y,
             _ => false,
         }
     }
@@ -9346,6 +9355,34 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("var o = {}; Object.defineProperty(o, 'x', {value: 1, configurable: false}); console.log(delete o.x); console.log('x' in o);").unwrap();
         assert_eq!(vm.host.lines, vec!["false", "true"]);
+    }
+
+    #[test]
+    fn sm5e_delete_unqualified_identifier_sloppy_false() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("var x = 1; console.log(delete x); console.log(typeof x);").unwrap();
+        assert_eq!(vm.host.lines, vec!["false", "number"]);
+    }
+
+    #[test]
+    fn sm5e_delete_undeclared_identifier_true() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(delete undeclaredVar);").unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn sm5f_direct_eval_creates_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { var x = 1; eval('var y = x + 1;'); return y; } console.log(f());").unwrap();
+        assert_eq!(vm.host.lines, vec!["2"]);
+    }
+
+    #[test]
+    fn sm5f_indirect_eval_runs_global() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f() { var x = 1; (0, eval)('var z = 99;'); return typeof x; } console.log(f()); console.log(typeof z);").unwrap();
+        assert_eq!(vm.host.lines, vec!["number", "number"]);
     }
 
     #[test]
