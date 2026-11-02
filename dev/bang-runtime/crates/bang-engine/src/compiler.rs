@@ -406,6 +406,7 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
+            ops.push(Op::DeclareVar { name: name.clone() });
             ops.push(Op::StoreVar(name.clone()));
         }
     }
@@ -754,6 +755,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             is_arrow: *is_arrow,
                             is_strict: *is_strict,
                         });
+                        ops.push(Op::DeclareVar { name: name.clone() });
                         ops.push(Op::StoreVar(name.clone()));
                     }
                 }
@@ -1403,6 +1405,7 @@ fn compile_function_body(body: &[Stmt]) -> Result<Vec<Op>, String> {
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
+            fops.push(Op::DeclareVar { name: name.clone() });
             fops.push(Op::StoreVar(name.clone()));
         }
     }

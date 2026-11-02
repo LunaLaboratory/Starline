@@ -9215,4 +9215,45 @@ mod tests {
         vm.run_source("function f(a) { \"use strict\"; arguments[0] = 2; return a; } console.log(f(1));").unwrap();
         assert_eq!(vm.host.lines, vec!["1"]);
     }
+
+    #[test]
+    fn sm4b_undeclared_assignment_strict_throws_reference_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let r = vm.run_source("\"use strict\"; x = 1;");
+        assert!(r.is_err());
+    }
+
+    #[test]
+    fn sm4b_undeclared_assignment_sloppy_creates_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("x = 1; console.log(x);").unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn sm4c_readonly_accessor_strict_throws_type_error() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "\"use strict\";",
+            "const o = {};",
+            "Object.defineProperty(o, 'x', { get() { return 1; } });",
+            "o.x = 2;",
+        );
+        let r = vm.run_source(src);
+        assert!(r.is_err());
+    }
+
+    #[test]
+    fn sm4c_readonly_accessor_sloppy_noop() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const o = {};",
+            "Object.defineProperty(o, 'x', { get() { return 1; } });",
+            "o.x = 2;",
+            "console.log(o.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
 }
