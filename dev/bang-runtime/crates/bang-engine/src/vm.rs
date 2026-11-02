@@ -3563,6 +3563,11 @@ impl<H: Host> Vm<H> {
     /// `eval` はコードを現在フレームに連結して実行するため、
     /// 結果は後から積まれる (false)。
     fn call_builtin(&mut self, b: Builtin, args: Vec<Value>) -> Result<bool, String> {
+        if b == Builtin::ThrowTypeError {
+            self.throw_error("TypeError", "ThrowTypeError")?;
+            eprintln!("DEBUG call_builtin ThrowTypeError, exc={:?}", self.exception.is_some());
+            return Ok(false);
+        }
         if let Some(v) = self.math_builtin(b, &args)? {
             self.stack.push(v);
             return Ok(true);
