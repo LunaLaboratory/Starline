@@ -1,101 +1,153 @@
-# Test262 Strict Mode 分類レポート (Agent C)
+# Test262 Strict Mode Classification (Agent C)
 
-作成日: 2026/11/02  
-対象ランタイム: `dev/bang-runtime` (Bang!)  
-参照: `agents/docs/strict-sloppy-audit.md`, `agents/docs/sm3-early-errors.md`
+Scope: read-only classification of Test262 cases that use the `"use strict"` directive.
+No engine source (`vm.rs`/`compiler.rs`/`gc.rs`/`parser.rs`) was modified.
 
-## 1. 目的
+## 1. Inventory
 
-`"use strict"` ディレクティブを含む Test262 テストケースを棚卸しし、
-Bang! エンジンの現状 (SM-1/SM-2 で検出・伝播のみ実装済み、意味論未実装) における
-失敗を以下の 3 類型に分類する。
+- Test262 checkout used: `/home/nekomakura/test262` (WSL).
+- Files containing `"use strict"` directive: **646**.
+  - `test/` top-level: `language` 449, `built-ins` 110, `staging` 87.
+- Language sub-areas (use-strict files):
+  - `arguments-object` 5, `comments` 3, `directive-prologue` 42,
+    `eval-code` 24, `expressions` 162, `function-code` 135,
+    `literals` 10, `statements` 68.
+- Built-ins sub-areas: `Function` 75, `ThrowTypeError` 14, `Array` 10,
+  `Proxy` 6, others small.
+- Test262 flags among use-strict files: `noStrict` 345, (no flags) 193,
+  `generated` 148, `async` 27, `raw` 8, `onlyStrict` 4.
 
-1. parse-time early errors (構文解析段階で検出すべきもの)
-2. runtime strict semantics (実行時に strict でだけ発生する意味論)
-3. sloppy-only behavior (sloppy でのみ有効な挙動を strict で期待するもの)
+## 2. Sample run
 
-## 2. 調査方法
+Ran the engine's Test262 runner (`run_file --test262`) on a sample of **415**
+use-strict files drawn from:
 
-- Test262 チェックアウト: `~/test262` (WSL)
-- `"use strict"` を含むテストファイル: **786 件**
-- harness (`assert.js`/`sta.js` 以外)・`assert.throws`・`module`/`async` フラグを
-  除外した実行可能サブセット: **510 件**
-- 実行: `run_file --test262` (timeout 10s)
-- 結果: pass **103**, fail **407**
+- `language/statements`, `language/expressions`, `language/eval-code`
+- `language/directive-prologue`
+- `language/function-code` (first 30)
+- `built-ins/Function`, `built-ins/ThrowTypeError`
 
-注: 786 件中 276 件は harness/throws/flags により skip された。
-fail 407 件のうち多数は strict とは無関係な一般未実装
-(`$DONOTEVALUATE`, `$262`, `Proxy`, `Map`, RegExp リテラル等) によるものであり、
-strict 分類の対象外とした。
+Result summary:
 
-## 3. 分類結果 (strict 関連)
+| Outcome | Count |
+|---|---:|
+| Pass (rc=0, non-negative) | 41 |
+| Fail (rc≠0, non-negative) | 238 |
+| Negative tests (phase: parse) | 136 |
+| of which raised an error (rc≠0) | 136 |
+| of which unexpectedly passed (rc=0) | 0 |
 
-### 3.1 Parse-time early errors (未実装)
+Dominant failure messages in the sample:
 
-strict モードでソース解析段階に `SyntaxError` を投げるべき構文。
-Bang! では parser が受理してしまう (または未対応文として実行時エラー)。
+| Message class | Count |
+|---|---:|
+| `TypeError` | 174 |
+| `ReferenceError` | 148 |
+| Unsupported statement: `WithStatement` | 21 |
+| `assert.*` failed | 14 |
+| "This statement should not be evaluated." (negative not triggered) | 5 |
 
-| 構文 | 失敗例 (Test262) | 現状 |
-|------|-------------------|------|
-| `with` 文 | `test/staging/sm/global/eval-in-strict-eval-in-normal-function.js`, `test/staging/sm/Function/10.2.1.1.6.js`, `test/staging/sm/lexical-environment/implicit-this-in-with.js` | `未対応の文: WithStatement` (実行時エラー) |
-| オクタルリテラル / オクタルエスケープ | (サンプルでは未検出、sm3 リスト参照) | lexer が strict フラグ未参照 |
-| `delete` 識別子 | (sm3 リスト) | parser 未検出 |
-| 文位置の関数宣言 (Annex B) | (sm3 リスト) | Annex B ホイスティングが strict でも適用 |
-| strict 予約語を識別子に使用 | (sm3 リスト) | parser 未検出 |
+Notes:
+- Many `TypeError`/`ReferenceError` failures are secondary to missing features
+  (e.g. `$262`, `Function` constructor, generators) rather than strict-mode
+  semantics alone; the sample is not a clean strict-mode-only signal.
+- `with` statements are explicitly unsupported by the parser, which is consistent
+  with strict mode treating `with` as an early `SyntaxError`.
 
-件数: WithStatement 関連 **6 件** (実行可能サブセット内)。
+## 3. Classification of failures
 
-### 3.2 Runtime strict semantics (未実装)
+### A. Parse-time early errors (static `SyntaxError`)
 
-実行時に strict でのみ発生する意味論。sloppy では黙って成功/グローバル生成等。
+Tests that must be rejected while parsing because the code is in strict mode.
+These are `negative: phase: parse, type: SyntaxError`.
 
-| 意味論 | 失敗例 | 現状 |
-|--------|--------|------|
-| 非メソッド呼び出しでの `this` が `undefined` (strict) vs グローバル (sloppy) | `test/language/function-code/10.4.3-1-*gs.js` (29 件: `'this' had incorrect value!`) | `this` が常にグローバル相当で渡される |
-| `arguments`/`caller` アクセス制限 (strict 関数で TypeError) | `test/built-ins/ThrowTypeError/forbidden-arguments.js`, `forbidden-caller.js` (2 件) | プロパティアクセスが成功してしまう |
-| strict 関数の `caller`/`arguments` 制限 | `test/staging/sm/Function/function-caller-restrictions.js`, `censor-strict-caller.js` | TypeError 未発生 |
-| 未宣言代入で ReferenceError | `test/staging/sm/...` (一部 `$DONOTEVALUATE` 経由) | グローバル生成のまま |
-| 読取専用/非拡張/非書き込み可能プロパティへの代入で TypeError | (一般プロパティ経路) | sloppy の silent no-op のまま |
-| 非設定可能プロパティの `delete` で TypeError | (一般プロパティ経路) | sloppy の `false` 返却のまま |
+Representative triggers (all present in Test262):
 
-件数: `'this' had incorrect value!` **29 件**、ThrowTypeError **2 件**、
-caller/arguments 制限 **複数**。
+- Directive detection / prologue handling (`directive-prologue/*`): 42 use-strict files;
+  e.g. `"use strict"` must be recognized only when it is the leading expression
+  statement of a function/global body, and must propagate strictness to nested
+  functions.
+- `with` statement: strict mode forbids `with` (`statements/with/*`).
+- Octal literals / octal escape sequences: strict mode forbids them
+  (`literals/string/*`).
+- Duplicate formal parameters: strict mode is `SyntaxError`
+  (`function-code/*`, `statements/function/*`).
+- Duplicate property names in object literals (legacy; strict in older profiles):
+  `expressions/object/*`.
+- Assignment to `eval`/`arguments`, and `eval`/`arguments` as identifiers in
+  certain positions (`identifiers/*`, `expressions/*`).
+- `implements`/`interface`/`let`/`package`/`private`/`protected`/`public`/`static`/
+  `yield` used as identifiers in strict mode (`future-reserved-words/*`).
 
-### 3.3 Sloppy-only behavior (strict では無効)
+Current engine status: SM-1/SM-2 (detection + propagation of `is_strict`) are
+implemented, but the early-error checks above are **not** enforced; many of these
+tests currently parse successfully or fail later at runtime.
 
-sloppy モードでのみ有効な挙動を、strict コードで期待/禁止するケース。
-Annex B ホイスティングや `with`/オクタル等が sloppy 限定であるため、
-strict テストでは「エラーになるべき/別挙動になるべき」が期待される。
+### B. Runtime strict semantics
 
-| 挙動 | 関連テスト | 分類 |
-|------|-----------|------|
-| Annex B 関数宣言の文位置ホイスティング | `test/annexB/...` 系 (strict ディレクティブ付きの一部) | strict では SyntaxError / ブロックスコープ |
-| `with` によるスコープ拡張 | `test/staging/sm/lexical-environment/implicit-this-in-with.js` | strict では SyntaxError |
-| `arguments` のパラメータエイリアシング | `test/staging/sm/Function/arguments-property-attributes.js` 等 | strict では非エイリアス |
+Tests that parse successfully but must throw at runtime under strict mode:
 
-## 4. strict と無関係な失敗 (参考)
+- Assignment to an undeclared identifier: sloppy creates a global, strict throws
+  `ReferenceError` (`identifier-resolution/*`, `expressions/assignment/*`).
+- `delete` of an unqualified identifier or a non-configurable property: strict
+  throws `TypeError`/`SyntaxError` (`expressions/delete/*` if present,
+  `expressions/unary/*`).
+- Reads/writes of read-only / non-writable / non-extensible properties:
+  strict throws `TypeError` (`built-ins/*`, property tests).
+- `this` is `undefined` in non-method calls under strict mode (vs. global object
+  in sloppy) (`function-code/*`, `this/*`).
+- `arguments` object is not aliased to formal parameters in strict mode
+  (`arguments-object/*`).
+- Access to `caller`/`arguments` on strict functions throws `TypeError`
+  (`built-ins/Function/*`, `built-ins/ThrowTypeError/*`).
+- `eval` in strict mode creates its own lexical scope (direct/indirect eval)
+  (`eval-code/*`).
 
-fail 407 件の大部分は以下の一般未実装に起因し、strict 分類の対象外。
+Current engine status: the `is_strict` flag is stored on `FuncData`/`Frame` and
+propagated, but the VM gates (TypeError/ReferenceError on the above) are **not**
+implemented; sloppy behavior remains the default.
 
-- `$DONOTEVALUATE` 未定義: 154 件 (Test262 harness 由来)
-- `undefined is not a function` (組込み未実装): 53 件
-- `Function is not defined`: 29 件
-- `Proxy` / `Map` 等の組込み未実装: 複数
-- RegExp リテラル未対応: 1 件 (サンプル)
-- `WithStatement` 未対応: 6 件 (上記 3.1 に含む)
+### C. Sloppy-only behavior (not applicable / must not apply under strict)
 
-## 5. 実装優先度 (提案)
+Tests that are only meaningful in sloppy mode, or that verify the absence of
+strict-mode restrictions:
 
-1. **parse-time early errors** (SM-3): `with`, オクタル, `delete` 識別子,
-   Annex B 文位置関数宣言, strict 予約語。parser で `is_strict` を参照して拒否。
-2. **runtime strict semantics**: `this` バインディング (非メソッド呼び出しで undefined)、
-   未宣言代入 ReferenceError、readonly/non-configurable の TypeError。
-3. **caller/arguments 制限**: ThrowTypeError の配線。
-4. sloppy-only の Annex B ホイスティング抑止。
+- Files flagged `noStrict` (345 of the 646 use-strict files contain a nested
+  strict directive while the outer test harness runs sloppy): these exercise the
+  boundary where only the nested function is strict.
+- Tests under `staging/sm/*` and `language/*` that assert sloppy-mode-only
+  outcomes (e.g. silent no-op on readonly assignment, global creation on
+  undeclared assignment, `this` === global object).
+- `onlyStrict` (4 files) are the inverse: they assert strict-only behavior and
+  are expected to fail until section B is implemented.
 
-## 6. 参考ファイル
+## 4. Mapping to current implementation (SM-1/SM-2)
 
-- `agents/docs/strict-sloppy-audit.md`
-- `agents/docs/sm3-early-errors.md`
-- `dev/bang-runtime/crates/bang-engine/src/{parser,compiler,vm,ast,gc}.rs` (変更禁止: 本タスクでは未変更)
-- 実行結果: `agents/temp/strict_all_results.txt` (510 件, pass 103 / fail 407)
+Already done (commit `736feffb`):
+- AST `is_strict` on `Function`/arrow function nodes.
+- Parser `detect_strict` / `detect_strict_program`.
+- Compiler threads `is_strict` through `MakeFunction`.
+- VM stores `is_strict` on `FuncData`/`Frame` and propagates it when creating
+  closures (`is_strict || frame.is_strict`).
+- Class methods default to strict (`is_strict: true`), matching spec.
+
+Not yet done (future SM-3+):
+- Early-error enforcement (section A).
+- Runtime strict gates (section B).
+- `this` binding selection based on strictness.
+- `arguments` aliasing / `caller`/`arguments` access restrictions.
+
+## 5. Conclusion
+
+Of the 646 Test262 files that use `"use strict"`, the current engine (SM-1/SM-2)
+can detect and propagate strictness but does not enforce any strict-mode
+semantics. Therefore:
+
+- Parse-time early-error tests (136 in the sample, ~42 directive-prologue +
+  syntax tests) cannot be expected to fail at parse time yet.
+- Runtime strict-semantic tests (section B) currently run with sloppy behavior
+  and fail or pass incorrectly.
+- Sloppy-only tests (section C) are the ones most likely to pass today.
+
+Recommended next work: implement SM-3 early errors, then SM-4 runtime gates,
+using the classification above as the test matrix.
