@@ -7,6 +7,7 @@ use std::cell::Cell;
 
 thread_local! {
     static IN_FUNCTION: Cell<bool> = const { Cell::new(false) };
+    static STRICT: Cell<bool> = const { Cell::new(false) };
 }
 
 use crate::ast::{
@@ -422,10 +423,16 @@ pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
         let msgs: Vec<String> = parsed.diagnostics.iter().map(|e| e.to_string()).collect();
         return Err(msgs.join("\n"));
     }
+    let strict = parsed.program.directives.iter().any(|d| d.expression.value == "use strict");
+    let prev = STRICT.with(|c| { let p = c.get(); c.set(strict); p });
     let mut out = Vec::new();
+    for d in &parsed.program.directives {
+        out.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+    }
     for stmt in &parsed.program.body {
         out.push(convert_stmt(stmt)?);
     }
+    STRICT.with(|c| c.set(prev));
     Ok(out)
 }
 
@@ -488,7 +495,14 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             let (params, mut prologue) = convert_params(&f.params)?;
             IN_FUNCTION.with(|c| c.set(true));
             let body = match &f.body {
-                Some(b) => convert_body(&b.statements)?,
+                Some(b) => {
+                    let mut v = Vec::new();
+                    for d in &b.directives {
+                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                    }
+                    v.extend(convert_body(&b.statements)?);
+                    v
+                }
                 None => return Err("関数ボディ無しは未対応".into()),
             };
             let __strict = detect_strict(&body);
@@ -656,9 +670,13 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                 let body_stmts = match &md.value.body {
                     Some(b) => {
                         IN_FUNCTION.with(|c| c.set(true));
-                        let r = convert_body(&b.statements)?;
+                        let mut v = Vec::new();
+                        for d in &b.directives {
+                            v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                        }
+                        v.extend(convert_body(&b.statements)?);
                         IN_FUNCTION.with(|c| c.set(false));
-                        r
+                        v
                     }
                     None => Vec::new(),
                 };
@@ -1163,7 +1181,14 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let (params, mut prologue) = convert_params(&f.params)?;
             IN_FUNCTION.with(|c| c.set(true));
             let body = match &f.body {
-                Some(b) => convert_body(&b.statements)?,
+                Some(b) => {
+                    let mut v = Vec::new();
+                    for d in &b.directives {
+                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                    }
+                    v.extend(convert_body(&b.statements)?);
+                    v
+                }
                 None => return Err("関数ボディ無しは未対応".into()),
             };
             let __strict = detect_strict(&body);
@@ -1183,7 +1208,14 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             let (params, mut prologue) = arrow_params(a)?;
             IN_FUNCTION.with(|c| c.set(true));
             let body = match &a.body {
-                oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => convert_body(&b.statements)?,
+                oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => {
+                    let mut v = Vec::new();
+                    for d in &b.directives {
+                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                    }
+                    v.extend(convert_body(&b.statements)?);
+                    v
+                }
                 other => match other.as_expression() {
                     Some(e) => vec![Stmt::Return(Some(convert_expr(e)?))],
                     None => return Err("アロー関数の本体は未対応".into()),
