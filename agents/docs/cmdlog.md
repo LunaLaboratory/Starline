@@ -666,3 +666,4 @@
 - verify: cargo 228 passed + 4 ignored, clippy 新規なし, Test262 1113/122/485 (class 688→1295, super 1→20)
 - 2026/10/31/(utc+9)/16/30/00 Agent C: created agents/docs/phase9c-audit.md; committed docs+CHANGELOG. Result: success.
 | 2026/11/02/(utc+9)/06/00/00 | shizuku | write agents/docs/sm3-early-errors.md (strict early errors research) + agents/list/shizuku.md + agentslist append | ok |
+| 2026/11/03/(utc+9)/01/43/13 | hanabi | write agents/docs/sm6-annex-b-spec.md (Annex B research) + agents/list/hanabi.md + agentslist append | ok |

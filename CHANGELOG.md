@@ -267,3 +267,6 @@ not-09: add Notion formula engine research report
 - docs: regenerate test262-log.md (1132/103/485)
 - 2026/11/02: [agent-c](agents/list/agent-c.md)(v1) Bang! Test262 strict-mode classification (docs only). 786 strict-directive tests found; 510 runnable, 103 pass / 407 fail. Classified into parse-time early errors, runtime strict semantics, sloppy-only behavior. Report: agents/docs/sm-test262-classification.md. No engine source changes.
 - 2026/11/02: [Agent C](agents/list/agent-c.md)(v1) Bang! runtime SM-4D strict delete runtime and SM-4E arguments non-linkage in strict. cargo test green.
+
+## 2026/11/03 (hanabi) - SM-6 Annex B research doc
+- Added agents/docs/sm6-annex-b-spec.md (Annex B Block FunctionDeclaration semantics). Docs only.

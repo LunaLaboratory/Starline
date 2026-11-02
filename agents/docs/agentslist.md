@@ -154,3 +154,7 @@ untime)。以降この名で記録する。
 ## 2026/11/02/(utc+9)/06/00/00 [shizuku](v1) 新規
 
 - [shizuku](v1): Bang! runtime strict early errors research (SM-3) 担当。worktree fix-function-hoisting。design/research only。以降この名で記録する。
+
+## 2026/11/03/(utc+9)/00/00/00 [hanabi](v1) 新規
+
+- [hanabi](v1): Bang! runtime Annex B Block FunctionDeclaration semantics research (SM-6). Worktree fix-function-hoisting. Design/research only, docs only. 以降この名で記録する。
