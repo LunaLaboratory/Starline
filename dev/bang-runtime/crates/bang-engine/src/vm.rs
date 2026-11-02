@@ -17,6 +17,7 @@ pub struct Environment {
     pub parent: Option<EnvRef>,
     pub bindings: HashMap<String, Binding>,
     pub is_block: bool,
+    pub params: Vec<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -43,7 +44,7 @@ pub struct Binding {
 }
 
 fn new_env() -> Env {
-    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false }))
+    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false, params: Vec::new() }))
 }
 
 #[derive(Debug, Clone)]
@@ -229,6 +230,8 @@ pub enum Op {
     BitNot,
     /// `delete o.p` / `delete a[i]`: [obj, key] を pop し真偽値を積む。
     DeleteProp,
+    EvalDirectHint,
+    DeleteVar(String),
     /// 配列の末尾に値を足す: [arr, v] → arr。
     ArrayAppend,
     /// 配列へ反復可能な値を展開して足す: [arr, v] → arr。
@@ -631,6 +634,7 @@ pub struct Vm<H: Host> {
     completion: Option<Value>,
     /// finally 本体の完了値を捨てるための退避領域 (`Save/RestoreCompletion`)。
     completion_stack: Vec<Option<Value>>,
+    direct_eval_pending: bool,
     host: H,
 }
 
@@ -664,6 +668,7 @@ impl<H: Host> Vm<H> {
             builtin_protos: HashMap::new(),
             completion: None,
             completion_stack: Vec::new(),
+            direct_eval_pending: false,
             host,
         };
         vm.install_builtins();
@@ -1046,6 +1051,16 @@ impl<H: Host> Vm<H> {
                 Op::StoreVar(name) => {
                     let v = self.stack.pop().ok_or("stack underflow")?;
                     let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if !strict {
+                        if let Some(frame) = self.frames.last() {
+                            let env = frame.env.borrow();
+                            if let Some(idx) = env.params.iter().position(|p| p == &name) {
+                                if let Some(args_val) = env.bindings.get("arguments").and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None }) {
+                                    let _ = self.heap.arr_set(&args_val, idx, v.clone());
+                                }
+                            }
+                        }
+                    }
                     if let Err(e) = self.set_mutable_binding(&name, v, strict) {
                         if e.starts_with("TypeError:") {
                             self.throw_error("TypeError", &e["TypeError:".len()..])?;
@@ -1127,7 +1142,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::EnterBlock => {
                     let cur = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
-                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true }));
+                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true, params: Vec::new() }));
                     if let Some(fr) = self.frames.last_mut() {
                         fr.env = new_env;
                     }
@@ -1185,6 +1200,7 @@ impl<H: Host> Vm<H> {
                         parent: Some(outer),
                         bindings: new_bindings,
                         is_block: true,
+                        params: Vec::new(),
                     }));
                     if let Some(fr) = self.frames.last_mut() {
                         fr.env = new_env;
@@ -1964,6 +1980,22 @@ impl<H: Host> Vm<H> {
                     let res = self.delete_member(&obj, &key, strict)?;
                     self.stack.push(Value::Bool(res));
                 }
+                Op::EvalDirectHint => {
+                    self.direct_eval_pending = true;
+                }
+                Op::DeleteVar(name) => {
+                    let exists = self.resolve_binding(&name).is_some();
+                    if exists {
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("SyntaxError", "Delete of unqualified identifier in strict mode")?;
+                            continue;
+                        }
+                        self.stack.push(Value::Bool(false));
+                    } else {
+                        self.stack.push(Value::Bool(true));
+                    }
+                }
                 Op::In => {
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
@@ -2289,6 +2321,16 @@ impl<H: Host> Vm<H> {
                         args.insert(0, self.stack.pop().ok_or("スタック不足")?);
                     }
                     let callee = self.stack.pop().ok_or("スタック不足")?;
+                    let direct = self.direct_eval_pending;
+                    self.direct_eval_pending = false;
+                    if direct && matches!(callee, Value::Builtin(Builtin::Eval)) {
+                        self.eval_builtin(args)?;
+                        continue;
+                    }
+                    if matches!(callee, Value::Builtin(Builtin::Eval)) {
+                        self.eval_indirect(args)?;
+                        continue;
+                    }
                     self.do_call(callee, args)?;
                 }
                 Op::New(nargs) => {
@@ -2387,7 +2429,25 @@ impl<H: Host> Vm<H> {
                     if std::env::var("BANG_DEBUG_ARROW").is_ok() && is_arrow {
                         eprintln!("DEBUG MakeFunction arrow: nparents={} frame_env_keys={:?} parent0_keys={:?}", self.frames[fi].parents.len() + 1, self.frames[fi].env.borrow().bindings.keys().cloned().collect::<Vec<_>>(), self.frames[fi].parents.first().map(|e| e.borrow().bindings.keys().cloned().collect::<Vec<_>>()));
                     }
-                    let v = self.heap.alloc_func(data);
+                    let v = self.heap.alloc_func(data.clone());
+                    // strict 関数: caller / arguments を %ThrowTypeError% アクセサとして登録。
+                    if data.is_strict {
+                        eprintln!("DEBUG strict func {} is_strict=true", data.name);
+                        let throw = Value::Builtin(Builtin::ThrowTypeError);
+                        let hi = heap_idx(&v);
+                        let accs = self.func_accessors.entry(hi).or_default();
+                        for name in ["caller", "arguments"] {
+                            accs.insert(
+                                name.to_string(),
+                                crate::gc::Accessor {
+                                    get: Some(throw.clone()),
+                                    set: Some(throw.clone()),
+                                    enumerable: false,
+                                    configurable: true,
+                                },
+                            );
+                        }
+                    }
                     // 関数の `prototype` を用意する (`new F()` の this と
                     // `x instanceof F` の判定に使う)。constructor も張っておく。
                     let proto = self.heap.alloc_obj(BTreeMap::new());
@@ -2642,6 +2702,20 @@ impl<H: Host> Vm<H> {
                     ));
                 }
                 if let Some(idx) = name.parse::<usize>().ok() {
+                    if !self.frames.last().map(|f| f.is_strict).unwrap_or(true) {
+                        let frame = self.frames.last().unwrap();
+                        let env = frame.env.borrow();
+                        let args_val = env.bindings.get("arguments").and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None });
+                        if args_val.as_ref() == Some(obj) && !env.params.is_empty() && idx < env.params.len() {
+                            let pname = env.params[idx].clone();
+                            drop(env);
+                            if let Some(v) = self.lookup(&pname) {
+                                return Ok(v);
+                            }
+                        } else {
+                            drop(env);
+                        }
+                    }
                     let items = self.heap.as_array(obj).unwrap_or_default();
                     return Ok(items.get(idx).cloned().unwrap_or(Value::Undefined));
                 }
@@ -2753,6 +2827,7 @@ impl<H: Host> Vm<H> {
                     other => {
                         // アクセサプロパティがあれば getter を呼び出す。
                         let hi = heap_idx(obj);
+                        eprintln!("DEBUG get func {} hi={} has_accs={}", name, hi, self.func_accessors.contains_key(&hi));
                         if let Some(accs) = self.func_accessors.get(&hi) {
                             if let Some(acc) = accs.get(other) {
                                 if let Some(get_fn) = &acc.get {
@@ -2970,7 +3045,20 @@ impl<H: Host> Vm<H> {
                 }
                 match name.parse::<usize>() {
                     Ok(idx) => {
-                        if !self.heap.arr_set(&Value::Arr(i), idx, value) {
+                        // mapped arguments: sloppy simple params では arguments[idx] の設定は param を更新する
+                    if !self.frames.last().map(|f| f.is_strict).unwrap_or(true) {
+                        let frame = self.frames.last().unwrap();
+                        let env = frame.env.borrow();
+                        let args_val = env.bindings.get("arguments").and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None });
+                        if args_val.as_ref() == Some(&Value::Arr(i)) && !env.params.is_empty() && idx < env.params.len() {
+                            let pname = env.params[idx].clone();
+                            drop(env);
+                            let _ = self.set_mutable_binding(&pname, value.clone(), false);
+                        } else {
+                            drop(env);
+                        }
+                    }
+                    if !self.heap.arr_set(&Value::Arr(i), idx, value) {
                             return Err(format!("添字 {idx} は配列範囲外"));
                         }
                         Ok(())
@@ -3232,6 +3320,9 @@ impl<H: Host> Vm<H> {
                 m.bindings.insert(p.clone(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
             }
             m.bindings.insert("arguments".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(arguments), mutable: true });
+            if params.iter().all(|p| !p.starts_with("__bang_arg")) {
+                m.params = params.to_vec();
+            }
         }
         env
     }
@@ -3610,6 +3701,42 @@ impl<H: Host> Vm<H> {
         Ok(false)
     }
 
+    fn eval_indirect(&mut self, args: Vec<Value>) -> Result<(), String> {
+        let code = match args.first() {
+            Some(v) => self.to_js_string(v)?,
+            None => return Ok(()),
+        };
+        let ast = crate::parser::parse(&code)?;
+        let strict = crate::parser::detect_strict_program(&ast);
+        let mut ops = crate::compiler::compile(&ast)?;
+        if matches!(ops.last(), Some(Op::Halt)) {
+            ops.pop();
+        }
+        ops.push(Op::PushCompletion);
+        let before = self.frames.len();
+        let env = self.globals.clone();
+        self.frames.push(Frame {
+            code: std::rc::Rc::new(ops),
+            ip: 0,
+            env,
+            parents: Vec::new(),
+            handlers: Vec::new(),
+            construct_this: ConstructThis::None,
+            gen_id: None,
+            loop_contexts: Vec::new(),
+            scratch: std::collections::HashMap::new(),
+            destructure_iters: Vec::new(),
+            home_object: None,
+            is_arrow: false,
+            is_strict: strict,
+            new_target: None,
+        });
+        if self.step_all(before + 1)? {
+            return Err("eval 中にフレームが空になった".into());
+        }
+        Ok(())
+    }
+
     /// `new F(args)` の実行。新規オブジェクトを this に束縛して呼ぶ。
     /// 非関数への `new` は JS と同じく TypeError (catch 可能) にする。
     fn do_new(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
@@ -3951,12 +4078,19 @@ impl<H: Host> Vm<H> {
                 self.do_call_with_this(callee, this, args)?;
             }
         }
+        if self.exception.is_some() {
+            eprintln!("DEBUG sync_call exception set after call_builtin");
+            return Ok(Value::Undefined);
+        }
         // フレームが積まれた場合は完了まで回す。
         if self.frames.len() > before_frames {
             let depth = self.frames.len();
             if self.step_all(depth)? {
                 return Err("呼出中にフレームが空になった".into());
             }
+        }
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
         }
         self.stack.pop().ok_or("呼出結果が積まれていない".into())
     }
@@ -9217,6 +9351,27 @@ mod tests {
     }
 
     #[test]
+    fn sm5d_sloppy_arguments_mapped_forward() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f(a) { arguments[0] = 20; return a; } console.log(f(10));").unwrap();
+        assert_eq!(vm.host.lines, vec!["20"]);
+    }
+
+    #[test]
+    fn sm5d_sloppy_arguments_mapped_reverse() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f(a) { a = 30; return arguments[0]; } console.log(f(10));").unwrap();
+        assert_eq!(vm.host.lines, vec!["30"]);
+    }
+
+    #[test]
+    fn sm5d_non_simple_params_not_mapped() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("function f(a = 1) { arguments[0] = 20; return a; } console.log(f(10));").unwrap();
+        assert_eq!(vm.host.lines, vec!["10"]);
+    }
+
+    #[test]
     fn sm4b_undeclared_assignment_strict_throws_reference_error() {
         let mut vm = Vm::new(RecordHost::new());
         let r = vm.run_source("\"use strict\"; x = 1;");
@@ -9254,6 +9409,39 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn sm5a_sloppy_this_null_undefined_to_global() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function f() { return this; }",
+            "console.log(f.call(null) === globalThis);",
+            "console.log(f.call(undefined) === globalThis);",
+            "console.log(f() === globalThis);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true", "true", "true"]);
+    }
+
+    #[test]
+    fn sm5b_undeclared_assignment_sloppy_creates_global_binding_already() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("y = 42; console.log(y);").unwrap();
+        assert_eq!(vm.host.lines, vec!["42"]);
+    }
+
+    #[test]
+    fn sm5c_readonly_accessor_sloppy_noop_already() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const o = {};",
+            "Object.defineProperty(o, 'x', { get() { return 7; } });",
+            "o.x = 99;",
+            "console.log(o.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
     }
 
 }
