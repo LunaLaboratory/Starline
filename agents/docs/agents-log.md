@@ -1945,3 +1945,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - GC-R3: Rc 循環参照は GC sweep で切断される。完了済み Generator の state cleanup は GC-R1 で実施済み。
 - Strict/Sloppy: 完全未実装。独立フェーズ (SM) として設計が必要。
 
+
+## 2026/11/02/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**SM-1/SM-2/SM-3 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: SM-1/SM-2 回帰テスト 13件 (2c2fdb52)。
+- Agent B: SM-3 Strict Early Errors 実装 (parser.rs)。
+- Agent C: Test262 Strict Mode 分類 (sm-test262-classification.md)。
+- Supervisor 統合検証: Test262 1132 pass / 103 fail / 485 skip (回帰なし)、Cargo 290 passed、Clippy 新規 warnings なし。
+- Strict Mode 基盤: Directive Prologue 検出、Context Propagation、Early Errors 実装済み。
+- 次: SM-4 (Strict Runtime Semantics) または SM-5 (Sloppy Mode)。
+
