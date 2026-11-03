@@ -2015,3 +2015,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Strict/Sloppy Mode の基盤と意味論が確定。
 - 次: SM-6 (Annex B) または SM-8 (Conformance 最終検証)。
 
+
+## 2026/11/03/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-1 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 0c53ba8b。
+- 実装: RegExp literal parser conversion (Expr::RegExp, oxc RegExpLiteral handling)。
+- 検証: cargo test 312 passed、Test262 1131 pass (回帰なし)、Clippy 新規 warnings なし。
+- RegExp literal がパース可能に。
+- 次: RE-2 (VM RegExp object + exec/test)。
+
