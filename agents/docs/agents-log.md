@@ -2026,3 +2026,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - RegExp literal がパース可能に。
 - 次: RE-2 (VM RegExp object + exec/test)。
 
+
+## 2026/11/03/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-2 completion**
+
+- Branch: fix/function-hoisting. Commit bd1240dc.
+- Implementation: RegExp VM object + exec/test (regress backend, side table, lastIndex).
+- Verification: cargo test 312 passed, Test262 1131 pass (no regression), Clippy no new warnings.
+- Tests: /abc/.test("abc") -> true, exec -> match array, toString -> /abc/, lastIndex normal.
+- Next: RE-3 (Capture Groups).
