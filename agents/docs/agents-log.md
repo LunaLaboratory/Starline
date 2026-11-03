@@ -2036,3 +2036,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Verification: cargo test 312 passed, Test262 1131 pass (no regression), Clippy no new warnings.
 - Tests: /abc/.test("abc") -> true, exec -> match array, toString -> /abc/, lastIndex normal.
 - Next: RE-3 (Capture Groups).
+
+## 2026/11/04/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-3 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 8212bce6。
+- 実装: Capture Groups (numbered + named, unmatched -> undefined)。
+- 検証: cargo test 312 passed、Test262 1131 pass (回帰なし)、Clippy 新規 warnings なし。
+- テスト: named captures (year/month)、numbered captures、unmatched -> undefined — 全 PASS。
+- 次: RE-4 (RegExp prototype + flags)。
+
