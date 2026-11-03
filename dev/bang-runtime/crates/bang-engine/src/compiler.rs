@@ -2975,7 +2975,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         }
         Expr::RegExp { pattern, flags } => {
             // RE-2: create RegExp object at runtime
-            ops.push(Op::ConstString(format!("/{}/{}", pattern, flags)));
+            ops.push(Op::NewRegExp { pattern: pattern.clone(), flags: flags.clone() });
         }
         Expr::Template(parts) => {
             for p in parts {

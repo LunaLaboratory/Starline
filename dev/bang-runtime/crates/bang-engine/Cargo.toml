@@ -12,3 +12,4 @@ oxc_parser = "0"
 oxc_allocator = "0"
 oxc_span = "0"
 oxc_ast = "0"
+regress = { version = "0.10", features = ["utf16"] }

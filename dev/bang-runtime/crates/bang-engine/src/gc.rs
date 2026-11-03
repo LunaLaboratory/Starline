@@ -48,6 +48,9 @@ impl Value {
 pub enum Builtin {
     ConsoleLog,
     ArrayPush,
+    RegExpTest,
+    RegExpExec,
+    RegExpToString,
     ArrayPop,
     ArrayJoin,
     ArrayIndexOf,
@@ -233,6 +236,9 @@ impl Builtin {
             Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
             Builtin::ThrowTypeError => "ThrowTypeError",
+            Builtin::RegExpTest => "test",
+            Builtin::RegExpExec => "exec",
+            Builtin::RegExpToString => "toString",
         }
     }
 }
