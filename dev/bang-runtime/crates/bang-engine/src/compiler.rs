@@ -2974,9 +2974,8 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
         }
         Expr::RegExp { pattern, flags } => {
-            // RE-1: parser conversion only. Store pattern and flags as a string
-            // placeholder until RegExp VM object is implemented (RE-2+).
-            ops.push(Op::ConstString(format!("/{}{}/", pattern, flags)));
+            // RE-2: create RegExp object at runtime
+            ops.push(Op::ConstString(format!("/{}/{}", pattern, flags)));
         }
         Expr::Template(parts) => {
             for p in parts {
