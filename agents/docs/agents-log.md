@@ -2001,3 +2001,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Annex B: strict mode で block-scoped のみ、sloppy mode で hoisted + block binding。
 - 次: SM-7 (Strict/Sloppy Conformance)。
 
+
+## 2026/11/03/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**SM-7 完亁E+ Supervisor 統合検証**
+
+- ブランチ: fix/function-hoisting。
+- Agent A: Test262 Strict/Sloppy 再分類 (sm7-test262-inventory.md)。
+- Agent B: Strict Runtime semantic audit (sm7-strict-audit.md)。
+- Agent C: Sloppy/Annex B semantic audit (sm7-sloppy-annexb-audit.md)。
+- Agent D: Strict/Sloppy boundary regression tests 10件 (e741788c)。
+- Supervisor 統合検証: Test262 1131 pass / 104 fail / 485 skip (回帰なし)、Cargo 312 passed、Clippy 新規 warnings なし。
+- Strict/Sloppy Mode の基盤と意味論が確定。
+- 次: SM-6 (Annex B) または SM-8 (Conformance 最終検証)。
+
