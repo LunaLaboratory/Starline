@@ -2047,3 +2047,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: named captures (year/month)、numbered captures、unmatched -> undefined — 全 PASS。
 - 次: RE-4 (RegExp prototype + flags)。
 
+
+## 2026/11/04/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-4 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット ece0219a。
+- 実装: RegExp constructor + prototype + flags getters + source + toString。
+- 検証: cargo test 312 passed、Test262 1131 pass (回帰なし)、Clippy 新規 warnings なし。
+- テスト: new RegExp、test/exec/toString/lastIndex/global flag 全 PASS。
+- 次: RE-5 (Unicode 対応)。
+
