@@ -5595,6 +5595,40 @@ impl<H: Host> Vm<H> {
                         }
                         let mut res_fields = BTreeMap::new();
                         res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[mat.range().start..mat.range().end])));
+                        // Numbered captures
+                        let n_groups = mat.captures.len();
+                        for gi in 1..=n_groups {
+                            let key = gi.to_string();
+                            match mat.group(gi) {
+                                Some(range) => {
+                                    let val = String::from_utf16_lossy(&utf16[range.start..range.end]);
+                                    res_fields.insert(key, Value::StrHost(val));
+                                }
+                                None => {
+                                    res_fields.insert(key, Value::Undefined);
+                                }
+                            }
+                        }
+                        // Named groups
+                        let named: Vec<(String, Option<_>)> = mat.named_groups().map(|(name, range)| (name.to_string(), range)).collect();
+                        if !named.is_empty() {
+                            let mut groups_fields = BTreeMap::new();
+                            for (name, range) in &named {
+                                match range {
+                                    Some(r) => {
+                                        let val = String::from_utf16_lossy(&utf16[r.start..r.end]);
+                                        groups_fields.insert(name.clone(), Value::StrHost(val));
+                                    }
+                                    None => {
+                                        groups_fields.insert(name.clone(), Value::Undefined);
+                                    }
+                                }
+                            }
+                            let groups_obj = self.heap.alloc_obj(groups_fields);
+                            res_fields.insert("groups".to_string(), groups_obj);
+                        } else {
+                            res_fields.insert("groups".to_string(), Value::Undefined);
+                        }
                         res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
                         res_fields.insert("input".to_string(), Value::StrHost(s.clone()));
                         Ok(self.heap.alloc_obj(res_fields))
