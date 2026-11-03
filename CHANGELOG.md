@@ -1,6 +1,7 @@
 ﻿# CHANGELOG
 
 ## Unreleased
+- 2026/11/03: [regast](agents/list/regast.md)(v1) Bang! runtime RegExp syntax and Pattern AST design. Docs: agents/docs/re-regexp-ast-design.md. No engine source changes.
 - 2026/11/01: [agent-d](agents/list/agent-d.md)(v1) Bang! runtime Phase 10B design-only: Closure/GC/Performance for per-iteration environments. Docs: agents/docs/10b-agent-d-closure-gc.md. No engine source changes.
 - 2026/10/27: [yomogi](agents/list/yomogi.md)(v1) Bang! runtime Phase 6C design-only (class methods/accessors). Docs: agents/docs/class-6c-design.md, agents/docs/class-6c-test-plan.md (24+ cases). No engine source changes. Open questions in design §13.
 - 2026-10-26: [shiori](agents/list/shiori.md)(v1) Bang! runtime ClassExpression 螳溯｣・(Expr::Class variant, parser/compiler/name inference). 8 Test262 tests pass (try/for-of dstr fn-name-class). cargo test 182 green. Test262 1077 pass / 158 fail / 485 skip. clippy 14 warnings (no new).
@@ -271,3 +272,4 @@ not-09: add Notion formula engine research report
 ## 2026/11/03 (hanabi) - SM-6 Annex B research doc
 - Added agents/docs/sm6-annex-b-spec.md (Annex B Block FunctionDeclaration semantics). Docs only.
 - 2026/11/03: [Agent C](agents/list/agent-c.md) docs: BFH audit (agents/docs/sm6-bfh-audit.md). Read-only, no engine source changes.
+
