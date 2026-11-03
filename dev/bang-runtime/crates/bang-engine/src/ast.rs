@@ -220,6 +220,8 @@ pub enum StaticElement {
 pub enum Expr {
     Number(f64),
     String(String),
+    /// RegExp literal `/pattern/flags`
+    RegExp { pattern: String, flags: String },
     Bool(bool),
     Null,
     Identifier(String),
@@ -438,6 +440,6 @@ pub enum ObjectProp {
 #[derive(Debug, Clone, PartialEq)]
 pub enum TemplatePart {
     Str(String),
-    /// `${expr}`
+            /// `${expr}`
     Expr(Expr),
 }

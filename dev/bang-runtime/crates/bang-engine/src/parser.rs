@@ -1,7 +1,7 @@
 //! oxc_parser で構文解析し、Bang内部ASTへ変換する。
 
 use oxc_allocator::Allocator;
-use oxc_parser::Parser;
+use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
 use std::cell::Cell;
 
@@ -21,7 +21,7 @@ use crate::ast::{
 /// 文・式の変換器は JS と共通 (`convert_stmt` / `convert_expr` が TS 構文も扱う)。
 pub fn parse_ts(source: &str) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
+    let parsed = Parser::new(&allocator, source, SourceType::ts()).with_options(ParseOptions { parse_regular_expression: true, ..Default::default() }).parse();
     if !parsed.diagnostics.is_empty() {
         let msgs: Vec<String> = parsed.diagnostics.iter().map(|e| e.to_string()).collect();
         return Err(msgs.join("\n"));
@@ -418,7 +418,7 @@ fn convert_chain(c: &oxc_ast::ast::ChainElement) -> Result<Expr, String> {
 
 pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
+    let parsed = Parser::new(&allocator, source, SourceType::mjs()).with_options(ParseOptions { parse_regular_expression: true, ..Default::default() }).parse();
     if !parsed.diagnostics.is_empty() {
         let msgs: Vec<String> = parsed.diagnostics.iter().map(|e| e.to_string()).collect();
         return Err(msgs.join("\n"));
@@ -1341,6 +1341,11 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 parts.push(TemplatePart::Str(q.value.raw.to_string()));
             }
             Ok(Expr::Template(parts))
+        }
+        oxc_ast::ast::Expression::RegExpLiteral(rl) => {
+            let pattern = rl.regex.pattern.text.to_string();
+            let flags = rl.regex.flags.to_string();
+            Ok(Expr::RegExp { pattern, flags })
         }
         other => Err(format!("未対応の式: {other:?}")),
     }
