@@ -924,6 +924,17 @@ impl<H: Host> Vm<H> {
                 fields.insert("EPSILON".to_string(), Value::Number(f64::EPSILON));
             }
         }
+        // RegExp builtin
+        let regexp_proto = self.heap.alloc_obj(BTreeMap::new());
+        if let Some(p) = self.builtin_protos.get("Object").cloned() {
+            self.set_proto_field(&regexp_proto, p);
+        }
+        self.builtin_protos.insert("RegExp", regexp_proto.clone());
+        let mut regexp_obj = BTreeMap::new();
+        regexp_obj.insert("prototype".to_string(), regexp_proto);
+        regexp_obj.insert("__call".to_string(), Value::Builtin(Builtin::RegExpCtor));
+        let regexp_obj = self.heap.alloc_obj(regexp_obj);
+        self.globals.borrow_mut().bindings.insert("RegExp".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(regexp_obj), mutable: true });
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -3664,6 +3675,62 @@ impl<H: Host> Vm<H> {
                 Ok(Some(v))
             }
             // `Object(x)`: オブジェクトはそのまま、それ以外は新しい空オブジェクト。
+            Builtin::RegExpCtor => {
+                let pattern_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let flags_arg = args.get(1).cloned();
+                let (pattern_str, flags_str) = if let Value::Obj(i) = &pattern_arg {
+                    let src = self.heap.get_obj(&pattern_arg).and_then(|m| m.get("source")).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                    let fl = if let Some(f) = &flags_arg {
+                        self.to_js_string(f).unwrap_or_default()
+                    } else {
+                        self.heap.get_obj(&pattern_arg).and_then(|m| m.get("flags")).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default()
+                    };
+                    (src, fl)
+                } else {
+                    let p = if matches!(pattern_arg, Value::Undefined) { "".to_string() } else { self.to_js_string(&pattern_arg).unwrap_or_default() };
+                    let f = flags_arg.map(|v| self.to_js_string(&v).unwrap_or_default()).unwrap_or_default();
+                    (p, f)
+                };
+                // Validate flags
+                let mut seen = std::collections::HashSet::new();
+                for c in flags_str.chars() {
+                    if "dgimsuvy".contains(c) {
+                        if !seen.insert(c) {
+                            self.throw_error("SyntaxError", "Duplicate flag")?;
+                            return Ok(None);
+                        }
+                    } else {
+                        self.throw_error("SyntaxError", &format!("Invalid flag '{}'", c))?;
+                        return Ok(None);
+                    }
+                }
+                if flags_str.contains('u') && flags_str.contains('v') {
+                    self.throw_error("SyntaxError", "Cannot use both u and v flags")?;
+                    return Ok(None);
+                }
+                // Compile regex
+                let regex = regress::Regex::with_flags(&pattern_str, flags_str.as_str()).ok();
+                // Create RegExp object
+                let mut fields = BTreeMap::new();
+                fields.insert("source".to_string(), Value::StrHost(pattern_str.clone()));
+                fields.insert("flags".to_string(), Value::StrHost(flags_str.clone()));
+                fields.insert("lastIndex".to_string(), Value::Number(0.0));
+                let obj = self.heap.alloc_obj(fields);
+                if let Value::Obj(idx) = &obj {
+                    if let Some(re) = regex {
+                        self.reg_exp_data.insert(*idx, re);
+                    }
+                }
+                // Set prototype
+                if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
+                    if let Value::Obj(i) = &obj {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) {
+                            c.insert("__proto__".to_string(), proto);
+                        }
+                    }
+                }
+                Ok(Some(obj))
+            }
             Builtin::ObjectCtor => {
                 let v = match args.first() {
                     Some(x @ (Value::Obj(_) | Value::Arr(_) | Value::Func(_))) => x.clone(),

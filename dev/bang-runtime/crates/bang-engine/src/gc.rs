@@ -48,6 +48,7 @@ impl Value {
 pub enum Builtin {
     ConsoleLog,
     ArrayPush,
+    RegExpCtor,
     RegExpTest,
     RegExpExec,
     RegExpToString,
@@ -172,6 +173,10 @@ impl Builtin {
             Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
             Builtin::ThrowTypeError => "function",
+            Builtin::RegExpCtor => "RegExp",
+            Builtin::RegExpTest => "test",
+            Builtin::RegExpExec => "exec",
+            Builtin::RegExpToString => "toString",
             _ => "math",
         }
     }
@@ -239,6 +244,7 @@ impl Builtin {
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
+            Builtin::RegExpCtor => "RegExp",
         }
     }
 }
