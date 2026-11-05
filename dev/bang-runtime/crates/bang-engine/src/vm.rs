@@ -586,6 +586,7 @@ pub struct Vm<H: Host> {
     heap: Heap,
     globals: Env,
     reg_exp_data: std::collections::HashMap<u32, regress::Regex>,
+    reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
     stack: Vec<Value>,
     frames: Vec<Frame>,
     /// for-in / for-of の反復子スタック。
@@ -646,6 +647,7 @@ impl<H: Host> Vm<H> {
             heap: Heap::new(),
             globals: new_env(),
             reg_exp_data: std::collections::HashMap::new(),
+            reg_exp_indices_groups: std::collections::HashMap::new(),
             stack: Vec::new(),
             frames: Vec::new(),
             forin: Vec::new(),
@@ -2728,7 +2730,19 @@ impl<H: Host> Vm<H> {
                     "test" => return Ok(Value::Method(Builtin::RegExpTest, Box::new(obj.clone()))),
                     "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
                     "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
+                    "hasIndices" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('d')));
+                    }
                     _ => {}
+                }
+            }
+        }
+        // RegExp indices array: support .groups property
+        if let Value::Arr(i) = obj {
+            if let Some(g) = self.reg_exp_indices_groups.get(i).cloned() {
+                if name == "groups" {
+                    return Ok(g);
                 }
             }
         }
@@ -5698,7 +5712,48 @@ impl<H: Host> Vm<H> {
                         }
                         res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
                         res_fields.insert("input".to_string(), Value::StrHost(s.clone()));
-                        Ok(self.heap.alloc_obj(res_fields))
+                        // Match indices (if /d flag)
+                        let has_indices = flags.contains('d');
+                        if has_indices {
+                            // Build indices as an array (for numeric access) plus groups.
+                            // Since arrays can't hold extra props, store groups in side table.
+                            let mut idx_arr = Vec::new();
+                            let pair = self.heap.alloc_arr(vec![Value::Number(mat.range().start as f64), Value::Number(mat.range().end as f64)]);
+                            idx_arr.push(pair);
+                            for gi in 1..=mat.captures.len() {
+                                match mat.group(gi) {
+                                    Some(range) => {
+                                        let pair = self.heap.alloc_arr(vec![Value::Number(range.start as f64), Value::Number(range.end as f64)]);
+                                        idx_arr.push(pair);
+                                    }
+                                    None => {
+                                        idx_arr.push(Value::Undefined);
+                                    }
+                                }
+                            }
+                            let indices_arr = self.heap.alloc_arr(idx_arr);
+                            // Store groups in side table keyed by indices array index
+                            if !named.is_empty() {
+                                let mut gfields = BTreeMap::new();
+                                for (name, range) in &named {
+                                    match range {
+                                        Some(r) => {
+                                            let pair = self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)]);
+                                            gfields.insert(name.clone(), pair);
+                                        }
+                                        None => {
+                                            gfields.insert(name.clone(), Value::Undefined);
+                                        }
+                                    }
+                                }
+                                let gobj = self.heap.alloc_obj(gfields);
+                                if let Value::Arr(ai) = &indices_arr {
+                                    self.reg_exp_indices_groups.insert(*ai, gobj);
+                                }
+                            }
+                            res_fields.insert("indices".to_string(), indices_arr);
+                        }
+Ok(self.heap.alloc_obj(res_fields))
                     } else {
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
