@@ -2058,3 +2058,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: new RegExp、test/exec/toString/lastIndex/global flag 全 PASS。
 - 次: RE-5 (Unicode 対応)。
 
+
+## 2026/11/04/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-6 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット 0c2512de。
+- 実装: RegExp Match Indices (/d flag, hasIndices, match.indices, groups)。
+- 検証: cargo test 312 passed、Test262 1131 pass (回帰なし)、Clippy 新規 warnings なし。
+- テスト: hasIndices=true、indices[0]=[1,3]、groups.x=[1,3] 全 PASS。
+
