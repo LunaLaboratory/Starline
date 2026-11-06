@@ -2852,6 +2852,7 @@ impl<H: Host> Vm<H> {
                     "trim" => Ok(Value::Method(Builtin::StrTrim, Box::new(obj.clone()))),
                     "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
                     "match" => Ok(Value::Method(Builtin::StrMatch, Box::new(obj.clone()))),
+                    "matchAll" => Ok(Value::Method(Builtin::StrMatchAll, Box::new(obj.clone()))),
                     "search" => Ok(Value::Method(Builtin::StrSearch, Box::new(obj.clone()))),
                     "replace" => Ok(Value::Method(Builtin::StrReplace, Box::new(obj.clone()))),
                     // 未知の文字列プロパティは undefined (JS と同じ)。
@@ -6193,6 +6194,76 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
                 result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
                 Ok(Value::StrHost(result))
+            }
+
+            Builtin::StrMatchAll => {
+                let input = self.to_js_string(&recv).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                // Symbol.matchAll dispatch
+                if let Value::Obj(idx) = &arg {
+                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.matchAll)")).cloned();
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
+                        }
+                    }
+                }
+                let is_regexp = if let Value::Obj(idx) = &arg { self.reg_exp_data.contains_key(idx) } else { false };
+                if !is_regexp {
+                    return Err("matchAll requires a RegExp with global flag".into());
+                }
+                let flags = self.heap.get_obj(&arg).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                if !flags.contains('g') {
+                    return Err("matchAll requires global flag".into());
+                }
+                if let Value::Obj(idx) = &arg {
+                    if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                }
+                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let mut results = Vec::new();
+                let mut pos = 0usize;
+                loop {
+                    let regex = if let Value::Obj(i) = &arg { self.reg_exp_data.get(i).cloned() } else { None };
+                    let last_index = if let Value::Obj(_) = &arg {
+                        self.heap.get_obj(&arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0)
+                    } else { 0 };
+                    let start_search = last_index.max(pos);
+                    if let Some(re) = &regex {
+                        match re.find_from_utf16(&utf16, start_search).next() {
+                            Some(mat) => {
+                                let s = mat.range().start;
+                                let e = mat.range().end;
+                                let mut res_fields = BTreeMap::new();
+                                res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
+                                let n_groups = mat.captures.len();
+                                for gi in 1..=n_groups {
+                                    match mat.group(gi) {
+                                        Some(r) => res_fields.insert(gi.to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
+                                        None => res_fields.insert(gi.to_string(), Value::Undefined),
+                                    };
+                                }
+                                res_fields.insert("index".to_string(), Value::Number(s as f64));
+                                res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
+                                results.push(self.heap.alloc_obj(res_fields));
+                                if let Value::Obj(i) = &arg {
+                                    if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
+                                }
+                                if e == s {
+                                    if pos >= utf16.len() { break; }
+                                    pos = s + 1;
+                                } else {
+                                    pos = e;
+                                }
+                                if pos > utf16.len() { break; }
+                            }
+                            None => break,
+                        }
+                    } else { break; }
+                }
+                if let Value::Obj(idx) = &arg {
+                    if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                }
+                Ok(self.heap.alloc_arr(results))
             }
 
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
