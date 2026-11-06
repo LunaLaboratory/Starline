@@ -2079,3 +2079,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 主要 gap: String.prototype integration, property descriptors, harness limitations。
 - 次: String.prototype.match/replace/search/split + property descriptors。
 
+
+## 2026/11/06/(utc+9)/00/00/00 [akari](agents/list/akari.md)(v1)
+
+**RE-8B 完亁E**
+
+- ブランチ: fix/function-hoisting。コミット c886537d。
+- String.prototype.match/search with RegExp support。
+- Cargo test 275 pass / Clippy clean (warnings pre-existing)。
+- 次: RE-8E (replace) / RE-8F (split)。
+
