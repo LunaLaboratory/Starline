@@ -5963,6 +5963,15 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::StrMatch => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                // Symbol.match dispatch for custom RegExp-like objects
+                if let Value::Obj(idx) = &arg {
+                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.match)")).cloned();
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
+                        }
+                    }
+                }
                 let is_regexp = if let Value::Obj(idx) = &arg { self.reg_exp_data.contains_key(idx) } else { false };
                 if is_regexp {
                     let flags = self.heap.get_obj(&arg).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
