@@ -958,9 +958,15 @@ impl<H: Host> Vm<H> {
         let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("source".to_string()), true, src_getter, false, true);
         let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("flags".to_string()), true, flags_getter, false, true);
         let mut regexp_obj = BTreeMap::new();
-        regexp_obj.insert("prototype".to_string(), regexp_proto);
+        regexp_obj.insert("prototype".to_string(), regexp_proto.clone());
         regexp_obj.insert("__call".to_string(), Value::Builtin(Builtin::RegExpCtor));
+        regexp_obj.insert("length".to_string(), Value::Number(2.0));
         let regexp_obj = self.heap.alloc_obj(regexp_obj);
+        if let Value::Obj(pi) = &regexp_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                cell.insert("constructor".to_string(), regexp_obj.clone());
+            }
+        }
         self.globals.borrow_mut().bindings.insert("RegExp".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(regexp_obj), mutable: true });
     }
 
@@ -5224,7 +5230,17 @@ impl<H: Host> Vm<H> {
                     Some(value) => {
                         let mut m = std::collections::BTreeMap::new();
                         m.insert("value".to_string(), value);
-                        m.insert("writable".to_string(), Value::Bool(true));
+                        // RegExp.prototype property: writable=false, enumerable=false, configurable=false
+                        let is_re_proto_prop = match target {
+                            Value::Obj(i) => {
+                                // check if this is the RegExp constructor object
+                                let is_re_ctor = self.globals.borrow().bindings.get("RegExp").and_then(|b| match &b.state { BindingState::Initialized(Value::Obj(idx)) => Some(*idx == *i), _ => None }).unwrap_or(false);
+                                is_re_ctor && key_str == "prototype"
+                            }
+                            _ => false,
+                        };
+                        let writable = !is_re_proto_prop;
+                        m.insert("writable".to_string(), Value::Bool(writable));
                         // RegExp lastIndex is non-enumerable
                         let is_re_lastindex = match target {
                             Value::Obj(i) => self.reg_exp_data.contains_key(i) && key_str == "lastIndex",
@@ -5235,9 +5251,24 @@ impl<H: Host> Vm<H> {
                                 && (key_str == "exec" || key_str == "test" || key_str == "toString"),
                             _ => false,
                         };
-                        m.insert("enumerable".to_string(), Value::Bool(!is_re_lastindex && !is_re_proto_method));
+                        let is_re_proto_itself = match target {
+                            Value::Obj(i) => self.builtin_protos.get("RegExp").map(|p| if let Value::Obj(pi)=p { *pi == *i } else { false }).unwrap_or(false),
+                            _ => false,
+                        };
+                        let is_re_ctor_proto_prop = match target {
+                            Value::Obj(i) => {
+                                let is_re_ctor = self.globals.borrow().bindings.get("RegExp").and_then(|b| match &b.state { BindingState::Initialized(Value::Obj(idx)) => Some(*idx == *i), _ => None }).unwrap_or(false);
+                                is_re_ctor && key_str == "prototype"
+                            }
+                            _ => false,
+                        };
+                        let enumerable = !(is_re_lastindex || is_re_proto_method || is_re_proto_itself || is_re_ctor_proto_prop || (is_re_proto_itself && key_str == "constructor"));
+                        // constructor on RegExp.prototype: enumerable=false
+                        let is_ctor_on_proto = is_re_proto_itself && key_str == "constructor";
+                        let final_enumerable = !(is_re_lastindex || is_re_proto_method || is_re_proto_itself || is_re_ctor_proto_prop || is_ctor_on_proto);
+                        m.insert("enumerable".to_string(), Value::Bool(final_enumerable));
                         let ti = match target { Value::Obj(i) => *i, _ => 0 };
-                        let cfg = if is_re_lastindex { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
+                        let cfg = if is_re_lastindex || is_re_ctor_proto_prop { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
                         m.insert("configurable".to_string(), Value::Bool(cfg));
                         self.heap.alloc_obj(m)
                     }
