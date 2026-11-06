@@ -5117,6 +5117,17 @@ impl<H: Host> Vm<H> {
                     m.insert("configurable".to_string(), Value::Bool(acc.configurable));
                     return Ok(Some(self.heap.alloc_obj(m)));
                 }
+                // RegExp source/flags are accessor-like descriptors
+                if let Value::Obj(i) = target {
+                    if self.reg_exp_data.contains_key(i) && (key_str == "source" || key_str == "flags") {
+                        let mut m = std::collections::BTreeMap::new();
+                        m.insert("get".to_string(), Value::Undefined);
+                        m.insert("set".to_string(), Value::Undefined);
+                        m.insert("enumerable".to_string(), Value::Bool(false));
+                        m.insert("configurable".to_string(), Value::Bool(true));
+                        return Ok(Some(self.heap.alloc_obj(m)));
+                    }
+                }
                 match self
                     .heap
                     .get_obj(target)
