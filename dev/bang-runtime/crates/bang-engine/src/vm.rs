@@ -941,6 +941,16 @@ impl<H: Host> Vm<H> {
         self.builtin_protos.insert("RegExp", regexp_proto.clone());
         if let Value::Obj(pi) = &regexp_proto {
             self.regexp_prototype = Some(*pi);
+            // Register RegExp.prototype methods
+            // Insert methods into the proto object's fields
+            let exec_fn = Value::Builtin(Builtin::RegExpExec);
+            let test_fn = Value::Builtin(Builtin::RegExpTest);
+            let tostr_fn = Value::Builtin(Builtin::RegExpToString);
+            if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                cell.insert("exec".to_string(), exec_fn);
+                cell.insert("test".to_string(), test_fn);
+                cell.insert("toString".to_string(), tostr_fn);
+            }
         }
         // Register source/flags accessors on RegExp.prototype
         let src_getter = Value::Builtin(Builtin::RegExpGetSource);
@@ -5220,7 +5230,12 @@ impl<H: Host> Vm<H> {
                             Value::Obj(i) => self.reg_exp_data.contains_key(i) && key_str == "lastIndex",
                             _ => false,
                         };
-                        m.insert("enumerable".to_string(), Value::Bool(!is_re_lastindex));
+                        let is_re_proto_method = match target {
+                            Value::Obj(i) => self.builtin_protos.get("RegExp").map(|p| if let Value::Obj(pi)=p { *pi == *i } else { false }).unwrap_or(false)
+                                && (key_str == "exec" || key_str == "test" || key_str == "toString"),
+                            _ => false,
+                        };
+                        m.insert("enumerable".to_string(), Value::Bool(!is_re_lastindex && !is_re_proto_method));
                         let ti = match target { Value::Obj(i) => *i, _ => 0 };
                         let cfg = if is_re_lastindex { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
                         m.insert("configurable".to_string(), Value::Bool(cfg));
