@@ -5558,22 +5558,135 @@ impl<H: Host> Vm<H> {
                 let s = self.heap.get_str(&recv).unwrap_or("").trim().to_string();
                 Ok(Value::StrHost(s))
             }
-            Builtin::StrSplit => {
-                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
-                let sep = args
-                    .first()
-                    .map(|a| self.to_js_string(a))
-                    .transpose()?
-                    .unwrap_or_default();
-                let parts: Vec<Value> = if sep.is_empty() {
-                    s.chars().map(|c| Value::StrHost(c.to_string())).collect()
-                } else {
-                    s.split(sep.as_str())
-                        .map(|p| Value::StrHost(p.to_string()))
-                        .collect()
+                                    Builtin::StrSplit => {
+                let input = self.to_js_string(&recv).unwrap_or_default();
+                let sep_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let limit_arg = args.get(1).cloned();
+                let is_regexp = if let Value::Obj(idx) = &sep_arg { self.reg_exp_data.contains_key(idx) } else { false };
+
+                let limit: Option<usize> = match limit_arg {
+                    None => None,
+                    Some(v) => {
+                        let n = match v {
+                            Value::Number(x) => x,
+                            _ => self.to_js_string(&v).ok().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0),
+                        };
+                        if n.is_nan() { Some(usize::MAX) } else {
+                            let u = n as i64;
+                            if u < 0 { Some(0) } else { Some(u as usize) }
+                        }
+                    }
                 };
-                Ok(self.heap.alloc_arr(parts))
+
+                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let mut result: Vec<Value> = Vec::new();
+
+                if sep_arg == Value::Undefined {
+                    result.push(Value::StrHost(input.clone()));
+                } else if is_regexp {
+                    if let Value::Obj(idx) = &sep_arg {
+                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                    // check if first match is empty
+                    let first_empty = if let Value::Obj(i) = &sep_arg {
+                        self.reg_exp_data.get(i).and_then(|re| re.find_from_utf16(&utf16, 0).next()).map(|m| m.range().start == m.range().end).unwrap_or(false)
+                    } else { false };
+
+                    if first_empty {
+                        for c in input.chars() {
+                            if result.len() >= limit.unwrap_or(usize::MAX) { break; }
+                            result.push(Value::StrHost(c.to_string()));
+                        }
+                        if result.is_empty() { result.push(Value::StrHost(input.clone())); }
+                    } else {
+                        let mut pos = 0usize;
+                        let mut last_end = 0usize;
+                        loop {
+                            if result.len() >= limit.unwrap_or(usize::MAX) { break; }
+                            let regex = if let Value::Obj(i) = &sep_arg { self.reg_exp_data.get(i).cloned() } else { None };
+                            let last_index = if let Value::Obj(_) = &sep_arg {
+                                self.heap.get_obj(&sep_arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n), _ => None }).unwrap_or(0.0) as usize
+                            } else { 0 };
+                            let start_search = last_index.max(pos);
+                            let mat_opt = regex.as_ref().and_then(|re| re.find_from_utf16(&utf16, start_search).next());
+                            match mat_opt {
+                                Some(mat) => {
+                                    let s = mat.range().start;
+                                    let e = mat.range().end;
+                                    if result.len() < limit.unwrap_or(usize::MAX) {
+                                        result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..s])));
+                                    }
+                                    let n_groups = mat.captures.len();
+                                    for gi in 1..=n_groups {
+                                        if result.len() >= limit.unwrap_or(usize::MAX) { break; }
+                                        match mat.group(gi) {
+                                            Some(r) => result.push(Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
+                                            None => result.push(Value::Undefined),
+                                        }
+                                    }
+                                    last_end = e;
+                                    if let Value::Obj(i) = &sep_arg {
+                                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
+                                    }
+                                    if e == s {
+                                        if pos >= utf16.len() { break; }
+                                        pos = s + 1;
+                                    } else {
+                                        pos = e;
+                                    }
+                                    if pos >= utf16.len() && last_end >= utf16.len() {
+                                        break;
+                                    }
+                                }
+                                None => {
+                                    if result.len() < limit.unwrap_or(usize::MAX) {
+                                        result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..])));
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if let Value::Obj(idx) = &sep_arg {
+                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                } else {
+                    let sep = self.to_js_string(&sep_arg).unwrap_or_default();
+                    if sep.is_empty() {
+                        for c in input.chars() {
+                            if result.len() >= limit.unwrap_or(usize::MAX) { break; }
+                            result.push(Value::StrHost(c.to_string()));
+                        }
+                    } else {
+                        let mut start = 0usize;
+                        let mut positions = Vec::new();
+                        let mut search_from = 0;
+                        while let Some(p) = input[search_from..].find(&sep) {
+                            let abs = search_from + p;
+                            positions.push(abs);
+                            search_from = abs + sep.len();
+                            if search_from > input.len() { break; }
+                        }
+                        for p in &positions {
+                            if result.len() >= limit.unwrap_or(usize::MAX) { break; }
+                            result.push(Value::StrHost(input[start..*p].to_string()));
+                            start = *p + sep.len();
+                        }
+                        if result.len() < limit.unwrap_or(usize::MAX) {
+                            result.push(Value::StrHost(input[start..].to_string()));
+                        }
+                    }
+                }
+
+                if let Some(lim) = limit {
+                    if result.len() > lim { result.truncate(lim); }
+                }
+                if result.is_empty() {
+                    result.push(Value::StrHost(input.clone()));
+                }
+                Ok(self.heap.alloc_arr(result))
             }
+
             Builtin::ArrayIndexOf => {
                 let items = self.heap.as_array(&recv).unwrap_or_default();
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
