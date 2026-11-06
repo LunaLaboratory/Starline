@@ -56,6 +56,8 @@ pub enum Builtin {
     RegExpTest,
     RegExpExec,
     RegExpToString,
+    RegExpGetSource,
+    RegExpGetFlags,
     ArrayPop,
     ArrayJoin,
     ArrayIndexOf,
@@ -134,7 +136,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags)
     }
 
     pub fn module(&self) -> &'static str {
@@ -184,6 +186,8 @@ impl Builtin {
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
+            Builtin::RegExpGetSource => "get source",
+            Builtin::RegExpGetFlags => "get flags",
             _ => "math",
         }
     }
@@ -256,6 +260,8 @@ impl Builtin {
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
+            Builtin::RegExpGetSource => "get source",
+            Builtin::RegExpGetFlags => "get flags",
             Builtin::RegExpCtor => "RegExp",
         }
     }

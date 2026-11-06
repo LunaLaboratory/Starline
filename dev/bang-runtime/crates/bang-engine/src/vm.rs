@@ -586,6 +586,7 @@ pub struct Vm<H: Host> {
     heap: Heap,
     globals: Env,
     reg_exp_data: std::collections::HashMap<u32, regress::Regex>,
+    reg_exp_meta: std::collections::HashMap<u32, (String, String)>,
     proto_table: std::collections::HashMap<u32, Option<u32>>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
@@ -651,6 +652,8 @@ impl<H: Host> Vm<H> {
             reg_exp_data: std::collections::HashMap::new(),
             proto_table: std::collections::HashMap::new(),
             regexp_prototype: None,
+            reg_exp_meta: std::collections::HashMap::new(),
+            
             reg_exp_indices_groups: std::collections::HashMap::new(),
             stack: Vec::new(),
             frames: Vec::new(),
@@ -936,6 +939,14 @@ impl<H: Host> Vm<H> {
             self.set_proto_field(&regexp_proto, p);
         }
         self.builtin_protos.insert("RegExp", regexp_proto.clone());
+        if let Value::Obj(pi) = &regexp_proto {
+            self.regexp_prototype = Some(*pi);
+        }
+        // Register source/flags accessors on RegExp.prototype
+        let src_getter = Value::Builtin(Builtin::RegExpGetSource);
+        let flags_getter = Value::Builtin(Builtin::RegExpGetFlags);
+        let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("source".to_string()), true, src_getter, false, true);
+        let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("flags".to_string()), true, flags_getter, false, true);
         let mut regexp_obj = BTreeMap::new();
         regexp_obj.insert("prototype".to_string(), regexp_proto);
         regexp_obj.insert("__call".to_string(), Value::Builtin(Builtin::RegExpCtor));
@@ -1229,25 +1240,19 @@ impl<H: Host> Vm<H> {
                 Op::NewRegExp { pattern, flags } => {
                     let regex = regress::Regex::with_flags(pattern.as_str(), flags.as_str()).ok();
                     let mut fields = BTreeMap::new();
-                    fields.insert("source".to_string(), Value::StrHost(pattern.clone()));
-                    fields.insert("flags".to_string(), Value::StrHost(flags.clone()));
                     fields.insert("lastIndex".to_string(), Value::Number(0.0));
+                    if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
+                        fields.insert("__proto__".to_string(), proto);
+                    }
+                    if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
+                        fields.insert("__proto__".to_string(), proto);
+                    }
                     let obj = self.heap.alloc_obj(fields);
                     if let Value::Obj(idx) = &obj {
                         if let Some(re) = regex {
                             self.reg_exp_data.insert(*idx, re);
                         }
-                        // Create RegExp.prototype lazily
-                        if self.regexp_prototype.is_none() {
-                            let proto_fields = std::collections::BTreeMap::new();
-                            let proto_obj = self.heap.alloc_obj(proto_fields);
-                            if let Value::Obj(pi) = &proto_obj {
-                                self.regexp_prototype = Some(*pi);
-                            }
-                        }
-                        if let Some(pi) = self.regexp_prototype {
-                            self.set_proto(*idx, Some(pi));
-                        }
+                        self.reg_exp_meta.insert(*idx, (pattern.clone(), flags.clone()));
                     }
                     self.stack.push(obj);
                 }
@@ -2746,40 +2751,39 @@ impl<H: Host> Vm<H> {
                     "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
                     "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
                     "global" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('g')));
                     }
                     "ignoreCase" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('i')));
                     }
                     "multiline" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('m')));
                     }
                     "dotAll" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('s')));
                     }
                     "unicode" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('u') || flags.contains('v')));
                     }
                     "sticky" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('y')));
                     }
                     "hasIndices" => {
-                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('d')));
-                    }
-                    "source" => {
-                        let src = self.heap.get_obj(obj).and_then(|m| m.get("source")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
-                        return Ok(Value::StrHost(src));
-                    }
-                    "flags" => {
-                        let f = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
-                        return Ok(Value::StrHost(f));
                     }
                     _ => {}
                 }
@@ -2868,27 +2872,30 @@ impl<H: Host> Vm<H> {
                 if let Some(v) = fields.get(&name) {
                     return Ok(v.clone());
                 }
-                // Prototype chain lookup (RE-9B1)
+                // Prototype chain lookup via __proto__ field
                 {
-                    let mut cur = self.get_proto(match obj { Value::Obj(i) => *i, _ => 0 });
+                    let mut cur = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned());
                     let mut visited = std::collections::HashSet::new();
-                    let orig_idx = match obj { Value::Obj(i) => *i, _ => 0 };
-                    while let Some(Some(pi)) = cur {
-                        if !visited.insert(pi) { break; } // cycle guard
-                        // check accessors on prototype
-                        if let Some(acc) = self.heap.get_accessors(&Value::Obj(pi)).and_then(|m| m.get(&name).cloned()) {
-                            if let Some(get_fn) = acc.get {
-                                return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
+                    while let Some(p) = cur {
+                        if let Value::Obj(pi) = &p {
+                            if !visited.insert(*pi) { break; } // cycle guard
+                            // check accessors on prototype
+                            if let Some(acc) = self.heap.get_accessors(&p).and_then(|m| m.get(&name).cloned()) {
+                                if let Some(get_fn) = acc.get {
+                                    return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
+                                }
+                                return Ok(Value::Undefined);
                             }
-                            return Ok(Value::Undefined);
-                        }
-                        // check fields on prototype
-                        if let Some(proto_fields) = self.heap.get_obj(&Value::Obj(pi)) {
-                            if let Some(v) = proto_fields.get(&name) {
-                                return Ok(v.clone());
+                            // check fields on prototype
+                            if let Some(proto_fields) = self.heap.get_obj(&p) {
+                                if let Some(v) = proto_fields.get(&name) {
+                                    return Ok(v.clone());
+                                }
                             }
+                            cur = self.heap.get_obj(&p).and_then(|m| m.get("__proto__").cloned());
+                        } else {
+                            break;
                         }
-                        cur = self.get_proto(pi);
                     }
                 }
                 // プロトタイプ連鎖をたどる。
@@ -3811,6 +3818,7 @@ impl<H: Host> Vm<H> {
                     if let Some(re) = regex {
                         self.reg_exp_data.insert(*idx, re);
                     }
+                    self.reg_exp_meta.insert(*idx, (pattern_str.clone(), flags_str.clone()));
                 }
                 // Set prototype
                 if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
@@ -6350,6 +6358,31 @@ Ok(self.heap.alloc_obj(res_fields))
                     if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                 }
                 Ok(self.heap.alloc_arr(results))
+            }
+
+            Builtin::RegExpGetSource => {
+                let is_proto = self.regexp_prototype.map(|pi| match &recv { Value::Obj(i) => *i == pi, _ => false }).unwrap_or(false);
+                if is_proto {
+                    return Ok(Value::StrHost("(?:)".to_string()));
+                }
+                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("TypeError: source getter requires RegExp".into()) };
+                if !self.reg_exp_data.contains_key(&idx) {
+                    return Err("TypeError: source getter requires RegExp".into());
+                }
+                let src = self.reg_exp_meta.get(&idx).map(|m| m.0.clone()).unwrap_or_default();
+                Ok(Value::StrHost(src))
+            }
+            Builtin::RegExpGetFlags => {
+                let is_proto = self.regexp_prototype.map(|pi| match &recv { Value::Obj(i) => *i == pi, _ => false }).unwrap_or(false);
+                if is_proto {
+                    return Ok(Value::StrHost("".to_string()));
+                }
+                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("TypeError: flags getter requires RegExp".into()) };
+                if !self.reg_exp_data.contains_key(&idx) {
+                    return Err("TypeError: flags getter requires RegExp".into());
+                }
+                let f = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+                Ok(Value::StrHost(f))
             }
 
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
