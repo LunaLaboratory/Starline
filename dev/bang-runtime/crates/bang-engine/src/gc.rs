@@ -48,6 +48,8 @@ impl Value {
 pub enum Builtin {
     ConsoleLog,
     ArrayPush,
+    StrMatch,
+    StrSearch,
     RegExpCtor,
     RegExpTest,
     RegExpExec,
@@ -148,7 +150,9 @@ impl Builtin {
             | Builtin::StrCharAt
             | Builtin::StrIncludes
             | Builtin::StrTrim
-            | Builtin::StrSplit => "string",
+            | Builtin::StrSplit
+            | Builtin::StrMatch
+            | Builtin::StrSearch => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
             Builtin::ProcessExit => "process",
             Builtin::GeneratorNext | Builtin::GeneratorReturn | Builtin::GeneratorThrow => "generator",
@@ -197,6 +201,8 @@ impl Builtin {
             Builtin::StrIncludes => "includes",
             Builtin::StrTrim => "trim",
             Builtin::StrSplit => "split",
+            Builtin::StrMatch => "match",
+            Builtin::StrSearch => "search",
             Builtin::FsReadFile => "readFile",
             Builtin::FsWriteFile => "writeFile",
             Builtin::ProcessExit => "exit",
