@@ -5126,9 +5126,14 @@ impl<H: Host> Vm<H> {
                         let mut m = std::collections::BTreeMap::new();
                         m.insert("value".to_string(), value);
                         m.insert("writable".to_string(), Value::Bool(true));
-                        m.insert("enumerable".to_string(), Value::Bool(true));
+                        // RegExp lastIndex is non-enumerable
+                        let is_re_lastindex = match target {
+                            Value::Obj(i) => self.reg_exp_data.contains_key(i) && key_str == "lastIndex",
+                            _ => false,
+                        };
+                        m.insert("enumerable".to_string(), Value::Bool(!is_re_lastindex));
                         let ti = match target { Value::Obj(i) => *i, _ => 0 };
-                        let cfg = !self.nonconfigurable_props.contains(&(ti, key_str.clone()));
+                        let cfg = if is_re_lastindex { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
                         m.insert("configurable".to_string(), Value::Bool(cfg));
                         self.heap.alloc_obj(m)
                     }
