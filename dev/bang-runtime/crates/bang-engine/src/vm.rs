@@ -586,6 +586,8 @@ pub struct Vm<H: Host> {
     heap: Heap,
     globals: Env,
     reg_exp_data: std::collections::HashMap<u32, regress::Regex>,
+    proto_table: std::collections::HashMap<u32, Option<u32>>,
+    regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
     stack: Vec<Value>,
     frames: Vec<Frame>,
@@ -647,6 +649,8 @@ impl<H: Host> Vm<H> {
             heap: Heap::new(),
             globals: new_env(),
             reg_exp_data: std::collections::HashMap::new(),
+            proto_table: std::collections::HashMap::new(),
+            regexp_prototype: None,
             reg_exp_indices_groups: std::collections::HashMap::new(),
             stack: Vec::new(),
             frames: Vec::new(),
@@ -1232,6 +1236,17 @@ impl<H: Host> Vm<H> {
                     if let Value::Obj(idx) = &obj {
                         if let Some(re) = regex {
                             self.reg_exp_data.insert(*idx, re);
+                        }
+                        // Create RegExp.prototype lazily
+                        if self.regexp_prototype.is_none() {
+                            let proto_fields = std::collections::BTreeMap::new();
+                            let proto_obj = self.heap.alloc_obj(proto_fields);
+                            if let Value::Obj(pi) = &proto_obj {
+                                self.regexp_prototype = Some(*pi);
+                            }
+                        }
+                        if let Some(pi) = self.regexp_prototype {
+                            self.set_proto(*idx, Some(pi));
                         }
                     }
                     self.stack.push(obj);
@@ -2852,6 +2867,29 @@ impl<H: Host> Vm<H> {
                 }
                 if let Some(v) = fields.get(&name) {
                     return Ok(v.clone());
+                }
+                // Prototype chain lookup (RE-9B1)
+                {
+                    let mut cur = self.get_proto(match obj { Value::Obj(i) => *i, _ => 0 });
+                    let mut visited = std::collections::HashSet::new();
+                    let orig_idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                    while let Some(Some(pi)) = cur {
+                        if !visited.insert(pi) { break; } // cycle guard
+                        // check accessors on prototype
+                        if let Some(acc) = self.heap.get_accessors(&Value::Obj(pi)).and_then(|m| m.get(&name).cloned()) {
+                            if let Some(get_fn) = acc.get {
+                                return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
+                            }
+                            return Ok(Value::Undefined);
+                        }
+                        // check fields on prototype
+                        if let Some(proto_fields) = self.heap.get_obj(&Value::Obj(pi)) {
+                            if let Some(v) = proto_fields.get(&name) {
+                                return Ok(v.clone());
+                            }
+                        }
+                        cur = self.get_proto(pi);
+                    }
                 }
                 // プロトタイプ連鎖をたどる。
                 if let Some(p) = fields.get("__proto__").cloned() {
@@ -6828,6 +6866,12 @@ Ok(self.heap.alloc_obj(res_fields))
         }
     }
 
+    fn set_proto(&mut self, obj_idx: u32, proto_idx: Option<u32>) {
+        self.proto_table.insert(obj_idx, proto_idx);
+    }
+    fn get_proto(&self, obj_idx: u32) -> Option<Option<u32>> {
+        self.proto_table.get(&obj_idx).copied()
+    }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
