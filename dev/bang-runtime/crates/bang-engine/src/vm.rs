@@ -5562,6 +5562,15 @@ impl<H: Host> Vm<H> {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let sep_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let limit_arg = args.get(1).cloned();
+                if let Value::Obj(idx) = &sep_arg {
+                    let sym = self.heap.get_obj(&sep_arg).and_then(|m| m.get("Symbol(Symbol.split)")).cloned();
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            let lim = limit_arg.clone().unwrap_or(Value::Undefined);
+                            return self.sync_call_value(f, sep_arg.clone(), vec![Value::StrHost(input.clone()), lim]);
+                        }
+                    }
+                }
                 let is_regexp = if let Value::Obj(idx) = &sep_arg { self.reg_exp_data.contains_key(idx) } else { false };
 
                 let limit: Option<usize> = match limit_arg {
@@ -6045,6 +6054,14 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::StrSearch => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                if let Value::Obj(idx) = &arg {
+                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.search)")).cloned();
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
+                        }
+                    }
+                }
                 let is_regexp = if let Value::Obj(idx) = &arg { self.reg_exp_data.contains_key(idx) } else { false };
                 if is_regexp {
                     let m = if let Value::Obj(idx) = &arg {
@@ -6072,6 +6089,15 @@ Ok(self.heap.alloc_obj(res_fields))
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let search_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let replace_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                // Symbol.replace dispatch
+                if let Value::Obj(idx) = &search_arg {
+                    let sym = self.heap.get_obj(&search_arg).and_then(|m| m.get("Symbol(Symbol.replace)")).cloned();
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            return self.sync_call_value(f, search_arg.clone(), vec![Value::StrHost(input.clone()), replace_arg.clone()]);
+                        }
+                    }
+                }
                 let is_regexp = if let Value::Obj(idx) = &search_arg { self.reg_exp_data.contains_key(idx) } else { false };
 
                 struct M { start: usize, end: usize, matched: String, caps: Vec<Option<String>>, named: Option<std::collections::HashMap<String,String>> }
