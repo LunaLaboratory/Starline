@@ -6872,6 +6872,55 @@ Ok(self.heap.alloc_obj(res_fields))
     fn get_proto(&self, obj_idx: u32) -> Option<Option<u32>> {
         self.proto_table.get(&obj_idx).copied()
     }
+    fn define_accessor_attrs(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value, enumerable: bool, configurable: bool) -> Result<(), String> {
+        let name = match key {
+            Value::StrHost(s) => s.clone(),
+            Value::Number(n) => crate::gc::number_to_index_key(*n),
+            Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            other => return Err(format!("property key invalid: {other:?}")),
+        };
+        match obj {
+            Value::Obj(i) => {
+                if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                    cell.remove(&name);
+                }
+                let accs = self.heap.cell_mut_accessors(*i).ok_or("not an object")?;
+                let entry = accs.entry(name).or_insert(crate::gc::Accessor {
+                    get: None,
+                    set: None,
+                    enumerable,
+                    configurable,
+                });
+                // update attributes
+                entry.enumerable = enumerable;
+                entry.configurable = configurable;
+                if is_get {
+                    entry.get = Some(fnv);
+                } else {
+                    entry.set = Some(fnv);
+                }
+                Ok(())
+            }
+            Value::Func(i) => {
+                let accs = self.func_accessors.entry(*i).or_insert(std::collections::BTreeMap::new());
+                let entry = accs.entry(name).or_insert(crate::gc::Accessor {
+                    get: None,
+                    set: None,
+                    enumerable,
+                    configurable,
+                });
+                entry.enumerable = enumerable;
+                entry.configurable = configurable;
+                if is_get {
+                    entry.get = Some(fnv);
+                } else {
+                    entry.set = Some(fnv);
+                }
+                Ok(())
+            }
+            _ => Err("define_accessor on non-object".into()),
+        }
+    }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
         let name = match key {
             Value::StrHost(s) => s.clone(),
