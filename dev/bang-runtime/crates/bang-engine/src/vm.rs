@@ -2833,8 +2833,11 @@ impl<H: Host> Vm<H> {
                 // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
                 Ok(Value::Undefined)
             }
-            Value::Str(_) => {
-                let s = self.heap.get_str(obj).unwrap_or("").to_string();
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = match obj {
+                    Value::StrHost(x) => x.clone(),
+                    _ => self.heap.get_str(obj).unwrap_or("").to_string(),
+                };
                 if name == "length" {
                     return Ok(Value::Number(s.chars().count() as f64));
                 }
@@ -2850,6 +2853,7 @@ impl<H: Host> Vm<H> {
                     "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
                     "match" => Ok(Value::Method(Builtin::StrMatch, Box::new(obj.clone()))),
                     "search" => Ok(Value::Method(Builtin::StrSearch, Box::new(obj.clone()))),
+                    "replace" => Ok(Value::Method(Builtin::StrReplace, Box::new(obj.clone()))),
                     // 未知の文字列プロパティは undefined (JS と同じ)。
                     _ => Ok(Value::Undefined),
                 }
@@ -5491,7 +5495,10 @@ impl<H: Host> Vm<H> {
                 Ok(Value::StrHost(joined))
             }
             Builtin::StrToUpper | Builtin::StrToLower => {
-                let s = self.heap.get_str(&recv).unwrap_or("").to_string();
+                let s = match &recv {
+                    Value::StrHost(x) => x.clone(),
+                    _ => self.heap.get_str(&recv).unwrap_or("").to_string(),
+                };
                 let out = if b == Builtin::StrToUpper {
                     s.to_uppercase()
                 } else {
@@ -5937,6 +5944,107 @@ Ok(self.heap.alloc_obj(res_fields))
                         None => Ok(Value::Number(-1.0)),
                     }
                 }
+            }
+
+            Builtin::StrReplace => {
+                let input = self.to_js_string(&recv).unwrap_or_default();
+                let search_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let replace_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let is_regexp = if let Value::Obj(idx) = &search_arg { self.reg_exp_data.contains_key(idx) } else { false };
+
+                struct M { start: usize, end: usize, matched: String, caps: Vec<Option<String>>, named: Option<std::collections::HashMap<String,String>> }
+                let mut matches: Vec<M> = Vec::new();
+
+                if is_regexp {
+                    let flags = self.heap.get_obj(&search_arg).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                    let is_global = flags.contains('g');
+                    if let Value::Obj(idx) = &search_arg {
+                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                    let utf16: Vec<u16> = input.encode_utf16().collect();
+                    if is_global {
+                        let mut pos = 0usize;
+                        loop {
+                            let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
+                            let last_index = if let Value::Obj(_) = &search_arg {
+                                self.heap.get_obj(&search_arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0)
+                            } else { 0 };
+                            let start_search = last_index.max(pos);
+                            if let Some(re) = &regex {
+                                if let Some(mat) = re.find_from_utf16(&utf16, start_search).next() {
+                                    let s = mat.range().start;
+                                    let e = mat.range().end;
+                                    if s == e && pos > 0 && pos >= utf16.len() { break; }
+                                    let matched = String::from_utf16_lossy(&utf16[s..e]);
+                                    let n_groups = mat.captures.len();
+                                    let mut caps = Vec::new();
+                                    for gi in 1..=n_groups {
+                                        caps.push(mat.group(gi).map(|r| String::from_utf16_lossy(&utf16[r.start..r.end])));
+                                    }
+                                    matches.push(M { start: s, end: e, matched, caps, named: None });
+                                    if let Value::Obj(i) = &search_arg {
+                                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
+                                    }
+                                    if e == s { pos = s + 1; } else { pos = e; }
+                                    if e >= utf16.len() && s == e { break; }
+                                    continue;
+                                } else { break; }
+                            } else { break; }
+                        }
+                    } else {
+                        let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
+                        if let Some(re) = &regex {
+                            if let Some(mat) = re.find_from_utf16(&utf16, 0).next() {
+                                let s = mat.range().start;
+                                let e = mat.range().end;
+                                let matched = String::from_utf16_lossy(&utf16[s..e]);
+                                let n_groups = mat.captures.len();
+                                let mut caps = Vec::new();
+                                for gi in 1..=n_groups {
+                                    caps.push(mat.group(gi).map(|r| String::from_utf16_lossy(&utf16[r.start..r.end])));
+                                }
+                                matches.push(M { start: s, end: e, matched, caps, named: None });
+                            }
+                        }
+                    }
+                    if let Value::Obj(idx) = &search_arg {
+                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                } else {
+                    let search = self.to_js_string(&search_arg).unwrap_or_default();
+                    if let Some(pos) = input.find(&search) {
+                        matches.push(M { start: pos, end: pos + search.len(), matched: search.clone(), caps: vec![], named: None });
+                    }
+                }
+
+                let is_func = matches!(replace_arg, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
+                let replace_str = if !is_func { self.to_js_string(&replace_arg).unwrap_or_default() } else { String::new() };
+
+                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let mut result = String::new();
+                let mut last_end = 0usize;
+
+                for m in &matches {
+                    result.push_str(&String::from_utf16_lossy(&utf16[last_end..m.start]));
+                    let substitution = if is_func {
+                        let mut call_args = vec![Value::StrHost(m.matched.clone())];
+                        for c in &m.caps {
+                            call_args.push(c.as_ref().map(|s| Value::StrHost(s.clone())).unwrap_or(Value::Undefined));
+                        }
+                        call_args.push(Value::Number(m.start as f64));
+                        call_args.push(Value::StrHost(input.clone()));
+                        let r = self.sync_call_value(replace_arg.clone(), Value::Undefined, call_args).unwrap_or(Value::Undefined);
+                        self.to_js_string(&r).unwrap_or_default()
+                    } else {
+                        let before = String::from_utf16_lossy(&utf16[..m.start]);
+                        let after = String::from_utf16_lossy(&utf16[m.end..]);
+                        apply_substitution(&m.matched, &input, m.start, &m.caps, &m.named, &replace_str, &before, &after)
+                    };
+                    result.push_str(&substitution);
+                    last_end = m.end;
+                }
+                result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
+                Ok(Value::StrHost(result))
             }
 
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
@@ -9906,3 +10014,75 @@ mod tests {
     }
 
 }
+
+
+fn apply_substitution(
+    matched: &str,
+    _input: &str,
+    _position: usize,
+    caps: &[Option<String>],
+    named: &Option<std::collections::HashMap<String, String>>,
+    replacement: &str,
+    before: &str,
+    after: &str,
+) -> String {
+    let chars: Vec<char> = replacement.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] != '$' {
+            out.push(chars[i]);
+            i += 1;
+            continue;
+        }
+        // $$
+        if i + 1 < chars.len() && chars[i+1] == '$' { out.push('$'); i += 2; continue; }
+        // $&
+        if i + 1 < chars.len() && chars[i+1] == '&' { out.push_str(matched); i += 2; continue; }
+        // $`
+        if i + 1 < chars.len() && chars[i+1] == '`' { out.push_str(before); i += 2; continue; }
+        // $'
+        if i + 1 < chars.len() && chars[i+1] == '\'' { out.push_str(after); i += 2; continue; }
+        // $<name>
+        if i + 1 < chars.len() && chars[i+1] == '<' {
+            // find '>' in chars
+            let mut j = i + 2;
+            let mut found = None;
+            while j < chars.len() {
+                if chars[j] == '>' { found = Some(j); break; }
+                j += 1;
+            }
+            if let Some(gt) = found {
+                let name: String = chars[i+2..gt].iter().collect();
+                if let Some(map) = named {
+                    if let Some(v) = map.get(&name) { out.push_str(v); }
+                }
+                i = gt + 1;
+                continue;
+            }
+        }
+        // $n / $nn
+        if i + 1 < chars.len() && chars[i+1].is_ascii_digit() {
+            let mut num = (chars[i+1] as u8 - b'0') as usize;
+            let mut consumed = 1usize;
+            if i + 2 < chars.len() && chars[i+2].is_ascii_digit() {
+                let two = num * 10 + (chars[i+2] as u8 - b'0') as usize;
+                if two >= 1 && two <= caps.len() {
+                    num = two;
+                    consumed = 2;
+                }
+            }
+            if num >= 1 && num <= caps.len() {
+                if let Some(Some(v)) = caps.get(num - 1) {
+                    out.push_str(v);
+                }
+                i += 1 + consumed;
+                continue;
+            }
+        }
+        out.push('$');
+        i += 1;
+    }
+    out
+}
+

@@ -50,6 +50,7 @@ pub enum Builtin {
     ArrayPush,
     StrMatch,
     StrSearch,
+    StrReplace,
     RegExpCtor,
     RegExpTest,
     RegExpExec,
@@ -152,7 +153,8 @@ impl Builtin {
             | Builtin::StrTrim
             | Builtin::StrSplit
             | Builtin::StrMatch
-            | Builtin::StrSearch => "string",
+            | Builtin::StrSearch
+            | Builtin::StrReplace => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
             Builtin::ProcessExit => "process",
             Builtin::GeneratorNext | Builtin::GeneratorReturn | Builtin::GeneratorThrow => "generator",
@@ -203,6 +205,8 @@ impl Builtin {
             Builtin::StrSplit => "split",
             Builtin::StrMatch => "match",
             Builtin::StrSearch => "search",
+            Builtin::StrReplace => "replace",
+            Builtin::StrReplace => "replace",
             Builtin::FsReadFile => "readFile",
             Builtin::FsWriteFile => "writeFile",
             Builtin::ProcessExit => "exit",
