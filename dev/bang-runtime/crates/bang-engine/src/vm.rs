@@ -2730,9 +2730,41 @@ impl<H: Host> Vm<H> {
                     "test" => return Ok(Value::Method(Builtin::RegExpTest, Box::new(obj.clone()))),
                     "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
                     "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
+                    "global" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('g')));
+                    }
+                    "ignoreCase" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('i')));
+                    }
+                    "multiline" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('m')));
+                    }
+                    "dotAll" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('s')));
+                    }
+                    "unicode" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('u') || flags.contains('v')));
+                    }
+                    "sticky" => {
+                        let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('y')));
+                    }
                     "hasIndices" => {
                         let flags = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
                         return Ok(Value::Bool(flags.contains('d')));
+                    }
+                    "source" => {
+                        let src = self.heap.get_obj(obj).and_then(|m| m.get("source")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::StrHost(src));
+                    }
+                    "flags" => {
+                        let f = self.heap.get_obj(obj).and_then(|m| m.get("flags")).and_then(|v| self.to_js_string(v).ok()).unwrap_or_default();
+                        return Ok(Value::StrHost(f));
                     }
                     _ => {}
                 }
