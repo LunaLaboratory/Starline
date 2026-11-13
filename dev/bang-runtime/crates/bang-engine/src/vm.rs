@@ -423,6 +423,7 @@ pub fn display_host_value(v: &Value) -> String {    match v {
         Value::Undefined => "undefined".into(),
         Value::Builtin(_) => "[builtin]".into(),
         Value::Method(_, _) => "[function]".into(),
+        Value::Symbol(_) => "[symbol]".into(),
         Value::Func(_) => "[function]".into(),
         Value::Obj(_) => "[object]".into(),
         Value::Arr(_) => "[array]".into(),
@@ -586,6 +587,8 @@ pub struct Vm<H: Host> {
     heap: Heap,
     globals: Env,
     reg_exp_data: std::collections::HashMap<u32, regress::Regex>,
+    symbols: Vec<Option<crate::gc::SymbolData>>,
+    next_symbol_id: u32,
     reg_exp_meta: std::collections::HashMap<u32, (String, String)>,
     proto_table: std::collections::HashMap<u32, Option<u32>>,
     regexp_prototype: Option<u32>,
@@ -650,6 +653,8 @@ impl<H: Host> Vm<H> {
             heap: Heap::new(),
             globals: new_env(),
             reg_exp_data: std::collections::HashMap::new(),
+            symbols: Vec::new(),
+            next_symbol_id: 100,
             proto_table: std::collections::HashMap::new(),
             regexp_prototype: None,
             reg_exp_meta: std::collections::HashMap::new(),
@@ -774,6 +779,7 @@ impl<H: Host> Vm<H> {
                 Value::StrHost(format!("Symbol(Symbol.{name})")),
             );
         }
+        symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
 
@@ -968,6 +974,11 @@ impl<H: Host> Vm<H> {
             }
         }
         self.globals.borrow_mut().bindings.insert("RegExp".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(regexp_obj), mutable: true });
+        // Symbol global
+        let mut symbol_obj = BTreeMap::new();
+        symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
+        let symbol_obj = self.heap.alloc_obj(symbol_obj);
+        self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -1179,6 +1190,7 @@ impl<H: Host> Vm<H> {
                                 Value::Number(_) => "number".to_string(),
                                 Value::Str(_) | Value::StrHost(_) => "string".to_string(),
                                 Value::Func(_) | Value::Builtin(_) => "function".to_string(),
+                                Value::Symbol(_) => "symbol".to_string(),
                                 Value::Obj(_) | Value::Arr(_) => "object".to_string(),
                                 Value::Method(_, _) => "function".to_string(),
                                 Value::PrivateName(_) => "private".to_string(),
@@ -2005,6 +2017,7 @@ impl<H: Host> Vm<H> {
                         Value::Func(_) | Value::Builtin(_) => "function",
                         Value::Obj(_) | Value::Arr(_) => "object",
                         Value::Method(_, _) => "function",
+                        Value::Symbol(_) => "symbol",
                         Value::PrivateName(_) => "private",
                     };
                     let v = self.heap.alloc_str(t);
@@ -2732,6 +2745,7 @@ impl<H: Host> Vm<H> {
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
             Value::Obj(_) | Value::Arr(_) => "object",
+            Value::Symbol(_) => "symbol",
             Value::PrivateName(_) => "private",
         }
     }
@@ -2814,6 +2828,19 @@ impl<H: Host> Vm<H> {
             }
         }
         match obj {
+            Value::Symbol(id) => {
+                if name == "description" {
+                    let desc = self.symbols.get(*id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
+                    return Ok(desc.map(Value::StrHost).unwrap_or(Value::Undefined));
+                }
+                if name == "toString" {
+                    return Ok(Value::Method(Builtin::SymbolToString, Box::new(obj.clone())));
+                }
+                if name == "valueOf" {
+                    return Ok(Value::Method(Builtin::SymbolValueOf, Box::new(obj.clone())));
+                }
+                return Ok(Value::Undefined);
+            }
             Value::Arr(_) => {
                 if name == "length" {
                     return Ok(Value::Number(
@@ -3281,6 +3308,13 @@ impl<H: Host> Vm<H> {
         match v {
             Value::Str(_) => Ok(self.heap.get_str(v).unwrap_or("").to_string()),
             Value::StrHost(s) => Ok(s.clone()),
+            Value::Symbol(id) => {
+                let desc = self.symbols.get(*id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
+                match desc {
+                    Some(d) => Ok(format!("Symbol({})", d)),
+                    None => Ok("Symbol()".to_string()),
+                }
+            }
             Value::Number(n) => Ok(crate::gc::number_to_js_string(*n)),
             Value::Bool(b) => Ok(b.to_string()),
             Value::Null => Ok("null".into()),
@@ -3319,6 +3353,7 @@ impl<H: Host> Vm<H> {
                 Ok("[object Object]".into())
             }
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => Ok("function".into()),
+            Value::Symbol(_) => Err("Symbol は暗黙的に文字列化できません".into()),
             Value::PrivateName(_) => Err("private name は文字列化できません".into()),
         }
     }
@@ -3332,6 +3367,7 @@ impl<H: Host> Vm<H> {
             | Value::Number(_)
             | Value::Str(_)
             | Value::StrHost(_)
+            | Value::Symbol(_)
             | Value::PrivateName(_) => Ok(v),
             Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => {
                 let to_prim = self.get_member(&v, &Value::StrHost("Symbol(Symbol.toPrimitive)".to_string()))?;
@@ -3753,6 +3789,25 @@ impl<H: Host> Vm<H> {
     /// (`Error` 系は Value::Method 経由で `call_method` が扱う)
     fn global_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         match b {
+            Builtin::SymbolCtor => {
+                let desc = args.get(0).and_then(|v| match v {
+                    Value::Undefined => None,
+                    _ => self.to_js_string(v).ok(),
+                });
+                let id = self.next_symbol_id;
+                if id == u32::MAX {
+                    return Err("Symbol creation failed".into());
+                }
+                self.next_symbol_id += 1;
+                if self.symbols.len() <= id as usize {
+                    self.symbols.resize(id as usize + 1, None);
+                }
+                self.symbols[id as usize] = Some(crate::gc::SymbolData {
+                    description: desc,
+                    is_well_known: false,
+                });
+                return Ok(Some(Value::Symbol(id)));
+            }
             Builtin::NumberCtor => {
                 let n = match args.first() {
                     Some(v) => self.to_number(v)?,
@@ -6429,6 +6484,19 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
                 let f = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 Ok(Value::StrHost(f))
+            }
+
+            Builtin::SymbolToString => {
+                let id = match &recv { Value::Symbol(i) => *i, _ => return Err("TypeError".into()) };
+                let desc = self.symbols.get(id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
+                let s = match desc {
+                    Some(d) => format!("Symbol({})", d),
+                    None => "Symbol()".to_string(),
+                };
+                Ok(Value::StrHost(s))
+            }
+            Builtin::SymbolValueOf => {
+                Ok(recv.clone())
             }
 
             other => Err(format!("この受け皿では呼出不可: {other:?}")),

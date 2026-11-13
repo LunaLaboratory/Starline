@@ -23,6 +23,7 @@ pub enum Value {
     /// レシーバ付きメソッド (this 相当)。配列/文字列の組み込みが使う。
     Method(Builtin, Box<Value>),
     StrHost(String),
+    Symbol(u32),
     /// private name (Phase 6G1)。class 評価ごとに一意な id。
     /// 通常の値としては使えず、private element のキーとしてのみ用いる。
     PrivateName(u32),
@@ -56,6 +57,9 @@ pub enum Builtin {
     RegExpTest,
     RegExpExec,
     RegExpToString,
+    SymbolCtor,
+    SymbolToString,
+    SymbolValueOf,
     RegExpGetSource,
     RegExpGetFlags,
     ArrayPop,
@@ -136,7 +140,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf)
     }
 
     pub fn module(&self) -> &'static str {
@@ -183,6 +187,9 @@ impl Builtin {
             Builtin::FuncCall | Builtin::FuncApply => "function",
             Builtin::ThrowTypeError => "function",
             Builtin::RegExpCtor => "RegExp",
+            Builtin::SymbolCtor => "Symbol",
+            Builtin::SymbolToString => "toString",
+            Builtin::SymbolValueOf => "valueOf",
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
@@ -263,6 +270,9 @@ impl Builtin {
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
             Builtin::RegExpCtor => "RegExp",
+            Builtin::SymbolCtor => "Symbol",
+            Builtin::SymbolToString => "toString",
+            Builtin::SymbolValueOf => "valueOf",
         }
     }
 }
@@ -330,6 +340,12 @@ enum Cell {
 struct GcCell {
     marked: bool,
     val: Cell,
+}
+
+#[derive(Clone, Debug)]
+pub struct SymbolData {
+    pub description: Option<String>,
+    pub is_well_known: bool,
 }
 
 /// Walk an Environment chain, marking all Initialized binding values.
