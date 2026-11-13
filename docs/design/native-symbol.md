@@ -17,82 +17,91 @@ Introduce `Symbol` as a primitive value type, distinct from strings, with:
 - PropertyKey = String | Symbol (distinct types)
 - Symbol-keyed properties stored separately from string-keyed
 
-## 3. Design
-
-### 3.1 Value Enum
-
-Add `Value::Symbol(u32)` where u32 is a symbol ID. Well-known symbols have fixed IDs.
+## 3. PropertyKey Abstraction
 
 ```rust
-pub enum Value {
-    // ... existing
-    Symbol(u32),  // symbol ID
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PropertyKey {
+    String(String),
+    Symbol(u32),
 }
 ```
 
-### 3.2 Symbol Storage
+Physical storage remains two maps (string + symbol), but all lookup/set/delete/descriptor/enumeration goes through PropertyKey.
+
+## 4. Value Enum
+
+Add `Value::Symbol(u32)` where u32 is a symbol ID. Well-known symbols have fixed IDs.
+
+## 5. Symbol Storage (Heap)
 
 ```rust
 pub struct SymbolData {
     pub description: Option<String>,
     pub is_well_known: bool,
-    pub well_known_id: Option<WellKnownSymbol>,
 }
 ```
 
 Heap stores `Vec<Option<SymbolData>>` indexed by symbol ID.
 
-### 3.3 Well-Known Symbols
-
-```rust
-pub enum WellKnownSymbol {
-    Match, MatchAll, Search, Replace, Split,
-    Iterator, AsyncIterator, HasInstance, IsConcatSpreadable,
-    Species, ToPrimitive, ToStringTag, Unscopables,
-}
-```
+## 6. Well-Known Symbols
 
 Fixed IDs 0..N for well-known. `Symbol.match` returns `Value::Symbol(0)`.
 
-### 3.4 PropertyKey
+Well-known symbols are VM singletons, never GC'd.
 
-For now, keep `String` as the primary key type. Symbol-keyed properties stored in a separate map:
-```rust
-pub struct ObjCell {
-    pub fields: BTreeMap<String, Value>,      // string keys
-    pub symbol_fields: BTreeMap<u32, Value>,   // symbol keys (by symbol ID)
-    pub accessors: BTreeMap<String, Accessor>,  // string accessors
-    pub symbol_accessors: BTreeMap<u32, Accessor>, // symbol accessors
-}
-```
+## 7. Symbol Boundaries
 
-### 3.5 Migration Strategy
+| Feature | Requirement |
+|---------|-------------|
+| `Symbol()` | Callable only. `new Symbol()` → TypeError |
+| Identity | Same description → different Symbol |
+| `Symbol.match` | VM singleton |
+| `Symbol.for()` / `Symbol.keyFor()` | Phase 2 (optional) |
+| `String(symbol)` | Allowed |
+| `"" + symbol` | TypeError (implicit conversion) |
+| `typeof symbol` | `"symbol"` |
+| `Symbol().description` | `undefined` |
+| `Symbol("").description` | `""` |
 
-Phase 1: Add Value::Symbol and heap storage. Implement Symbol() constructor and Symbol.match etc.
-Phase 2: Add symbol-keyed property storage to ObjCell.
-Phase 3: Update get_member/set_member to handle Symbol keys.
-Phase 4: Migrate well-known symbol string keys ("Symbol(Symbol.match)") to actual Symbol keys.
-Phase 5: Update RegExp/String protocol to use Symbol keys.
+## 8. Symbol Enumeration Rules
 
-### 3.6 Well-Known Symbol Singletons
+- `Object.keys()` → string keys only
+- `Object.getOwnPropertySymbols()` → symbol keys only
+- `Reflect.ownKeys()` → all keys (strings + symbols)
+- `Object.getOwnPropertyDescriptor` → works with symbol keys
+- `Object.defineProperty` → works with symbol keys
+- `delete` → works with symbol keys
 
-Well-known symbols are created at VM init and stored in a registry:
-```rust
-pub well_known_symbols: HashMap<WellKnownSymbol, u32>  // maps to symbol ID
-```
+## 9. Implementation Phases
 
-`Symbol.match` property on Symbol constructor returns the singleton.
+| Phase | Content | Completion |
+|-------|---------|------------|
+| 10F-1 | Symbol primitive / heap storage | identity, description, GC |
+| 10F-2 | Symbol constructor / prototype | `Symbol()`, `typeof`, conversion rules |
+| 10F-3 | PropertyKey abstraction | String/Symbol logical separation |
+| 10F-4 | Symbol property storage | get/set/delete |
+| 10F-5 | Descriptor / enumeration | Object API |
+| 10F-6 | Well-known Symbol | singleton + constructor property |
+| 10F-7 | RegExp/String protocol | Native Symbol dispatch |
+| 10F-8 | Test262 | Symbol/RegExp tests |
 
-## 4. Scope
+## 10. GC Considerations
 
-This is a large change. Phase 1 (Symbol primitive) is the foundation. Full migration to Symbol property keys is a separate effort.
+- Regular Symbols: GC-managed. Symbol IDs can be reused after collection (with care).
+- Well-known Symbols: VM singletons, never collected.
+- Global Symbol Registry (Symbol.for): registered symbols persist.
+- Symbol ID reuse must avoid conflicts with stale references.
 
-## 5. Implementation Order
+## 11. Migration Strategy
 
-1. Add Value::Symbol variant + heap storage
-2. Implement Symbol() constructor and Symbol.match etc. as globals
-3. Implement Symbol.prototype.toString, description, etc.
-4. Add symbol-keyed property storage
-5. Update get_member/set_member for Symbol keys
-6. Migrate RegExp/String protocol
-7. Test262
+Phase 1: Add Value::Symbol + heap storage. Implement Symbol() constructor.
+Phase 2: Add PropertyKey abstraction (logical, not physical).
+Phase 3: Add symbol-keyed property storage to ObjCell.
+Phase 4: Update get_member/set_member/delete for Symbol keys.
+Phase 5: Descriptor/enumeration Object API for Symbol keys.
+Phase 6: Well-known symbols as singletons + constructor properties.
+Phase 7: Migrate RegExp/String protocol from string emulation to Native Symbol.
+Phase 8: Test262.
+
+Do NOT change all string keys to PropertyKey at once. Use PropertyKey as the logical interface while keeping physical storage as two maps.
