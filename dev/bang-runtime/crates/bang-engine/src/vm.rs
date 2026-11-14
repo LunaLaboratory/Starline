@@ -779,7 +779,7 @@ impl<H: Host> Vm<H> {
                 Value::StrHost(format!("Symbol(Symbol.{name})")),
             );
         }
-        symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
+symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
 
@@ -974,8 +974,24 @@ impl<H: Host> Vm<H> {
             }
         }
         self.globals.borrow_mut().bindings.insert("RegExp".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(regexp_obj), mutable: true });
+        // Well-known Symbols (fixed IDs 0..N)
+        let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+        for (i, name) in wk_names.iter().enumerate() {
+            if self.symbols.len() <= i {
+                self.symbols.resize(i + 1, None);
+            }
+            self.symbols[i] = Some(crate::gc::SymbolData {
+                description: Some(format!("Symbol.{}", name)),
+                is_well_known: true,
+            });
+        }
+        // Expose well-known symbols on Symbol object
         // Symbol global
         let mut symbol_obj = BTreeMap::new();
+        let wk_prop_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+        for (i, name) in wk_prop_names.iter().enumerate() {
+            symbol_obj.insert(name.to_string(), Value::Symbol(i as u32));
+        }
         symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
@@ -2771,6 +2787,7 @@ impl<H: Host> Vm<H> {
                 .get_str(key)
                 .map(|s| s.to_string())
                 .unwrap_or_default(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         // RegExp object detection
@@ -3092,6 +3109,7 @@ impl<H: Host> Vm<H> {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         // base チェーン上の setter を探す。
@@ -3175,6 +3193,7 @@ impl<H: Host> Vm<H> {
                 .get_str(&key)
                 .map(|s| s.to_string())
                 .unwrap_or_default(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -3451,7 +3470,7 @@ impl<H: Host> Vm<H> {
     /// `ToPropertyKey` (computed key の変換)。Symbol はそのまま、それ以外は ToString。
     #[allow(clippy::wrong_self_convention)]
     fn to_property_key(&mut self, v: Value) -> Result<Value, String> {
-        if matches!(v, Value::Str(_) | Value::StrHost(_) | Value::PrivateName(_)) {
+        if matches!(v, Value::Str(_) | Value::StrHost(_) | Value::PrivateName(_) | Value::Symbol(_)) {
             return Ok(v);
         }
         let prim = self.to_primitive(v, "string")?;
@@ -3481,6 +3500,7 @@ impl<H: Host> Vm<H> {
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => x == y,
             (Value::Func(x), Value::Func(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
+            (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
         };
         self.stack.push(Value::Bool(if want_equal { same } else { !same }));
@@ -5534,6 +5554,7 @@ impl<H: Host> Vm<H> {
             | (Value::Arr(x), Value::Arr(y))
             | (Value::Func(x), Value::Func(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
+            (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
         }
     }
@@ -5555,6 +5576,7 @@ impl<H: Host> Vm<H> {
             | (Value::Arr(x), Value::Arr(y))
             | (Value::Func(x), Value::Func(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
+            (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
         }
     }
@@ -6752,6 +6774,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -6973,6 +6996,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -7073,6 +7097,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -7126,6 +7151,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            Value::Symbol(id) => format!("Symbol({})", id),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
