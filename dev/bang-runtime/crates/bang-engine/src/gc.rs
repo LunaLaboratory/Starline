@@ -60,6 +60,7 @@ pub enum Builtin {
     SymbolCtor,
     SymbolToString,
     SymbolValueOf,
+    SymbolGetDescription,
     RegExpGetSource,
     RegExpGetFlags,
     ArrayPop,
@@ -140,7 +141,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription)
     }
 
     pub fn module(&self) -> &'static str {
@@ -190,6 +191,7 @@ impl Builtin {
             Builtin::SymbolCtor => "Symbol",
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
+            Builtin::SymbolGetDescription => "get description",
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
@@ -273,6 +275,7 @@ impl Builtin {
             Builtin::SymbolCtor => "Symbol",
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
+            Builtin::SymbolGetDescription => "get description",
         }
     }
 }

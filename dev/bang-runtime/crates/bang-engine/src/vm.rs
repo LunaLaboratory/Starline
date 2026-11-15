@@ -779,6 +779,10 @@ impl<H: Host> Vm<H> {
                 Value::StrHost(format!("Symbol(Symbol.{name})")),
             );
         }
+        let wk_prop_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+        for (i, name) in wk_prop_names.iter().enumerate() {
+            symbol_obj.insert(name.to_string(), Value::Symbol(i as u32));
+        }
 symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
@@ -985,16 +989,58 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                 is_well_known: true,
             });
         }
+        // Symbol.prototype
+        let mut sym_proto_fields = BTreeMap::new();
+        let sym_proto = self.heap.alloc_obj(sym_proto_fields);
+        if let Value::Obj(pi) = &sym_proto {
+            if let Some(op) = self.builtin_protos.get("Object").cloned() {
+                if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                    cell.insert("__proto__".to_string(), op);
+                }
+            }
+            // description getter
+            let desc_getter = Value::Builtin(Builtin::SymbolGetDescription);
+            let _ = self.define_accessor_attrs(&sym_proto, &Value::StrHost("description".to_string()), true, desc_getter, false, true);
+            // toString, valueOf methods
+            if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                cell.insert("toString".to_string(), Value::Builtin(Builtin::SymbolToString));
+                cell.insert("valueOf".to_string(), Value::Builtin(Builtin::SymbolValueOf));
+            }
+            self.builtin_protos.insert("Symbol", sym_proto.clone());
+        }
         // Expose well-known symbols on Symbol object
         // Symbol global
         let mut symbol_obj = BTreeMap::new();
-        let wk_prop_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
-        for (i, name) in wk_prop_names.iter().enumerate() {
-            symbol_obj.insert(name.to_string(), Value::Symbol(i as u32));
-        }
-        symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
+        // Set Symbol.prototype.constructor = Symbol
+        if let Some(proto) = self.builtin_protos.get("Symbol").cloned() {
+            if let Value::Obj(pi) = &proto {
+                if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                    cell.insert("constructor".to_string(), symbol_obj.clone());
+                }
+            }
+        }
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
+        // Symbol.prototype
+        let mut sym_proto_fields = BTreeMap::new();
+        let sym_proto = self.heap.alloc_obj(sym_proto_fields);
+        if let Value::Obj(pi) = &sym_proto {
+            if let Some(op) = self.builtin_protos.get("Object").cloned() {
+                if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                    cell.insert("__proto__".to_string(), op);
+                }
+            }
+            // description getter
+            let desc_getter = Value::Builtin(Builtin::SymbolGetDescription);
+            let _ = self.define_accessor_attrs(&sym_proto, &Value::StrHost("description".to_string()), true, desc_getter, false, true);
+            // toString, valueOf methods
+            if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                cell.insert("toString".to_string(), Value::Builtin(Builtin::SymbolToString));
+                cell.insert("valueOf".to_string(), Value::Builtin(Builtin::SymbolValueOf));
+            }
+            self.builtin_protos.insert("Symbol", sym_proto.clone());
+        }
+        
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -2787,7 +2833,14 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                 .get_str(key)
                 .map(|s| s.to_string())
                 .unwrap_or_default(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         // RegExp object detection
@@ -3109,7 +3162,14 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         // base チェーン上の setter を探す。
@@ -3193,7 +3253,14 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                 .get_str(&key)
                 .map(|s| s.to_string())
                 .unwrap_or_default(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -3327,6 +3394,13 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         match v {
             Value::Str(_) => Ok(self.heap.get_str(v).unwrap_or("").to_string()),
             Value::StrHost(s) => Ok(s.clone()),
+            Value::Symbol(id) => {
+                let desc = self.symbols.get(*id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
+                match desc {
+                    Some(d) => Ok(format!("Symbol({})", d)),
+                    None => Ok("Symbol()".to_string()),
+                }
+            }
             Value::Symbol(id) => {
                 let desc = self.symbols.get(*id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
                 match desc {
@@ -6521,6 +6595,12 @@ Ok(self.heap.alloc_obj(res_fields))
                 Ok(recv.clone())
             }
 
+            Builtin::SymbolGetDescription => {
+                let id = match &recv { Value::Symbol(i) => *i, _ => return Err("TypeError".into()) };
+                let desc = self.symbols.get(id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
+                Ok(desc.map(Value::StrHost).unwrap_or(Value::Undefined))
+            }
+
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
     }
@@ -6774,7 +6854,14 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -6996,7 +7083,14 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).map(|s| s.to_string()).unwrap_or_default(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -7097,7 +7191,14 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
@@ -7151,7 +7252,14 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
-            Value::Symbol(id) => format!("Symbol({})", id),
+            Value::Symbol(id) => {
+                let wk_names = ["hasInstance", "isConcatSpreadable", "iterator", "asyncIterator", "match", "matchAll", "replace", "search", "split", "species", "toPrimitive", "toStringTag", "unscopables"];
+                if (*id as usize) < wk_names.len() {
+                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
+                } else {
+                    format!("Symbol({})", id)
+                }
+            },
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         match obj {
