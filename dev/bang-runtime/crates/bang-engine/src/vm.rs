@@ -3561,6 +3561,39 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         }
     }
 
+    /// Convert a Value to a PropertyKey (logical abstraction).
+    /// String and Symbol are preserved; other values are converted to string.
+    fn to_property_key_pk(&mut self, v: Value) -> Result<crate::gc::PropertyKey, String> {
+        match v {
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = self.to_js_string(&v).unwrap_or_default();
+                Ok(crate::gc::PropertyKey::String(s))
+            }
+            Value::Symbol(id) => Ok(crate::gc::PropertyKey::Symbol(id)),
+            Value::PrivateName(_) => {
+                let s = self.to_js_string(&v).unwrap_or_default();
+                Ok(crate::gc::PropertyKey::String(s))
+            }
+            _ => {
+                let prim = self.to_primitive(v, "string")?;
+                if self.exception.is_some() {
+                    return Err("to_property_key failed".into());
+                }
+                let s = self.to_js_string(&prim).unwrap_or_default();
+                Ok(crate::gc::PropertyKey::String(s))
+            }
+        }
+    }
+
+    /// Convert a PropertyKey back to a storage key string (temporary bridge for RE-10F-3).
+    /// Symbol keys are converted to "Symbol(id)" format.
+    fn property_key_to_string(&self, pk: &crate::gc::PropertyKey) -> String {
+        match pk {
+            crate::gc::PropertyKey::String(s) => s.clone(),
+            crate::gc::PropertyKey::Symbol(id) => format!("Symbol({})", id),
+        }
+    }
+
     fn stricteq(&mut self, want_equal: bool) -> Result<(), String> {
         let b = self.stack.pop().ok_or("スタック不足")?;
         let a = self.stack.pop().ok_or("スタック不足")?;

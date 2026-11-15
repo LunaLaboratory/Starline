@@ -351,6 +351,12 @@ pub struct SymbolData {
     pub is_well_known: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PropertyKey {
+    String(String),
+    Symbol(u32),
+}
+
 /// Walk an Environment chain, marking all Initialized binding values.
 pub fn mark_env(heap: &mut Heap, env: &Env) {
     let mut cur = Some(env.clone());
