@@ -335,6 +335,8 @@ enum Cell {
     Obj {
         fields: BTreeMap<String, Value>,
         accessors: BTreeMap<String, Accessor>,
+        symbol_fields: BTreeMap<u32, Value>,
+        symbol_accessors: BTreeMap<u32, Accessor>,
     },
     Arr(Vec<Value>),
     Func(Rc<FuncData>),
@@ -410,6 +412,8 @@ impl Heap {
         self.alloc(Cell::Obj {
             fields,
             accessors: BTreeMap::new(),
+            symbol_fields: BTreeMap::new(),
+            symbol_accessors: BTreeMap::new(),
         })
     }
 
@@ -434,6 +438,42 @@ impl Heap {
             Some(GcCell {
                 val: Cell::Obj { fields, .. }, ..
             }) => Some(fields),
+            _ => None,
+        }
+    }
+
+    pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, Value>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { symbol_fields, .. }, ..
+            }) => Some(symbol_fields),
+            _ => None,
+        }
+    }
+
+    pub fn cell_mut_symbol_accessors(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, Accessor>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { symbol_accessors, .. }, ..
+            }) => Some(symbol_accessors),
+            _ => None,
+        }
+    }
+
+    pub fn get_symbol_fields(&self, idx: u32) -> Option<&BTreeMap<u32, Value>> {
+        match &self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { symbol_fields, .. }, ..
+            }) => Some(symbol_fields),
+            _ => None,
+        }
+    }
+
+    pub fn get_symbol_accessors(&self, idx: u32) -> Option<&BTreeMap<u32, Accessor>> {
+        match &self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { symbol_accessors, .. }, ..
+            }) => Some(symbol_accessors),
             _ => None,
         }
     }
@@ -592,7 +632,7 @@ impl Heap {
                     if !cell.marked {
                         cell.marked = true;
                         match &cell.val {
-                            Cell::Obj { fields, accessors } => {
+                            Cell::Obj { fields, accessors, .. } => {
                                 let mut refs: Vec<Value> = Vec::new();
                                 for v in fields.values() {
                                     refs.push(v.clone());
