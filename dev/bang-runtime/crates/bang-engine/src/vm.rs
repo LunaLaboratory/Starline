@@ -2118,6 +2118,7 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    eprintln!("DEBUG deleteop: key={:?}", key);
                     let res = self.delete_member(&obj, &key, strict)?;
                     self.stack.push(Value::Bool(res));
                 }
@@ -7242,6 +7243,15 @@ Ok(self.heap.alloc_obj(res_fields))
         }
     }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
+        // Symbol key handling
+        if let Value::Symbol(sym_id) = key {
+            if let Value::Obj(i) = obj {
+                if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                    cell.remove(sym_id);
+                }
+            }
+            return Ok(true);
+        }
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
