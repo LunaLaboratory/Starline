@@ -3259,6 +3259,14 @@ let name = match key {
     }
 
     fn set_member(&mut self, obj: Value, key: Value, value: Value) -> Result<(), String> {
+        // Symbol key handling (store in symbol_fields, fall through for string compat)
+        if let Value::Symbol(sym_id) = &key {
+            if let Value::Obj(i) = &obj {
+                if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                    cell.insert(*sym_id, value.clone());
+                }
+            }
+        }
 let name = match &key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
