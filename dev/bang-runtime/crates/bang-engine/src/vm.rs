@@ -7248,7 +7248,6 @@ Ok(self.heap.alloc_obj(res_fields))
                 if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                     cell.remove(sym_id);
                 }
-                // Also remove from string-based fields for backward compat
                 let name = format!("Symbol({})", sym_id);
                 if let Some(cell) = self.heap.cell_mut_obj(*i) {
                     cell.remove(&name);
