@@ -2118,7 +2118,6 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
-                    eprintln!("DEBUG deleteop: key={:?}", key);
                     let res = self.delete_member(&obj, &key, strict)?;
                     self.stack.push(Value::Bool(res));
                 }
@@ -7248,6 +7247,11 @@ Ok(self.heap.alloc_obj(res_fields))
             if let Value::Obj(i) = obj {
                 if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                     cell.remove(sym_id);
+                }
+                // Also remove from string-based fields for backward compat
+                let name = format!("Symbol({})", sym_id);
+                if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                    cell.remove(&name);
                 }
             }
             return Ok(true);
