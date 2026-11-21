@@ -5351,6 +5351,49 @@ let name = match &key {
                 let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
                 let key = args.get(1).ok_or("defineProperty のキー不足")?;
                 let desc = args.get(2).ok_or("defineProperty のディスクリプタ不足")?;
+                // Symbol key handling
+                if let Value::Symbol(sym_id) = key {
+                    let obj_idx = match &target {
+                        Value::Obj(i) => *i,
+                        _ => return Err("対象がオブジェクトでない".into()),
+                    };
+                    let has_get = matches!(
+                        self.heap.get_obj(desc).and_then(|m| m.get("get")),
+                        Some(Value::Func(_)) | Some(Value::Builtin(_))
+                    );
+                    let has_set = matches!(
+                        self.heap.get_obj(desc).and_then(|m| m.get("set")),
+                        Some(Value::Func(_)) | Some(Value::Builtin(_))
+                    );
+                    if has_get || has_set {
+                        let get_fn = self.heap.get_obj(desc).and_then(|m| m.get("get").cloned()).filter(|v| !matches!(v, Value::Undefined));
+                        let set_fn = self.heap.get_obj(desc).and_then(|m| m.get("set").cloned()).filter(|v| !matches!(v, Value::Undefined));
+                        let _ef = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned());
+                        let _cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
+                        if let Some(cell) = self.heap.cell_mut_symbol_accessors(obj_idx) {
+                            let entry = cell.entry(*sym_id).or_insert(crate::gc::Accessor {
+                                get: None,
+                                set: None,
+                                enumerable: false,
+                                configurable: false,
+                            });
+                            entry.get = get_fn;
+                            entry.set = set_fn;
+                            entry.enumerable = _ef.map(|v| v == Value::Bool(true)).unwrap_or(false);
+                            entry.configurable = _cf.map(|v| v == Value::Bool(true)).unwrap_or(false);
+                        }
+                        return Ok(Some(target.clone()));
+                    }
+                    // Data descriptor
+                    let val = self.heap.get_obj(desc).and_then(|m| m.get("value").cloned()).unwrap_or(Value::Undefined);
+                    let writable = self.heap.get_obj(desc).and_then(|m| m.get("writable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
+                    let enumerable = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
+                    let configurable = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
+                    if let Some(cell) = self.heap.cell_mut_symbol_fields(obj_idx) {
+                        cell.insert(*sym_id, val);
+                    }
+                    return Ok(Some(target.clone()));
+                }
                 let key_str = self.to_js_string(key)?;
                 if matches!(desc, Value::Obj(_)) {
                     let has_get = matches!(
