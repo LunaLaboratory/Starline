@@ -2825,20 +2825,6 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         key: &Value,
         receiver: &Value,
     ) -> Result<Value, String> {
-        // Symbol key handling (no early return, fall through for missing)
-        if let Value::Symbol(sym_id) = key {
-            if let Value::Obj(i) = obj {
-                if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|m| m.get(sym_id).cloned()) {
-                    return Ok(v);
-                }
-                if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|m| m.get(sym_id).cloned()) {
-                    if let Some(get_fn) = acc.get {
-                        return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
-                    }
-                    return Ok(Value::Undefined);
-                }
-            }
-        }
 let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -3259,25 +3245,6 @@ let name = match key {
     }
 
     fn set_member(&mut self, obj: Value, key: Value, value: Value) -> Result<(), String> {
-        // Symbol key handling
-        if let Value::Symbol(sym_id) = &key {
-            if let Value::Obj(i) = &obj {
-                // own accessor?
-                if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|m| m.get(sym_id).cloned()) {
-                    if let Some(set_fn) = acc.set {
-                        let _ = self.sync_call_value(set_fn, obj.clone(), vec![value]);
-                        return Ok(());
-                    }
-                    return Ok(());
-                }
-                // own field
-                if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
-                    cell.insert(*sym_id, value);
-                    return Ok(());
-                }
-            }
-            return Ok(());
-        }
 let name = match &key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
