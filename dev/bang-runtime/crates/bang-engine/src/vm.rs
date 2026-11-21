@@ -2258,8 +2258,14 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
                         self.forin.push(IterState::Iter(it));
                     } else if let Value::Obj(_) = &target {
                         // iterable object: call Symbol.iterator
-                        let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
+                        let sym_key = Value::Symbol(2);
                         let factory = self.get_member(&target, &sym_key).ok();
+                        let factory = if factory.is_none() || matches!(factory, Some(Value::Undefined)) {
+                            let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
+                            self.get_member(&target, &sym_key).ok()
+                        } else {
+                            factory
+                        };
                         if let Some(f) = factory {
                             if !matches!(f, Value::Undefined | Value::Null) {
                                 let iter_obj = self.sync_call_value(f, target.clone(), Vec::new())?;
