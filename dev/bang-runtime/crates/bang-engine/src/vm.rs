@@ -6969,6 +6969,10 @@ Ok(self.heap.alloc_obj(res_fields))
 
     /// JS の `+`。片方が文字列なら連結、それ以外は数値加算。
     fn add_values(&mut self, a: Value, b: Value) -> Result<Value, String> {
+        // Symbol implicit conversion → TypeError
+        if matches!(a, Value::Symbol(_)) || matches!(b, Value::Symbol(_)) {
+            return Err("TypeError: Cannot convert a Symbol value to a string".into());
+        }
         let is_str = |v: &Value| matches!(v, Value::Str(_) | Value::StrHost(_));
         if is_str(&a) || is_str(&b) {
             let sa = self.to_js_string(&a)?;
