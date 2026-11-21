@@ -3268,11 +3268,19 @@ let name = match key {
     }
 
     fn set_member(&mut self, obj: Value, key: Value, value: Value) -> Result<(), String> {
-        // Symbol key handling (store in symbol_fields, fall through for string compat)
+        // Symbol key handling
         if let Value::Symbol(sym_id) = &key {
             if let Value::Obj(i) = &obj {
-                if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
-                    cell.insert(*sym_id, value.clone());
+                // own accessor?
+                if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|m| m.get(sym_id).cloned()) {
+                    if let Some(set_fn) = acc.set {
+                        let _ = self.sync_call_value(set_fn, obj.clone(), vec![value.clone()]);
+                    }
+                } else {
+                    // own field
+                    if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                        cell.insert(*sym_id, value.clone());
+                    }
                 }
             }
         }
