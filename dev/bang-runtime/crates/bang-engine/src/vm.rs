@@ -744,6 +744,7 @@ impl<H: Host> Vm<H> {
             ("assign", Builtin::ObjectAssign),
             ("freeze", Builtin::ObjectFreeze),
             ("getOwnPropertyNames", Builtin::ObjectGetOwnPropertyNames),
+            ("getOwnPropertySymbols", Builtin::ObjectGetOwnPropertySymbols),
             ("defineProperty", Builtin::ObjectDefineProperty),
             (
                 "getOwnPropertyDescriptor",
@@ -5279,6 +5280,19 @@ let name = match &key {
                     .collect();
                 self.heap.alloc_arr(items)
             }
+            Builtin::ObjectGetOwnPropertySymbols => {
+                let target = args.first().ok_or("getOwnPropertySymbols の引数不足")?;
+                let idx = match target {
+                    Value::Obj(i) => *i,
+                    _ => return Err("getOwnPropertySymbols はオブジェクトが必要".into()),
+                };
+                let syms: Vec<Value> = self
+                    .heap
+                    .get_symbol_fields(idx)
+                    .map(|m| m.keys().map(|k| Value::Symbol(*k)).collect())
+                    .unwrap_or_default();
+                self.heap.alloc_arr(syms)
+            }
             Builtin::ObjectValues => {
                 let target = args.first().ok_or("Object.values の引数不足")?;
                 let vals: Vec<Value> = self
@@ -5413,12 +5427,38 @@ let name = match &key {
             Builtin::ObjectGetOwnPropertyDescriptor => {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
-                let key_str = self.to_js_string(key)?;
                 let target_idx = match target {
                     Value::Obj(i) => *i,
                     Value::Func(i) => *i,
                     _ => 0,
                 };
+                // Symbol key handling
+                if let Value::Symbol(sym_id) = key {
+                    // Check symbol accessors
+                    if let Value::Obj(i) = target {
+                        if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|m| m.get(sym_id).cloned()) {
+                            let mut m = std::collections::BTreeMap::new();
+                            m.insert("get".to_string(), acc.get.unwrap_or(Value::Undefined));
+                            m.insert("set".to_string(), acc.set.unwrap_or(Value::Undefined));
+                            m.insert("enumerable".to_string(), Value::Bool(acc.enumerable));
+                            m.insert("configurable".to_string(), Value::Bool(acc.configurable));
+                            return Ok(Some(self.heap.alloc_obj(m)));
+                        }
+                    }
+                    // Check symbol fields
+                    if let Value::Obj(i) = target {
+                        if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|m| m.get(sym_id).cloned()) {
+                            let mut m = std::collections::BTreeMap::new();
+                            m.insert("value".to_string(), v);
+                            m.insert("writable".to_string(), Value::Bool(true));
+                            m.insert("enumerable".to_string(), Value::Bool(true));
+                            m.insert("configurable".to_string(), Value::Bool(true));
+                            return Ok(Some(self.heap.alloc_obj(m)));
+                        }
+                    }
+                    return Ok(Some(Value::Undefined));
+                }
+                let key_str = self.to_js_string(key)?;
                 let acc_opt = match target {
                     Value::Obj(_) => self.heap.get_accessors(target).and_then(|m| m.get(&key_str).cloned()),
                     Value::Func(_) => self.func_accessors.get(&target_idx).and_then(|m| m.get(&key_str).cloned()),
