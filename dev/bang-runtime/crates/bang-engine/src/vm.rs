@@ -6016,7 +6016,8 @@ let name = match &key {
                 let sep_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let limit_arg = args.get(1).cloned();
                 if let Value::Obj(idx) = &sep_arg {
-                    let sym = self.heap.get_obj(&sep_arg).and_then(|m| m.get("Symbol(Symbol.split)")).cloned();
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&8).cloned())
+                        .or_else(|| self.heap.get_obj(&sep_arg).and_then(|m| m.get("Symbol(Symbol.split)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                             let lim = limit_arg.clone().unwrap_or(Value::Undefined);
@@ -6425,9 +6426,10 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::StrMatch => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                // Symbol.match dispatch for custom RegExp-like objects
+                // Symbol.match dispatch (Native Symbol first, then string emulation)
                 if let Value::Obj(idx) = &arg {
-                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.match)")).cloned();
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&4).cloned())
+                        .or_else(|| self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.match)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                             return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
@@ -6508,7 +6510,8 @@ Ok(self.heap.alloc_obj(res_fields))
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 if let Value::Obj(idx) = &arg {
-                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.search)")).cloned();
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&7).cloned())
+                        .or_else(|| self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.search)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                             return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
@@ -6544,7 +6547,8 @@ Ok(self.heap.alloc_obj(res_fields))
                 let replace_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 // Symbol.replace dispatch
                 if let Value::Obj(idx) = &search_arg {
-                    let sym = self.heap.get_obj(&search_arg).and_then(|m| m.get("Symbol(Symbol.replace)")).cloned();
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&6).cloned())
+                        .or_else(|| self.heap.get_obj(&search_arg).and_then(|m| m.get("Symbol(Symbol.replace)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                             return self.sync_call_value(f, search_arg.clone(), vec![Value::StrHost(input.clone()), replace_arg.clone()]);
@@ -6653,7 +6657,8 @@ Ok(self.heap.alloc_obj(res_fields))
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 // Symbol.matchAll dispatch
                 if let Value::Obj(idx) = &arg {
-                    let sym = self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.matchAll)")).cloned();
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&5).cloned())
+                        .or_else(|| self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.matchAll)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                             return self.sync_call_value(f, arg.clone(), vec![Value::StrHost(input.clone())]);
