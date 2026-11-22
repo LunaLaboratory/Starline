@@ -361,6 +361,11 @@ pub struct Accessor {
     pub configurable: bool,
 }
 
+pub enum ObjKey {
+    Str(String),
+    Sym(u32),
+}
+
 enum Cell {
     Str(String),
     Obj {
@@ -368,6 +373,7 @@ enum Cell {
         accessors: BTreeMap<String, Accessor>,
         symbol_fields: BTreeMap<u32, Value>,
         symbol_accessors: BTreeMap<u32, Accessor>,
+        order: Vec<ObjKey>,
     },
     Arr(Vec<Value>),
     Func(Rc<FuncData>),
@@ -443,6 +449,7 @@ impl Heap {
         self.alloc(Cell::Obj {
             fields,
             accessors: BTreeMap::new(),
+            order: Vec::new(),
             symbol_fields: BTreeMap::new(),
             symbol_accessors: BTreeMap::new(),
         })
@@ -473,7 +480,7 @@ impl Heap {
         }
     }
 
-    pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, Value>> {
+pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, Value>> {
         match &mut self.cells[idx as usize] {
             Some(GcCell {
                 val: Cell::Obj { symbol_fields, .. }, ..
@@ -481,6 +488,16 @@ impl Heap {
             _ => None,
         }
     }
+
+    pub fn cell_mut_order(&mut self, idx: u32) -> Option<&mut Vec<ObjKey>> {
+        match &mut self.cells[idx as usize] {
+            Some(GcCell {
+                val: Cell::Obj { order, .. }, ..
+            }) => Some(order),
+            _ => None,
+        }
+    }
+
 
     pub fn cell_mut_symbol_accessors(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, Accessor>> {
         match &mut self.cells[idx as usize] {

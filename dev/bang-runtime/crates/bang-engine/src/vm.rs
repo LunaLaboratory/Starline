@@ -3306,7 +3306,15 @@ let name = match key {
                 } else {
                     // own field
                     if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                        let is_new = !cell.contains_key(sym_id);
                         cell.insert(*sym_id, value.clone());
+                        if is_new {
+                            if let Some(order) = self.heap.cell_mut_order(*i) {
+                                if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id)) {
+                                    order.push(crate::gc::ObjKey::Sym(*sym_id));
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3367,7 +3375,15 @@ let name = match &key {
                 let Some(cell) = self.heap.cell_mut_obj(i) else {
                     return Err("オブジェクトでない値への代入".into());
                 };
-                cell.insert(name, value);
+                let is_new = !cell.contains_key(&name);
+                cell.insert(name.clone(), value);
+                if is_new {
+                    if let Some(order) = self.heap.cell_mut_order(i) {
+                        if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Str(x) if *x == name)) {
+                            order.push(crate::gc::ObjKey::Str(name.clone()));
+                        }
+                    }
+                }
                 Ok(())
             }
             Value::Arr(i) => {
@@ -7598,9 +7614,8 @@ Ok(self.heap.alloc_obj(res_fields))
                 if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                     cell.remove(sym_id);
                 }
-                let name = format!("Symbol({})", sym_id);
-                if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                    cell.remove(&name);
+                if let Some(order) = self.heap.cell_mut_order(*i) {
+                    order.retain(|k| !matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id));
                 }
             }
             return Ok(true);
@@ -7647,6 +7662,9 @@ Ok(self.heap.alloc_obj(res_fields))
                     }
                     if let Some(cell) = self.heap.cell_mut_obj(*i) {
                         cell.remove(&name);
+                    }
+                    if let Some(order) = self.heap.cell_mut_order(*i) {
+                        order.retain(|k| !matches!(k, crate::gc::ObjKey::Str(x) if *x == name));
                     }
                     self.nonconfigurable_props.remove(&(*i, name.clone()));
                     return Ok(true);
