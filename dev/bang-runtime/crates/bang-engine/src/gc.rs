@@ -57,6 +57,11 @@ pub enum Builtin {
     RegExpTest,
     RegExpExec,
     RegExpToString,
+    RegExpSymbolMatch,
+    RegExpSymbolSearch,
+    RegExpSymbolReplace,
+    RegExpSymbolSplit,
+    RegExpSymbolMatchAll,
     SymbolCtor,
     SymbolToString,
     SymbolValueOf,
@@ -142,7 +147,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll)
     }
 
     pub fn module(&self) -> &'static str {
@@ -196,6 +201,11 @@ impl Builtin {
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
+    Builtin::RegExpSymbolMatch => "Symbol.match",
+    Builtin::RegExpSymbolSearch => "Symbol.search",
+    Builtin::RegExpSymbolReplace => "Symbol.replace",
+    Builtin::RegExpSymbolSplit => "Symbol.split",
+    Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
             _ => "math",
@@ -271,6 +281,11 @@ impl Builtin {
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
             Builtin::RegExpToString => "toString",
+    Builtin::RegExpSymbolMatch => "Symbol.match",
+    Builtin::RegExpSymbolSearch => "Symbol.search",
+    Builtin::RegExpSymbolReplace => "Symbol.replace",
+    Builtin::RegExpSymbolSplit => "Symbol.split",
+    Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
             Builtin::RegExpCtor => "RegExp",
