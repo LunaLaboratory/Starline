@@ -759,6 +759,17 @@ impl<H: Host> Vm<H> {
         object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
         self.globals.borrow_mut().bindings.insert("Object".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(object_obj), mutable: true });
+        // Reflect global
+        let mut reflect_obj = BTreeMap::new();
+        reflect_obj.insert("get".to_string(), Value::Builtin(Builtin::ReflectGet));
+        reflect_obj.insert("set".to_string(), Value::Builtin(Builtin::ReflectSet));
+        reflect_obj.insert("deleteProperty".to_string(), Value::Builtin(Builtin::ReflectDeleteProperty));
+        reflect_obj.insert("has".to_string(), Value::Builtin(Builtin::ReflectHas));
+        reflect_obj.insert("ownKeys".to_string(), Value::Builtin(Builtin::ReflectOwnKeys));
+        reflect_obj.insert("defineProperty".to_string(), Value::Builtin(Builtin::ReflectDefineProperty));
+        reflect_obj.insert("getOwnPropertyDescriptor".to_string(), Value::Builtin(Builtin::ReflectGetOwnPropertyDescriptor));
+        let reflect_obj = self.heap.alloc_obj(reflect_obj);
+        self.globals.borrow_mut().bindings.insert("Reflect".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(reflect_obj), mutable: true });
 
         self.install_error_builtins();
         self.install_primitive_ctors();
@@ -5308,7 +5319,56 @@ let name = match &key {
                     .unwrap_or_default();
                 self.heap.alloc_arr(syms)
             }
-            Builtin::ObjectValues => {
+                        Builtin::ReflectOwnKeys => {
+                let target = args.first().ok_or("Reflect.ownKeys requires target")?;
+                let idx = match target {
+                    Value::Obj(i) => *i,
+                    _ => return Err("Reflect.ownKeys requires object".into()),
+                };
+                let mut keys = Vec::new();
+                if let Some(cell) = self.heap.get_obj(target) {
+                    for k in cell.keys() { keys.push(Value::StrHost(k.clone())); }
+                }
+                if let Some(sf) = self.heap.get_symbol_fields(idx) {
+                    for k in sf.keys() { keys.push(Value::Symbol(*k)); }
+                }
+                self.heap.alloc_arr(keys)
+            }
+            Builtin::ReflectGet => {
+                let target = args.first().cloned().ok_or("Reflect.get requires target")?;
+                let key = args.get(1).cloned().ok_or("Reflect.get requires key")?;
+                let recv = args.get(2).cloned().unwrap_or(target.clone());
+                self.get_member_recv(&target, &key, &recv).unwrap_or(Value::Undefined)
+            }
+            Builtin::ReflectSet => {
+                let target = args.first().cloned().ok_or("Reflect.set requires target")?;
+                let key = args.get(1).cloned().ok_or("Reflect.set requires key")?;
+                let val = args.get(2).cloned().unwrap_or(Value::Undefined);
+                if self.set_member(target.clone(), key.clone(), val).is_ok() { Value::Bool(true) } else { Value::Bool(false) }
+            }
+            Builtin::ReflectDeleteProperty => {
+                let target = args.first().cloned().ok_or("Reflect.deleteProperty requires target")?;
+                let key = args.get(1).cloned().ok_or("Reflect.deleteProperty requires key")?;
+                if self.delete_member(&target, &key, false).is_ok() { Value::Bool(true) } else { Value::Bool(false) }
+            }
+            Builtin::ReflectHas => {
+                let target = args.first().cloned().ok_or("Reflect.has requires target")?;
+                let key = args.get(1).cloned().ok_or("Reflect.has requires key")?;
+                if let Value::Obj(idx) = &target {
+                    if let Value::Symbol(sid) = &key {
+                        if let Some(sf) = self.heap.get_symbol_fields(*idx) {
+                            if sf.contains_key(sid) { return Ok(Some(Value::Bool(true))); }
+                        }
+                    } else {
+                        let ks = self.to_js_string(&key).unwrap_or_default();
+                        if let Some(cell) = self.heap.get_obj(&target) {
+                            if cell.contains_key(&ks) { return Ok(Some(Value::Bool(true))); }
+                        }
+                    }
+                }
+                Value::Bool(false)
+            }
+Builtin::ObjectValues => {
                 let target = args.first().ok_or("Object.values の引数不足")?;
                 let vals: Vec<Value> = self
                     .heap
