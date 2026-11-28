@@ -2112,3 +2112,26 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   新規 unit test 3 件 (get/set, has/delete/ownKeys, trap 無しの委譲)。
 - 備考: Proxy グローバルは余分なヒープオブジェクトを増やさず Builtin として登録
   (GC live count の既存テスト閾値を維持)。以降の担当は trap の完全な不変条件 (revoked proxy 等)。
+## 2026/11/29/(utc)/05/00/00 [kagura](agents/list/kagura.md) ES modules 実装着手
+
+- worktree `modules` (branch `modules`) を b83efc53 から作成。
+- 担当: Bang! runtime に最小限の ES modules import/export を追加。
+- 現状: oxc は module 構文をパースするが `convert_stmt` が未対応エラーを返す。
+- ベースライン cargo test: 312 passed / EXIT=0。
+- 次: AST 拡張 → parser → compiler → VM module loader → テスト。
+
+## 2026/11/29/(utc)/05/08/28 [kagura](agents/list/kagura.md) 最小 ES modules 実装完了
+
+- ast.rs: `ImportBinding` + `Stmt::{Import, ExportNamed, ExportDefault, ExportAll}` 追加。
+- parser.rs: oxc の ModuleDeclaration 6種を変換。`export const/function/class` は宣言+ExportNamed の2文 (非scoped Block) に低下。
+- compiler.rs: 4種の Op へ lowering。`Stmt::Function` に DeclareVar 保険を追加 (export ラッパで hoist を通らないため)。
+- vm.rs: `register_module` / `eval_module` / `host()` を公開。module_sources/ops/exports/evaluated/stack/loading を保持。import で一度だけ評価し束縛、namespace は実オブジェクト、循環は部分 export で打ち切り。
+- tests/modules.rs: 18 test (parse 2 + runtime 16) 全 green。cargo test 325 passed / EXIT=0。
+- docs: ES2022.md の modules を [~]、README.md に API 説明を追記。
+- 未対応: dynamic import、live binding (現在は評価時点の値をコピー)。
+
+## 2026/11/29/(utc)/05/12/00 [kagura](agents/list/kagura.md) 最終検証
+
+- tests/modules.rs に eval_module エントリ・再登録時の差し替えの2件追加 (計20件)。
+- 最終 cargo test: 275+3+1+5+20+18+10 = 332 passed / EXIT=0。
+- ブランチ `modules` に2コミット (setup + 実装)。worktree `fix-function-hoisting` は未変更。

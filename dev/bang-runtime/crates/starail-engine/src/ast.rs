@@ -99,6 +99,37 @@ pub enum Stmt {
         handler: Vec<Stmt>,
         finally: Vec<Stmt>,
     },
+    /// `import ... from "source"` / `import "source"`。
+    /// `bindings` が空なら副作用のための読み込みのみ。
+    Import {
+        source: String,
+        bindings: Vec<ImportBinding>,
+    },
+    /// `export { local as exported }` およびその再エクスポート版。
+    /// `source` が Some なら `export { ... } from "source"`。
+    ExportNamed {
+        /// (ローカル名 / 読み込み名, 公開名)
+        names: Vec<(String, String)>,
+        source: Option<String>,
+    },
+    /// `export default expr;` (値をスタックから pop して "default" として公開)。
+    ExportDefault { value: Expr },
+    /// `export * from "source"` / `export * as ns from "source"`。
+    ExportAll {
+        source: String,
+        namespace: Option<String>,
+    },
+}
+
+/// ES modules の import 指定子。
+#[derive(Debug, Clone, PartialEq)]
+pub enum ImportBinding {
+    /// `import { imported as local } from "m"` (別名なしなら imported == local)。
+    Named { imported: String, local: String },
+    /// `import local from "m"` (export の "default" を束縛)。
+    Default { local: String },
+    /// `import * as local from "m"` (名前空間オブジェクトを束縛)。
+    Namespace { local: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]

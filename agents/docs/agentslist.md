@@ -162,3 +162,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/07/18 [nagi](v1) 新規
 
 - [nagi](v1): Starail runtime Proxy (get/set/has/deleteProperty/ownKeys traps) 実装担当。worktree `D:/Workspace/worktree/proxy`、branch `proxy`。以降この名で記録する。
+## 2026/11/29/(utc+9)/05/00/00 [kagura](v1) 新規
+
+- [kagura](v1): Bang! runtime 最小 ES modules (import/export) 実装担当。worktree `modules`、ブランチ `modules`。以降この名で記録する。

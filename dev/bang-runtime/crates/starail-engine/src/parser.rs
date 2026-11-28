@@ -487,48 +487,8 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             };
             Ok(Stmt::DoWhile { body, test: Box::new(test) })
         }
-        Statement::FunctionDeclaration(f) => {
-            let name = match &f.id {
-                Some(id) => id.name.to_string(),
-                None => return Err("無名関数宣言は未対応".into()),
-            };
-            let (params, mut prologue) = convert_params(&f.params)?;
-            IN_FUNCTION.with(|c| c.set(true));
-            let body = match &f.body {
-                Some(b) => {
-                    let mut v = Vec::new();
-                    for d in &b.directives {
-                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
-                    }
-                    v.extend(convert_body(&b.statements)?);
-                    v
-                }
-                None => return Err("関数ボディ無しは未対応".into()),
-            };
-            let __strict = detect_strict(&body);
-            IN_FUNCTION.with(|c| c.set(false));
-            prologue.extend(body);
-            let body = prologue;
-            Ok(Stmt::Function {
-                name,
-                params,
-                body,
-                is_generator: f.generator,
-                is_arrow: false,
-                is_strict: __strict,
-            })
-        }
-        Statement::ClassDeclaration(c) => {
-            let name = match &c.id {
-                Some(id) => id.name.to_string(),
-                None => return Err("無名 class 宣言は未対応".into()),
-            };
-            let class = convert_class(c)?;
-            Ok(Stmt::ClassDecl {
-                name,
-                class: Box::new(class),
-            })
-        }
+        Statement::FunctionDeclaration(f) => convert_function_decl(f),
+        Statement::ClassDeclaration(c) => convert_class_decl(c),
         Statement::ReturnStatement(r) => {
             let arg = match &r.argument {
                 Some(e) => Some(convert_expr(e)?),
@@ -641,8 +601,246 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
         Statement::TSInterfaceDeclaration(_)
         | Statement::TSTypeAliasDeclaration(_) => Ok(Stmt::Block { body: Vec::new(), scoped: false }),
         Statement::TSEnumDeclaration(e) => convert_ts_enum(e),
+        // ---- ES modules ----
+        Statement::ImportDeclaration(i) => {
+            let mut bindings = Vec::new();
+            if let Some(specs) = &i.specifiers {
+                use oxc_ast::ast::ImportDeclarationSpecifier;
+                for s in specs {
+                    match s {
+                        ImportDeclarationSpecifier::ImportSpecifier(sp) => {
+                            bindings.push(crate::ast::ImportBinding::Named {
+                                imported: module_export_name(&sp.imported),
+                                local: sp.local.name.to_string(),
+                            });
+                        }
+                        ImportDeclarationSpecifier::ImportDefaultSpecifier(sp) => {
+                            bindings.push(crate::ast::ImportBinding::Default {
+                                local: sp.local.name.to_string(),
+                            });
+                        }
+                        ImportDeclarationSpecifier::ImportNamespaceSpecifier(sp) => {
+                            bindings.push(crate::ast::ImportBinding::Namespace {
+                                local: sp.local.name.to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+            Ok(Stmt::Import {
+                source: i.source.value.to_string(),
+                bindings,
+            })
+        }
+        Statement::ExportDeclaration(e) => {
+            // `export const/let/var/function/class ...` は宣言本体 + 公開名の2文に落とす。
+            let decl = convert_declaration(&e.declaration)?;
+            let names = declaration_names(&e.declaration);
+            if names.is_empty() {
+                return Ok(decl);
+            }
+            Ok(Stmt::Block {
+                body: vec![decl, Stmt::ExportNamed { names, source: None }],
+                scoped: false,
+            })
+        }
+        Statement::ExportNamedDeclaration(e) => {
+            let names = e
+                .specifiers
+                .iter()
+                .map(|s| (module_export_name(&s.local), module_export_name(&s.exported)))
+                .collect();
+            Ok(Stmt::ExportNamed { names, source: None })
+        }
+        Statement::ExportFromDeclaration(e) => {
+            let names = e
+                .specifiers
+                .iter()
+                .map(|s| (module_export_name(&s.local), module_export_name(&s.exported)))
+                .collect();
+            Ok(Stmt::ExportNamed {
+                names,
+                source: Some(e.source.value.to_string()),
+            })
+        }
+        Statement::ExportDefaultDeclaration(e) => {
+            use oxc_ast::ast::ExportDefaultDeclarationKind;
+            match &e.declaration {
+                ExportDefaultDeclarationKind::FunctionDeclaration(f) => {
+                    if let Some(id) = &f.id {
+                        let name = id.name.to_string();
+                        Ok(Stmt::Block {
+                            body: vec![
+                                convert_function_decl(f)?,
+                                Stmt::ExportNamed { names: vec![(name, "default".to_string())], source: None },
+                            ],
+                            scoped: false,
+                        })
+                    } else {
+                        Ok(Stmt::ExportDefault { value: convert_function_expr(f)? })
+                    }
+                }
+                ExportDefaultDeclarationKind::ClassDeclaration(c) => {
+                    if let Some(id) = &c.id {
+                        let name = id.name.to_string();
+                        Ok(Stmt::Block {
+                            body: vec![
+                                convert_class_decl(c)?,
+                                Stmt::ExportNamed { names: vec![(name, "default".to_string())], source: None },
+                            ],
+                            scoped: false,
+                        })
+                    } else {
+                        Ok(Stmt::ExportDefault { value: convert_class(c)? })
+                    }
+                }
+                ExportDefaultDeclarationKind::TSInterfaceDeclaration(_) => {
+                    Ok(Stmt::Block { body: Vec::new(), scoped: false })
+                }
+                other => match other.as_expression() {
+                    Some(expr) => Ok(Stmt::ExportDefault { value: convert_expr(expr)? }),
+                    None => Err(format!("未対応の default export: {other:?}")),
+                },
+            }
+        }
+        Statement::ExportAllDeclaration(e) => Ok(Stmt::ExportAll {
+            source: e.source.value.to_string(),
+            namespace: e.exported.as_ref().map(module_export_name),
+        }),
         other => Err(format!("未対応の文: {other:?}")),
     }
+}
+
+/// oxc の ModuleExportName (Identifier / IdentifierReference / StringLiteral) を文字列へ。
+fn module_export_name(n: &oxc_ast::ast::ModuleExportName) -> String {
+    use oxc_ast::ast::ModuleExportName;
+    match n {
+        ModuleExportName::IdentifierName(id) => id.name.to_string(),
+        ModuleExportName::IdentifierReference(id) => id.name.to_string(),
+        ModuleExportName::StringLiteral(s) => s.value.to_string(),
+    }
+}
+
+/// oxc の Declaration を内部 AST へ (export 付き宣言から再利用)。
+fn convert_declaration(d: &oxc_ast::ast::Declaration) -> Result<Stmt, String> {
+    use oxc_ast::ast::Declaration;
+    match d {
+        Declaration::VariableDeclaration(vd) => convert_var_decl(vd),
+        Declaration::FunctionDeclaration(f) => convert_function_decl(f),
+        Declaration::ClassDeclaration(c) => convert_class_decl(c),
+        Declaration::TSEnumDeclaration(e) => convert_ts_enum(e),
+        Declaration::TSInterfaceDeclaration(_) | Declaration::TSTypeAliasDeclaration(_) => {
+            Ok(Stmt::Block { body: Vec::new(), scoped: false })
+        }
+        other => Err(format!("未対応の宣言: {other:?}")),
+    }
+}
+
+/// 宣言が束縛する名前を集める (export の公開名に使う)。
+fn declaration_names(d: &oxc_ast::ast::Declaration) -> Vec<(String, String)> {
+    use oxc_ast::ast::Declaration;
+    let mut out = Vec::new();
+    match d {
+        Declaration::VariableDeclaration(vd) => {
+            for decl in &vd.declarations {
+                bind_pattern_names(&convert_bind_pattern(&decl.id).unwrap_or(BindPattern::Ident(String::new())), &mut out);
+            }
+        }
+        Declaration::FunctionDeclaration(f) => {
+            if let Some(id) = &f.id {
+                out.push((id.name.to_string(), id.name.to_string()));
+            }
+        }
+        Declaration::ClassDeclaration(c) => {
+            if let Some(id) = &c.id {
+                out.push((id.name.to_string(), id.name.to_string()));
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+fn bind_pattern_names(p: &BindPattern, out: &mut Vec<(String, String)>) {
+    match p {
+        BindPattern::Ident(n) => out.push((n.clone(), n.clone())),
+        BindPattern::Array(items) => {
+            for it in items.iter().flatten() {
+                bind_pattern_names(it, out);
+            }
+        }
+        BindPattern::ArrayRest(n) => out.push((n.clone(), n.clone())),
+        BindPattern::ArrayRestPat(p) => bind_pattern_names(p, out),
+        BindPattern::Object(members) => {
+            for m in members {
+                bind_pattern_names(&m.target, out);
+            }
+        }
+        BindPattern::Default(inner, _) => bind_pattern_names(inner, out),
+        BindPattern::Assign(_) => {}
+    }
+}
+
+fn convert_function_decl(f: &oxc_ast::ast::Function) -> Result<Stmt, String> {
+    let name = match &f.id {
+        Some(id) => id.name.to_string(),
+        None => return Err("無名関数宣言は未対応".into()),
+    };
+    let expr = convert_function_expr(f)?;
+    match expr {
+        Expr::Function { params, body, is_generator, is_strict, .. } => Ok(Stmt::Function {
+            name,
+            params,
+            body,
+            is_generator,
+            is_arrow: false,
+            is_strict,
+        }),
+        other => Err(format!("関数宣言の変換失敗: {other:?}")),
+    }
+}
+
+/// 関数式 (名前付き / 無名) を Expr::Function へ。default export の無名関数にも使う。
+fn convert_function_expr(f: &oxc_ast::ast::Function) -> Result<Expr, String> {
+    let name = match &f.id {
+        Some(id) => id.name.to_string(),
+        None => "<anonymous>".to_string(),
+    };
+    let (params, mut prologue) = convert_params(&f.params)?;
+    IN_FUNCTION.with(|c| c.set(true));
+    let body = match &f.body {
+        Some(b) => {
+            let mut v = Vec::new();
+            for d in &b.directives {
+                v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+            }
+            v.extend(convert_body(&b.statements)?);
+            v
+        }
+        None => return Err("関数ボディ無しは未対応".into()),
+    };
+    let is_strict = detect_strict(&body);
+    IN_FUNCTION.with(|c| c.set(false));
+    prologue.extend(body);
+    Ok(Expr::Function {
+        name,
+        params,
+        body: prologue,
+        is_generator: f.generator,
+        is_arrow: false,
+        is_strict,
+    })
+}
+
+fn convert_class_decl(c: &oxc_ast::ast::Class) -> Result<Stmt, String> {
+    let name = match &c.id {
+        Some(id) => id.name.to_string(),
+        None => return Err("無名 class 宣言は未対応".into()),
+    };
+    Ok(Stmt::ClassDecl {
+        name,
+        class: Box::new(convert_class(c)?),
+    })
 }
 
 /// クラス定義 (`class ... {}`) を `Expr::Class` へ変換する。

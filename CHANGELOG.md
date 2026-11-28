@@ -274,3 +274,16 @@ not-09: add Notion formula engine research report
 - Added agents/docs/sm6-annex-b-spec.md (Annex B Block FunctionDeclaration semantics). Docs only.
 - 2026/11/03: [Agent C](agents/list/agent-c.md) docs: BFH audit (agents/docs/sm6-bfh-audit.md). Read-only, no engine source changes.
 
+## 2026/11/29 (kagura) - ES modules 実装着手
+- 新 worktree `modules` / branch `modules` を b83efc53 から作成。
+- agent setup: agents/list/kagura.md, agentslist, cmdlog, agents-log 追記。
+- ベースライン cargo test 312 passed (EXIT=0)。
+
+## 2026/11/29 (kagura) - 最小 ES modules import/export
+- `Stmt::{Import, ExportNamed, ExportDefault, ExportAll}` と `ImportBinding` を AST に追加。
+- oxc の Import/Export 宣言を内部 AST へ変換 (named/default/namespace/side-effect、export 宣言・リスト・default・re-export・export*)。
+- VM に module レジストリ (`Vm::register_module`) と評価器を追加。import で依存 module を一度だけ評価し、名前空間 import はオブジェクトとして束縛。循環 import は部分 export で打ち切り。
+- `tests/modules.rs` 18 test 追加。cargo test 325 passed (EXIT=0)。
+- docs: ES2022.md / README.md 更新。未対応: dynamic import・live binding。
+- 追加: eval_module エントリ・module 再登録のテスト。最終 cargo test 332 passed (EXIT=0)。
+

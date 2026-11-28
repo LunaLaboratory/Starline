@@ -338,6 +338,23 @@ pub enum Op {
     Return(bool),
     Pop,
     Halt,
+    /// ES modules: 指定 module を評価し、束縛を現在フレームへ宣言する。
+    Import {
+        source: String,
+        bindings: Vec<crate::ast::ImportBinding>,
+    },
+    /// ES modules: ローカル束縛 (または別 module の export) を公開名で export する。
+    ExportNamed {
+        names: Vec<(String, String)>,
+        source: Option<String>,
+    },
+    /// ES modules: スタック頂を "default" として export する。
+    ExportDefault,
+    /// ES modules: `export *` / `export * as ns` を別 module から取り込む。
+    ExportAll {
+        source: String,
+        namespace: Option<String>,
+    },
 }
 
 impl Op {
@@ -720,6 +737,18 @@ pub struct Vm<H: Host> {
     /// finally 本体の完了値を捨てるための退避領域 (`Save/RestoreCompletion`)。
     completion_stack: Vec<Option<Value>>,
     direct_eval_pending: bool,
+    /// ES modules: specifier -> source (明示登録によるローダ)。
+    module_sources: HashMap<String, String>,
+    /// ES modules: specifier -> コンパイル済み命令 (キャッシュ)。
+    module_ops: HashMap<String, Rc<Vec<Op>>>,
+    /// ES modules: specifier -> 公開名 -> 値。
+    module_exports: HashMap<String, HashMap<String, Value>>,
+    /// 評価済み module (一度だけ評価する)。
+    evaluated_modules: HashSet<String>,
+    /// 現在評価中の module (export の書き込み先)。
+    module_stack: Vec<String>,
+    /// 循環参照検出用 (評価中 module の列表)。
+    loading_modules: Vec<String>,
     host: H,
 }
 
@@ -765,6 +794,12 @@ impl<H: Host> Vm<H> {
             completion: None,
             completion_stack: Vec::new(),
             direct_eval_pending: false,
+            module_sources: HashMap::new(),
+            module_ops: HashMap::new(),
+            module_exports: HashMap::new(),
+            evaluated_modules: HashSet::new(),
+            module_stack: Vec::new(),
+            loading_modules: Vec::new(),
             host,
         };
         vm.install_builtins();
@@ -1192,6 +1227,110 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         let obj = self.heap.alloc_obj(assert_obj);
         self.globals.borrow_mut().bindings.insert("assert".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(obj), mutable: true });
         self.globals.borrow_mut().bindings.insert("Test262Error".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::Test262ErrorFn),), mutable: true });
+    }
+
+    /// Host への参照 (テストで出力を検証するため)。
+    pub fn host(&self) -> &H {
+        &self.host
+    }
+
+    /// ES module のソースを specifier に登録する。
+    /// `import ... from "name"` はこのレジストリから解決する。
+    pub fn register_module(&mut self, name: &str, source: &str) {
+        self.module_sources.insert(name.to_string(), source.to_string());
+        // 再登録された場合は再評価できるようにキャッシュを捨てる。
+        self.module_ops.remove(name);
+        self.module_exports.remove(name);
+        self.evaluated_modules.remove(name);
+    }
+
+    /// 登録済み module をエントリとして評価する。
+    pub fn eval_module(&mut self, name: &str) -> Result<(), String> {
+        self.eval_module_inner(name)
+    }
+
+    /// module を (未評価なら) 一度だけ評価する。import 解決からも呼ばれる。
+    fn eval_module_inner(&mut self, name: &str) -> Result<(), String> {
+        if self.evaluated_modules.contains(name) {
+            return Ok(());
+        }
+        // 循環 import: 現時点の (部分的な) export を使って続行する。
+        if self.loading_modules.iter().any(|n| n == name) {
+            return Ok(());
+        }
+        let source = self
+            .module_sources
+            .get(name)
+            .cloned()
+            .ok_or_else(|| format!("Module not found: {name}"))?;
+        let strict = true; // ES modules are always strict
+        let ops = if let Some(ops) = self.module_ops.get(name) {
+            ops.clone()
+        } else {
+            let ast = parser::parse(&source)?;
+            let ops = Rc::new(crate::compiler::compile(&ast)?);
+            self.module_ops.insert(name.to_string(), ops.clone());
+            ops
+        };
+        let before = self.frames.len();
+        let env = new_env();
+        self.loading_modules.push(name.to_string());
+        self.module_stack.push(name.to_string());
+        self.frames.push(Frame {
+            code: ops,
+            ip: 0,
+            env,
+            parents: vec![self.globals.clone()],
+            handlers: Vec::new(),
+            construct_this: ConstructThis::None,
+            gen_id: None,
+            loop_contexts: Vec::new(),
+            scratch: HashMap::new(),
+            destructure_iters: Vec::new(),
+            home_object: None,
+            is_arrow: false,
+            is_strict: strict,
+            new_target: None,
+        });
+        let result = self.step_all(before + 1);
+        self.module_stack.pop();
+        self.loading_modules.pop();
+        if result? {
+            return Err("module 実行中にフレームが空になった".into());
+        }
+        self.evaluated_modules.insert(name.to_string());
+        Ok(())
+    }
+
+    /// import 束縛を現在フレームに const として宣言・初期化する。
+    fn declare_import(&mut self, name: &str, value: Value) {
+        let env = match self.frames.last() {
+            Some(f) => f.env.clone(),
+            None => self.globals.clone(),
+        };
+        self.create_binding(env.clone(), name, BindingKind::Const, false);
+        if let Some(b) = env.borrow_mut().bindings.get_mut(name) {
+            b.state = BindingState::Initialized(value);
+        };
+    }
+
+    /// 現在の module (トップレベル実行時は "<entry>") の export 表を取得する。
+    fn current_exports_mut(&mut self) -> &mut HashMap<String, Value> {
+        let key = self
+            .module_stack
+            .last()
+            .cloned()
+            .unwrap_or_else(|| "<entry>".to_string());
+        self.module_exports.entry(key).or_default()
+    }
+
+    /// 名前空間オブジェクトを作る (export 表をそのままプロパティにする)。
+    fn namespace_object(&mut self, exports: &HashMap<String, Value>) -> Value {
+        let mut fields = BTreeMap::new();
+        for (k, v) in exports {
+            fields.insert(k.clone(), v.clone());
+        }
+        self.heap.alloc_obj(fields)
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -2856,6 +2995,86 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         return Ok(false);
                     }
                     self.frames.pop();
+                }
+                Op::Import { source, bindings } => {
+                    self.eval_module_inner(&source)?;
+                    let exports = self
+                        .module_exports
+                        .get(&source)
+                        .cloned()
+                        .unwrap_or_default();
+                    for b in &bindings {
+                        match b {
+                            crate::ast::ImportBinding::Named { imported, local } => {
+                                let v = exports
+                                    .get(imported)
+                                    .cloned()
+                                    .unwrap_or(Value::Undefined);
+                                self.declare_import(local, v);
+                            }
+                            crate::ast::ImportBinding::Default { local } => {
+                                let v = exports
+                                    .get("default")
+                                    .cloned()
+                                    .unwrap_or(Value::Undefined);
+                                self.declare_import(local, v);
+                            }
+                            crate::ast::ImportBinding::Namespace { local } => {
+                                let v = self.namespace_object(&exports);
+                                self.declare_import(local, v);
+                            }
+                        }
+                    }
+                }
+                Op::ExportNamed { names, source } => {
+                    let values: Vec<Value> = if let Some(src) = source {
+                        self.eval_module_inner(&src)?;
+                        let exports = self
+                            .module_exports
+                            .get(&src)
+                            .cloned()
+                            .unwrap_or_default();
+                        names
+                            .iter()
+                            .map(|(imported, _)| {
+                                exports.get(imported).cloned().unwrap_or(Value::Undefined)
+                            })
+                            .collect()
+                    } else {
+                        names
+                            .iter()
+                            .map(|(local, _)| {
+                                self.get_binding_value(local).unwrap_or(Value::Undefined)
+                            })
+                            .collect()
+                    };
+                    let table = self.current_exports_mut();
+                    for ((_, exported), v) in names.iter().zip(values) {
+                        table.insert(exported.clone(), v);
+                    }
+                }
+                Op::ExportDefault => {
+                    let v = self.stack.pop().ok_or("stack underflow")?;
+                    self.current_exports_mut().insert("default".to_string(), v);
+                }
+                Op::ExportAll { source, namespace } => {
+                    self.eval_module_inner(&source)?;
+                    let exports = self
+                        .module_exports
+                        .get(&source)
+                        .cloned()
+                        .unwrap_or_default();
+                    if let Some(ns) = namespace {
+                        let v = self.namespace_object(&exports);
+                        self.current_exports_mut().insert(ns.clone(), v);
+                    } else {
+                        let table = self.current_exports_mut();
+                        for (k, v) in exports {
+                            if k != "default" {
+                                table.insert(k, v);
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -1193,6 +1193,9 @@ Stmt::ForIn {
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
+            // トップレベル/ブロックの function 宣言は呼び出し側で hoist 済み。
+            // ここは export ラッパ (scoped:false) 等で hoist を通らない場合の保険。
+            ops.push(Op::DeclareVar { name: name.clone() });
             ops.push(Op::StoreVar(name.clone()));
         }
         Stmt::Throw(e) => {
@@ -1396,6 +1399,29 @@ Stmt::ForIn {
             let saved = loop_ctx.pending_label.replace(label.clone());
             compile_stmt(body, ops, loop_ctx)?;
             loop_ctx.pending_label = saved;
+        }
+        // ---- ES modules: 解決・束縛・公開は VM のモジュールレジストリが担う ----
+        Stmt::Import { source, bindings } => {
+            ops.push(Op::Import {
+                source: source.clone(),
+                bindings: bindings.clone(),
+            });
+        }
+        Stmt::ExportNamed { names, source } => {
+            ops.push(Op::ExportNamed {
+                names: names.clone(),
+                source: source.clone(),
+            });
+        }
+        Stmt::ExportDefault { value } => {
+            compile_expr(value, ops, loop_ctx)?;
+            ops.push(Op::ExportDefault);
+        }
+        Stmt::ExportAll { source, namespace } => {
+            ops.push(Op::ExportAll {
+                source: source.clone(),
+                namespace: namespace.clone(),
+            });
         }
     }
     Ok(())
