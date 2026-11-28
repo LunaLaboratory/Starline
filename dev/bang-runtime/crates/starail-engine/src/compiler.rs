@@ -1023,7 +1023,7 @@ Stmt::ForIn {
             target,
             iterable,
             body,
-            ..
+            is_async,
         } => {
             // for-of: 配列/文字列/オブジェクトの値を順に walked する。
             ops.push(Op::ClearCompletion);
@@ -1033,6 +1033,14 @@ Stmt::ForIn {
             ops.push(Op::ForOfNext);
             let jf = ops.len();
             ops.push(Op::JumpIfFalse(0));
+            if *is_async {
+                // for await...of: 要素を await してから本体へ渡す。
+                // Await はスタックの値を消費して中断するので、再開後に
+                // LoadSent で解決値を積み直す (flag は既に pop 済み)。
+                // (async function 内のみ。トップレベルでは実行時にエラーになる)
+                ops.push(Op::Await);
+                ops.push(Op::LoadSent);
+            }
             // 分割代入 (`for (const [k,v] of arr)`) にも対応。
             let is_lexical = matches!(decl, crate::ast::VarKind::Let | crate::ast::VarKind::Const);
             let is_const = matches!(decl, crate::ast::VarKind::Const);
