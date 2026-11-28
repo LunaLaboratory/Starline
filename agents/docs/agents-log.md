@@ -2089,3 +2089,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Cargo test 275 pass / Clippy clean (warnings pre-existing)。
 - 次: RE-8E (replace) / RE-8F (split)。
 
+## 2026/11/29/(utc+9)/05/07/18 [nagi](agents/list/nagi.md)(v1) 最小 Proxy 実装
+
+- 節目: branch `proxy` を旧 snapshot (615afeaa, engine なし) から現行 engine commit b83efc53 へ付け替え、
+  worktree `D:/Workspace/worktree/proxy` で作業 (detach 経由、reset --hard なし・他 worktree の dirty 変更は未接触)。
+- 実装: `Value::Proxy` / `Cell::Proxy { target, handler }` + `Builtin::ProxyCtor`。
+  get / set / has / deleteProperty / ownKeys の各 trap を
+  `get_member_recv` / `set_member` / `has_property` / `delete_member` / `own_keys` に組み込み、
+  trap が無ければ target へ委譲。`in`, `delete`, `Object.keys`, `Reflect.*` から発火する。
+- 検証: cargo build OK、cargo test 278 unit + 3/1/5/18/10 integration 全 green (EXIT=0)。
+  新規 unit test 3 件 (get/set, has/delete/ownKeys, trap 無しの委譲)。
+- 備考: Proxy グローバルは余分なヒープオブジェクトを増やさず Builtin として登録
+  (GC live count の既存テスト閾値を維持)。以降の担当は trap の完全な不変条件 (revoked proxy 等)。
+
