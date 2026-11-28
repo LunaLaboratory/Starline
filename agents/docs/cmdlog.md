@@ -674,3 +674,10 @@
 | 2026/11/29/(utc+9)/05/08/28 | kagura | fix: exported function binding (compile_stmt Function に DeclareVar 追加) | ok |
 | 2026/11/29/(utc+9)/05/08/28 | kagura | add tests/modules.rs 18 tests + ES2022.md/README.md 更新; cargo test 325 passed EXIT=0 | ok |
 | 2026/11/29/(utc+9)/05/12/00 | kagura | add 2 tests (eval_module as entry / re-register replaces source); final cargo test 332 passed EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/14/32 | hikari | git worktree add -b modules-gaps D:/Workspace/worktree/modules-gaps 915e6da4 (post-checkout hook fork error, worktree OK) | ok |
+| 2026/11/29/(utc+9)/05/15/28 | hikari | agent setup: agents/list/hikari.md + agentslist append + memory hikari | ok |
+| 2026/11/29/(utc+9)/05/18/00 | hikari | baseline cargo test: 275+3+1+5+20+18+10 = 332 passed EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/22/00 | hikari | implement live bindings: BindingState::Indirect + ExportRef + namespace getters + error cache + strict module detection | ok |
+| 2026/11/29/(utc+9)/05/24/00 | hikari | add 13 module conformance tests to tests/modules.rs | ok |
+| 2026/11/29/(utc+9)/05/25/00 | hikari | verify: cargo test 345 passed (modules 33), clippy no new warnings, UTF-8 check ok | ok |
+| 2026/11/29/(utc+9)/05/27/20 | hikari | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |

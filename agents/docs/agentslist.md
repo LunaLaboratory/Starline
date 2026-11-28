@@ -162,3 +162,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/00/00 [kagura](v1) 新規
 
 - [kagura](v1): Bang! runtime 最小 ES modules (import/export) 実装担当。worktree `modules`、ブランチ `modules`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/05/15/28 [hikari](v1) 新規
+
+- [hikari](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。

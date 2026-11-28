@@ -1550,6 +1550,18 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
 }
 
 pub fn detect_strict_program(stmts: &[Stmt]) -> bool {
+    // import/export を含むプログラムは module なので常に strict。
+    if stmts.iter().any(|s| {
+        matches!(
+            s,
+            Stmt::Import { .. }
+                | Stmt::ExportNamed { .. }
+                | Stmt::ExportDefault { .. }
+                | Stmt::ExportAll { .. }
+        )
+    }) {
+        return true;
+    }
     let mut found = false;
     for s in stmts {
         match s {

@@ -286,3 +286,11 @@ not-09: add Notion formula engine research report
 - docs: ES2022.md / README.md 更新。未対応: dynamic import・live binding。
 - 追加: eval_module エントリ・module 再登録のテスト。最終 cargo test 332 passed (EXIT=0)。
 
+## 2026/11/29 (hikari) - ES module conformance (modules-gaps)
+- worktree `modules-gaps` / branch `modules-gaps` を 915e6da4 (modules) から作成。
+- export を束縛参照 (`ExportRef`) として保持し、import 束縛を `BindingState::Indirect` 化。named/default import と namespace プロパティが live binding になった。
+- namespace に getter (`Builtin::ModuleNamespaceGet`)・`Symbol.toStringTag="Module"`・辞書順キーを実装。strict 下では代入が TypeError。
+- default re-export / `export * as ns` の live 化、欠落 export のエラー化、評価エラーのキャッシュと再スロー、import/export を含むプログラムの常時 strict 化。
+- `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
+- 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
+

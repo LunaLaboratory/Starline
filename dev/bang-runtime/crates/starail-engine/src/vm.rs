@@ -34,7 +34,12 @@ pub enum BindingKind {
 pub enum BindingState {
     Uninitialized,
     Initialized(Value),
+    /// ES module の import 束縛。参照先の環境・束縛をたどって値を読む (live binding)。
+    Indirect(EnvRef, String),
 }
+
+/// ES module の export は「値のスナップショット」ではなく束縛への参照を持つ。
+type ExportRef = (EnvRef, String);
 
 #[derive(Clone, Debug)]
 pub struct Binding {
@@ -689,10 +694,12 @@ pub struct Vm<H: Host> {
     module_sources: HashMap<String, String>,
     /// ES modules: specifier -> コンパイル済み命令 (キャッシュ)。
     module_ops: HashMap<String, Rc<Vec<Op>>>,
-    /// ES modules: specifier -> 公開名 -> 値。
-    module_exports: HashMap<String, HashMap<String, Value>>,
+    /// ES modules: specifier -> 公開名 -> 束縛への参照 (live binding)。
+    module_exports: HashMap<String, HashMap<String, ExportRef>>,
     /// 評価済み module (一度だけ評価する)。
     evaluated_modules: HashSet<String>,
+    /// 評価に失敗した module のエラー (同一エラーを再importで再スローする)。
+    module_errors: HashMap<String, String>,
     /// 現在評価中の module (export の書き込み先)。
     module_stack: Vec<String>,
     /// 循環参照検出用 (評価中 module の列表)。
@@ -744,6 +751,7 @@ impl<H: Host> Vm<H> {
             module_ops: HashMap::new(),
             module_exports: HashMap::new(),
             evaluated_modules: HashSet::new(),
+            module_errors: HashMap::new(),
             module_stack: Vec::new(),
             loading_modules: Vec::new(),
             host,
@@ -1179,6 +1187,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         self.module_ops.remove(name);
         self.module_exports.remove(name);
         self.evaluated_modules.remove(name);
+        self.module_errors.remove(name);
     }
 
     /// 登録済み module をエントリとして評価する。
@@ -1191,23 +1200,42 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         if self.evaluated_modules.contains(name) {
             return Ok(());
         }
+        // 評価失敗はキャッシュし、以降の import でも同じエラーを再スローする。
+        if let Some(e) = self.module_errors.get(name) {
+            return Err(e.clone());
+        }
         // 循環 import: 現時点の (部分的な) export を使って続行する。
         if self.loading_modules.iter().any(|n| n == name) {
             return Ok(());
         }
-        let source = self
-            .module_sources
-            .get(name)
-            .cloned()
-            .ok_or_else(|| format!("Module not found: {name}"))?;
+        let source = match self.module_sources.get(name).cloned() {
+            Some(s) => s,
+            None => {
+                let e = format!("Module not found: {name}");
+                self.module_errors.insert(name.to_string(), e.clone());
+                return Err(e);
+            }
+        };
         let strict = true; // ES modules are always strict
         let ops = if let Some(ops) = self.module_ops.get(name) {
             ops.clone()
         } else {
-            let ast = parser::parse(&source)?;
-            let ops = Rc::new(crate::compiler::compile(&ast)?);
-            self.module_ops.insert(name.to_string(), ops.clone());
-            ops
+            let ast = match parser::parse(&source) {
+                Ok(a) => a,
+                Err(e) => {
+                    self.module_errors.insert(name.to_string(), e.clone());
+                    return Err(e);
+                }
+            };
+            let compiled = match crate::compiler::compile(&ast) {
+                Ok(o) => Rc::new(o),
+                Err(e) => {
+                    self.module_errors.insert(name.to_string(), e.clone());
+                    return Err(e);
+                }
+            };
+            self.module_ops.insert(name.to_string(), compiled.clone());
+            compiled
         };
         let before = self.frames.len();
         let env = new_env();
@@ -1232,15 +1260,79 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         let result = self.step_all(before + 1);
         self.module_stack.pop();
         self.loading_modules.pop();
-        if result? {
-            return Err("module 実行中にフレームが空になった".into());
+        match result {
+            Err(e) => {
+                self.module_errors.insert(name.to_string(), e.clone());
+                return Err(e);
+            }
+            Ok(true) => {
+                let e = "module 実行中にフレームが空になった".to_string();
+                self.module_errors.insert(name.to_string(), e.clone());
+                return Err(e);
+            }
+            Ok(false) => {}
         }
         self.evaluated_modules.insert(name.to_string());
         Ok(())
     }
 
-    /// import 束縛を現在フレームに const として宣言・初期化する。
-    fn declare_import(&mut self, name: &str, value: Value) {
+    /// 間接束縛 (import) をたどって現在の値を読む。循环を深さでガードする。
+    fn read_binding_from(&self, env: &EnvRef, name: &str, depth: usize) -> Result<Value, String> {
+        if depth > 64 {
+            return Err("module binding cycle".to_string());
+        }
+        let binding = env.borrow().bindings.get(name).cloned();
+        match binding {
+            None => Err(format!("{name} is not defined")),
+            Some(b) => match b.state {
+                BindingState::Uninitialized => {
+                    Err(format!("Cannot access '{name}' before initialization"))
+                }
+                BindingState::Initialized(v) => Ok(v),
+                BindingState::Indirect(next, next_name) => {
+                    self.read_binding_from(&next, &next_name, depth + 1)
+                }
+            },
+        }
+    }
+
+    /// export 参照 (束縛への参照) から現在の値を読む。
+    fn read_export_ref(&self, r: &ExportRef) -> Result<Value, String> {
+        self.read_binding_from(&r.0, &r.1, 0)
+    }
+
+    /// 式の値 (export default / namespace) を束縛参照に変換する。
+    fn value_export_ref(v: Value) -> ExportRef {
+        let env = new_env();
+        env.borrow_mut().bindings.insert(
+            "value".to_string(),
+            Binding {
+                kind: BindingKind::Const,
+                state: BindingState::Initialized(v),
+                mutable: false,
+            },
+        );
+        (env, "value".to_string())
+    }
+
+    /// import 束縛を現在フレームに const (間接束縛) として宣言する。
+    fn declare_import(&mut self, name: &str, reference: Option<ExportRef>) {
+        let env = match self.frames.last() {
+            Some(f) => f.env.clone(),
+            None => self.globals.clone(),
+        };
+        self.create_binding(env.clone(), name, BindingKind::Const, false);
+        if let Some(b) = env.borrow_mut().bindings.get_mut(name) {
+            b.state = match reference {
+                Some((ref_env, ref_name)) => BindingState::Indirect(ref_env, ref_name),
+                // 循環 import でまだ export が無い場合のプレースホルダ。
+                None => BindingState::Initialized(Value::Undefined),
+            };
+        };
+    }
+
+    /// 名前空間オブジェクトなど、値をそのまま束縛する import 用。
+    fn declare_import_value(&mut self, name: &str, value: Value) {
         let env = match self.frames.last() {
             Some(f) => f.env.clone(),
             None => self.globals.clone(),
@@ -1252,7 +1344,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
     }
 
     /// 現在の module (トップレベル実行時は "<entry>") の export 表を取得する。
-    fn current_exports_mut(&mut self) -> &mut HashMap<String, Value> {
+    fn current_exports_mut(&mut self) -> &mut HashMap<String, ExportRef> {
         let key = self
             .module_stack
             .last()
@@ -1261,13 +1353,41 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         self.module_exports.entry(key).or_default()
     }
 
-    /// 名前空間オブジェクトを作る (export 表をそのままプロパティにする)。
-    fn namespace_object(&mut self, exports: &HashMap<String, Value>) -> Value {
-        let mut fields = BTreeMap::new();
-        for (k, v) in exports {
-            fields.insert(k.clone(), v.clone());
+    /// 名前空間オブジェクトを作る。各 export は getter を通して参照先束縛を
+    /// 読み取るため、export 側の再代入が即座に反映される (live binding)。
+    fn namespace_object(&mut self, module: &str, exports: &HashMap<String, ExportRef>) -> Value {
+        let obj = self.heap.alloc_obj(BTreeMap::new());
+        if let Value::Obj(idx) = obj {
+            if let Some(fields) = self.heap.cell_mut_obj(idx) {
+                // キー列挙用のプレースホルダ。実際の読み取りは getter が担う。
+                // `__proto__` を置かないことで [[Prototype]] は null になる。
+                for name in exports.keys() {
+                    fields.insert(name.clone(), Value::Undefined);
+                }
+            }
+            if let Some(symbols) = self.heap.cell_mut_symbol_fields(idx) {
+                // Symbol.toStringTag === "Module" (toStringTag は well-known id 11)。
+                symbols.insert(11, Value::StrHost("Module".to_string()));
+            }
+            if let Some(accs) = self.heap.cell_mut_accessors(idx) {
+                for name in exports.keys() {
+                    let key = format!("{module}\0{name}");
+                    accs.insert(
+                        name.clone(),
+                        crate::gc::Accessor {
+                            get: Some(Value::Method(
+                                Builtin::ModuleNamespaceGet,
+                                Box::new(Value::StrHost(key)),
+                            )),
+                            set: None,
+                            enumerable: true,
+                            configurable: false,
+                        },
+                    );
+                }
+            }
         }
-        self.heap.alloc_obj(fields)
+        obj
     }
 
     pub fn run_source(&mut self, source: &str) -> Result<(), String> {
@@ -2896,59 +3016,95 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         .get(&source)
                         .cloned()
                         .unwrap_or_default();
+                    // 循環 import 中は未初期化の export を参照する可能性があるため欠落を許す。
+                    let cyclic = self.loading_modules.iter().any(|n| n == &source);
                     for b in &bindings {
                         match b {
                             crate::ast::ImportBinding::Named { imported, local } => {
-                                let v = exports
-                                    .get(imported)
-                                    .cloned()
-                                    .unwrap_or(Value::Undefined);
-                                self.declare_import(local, v);
+                                let reference = match exports.get(imported).cloned() {
+                                    Some(r) => Some(r),
+                                    None if cyclic => None,
+                                    None => {
+                                        return Err(format!(
+                                            "Module '{source}' does not provide an export named '{imported}'"
+                                        ));
+                                    }
+                                };
+                                self.declare_import(local, reference);
                             }
                             crate::ast::ImportBinding::Default { local } => {
-                                let v = exports
-                                    .get("default")
-                                    .cloned()
-                                    .unwrap_or(Value::Undefined);
-                                self.declare_import(local, v);
+                                let reference = match exports.get("default").cloned() {
+                                    Some(r) => Some(r),
+                                    None if cyclic => None,
+                                    None => {
+                                        return Err(format!(
+                                            "Module '{source}' does not provide a default export"
+                                        ));
+                                    }
+                                };
+                                self.declare_import(local, reference);
                             }
                             crate::ast::ImportBinding::Namespace { local } => {
-                                let v = self.namespace_object(&exports);
-                                self.declare_import(local, v);
+                                let v = self.namespace_object(&source, &exports);
+                                self.declare_import_value(local, v);
                             }
                         }
                     }
                 }
                 Op::ExportNamed { names, source } => {
-                    let values: Vec<Value> = if let Some(src) = source {
+                    let references: Vec<Option<ExportRef>> = if let Some(src) = source {
                         self.eval_module_inner(&src)?;
                         let exports = self
                             .module_exports
                             .get(&src)
                             .cloned()
                             .unwrap_or_default();
+                        let cyclic = self.loading_modules.iter().any(|n| n == &src);
                         names
                             .iter()
-                            .map(|(imported, _)| {
-                                exports.get(imported).cloned().unwrap_or(Value::Undefined)
+                            .map(|(imported, _)| match exports.get(imported).cloned() {
+                                Some(r) => Ok(Some(r)),
+                                None if cyclic => Ok(None),
+                                None => Err(format!(
+                                    "Module '{src}' does not provide an export named '{imported}'"
+                                )),
                             })
-                            .collect()
+                            .collect::<Result<Vec<_>, String>>()?
                     } else {
+                        let env = match self.frames.last() {
+                            Some(f) => f.env.clone(),
+                            None => self.globals.clone(),
+                        };
                         names
                             .iter()
                             .map(|(local, _)| {
-                                self.get_binding_value(local).unwrap_or(Value::Undefined)
+                                if self.resolve_binding(local).is_none() {
+                                    return Err(format!("{local} is not defined"));
+                                }
+                                Ok(Some((env.clone(), local.clone())))
                             })
-                            .collect()
+                            .collect::<Result<Vec<_>, String>>()?
                     };
                     let table = self.current_exports_mut();
-                    for ((_, exported), v) in names.iter().zip(values) {
-                        table.insert(exported.clone(), v);
+                    for ((_, exported), r) in names.iter().zip(references) {
+                        match r {
+                            Some(r) => {
+                                table.insert(exported.clone(), r);
+                            }
+                            // 循環中の未解決参照: 読み取り時に Undefined になるプレースホルダ。
+                            None => {
+                                table.insert(
+                                    exported.clone(),
+                                    Self::value_export_ref(Value::Undefined),
+                                );
+                            }
+                        }
                     }
                 }
                 Op::ExportDefault => {
                     let v = self.stack.pop().ok_or("stack underflow")?;
-                    self.current_exports_mut().insert("default".to_string(), v);
+                    self.current_exports_mut()
+                        .insert("default".to_string(), Self::value_export_ref(v));
                 }
                 Op::ExportAll { source, namespace } => {
                     self.eval_module_inner(&source)?;
@@ -2958,11 +3114,13 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         .cloned()
                         .unwrap_or_default();
                     if let Some(ns) = namespace {
-                        let v = self.namespace_object(&exports);
-                        self.current_exports_mut().insert(ns.clone(), v);
+                        let v = self.namespace_object(&source, &exports);
+                        self.current_exports_mut()
+                            .insert(ns.clone(), Self::value_export_ref(v));
                     } else {
                         let table = self.current_exports_mut();
                         for (k, v) in exports {
+                            // export * は default を転送しない。
                             if k != "default" {
                                 table.insert(k, v);
                             }
@@ -7600,6 +7758,21 @@ Ok(self.heap.alloc_obj(res_fields))
                 Ok(self.heap.alloc_arr(results))
             }
 
+            // ES module namespace の getter: 参照先の束縛を毎回読み直す。
+            Builtin::ModuleNamespaceGet => {
+                if let Value::StrHost(key) = &recv {
+                    let mut parts = key.splitn(2, '\0');
+                    let module = parts.next().unwrap_or("");
+                    let name = parts.next().unwrap_or("");
+                    match self.module_exports.get(module).and_then(|t| t.get(name)) {
+                        Some(r) => self.read_export_ref(r),
+                        None => Ok(Value::Undefined),
+                    }
+                } else {
+                    Ok(Value::Undefined)
+                }
+            }
+
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
     }
@@ -7695,6 +7868,7 @@ Ok(self.heap.alloc_obj(res_fields))
                 match b.state {
                     BindingState::Uninitialized => Err(format!("Cannot access '{}' before initialization", name)),
                     BindingState::Initialized(v) => Ok(v),
+                    BindingState::Indirect(env, target) => self.read_binding_from(&env, &target, 0),
                 }
             } else {
                 Err(format!("{name} is not defined"))
@@ -7721,6 +7895,8 @@ Ok(self.heap.alloc_obj(res_fields))
                         return Err(format!("ReferenceError:Cannot access '{name}' before initialization"));
                     }
                     BindingState::Initialized(_) => {}
+                    // import 束縛は読み取り専用。下の mutable チェックで TypeError になる。
+                    BindingState::Indirect(..) => {}
                 }
                 if !b.mutable {
                     return Err(format!("TypeError:Assignment to constant variable '{name}'"));

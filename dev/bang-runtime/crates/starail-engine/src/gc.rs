@@ -162,6 +162,9 @@ pub enum Builtin {
     FuncCall,
     FuncApply,
     ThrowTypeError,
+    /// ES module namespace オブジェクトの export getter。
+    /// receiver (`Value::Method` の第2要素) に "module\0export" を保持する。
+    ModuleNamespaceGet,
 }
 
 impl Builtin {
@@ -337,6 +340,7 @@ impl Builtin {
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
+            Builtin::ModuleNamespaceGet => "get",
         }
     }
 }

@@ -12,6 +12,15 @@ fn run(entry: &str, modules: &[(&str, &str)]) -> Vec<String> {
     vm.host().lines.clone()
 }
 
+fn run_result(entry: &str, modules: &[(&str, &str)]) -> Result<Vec<String>, String> {
+    let mut vm = Vm::new(RecordHost::new());
+    for (name, src) in modules {
+        vm.register_module(name, src);
+    }
+    vm.run_source(entry)?;
+    Ok(vm.host().lines.clone())
+}
+
 #[test]
 fn parse_import_and_export() {
     let ast = bang_engine::parse("import { a as b } from 'm'; export const x = 1;").unwrap();
@@ -215,4 +224,140 @@ fn module_bindings_are_isolated() {
         &[("m", "const secret = 1; export const x = 2;")],
     );
     assert_eq!(lines, vec!["undefined"]);
+}
+
+// ---- module conformance: live bindings / namespace / errors ----
+
+#[test]
+fn named_import_is_a_live_binding() {
+    let lines = run(
+        "import { count, inc } from 'm'; console.log(count); inc(); console.log(count); inc(); console.log(count);",
+        &[("m", "export let count = 0; export function inc() { count++; }")],
+    );
+    assert_eq!(lines, vec!["0", "1", "2"]);
+}
+
+#[test]
+fn namespace_properties_are_live() {
+    let lines = run(
+        "import * as ns from 'm'; console.log(ns.value); ns.set(7); console.log(ns.value);",
+        &[(
+            "m",
+            "export let value = 1; export function set(v) { value = v; }",
+        )],
+    );
+    assert_eq!(lines, vec!["1", "7"]);
+}
+
+#[test]
+fn reexport_preserves_live_binding() {
+    let lines = run(
+        "import { value, bump } from 'a'; console.log(value); bump(); console.log(value);",
+        &[
+            ("a", "export { value, bump } from 'b';"),
+            (
+                "b",
+                "export let value = 3; export function bump() { value += 2; }",
+            ),
+        ],
+    );
+    assert_eq!(lines, vec!["3", "5"]);
+}
+
+#[test]
+fn namespace_has_module_tag_and_sorted_keys() {
+    let lines = run(
+        "import * as ns from 'm'; console.log(ns[Symbol.toStringTag]); console.log(Object.keys(ns).join(','));",
+        &[("m", "export const b = 2; export const a = 1;")],
+    );
+    assert_eq!(lines, vec!["Module", "a,b"]);
+}
+
+#[test]
+fn export_star_as_namespace_is_live() {
+    let lines = run(
+        "import { ns } from 'm'; console.log(ns.value); ns.set(9); console.log(ns.value);",
+        &[
+            ("m", "export * as ns from 'n';"),
+            (
+                "n",
+                "export let value = 4; export function set(v) { value = v; }",
+            ),
+        ],
+    );
+    assert_eq!(lines, vec!["4", "9"]);
+}
+
+#[test]
+fn default_reexport() {
+    let lines = run(
+        "import d from 'a'; console.log(d);",
+        &[
+            ("a", "export { default } from 'b';"),
+            ("b", "export default 42;"),
+        ],
+    );
+    assert_eq!(lines, vec!["42"]);
+}
+
+#[test]
+fn imported_binding_is_readonly() {
+    let res = run_result(
+        "import { x } from 'm'; x = 2;",
+        &[("m", "export let x = 1;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn namespace_properties_are_readonly() {
+    let res = run_result(
+        "import * as ns from 'm'; ns.x = 2;",
+        &[("m", "export let x = 1;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn missing_named_export_is_an_error() {
+    let res = run_result(
+        "import { nope } from 'm'; console.log('unreachable');",
+        &[("m", "export const yes = 1;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn missing_default_export_is_an_error() {
+    let res = run_result("import d from 'm';", &[("m", "export const yes = 1;")]);
+    assert!(res.is_err());
+}
+
+#[test]
+fn reexport_of_missing_name_is_an_error() {
+    let res = run_result(
+        "import { x } from 'a';",
+        &[
+            ("a", "export { nope } from 'b';"),
+            ("b", "export const yes = 1;"),
+        ],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn module_evaluation_error_is_cached() {
+    let mut vm = Vm::new(RecordHost::new());
+    vm.register_module("m", "console.log('run'); throw new Error('boom');");
+    assert!(vm.run_source("import 'm';").is_err());
+    assert!(vm.run_source("import 'm';").is_err());
+    // 失敗した module は再評価されない (副作用は1回だけ)。
+    assert_eq!(vm.host().lines, vec!["run"]);
+}
+
+#[test]
+fn module_syntax_error_propagates() {
+    let mut vm = Vm::new(RecordHost::new());
+    vm.register_module("bad", "export const = ;");
+    assert!(vm.run_source("import 'bad';").is_err());
 }
