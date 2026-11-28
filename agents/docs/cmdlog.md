@@ -667,3 +667,6 @@
 - 2026/10/31/(utc+9)/16/30/00 Agent C: created agents/docs/phase9c-audit.md; committed docs+CHANGELOG. Result: success.
 | 2026/11/02/(utc+9)/06/00/00 | shizuku | write agents/docs/sm3-early-errors.md (strict early errors research) + agents/list/shizuku.md + agentslist append | ok |
 | 2026/11/03/(utc+9)/01/43/13 | hanabi | write agents/docs/sm6-annex-b-spec.md (Annex B research) + agents/list/hanabi.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/04/53/09 | kagura | git worktree add -b modules D:/Workspace/worktree/modules b83efc53 (post-checkout hook fork error, worktree OK) | ok |
+| 2026/11/29/(utc+9)/04/55/13 | kagura | agent setup: agents/list/kagura.md + agentslist append + memory kagura | ok |
+| 2026/11/29/(utc+9)/04/56/30 | kagura | cargo test baseline: 275+3+1+5+18+10 = 312 passed, EXIT=0 | ok |

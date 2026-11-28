@@ -273,3 +273,8 @@ not-09: add Notion formula engine research report
 - Added agents/docs/sm6-annex-b-spec.md (Annex B Block FunctionDeclaration semantics). Docs only.
 - 2026/11/03: [Agent C](agents/list/agent-c.md) docs: BFH audit (agents/docs/sm6-bfh-audit.md). Read-only, no engine source changes.
 
+## 2026/11/29 (kagura) - ES modules 実装着手
+- 新 worktree `modules` / branch `modules` を b83efc53 から作成。
+- agent setup: agents/list/kagura.md, agentslist, cmdlog, agents-log 追記。
+- ベースライン cargo test 312 passed (EXIT=0)。
+

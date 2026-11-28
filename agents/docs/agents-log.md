@@ -2089,3 +2089,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Cargo test 275 pass / Clippy clean (warnings pre-existing)。
 - 次: RE-8E (replace) / RE-8F (split)。
 
+## 2026/11/29/(utc)/05/00/00 [kagura](agents/list/kagura.md) ES modules 実装着手
+
+- worktree `modules` (branch `modules`) を b83efc53 から作成。
+- 担当: Bang! runtime に最小限の ES modules import/export を追加。
+- 現状: oxc は module 構文をパースするが `convert_stmt` が未対応エラーを返す。
+- ベースライン cargo test: 312 passed / EXIT=0。
+- 次: AST 拡張 → parser → compiler → VM module loader → テスト。
+
