@@ -162,3 +162,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/07/18 [nagi](v1) 新規
 
 - [nagi](v1): Starail runtime Proxy (get/set/has/deleteProperty/ownKeys traps) 実装担当。worktree `D:/Workspace/worktree/proxy`、branch `proxy`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/05/17/38 [hikari](v1) 新規
+
+- [hikari](v1): Starail runtime Proxy 拡張担当。worktree `D:/Workspace/worktree/proxy-gaps`、branch `proxy-gaps`、起点 `4a4d5563`。以降この名で記録する。

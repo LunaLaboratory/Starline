@@ -133,6 +133,18 @@ pub enum Builtin {
     ReflectGetOwnPropertyDescriptor,
     ObjectDefineProperty,
     ObjectGetOwnPropertyDescriptor,
+    /// `Object.getPrototypeOf` / `Reflect.getPrototypeOf`。
+    ObjectGetPrototypeOf,
+    ReflectGetPrototypeOf,
+    /// `Object.setPrototypeOf` / `Reflect.setPrototypeOf`。
+    ObjectSetPrototypeOf,
+    ReflectSetPrototypeOf,
+    /// `Object.isExtensible` / `Reflect.isExtensible`。
+    ObjectIsExtensible,
+    ReflectIsExtensible,
+    /// `Object.preventExtensions` / `Reflect.preventExtensions`。
+    ObjectPreventExtensions,
+    ReflectPreventExtensions,
     MathAbs,
     MathFloor,
     MathCeil,
@@ -165,6 +177,10 @@ pub enum Builtin {
     FuncApply,
     /// `Proxy(target, handler)` / `new Proxy(target, handler)`。
     ProxyCtor,
+    /// `Proxy.revocable(target, handler)`。
+    ProxyRevocable,
+    /// revocable が返す revoke() (receiver は Proxy 値)。
+    ProxyRevoke,
     ThrowTypeError,
 }
 
@@ -304,6 +320,14 @@ impl Builtin {
     Builtin::ReflectOwnKeys => "ownKeys",
     Builtin::ReflectDefineProperty => "defineProperty",
     Builtin::ReflectGetOwnPropertyDescriptor => "getOwnPropertyDescriptor",
+            Builtin::ObjectGetPrototypeOf => "getPrototypeOf",
+            Builtin::ReflectGetPrototypeOf => "getPrototypeOf",
+            Builtin::ObjectSetPrototypeOf => "setPrototypeOf",
+            Builtin::ReflectSetPrototypeOf => "setPrototypeOf",
+            Builtin::ObjectIsExtensible => "isExtensible",
+            Builtin::ReflectIsExtensible => "isExtensible",
+            Builtin::ObjectPreventExtensions => "preventExtensions",
+            Builtin::ReflectPreventExtensions => "preventExtensions",
             Builtin::MathAbs => "abs",
             Builtin::MathFloor => "floor",
             Builtin::MathCeil => "ceil",
@@ -326,6 +350,8 @@ impl Builtin {
             Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
             Builtin::ProxyCtor => "Proxy",
+            Builtin::ProxyRevocable => "revocable",
+            Builtin::ProxyRevoke => "revoke",
             Builtin::ThrowTypeError => "ThrowTypeError",
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
@@ -416,6 +442,8 @@ enum Cell {
     Proxy {
         target: Value,
         handler: Value,
+        /// Proxy.revocable の revoke() で true になる。
+        revoked: bool,
     },
 }
 
@@ -501,7 +529,7 @@ impl Heap {
 
     /// Proxy を確保する。target / handler の実体は cell 内に保持する。
     pub fn alloc_proxy(&mut self, target: Value, handler: Value) -> Value {
-        self.alloc(Cell::Proxy { target, handler })
+        self.alloc(Cell::Proxy { target, handler, revoked: false })
     }
 
     /// Proxy の (target, handler) を取得する。
@@ -511,10 +539,35 @@ impl Heap {
             _ => return None,
         };
         match &self.cells[i as usize] {
-            Some(GcCell { val: Cell::Proxy { target, handler }, .. }) => {
+            Some(GcCell { val: Cell::Proxy { target, handler, .. }, .. }) => {
                 Some((target.clone(), handler.clone()))
             }
             _ => None,
+        }
+    }
+
+    /// revoke() 済みなら true。
+    pub fn is_proxy_revoked(&self, v: &Value) -> bool {
+        let i = match v {
+            Value::Proxy(i) => *i,
+            _ => return false,
+        };
+        matches!(
+            &self.cells[i as usize],
+            Some(GcCell { val: Cell::Proxy { revoked: true, .. }, .. })
+        )
+    }
+
+    /// Proxy を revoked にする (2回目以降は何もしない)。
+    pub fn revoke_proxy(&mut self, v: &Value) {
+        let i = match v {
+            Value::Proxy(i) => *i,
+            _ => return,
+        };
+        if let Some(Some(GcCell { val: Cell::Proxy { revoked, .. }, .. })) =
+            self.cells.get_mut(i as usize)
+        {
+            *revoked = true;
         }
     }
 
@@ -772,7 +825,7 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
                             }
                             Cell::Str(_) => {}
                             Cell::Func(_) => {}
-                            Cell::Proxy { target, handler } => {
+                            Cell::Proxy { target, handler, .. } => {
                                 let refs = vec![target.clone(), handler.clone()];
                                 for r in refs {
                                     self.mark_value(&r);

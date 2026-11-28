@@ -676,3 +676,10 @@
 | 2026/11/29/(utc+9)/05/05/00 | nagi | add 3 proxy unit tests; cargo test proxy (3 passed after expectation fixes) | ok |
 | 2026/11/29/(utc+9)/05/06/00 | nagi | cargo test full: gc threshold regression (live=120) -> register Proxy as Builtin instead of heap object | ok |
 | 2026/11/29/(utc+9)/05/07/18 | nagi | cargo test full: 278 unit + 3/1/5/18/10 integration, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/17/38 | hikari | write agents/list/hikari.md + agentslist append + tools memory hikari write (name registration) | ok |
+| 2026/11/29/(utc+9)/05/20/00 | hikari | git worktree add -b proxy-gaps D:/Workspace/worktree/proxy-gaps 4a4d5563; session.move | ok (post-checkout hook fork warnings) |
+| 2026/11/29/(utc+9)/05/22/00 | hikari | edit gc.rs: new Builtins, Cell::Proxy.revoked, revoke/is_revoked helpers | ok |
+| 2026/11/29/(utc+9)/05/23/00 | hikari | edit vm.rs: proto/extensible/descriptor helpers, apply/construct traps, Proxy.revocable, static builtins, invariants | ok |
+| 2026/11/29/(utc+9)/05/24/00 | hikari | cargo build (EXIT=0 after fixing 6 compile errors) | ok |
+| 2026/11/29/(utc+9)/05/25/00 | hikari | add 6 focused Proxy tests; cargo test proxy = 9 passed | ok |
+| 2026/11/29/(utc+9)/05/25/42 | hikari | cargo test full = 284 unit + 3/1/5/18/10 integration all green | ok |

@@ -662,6 +662,8 @@ pub struct Vm<H: Host> {
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
     /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
     nonconfigurable_props: HashSet<(u32, String)>,
+    /// 拡張不可になったオブジェクトの heap idx (Object.preventExtensions / freeze 相当)。
+    nonextensible: HashSet<u32>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
     builtin_protos: HashMap<&'static str, Value>,
     /// 直近の「完了値」(StatementList の値)。`eval` の戻り値に使う。
@@ -709,6 +711,7 @@ impl<H: Host> Vm<H> {
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
             nonconfigurable_props: HashSet::new(),
+            nonextensible: HashSet::new(),
             builtin_protos: HashMap::new(),
             completion: None,
             completion_stack: Vec::new(),
@@ -778,6 +781,10 @@ impl<H: Host> Vm<H> {
                 Builtin::ObjectGetOwnPropertyDescriptor,
             ),
             ("hasOwn", Builtin::ObjectHasOwn),
+            ("getPrototypeOf", Builtin::ObjectGetPrototypeOf),
+            ("setPrototypeOf", Builtin::ObjectSetPrototypeOf),
+            ("isExtensible", Builtin::ObjectIsExtensible),
+            ("preventExtensions", Builtin::ObjectPreventExtensions),
         ] {
             object_obj.insert(name.to_string(), Value::Builtin(b));
         }
@@ -795,6 +802,10 @@ impl<H: Host> Vm<H> {
         reflect_obj.insert("ownKeys".to_string(), Value::Builtin(Builtin::ReflectOwnKeys));
         reflect_obj.insert("defineProperty".to_string(), Value::Builtin(Builtin::ReflectDefineProperty));
         reflect_obj.insert("getOwnPropertyDescriptor".to_string(), Value::Builtin(Builtin::ReflectGetOwnPropertyDescriptor));
+        reflect_obj.insert("getPrototypeOf".to_string(), Value::Builtin(Builtin::ReflectGetPrototypeOf));
+        reflect_obj.insert("setPrototypeOf".to_string(), Value::Builtin(Builtin::ReflectSetPrototypeOf));
+        reflect_obj.insert("isExtensible".to_string(), Value::Builtin(Builtin::ReflectIsExtensible));
+        reflect_obj.insert("preventExtensions".to_string(), Value::Builtin(Builtin::ReflectPreventExtensions));
         let reflect_obj = self.heap.alloc_obj(reflect_obj);
         self.globals.borrow_mut().bindings.insert("Reflect".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(reflect_obj), mutable: true });
         // Proxy: 呼出/構築どちらでも使える組込み (追加のヒープオブジェクトは作らない)。
@@ -2865,12 +2876,356 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         Ok(Some(self.sync_call_value(trap, handler, args)?))
     }
 
-    /// Proxy の target を取り出す。
-    fn proxy_target(&self, proxy: &Value) -> Result<Value, String> {
+    /// Proxy の target を取り出す。revoked なら TypeError (catch 可能)。
+    fn proxy_target(&mut self, proxy: &Value) -> Result<Value, String> {
+        if self.heap.is_proxy_revoked(proxy) {
+            self.throw_error("TypeError", "Cannot perform an operation on a revoked Proxy")?;
+            return Ok(Value::Undefined);
+        }
         self.heap
             .get_proxy(proxy)
             .map(|(t, _)| t)
             .ok_or_else(|| "Proxy の内部状態を取得できない".to_string())
+    }
+
+    fn is_object_value(v: &Value) -> bool {
+        matches!(v, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_))
+    }
+
+    fn obj_idx(&self, v: &Value) -> Option<u32> {
+        match v {
+            Value::Obj(i) | Value::Arr(i) | Value::Func(i) | Value::Proxy(i) => Some(*i),
+            _ => None,
+        }
+    }
+
+    /// 生の [[Prototype]]。このエンジンでは `__proto__` フィールドで表現する。
+    fn raw_proto(&self, obj: &Value) -> Value {
+        if let Some(p) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
+            return p;
+        }
+        self.builtin_protos.get("Object").cloned().unwrap_or(Value::Null)
+    }
+
+    fn raw_is_extensible(&self, v: &Value) -> bool {
+        match self.obj_idx(v) {
+            Some(i) => !self.nonextensible.contains(&i),
+            None => false,
+        }
+    }
+
+    fn raw_prevent_extensions(&mut self, v: &Value) {
+        if let Some(i) = self.obj_idx(v) {
+            self.nonextensible.insert(i);
+        }
+    }
+
+    fn raw_has_own(&self, target: &Value, key: &Value) -> bool {
+        match key {
+            Value::Symbol(s) => match target {
+                Value::Obj(i) => self.heap.get_symbol_fields(*i).map(|m| m.contains_key(s)).unwrap_or(false),
+                _ => false,
+            },
+            _ => {
+                let k = match self.to_js_string(key) {
+                    Ok(k) => k,
+                    Err(_) => return false,
+                };
+                match target {
+                    Value::Obj(_) => self.heap.get_obj(target).map(|m| m.contains_key(&k)).unwrap_or(false),
+                    Value::Func(i) => self.func_props.get(i).map(|m| m.contains_key(&k)).unwrap_or(false)
+                        || self.func_accessors.get(i).map(|m| m.contains_key(&k)).unwrap_or(false),
+                    Value::Arr(_) => {
+                        k == "length"
+                            || self.heap.as_array(target).map(|a| {
+                                k.parse::<usize>().map(|n| n < a.len()).unwrap_or(false)
+                            }).unwrap_or(false)
+                    }
+                    _ => false,
+                }
+            }
+        }
+    }
+
+    fn raw_has_nonconfigurable(&self, target: &Value, key: &Value) -> bool {
+        let i = match self.obj_idx(target) {
+            Some(i) => i,
+            None => return false,
+        };
+        if matches!(key, Value::Symbol(_)) {
+            return false;
+        }
+        let k = match self.to_js_string(key) {
+            Ok(k) => k,
+            Err(_) => return false,
+        };
+        self.nonconfigurable_props.contains(&(i, k))
+    }
+
+    /// [[GetPrototypeOf]]。Proxy は getPrototypeOf trap を使う。
+    fn get_prototype_of(&mut self, obj: &Value) -> Result<Value, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) = self.proxy_trap(obj, "getPrototypeOf", vec![target.clone()])? {
+                if !matches!(res, Value::Null) && !Self::is_object_value(&res) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getPrototypeOf trap must return an object or null",
+                    )?;
+                    return Ok(Value::Null);
+                }
+                if !self.raw_is_extensible(&target)
+                    && !values_identical(&res, &self.raw_proto(&target))
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getPrototypeOf trap violates non-extensible invariant",
+                    )?;
+                    return Ok(Value::Null);
+                }
+                return Ok(res);
+            }
+            return self.get_prototype_of(&target);
+        }
+        Ok(self.raw_proto(obj))
+    }
+
+    /// [[SetPrototypeOf]]。成功したかを返す。
+    fn set_prototype_of(&mut self, obj: &Value, proto: &Value) -> Result<bool, String> {
+        if !matches!(proto, Value::Null) && !Self::is_object_value(proto) {
+            self.throw_error("TypeError", "Object prototype may only be an Object or null")?;
+            return Ok(false);
+        }
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) = self.proxy_trap(
+                obj,
+                "setPrototypeOf",
+                vec![target.clone(), proto.clone()],
+            )? {
+                let ok = self.truthy(&res);
+                if ok
+                    && !self.raw_is_extensible(&target)
+                    && !values_identical(proto, &self.raw_proto(&target))
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy setPrototypeOf trap violates non-extensible invariant",
+                    )?;
+                    return Ok(false);
+                }
+                return Ok(ok);
+            }
+            return self.set_prototype_of(&target, proto);
+        }
+        if !self.raw_is_extensible(obj) {
+            return Ok(false);
+        }
+        if let Value::Obj(i) = obj {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                // Null も明示的に保持する (フィールド無しは「既定の Object.prototype」を意味する)。
+                cell.insert("__proto__".to_string(), proto.clone());
+            }
+        }
+        Ok(true)
+    }
+
+    /// [[IsExtensible]]。Proxy trap 結果は target と一致していなければならない。
+    fn is_extensible(&mut self, obj: &Value) -> Result<bool, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) = self.proxy_trap(obj, "isExtensible", vec![target.clone()])? {
+                let ext = self.truthy(&res);
+                if ext != self.raw_is_extensible(&target) {
+                    self.throw_error("TypeError", "Proxy isExtensible trap violates invariant")?;
+                    return Ok(false);
+                }
+                return Ok(ext);
+            }
+            return self.is_extensible(&target);
+        }
+        Ok(self.raw_is_extensible(obj))
+    }
+
+    /// [[PreventExtensions]]。trap が true を返せるのは target が拡張不可のときだけ。
+    fn prevent_extensions(&mut self, obj: &Value) -> Result<bool, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) = self.proxy_trap(obj, "preventExtensions", vec![target.clone()])? {
+                let ok = self.truthy(&res);
+                if ok && self.raw_is_extensible(&target) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy preventExtensions trap violates invariant",
+                    )?;
+                    return Ok(false);
+                }
+                return Ok(ok);
+            }
+            return self.prevent_extensions(&target);
+        }
+        self.raw_prevent_extensions(obj);
+        Ok(true)
+    }
+
+    /// 素の [[GetOwnProperty]] (Proxy 委譲用の最小表現)。
+    fn get_own_property_descriptor_raw(&mut self, target: &Value, key: &Value) -> Result<Value, String> {
+        let mut m = std::collections::BTreeMap::new();
+        if let Value::Symbol(sym) = key {
+            if let Value::Obj(i) = target {
+                if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|a| a.get(sym)) {
+                    m.insert("get".to_string(), acc.get.clone().unwrap_or(Value::Undefined));
+                    m.insert("set".to_string(), acc.set.clone().unwrap_or(Value::Undefined));
+                    m.insert("enumerable".to_string(), Value::Bool(acc.enumerable));
+                    m.insert("configurable".to_string(), Value::Bool(acc.configurable));
+                    return Ok(self.heap.alloc_obj(m));
+                }
+                if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|f| f.get(sym)) {
+                    m.insert("value".to_string(), v.clone());
+                    m.insert("writable".to_string(), Value::Bool(true));
+                    m.insert("enumerable".to_string(), Value::Bool(true));
+                    m.insert("configurable".to_string(), Value::Bool(true));
+                    return Ok(self.heap.alloc_obj(m));
+                }
+            }
+            return Ok(Value::Undefined);
+        }
+        let k = self.to_js_string(key)?;
+        let acc = match target {
+            Value::Obj(_) => self.heap.get_accessors(target).and_then(|a| a.get(&k)),
+            Value::Func(i) => self.func_accessors.get(i).and_then(|a| a.get(&k)),
+            _ => None,
+        };
+        if let Some(acc) = acc {
+            m.insert("get".to_string(), acc.get.clone().unwrap_or(Value::Undefined));
+            m.insert("set".to_string(), acc.set.clone().unwrap_or(Value::Undefined));
+            m.insert("enumerable".to_string(), Value::Bool(acc.enumerable));
+            m.insert("configurable".to_string(), Value::Bool(acc.configurable));
+            return Ok(self.heap.alloc_obj(m));
+        }
+        let val = match target {
+            Value::Obj(_) => self.heap.get_obj(target).and_then(|o| o.get(&k)).cloned(),
+            Value::Func(i) => self.func_props.get(i).and_then(|p| p.get(&k)).cloned(),
+            _ => None,
+        };
+        match val {
+            Some(v) => {
+                m.insert("value".to_string(), v);
+                m.insert("writable".to_string(), Value::Bool(true));
+                m.insert("enumerable".to_string(), Value::Bool(true));
+                let cfg = match self.obj_idx(target) {
+                    Some(i) => !self.nonconfigurable_props.contains(&(i, k.clone())),
+                    None => true,
+                };
+                m.insert("configurable".to_string(), Value::Bool(cfg));
+                Ok(self.heap.alloc_obj(m))
+            }
+            None => Ok(Value::Undefined),
+        }
+    }
+
+    /// [[GetOwnProperty]] (Proxy trap 対応)。
+    fn get_own_property_descriptor(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+    ) -> Result<Value, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            let res = match self.proxy_trap(
+                obj,
+                "getOwnPropertyDescriptor",
+                vec![target.clone(), key.clone()],
+            )? {
+                Some(v) => v,
+                None => return self.get_own_property_descriptor_raw(&target, key),
+            };
+            if !matches!(res, Value::Undefined) && !Self::is_object_value(&res) {
+                self.throw_error(
+                    "TypeError",
+                    "Proxy getOwnPropertyDescriptor trap must return an object or undefined",
+                )?;
+                return Ok(Value::Undefined);
+            }
+            if matches!(res, Value::Undefined) && self.raw_has_nonconfigurable(&target, key) {
+                self.throw_error(
+                    "TypeError",
+                    "Proxy getOwnPropertyDescriptor trap violates invariant",
+                )?;
+                return Ok(Value::Undefined);
+            }
+            return Ok(res);
+        }
+        self.get_own_property_descriptor_raw(obj, key)
+    }
+
+    /// 素の [[DefineOwnProperty]] (Reflect.defineProperty / Proxy 委譲用)。
+    fn define_property_raw(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
+        let value = self
+            .heap
+            .get_obj(desc)
+            .and_then(|m| m.get("value").cloned())
+            .unwrap_or(Value::Undefined);
+        self.set_member(obj.clone(), key.clone(), value)?;
+        let is_configurable = self
+            .heap
+            .get_obj(desc)
+            .and_then(|m| m.get("configurable"))
+            .map(|v| matches!(v, Value::Bool(true)))
+            .unwrap_or(false);
+        if let Some(i) = self.obj_idx(obj) {
+            if let Some(k) = match key {
+                Value::Symbol(_) => None,
+                _ => Some(self.to_js_string(key)?),
+            } {
+                if is_configurable {
+                    self.nonconfigurable_props.remove(&(i, k));
+                } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("configurable")), Some(Value::Bool(false))) {
+                    self.nonconfigurable_props.insert((i, k));
+                }
+            }
+        }
+        Ok(true)
+    }
+
+    /// [[DefineOwnProperty]] (Proxy trap 対応)。成功したかを返す。
+    fn define_property(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            let res = match self.proxy_trap(
+                obj,
+                "defineProperty",
+                vec![target.clone(), key.clone(), desc.clone()],
+            )? {
+                Some(v) => v,
+                None => return self.define_property_raw(&target, key, desc),
+            };
+            let ok = self.truthy(&res);
+            if ok {
+                if !self.raw_is_extensible(&target) && !self.raw_has_own(&target, key) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy defineProperty trap violates non-extensible invariant",
+                    )?;
+                    return Ok(false);
+                }
+                let makes_configurable = self
+                    .heap
+                    .get_obj(desc)
+                    .and_then(|m| m.get("configurable"))
+                    .map(|v| matches!(v, Value::Bool(true)))
+                    .unwrap_or(false);
+                if makes_configurable && self.raw_has_nonconfigurable(&target, key) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy defineProperty trap violates non-configurable invariant",
+                    )?;
+                    return Ok(false);
+                }
+            }
+            return Ok(ok);
+        }
+        self.define_property_raw(obj, key, desc)
     }
 
     /// [[OwnPropertyKeys]] 相当。Proxy は ownKeys trap を使う。
@@ -2887,6 +3242,33 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 },
                 None => self.own_keys(&target)?,
             };
+            // 基本 invariant:
+            //  - 非 configurable な own property は必ず結果に含まれること。
+            //  - 拡張不可 target では結果が target の own keys と一致すること。
+            let target_keys = self.own_keys(&target)?;
+            for k in &target_keys {
+                if self.raw_has_nonconfigurable(&target, k)
+                    && !keys.iter().any(|x| values_identical(x, k))
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy ownKeys trap violates non-configurable invariant",
+                    )?;
+                    return Ok(Vec::new());
+                }
+            }
+            if !self.raw_is_extensible(&target)
+                && (keys.len() != target_keys.len()
+                    || !keys
+                        .iter()
+                        .all(|k| target_keys.iter().any(|t| values_identical(k, t))))
+            {
+                self.throw_error(
+                    "TypeError",
+                    "Proxy ownKeys trap violates non-extensible invariant",
+                )?;
+                return Ok(Vec::new());
+            }
             return Ok(keys
                 .into_iter()
                 .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_) | Value::Symbol(_)))
@@ -3277,6 +3659,15 @@ let name = match key {
                         // JS 仕様どおり、存在しないプロパティは undefined。
                         Ok(Value::Undefined)
                     }
+                }
+            }
+            // `Proxy` は Builtin 値のままなので静的メソッドはここで供給する
+            // (ヒープオブジェクトを増やさない = GC live 数を維持するため)。
+            Value::Builtin(Builtin::ProxyCtor) => {
+                if name == "revocable" {
+                    Ok(Value::Builtin(Builtin::ProxyRevocable))
+                } else {
+                    Ok(Value::Undefined)
                 }
             }
             other => Err(format!("プロパティアクセス不可: {other:?}")),
@@ -3957,6 +4348,21 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 self.call_builtin(b, args)?;
                 Ok(())
             }
+            // Proxy: apply trap (無ければ target へ委譲)。
+            Value::Proxy(_) => {
+                let target = self.proxy_target(&callee)?;
+                let args_arr = self.heap.alloc_arr(args.clone());
+                if let Some(res) = self.proxy_trap(
+                    &callee,
+                    "apply",
+                    vec![target.clone(), Value::Undefined, args_arr],
+                )? {
+                    self.stack.push(res);
+                } else {
+                    self.do_call(target, args)?;
+                }
+                Ok(())
+            }
             Value::Obj(_) => {
                 // 呼出可能オブジェクト (`assert(...)` / `Error(...)` 用)。
                 let target = self
@@ -4167,6 +4573,20 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     });
                     Ok(())
                 }
+            }
+            // `p.call(...)` / `p.apply(...)` も apply trap を通す。
+            Value::Proxy(_) => {
+                let target = self.proxy_target(&callee)?;
+                let args_arr = self.heap.alloc_arr(args.clone());
+                if let Some(res) = self.proxy_trap(
+                    &callee,
+                    "apply",
+                    vec![target.clone(), this.clone(), args_arr],
+                )? {
+                    self.stack.push(res);
+                    return Ok(());
+                }
+                self.do_call_with_this(target, this, args)
             }
             _ => self.do_call(callee, args),
         }
@@ -4485,6 +4905,32 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             // `new Proxy(target, handler)` は組込みが作った Proxy 値をそのまま返す。
             Value::Builtin(Builtin::ProxyCtor) => {
                 self.do_call(callee, args)?;
+                Ok(())
+            }
+            // Proxy: construct trap (無ければ target へ委譲)。
+            Value::Proxy(_) => {
+                let target = self.proxy_target(&callee)?;
+                let had_nt = new_target.is_some();
+                let nt = new_target.unwrap_or_else(|| callee.clone());
+                let args_arr = self.heap.alloc_arr(args.clone());
+                if let Some(res) = self.proxy_trap(
+                    &callee,
+                    "construct",
+                    vec![target.clone(), args_arr, nt.clone()],
+                )? {
+                    if !Self::is_object_value(&res) {
+                        self.throw_error(
+                            "TypeError",
+                            "Proxy construct trap must return an object",
+                        )?;
+                    }
+                    self.stack.push(res);
+                    return Ok(());
+                }
+                // このエンジンは newTarget から prototype を解決するので、
+                // 明示指定が無い場合は target を newTarget として委譲する。
+                let nt_for_target = if had_nt { Some(nt) } else { Some(target.clone()) };
+                self.do_new_with(target, args, nt_for_target)?;
                 Ok(())
             }
             Value::Func(_) => {
@@ -5561,6 +6007,24 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     /// 対象外の Builtin なら None (Host へ委譲)。
     fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
+            Builtin::ProxyRevocable => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                let handler = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Proxy target must be an object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if !Self::is_object_value(&handler) {
+                    self.throw_error("TypeError", "Proxy handler must be an object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let proxy = self.heap.alloc_proxy(target, handler);
+                let revoke = Value::Method(Builtin::ProxyRevoke, Box::new(proxy.clone()));
+                let mut m = std::collections::BTreeMap::new();
+                m.insert("proxy".to_string(), proxy);
+                m.insert("revoke".to_string(), revoke);
+                self.heap.alloc_obj(m)
+            }
             Builtin::ArrayIsArray => {
                 Value::Bool(matches!(args.first(), Some(Value::Arr(_))))
             }
@@ -5674,6 +6138,13 @@ Builtin::ObjectValues => {
                 let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
                 let key = args.get(1).ok_or("defineProperty のキー不足")?;
                 let desc = args.get(2).ok_or("defineProperty のディスクリプタ不足")?;
+                if let Value::Proxy(_) = target {
+                    let ok = self.define_property(&target, key, desc)?;
+                    if !ok && self.exception.is_none() {
+                        self.throw_error("TypeError", "Proxy defineProperty trap returned false")?;
+                    }
+                    return Ok(Some(target));
+                }
                 // Symbol key handling
                 if let Value::Symbol(sym_id) = key {
                     let obj_idx = match &target {
@@ -5790,9 +6261,19 @@ Builtin::ObjectValues => {
                 }
                 target
             }
-            Builtin::ObjectGetOwnPropertyDescriptor => {
+            Builtin::ReflectDefineProperty => {
+                let target = args.first().cloned().ok_or("Reflect.defineProperty の対象不足")?;
+                let key = args.get(1).ok_or("Reflect.defineProperty のキー不足")?;
+                let desc = args.get(2).ok_or("Reflect.defineProperty のディスクリプタ不足")?;
+                Value::Bool(self.define_property(&target, key, desc)?)
+            }
+            Builtin::ObjectGetOwnPropertyDescriptor
+            | Builtin::ReflectGetOwnPropertyDescriptor => {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
+                if let Value::Proxy(_) = target {
+                    return Ok(Some(self.get_own_property_descriptor(target, key)?));
+                }
                 let target_idx = match target {
                     Value::Obj(i) => *i,
                     Value::Func(i) => *i,
@@ -5900,6 +6381,41 @@ Builtin::ObjectValues => {
                         self.heap.alloc_obj(m)
                     }
                     None => Value::Undefined,
+                }
+            }
+            Builtin::ObjectGetPrototypeOf | Builtin::ReflectGetPrototypeOf => {
+                let target = args.first().ok_or("getPrototypeOf の対象不足")?;
+                self.get_prototype_of(target)?
+            }
+            Builtin::ObjectSetPrototypeOf | Builtin::ReflectSetPrototypeOf => {
+                let target = args.first().cloned().ok_or("setPrototypeOf の対象不足")?;
+                let proto = args.get(1).ok_or("setPrototypeOf の prototype 不足")?;
+                let ok = self.set_prototype_of(&target, proto)?;
+                let is_reflect = b == Builtin::ReflectSetPrototypeOf;
+                if !ok && !is_reflect && self.exception.is_none() {
+                    self.throw_error("TypeError", "Object.setPrototypeOf failed")?;
+                }
+                if is_reflect {
+                    Value::Bool(ok)
+                } else {
+                    target
+                }
+            }
+            Builtin::ObjectIsExtensible | Builtin::ReflectIsExtensible => {
+                let target = args.first().ok_or("isExtensible の対象不足")?;
+                Value::Bool(self.is_extensible(target)?)
+            }
+            Builtin::ObjectPreventExtensions | Builtin::ReflectPreventExtensions => {
+                let target = args.first().cloned().ok_or("preventExtensions の対象不足")?;
+                let ok = self.prevent_extensions(&target)?;
+                let is_reflect = b == Builtin::ReflectPreventExtensions;
+                if !ok && !is_reflect && self.exception.is_none() {
+                    self.throw_error("TypeError", "Object.preventExtensions failed")?;
+                }
+                if is_reflect {
+                    Value::Bool(ok)
+                } else {
+                    target
                 }
             }
             Builtin::ObjectHasOwn => {
@@ -6218,6 +6734,11 @@ Builtin::ObjectValues => {
             Builtin::ErrorToString => Ok(Value::StrHost(self.to_js_string(&recv)?)),
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
+            // `revoke()` は receiver の Proxy を無効化する。
+            Builtin::ProxyRevoke => {
+                self.heap.revoke_proxy(&recv);
+                Ok(Value::Undefined)
+            }
             Builtin::ArrayPush => {
                 if args.len() != 1 {
                     return Err("push の引数は1個".into());
@@ -11620,6 +12141,117 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["1 true", "a", "2 2"]);
+    }
+
+    // ---- Proxy gaps: apply / construct / proto / descriptor / extensibility / revocable ----
+
+    #[test]
+    fn proxy_apply_and_construct_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function f(a, b) { return a + b; }",
+            "const p = new Proxy(f, {",
+            "  apply(t, thisArg, args) { return args[0] * args[1]; },",
+            "  construct(t, args, nt) { return { sum: args[0] + args[1], nt: nt === p }; },",
+            "});",
+            "console.log(p(3, 4));",
+            "const inst = new p(7, 8);",
+            "console.log(inst.sum, inst.nt);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["12", "15 true"]);
+    }
+
+    #[test]
+    fn proxy_prototype_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = {};",
+            "const proto = { x: 9 };",
+            "const p = new Proxy(target, {",
+            "  getPrototypeOf(t) { return proto; },",
+            "  setPrototypeOf(t, v) { Object.setPrototypeOf(t, v); return true; },",
+            "});",
+            "console.log(Object.getPrototypeOf(p) === proto, Reflect.getPrototypeOf(p) === proto);",
+            "Object.setPrototypeOf(p, null);",
+            "console.log(Object.getPrototypeOf(target) === null);",
+            "console.log(Reflect.setPrototypeOf(p, proto), Object.getPrototypeOf(p) === proto);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true", "true", "true true"]);
+    }
+
+    #[test]
+    fn proxy_descriptor_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = { a: 1 };",
+            "const p = new Proxy(target, {",
+            "  getOwnPropertyDescriptor(t, k) {",
+            "    return { value: 42, writable: true, enumerable: true, configurable: true };",
+            "  },",
+            "  defineProperty(t, k, d) { t[k] = d.value + 1; return true; },",
+            "});",
+            "console.log(Object.getOwnPropertyDescriptor(p, 'a').value);",
+            "console.log(Reflect.getOwnPropertyDescriptor(p, 'b').value);",
+            "Object.defineProperty(p, 'c', { value: 5 });",
+            "console.log(target.c, Reflect.defineProperty(p, 'd', { value: 6 }));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42", "42", "6 true"]);
+    }
+
+    #[test]
+    fn proxy_extensibility_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = {};",
+            "const p = new Proxy(target, {",
+            "  isExtensible(t) { return Reflect.isExtensible(t); },",
+            "  preventExtensions(t) { return Reflect.preventExtensions(t); },",
+            "});",
+            "console.log(Object.isExtensible(p), Reflect.isExtensible(p));",
+            "Object.preventExtensions(p);",
+            "console.log(Object.isExtensible(p), Object.isExtensible(target));",
+            "const bad = new Proxy({}, { isExtensible() { return false; } });",
+            "try { Object.isExtensible(bad); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const bad2 = new Proxy({}, { preventExtensions() { return true; } });",
+            "try { Object.preventExtensions(bad2); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true true", "false false", "TypeError", "TypeError"]
+        );
+    }
+
+    #[test]
+    fn proxy_revocable() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const r = Proxy.revocable({ a: 1 }, { get(t, k) { return 42; } });",
+            "console.log(r.proxy.a);",
+            "r.revoke();",
+            "try { r.proxy.a; console.log('no'); } catch (e) { console.log(e.name); }",
+            "try { r.revoke(); console.log('revoked-ok'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["42", "TypeError", "revoked-ok"]);
+    }
+
+    #[test]
+    fn proxy_construct_and_ownkeys_invariants() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const badConstruct = new Proxy(function(){}, { construct() { return 1; } });",
+            "try { new badConstruct(); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const t = { a: 1 };",
+            "Object.defineProperty(t, 'a', { value: 1, configurable: false });",
+            "const badKeys = new Proxy(t, { ownKeys() { return ['x']; } });",
+            "try { Object.keys(badKeys); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError"]);
     }
 
 }
