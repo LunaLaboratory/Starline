@@ -31,6 +31,8 @@ pub enum Value {
     PrivateName(u32),
     /// 任意精度整数 (BigInt)。クローンを軽くするため Rc で包む。
     BigInt(Rc<BigInt>),
+    /// Proxy (ES6)。target と handler はヒープ上の同じ cell に保持する。
+    Proxy(u32),
 }
 
 impl Value {
@@ -167,6 +169,8 @@ pub enum Builtin {
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
     FuncCall,
     FuncApply,
+    /// `Proxy(target, handler)` / `new Proxy(target, handler)`。
+    ProxyCtor,
     ThrowTypeError,
     /// グローバル関数 `BigInt(x)`。
     BigIntCtor,
@@ -331,6 +335,7 @@ impl Builtin {
             Builtin::StrAt => "at",
             Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
+            Builtin::ProxyCtor => "Proxy",
             Builtin::ThrowTypeError => "ThrowTypeError",
             Builtin::RegExpTest => "test",
             Builtin::RegExpExec => "exec",
@@ -418,6 +423,10 @@ enum Cell {
     },
     Arr(Vec<Value>),
     Func(Rc<FuncData>),
+    Proxy {
+        target: Value,
+        handler: Value,
+    },
 }
 
 struct GcCell {
@@ -498,6 +507,25 @@ impl Heap {
 
     pub fn alloc_arr(&mut self, items: Vec<Value>) -> Value {
         self.alloc(Cell::Arr(items))
+    }
+
+    /// Proxy を確保する。target / handler の実体は cell 内に保持する。
+    pub fn alloc_proxy(&mut self, target: Value, handler: Value) -> Value {
+        self.alloc(Cell::Proxy { target, handler })
+    }
+
+    /// Proxy の (target, handler) を取得する。
+    pub fn get_proxy(&self, v: &Value) -> Option<(Value, Value)> {
+        let i = match v {
+            Value::Proxy(i) => *i,
+            _ => return None,
+        };
+        match &self.cells[i as usize] {
+            Some(GcCell { val: Cell::Proxy { target, handler }, .. }) => {
+                Some((target.clone(), handler.clone()))
+            }
+            _ => None,
+        }
     }
 
     /// 配列の内容を取り出す可変参照 (pop などの破壊的更新用)。
@@ -657,6 +685,7 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
             Cell::Obj { .. } => Value::Obj(idx as u32),
             Cell::Arr(_) => Value::Arr(idx as u32),
             Cell::Func(_) => Value::Func(idx as u32),
+            Cell::Proxy { .. } => Value::Proxy(idx as u32),
         };
         self.cells[idx] = Some(GcCell { marked: false, val });
         v
@@ -712,7 +741,7 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
             return;
         }
         match v {
-            Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) => {
+            Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) | Value::Proxy(i) => {
                 let func_envs = if let Some(cell) = &self.cells[*i as usize] {
                     if cell.marked {
                         return;
@@ -753,6 +782,12 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
                             }
                             Cell::Str(_) => {}
                             Cell::Func(_) => {}
+                            Cell::Proxy { target, handler } => {
+                                let refs = vec![target.clone(), handler.clone()];
+                                for r in refs {
+                                    self.mark_value(&r);
+                                }
+                            }
                         }
                     }
                 }

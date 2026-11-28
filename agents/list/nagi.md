@@ -1,3 +1,5 @@
-# nagi (v1) — 改名済み
+# nagi (v1)
 
-同名エージェント (worktree proxy) との衝突を避けるため [mio](agents/list/mio.md) へ改名。Tagged template 実装セッションの旧名。履歴として残す。
+- 担当: Starail runtime の最小 Proxy (get/set/has/deleteProperty/ownKeys traps) 実装。
+- 作業領域: worktree `D:/Workspace/worktree/proxy`、branch `proxy`、`dev/bang-runtime/crates/starail-engine`。
+- 以降この名で記録する。

@@ -399,7 +399,7 @@ impl Host for RecordHost {
 /// ヒープ上の値ならその添字を返す (関数 prototype 表のキーに使う)。
 fn heap_idx(v: &Value) -> u32 {
     match v {
-        Value::Func(i) | Value::Obj(i) | Value::Arr(i) | Value::Str(i) => *i,
+        Value::Func(i) | Value::Obj(i) | Value::Arr(i) | Value::Str(i) | Value::Proxy(i) => *i,
         _ => u32::MAX,
     }
 }
@@ -433,7 +433,8 @@ fn values_identical(a: &Value, b: &Value) -> bool {
         (Value::Obj(x), Value::Obj(y))
         | (Value::Arr(x), Value::Arr(y))
         | (Value::Func(x), Value::Func(y))
-        | (Value::Str(x), Value::Str(y)) => x == y,
+        | (Value::Str(x), Value::Str(y))
+        | (Value::Proxy(x), Value::Proxy(y)) => x == y,
         (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
         (Value::Bool(x), Value::Bool(y)) => x == y,
         (Value::Number(x), Value::Number(y)) => x == y,
@@ -499,6 +500,7 @@ pub fn display_host_value(v: &Value) -> String {    match v {
         Value::Str(_) => "[string]".into(),
         Value::StrHost(s) => s.clone(),
         Value::PrivateName(_) => "[private]".into(),
+        Value::Proxy(_) => "[object]".into(),
     }
 }
 
@@ -847,6 +849,8 @@ impl<H: Host> Vm<H> {
         reflect_obj.insert("getOwnPropertyDescriptor".to_string(), Value::Builtin(Builtin::ReflectGetOwnPropertyDescriptor));
         let reflect_obj = self.heap.alloc_obj(reflect_obj);
         self.globals.borrow_mut().bindings.insert("Reflect".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(reflect_obj), mutable: true });
+        // Proxy: 呼出/構築どちらでも使える組込み (追加のヒープオブジェクトは作らない)。
+        self.globals.borrow_mut().bindings.insert("Proxy".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::ProxyCtor)), mutable: true });
 
         self.install_error_builtins();
         self.install_primitive_ctors();
@@ -1366,7 +1370,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                                 Value::Str(_) | Value::StrHost(_) => "string".to_string(),
                                 Value::Func(_) | Value::Builtin(_) => "function".to_string(),
                                 Value::Symbol(_) => "symbol".to_string(),
-                                Value::Obj(_) | Value::Arr(_) => "object".to_string(),
+                                Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object".to_string(),
                                 Value::Method(_, _) => "function".to_string(),
                                 Value::PrivateName(_) => "private".to_string(),
                             };
@@ -2221,7 +2225,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         Value::BigInt(_) => "bigint",
                         Value::Str(_) | Value::StrHost(_) => "string",
                         Value::Func(_) | Value::Builtin(_) => "function",
-                        Value::Obj(_) | Value::Arr(_) => "object",
+                        Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
                         Value::Method(_, _) => "function",
                         Value::Symbol(_) => "symbol",
                         Value::PrivateName(_) => "private",
@@ -2946,6 +2950,73 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         Ok(v)
     }
 
+    /// Proxy の trap をハンドラから探して呼ぶ。無ければ None (既定動作へ委譲)。
+    fn proxy_trap(
+        &mut self,
+        proxy: &Value,
+        name: &str,
+        args: Vec<Value>,
+    ) -> Result<Option<Value>, String> {
+        let (_, handler) = self
+            .heap
+            .get_proxy(proxy)
+            .ok_or("Proxy の内部状態を取得できない")?;
+        let trap = self.get_member(&handler, &Value::StrHost(name.to_string()))?;
+        if matches!(trap, Value::Undefined | Value::Null) {
+            return Ok(None);
+        }
+        Ok(Some(self.sync_call_value(trap, handler, args)?))
+    }
+
+    /// Proxy の target を取り出す。
+    fn proxy_target(&self, proxy: &Value) -> Result<Value, String> {
+        self.heap
+            .get_proxy(proxy)
+            .map(|(t, _)| t)
+            .ok_or_else(|| "Proxy の内部状態を取得できない".to_string())
+    }
+
+    /// [[OwnPropertyKeys]] 相当。Proxy は ownKeys trap を使う。
+    fn own_keys(&mut self, obj: &Value) -> Result<Vec<Value>, String> {
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            let keys = match self.proxy_trap(obj, "ownKeys", vec![target.clone()])? {
+                Some(res) => match self.heap.as_array(&res) {
+                    Some(a) => a,
+                    None => {
+                        self.throw_error("TypeError", "Proxy ownKeys trap must return an array")?;
+                        Vec::new()
+                    }
+                },
+                None => self.own_keys(&target)?,
+            };
+            return Ok(keys
+                .into_iter()
+                .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_) | Value::Symbol(_)))
+                .collect());
+        }
+        let idx = match obj {
+            Value::Obj(i) => *i,
+            _ => return Ok(Vec::new()),
+        };
+        let raw: Vec<String> = self
+            .heap
+            .get_obj(obj)
+            .map(|m| m.keys().cloned().collect())
+            .unwrap_or_default();
+        let order = self.heap.cell_order(idx).cloned().unwrap_or_default();
+        let mut keys: Vec<Value> = Self::ordered_string_keys(&raw, &order)
+            .into_iter()
+            .map(Value::StrHost)
+            .collect();
+        if let Some(sf) = self.heap.get_symbol_fields(idx) {
+            for k in sf.keys() {
+                keys.push(Value::Symbol(*k));
+            }
+        }
+        Ok(keys)
+    }
+
     /// nullish へのプロパティアクセスは JS と同じく catch 可能な TypeError。
     fn get_member_checked(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
         if matches!(obj, Value::Null | Value::Undefined) {
@@ -2969,7 +3040,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             Value::BigInt(_) => "bigint",
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
-            Value::Obj(_) | Value::Arr(_) => "object",
+            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
             Value::Symbol(_) => "symbol",
             Value::PrivateName(_) => "private",
         }
@@ -2988,6 +3059,16 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         key: &Value,
         receiver: &Value,
     ) -> Result<Value, String> {
+        // Proxy: get trap が無ければ target へ委譲する。
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(v) =
+                self.proxy_trap(obj, "get", vec![target.clone(), key.clone(), receiver.clone()])?
+            {
+                return Ok(v);
+            }
+            return self.get_member_recv(&target, key, receiver);
+        }
         // Symbol key handling
         if let Value::Symbol(sym_id) = *key {
             if let Value::Obj(i) = *obj {
@@ -3454,6 +3535,24 @@ let name = match key {
     }
 
     fn set_member(&mut self, obj: Value, key: Value, value: Value) -> Result<(), String> {
+        // Proxy: set trap が無ければ target へ委譲する。
+        if let Value::Proxy(_) = &obj {
+            let target = self.proxy_target(&obj)?;
+            if let Some(res) = self.proxy_trap(
+                &obj,
+                "set",
+                vec![target.clone(), key.clone(), value.clone(), obj.clone()],
+            )? {
+                if matches!(res, Value::Bool(false)) {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                        self.throw_error("TypeError", "Proxy set trap returned false")?;
+                    }
+                }
+                return Ok(());
+            }
+            return self.set_member(target, key, value);
+        }
         // Symbol key handling
         if let Value::Symbol(sym_id) = &key {
             if let Value::Obj(i) = &obj {
@@ -3731,6 +3830,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     .collect();
                 Ok(parts?.join(","))
             }
+            Value::Proxy(_) => Ok("[object Object]".into()),
             Value::Obj(_) => {
                 // Error 系オブジェクトは `Name: message` として文字列化する
                 // (捕捉されなかった例外のメッセージにも使う)。
@@ -3774,7 +3874,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             | Value::StrHost(_)
             | Value::Symbol(_)
             | Value::PrivateName(_) => Ok(v),
-            Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => {
+            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => {
                 let to_prim = self.get_member(&v, &Value::StrHost("Symbol(Symbol.toPrimitive)".to_string()))?;
                 if matches!(to_prim, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                     let res = self.sync_call_value(to_prim, v.clone(), vec![Value::StrHost(hint.to_string())])?;
@@ -3922,6 +4022,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => x == y,
             (Value::Func(x), Value::Func(y)) => x == y,
+            (Value::Proxy(x), Value::Proxy(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
             (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
@@ -4322,6 +4423,21 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 };
                 Ok(Some(Value::BigInt(v)))
             }
+            // `Proxy(target, handler)`: 最小実装。target / handler はオブジェクトのみ。
+            Builtin::ProxyCtor => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                let handler = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if !matches!(target, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)) {
+                    self.throw_error("TypeError", "Proxy target must be an object")?;
+                    return Ok(None);
+                }
+                if !matches!(handler, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)) {
+                    self.throw_error("TypeError", "Proxy handler must be an object")?;
+                    return Ok(None);
+                }
+                Ok(Some(self.heap.alloc_proxy(target, handler)))
+            }
+            }
             // `Array(...)`: 引数1つが非負整数なら長さ、それ以外は要素。
             Builtin::ArrayCtor => {
                 let v = match args {
@@ -4514,6 +4630,11 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         new_target: Option<Value>,
     ) -> Result<(), String> {
         match callee {
+            // `new Proxy(target, handler)` は組込みが作った Proxy 値をそのまま返す。
+            Value::Builtin(Builtin::ProxyCtor) => {
+                self.do_call(callee, args)?;
+                Ok(())
+            }
             Value::Func(_) => {
                 let data = self
                     .heap
@@ -5593,20 +5714,12 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
                 // 列挙可能の区別はしていない (keys == getOwnPropertyNames)。
+                // Proxy は ownKeys trap 経由でキーを集める。
                 let target = args.first().ok_or("Object.keys の引数不足")?;
-                let raw_keys: Vec<String> = self
-                    .heap
-                    .get_obj(target)
-                    .ok_or("Object.keys の引数不正")?
-                    .keys()
-                    .cloned()
-                    .collect();
-                let obj_idx = match target { Value::Obj(i) => *i, _ => return Err("Object.keys の引数不正".into()) };
-                let order_snapshot: Vec<crate::gc::ObjKey> = self.heap.cell_order(obj_idx).cloned().unwrap_or_default();
-                let names = Self::ordered_string_keys(&raw_keys, &order_snapshot);
-                let items: Vec<Value> = names
+                let items: Vec<Value> = self
+                    .own_keys(target)?
                     .into_iter()
-                    .map(|k| Value::StrHost(k))
+                    .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_)))
                     .collect();
                 self.heap.alloc_arr(items)
             }
@@ -5623,19 +5736,9 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     .unwrap_or_default();
                 self.heap.alloc_arr(syms)
             }
-                        Builtin::ReflectOwnKeys => {
+            Builtin::ReflectOwnKeys => {
                 let target = args.first().ok_or("Reflect.ownKeys requires target")?;
-                let idx = match target {
-                    Value::Obj(i) => *i,
-                    _ => return Err("Reflect.ownKeys requires object".into()),
-                };
-                let mut keys = Vec::new();
-                if let Some(cell) = self.heap.get_obj(target) {
-                    for k in cell.keys() { keys.push(Value::StrHost(k.clone())); }
-                }
-                if let Some(sf) = self.heap.get_symbol_fields(idx) {
-                    for k in sf.keys() { keys.push(Value::Symbol(*k)); }
-                }
+                let keys = self.own_keys(target)?;
                 self.heap.alloc_arr(keys)
             }
             Builtin::ReflectGet => {
@@ -5658,19 +5761,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             Builtin::ReflectHas => {
                 let target = args.first().cloned().ok_or("Reflect.has requires target")?;
                 let key = args.get(1).cloned().ok_or("Reflect.has requires key")?;
-                if let Value::Obj(idx) = &target {
-                    if let Value::Symbol(sid) = &key {
-                        if let Some(sf) = self.heap.get_symbol_fields(*idx) {
-                            if sf.contains_key(sid) { return Ok(Some(Value::Bool(true))); }
-                        }
-                    } else {
-                        let ks = self.to_js_string(&key).unwrap_or_default();
-                        if let Some(cell) = self.heap.get_obj(&target) {
-                            if cell.contains_key(&ks) { return Ok(Some(Value::Bool(true))); }
-                        }
-                    }
-                }
-                Value::Bool(false)
+                // Proxy の has trap もここで発火する (in 演算子と同じ経路)。
+                Value::Bool(self.has_property(&target, &key)?)
             }
 Builtin::ObjectValues => {
                 let target = args.first().ok_or("Object.values の引数不足")?;
@@ -6161,7 +6253,8 @@ Builtin::ObjectValues => {
             }
             (Value::Obj(x), Value::Obj(y))
             | (Value::Arr(x), Value::Arr(y))
-            | (Value::Func(x), Value::Func(y)) => x == y,
+            | (Value::Func(x), Value::Func(y))
+            | (Value::Proxy(x), Value::Proxy(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
             (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
@@ -6184,7 +6277,8 @@ Builtin::ObjectValues => {
             }
             (Value::Obj(x), Value::Obj(y))
             | (Value::Arr(x), Value::Arr(y))
-            | (Value::Func(x), Value::Func(y)) => x == y,
+            | (Value::Func(x), Value::Func(y))
+            | (Value::Proxy(x), Value::Proxy(y)) => x == y,
             (Value::Builtin(x), Value::Builtin(y)) => x == y,
             (Value::Symbol(x), Value::Symbol(y)) => x == y,
             _ => false,
@@ -8202,6 +8296,20 @@ Ok(self.heap.alloc_obj(res_fields))
         }
     }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
+        // Proxy: deleteProperty trap が無ければ target へ委譲する。
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) =
+                self.proxy_trap(obj, "deleteProperty", vec![target.clone(), key.clone()])?
+            {
+                let ok = self.truthy(&res);
+                if !ok && strict {
+                    self.throw_error("TypeError", "Proxy deleteProperty trap returned false")?;
+                }
+                return Ok(ok);
+            }
+            return self.delete_member(&target, key, strict);
+        }
         // Symbol key handling
         if let Value::Symbol(sym_id) = key {
             if let Value::Obj(i) = obj {
@@ -8278,6 +8386,14 @@ Ok(self.heap.alloc_obj(res_fields))
 
     /// `k in obj` の判定。オブジェクトはプロトタイプ連鎖も見る。
     fn has_property(&mut self, obj: &Value, key: &Value) -> Result<bool, String> {
+        // Proxy: has trap が無ければ target へ委譲する。
+        if let Value::Proxy(_) = obj {
+            let target = self.proxy_target(obj)?;
+            if let Some(res) = self.proxy_trap(obj, "has", vec![target.clone(), key.clone()])? {
+                return Ok(self.truthy(&res));
+            }
+            return self.has_property(&target, key);
+        }
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -11774,6 +11890,60 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["7"]);
+    }
+
+    // ---- Proxy: get / set / has / deleteProperty / ownKeys traps ----
+
+    #[test]
+    fn proxy_get_and_set_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = { a: 1 };",
+            "const handler = {",
+            "  get(t, k, recv) { return String(k) + ':' + (recv === p); },",
+            "  set(t, k, v) { t[k] = v * 10; return true; },",
+            "};",
+            "const p = new Proxy(target, handler);",
+            "console.log(p.a);",
+            "p.b = 3;",
+            "console.log(target.b, p.b);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["a:true", "30 b:true"]);
+    }
+
+    #[test]
+    fn proxy_has_delete_and_ownkeys_traps() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = { a: 1, b: 2 };",
+            "const handler = {",
+            "  has(t, k) { return k === 'secret'; },",
+            "  deleteProperty(t, k) { return k !== 'b'; },",
+            "  ownKeys(t) { return ['x', 'y']; },",
+            "};",
+            "const p = new Proxy(target, handler);",
+            "console.log('secret' in p, 'a' in p);",
+            "console.log(delete p.a, delete p.b);",
+            "console.log(Object.keys(p).join(','), Reflect.ownKeys(p).join(','));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true false", "true false", "x,y x,y"]);
+    }
+
+    #[test]
+    fn proxy_without_traps_forwards_to_target() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const target = { a: 1 };",
+            "const p = Proxy(target, {});",
+            "console.log(p.a, 'a' in p);",
+            "console.log(Reflect.ownKeys(p).join(','));",
+            "p.b = 2;",
+            "console.log(target.b, p.b);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1 true", "a", "2 2"]);
     }
 
 }

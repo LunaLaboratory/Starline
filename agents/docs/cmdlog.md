@@ -667,3 +667,12 @@
 - 2026/10/31/(utc+9)/16/30/00 Agent C: created agents/docs/phase9c-audit.md; committed docs+CHANGELOG. Result: success.
 | 2026/11/02/(utc+9)/06/00/00 | shizuku | write agents/docs/sm3-early-errors.md (strict early errors research) + agents/list/shizuku.md + agentslist append | ok |
 | 2026/11/03/(utc+9)/01/43/13 | hanabi | write agents/docs/sm6-annex-b-spec.md (Annex B research) + agents/list/hanabi.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/04/54/40 | nagi | git branch -a --list '*proxy*'; git log proxy..HEAD; inspect engine (stale proxy branch at 615afeaa, no dev/) | ok |
+| 2026/11/29/(utc+9)/04/55/00 | nagi | write agents/list/nagi.md + agentslist append (name registration) | ok |
+| 2026/11/29/(utc+9)/04/56/00 | nagi | git checkout --detach in worktree/proxy; git branch -f proxy b83efc53; git checkout proxy (branch moved to engine commit, no reset --hard) | ok (post-checkout hook fork warnings) |
+| 2026/11/29/(utc+9)/04/57/00 | nagi | cargo test baseline (275 unit + integrations, EXIT=0) | ok |
+| 2026/11/29/(utc+9)/05/00/00 | nagi | edit gc.rs (Value::Proxy, Cell::Proxy, ProxyCtor, alloc/get/mark) + vm.rs (global Proxy, traps, own_keys) | ok |
+| 2026/11/29/(utc+9)/05/04/00 | nagi | cargo build (EXIT=0 after fixing exhaustive matches/borrow) | ok |
+| 2026/11/29/(utc+9)/05/05/00 | nagi | add 3 proxy unit tests; cargo test proxy (3 passed after expectation fixes) | ok |
+| 2026/11/29/(utc+9)/05/06/00 | nagi | cargo test full: gc threshold regression (live=120) -> register Proxy as Builtin instead of heap object | ok |
+| 2026/11/29/(utc+9)/05/07/18 | nagi | cargo test full: 278 unit + 3/1/5/18/10 integration, EXIT=0 | ok |
