@@ -1,12 +1,12 @@
 package main
 
 /*
-#cgo LDFLAGS: -L${SRCDIR}/../../crates/bang-engine/target/release -lbang_engine -lm -ldl -lpthread
+#cgo LDFLAGS: -L${SRCDIR}/../../crates/starail-engine/target/release -lstarail_engine -lm -ldl -lpthread
 #include <stddef.h>
 #include <stdlib.h>
-extern int bang_run(const unsigned char* ptr, size_t len);
-extern int bang_run_ts(const unsigned char* ptr, size_t len);
-extern int bang_run_with_argv(const unsigned char* ptr, size_t len, int is_ts, int argc, char** argv);
+extern int starail_run(const unsigned char* ptr, size_t len);
+extern int starail_run_ts(const unsigned char* ptr, size_t len);
+extern int starail_run_with_argv(const unsigned char* ptr, size_t len, int is_ts, int argc, char** argv);
 */
 import "C"
 
@@ -20,7 +20,7 @@ import (
 
 //export goHostCall
 func goHostCall(module *C.char, op *C.char, argv **C.char, argc C.int) *C.char {
-	// 2aac103互換の受皿。現行 main は bang_run_with_argv 経路を使い、
+	// 2aac103互換の受皿。現行 main は starail_run_with_argv 経路を使い、
 	// Go 側 Host 逆コールは行わないため常に ERR を返す
 	// (bridge.c のリンクを通すための暫定措置。設計統合が決まるまで)。
 	return C.CString("ERR:host-reverse-call is not enabled in this build")
@@ -28,7 +28,7 @@ func goHostCall(module *C.char, op *C.char, argv **C.char, argc C.int) *C.char {
 
 func main() {
 	if len(os.Args) < 3 || os.Args[1] != "run" {
-		fmt.Fprintln(os.Stderr, "usage: bang run <file.js|file.ts> [args...]")
+		fmt.Fprintln(os.Stderr, "usage: starail run <file.js|file.ts> [args...]")
 		fmt.Fprintln(os.Stderr, "  script args are visible as process.argv[2:]")
 		os.Exit(2)
 	}
@@ -50,14 +50,14 @@ func main() {
 		isTS = 1
 	}
 
-	// process.argv は ["bang", <file>, args...] (Node.js と同じ並び)。
-	argv := append([]string{"bang", path}, os.Args[3:]...)
+	// process.argv は ["starail", <file>, args...] (Node.js と同じ並び)。
+	argv := append([]string{"starail", path}, os.Args[3:]...)
 	cArgv := make([]*C.char, len(argv))
 	for i, s := range argv {
 		cArgv[i] = C.CString(s)
 		defer C.free(unsafe.Pointer(cArgv[i]))
 	}
-	rc := C.bang_run_with_argv(
+	rc := C.starail_run_with_argv(
 		(*C.uchar)(unsafe.Pointer(&data[0])),
 		C.size_t(len(data)),
 		C.int(isTS),

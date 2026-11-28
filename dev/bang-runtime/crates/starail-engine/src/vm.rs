@@ -6870,6 +6870,13 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
             }
 
+            Builtin::StrReplaceAll => {
+                let recv_s = self.to_js_string(&recv).unwrap_or_default();
+                let search = args.first().map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let replacement = args.get(1).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let out = if search.is_empty() { recv_s.clone() } else { recv_s.replace(&search, &replacement) };
+                Ok(Value::StrHost(out))
+            }
             Builtin::StrReplace => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let search_arg = args.get(0).cloned().unwrap_or(Value::Undefined);

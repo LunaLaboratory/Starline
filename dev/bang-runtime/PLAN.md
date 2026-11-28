@@ -8,7 +8,7 @@
 
 ## 0. 前提・決定事項 (2026/10/05 確定)
 
-- 名称: **Bang!** (CLI: `bang`)。
+- 名称: **Starail** (CLI: `bang`)。
 - アーキテクチャ: `language.md` に従う。Rust = JS/TSエンジン本体、Go = Host/System層。
 - 境界: Host ABI 固定。Goへは primitive/string/bytes/handle/ID/error/structured data のみ。JSObject/Promise/GC objectはHandle方式。
 - 初期構成: 同一プロセス + C ABI (Rust `extern "C"` 静的lib/cdylib ↔ Go cgo)。将来IPC/shared memory・CometOS Hostへ移行可能に保つ。
@@ -21,7 +21,7 @@
 
 | # | 項目 | 決定 |
 |---|------|------|
-| 1 | 名称・CLI | Bang! / `bang` |
+| 1 | 名称・CLI | Starail / `bang` |
 | 2 | Rust↔Go接続 | C ABI (cgo) |
 | 3 | 初版エンジン | 最初からバイトコードVM (ツリーウォークinterpは経由しない) |
 | 4 | GC | Mark-Sweep |
@@ -32,7 +32,7 @@
 
 ## 1. ゴール像
 
-- 最小ゴール (v0.1): `bang run hello.js` で JSの基礎構文がバイトコードVMで実行され `console.log` が動く。Go Host CLIがRustエンジンをC ABI経由で呼ぶ。
+- 最小ゴール (v0.1): `starail run hello.js` で JSの基礎構文がバイトコードVMで実行され `console.log` が動く。Go Host CLIがRustエンジンをC ABI経由で呼ぶ。
 - 中間ゴール (v0.2): ES2022主要機能 + Host API (fs/process/http) + Test262 subset。
 - 拡張ゴール (v0.3+): ES2022完全準拠→最新ES追随、TS対応、ARM64実機 (RPi4)、CometOS Host差し替え。
 
@@ -48,7 +48,7 @@
 
 - 既存crate (oxc推奨) でJSを構文解析し、Bang内部ASTへ変換する層を実装。
 - エラー表示・位置情報。
-- 成果物: `crates/bang-engine` の parser/ast、単体テスト、`hello.js` のAST出し。
+- 成果物: `crates/starail-engine` の parser/ast、単体テスト、`hello.js` のAST出し。
 
 ### Phase 2: バイトコード・VM・GC (Rust)
 
@@ -60,7 +60,7 @@
 
 - Rust側 `extern "C"` FFI境界、Go側 cgo で `bang` CLI からエンジン呼出。
 - Go Host実装: CLI/fs/process/http最小セット。Handle方式でJS↔Host間をやり取り。
-- 成果物: `go/runtime-host`、統合テスト (`bang run hello.js`)。
+- 成果物: `go/runtime-host`、統合テスト (`starail run hello.js`)。
 
 ### Phase 4: ES2022機能の消化
 
@@ -74,7 +74,7 @@
 
 ## 3. 技術選定 (確定内容)
 
-- Rust: edition 2021+、`crates/bang-engine` (Rust本体) + C ABI公開層。
+- Rust: edition 2021+、`crates/starail-engine` (Rust本体) + C ABI公開層。
 - Go: `go/runtime-host` module、cgoでRust staticlibをリンク。CLI名 `bang`。
 - パーサ: oxc (Rust製・JS/TS対応) を第一候補。ASTをBang内部表現へ正規化。
 - GC: Mark-Sweep (三色マーキングは将来検討)。
