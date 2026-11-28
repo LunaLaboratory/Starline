@@ -377,6 +377,7 @@ pub struct Accessor {
     pub configurable: bool,
 }
 
+#[derive(Clone, Debug)]
 pub enum ObjKey {
     Str(String),
     Sym(u32),

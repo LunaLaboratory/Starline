@@ -3494,14 +3494,29 @@ let name = match &key {
     Some(n)
 }
 
-fn ordered_string_keys(keys: &[String]) -> Vec<String> {
+fn ordered_string_keys(keys: &[String], order: &[crate::gc::ObjKey]) -> Vec<String> {
     let mut indices: Vec<u64> = Vec::new();
     let mut others: Vec<String> = Vec::new();
+    let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+    // array indices from keys
     for k in keys {
         if k.starts_with("__") { continue; }
         if let Some(idx) = Self::is_array_index_key(k) {
             if !indices.contains(&idx) { indices.push(idx); }
-        } else {
+        }
+    }
+    // non-index strings in insertion order from `order`, then any not tracked
+    for ok in order {
+        if let crate::gc::ObjKey::Str(k) = ok {
+            if k.starts_with("__") { continue; }
+            if Self::is_array_index_key(k).is_none() && seen.insert(k.clone()) {
+                others.push(k.clone());
+            }
+        }
+    }
+    for k in keys {
+        if k.starts_with("__") { continue; }
+        if Self::is_array_index_key(k).is_none() && seen.insert(k.clone()) {
             others.push(k.clone());
         }
     }
@@ -5404,7 +5419,9 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     .keys()
                     .cloned()
                     .collect();
-                let names = Self::ordered_string_keys(&raw_keys);
+                let obj_idx = match target { Value::Obj(i) => *i, _ => return Err("Object.keys の引数不正".into()) };
+                let order_snapshot: Vec<crate::gc::ObjKey> = self.heap.cell_order(obj_idx).cloned().unwrap_or_default();
+                let names = Self::ordered_string_keys(&raw_keys, &order_snapshot);
                 let items: Vec<Value> = names
                     .into_iter()
                     .map(|k| Value::StrHost(k))
