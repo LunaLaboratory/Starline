@@ -4781,6 +4781,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 }
             }
             self.stack.push(Value::StrHost(out));
+            return Ok(true);
+        }
         if let Some(v) = self.promise_builtin(b, &args)? {
             self.stack.push(v);
             return Ok(true);
