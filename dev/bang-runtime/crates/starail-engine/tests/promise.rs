@@ -335,3 +335,70 @@ fn rejection_and_fulfillment_microtasks_are_fifo() {
     .unwrap();
     assert_eq!(out, vec!["a", "c", "b"]);
 }
+
+#[test]
+fn for_await_of_awaits_each_item() {
+    let out = run(
+        r#"
+        async function f() {
+          for await (const v of [Promise.resolve(1), Promise.resolve(2)]) {
+            console.log(v);
+          }
+          console.log("done");
+        }
+        f();
+        console.log("sync");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["sync", "1", "2", "done"]);
+}
+
+#[test]
+fn for_await_of_awaits_plain_values() {
+    let out = run(
+        r#"
+        async function f() {
+          for await (const v of [1, 2]) { console.log(v); }
+          console.log("end");
+        }
+        f();
+        console.log("sync");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["sync", "1", "2", "end"]);
+}
+
+#[test]
+fn for_await_of_rejection_is_catchable() {
+    let out = run(
+        r#"
+        async function f() {
+          try {
+            for await (const v of [Promise.reject(3)]) { console.log(v); }
+          } catch (e) {
+            console.log("caught", e);
+          }
+        }
+        f();
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["caught 3"]);
+}
+
+#[test]
+fn for_await_of_over_generator() {
+    let out = run(
+        r#"
+        function* g() { yield Promise.resolve(1); yield Promise.resolve(2); }
+        async function f() {
+          for await (const v of g()) { console.log(v); }
+        }
+        f();
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["1", "2"]);
+}

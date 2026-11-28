@@ -62,6 +62,8 @@ pub enum Stmt {
         target: BindPattern,
         iterable: Expr,
         body: Vec<Stmt>,
+        /// `for await (...)` か (async function 内で各要素を await する)。
+        is_async: bool,
     },
     /// `switch (x) { case 1: ... default: ... }`
     Switch {

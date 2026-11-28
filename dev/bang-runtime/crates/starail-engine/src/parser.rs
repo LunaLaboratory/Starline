@@ -593,6 +593,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 target: pat,
                 iterable,
                 body,
+                is_async: f.r#await,
             })
         }
         Statement::SwitchStatement(sw) => {
