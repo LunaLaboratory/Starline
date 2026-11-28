@@ -284,4 +284,5 @@ not-09: add Notion formula engine research report
 - VM に module レジストリ (`Vm::register_module`) と評価器を追加。import で依存 module を一度だけ評価し、名前空間 import はオブジェクトとして束縛。循環 import は部分 export で打ち切り。
 - `tests/modules.rs` 18 test 追加。cargo test 325 passed (EXIT=0)。
 - docs: ES2022.md / README.md 更新。未対応: dynamic import・live binding。
+- 追加: eval_module エントリ・module 再登録のテスト。最終 cargo test 332 passed (EXIT=0)。
 

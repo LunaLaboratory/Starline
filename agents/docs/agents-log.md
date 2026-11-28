@@ -2107,3 +2107,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - docs: ES2022.md の modules を [~]、README.md に API 説明を追記。
 - 未対応: dynamic import、live binding (現在は評価時点の値をコピー)。
 
+## 2026/11/29/(utc)/05/12/00 [kagura](agents/list/kagura.md) 最終検証
+
+- tests/modules.rs に eval_module エントリ・再登録時の差し替えの2件追加 (計20件)。
+- 最終 cargo test: 275+3+1+5+20+18+10 = 332 passed / EXIT=0。
+- ブランチ `modules` に2コミット (setup + 実装)。worktree `fix-function-hoisting` は未変更。
+

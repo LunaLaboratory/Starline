@@ -184,6 +184,24 @@ fn cyclic_import_terminates() {
 }
 
 #[test]
+fn eval_module_as_entry() {
+    let mut vm = Vm::new(RecordHost::new());
+    vm.register_module("m", "export const x = 1; console.log('entry');");
+    vm.eval_module("m").unwrap();
+    assert_eq!(vm.host().lines, vec!["entry"]);
+}
+
+#[test]
+fn reregister_module_replaces_source() {
+    let mut vm = Vm::new(RecordHost::new());
+    vm.register_module("m", "export const x = 1;");
+    vm.run_source("import { x } from 'm'; console.log(x);").unwrap();
+    vm.register_module("m", "export const x = 2;");
+    vm.run_source("import { x } from 'm'; console.log(x);").unwrap();
+    assert_eq!(vm.host().lines, vec!["1", "2"]);
+}
+
+#[test]
 fn missing_module_is_an_error() {
     let mut vm = Vm::new(RecordHost::new());
     assert!(vm.run_source("import 'missing';").is_err());

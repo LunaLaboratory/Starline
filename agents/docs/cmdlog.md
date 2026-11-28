@@ -673,3 +673,4 @@
 | 2026/11/29/(utc+9)/05/08/28 | kagura | implement minimal ES modules: ast.rs (Import/ExportNamed/ExportDefault/ExportAll/ImportBinding), parser.rs (oxc module decls + declaration helpers), compiler.rs (Op lowering), vm.rs (module registry/loader/ops + host accessor) | ok |
 | 2026/11/29/(utc+9)/05/08/28 | kagura | fix: exported function binding (compile_stmt Function に DeclareVar 追加) | ok |
 | 2026/11/29/(utc+9)/05/08/28 | kagura | add tests/modules.rs 18 tests + ES2022.md/README.md 更新; cargo test 325 passed EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/12/00 | kagura | add 2 tests (eval_module as entry / re-register replaces source); final cargo test 332 passed EXIT=0 | ok |
