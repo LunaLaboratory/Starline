@@ -2,8 +2,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use bang_engine::gc::Value;
-use bang_engine::vm::{Host, Vm};
+use starail_engine::gc::Value;
+use starail_engine::vm::{Host, Vm};
 
 type Log = Rc<RefCell<Vec<String>>>;
 
@@ -16,7 +16,7 @@ impl Host for LogHost {
             let line = args
                 .iter()
                 .map(|v| match v {
-                    Value::Number(n) => bang_engine::gc::number_to_js_string(*n),
+                    Value::Number(n) => starail_engine::gc::number_to_js_string(*n),
                     Value::Bool(b) => b.to_string(),
                     Value::StrHost(s) => s.clone(),
                     Value::Null => "null".into(),
