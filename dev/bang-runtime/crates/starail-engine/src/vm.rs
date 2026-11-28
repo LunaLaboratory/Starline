@@ -6870,6 +6870,7 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
             }
 
+            Builtin::ErrCause => { Ok(Value::Undefined) }
             Builtin::ArrFlat => {
                 let depth = match args.first() { Some(Value::Number(n)) => if n.is_nan() { 1 } else { *n as i64 }, _ => 1 };
                 fn flat_rec(arr: &[Value], depth: i64, out: &mut Vec<Value>) {
