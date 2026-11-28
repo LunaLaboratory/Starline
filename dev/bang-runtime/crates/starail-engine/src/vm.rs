@@ -1078,7 +1078,7 @@ symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
     }
 
     /// Test262用の組込み (`assert` / `Test262Error`) を導入する。
-    /// 通常の `bang run` では導入しない (グローバル汚染を避ける)。
+    /// 通常の `starail run` では導入しない (グローバル汚染を避ける)。
     /// harness の assert.js / sta.js を読む代わりに、同等の検査をRust側で行う。
     pub fn install_test262(&mut self) {
         let mut assert_obj = BTreeMap::new();
@@ -3079,7 +3079,7 @@ let name = match key {
                     _ => self.heap.get_str(obj).unwrap_or("").to_string(),
                 };
                 if name == "length" {
-                    return Ok(Value::Number(s.chars().count() as f64));
+                    return Ok(Value::Number(s.encode_utf16().count() as f64));
                 }
                 match name.as_str() {
                     "toUpperCase" => Ok(Value::Method(Builtin::StrToUpper, Box::new(obj.clone()))),
