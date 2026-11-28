@@ -402,3 +402,61 @@ fn for_await_of_over_generator() {
     .unwrap();
     assert_eq!(out, vec!["1", "2"]);
 }
+
+#[test]
+fn top_level_await() {
+    let out = run(
+        r#"
+        console.log("a");
+        let v = await Promise.resolve(7);
+        console.log(v);
+        console.log("b");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["a", "7", "b"]);
+}
+
+#[test]
+fn top_level_await_of_async_function() {
+    let out = run(
+        r#"
+        async function g() { return 5; }
+        console.log("a");
+        let v = await g();
+        console.log(v);
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["a", "5"]);
+}
+
+#[test]
+fn top_level_await_catches_rejection() {
+    let out = run(
+        r#"
+        try {
+          await Promise.reject(8);
+        } catch (e) {
+          console.log(e);
+        }
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["8"]);
+}
+
+#[test]
+fn top_level_for_await_of() {
+    let out = run(
+        r#"
+        console.log("s");
+        for await (const v of [Promise.resolve(1), Promise.resolve(2)]) {
+          console.log(v);
+        }
+        console.log("e");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["s", "1", "2", "e"]);
+}

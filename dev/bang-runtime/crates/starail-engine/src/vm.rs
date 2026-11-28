@@ -1259,6 +1259,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
     }
 
     pub fn run_with_strict(&mut self, ops: &[Op], strict: bool) -> Result<(), String> {
+        // トップレベル await を含む場合は、プログラム全体を async function の
+        // 本体として起動し、同じ中断/マイクロタスク機構で再開する。
+        if ops.iter().any(|op| matches!(op, Op::Await)) {
+            return self.run_top_level_async(ops, strict);
+        }
         let env = new_env();
         self.frames.push(Frame {
             code: Rc::new(ops.to_vec()),
@@ -1279,6 +1284,48 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
         // Promise 反応 / async 再開をすべて処理する (マイクロタスク)。
+        self.drain_microtasks()?;
+        Ok(())
+    }
+
+    /// トップレベル await を含むプログラムを、async function として起動する。
+    fn run_top_level_async(&mut self, ops: &[Op], strict: bool) -> Result<(), String> {
+        let gid = self.next_gen_id;
+        self.next_gen_id += 1;
+        let data = Rc::new(FuncData {
+            name: "<module>".into(),
+            params: Vec::new(),
+            code: Rc::new(ops.to_vec()),
+            env: vec![self.globals.clone()],
+            is_generator: false,
+            is_async: true,
+            is_arrow: false,
+            new_target: None,
+            home_object: None,
+            is_strict: strict,
+        });
+        let (pid, _promise) = self.new_pending_promise();
+        self.generators.insert(
+            gid,
+            GeneratorState {
+                body: GenBody::Func(data),
+                args: Vec::new(),
+                this: Value::Undefined,
+                home: None,
+                frame: None,
+                stack_seg: Vec::new(),
+                resume_frames: 0,
+                resume_stack: 0,
+                done: false,
+                sent: None,
+                promise_id: Some(pid),
+                pending_throw: None,
+                pending_return: None,
+                pending_marker: None,
+            },
+        );
+        self.resume_generator(gid)?;
+        self.step_all(1)?;
         self.drain_microtasks()?;
         Ok(())
     }
