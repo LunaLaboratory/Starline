@@ -514,6 +514,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 params,
                 body,
                 is_generator: f.generator,
+                is_async: f.r#async,
                 is_arrow: false,
                 is_strict: __strict,
             })
@@ -695,6 +696,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         params,
                         body,
                         is_generator: md.value.generator,
+                        is_async: md.value.r#async,
                         is_arrow: false,
                         is_strict: true,
                     };
@@ -1054,6 +1056,9 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 None => None,
             },
         }),
+        Expression::AwaitExpression(a) => {
+            Ok(Expr::Await(Box::new(convert_expr(&a.argument)?)))
+        }
         Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
             test: Box::new(convert_expr(&c.test)?),
             cons: Box::new(convert_expr(&c.consequent)?),
@@ -1200,6 +1205,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 params,
                 body,
                 is_generator: f.generator,
+                is_async: f.r#async,
                 is_arrow: false,
                 is_strict: __strict,
             })
@@ -1224,7 +1230,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
-            Ok(Expr::Arrow { params, body })
+            Ok(Expr::Arrow { params, body, is_async: a.r#async })
         }
         Expression::AssignmentExpression(a) => Ok(Expr::Assign {
             target: convert_assign_target(&a.left)?,

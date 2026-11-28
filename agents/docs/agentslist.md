@@ -158,3 +158,7 @@ untime)。以降この名で記録する。
 ## 2026/11/03/(utc+9)/00/00/00 [hanabi](v1) 新規
 
 - [hanabi](v1): Bang! runtime Annex B Block FunctionDeclaration semantics research (SM-6). Worktree fix-function-hoisting. Design/research only, docs only. 以降この名で記録する。
+
+## 2026/11/29/(utc+9)/05/12/32 [hikari](v1) 新規
+
+- [hikari](v1): Starail runtime Promise / async-await 実装担当。worktree promise、ブランチ promise。以降この名で記録する。

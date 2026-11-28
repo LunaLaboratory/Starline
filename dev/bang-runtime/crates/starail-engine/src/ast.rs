@@ -80,6 +80,8 @@ pub enum Stmt {
         body: Vec<Stmt>,
         /// `function*` か (generator の場合は呼出で generator オブジェクトを返す)。
         is_generator: bool,
+        /// `async function` か (呼出で Promise を返す)。
+        is_async: bool,
         /// arrow function か (lexical this/super/arguments を持つ)。
         is_arrow: bool,
         is_strict: bool,
@@ -303,6 +305,8 @@ pub enum Expr {
         body: Vec<Stmt>,
         /// `function*` か。
         is_generator: bool,
+        /// `async function` か。
+        is_async: bool,
         /// arrow function か (lexical this/super/arguments を持つ)。
         is_arrow: bool,
         is_strict: bool,
@@ -311,6 +315,8 @@ pub enum Expr {
     Arrow {
         params: Vec<String>,
         body: Vec<Stmt>,
+        /// `async (...) => ...` か。
+        is_async: bool,
     },
     /// クラス弁E(`class {}` / `class Foo { ... }`)、E
     Class {
@@ -330,6 +336,8 @@ pub enum Expr {
         value: Option<Box<Expr>>,
         delegate: bool,
     },
+    /// `await expr` (async function 内で Promise の解決を待つ)。
+    Await(Box<Expr>),
     /// カンマ演算子 `a, b` (最後の式の値を返す)
     Sequence(Vec<Expr>),
     /// 三項演算子 `test ? cons : alt`

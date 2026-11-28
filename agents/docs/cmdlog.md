@@ -667,3 +667,7 @@
 - 2026/10/31/(utc+9)/16/30/00 Agent C: created agents/docs/phase9c-audit.md; committed docs+CHANGELOG. Result: success.
 | 2026/11/02/(utc+9)/06/00/00 | shizuku | write agents/docs/sm3-early-errors.md (strict early errors research) + agents/list/shizuku.md + agentslist append | ok |
 | 2026/11/03/(utc+9)/01/43/13 | hanabi | write agents/docs/sm6-annex-b-spec.md (Annex B research) + agents/list/hanabi.md + agentslist append | ok |
+
+| 2026/11/29/(utc+9)/05/12/32 | hikari | git checkout -b promise / git worktree add D:/Workspace/worktree/promise promise | ok (shared worktree was being switched by other agents) |
+| 2026/11/29/(utc+9)/05/12/32 | hikari | edit gc.rs/ast.rs/parser.rs/compiler.rs/vm.rs: Promise + async/await | ok |
+| 2026/11/29/(utc+9)/05/12/32 | hikari | cargo build; cargo test --test promise; cargo test (275+3+1+5+18+12+10 passed) | ok |

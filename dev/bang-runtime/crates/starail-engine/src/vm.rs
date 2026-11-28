@@ -2,7 +2,7 @@
 //! Rust側は文字列をプリミティブとして渡す (GCオブジェクトは渡さない)。
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 use crate::gc::{Builtin, FuncData, Heap, Value};
@@ -301,7 +301,9 @@ pub enum Op {
 
     /// `yield v`: generator を中断し、呼出元に値を返す (再開は `.next()`)。
     Yield,
-    /// `yield` 式の評価値 (= 最後に `.next(v)` へ渡された値。未渡なら undefined)。
+    /// `await v`: async function を中断し、Promise 解決後にマイクロタスクで再開する。
+    Await,
+    /// `yield` / `await` 式の評価値 (= 再開時に渡された値)。
     LoadSent,
     /// `yield*` 用: 反復可能な値を内部反復子に変換する (generator はそのまま)。
     MakeIter,
@@ -318,6 +320,8 @@ pub enum Op {
         code: Rc<Vec<Op>>,
         /// `function*` か。真の場合は呼出で generator オブジェクトを返す。
         is_generator: bool,
+        /// `async function` か。真の場合は呼出で Promise を返す。
+        is_async: bool,
         /// arrow function か。真の場合は lexical this/super/arguments を持つ。
         is_arrow: bool,
         is_strict: bool,
@@ -604,6 +608,62 @@ struct GeneratorState {
     done: bool,
     /// 最後に `.next(v)` で渡された値 (yield 式の評価値)。
     sent: Option<Value>,
+    /// async function の場合に結びつく Promise の id。
+    /// Some なら generator ではなく Promise として振る舞う。
+    promise_id: Option<u32>,
+    /// await した Promise が reject した場合に再開後へ注入する例外。
+    pending_throw: Option<Value>,
+}
+
+/// Promise の状態。`resolve` が複数回呼ばれても最初の1回だけ有効。
+#[derive(Clone, Debug)]
+enum PromiseStatus {
+    Pending,
+    Fulfilled(Value),
+    Rejected(Value),
+}
+
+/// Promise が解決したときに呼ばれる反応。
+#[derive(Clone)]
+enum Reaction {
+    /// `then(onFulfilled, onRejected)` の登録。
+    Then {
+        on_fulfilled: Option<Value>,
+        on_rejected: Option<Value>,
+        /// ハンドラの戻り値を反映する Promise。
+        target: u32,
+    },
+    /// `await` 中の async function を再開する。
+    Resume { gen_id: u32 },
+    /// 別の Promise の状態をそのまま引き継ぐ (`resolve` の adoption)。
+    Bridge { target: u32 },
+}
+
+#[derive(Clone)]
+struct PromiseState {
+    status: PromiseStatus,
+    reactions: Vec<Reaction>,
+}
+
+/// マイクロタスク。トップレベル実行後に FIFO で処理される。
+#[derive(Clone)]
+enum Microtask {
+    Then {
+        handler: Option<Value>,
+        value: Value,
+        is_throw: bool,
+        target: u32,
+    },
+    Resume {
+        gen_id: u32,
+        value: Value,
+        is_throw: bool,
+    },
+    Bridge {
+        target: u32,
+        value: Value,
+        is_throw: bool,
+    },
 }
 
 pub struct Vm<H: Host> {
@@ -629,6 +689,13 @@ pub struct Vm<H: Host> {
     /// generator の中断状態 (generator オブジェクトのヒープ idx → 状態)。
     generators: HashMap<u32, GeneratorState>,
     next_gen_id: u32,
+    /// Promise の状態 (promise id → 状態)。promise オブジェクトは `__promise` を持つ。
+    promises: HashMap<u32, PromiseState>,
+    next_promise_id: u32,
+    /// マイクロタスクキュー (Promise 反応 / async 再開)。
+    microtasks: VecDeque<Microtask>,
+    /// step_all が捕捉できなかった例外の実値 (マイクロタスクの reject 用)。
+    last_uncaught: Option<Value>,
     /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
     /// `new F()` と `x instanceof F` のために必要 (関数データ自体は不変)。
     fn_protos: HashMap<u32, Value>,
@@ -692,6 +759,10 @@ impl<H: Host> Vm<H> {
             caught_stack: Vec::new(),
             generators: HashMap::new(),
             next_gen_id: 0,
+            promises: HashMap::new(),
+            next_promise_id: 0,
+            microtasks: VecDeque::new(),
+            last_uncaught: None,
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
             func_home: HashMap::new(),
@@ -1088,7 +1159,24 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             }
             self.builtin_protos.insert("Symbol", sym_proto.clone());
         }
-        
+
+        // Promise: グローバルコンストラクタと静的メソッド、prototype を用意する。
+        // メソッド本体は `Value::Method` 経由で Promise オブジェクトへ結びつく
+        // (`get_member` の Promise 分岐を参照)。
+        let mut promise_fields = BTreeMap::new();
+        promise_fields.insert("__call".to_string(), Value::Builtin(Builtin::PromiseCtor));
+        promise_fields.insert("resolve".to_string(), Value::Builtin(Builtin::PromiseResolve));
+        promise_fields.insert("reject".to_string(), Value::Builtin(Builtin::PromiseReject));
+        promise_fields.insert("all".to_string(), Value::Builtin(Builtin::PromiseAll));
+        promise_fields.insert("race".to_string(), Value::Builtin(Builtin::PromiseRace));
+        promise_fields.insert("allSettled".to_string(), Value::Builtin(Builtin::PromiseAllSettled));
+        promise_fields.insert("any".to_string(), Value::Builtin(Builtin::PromiseAny));
+        let promise_ctor = self.heap.alloc_obj(promise_fields);
+        let mut proto_fields = BTreeMap::new();
+        proto_fields.insert("constructor".to_string(), promise_ctor.clone());
+        let promise_proto = self.heap.alloc_obj(proto_fields);
+        self.builtin_protos.insert("Promise", promise_proto);
+        self.globals.borrow_mut().bindings.insert("Promise".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(promise_ctor), mutable: true });
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -1162,6 +1250,8 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         });
         // トップフレームが終わったらプログラム終了。
         self.step_all(1)?;
+        // Promise 反応 / async 再開をすべて処理する (マイクロタスク)。
+        self.drain_microtasks()?;
         Ok(())
     }
 
@@ -1179,6 +1269,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             if self.exception.is_some() {
                 if !self.unwind_exception() {
                     let exc = self.exception.take().unwrap_or(Value::Undefined);
+                    self.last_uncaught = Some(exc.clone());
                     let text = self.to_js_string(&exc).unwrap_or_else(|_| "?".into());
                     return Err(format!("捕捉されなかった例外: {text}"));
                 }
@@ -2436,6 +2527,64 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     self.stack.push(ret);
                 }
 
+                Op::Await => {
+                    // await は generator の yield と同じ枠組みで中断する。
+                    // 違いは (1) 呼出元のスタックへ結果を積まないこと、
+                    // (2) 再開をマイクロタスクが行うこと。
+                    let awaited = self.stack.pop().ok_or("スタック不足")?;
+                    let fi2 = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+                    let gid = self.frames[fi2]
+                        .gen_id
+                        .ok_or("await は async function の外では使えない")?;
+                    let pid = self.promise_id_of(&awaited);
+                    let status = match pid {
+                        Some(id) => self
+                            .promises
+                            .get(&id)
+                            .map(|st| st.status.clone())
+                            .unwrap_or(PromiseStatus::Fulfilled(Value::Undefined)),
+                        None => PromiseStatus::Fulfilled(awaited.clone()),
+                    };
+                    let (value, is_throw) = match &status {
+                        PromiseStatus::Fulfilled(v) => (v.clone(), false),
+                        PromiseStatus::Rejected(v) => (v.clone(), true),
+                        PromiseStatus::Pending => (Value::Undefined, false),
+                    };
+                    if matches!(status, PromiseStatus::Pending) {
+                        let id = pid.ok_or("pending Promise の id が無い")?;
+                        self.promises
+                            .get_mut(&id)
+                            .ok_or("未知の Promise")?
+                            .reactions
+                            .push(Reaction::Resume { gen_id: gid });
+                    }
+                    let base = self.generators[&gid].resume_stack;
+                    let seg: Vec<Value> = if self.stack.len() > base {
+                        self.stack.split_off(base)
+                    } else {
+                        Vec::new()
+                    };
+                    let saved = self.frames[fi2].clone();
+                    while self.frames.len() > self.generators[&gid].resume_frames {
+                        self.frames.pop();
+                    }
+                    {
+                        let st = self
+                            .generators
+                            .get_mut(&gid)
+                            .ok_or("未知の async function")?;
+                        st.frame = Some(saved);
+                        st.stack_seg = seg;
+                    }
+                    if !matches!(status, PromiseStatus::Pending) {
+                        self.microtasks.push_back(Microtask::Resume {
+                            gen_id: gid,
+                            value,
+                            is_throw,
+                        });
+                    }
+                }
+
                 // catch 部の例外値を処理済みとして pop する (居れば何もしない)。
                 Op::PopCaught => {
                     self.caught_stack.pop();
@@ -2593,6 +2742,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     params,
                     code,
                     is_generator,
+                    is_async,
                     is_arrow,
                     is_strict,
                 } => {
@@ -2612,6 +2762,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         code,
                         env: parents,
                         is_generator,
+                        is_async,
                         is_arrow,
                         is_strict: is_strict || self.frames[fi].is_strict,
                         new_target: if is_arrow {
@@ -2667,6 +2818,26 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         Some(base) if self.stack.len() <= base => Value::Undefined,
                         _ => self.stack.pop().unwrap_or(Value::Undefined),
                      };
+                    // async function の完了: 返り値で Promise を解決する。
+                    // generator と異なり {value, done} は呼出元へ積まない
+                    // (Promise は呼出時に既に積まれている)。
+                    let async_pid = self
+                        .frames
+                        .last()
+                        .and_then(|f| f.gen_id)
+                        .and_then(|gid| self.generators.get(&gid))
+                        .and_then(|st| st.promise_id);
+                    if let Some(pid) = async_pid {
+                        self.frames.pop();
+                        self.stack.truncate(gen_base.unwrap_or(0));
+                        if let Some(st) = self.generators.values_mut().find(|st| st.promise_id == Some(pid)) {
+                            st.done = true;
+                            st.frame = None;
+                            st.stack_seg.clear();
+                        }
+                        self.promise_resolve(pid, v);
+                        continue;
+                    }
                     if self.frames.len() == 1 {
                         self.stack.clear();
                         return Ok(false);
@@ -2822,11 +2993,26 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             // pending abrupt (.return()) があれば破棄する (throw が優先される)。
             let gen_id = self.frames.last().and_then(|f| f.gen_id);
             if let Some(gid) = gen_id {
+                let pid = self.generators.get(&gid).and_then(|st| st.promise_id);
+                let base = self
+                    .generators
+                    .get(&gid)
+                    .map(|st| st.resume_stack)
+                    .unwrap_or(0);
                 if let Some(st) = self.generators.get_mut(&gid) {
                     st.done = true;
                     st.frame = None;
                     st.stack_seg.clear();
                     Self::clear_abrupt_state(st, &mut self.caught_stack);
+                }
+                if let Some(pid) = pid {
+                    // async function: 例外は外へ出さず、返した Promise を reject する。
+                    self.promise_reject(pid, exc.clone());
+                    self.exception = None;
+                    self.last_uncaught = Some(exc.clone());
+                    self.stack.truncate(base);
+                    self.frames.pop();
+                    return true;
                 }
             }
             self.frames.pop();
@@ -3062,6 +3248,18 @@ let name = match key {
                 if name == "throw" {
                     if let Some(Value::Number(_)) = fields.get("__gen") {
                         return Ok(Value::Method(Builtin::GeneratorThrow, Box::new(obj.clone())));
+                    }
+                }
+                // Promise オブジェクトの then/catch/finally は組込みメソッド。
+                if self.promise_id_of(obj).is_some() {
+                    let b = match name.as_str() {
+                        "then" => Some(Builtin::PromiseThen),
+                        "catch" => Some(Builtin::PromiseCatch),
+                        "finally" => Some(Builtin::PromiseFinally),
+                        _ => None,
+                    };
+                    if let Some(b) = b {
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
                     }
                 }
                 if let Some(v) = fields.get(&name) {
@@ -3879,6 +4077,18 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     .heap
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
+                // async function の呼出: Promise を返し、本体は最初の await まで同期実行する。
+                if data.is_async {
+                    let home = self.func_home.get(&heap_idx(&callee)).cloned();
+                    let this_val = if data.is_strict {
+                        Value::Undefined
+                    } else {
+                        self.globals.borrow().bindings.get("globalThis")
+                            .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
+                            .unwrap_or(Value::Undefined)
+                    };
+                    return self.call_async(data.clone(), args, this_val, home);
+                }
                 // generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
                 if data.is_generator {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
@@ -3956,6 +4166,10 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     /// `Value::Method` の呼出をまとめて処理する (通常呼出とメソッド呼出で共通)。
     /// `.next()` と `f.call/apply` は結果の積み方が異なるため分岐する。
     fn invoke_method(&mut self, b: Builtin, recv: Value, args: Vec<Value>) -> Result<(), String> {
+        if let Some(v) = self.promise_method(b, &recv, &args)? {
+            self.stack.push(v);
+            return Ok(());
+        }
         if b == Builtin::GeneratorNext {
             if let Some(v) = self.generator_next(recv, &args)? {
                 self.stack.push(v);
@@ -4015,6 +4229,14 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                         _ => this.clone(),
                     }
                 };
+                if data.is_async {
+                    let home = if data.is_arrow {
+                        data.home_object.clone()
+                    } else {
+                        self.func_home.get(&heap_idx(&callee)).cloned()
+                    };
+                    return self.call_async(data.clone(), args, this_val, home);
+                }
                 if data.is_generator {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
                     return self.call_generator(data.clone(), args, this_val, home);
@@ -4101,6 +4323,10 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(true);
         }
         if let Some(v) = self.global_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
+        if let Some(v) = self.promise_builtin(b, &args)? {
             self.stack.push(v);
             return Ok(true);
         }
@@ -4501,6 +4727,511 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    // ---- Promise / マイクロタスク基盤 ----
+
+    /// Promise オブジェクトの id を返す (Promise でなければ None)。
+    fn promise_id_of(&self, v: &Value) -> Option<u32> {
+        if let Value::Obj(_) = v {
+            return self.heap.get_obj(v).and_then(|m| match m.get("__promise") {
+                Some(Value::Number(n)) => Some(*n as u32),
+                _ => None,
+            });
+        }
+        None
+    }
+
+    fn new_pending_promise(&mut self) -> (u32, Value) {
+        let id = self.next_promise_id;
+        self.next_promise_id += 1;
+        self.promises.insert(
+            id,
+            PromiseState {
+                status: PromiseStatus::Pending,
+                reactions: Vec::new(),
+            },
+        );
+        let mut fields = BTreeMap::new();
+        fields.insert("__promise".to_string(), Value::Number(id as f64));
+        if let Some(p) = self.builtin_protos.get("Promise").cloned() {
+            fields.insert("__proto__".to_string(), p);
+        }
+        let obj = self.heap.alloc_obj(fields);
+        (id, obj)
+    }
+
+    /// 確定済み Promise の反応をマイクロタスクへ移す (状態が Pending でない場合のみ)。
+    fn enqueue_promise_reactions(&mut self, id: u32) {
+        let status = match self.promises.get(&id) {
+            Some(st) => st.status.clone(),
+            None => return,
+        };
+        if matches!(status, PromiseStatus::Pending) {
+            return;
+        }
+        let reactions = match self.promises.get_mut(&id) {
+            Some(st) => std::mem::take(&mut st.reactions),
+            None => return,
+        };
+        let (value, is_throw) = match status {
+            PromiseStatus::Fulfilled(v) => (v, false),
+            PromiseStatus::Rejected(v) => (v, true),
+            PromiseStatus::Pending => (Value::Undefined, false),
+        };
+        for r in reactions {
+            match r {
+                Reaction::Then {
+                    on_fulfilled,
+                    on_rejected,
+                    target,
+                } => {
+                    let handler = if is_throw { on_rejected } else { on_fulfilled };
+                    self.microtasks.push_back(Microtask::Then {
+                        handler,
+                        value: value.clone(),
+                        is_throw,
+                        target,
+                    });
+                }
+                Reaction::Resume { gen_id } => {
+                    self.microtasks.push_back(Microtask::Resume {
+                        gen_id,
+                        value: value.clone(),
+                        is_throw,
+                    });
+                }
+                Reaction::Bridge { target } => {
+                    self.microtasks.push_back(Microtask::Bridge {
+                        target,
+                        value: value.clone(),
+                        is_throw,
+                    });
+                }
+            }
+        }
+    }
+
+    fn promise_settle(&mut self, id: u32, status: PromiseStatus) {
+        let st = match self.promises.get_mut(&id) {
+            Some(st) => st,
+            None => return,
+        };
+        if !matches!(st.status, PromiseStatus::Pending) {
+            return;
+        }
+        st.status = status;
+        self.enqueue_promise_reactions(id);
+    }
+
+    fn promise_reject(&mut self, id: u32, value: Value) {
+        self.promise_settle(id, PromiseStatus::Rejected(value));
+    }
+
+    /// Promise Resolve Functions: Promise を採用する / thenable を解決する。
+    fn promise_resolve(&mut self, id: u32, value: Value) {
+        if self
+            .promises
+            .get(&id)
+            .map(|st| !matches!(st.status, PromiseStatus::Pending))
+            .unwrap_or(true)
+        {
+            return;
+        }
+        if let Some(pid) = self.promise_id_of(&value) {
+            if pid == id {
+                self.promise_reject(
+                    id,
+                    Value::StrHost("TypeError: Promise chaining cycle".into()),
+                );
+                return;
+            }
+            match self.promises.get(&pid).map(|st| st.status.clone()) {
+                Some(PromiseStatus::Pending) => {
+                    if let Some(st) = self.promises.get_mut(&pid) {
+                        st.reactions.push(Reaction::Bridge { target: id });
+                    }
+                }
+                Some(PromiseStatus::Fulfilled(v)) => {
+                    self.promise_settle(id, PromiseStatus::Fulfilled(v));
+                }
+                Some(PromiseStatus::Rejected(v)) => {
+                    self.promise_settle(id, PromiseStatus::Rejected(v));
+                }
+                None => self.promise_settle(id, PromiseStatus::Fulfilled(value)),
+            }
+            return;
+        }
+        // thenable: `.then(resolve, reject)` をマイクロタスク内で呼ぶ。
+        if matches!(value, Value::Obj(_) | Value::Func(_)) {
+            if let Ok(then) = self.get_member(&value, &Value::StrHost("then".into())) {
+                if matches!(then, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                    let r = Value::Method(
+                        Builtin::PromiseResolveFn,
+                        Box::new(Value::Number(id as f64)),
+                    );
+                    let j = Value::Method(
+                        Builtin::PromiseRejectFn,
+                        Box::new(Value::Number(id as f64)),
+                    );
+                    let _ = self.sync_call_value(then, value, vec![r, j]);
+                    return;
+                }
+            }
+        }
+        self.promise_settle(id, PromiseStatus::Fulfilled(value));
+    }
+
+    fn promise_add_reaction(&mut self, id: u32, reaction: Reaction) {
+        let pending = self
+            .promises
+            .get(&id)
+            .map(|st| matches!(st.status, PromiseStatus::Pending))
+            .unwrap_or(false);
+        if pending {
+            if let Some(st) = self.promises.get_mut(&id) {
+                st.reactions.push(reaction);
+            }
+            return;
+        }
+        // 既に解決済みなら、その場で reactions に積んでからキューへ移す。
+        if self.promises.contains_key(&id) {
+            if let Some(st) = self.promises.get_mut(&id) {
+                st.reactions.push(reaction);
+            }
+            self.enqueue_promise_reactions(id);
+        }
+    }
+
+    /// トップフレーム終了後にマイクロタスクを FIFO で処理する。
+    fn drain_microtasks(&mut self) -> Result<(), String> {
+        let base = self.stack.len();
+        let mut count = 0usize;
+        while let Some(task) = self.microtasks.pop_front() {
+            count += 1;
+            if count > 200_000 {
+                return Err("マイクロタスクが多すぎます (無限ループ?)".into());
+            }
+            self.last_uncaught = None;
+            match task {
+                Microtask::Bridge {
+                    target,
+                    value,
+                    is_throw,
+                } => {
+                    if is_throw {
+                        self.promise_reject(target, value);
+                    } else {
+                        self.promise_resolve(target, value);
+                    }
+                }
+                Microtask::Resume {
+                    gen_id,
+                    value,
+                    is_throw,
+                } => {
+                    if self.generators.get(&gen_id).map(|st| st.done).unwrap_or(true) {
+                        continue;
+                    }
+                    if let Some(st) = self.generators.get_mut(&gen_id) {
+                        st.sent = Some(value.clone());
+                        st.pending_throw = if is_throw { Some(value) } else { None };
+                    }
+                    self.resume_generator(gen_id)?;
+                    self.step_all(1)?;
+                }
+                Microtask::Then {
+                    handler,
+                    value,
+                    is_throw,
+                    target,
+                } => match handler {
+                    None => {
+                        if is_throw {
+                            self.promise_reject(target, value);
+                        } else {
+                            self.promise_resolve(target, value);
+                        }
+                    }
+                    Some(f) => {
+                        let result = self.sync_call_value(f, Value::Undefined, vec![value]);
+                        let exc = self.last_uncaught.take();
+                        if let Some(e) = exc {
+                            self.promise_reject(target, e);
+                        } else {
+                            match result {
+                                Ok(v) => self.promise_resolve(target, v),
+                                Err(e) => self.promise_reject(target, Value::StrHost(e)),
+                            }
+                        }
+                    }
+                },
+            }
+            self.stack.truncate(base);
+            self.exception = None;
+        }
+        Ok(())
+    }
+
+    /// 静的な Promise メソッド (Promise(...) / Promise.resolve など)。
+    fn promise_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        let v = match b {
+            Builtin::PromiseCtor => {
+                let (id, promise) = self.new_pending_promise();
+                let resolve = Value::Method(
+                    Builtin::PromiseResolveFn,
+                    Box::new(Value::Number(id as f64)),
+                );
+                let reject = Value::Method(
+                    Builtin::PromiseRejectFn,
+                    Box::new(Value::Number(id as f64)),
+                );
+                if let Some(exec) = args.first() {
+                    let _ = self.sync_call_value(exec.clone(), Value::Undefined, vec![resolve, reject]);
+                }
+                promise
+            }
+            Builtin::PromiseResolve => {
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                if self.promise_id_of(&v).is_some() {
+                    v
+                } else {
+                    let (id, obj) = self.new_pending_promise();
+                    self.promise_resolve(id, v);
+                    obj
+                }
+            }
+            Builtin::PromiseReject => {
+                let (id, obj) = self.new_pending_promise();
+                self.promise_reject(id, args.first().cloned().unwrap_or(Value::Undefined));
+                obj
+            }
+            Builtin::PromiseAll | Builtin::PromiseAllSettled | Builtin::PromiseAny
+            | Builtin::PromiseRace => {
+                let input = args.first().cloned().unwrap_or(Value::Undefined);
+                let items = match &input {
+                    Value::Arr(_) => self.heap.as_array(&input).unwrap_or_default(),
+                    _ => match self.materialize_iterable(input.clone()) {
+                        Ok(v) => self.heap.as_array(&v).unwrap_or_default(),
+                        Err(_) => Vec::new(),
+                    },
+                };
+                let (id, obj) = self.new_pending_promise();
+                // ハンドラの戻り値は使わないため、ダミーの Promise を target にする。
+                let (dummy, _) = self.new_pending_promise();
+                let mode = match b {
+                    Builtin::PromiseAllSettled => "settled",
+                    Builtin::PromiseAny => "any",
+                    Builtin::PromiseRace => "race",
+                    _ => "all",
+                };
+                let mut shared_fields = BTreeMap::new();
+                shared_fields.insert("__target".to_string(), Value::Number(id as f64));
+                shared_fields.insert("__mode".to_string(), Value::StrHost(mode.to_string()));
+                shared_fields.insert("__count".to_string(), Value::Number(items.len() as f64));
+                shared_fields.insert("__settled".to_string(), Value::Bool(false));
+                shared_fields.insert("__arr".to_string(), self.heap.alloc_arr(vec![Value::Undefined; items.len()]));
+                let shared = self.heap.alloc_obj(shared_fields);
+                if items.is_empty() {
+                    let arr = self.heap.as_array(&self.heap.get_obj(&shared).and_then(|m| m.get("__arr").cloned()).unwrap_or(Value::Undefined)).unwrap_or_default();
+                    let arr = self.heap.alloc_arr(arr);
+                    let settled = if mode == "any" {
+                        PromiseStatus::Rejected(Value::StrHost("AggregateError: All promises were rejected".into()))
+                    } else {
+                        PromiseStatus::Fulfilled(arr)
+                    };
+                    self.promise_settle(id, settled);
+                    return Ok(Some(obj));
+                }
+                for (i, item) in items.into_iter().enumerate() {
+                    let pid = match self.promise_id_of(&item) {
+                        Some(p) => p,
+                        None => {
+                            let (p, _) = self.new_pending_promise();
+                            self.promise_resolve(p, item);
+                            p
+                        }
+                    };
+                    let mut mk = |reject: bool| {
+                        let mut f = BTreeMap::new();
+                        f.insert("__shared".to_string(), shared.clone());
+                        f.insert("__i".to_string(), Value::Number(i as f64));
+                        f.insert("__reject".to_string(), Value::Bool(reject));
+                        Value::Method(Builtin::PromiseCombinator, Box::new(self.heap.alloc_obj(f)))
+                    };
+                    let ok = mk(false);
+                    let err = mk(true);
+                    self.promise_add_reaction(
+                        pid,
+                        Reaction::Then {
+                            on_fulfilled: Some(ok),
+                            on_rejected: Some(err),
+                            target: dummy,
+                        },
+                    );
+                }
+                obj
+            }
+            _ => return Ok(None),
+        };
+        Ok(Some(v))
+    }
+
+    /// Promise オブジェクトのメソッド (then / catch / finally / resolve, reject 関数)。
+    fn promise_method(
+        &mut self,
+        b: Builtin,
+        recv: &Value,
+        args: &[Value],
+    ) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::PromiseResolveFn | Builtin::PromiseRejectFn => {
+                let id = match recv {
+                    Value::Number(n) => *n as u32,
+                    _ => return Ok(None),
+                };
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                if b == Builtin::PromiseResolveFn {
+                    self.promise_resolve(id, v);
+                } else {
+                    self.promise_reject(id, v);
+                }
+                Ok(Some(Value::Undefined))
+            }
+            Builtin::PromiseThen | Builtin::PromiseCatch | Builtin::PromiseFinally => {
+                let id = self
+                    .promise_id_of(recv)
+                    .ok_or("then/catch/finally は Promise にのみ使用可能")?;
+                if b == Builtin::PromiseCatch {
+                    let on_err = args.first().cloned().unwrap_or(Value::Undefined);
+                    return self.promise_method(
+                        Builtin::PromiseThen,
+                        recv,
+                        &[Value::Undefined, on_err],
+                    );
+                }
+                if b == Builtin::PromiseFinally {
+                    // 簡易実装: コールバックを同期的に呼び、値はそのまま伝播する。
+                    if let Some(cb) = args.first() {
+                        if matches!(cb, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            let _ = self.sync_call_value(cb.clone(), Value::Undefined, Vec::new());
+                        }
+                    }
+                    return self.promise_method(Builtin::PromiseThen, recv, &[]);
+                }
+                let callable = |v: &Value| matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
+                let on_ok = args.first().cloned().filter(|v| callable(v));
+                let on_err = args.get(1).cloned().filter(|v| callable(v));
+                let (nid, obj) = self.new_pending_promise();
+                self.promise_add_reaction(
+                    id,
+                    Reaction::Then {
+                        on_fulfilled: on_ok,
+                        on_rejected: on_err,
+                        target: nid,
+                    },
+                );
+                Ok(Some(obj))
+            }
+            Builtin::PromiseCombinator => {
+                let holder = recv.clone();
+                let shared = self
+                    .heap
+                    .get_obj(&holder)
+                    .and_then(|m| m.get("__shared").cloned())
+                    .ok_or("Promise combinator の holder が不正")?;
+                let shared_idx = match &shared {
+                    Value::Obj(i) => *i,
+                    _ => 0,
+                };
+                let index = match self.heap.get_obj(&holder).and_then(|m| m.get("__i").cloned()) {
+                    Some(Value::Number(n)) => n as usize,
+                    _ => 0,
+                };
+                let is_reject = self
+                    .heap
+                    .get_obj(&holder)
+                    .and_then(|m| m.get("__reject").cloned())
+                    .map(|v| matches!(v, Value::Bool(true)))
+                    .unwrap_or(false);
+                let fields = self.heap.get_obj(&shared).cloned().unwrap_or_default();
+                let target = match fields.get("__target") {
+                    Some(Value::Number(n)) => *n as u32,
+                    _ => return Ok(Some(Value::Undefined)),
+                };
+                let mode = match fields.get("__mode") {
+                    Some(Value::StrHost(s)) => s.clone(),
+                    Some(Value::Str(i)) => self.heap.get_str(&Value::Str(*i)).unwrap_or("").to_string(),
+                    _ => "all".to_string(),
+                };
+                let settled = match fields.get("__settled") {
+                    Some(Value::Bool(b)) => *b,
+                    _ => false,
+                };
+                let value = args.first().cloned().unwrap_or(Value::Undefined);
+                let mut count = match fields.get("__count") {
+                    Some(Value::Number(n)) => *n as i64,
+                    _ => 0,
+                };
+                let arr = fields.get("__arr").cloned().unwrap_or(Value::Undefined);
+                if mode == "race" {
+                    if !settled {
+                        if let Some(c) = self.heap.cell_mut_obj(shared_idx) {
+                            c.insert("__settled".to_string(), Value::Bool(true));
+                        }
+                        if is_reject { self.promise_reject(target, value); } else { self.promise_resolve(target, value); }
+                    }
+                    return Ok(Some(Value::Undefined));
+                }
+                if mode == "any" {
+                    if settled { return Ok(Some(Value::Undefined)); }
+                    if !is_reject {
+                        if let Some(c) = self.heap.cell_mut_obj(shared_idx) {
+                            c.insert("__settled".to_string(), Value::Bool(true));
+                        }
+                        self.promise_resolve(target, value);
+                    } else {
+                        count -= 1;
+                        if let Some(c) = self.heap.cell_mut_obj(shared_idx) {
+                            c.insert("__count".to_string(), Value::Number(count as f64));
+                        }
+                        if count <= 0 {
+                            self.promise_reject(target, Value::StrHost("AggregateError: All promises were rejected".into()));
+                        }
+                    }
+                    return Ok(Some(Value::Undefined));
+                }
+                // all / allSettled
+                let elem = if mode == "settled" {
+                    let mut f = BTreeMap::new();
+                    f.insert("status".to_string(), Value::StrHost(if is_reject { "rejected" } else { "fulfilled" }.into()));
+                    if is_reject {
+                        f.insert("reason".to_string(), value);
+                    } else {
+                        f.insert("value".to_string(), value);
+                    }
+                    self.heap.alloc_obj(f)
+                } else {
+                    value
+                };
+                if is_reject && mode == "all" {
+                    self.promise_reject(target, elem);
+                    return Ok(Some(Value::Undefined));
+                }
+                if let Value::Arr(ai) = &arr {
+                    if let Some(cells) = self.heap.cell_mut_arr(*ai) {
+                        if index < cells.len() { cells[index] = elem; }
+                    }
+                }
+                count -= 1;
+                if let Some(c) = self.heap.cell_mut_obj(shared_idx) {
+                    c.insert("__count".to_string(), Value::Number(count as f64));
+                }
+                if count <= 0 { self.promise_resolve(target, arr); }
+                Ok(Some(Value::Undefined))
+            }
+            _ => Ok(None),
+        }
+    }
+
     /// `yield*` 用に、反復可能な値を内部反復子へ変換する。
     /// generator はそのまま、配列・文字列は内部反復子に包む。
     fn make_iter_state(&mut self, v: &Value) -> Result<Value, String> {
@@ -4534,6 +5265,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                promise_id: None,
+                pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
             },
@@ -5003,6 +5736,43 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         Ok(self.heap.alloc_obj(fields))
     }
 
+    /// async function の呼出: Promise を返し、本体を最初の await まで同期実行する。
+    fn call_async(
+        &mut self,
+        data: Rc<FuncData>,
+        args: Vec<Value>,
+        this: Value,
+        home: Option<Value>,
+    ) -> Result<(), String> {
+        let id = self.next_gen_id;
+        self.next_gen_id += 1;
+        let (pid, promise) = self.new_pending_promise();
+        self.generators.insert(
+            id,
+            GeneratorState {
+                body: GenBody::Func(data),
+                args,
+                this,
+                home,
+                frame: None,
+                stack_seg: Vec::new(),
+                resume_frames: 0,
+                resume_stack: 0,
+                done: false,
+                sent: None,
+                promise_id: Some(pid),
+                pending_throw: None,
+                pending_return: None,
+                pending_marker: None,
+            },
+        );
+        // Promise を先に積んでから本体を起動する。こうすると resume_stack が
+        // Promise を含むため、完了時の truncate で呼出元の Promise が残る。
+        self.stack.push(promise);
+        self.resume_generator(id)?;
+        Ok(())
+    }
+
     /// generator 関数の呼出: 本体は実行せず generator オブジェクトを返す。
     fn call_generator(
         &mut self,
@@ -5026,6 +5796,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 resume_stack: 0,
                 done: false,
                 sent: None,
+                promise_id: None,
+                pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
             },
@@ -5382,6 +6154,17 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     /// generator を (再) 開いてフレームを積む。
     /// 結果は後の yield/return で {value, done} として積まれる。
     /// (初回起動・中断からの再開の両方をする)
+    /// await が reject された場合、再開直後に例外を注入する。
+    fn apply_pending_throw(&mut self, id: u32) {
+        if let Some(v) = self
+            .generators
+            .get_mut(&id)
+            .and_then(|st| st.pending_throw.take())
+        {
+            self.exception = Some(v);
+        }
+    }
+
     fn resume_generator(&mut self, id: u32) -> Result<(), String> {
         if self.frames.iter().any(|f| f.gen_id == Some(id)) {
             return Err("実行中の generator への再入は未対応".into());
@@ -5403,6 +6186,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             st.resume_stack = self.stack.len();
             self.stack.extend(seg);
             self.frames.push(frame);
+            self.apply_pending_throw(id);
             return Ok(());
         }
         // 初回起動: 引数を束縛したフレームを作る (足りない分は undefined)。
@@ -5434,6 +6218,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         st.resume_frames = self.frames.len();
         st.resume_stack = self.stack.len();
         self.frames.push(frame);
+        self.apply_pending_throw(id);
         Ok(())
     }
 
@@ -9628,7 +10413,8 @@ mod tests {
         let live = vm.heap_live();
         // 400個作ったオブジェクトが回収され、生き残りは組込み
         // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
-        assert!(live < 120, "too many live objects: {live}");
+        // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
+        assert!(live < 130, "too many live objects: {live}");
     }
 
     #[test]
