@@ -278,3 +278,10 @@ not-09: add Notion formula engine research report
 - agent setup: agents/list/kagura.md, agentslist, cmdlog, agents-log 追記。
 - ベースライン cargo test 312 passed (EXIT=0)。
 
+## 2026/11/29 (kagura) - 最小 ES modules import/export
+- `Stmt::{Import, ExportNamed, ExportDefault, ExportAll}` と `ImportBinding` を AST に追加。
+- oxc の Import/Export 宣言を内部 AST へ変換 (named/default/namespace/side-effect、export 宣言・リスト・default・re-export・export*)。
+- VM に module レジストリ (`Vm::register_module`) と評価器を追加。import で依存 module を一度だけ評価し、名前空間 import はオブジェクトとして束縛。循環 import は部分 export で打ち切り。
+- `tests/modules.rs` 18 test 追加。cargo test 325 passed (EXIT=0)。
+- docs: ES2022.md / README.md 更新。未対応: dynamic import・live binding。
+

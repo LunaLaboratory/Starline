@@ -2097,3 +2097,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ベースライン cargo test: 312 passed / EXIT=0。
 - 次: AST 拡張 → parser → compiler → VM module loader → テスト。
 
+## 2026/11/29/(utc)/05/08/28 [kagura](agents/list/kagura.md) 最小 ES modules 実装完了
+
+- ast.rs: `ImportBinding` + `Stmt::{Import, ExportNamed, ExportDefault, ExportAll}` 追加。
+- parser.rs: oxc の ModuleDeclaration 6種を変換。`export const/function/class` は宣言+ExportNamed の2文 (非scoped Block) に低下。
+- compiler.rs: 4種の Op へ lowering。`Stmt::Function` に DeclareVar 保険を追加 (export ラッパで hoist を通らないため)。
+- vm.rs: `register_module` / `eval_module` / `host()` を公開。module_sources/ops/exports/evaluated/stack/loading を保持。import で一度だけ評価し束縛、namespace は実オブジェクト、循環は部分 export で打ち切り。
+- tests/modules.rs: 18 test (parse 2 + runtime 16) 全 green。cargo test 325 passed / EXIT=0。
+- docs: ES2022.md の modules を [~]、README.md に API 説明を追記。
+- 未対応: dynamic import、live binding (現在は評価時点の値をコピー)。
+

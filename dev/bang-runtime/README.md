@@ -50,6 +50,7 @@ cd projects/software/runtime/go/bang-host
 - 可観測性: `run_file --dump-bc <file>` でバイトコード列を出力可能
 - 組み込み: console.log / Math (abs・floor・ceil・round・sqrt・min・max・pow) / Array (length・push・pop・join・indexOf・includes) / String (length・toUpperCase・toLowerCase・indexOf・slice・charAt・includes・trim・split)
 - Host ABI: `host.call(module, operation, args)`。console.log を実装
+- ES modules (最小): `import { a as b }` / `import d` / `import * as ns` / `import 'm'`、`export const/function/class` / `export { a as b }` / `export default` / `export { a } from 'm'` / `export * from 'm'` / `export * as ns from 'm'`。Rust 側で `Vm::register_module("specifier", source)` してから `run_source` すると import が解決される。各 module は1度だけ評価され、トップレベル束縛は他 module へ漏れない (dynamic import は未対応)。
 - CLI: `bang run <file.js|file.ts>` (Go cgo → Rust staticlib)
 - テスト: `cargo test`、`scripts/spec.sh`、`scripts/e2e.sh`、`scripts/test262.sh` (assert/sta harness内蔵・`--test262` モード)、`scripts/arm64-check.sh`
 - 未実装は明示エラー (黙って無視しない)
