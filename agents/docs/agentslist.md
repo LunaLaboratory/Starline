@@ -165,3 +165,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/00/00 [kagura](v1) 新規
 
 - [kagura](v1): Bang! runtime 最小 ES modules (import/export) 実装担当。worktree `modules`、ブランチ `modules`。以降この名で記録する。
+## 2026/11/29/(utc+9)/05/12/32 [hikari](v1) 新規
+
+- [hikari](v1): Starail runtime Promise / async-await 実装担当。worktree promise、ブランチ promise。以降この名で記録する。

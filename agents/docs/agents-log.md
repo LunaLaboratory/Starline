@@ -2135,3 +2135,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - tests/modules.rs に eval_module エントリ・再登録時の差し替えの2件追加 (計20件)。
 - 最終 cargo test: 275+3+1+5+20+18+10 = 332 passed / EXIT=0。
 - ブランチ `modules` に2コミット (setup + 実装)。worktree `fix-function-hoisting` は未変更。
+## 2026/11/29/(utc+9)/05/12/32 [hikari](agents/list/hikari.md)(v1)
+
+**Promise + async/await 実装 (ブランチ promise)**
+
+- 共有 worktree が他エージェントにより頻繁に切り替えられていたため、専用 worktree `D:/Workspace/worktree/promise` を作成して分離。
+- `Value::Obj` + `__promise` id で Promise を表現し、Vm に状態マップとマイクロタスクキューを追加。
+- `Promise` コンストラクタ / resolve / reject / all / allSettled / any / race、prototype の then / catch / finally を実装。
+- `async function` / `async arrow` を generator と同じ中断機構 (Op::Await / Op::LoadSent) で実装し、呼出時に Promise を返す。
+- await は常にマイクロタスクで再開。reject は再開時に例外注入 (try/catch で捕捉可能)。
+- テスト追加: tests/promise.rs (12 tests)。cargo test 全 green (275 lib + tests)。

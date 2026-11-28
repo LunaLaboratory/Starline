@@ -174,6 +174,25 @@ pub enum Builtin {
     ThrowTypeError,
     /// グローバル関数 `BigInt(x)`。
     BigIntCtor,
+    // ---- Promise / async-await ----
+    /// グローバル `Promise` コンストラクタ。
+    PromiseCtor,
+    /// `Promise.resolve` / `Promise.reject` / `Promise.all` / `Promise.race`。
+    PromiseResolve,
+    PromiseReject,
+    PromiseAll,
+    PromiseRace,
+    PromiseAllSettled,
+    PromiseAny,
+    /// `Promise.prototype.then` / `catch` / `finally` (Value::Method 経由)。
+    PromiseThen,
+    PromiseCatch,
+    PromiseFinally,
+    /// executor へ渡す resolve/reject。receiver に promise id を格納する。
+    PromiseResolveFn,
+    PromiseRejectFn,
+    /// Promise.all / race の要素反応。receiver に状態ホルダを格納する。
+    PromiseCombinator,
 }
 
 impl Builtin {
@@ -352,6 +371,8 @@ impl Builtin {
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
+            // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
+            _ => "Promise",
         }
     }
 }
@@ -387,6 +408,9 @@ pub struct FuncData {
     pub env: Vec<Env>,
     /// `function*` か。真の場合は呼出で generator オブジェクトを返す。
     pub is_generator: bool,
+    /// `async function` か。真の場合は呼出で Promise を返す。
+    /// 本体は generator と同じ中断機構 (Op::Await / Op::LoadSent) で動く。
+    pub is_async: bool,
     /// arrow function か。真の場合は lexical `this` / `arguments` / `super` を持つ。
     pub is_arrow: bool,
     /// arrow function の lexical `new.target` (MakeFunction 時に捕捉)。

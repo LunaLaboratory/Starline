@@ -683,3 +683,6 @@
 | 2026/11/29/(utc+9)/05/08/28 | kagura | fix: exported function binding (compile_stmt Function に DeclareVar 追加) | ok |
 | 2026/11/29/(utc+9)/05/08/28 | kagura | add tests/modules.rs 18 tests + ES2022.md/README.md 更新; cargo test 325 passed EXIT=0 | ok |
 | 2026/11/29/(utc+9)/05/12/00 | kagura | add 2 tests (eval_module as entry / re-register replaces source); final cargo test 332 passed EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/12/32 | hikari | git checkout -b promise / git worktree add D:/Workspace/worktree/promise promise | ok (shared worktree was being switched by other agents) |
+| 2026/11/29/(utc+9)/05/12/32 | hikari | edit gc.rs/ast.rs/parser.rs/compiler.rs/vm.rs: Promise + async/await | ok |
+| 2026/11/29/(utc+9)/05/12/32 | hikari | cargo build; cargo test --test promise; cargo test (275+3+1+5+18+12+10 passed) | ok |

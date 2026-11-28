@@ -1,0 +1,203 @@
+// Promise + async/await の動作確認。
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use bang_engine::gc::Value;
+use bang_engine::vm::{Host, Vm};
+
+type Log = Rc<RefCell<Vec<String>>>;
+
+#[derive(Clone)]
+struct LogHost(Log);
+
+impl Host for LogHost {
+    fn call(&mut self, module: &str, operation: &str, args: &[Value]) -> Value {
+        if module == "console" && operation == "log" {
+            let line = args
+                .iter()
+                .map(|v| match v {
+                    Value::Number(n) => bang_engine::gc::number_to_js_string(*n),
+                    Value::Bool(b) => b.to_string(),
+                    Value::StrHost(s) => s.clone(),
+                    Value::Null => "null".into(),
+                    Value::Undefined => "undefined".into(),
+                    _ => "?".into(),
+                })
+                .collect::<Vec<_>>()
+                .join(" ");
+            self.0.borrow_mut().push(line);
+        }
+        Value::Undefined
+    }
+}
+
+fn run(src: &str) -> Result<Vec<String>, String> {
+    let log = Rc::new(RefCell::new(Vec::new()));
+    let mut vm = Vm::new(LogHost(log.clone()));
+    vm.run_source(src)?;
+    let out = log.borrow().clone();
+    Ok(out)
+}
+
+#[test]
+fn promise_constructor_then_is_microtask() {
+    let out = run(
+        r#"
+        new Promise((resolve) => { console.log(1); resolve(42); })
+          .then((v) => { console.log(v); });
+        console.log(3);
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["1", "3", "42"]);
+}
+
+#[test]
+fn promise_resolve_then_chain() {
+    let out = run(
+        r#"
+        Promise.resolve(1).then((v) => v + 1).then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["2"]);
+}
+
+#[test]
+fn promise_reject_and_catch() {
+    let out = run(
+        r#"
+        new Promise((_, reject) => reject(7)).catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["7"]);
+}
+
+#[test]
+fn async_await_basic() {
+    let out = run(
+        r#"
+        async function f() {
+          let v = await Promise.resolve(10);
+          return v + 1;
+        }
+        f().then((x) => console.log(x));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["11"]);
+}
+
+#[test]
+fn async_await_yields_to_microtask() {
+    let out = run(
+        r#"
+        async function f() {
+          console.log(1);
+          await null;
+          console.log(3);
+        }
+        f();
+        console.log(2);
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["1", "2", "3"]);
+}
+
+#[test]
+fn async_throw_rejects_promise() {
+    let out = run(
+        r#"
+        async function f() { throw 99; }
+        f().catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["99"]);
+}
+
+#[test]
+fn await_pending_promise() {
+    let out = run(
+        r#"
+        let resume;
+        let p = new Promise((resolve) => { resume = resolve; });
+        async function f() { let v = await p; console.log(v); }
+        f();
+        console.log(8);
+        resume(9);
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["8", "9"]);
+}
+
+#[test]
+fn promise_all() {
+    let out = run(
+        r#"
+        Promise.all([Promise.resolve(1), Promise.resolve(2)])
+          .then((a) => console.log(a[0] + a[1]));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["3"]);
+}
+
+#[test]
+fn await_rejection_is_catchable_inside_async() {
+    let out = run(
+        r#"
+        async function f() {
+          try {
+            await Promise.reject(5);
+          } catch (e) {
+            console.log(e);
+          }
+          return 1;
+        }
+        f().then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["5", "1"]);
+}
+
+#[test]
+fn async_functions_can_await_each_other() {
+    let out = run(
+        r#"
+        async function g() { return 3; }
+        async function f() { let v = await g(); return v + 1; }
+        f().then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["4"]);
+}
+
+#[test]
+fn async_arrow_function() {
+    let out = run(
+        r#"
+        let f = async (x) => { let v = await Promise.resolve(x); return v * 2; };
+        f(4).then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["8"]);
+}
+
+#[test]
+fn promise_race() {
+    let out = run(
+        r#"
+        Promise.race([Promise.resolve(11), new Promise(() => {})])
+          .then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["11"]);
+}

@@ -487,8 +487,49 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
             };
             Ok(Stmt::DoWhile { body, test: Box::new(test) })
         }
-        Statement::FunctionDeclaration(f) => convert_function_decl(f),
-        Statement::ClassDeclaration(c) => convert_class_decl(c),
+        Statement::FunctionDeclaration(f) => {
+            let name = match &f.id {
+                Some(id) => id.name.to_string(),
+                None => return Err("無名関数宣言は未対応".into()),
+            };
+            let (params, mut prologue) = convert_params(&f.params)?;
+            IN_FUNCTION.with(|c| c.set(true));
+            let body = match &f.body {
+                Some(b) => {
+                    let mut v = Vec::new();
+                    for d in &b.directives {
+                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                    }
+                    v.extend(convert_body(&b.statements)?);
+                    v
+                }
+                None => return Err("関数ボディ無しは未対応".into()),
+            };
+            let __strict = detect_strict(&body);
+            IN_FUNCTION.with(|c| c.set(false));
+            prologue.extend(body);
+            let body = prologue;
+            Ok(Stmt::Function {
+                name,
+                params,
+                body,
+                is_generator: f.generator,
+                is_async: f.r#async,
+                is_arrow: false,
+                is_strict: __strict,
+            })
+        }
+        Statement::ClassDeclaration(c) => {
+            let name = match &c.id {
+                Some(id) => id.name.to_string(),
+                None => return Err("無名 class 宣言は未対応".into()),
+            };
+            let class = convert_class(c)?;
+            Ok(Stmt::ClassDecl {
+                name,
+                class: Box::new(class),
+            })
+        }
         Statement::ReturnStatement(r) => {
             let arg = match &r.argument {
                 Some(e) => Some(convert_expr(e)?),
@@ -893,6 +934,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         params,
                         body,
                         is_generator: md.value.generator,
+                        is_async: md.value.r#async,
                         is_arrow: false,
                         is_strict: true,
                     };
@@ -1253,6 +1295,9 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 None => None,
             },
         }),
+        Expression::AwaitExpression(a) => {
+            Ok(Expr::Await(Box::new(convert_expr(&a.argument)?)))
+        }
         Expression::ConditionalExpression(c) => Ok(Expr::Conditional {
             test: Box::new(convert_expr(&c.test)?),
             cons: Box::new(convert_expr(&c.consequent)?),
@@ -1399,6 +1444,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 params,
                 body,
                 is_generator: f.generator,
+                is_async: f.r#async,
                 is_arrow: false,
                 is_strict: __strict,
             })
@@ -1423,7 +1469,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             IN_FUNCTION.with(|c| c.set(false));
             prologue.extend(body);
             let body = prologue;
-            Ok(Expr::Arrow { params, body })
+            Ok(Expr::Arrow { params, body, is_async: a.r#async })
         }
         Expression::AssignmentExpression(a) => Ok(Expr::Assign {
             target: convert_assign_target(&a.left)?,

@@ -148,6 +148,7 @@ fn compile_method_function(
             params,
             body,
             is_generator,
+            is_async,
             is_arrow,
             is_strict,
         } => {
@@ -157,6 +158,7 @@ fn compile_method_function(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_async: *is_async,
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
@@ -414,13 +416,14 @@ fn compile_inner(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     }
     // FunctionDeclaration hoisting
     for s in stmts {
-        if let Stmt::Function { name, params, body, is_generator, is_arrow, is_strict } = s {
+        if let Stmt::Function { name, params, body, is_generator, is_async, is_arrow, is_strict } = s {
             let code = compile_function_body(body, *is_strict)?;
             ops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_async: *is_async,
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
@@ -763,13 +766,14 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 ops.push(Op::EnterBlock);
                 // Block-level FunctionDeclaration hoisting
                 for s2 in body {
-                    if let Stmt::Function { name, params, body: fbody, is_generator, is_arrow, is_strict } = s2 {
+                    if let Stmt::Function { name, params, body: fbody, is_generator, is_async, is_arrow, is_strict } = s2 {
                         let code = compile_function_body(fbody, *is_strict)?;
                         ops.push(Op::MakeFunction {
                             name: name.clone(),
                             params: params.clone(),
                             code: std::rc::Rc::new(code),
                             is_generator: *is_generator,
+                            is_async: *is_async,
                             is_arrow: *is_arrow,
                             is_strict: *is_strict,
                         });
@@ -1181,6 +1185,7 @@ Stmt::ForIn {
             params,
             body,
             is_generator,
+            is_async,
             is_arrow,
             is_strict,
         } => {
@@ -1190,6 +1195,7 @@ Stmt::ForIn {
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_async: *is_async,
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
@@ -1457,13 +1463,14 @@ fn compile_function_body_inner(body: &[Stmt]) -> Result<Vec<Op>, String> {
     let mut fops = Vec::new();
     // FunctionDeclaration hoisting
     for s in body {
-        if let Stmt::Function { name, params, body, is_generator, is_arrow, is_strict } = s {
+        if let Stmt::Function { name, params, body, is_generator, is_async, is_arrow, is_strict } = s {
             let code = compile_function_body(body, *is_strict)?;
             fops.push(Op::MakeFunction {
                 name: name.clone(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_async: *is_async,
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
@@ -1523,11 +1530,12 @@ fn infer_function_name(value: &Expr, name: &str) -> Expr {
             v
         }
         // アロー関数は無名だったので、Function に変換して名前を付ける。
-        Expr::Arrow { params, body } => Expr::Function {
+        Expr::Arrow { params, body, is_async } => Expr::Function {
             name: name.to_string(),
             params: params.clone(),
             body: body.clone(),
             is_generator: false,
+            is_async: *is_async,
             is_arrow: true,
             is_strict: false,
         },
@@ -2484,11 +2492,19 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             ops.push(Op::Yield);
             ops.push(Op::LoadSent);
         }
+        Expr::Await(e) => {
+            // await は Promise の解決をマイクロタスクで待ち、再開時に
+            // LoadSent が解決値をスタックへ積む (yield と同じ枠組み)。
+            compile_expr(e, ops, loop_ctx)?;
+            ops.push(Op::Await);
+            ops.push(Op::LoadSent);
+        }
         Expr::Function {
             name,
             params,
             body,
             is_generator,
+            is_async,
             is_arrow,
             is_strict,
         } => {
@@ -2498,17 +2514,19 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: *is_generator,
+                is_async: *is_async,
                 is_arrow: *is_arrow,
                 is_strict: *is_strict,
             });
         }
-        Expr::Arrow { params, body } => {
+        Expr::Arrow { params, body, is_async } => {
             let code = compile_function_body(body, false)?;
             ops.push(Op::MakeFunction {
                 name: "<arrow>".to_string(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: false,
+                is_async: *is_async,
                 is_arrow: true,
                 is_strict: false,
             });
@@ -2594,6 +2612,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 params: constructor_params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: false,
+                is_async: false,
                 is_arrow: false,
                  is_strict: true,
             });
@@ -2662,6 +2681,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 params: Vec::new(),
                                 code: std::rc::Rc::new(code),
                                 is_generator: false,
+                                is_async: false,
                                 is_arrow: false,
                                  is_strict: true,
                             });
@@ -2674,6 +2694,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 params: Vec::new(),
                                 code: std::rc::Rc::new(code),
                                 is_generator: false,
+                                is_async: false,
                                 is_arrow: false,
                                  is_strict: true,
                             });
@@ -2864,6 +2885,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                             params: Vec::new(),
                                             code: std::rc::Rc::new(code),
                                             is_generator: false,
+                                            is_async: false,
                                             is_arrow: false,
                                             is_strict: true,
                                         });
@@ -2877,6 +2899,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                             params: Vec::new(),
                                             code: std::rc::Rc::new(code),
                                             is_generator: false,
+                                            is_async: false,
                                             is_arrow: false,
                                             is_strict: true,
                                         });
@@ -2909,6 +2932,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         params: Vec::new(),
                                         code: std::rc::Rc::new(code),
                                         is_generator: false,
+                                        is_async: false,
                                         is_arrow: false,
                                             is_strict: true,
                                     });
@@ -2922,6 +2946,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                         params: Vec::new(),
                                         code: std::rc::Rc::new(code),
                                         is_generator: false,
+                                        is_async: false,
                                         is_arrow: false,
                                             is_strict: true,
                                     });

@@ -286,4 +286,4 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` 18 test 追加。cargo test 325 passed (EXIT=0)。
 - docs: ES2022.md / README.md 更新。未対応: dynamic import・live binding。
 - 追加: eval_module エントリ・module 再登録のテスト。最終 cargo test 332 passed (EXIT=0)。
-
+- 2026/11/29/(utc+9)/05/12/32: [hikari](agents/list/hikari.md)(v1) Starail runtime: Promise + async/await implementation on branch `promise`. Promise constructor/static methods (resolve/reject/all/allSettled/any/race), then/catch/finally, microtask queue, async functions/arrows with await resumption and rejection injection. Added tests/promise.rs (12 tests). cargo test green.
