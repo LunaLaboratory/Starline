@@ -5683,6 +5683,21 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 if self.heap.get_obj(v).and_then(|m| m.get("__gen")).is_some() {
                     return Err("generator objects could not be cloned".into());
                 }
+                // 組み込みプロトタイプを持つインスタンス (Error / RegExp 等) は
+                // 素のオブジェクトへ変換されてしまうため、複製不可として明示的に拒む。
+                let builtin_instance = self
+                    .heap
+                    .get_obj(v)
+                    .and_then(|m| m.get("__proto__").cloned())
+                    .map(|proto| {
+                        self.builtin_protos
+                            .values()
+                            .any(|p| matches!((p, &proto), (Value::Obj(a), Value::Obj(b)) if a == b))
+                    })
+                    .unwrap_or(false);
+                if builtin_instance {
+                    return Err("built-in objects could not be cloned".into());
+                }
                 let fresh = self.heap.alloc_obj(BTreeMap::new());
                 seen.insert((false, *i), fresh.clone());
                 let raw: Vec<String> = self.heap.get_obj(v).map(|m| m.keys().cloned().collect()).unwrap_or_default();
@@ -9397,11 +9412,15 @@ mod tests {
              c.a = 7; c.nested.b = 99; console.log(o.a, o.nested.b, c.a, c.nested.b); \
              var cyc = {}; cyc.self = cyc; var cl = structuredClone(cyc); console.log(cl.self === cl, cl.self === cyc); \
              var arr = [1, {y:2}]; var ca = structuredClone(arr); ca[1].y = 8; console.log(arr[1].y, ca[1].y); \
-             try { structuredClone(function(){}); } catch (e) { console.log(e.name); }",
+             try { structuredClone(function(){}); } catch (e) { console.log(e.name); } \
+             try { structuredClone(new TypeError('x')); } catch (e) { console.log(e.name); }",
         )
         .unwrap();
         // the clone keeps its own cycle, independent of the original
-        assert_eq!(vm.host.lines, vec!["1 2 7 99", "true false", "2 8", "DataCloneError"]);
+        assert_eq!(
+            vm.host.lines,
+            vec!["1 2 7 99", "true false", "2 8", "DataCloneError", "DataCloneError"]
+        );
     }
 
     #[test]
