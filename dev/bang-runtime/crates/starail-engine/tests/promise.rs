@@ -201,3 +201,137 @@ fn promise_race() {
     .unwrap();
     assert_eq!(out, vec!["11"]);
 }
+
+// ---- conformance gaps ----
+
+#[test]
+fn finally_callback_is_a_microtask() {
+    let out = run(
+        r#"
+        Promise.resolve(1)
+          .finally(() => { console.log("f"); })
+          .then((v) => console.log(v));
+        console.log("sync");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["sync", "f", "1"]);
+}
+
+#[test]
+fn finally_waits_for_thenable_returned_by_callback() {
+    let out = run(
+        r#"
+        Promise.resolve(1)
+          .finally(() => Promise.resolve().then(() => { console.log("cb"); }))
+          .then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["cb", "1"]);
+}
+
+#[test]
+fn finally_preserves_rejection() {
+    let out = run(
+        r#"
+        Promise.reject(9)
+          .finally(() => { console.log("f"); })
+          .catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["f", "9"]);
+}
+
+#[test]
+fn finally_preserves_rejection_after_thenable() {
+    let out = run(
+        r#"
+        Promise.reject(7)
+          .finally(() => Promise.resolve().then(() => { console.log("cb"); }))
+          .catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["cb", "7"]);
+}
+
+#[test]
+fn finally_callback_throw_replaces_reason() {
+    let out = run(
+        r#"
+        Promise.resolve(1)
+          .finally(() => { throw 2; })
+          .catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["2"]);
+}
+
+#[test]
+fn finally_thenable_rejection_replaces_reason() {
+    let out = run(
+        r#"
+        Promise.resolve(1)
+          .finally(() => Promise.reject(3))
+          .catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["3"]);
+}
+
+#[test]
+fn thenable_adoption_is_deferred_to_microtask() {
+    let out = run(
+        r#"
+        let t = { then(resolve) { console.log("then"); resolve(5); } };
+        Promise.resolve(t).then((v) => console.log(v));
+        console.log("sync");
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["sync", "then", "5"]);
+}
+
+#[test]
+fn thenable_double_resolve_is_ignored() {
+    let out = run(
+        r#"
+        let t = { then(resolve) { resolve(1); resolve(2); } };
+        Promise.resolve(t).then((v) => console.log(v));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["1"]);
+}
+
+#[test]
+fn promise_self_resolution_rejects_with_cycle_error() {
+    let out = run(
+        r#"
+        let resolve;
+        let p = new Promise((r) => { resolve = r; });
+        resolve(p);
+        p.catch((e) => console.log(e));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["TypeError: Promise chaining cycle"]);
+}
+
+#[test]
+fn rejection_and_fulfillment_microtasks_are_fifo() {
+    let out = run(
+        r#"
+        Promise.reject(1)
+          .catch((e) => { console.log("a"); throw 2; })
+          .catch((e) => console.log("b"));
+        Promise.resolve().then(() => console.log("c"));
+        "#,
+    )
+    .unwrap();
+    assert_eq!(out, vec!["a", "c", "b"]);
+}

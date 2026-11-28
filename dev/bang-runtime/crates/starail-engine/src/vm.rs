@@ -637,6 +637,14 @@ enum Reaction {
     Resume { gen_id: u32 },
     /// 別の Promise の状態をそのまま引き継ぐ (`resolve` の adoption)。
     Bridge { target: u32 },
+    /// `finally(cb)` の登録。cb はマイクロタスクで呼び、その戻り値を adopt する。
+    Finally { callback: Value, target: u32 },
+    /// finally の cb が返した thenable が落ち着いたら、元の値/理由を伝播する。
+    FinallyPropagate {
+        target: u32,
+        original: Value,
+        original_is_throw: bool,
+    },
 }
 
 #[derive(Clone)]
@@ -661,6 +669,23 @@ enum Microtask {
     },
     Bridge {
         target: u32,
+        value: Value,
+        is_throw: bool,
+    },
+    /// thenable の `.then(resolve, reject)` をマイクロタスクで呼ぶ (仕様どおり遅延)。
+    Thenable { id: u32, value: Value },
+    /// `finally` のコールバックをマイクロタスクで呼ぶ。
+    Finally {
+        callback: Value,
+        value: Value,
+        is_throw: bool,
+        target: u32,
+    },
+    /// finally の cb が返した thenable の結果を受けて元の値/理由を伝播する。
+    FinallyPropagate {
+        target: u32,
+        original: Value,
+        original_is_throw: bool,
         value: Value,
         is_throw: bool,
     },
@@ -692,6 +717,8 @@ pub struct Vm<H: Host> {
     /// Promise の状態 (promise id → 状態)。promise オブジェクトは `__promise` を持つ。
     promises: HashMap<u32, PromiseState>,
     next_promise_id: u32,
+    /// thenable adoption のジョブを積んだ promise id。二重解決を防ぐガード。
+    thenable_resolving: HashSet<u32>,
     /// マイクロタスクキュー (Promise 反応 / async 再開)。
     microtasks: VecDeque<Microtask>,
     /// step_all が捕捉できなかった例外の実値 (マイクロタスクの reject 用)。
@@ -761,6 +788,7 @@ impl<H: Host> Vm<H> {
             next_gen_id: 0,
             promises: HashMap::new(),
             next_promise_id: 0,
+            thenable_resolving: HashSet::new(),
             microtasks: VecDeque::new(),
             last_uncaught: None,
             fn_protos: HashMap::new(),
@@ -4806,6 +4834,25 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                         is_throw,
                     });
                 }
+                Reaction::Finally { callback, target } => {
+                    self.microtasks.push_back(Microtask::Finally {
+                        callback,
+                        value: value.clone(),
+                        is_throw,
+                        target,
+                    });
+                }
+                Reaction::FinallyPropagate {
+                    target,
+                    original,
+                    original_is_throw,
+                } => self.microtasks.push_back(Microtask::FinallyPropagate {
+                    target,
+                    original,
+                    original_is_throw,
+                    value: value.clone(),
+                    is_throw,
+                }),
             }
         }
     }
@@ -4860,24 +4907,37 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             }
             return;
         }
-        // thenable: `.then(resolve, reject)` をマイクロタスク内で呼ぶ。
-        if matches!(value, Value::Obj(_) | Value::Func(_)) {
-            if let Ok(then) = self.get_member(&value, &Value::StrHost("then".into())) {
-                if matches!(then, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
-                    let r = Value::Method(
-                        Builtin::PromiseResolveFn,
-                        Box::new(Value::Number(id as f64)),
-                    );
-                    let j = Value::Method(
-                        Builtin::PromiseRejectFn,
-                        Box::new(Value::Number(id as f64)),
-                    );
-                    let _ = self.sync_call_value(then, value, vec![r, j]);
-                    return;
-                }
+        // thenable: `.then(resolve, reject)` は仕様どおりマイクロタスクで呼ぶ。
+        // 同期呼出だと `Promise.resolve(thenable).then(f); sync();` の順序が
+        // 正しくなりず、さらに不正な thenable が再帰的に resolve を呼ぶと
+        // スタックを潰すため、ジョブとして遅延させる。
+        if self.is_thenable(&value) {
+            // 同じ promise が二重に thenable adoption に入らないようガードする。
+            if self.thenable_resolving.contains(&id) {
+                return;
             }
+            self.thenable_resolving.insert(id);
+            self.microtasks.push_back(Microtask::Thenable {
+                id,
+                value: value.clone(),
+            });
+            return;
         }
         self.promise_settle(id, PromiseStatus::Fulfilled(value));
+    }
+
+    /// thenable らしければ true (呼出可能な `then` を持つオブジェクト/関数)。
+    fn is_thenable(&mut self, value: &Value) -> bool {
+        if !matches!(value, Value::Obj(_) | Value::Func(_)) {
+            return false;
+        }
+        match self.get_member(value, &Value::StrHost("then".into())) {
+            Ok(then) => matches!(
+                then,
+                Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+            ),
+            Err(_) => false,
+        }
     }
 
     fn promise_add_reaction(&mut self, id: u32, reaction: Reaction) {
@@ -4953,7 +5013,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     }
                     Some(f) => {
                         let result = self.sync_call_value(f, Value::Undefined, vec![value]);
-                        let exc = self.last_uncaught.take();
+                        let exc = self.last_uncaught.take().or_else(|| self.exception.take());
                         if let Some(e) = exc {
                             self.promise_reject(target, e);
                         } else {
@@ -4964,6 +5024,87 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                         }
                     }
                 },
+                Microtask::Thenable { id, value } => {
+                    self.thenable_resolving.remove(&id);
+                    let resolve = Value::Method(
+                        Builtin::PromiseResolveFn,
+                        Box::new(Value::Number(id as f64)),
+                    );
+                    let reject = Value::Method(
+                        Builtin::PromiseRejectFn,
+                        Box::new(Value::Number(id as f64)),
+                    );
+                    match self.get_member(&value, &Value::StrHost("then".into())) {
+                        Ok(then)
+                            if matches!(
+                                then,
+                                Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                            ) =>
+                        {
+                            // then が例外を投げても、すでに resolve/reject されていれば無視される
+                            // (promise_settle が最初の一回だけ有効)。
+                            let _ = self.sync_call_value(then, value, vec![resolve, reject]);
+                            let exc = self.last_uncaught.take().or_else(|| self.exception.take());
+                            if let Some(e) = exc {
+                                self.promise_reject(id, e);
+                            }
+                        }
+                        Ok(_) => self.promise_resolve(id, value),
+                        Err(e) => self.promise_reject(id, Value::StrHost(e)),
+                    }
+                }
+                Microtask::Finally {
+                    callback,
+                    value,
+                    is_throw,
+                    target,
+                } => {
+                    let result = self.sync_call_value(callback, Value::Undefined, Vec::new());
+                    let exc = self.last_uncaught.take().or_else(|| self.exception.take());
+                    if let Some(e) = exc {
+                        // コールバックが投げた例外が元の値/理由より優先される。
+                        self.promise_reject(target, e);
+                    } else {
+                        match result {
+                            Ok(r) => {
+                                if self.is_thenable(&r) {
+                                    // cb の戻り値を adopt してから元の値/理由を伝播する。
+                                    let (tmp, _) = self.new_pending_promise();
+                                    self.promise_resolve(tmp, r);
+                                    self.promise_add_reaction(
+                                        tmp,
+                                        Reaction::FinallyPropagate {
+                                            target,
+                                            original: value,
+                                            original_is_throw: is_throw,
+                                        },
+                                    );
+                                } else if is_throw {
+                                    self.promise_reject(target, value);
+                                } else {
+                                    self.promise_resolve(target, value);
+                                }
+                            }
+                            Err(e) => self.promise_reject(target, Value::StrHost(e)),
+                        }
+                    }
+                }
+                Microtask::FinallyPropagate {
+                    target,
+                    original,
+                    original_is_throw,
+                    value,
+                    is_throw,
+                } => {
+                    if is_throw {
+                        // cb が返した thenable が reject した場合はその理由が優先。
+                        self.promise_reject(target, value);
+                    } else if original_is_throw {
+                        self.promise_reject(target, original);
+                    } else {
+                        self.promise_resolve(target, original);
+                    }
+                }
             }
             self.stack.truncate(base);
             self.exception = None;
@@ -5109,13 +5250,22 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     );
                 }
                 if b == Builtin::PromiseFinally {
-                    // 簡易実装: コールバックを同期的に呼び、値はそのまま伝播する。
-                    if let Some(cb) = args.first() {
-                        if matches!(cb, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
-                            let _ = self.sync_call_value(cb.clone(), Value::Undefined, Vec::new());
-                        }
+                    // 仕様どおり: コールバックは then のハンドラとしてマイクロタスクで呼ばれ、
+                    // 戻り値が thenable ならそれを adopt してから元の値/理由を伝播する。
+                    let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                    if !matches!(cb, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                        // finally(non-callable) は then(cb, cb) と同じく素通し。
+                        return self.promise_method(Builtin::PromiseThen, recv, &[]);
                     }
-                    return self.promise_method(Builtin::PromiseThen, recv, &[]);
+                    let (nid, obj) = self.new_pending_promise();
+                    self.promise_add_reaction(
+                        id,
+                        Reaction::Finally {
+                            callback: cb,
+                            target: nid,
+                        },
+                    );
+                    return Ok(Some(obj));
                 }
                 let callable = |v: &Value| matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
                 let on_ok = args.first().cloned().filter(|v| callable(v));
