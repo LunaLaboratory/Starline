@@ -1,6 +1,6 @@
-# Bang!
+# Starail
 
-Rust製JSエンジン + Go製HostのJS/TSランタイム (作業中)。
+Rust製JSエンジン + Go製HostのJS/TSランタイム (作業中)。旧名 Bang!。
 
 ## 構成
 
