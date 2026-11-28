@@ -505,6 +505,13 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
         }
     }
 
+    pub fn cell_order(&self, idx: u32) -> Option<&Vec<ObjKey>> {
+        match &self.cells[idx as usize] {
+            Some(GcCell { val: Cell::Obj { order, .. }, .. }) => Some(order),
+            _ => None,
+        }
+    }
+
     pub fn cell_mut_order(&mut self, idx: u32) -> Option<&mut Vec<ObjKey>> {
         match &mut self.cells[idx as usize] {
             Some(GcCell {
