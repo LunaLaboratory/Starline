@@ -7632,6 +7632,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         match v {
             Value::Undefined | Value::Func(_) | Value::Builtin(_) | Value::Method(..)
             | Value::Symbol(_) | Value::PrivateName(_) => Ok(false),
+            Value::BigInt(_) => Err("Do not know how to serialize a BigInt".into()),
+            Value::Proxy(_) => Err("Proxy values cannot be serialized directly".into()),
             Value::Null => { out.push_str("null"); Ok(true) }
             Value::Bool(b) => { out.push_str(if *b { "true" } else { "false" }); Ok(true) }
             Value::Number(n) => {
@@ -7747,7 +7749,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     ) -> Result<Value, String> {
         match v {
             Value::Func(_) | Value::Builtin(_) | Value::Method(..) | Value::Symbol(_)
-            | Value::PrivateName(_) => Err("could not be cloned".into()),
+            | Value::PrivateName(_) | Value::Proxy(_) => Err("could not be cloned".into()),
+            Value::BigInt(n) => Ok(Value::BigInt(n.clone())),
             Value::Obj(i) => {
                 if let Some(existing) = seen.get(&(false, *i)) {
                     return Ok(existing.clone());
