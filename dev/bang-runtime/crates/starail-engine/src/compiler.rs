@@ -2072,6 +2072,7 @@ fn compile_yield_star(
 fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(), String> {
     match e {
         Expr::Number(n) => ops.push(Op::ConstNumber(*n)),
+        Expr::BigInt(s) => ops.push(Op::ConstBigInt(s.clone())),
         Expr::String(s) => ops.push(Op::ConstString(s.clone())),
         Expr::Bool(b) => ops.push(Op::ConstBool(*b)),
         Expr::Null => ops.push(Op::ConstNull),

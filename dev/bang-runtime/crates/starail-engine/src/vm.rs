@@ -5,6 +5,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 
+use num_bigint::BigInt;
+
+use crate::ast::BinOp;
 use crate::gc::{Builtin, FuncData, Heap, Value};
 use crate::parser;
 
@@ -50,6 +53,8 @@ fn new_env() -> Env {
 #[derive(Debug, Clone)]
 pub enum Op {
     ConstNumber(f64),
+    /// BigInt リテラル (十進文字列)。
+    ConstBigInt(String),
     ConstString(String),
     NewRegExp { pattern: String, flags: String },
     ConstBool(bool),
@@ -439,8 +444,41 @@ fn to_int32(n: f64) -> i32 {
     m as u32 as i32
 }
 
+/// 文字列を BigInt に変換する (十進または 0x/0b/0o 接頭辞、符号・アンダースコア可)。
+fn bigint_from_string(s: &str) -> Option<BigInt> {
+    let t = s.trim().replace('_', "");
+    let (negative, body) = match t.as_bytes().first() {
+        Some(b'-') => (true, &t[1..]),
+        Some(b'+') => (false, &t[1..]),
+        _ => (false, t.as_str()),
+    };
+    let (radix, digits) = if let Some(d) = body.strip_prefix("0x").or_else(|| body.strip_prefix("0X")) {
+        (16, d)
+    } else if let Some(d) = body.strip_prefix("0b").or_else(|| body.strip_prefix("0B")) {
+        (2, d)
+    } else if let Some(d) = body.strip_prefix("0o").or_else(|| body.strip_prefix("0O")) {
+        (8, d)
+    } else {
+        (10, body)
+    };
+    if digits.is_empty() {
+        return None;
+    }
+    let n = BigInt::parse_bytes(digits.as_bytes(), radix)?;
+    Some(if negative { -n } else { n })
+}
+
+/// 有限の整数 f64 を BigInt に変換する。
+fn bigint_from_f64(n: f64) -> Option<BigInt> {
+    if !n.is_finite() || n.fract() != 0.0 {
+        return None;
+    }
+    BigInt::parse_bytes(format!("{:.0}", n).as_bytes(), 10)
+}
+
 pub fn display_host_value(v: &Value) -> String {    match v {
         Value::Number(n) => n.to_string(),
+        Value::BigInt(n) => n.to_string(),
         Value::Bool(b) => b.to_string(),
         Value::Null => "null".into(),
         Value::Undefined => "undefined".into(),
@@ -956,6 +994,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             ("Number", Builtin::NumberCtor),
             ("String", Builtin::StringCtor),
             ("Boolean", Builtin::BooleanCtor),
+            ("BigInt", Builtin::BigIntCtor),
         ] {
             let proto = self.heap.alloc_obj(BTreeMap::new());
             if let Some(p) = object_proto.clone() {
@@ -1200,6 +1239,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             self.frames[fi].ip += 1;
             match op {
                 Op::ConstNumber(n) => self.stack.push(Value::Number(n)),
+                Op::ConstBigInt(s) => {
+                    let n = BigInt::parse_bytes(s.as_bytes(), 10)
+                        .ok_or_else(|| format!("不正な BigInt リテラル: {s}"))?;
+                    self.stack.push(Value::BigInt(Rc::new(n)));
+                }
                 Op::ConstString(s) => {
                     let v = self.heap.alloc_str(&s);
                     self.stack.push(v);
@@ -1298,6 +1342,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                                 Value::Null => "object".to_string(),
                                 Value::Bool(_) => "boolean".to_string(),
                                 Value::Number(_) => "number".to_string(),
+                                Value::BigInt(_) => "bigint".to_string(),
                                 Value::Str(_) | Value::StrHost(_) => "string".to_string(),
                                 Value::Func(_) | Value::Builtin(_) => "function".to_string(),
                                 Value::Symbol(_) => "symbol".to_string(),
@@ -1401,13 +1446,13 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     let v = self.add_values(a, b)?;
                     self.stack.push(v);
                 }
-                Op::Sub => self.binop(|a, b| a - b)?,
-                Op::Mul => self.binop(|a, b| a * b)?,
-                Op::Div => self.binop(|a, b| a / b)?,
+                Op::Sub => self.binop(BinOp::Sub)?,
+                Op::Mul => self.binop(BinOp::Mul)?,
+                Op::Div => self.binop(BinOp::Div)?,
                 Op::Eq => self.loose_eq(false)?,
                 Op::Ne => self.loose_eq(true)?,
-                Op::Lt => self.relop(|a, b| a < b, |a, b| a < b)?,
-                Op::Gt => self.relop(|a, b| a > b, |a, b| a > b)?,
+                Op::Lt => self.relop(BinOp::Lt)?,
+                Op::Gt => self.relop(BinOp::Gt)?,
                 Op::Jump(t) => self.frames[fi].ip = t,
                 Op::JumpIfTrue(t) => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
@@ -2113,6 +2158,9 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     match v {
                         Value::Number(n) => self.stack.push(Value::Number(-n)),
+                        Value::BigInt(n) => {
+                            self.stack.push(Value::BigInt(Rc::new(-n.as_ref())))
+                        }
                         _ => return Err("数値以外の単項マイナス".into()),
                     }
                 }
@@ -2123,6 +2171,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         Value::Null => "object",
                         Value::Bool(_) => "boolean",
                         Value::Number(_) => "number",
+                        Value::BigInt(_) => "bigint",
                         Value::Str(_) | Value::StrHost(_) => "string",
                         Value::Func(_) | Value::Builtin(_) => "function",
                         Value::Obj(_) | Value::Arr(_) => "object",
@@ -2139,6 +2188,13 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 }
                 Op::UnaryPlus => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
+                    if matches!(v, Value::BigInt(_)) {
+                        let _ = self.throw_error(
+                            "TypeError",
+                            "Cannot convert a BigInt value to a number",
+                        );
+                        continue;
+                    }
                     let n = self.to_number(&v)?;
                     self.stack.push(Value::Number(n));
                 }
@@ -2240,9 +2296,9 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         .unwrap_or(Value::Undefined);
                     self.stack.push(v);
                 }
-                Op::Le => self.relop(|a, b| a <= b, |a, b| a <= b)?,
-                Op::Ge => self.relop(|a, b| a >= b, |a, b| a >= b)?,
-                Op::Rem => self.binop(|a, b| a % b)?,
+                Op::Le => self.relop(BinOp::Le)?,
+                Op::Ge => self.relop(BinOp::Ge)?,
+                Op::Rem => self.binop(BinOp::Remainder)?,
                 Op::Bin(op) => {
                     let b = self.stack.pop().ok_or("スタック不足")?;
                     let a = self.stack.pop().ok_or("スタック不足")?;
@@ -2863,6 +2919,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             Value::Null => "null",
             Value::Bool(_) => "boolean",
             Value::Number(_) => "number",
+            Value::BigInt(_) => "bigint",
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
             Value::Obj(_) | Value::Arr(_) => "object",
@@ -3607,6 +3664,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 }
             }
             Value::Number(n) => Ok(crate::gc::number_to_js_string(*n)),
+            Value::BigInt(n) => Ok(n.to_string()),
             Value::Bool(b) => Ok(b.to_string()),
             Value::Null => Ok("null".into()),
             Value::Undefined => Ok("undefined".into()),
@@ -3656,6 +3714,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             | Value::Null
             | Value::Bool(_)
             | Value::Number(_)
+            | Value::BigInt(_)
             | Value::Str(_)
             | Value::StrHost(_)
             | Value::Symbol(_)
@@ -3742,6 +3801,9 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     /// `ToPropertyKey` (computed key の変換)。Symbol はそのまま、それ以外は ToString。
     #[allow(clippy::wrong_self_convention)]
     fn to_property_key(&mut self, v: Value) -> Result<Value, String> {
+        if let Value::BigInt(n) = &v {
+            return Ok(Value::StrHost(n.to_string()));
+        }
         if matches!(v, Value::Str(_) | Value::StrHost(_) | Value::PrivateName(_) | Value::Symbol(_)) {
             return Ok(v);
         }
@@ -3797,6 +3859,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         let a = self.stack.pop().ok_or("スタック不足")?;
         let same = match (&a, &b) {
             (Value::Number(x), Value::Number(y)) => x == y,
+            (Value::BigInt(x), Value::BigInt(y)) => x == y,
             (Value::Bool(x), Value::Bool(y)) => x == y,
             (Value::Str(_) | Value::StrHost(_), Value::Str(_) | Value::StrHost(_)) => {
                 self.str_content(&a) == self.str_content(&b)
@@ -4174,6 +4237,16 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     None => false,
                 };
                 Ok(Some(Value::Bool(t)))
+            }
+            Builtin::BigIntCtor => {
+                let v = match args.first() {
+                    None => Rc::new(BigInt::from(0i32)),
+                    Some(arg) => match self.to_bigint(arg) {
+                        Some(n) => n,
+                        None => return Ok(Some(Value::Undefined)),
+                    },
+                };
+                Ok(Some(Value::BigInt(v)))
             }
             // `Array(...)`: 引数1つが非負整数なら長さ、それ以外は要素。
             Builtin::ArrayCtor => {
@@ -5999,6 +6072,7 @@ Builtin::ObjectValues => {
     /// Test262 の SameValue 比較 (NaN は等しい、+0/-0 は区別する)。
     fn same_value(&self, a: &Value, b: &Value) -> bool {
         match (a, b) {
+            (Value::BigInt(x), Value::BigInt(y)) => x == y,
             (Value::Number(x), Value::Number(y)) => {
                 (x.is_nan() && y.is_nan()) || x.to_bits() == y.to_bits()
             }
@@ -6023,6 +6097,7 @@ Builtin::ObjectValues => {
     /// `===` 比較 (NaN は等しくない、+0/-0 は等しい)。
     fn strict_equal(&self, a: &Value, b: &Value) -> bool {
         match (a, b) {
+            (Value::BigInt(x), Value::BigInt(y)) => x == y,
             (Value::Number(x), Value::Number(y)) => x == y,
             (Value::Bool(x), Value::Bool(y)) => x == y,
             (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
@@ -7545,8 +7620,10 @@ Ok(self.heap.alloc_obj(res_fields))
     }
 
     /// 二項演算の本体。演算子オペランド型や `+` の文字列連結もここで扱う。
-    fn apply_bin(&self, op: crate::ast::BinOp, a: &Value, b: &Value) -> Result<Value, String> {
-        use crate::ast::BinOp;
+    fn apply_bin(&mut self, op: crate::ast::BinOp, a: &Value, b: &Value) -> Result<Value, String> {
+        if let Some(v) = self.bigint_binop(op, a, b) {
+            return Ok(v);
+        }
         // 数値化 (対象外の型は to_number_value が Err を返す)。
         let num = |v: &Value| -> Result<f64, String> { v.to_number_value() };
         match op {
@@ -7575,6 +7652,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Value::Undefined | Value::Null => false,
             Value::Bool(b) => *b,
             Value::Number(n) => *n != 0.0 && !n.is_nan(),
+            Value::BigInt(n) => n.as_ref() != &BigInt::from(0i32),
             // 空文字列は falsy (JS と同じ)。
             Value::StrHost(s) => !s.is_empty(),
             Value::Str(_) => !self.heap.get_str(v).unwrap_or("").is_empty(),
@@ -7582,14 +7660,90 @@ Ok(self.heap.alloc_obj(res_fields))
         }
     }
 
-    fn binop(&mut self, f: impl Fn(f64, f64) -> f64) -> Result<(), String> {
+    fn binop(&mut self, op: BinOp) -> Result<(), String> {
         let b = self.stack.pop().ok_or("スタック不足")?;
         let a = self.stack.pop().ok_or("スタック不足")?;
+        if let Some(v) = self.bigint_binop(op, &a, &b) {
+            if self.exception.is_none() {
+                self.stack.push(v);
+            }
+            return Ok(());
+        }
+        let f = |x: f64, y: f64| match op {
+            BinOp::Sub => x - y,
+            BinOp::Mul => x * y,
+            BinOp::Div => x / y,
+            BinOp::Remainder => x % y,
+            _ => f64::NAN,
+        };
         match (a, b) {
             (Value::Number(x), Value::Number(y)) => self.stack.push(Value::Number(f(x, y))),
             _ => return Err("数値以外の算術演算".into()),
         }
         Ok(())
+    }
+
+    /// `BigInt(x)` の変換本体。失敗時は JS 例外を投げて None を返す。
+    fn to_bigint(&mut self, v: &Value) -> Option<Rc<BigInt>> {
+        match v {
+            Value::BigInt(n) => Some(n.clone()),
+            Value::Bool(b) => Some(Rc::new(BigInt::from(if *b { 1i32 } else { 0i32 }))),
+            Value::Number(n) => match bigint_from_f64(*n) {
+                Some(b) => Some(Rc::new(b)),
+                None => {
+                    let _ = self.throw_error(
+                        "RangeError",
+                        "The number cannot be converted to a BigInt because it is not an integer",
+                    );
+                    None
+                }
+            },
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = self.to_js_string(v).unwrap_or_default();
+                match bigint_from_string(&s) {
+                    Some(b) => Some(Rc::new(b)),
+                    None => {
+                        let _ = self.throw_error("SyntaxError", "Cannot convert string to BigInt");
+                        None
+                    }
+                }
+            }
+            _ => {
+                let _ = self.throw_error("TypeError", "Cannot convert value to BigInt");
+                None
+            }
+        }
+    }
+
+    /// BigInt 同士 (または片方が BigInt) の二項演算。
+    /// None は BigInt が絡まないことを示し、呼出側が通常の数値演算へ進む。
+    fn bigint_binop(&mut self, op: BinOp, a: &Value, b: &Value) -> Option<Value> {
+        let (x, y) = match (a, b) {
+            (Value::BigInt(x), Value::BigInt(y)) => (x, y),
+            (Value::BigInt(_), _) | (_, Value::BigInt(_)) => {
+                let _ = self.throw_error("TypeError", "Cannot mix BigInt and other types");
+                return Some(Value::Undefined);
+            }
+            _ => return None,
+        };
+        let result = match op {
+            BinOp::Add => x.as_ref() + y.as_ref(),
+            BinOp::Sub => x.as_ref() - y.as_ref(),
+            BinOp::Mul => x.as_ref() * y.as_ref(),
+            BinOp::Div | BinOp::Remainder => {
+                if y.as_ref() == &BigInt::from(0i32) {
+                    let _ = self.throw_error("RangeError", "Division by zero");
+                    return Some(Value::Undefined);
+                }
+                if op == BinOp::Div {
+                    x.as_ref() / y.as_ref()
+                } else {
+                    x.as_ref() % y.as_ref()
+                }
+            }
+            _ => return None,
+        };
+        Some(Value::BigInt(Rc::new(result)))
     }
 
     /// JS の `+`。片方が文字列なら連結、それ以外は数値加算。
@@ -7604,6 +7758,9 @@ Ok(self.heap.alloc_obj(res_fields))
             let sb = self.to_js_string(&b)?;
             let joined = format!("{sa}{sb}");
             return Ok(self.heap.alloc_str(&joined));
+        }
+        if let Some(v) = self.bigint_binop(BinOp::Add, &a, &b) {
+            return Ok(v);
         }
         let na = self.to_number(&a)?;
         let nb = self.to_number(&b)?;
@@ -8202,6 +8359,15 @@ Ok(self.heap.alloc_obj(res_fields))
         }
         match (a, b) {
             (Value::Number(x), Value::Number(y)) => return Ok(x == y),
+            (Value::BigInt(x), Value::BigInt(y)) => return Ok(x == y),
+            (Value::BigInt(x), Value::Number(y)) | (Value::Number(y), Value::BigInt(x)) => {
+                let equal = x
+                    .to_string()
+                    .parse::<f64>()
+                    .map(|f| f == *y)
+                    .unwrap_or(false);
+                return Ok(equal);
+            }
             (Value::Bool(x), Value::Bool(y)) => return Ok(x == y),
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => return Ok(x == y),
             (Value::Func(x), Value::Func(y)) => return Ok(x == y),
@@ -8223,13 +8389,38 @@ Ok(self.heap.alloc_obj(res_fields))
     }
 
     /// 関係演算 (`<` `>` `<=` `>=`)。両方が文字列なら辞書順、それ以外は数値化。
-    fn relop(
-        &mut self,
-        num: impl Fn(f64, f64) -> bool,
-        ord: impl Fn(&str, &str) -> bool,
-    ) -> Result<(), String> {
+    fn relop(&mut self, op: BinOp) -> Result<(), String> {
         let b = self.stack.pop().ok_or("スタック不足")?;
         let a = self.stack.pop().ok_or("スタック不足")?;
+        if let (Value::BigInt(x), Value::BigInt(y)) = (&a, &b) {
+            let r = match op {
+                BinOp::Lt => x < y,
+                BinOp::Gt => x > y,
+                BinOp::Le => x <= y,
+                BinOp::Ge => x >= y,
+                _ => false,
+            };
+            self.stack.push(Value::Bool(r));
+            return Ok(());
+        }
+        if matches!(a, Value::BigInt(_)) || matches!(b, Value::BigInt(_)) {
+            let _ = self.throw_error("TypeError", "Cannot mix BigInt and other types");
+            return Ok(());
+        }
+        let num = |x: f64, y: f64| match op {
+            BinOp::Lt => x < y,
+            BinOp::Gt => x > y,
+            BinOp::Le => x <= y,
+            BinOp::Ge => x >= y,
+            _ => false,
+        };
+        let ord = |x: &str, y: &str| match op {
+            BinOp::Lt => x < y,
+            BinOp::Gt => x > y,
+            BinOp::Le => x <= y,
+            BinOp::Ge => x >= y,
+            _ => false,
+        };
         if let (Some(x), Some(y)) = (self.str_content(&a), self.str_content(&b)) {
             self.stack.push(Value::Bool(ord(&x, &y)));
             return Ok(());
@@ -9628,7 +9819,8 @@ mod tests {
         let live = vm.heap_live();
         // 400個作ったオブジェクトが回収され、生き残りは組込み
         // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
-        assert!(live < 120, "too many live objects: {live}");
+        // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。
+        assert!(live < 130, "too many live objects: {live}");
     }
 
     #[test]

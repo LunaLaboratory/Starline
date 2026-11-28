@@ -1035,6 +1035,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
     use oxc_ast::ast::Expression;
     match e {
         Expression::NumericLiteral(n) => Ok(Expr::Number(n.value)),
+        Expression::BigIntLiteral(n) => Ok(Expr::BigInt(n.value.to_string())),
         Expression::StringLiteral(s) => Ok(Expr::String(s.value.to_string())),
         Expression::BooleanLiteral(b) => Ok(Expr::Bool(b.value)),
         Expression::NullLiteral(_) => Ok(Expr::Null),
