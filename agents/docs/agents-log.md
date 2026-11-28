@@ -2113,3 +2113,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 最終 cargo test: 275+3+1+5+20+18+10 = 332 passed / EXIT=0。
 - ブランチ `modules` に2コミット (setup + 実装)。worktree `fix-function-hoisting` は未変更。
 
+## 2026/11/29/(utc+9)/05/28/00 [hikari](agents/list/hikari.md) modules conformance 完了
+
+- subagent として `modules` (915e6da4) から `modules-gaps` を作成し作業完了。
+- commit `8aae2991` (11 files, +468/-46)。cargo test 345 passed / 0 failed、clippy 新規 warning なし。
+- 改善: live bindings (export 参照 + indirect import)、namespace getter/`Symbol.toStringTag`/辞書順キー、
+  欠落 export エラー、default re-export、評価エラーキャッシュ、module の常時 strict 化。
+- 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
+  `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
+- 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+

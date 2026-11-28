@@ -293,4 +293,5 @@ not-09: add Notion formula engine research report
 - default re-export / `export * as ns` の live 化、欠落 export のエラー化、評価エラーのキャッシュと再スロー、import/export を含むプログラムの常時 strict 化。
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
+- commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
 

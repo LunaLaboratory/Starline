@@ -681,3 +681,5 @@
 | 2026/11/29/(utc+9)/05/24/00 | hikari | add 13 module conformance tests to tests/modules.rs | ok |
 | 2026/11/29/(utc+9)/05/25/00 | hikari | verify: cargo test 345 passed (modules 33), clippy no new warnings, UTF-8 check ok | ok |
 | 2026/11/29/(utc+9)/05/27/20 | hikari | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
+| 2026/11/29/(utc+9)/05/27/58 | hikari | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
+| 2026/11/29/(utc+9)/05/28/00 | hikari | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
