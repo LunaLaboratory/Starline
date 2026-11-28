@@ -6870,6 +6870,18 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
             }
 
+            Builtin::ArrAt => {
+                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let idx = match args.first() {
+                    Some(Value::Number(n)) => if n.is_nan() { 0 } else if n.is_infinite() { 0 } else { *n as i64 },
+                    Some(Value::StrHost(s)) => s.parse::<i64>().unwrap_or(0),
+                    _ => 0,
+                };
+                let pos = if idx < 0 { len + idx } else { idx };
+                if pos < 0 || pos >= len { Ok(Value::Undefined) } else {
+                    Ok(self.heap.as_array(&recv).and_then(|a| a.get(pos as usize).cloned()).unwrap_or(Value::Undefined))
+                }
+            }
             Builtin::StrReplaceAll => {
                 let recv_s = self.to_js_string(&recv).unwrap_or_default();
                 let search = args.first().map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
