@@ -5,6 +5,8 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
+use num_bigint::BigInt;
+
 use crate::vm::{BindingState, Env, Environment, Op};
 
 /// GC管理下のJS値。Str/Obj/Func はヒープインデックス。
@@ -27,6 +29,8 @@ pub enum Value {
     /// private name (Phase 6G1)。class 評価ごとに一意な id。
     /// 通常の値としては使えず、private element のキーとしてのみ用いる。
     PrivateName(u32),
+    /// 任意精度整数 (BigInt)。クローンを軽くするため Rc で包む。
+    BigInt(Rc<BigInt>),
 }
 
 impl Value {
@@ -162,6 +166,8 @@ pub enum Builtin {
     FuncCall,
     FuncApply,
     ThrowTypeError,
+    /// グローバル関数 `BigInt(x)`。
+    BigIntCtor,
 }
 
 impl Builtin {
@@ -216,7 +222,7 @@ impl Builtin {
             | Builtin::ObjectGetOwnPropertyDescriptor
             | Builtin::ObjectHasOwn => "object",
             Builtin::ErrorCtor => "error",
-            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor => "global",
+            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor | Builtin::BigIntCtor => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
             Builtin::ThrowTypeError => "function",
             Builtin::RegExpCtor => "RegExp",
@@ -312,6 +318,7 @@ impl Builtin {
             Builtin::NumberCtor => "Number",
             Builtin::StringCtor => "String",
             Builtin::BooleanCtor => "Boolean",
+            Builtin::BigIntCtor => "BigInt",
             Builtin::FuncCall => "call",
             Builtin::FuncApply => "apply",
             Builtin::ArrayCtor => "Array",

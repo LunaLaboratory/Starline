@@ -219,6 +219,8 @@ pub enum StaticElement {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Expr {
     Number(f64),
+    /// BigInt リテラル (`123n`)。oxc が十進文字列に正規化した値を保持する。
+    BigInt(String),
     String(String),
     /// RegExp literal `/pattern/flags`
     RegExp { pattern: String, flags: String },
