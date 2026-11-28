@@ -171,3 +171,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/17/38 [akari](v1) 新規
 
 - [akari](v1): Starail runtime Proxy 拡張担当。worktree `D:/Workspace/worktree/proxy-gaps`、branch `proxy-gaps`、起点 `4a4d5563`。以降この名で記録する。
+## 2026/11/29/(utc+9)/05/15/28 [nagisa](v1) 新規
+
+- [nagisa](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。

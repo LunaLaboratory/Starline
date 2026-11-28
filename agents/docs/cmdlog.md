@@ -693,3 +693,12 @@
 | 2026/11/29/(utc+9)/05/24/00 | akari | cargo build (EXIT=0 after fixing 6 compile errors) | ok |
 | 2026/11/29/(utc+9)/05/25/00 | akari | add 6 focused Proxy tests; cargo test proxy = 9 passed | ok |
 | 2026/11/29/(utc+9)/05/25/42 | akari | cargo test full = 284 unit + 3/1/5/18/10 integration all green | ok |
+| 2026/11/29/(utc+9)/05/14/32 | nagisa | git worktree add -b modules-gaps D:/Workspace/worktree/modules-gaps 915e6da4 (post-checkout hook fork error, worktree OK) | ok |
+| 2026/11/29/(utc+9)/05/15/28 | nagisa | agent setup: agents/list/nagisa.md + agentslist append + memory nagisa | ok |
+| 2026/11/29/(utc+9)/05/18/00 | nagisa | baseline cargo test: 275+3+1+5+20+18+10 = 332 passed EXIT=0 | ok |
+| 2026/11/29/(utc+9)/05/22/00 | nagisa | implement live bindings: BindingState::Indirect + ExportRef + namespace getters + error cache + strict module detection | ok |
+| 2026/11/29/(utc+9)/05/24/00 | nagisa | add 13 module conformance tests to tests/modules.rs | ok |
+| 2026/11/29/(utc+9)/05/25/00 | nagisa | verify: cargo test 345 passed (modules 33), clippy no new warnings, UTF-8 check ok | ok |
+| 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
+| 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
+| 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |

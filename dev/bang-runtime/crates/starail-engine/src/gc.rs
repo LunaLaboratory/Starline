@@ -209,6 +209,9 @@ pub enum Builtin {
     PromiseRejectFn,
     /// Promise.all / race の要素反応。receiver に状態ホルダを格納する。
     PromiseCombinator,
+    /// ES module namespace オブジェクトの export getter。
+    /// receiver (`Value::Method` の第2要素) に "module\0export" を保持する。
+    ModuleNamespaceGet,
 }
 
 impl Builtin {
@@ -397,6 +400,7 @@ impl Builtin {
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
+            Builtin::ModuleNamespaceGet => "get",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
             _ => "Promise",
         }
