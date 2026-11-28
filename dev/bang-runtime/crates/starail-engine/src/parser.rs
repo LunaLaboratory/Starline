@@ -829,11 +829,12 @@ fn convert_function_decl(f: &oxc_ast::ast::Function) -> Result<Stmt, String> {
     };
     let expr = convert_function_expr(f)?;
     match expr {
-        Expr::Function { params, body, is_generator, is_strict, .. } => Ok(Stmt::Function {
+        Expr::Function { params, body, is_generator, is_async, is_strict, .. } => Ok(Stmt::Function {
             name,
             params,
             body,
             is_generator,
+            is_async,
             is_arrow: false,
             is_strict,
         }),
@@ -868,6 +869,7 @@ fn convert_function_expr(f: &oxc_ast::ast::Function) -> Result<Expr, String> {
         params,
         body: prologue,
         is_generator: f.generator,
+        is_async: f.r#async,
         is_arrow: false,
         is_strict,
     })
