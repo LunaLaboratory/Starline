@@ -1052,6 +1052,16 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         let math_obj = self.heap.alloc_obj(math);
         self.globals.borrow_mut().bindings.insert("Math".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(math_obj), mutable: true });
 
+        // JSON: Rust 側の再帰下降パーサ / シリアライザ (Host ABI を使わない)。
+        let mut json = BTreeMap::new();
+        json.insert("parse".to_string(), Value::Builtin(Builtin::JsonParse));
+        json.insert("stringify".to_string(), Value::Builtin(Builtin::JsonStringify));
+        let json_obj = self.heap.alloc_obj(json);
+        self.globals.borrow_mut().bindings.insert("JSON".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(json_obj), mutable: true });
+
+        // structuredClone: JSON 互換値の最小ディープクローン (循環参照対応)。
+        self.globals.borrow_mut().bindings.insert("structuredClone".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::StructuredClone)), mutable: true });
+
         // eval: 実行時評価。セキュリティ上は実運用で無効化すべきだが、
         // Test262 の多くのテストが依存するため最小限 (即時実行) を提供する。
         self.globals
@@ -4238,6 +4248,16 @@ let name = match key {
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
                     "concat" => Ok(Value::Method(Builtin::ArrayConcat, Box::new(obj.clone()))),
                     "at" => Ok(Value::Method(Builtin::ArrayAt, Box::new(obj.clone()))),
+                    "flat" => Ok(Value::Method(Builtin::ArrFlat, Box::new(obj.clone()))),
+                    "flatMap" => Ok(Value::Method(Builtin::ArrFlatMap, Box::new(obj.clone()))),
+                    "find" => Ok(Value::Method(Builtin::ArrFind, Box::new(obj.clone()))),
+                    "findLast" => Ok(Value::Method(Builtin::ArrFindLast, Box::new(obj.clone()))),
+                    "map" => Ok(Value::Method(Builtin::ArrMap, Box::new(obj.clone()))),
+                    "filter" => Ok(Value::Method(Builtin::ArrFilter, Box::new(obj.clone()))),
+                    "forEach" => Ok(Value::Method(Builtin::ArrForEach, Box::new(obj.clone()))),
+                    "slice" => Ok(Value::Method(Builtin::ArrSlice, Box::new(obj.clone()))),
+                    "some" => Ok(Value::Method(Builtin::ArrSome, Box::new(obj.clone()))),
+                    "every" => Ok(Value::Method(Builtin::ArrEvery, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
                         let p = self.builtin_protos.get("Array").cloned();
@@ -4291,6 +4311,27 @@ let name = match key {
                 }
                 if let Some(v) = fields.get(&name) {
                     return Ok(v.clone());
+                }
+                // globalThis: 自身のフィールドに無い名前はグローバル環境の束縛から読む。
+                // (組み込みや `let`/`var` を `globalThis.X` で参照できるようにする)
+                if let Value::Obj(gi) = obj {
+                    let is_global_this = self
+                        .globals
+                        .borrow()
+                        .bindings
+                        .get("globalThis")
+                        .and_then(|b| match &b.state {
+                            BindingState::Initialized(Value::Obj(i)) => Some(*i == *gi),
+                            _ => None,
+                        })
+                        .unwrap_or(false);
+                    if is_global_this {
+                        if let Some(b) = self.globals.borrow().bindings.get(&name) {
+                            if let BindingState::Initialized(v) = &b.state {
+                                return Ok(v.clone());
+                            }
+                        }
+                    }
                 }
                 // Prototype chain lookup via __proto__ field
                 {
@@ -4367,6 +4408,13 @@ let name = match key {
                     "matchAll" => Ok(Value::Method(Builtin::StrMatchAll, Box::new(obj.clone()))),
                     "search" => Ok(Value::Method(Builtin::StrSearch, Box::new(obj.clone()))),
                     "replace" => Ok(Value::Method(Builtin::StrReplace, Box::new(obj.clone()))),
+                    "replaceAll" => Ok(Value::Method(Builtin::StrReplaceAll, Box::new(obj.clone()))),
+                    "startsWith" => Ok(Value::Method(Builtin::StrStartsWith, Box::new(obj.clone()))),
+                    "endsWith" => Ok(Value::Method(Builtin::StrEndsWith, Box::new(obj.clone()))),
+                    "padStart" => Ok(Value::Method(Builtin::StrPadStart, Box::new(obj.clone()))),
+                    "padEnd" => Ok(Value::Method(Builtin::StrPadEnd, Box::new(obj.clone()))),
+                    "repeat" => Ok(Value::Method(Builtin::StrRepeat, Box::new(obj.clone()))),
+                    "trimStart" | "trimLeft" => Ok(Value::Method(Builtin::StrTrimStart, Box::new(obj.clone()))),
                     // 未知の文字列プロパティは undefined (JS と同じ)。
                     _ => Ok(Value::Undefined),
                 }
@@ -5439,6 +5487,28 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         if let Some(v) = self.promise_builtin(b, &args)? {
             self.stack.push(v);
             return Ok(true);
+        }
+        if let Some(v) = self.json_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
+        if b == Builtin::StructuredClone {
+            let value = args.first().cloned().unwrap_or(Value::Undefined);
+            let mut seen = std::collections::HashMap::new();
+            match self.structured_clone_value(&value, &mut seen) {
+                Ok(v) => {
+                    self.stack.push(v);
+                    return Ok(true);
+                }
+                Err(msg) => {
+                    self.throw_error("DataCloneError", &format!("{value:?} {msg}"))?;
+                    return Ok(false);
+                }
+            }
+        }
+        // 上のディスパッチで例外が設定された場合は Host へ渡さない。
+        if self.exception.is_some() {
+            return Ok(false);
         }
         if b == Builtin::SymbolFor {
             let key = args.first().map(|x| self.to_js_string(x).unwrap_or_default()).unwrap_or_default();
@@ -7511,6 +7581,235 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
 
     /// Array.* / Object.* など Rust 側で実装する静的メソッド。
     /// 対象外の Builtin なら None (Host へ委譲)。
+    /// JSON.parse の中間値をヒープ上の JS 値へ変換する。
+    fn json_materialize(&mut self, j: JsonValue) -> Value {
+        match j {
+            JsonValue::Null => Value::Null,
+            JsonValue::Bool(b) => Value::Bool(b),
+            JsonValue::Number(n) => Value::Number(n),
+            JsonValue::String(s) => Value::StrHost(s),
+            JsonValue::Array(items) => {
+                let vals = items.into_iter().map(|x| self.json_materialize(x)).collect();
+                self.heap.alloc_arr(vals)
+            }
+            JsonValue::Object(entries) => {
+                let mut fields = BTreeMap::new();
+                for (k, v) in entries {
+                    let val = self.json_materialize(v);
+                    fields.insert(k, val);
+                }
+                self.heap.alloc_obj(fields)
+            }
+        }
+    }
+
+    /// JSON.stringify の文字列クォート (JSON エスケープ)。
+    fn json_quote(s: &str, out: &mut String) {
+        out.push('"');
+        for c in s.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\u{0008}' => out.push_str("\\b"),
+                '\u{000C}' => out.push_str("\\f"),
+                '\n' => out.push_str("\\n"),
+                '\r' => out.push_str("\\r"),
+                '\t' => out.push_str("\\t"),
+                c if c < '\u{0020}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+    }
+
+    /// 値を JSON テキストへ変換する。戻り値は「出力したか」(false = undefined/関数等で除外)。
+    fn json_stringify_value(
+        &mut self,
+        v: &Value,
+        seen: &mut std::collections::HashSet<(bool, u32)>,
+        out: &mut String,
+    ) -> Result<bool, String> {
+        match v {
+            Value::Undefined | Value::Func(_) | Value::Builtin(_) | Value::Method(..)
+            | Value::Symbol(_) | Value::PrivateName(_) => Ok(false),
+            Value::Null => { out.push_str("null"); Ok(true) }
+            Value::Bool(b) => { out.push_str(if *b { "true" } else { "false" }); Ok(true) }
+            Value::Number(n) => {
+                if n.is_finite() {
+                    out.push_str(&crate::gc::number_to_js_string(*n));
+                } else {
+                    out.push_str("null"); // NaN / ±Infinity は JSON では null
+                }
+                Ok(true)
+            }
+            Value::Str(_) | Value::StrHost(_) => {
+                let s = self.str_content(v).unwrap_or_default();
+                Self::json_quote(&s, out);
+                Ok(true)
+            }
+            Value::Arr(i) => {
+                let key = (true, *i);
+                if !seen.insert(key) {
+                    return Err("Converting circular structure to JSON".into());
+                }
+                let items = self.heap.as_array(v).unwrap_or_default();
+                out.push('[');
+                let mut first = true;
+                for item in &items {
+                    if !first { out.push(','); }
+                    first = false;
+                    if !self.json_stringify_value(item, seen, out)? {
+                        out.push_str("null"); // 配列要素の undefined は null
+                    }
+                }
+                out.push(']');
+                seen.remove(&key);
+                Ok(true)
+            }
+            Value::Obj(i) => {
+                let key = (false, *i);
+                if !seen.insert(key) {
+                    return Err("Converting circular structure to JSON".into());
+                }
+                let raw: Vec<String> = self.heap.get_obj(v).map(|m| m.keys().cloned().collect()).unwrap_or_default();
+                let order = self.heap.cell_order(*i).cloned().unwrap_or_default();
+                let names = Self::ordered_string_keys(&raw, &order);
+                out.push('{');
+                let mut first = true;
+                for name in names {
+                    let val = if let Some(acc) = self.heap.get_accessors(v).and_then(|m| m.get(&name).cloned()) {
+                        match acc.get {
+                            Some(g) => self.sync_call_value(g, v.clone(), Vec::new())?,
+                            None => continue,
+                        }
+                    } else {
+                        match self.heap.get_obj(v).and_then(|m| m.get(&name).cloned()) {
+                            Some(x) => x,
+                            None => continue,
+                        }
+                    };
+                    let mut tmp = String::new();
+                    if !self.json_stringify_value(&val, seen, &mut tmp)? {
+                        continue;
+                    }
+                    if !first { out.push(','); }
+                    first = false;
+                    Self::json_quote(&name, out);
+                    out.push(':');
+                    out.push_str(&tmp);
+                }
+                out.push('}');
+                seen.remove(&key);
+                Ok(true)
+            }
+        }
+    }
+
+    /// JSON.parse / JSON.stringify のディスパッチ。
+    fn json_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::JsonParse => {
+                let text = match args.first() {
+                    Some(v) => self.to_js_string(v)?,
+                    None => String::new(),
+                };
+                match JsonParser::new(&text).parse() {
+                    Ok(j) => Ok(Some(self.json_materialize(j))),
+                    Err(()) => {
+                        self.throw_error("SyntaxError", "Unexpected token in JSON")?;
+                        Ok(None)
+                    }
+                }
+            }
+            Builtin::JsonStringify => {
+                let value = args.first().cloned().unwrap_or(Value::Undefined);
+                let mut out = String::new();
+                let mut seen = std::collections::HashSet::new();
+                match self.json_stringify_value(&value, &mut seen, &mut out) {
+                    Ok(true) => Ok(Some(Value::StrHost(out))),
+                    Ok(false) => Ok(Some(Value::Undefined)),
+                    Err(msg) => {
+                        self.throw_error("TypeError", &msg)?;
+                        Ok(None)
+                    }
+                }
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// structuredClone の最小実装: プリミティブ / 配列 / 素のオブジェクトを
+    /// 循環参照を含めてディープコピーする。関数・Symbol 等は複製できない。
+    fn structured_clone_value(
+        &mut self,
+        v: &Value,
+        seen: &mut std::collections::HashMap<(bool, u32), Value>,
+    ) -> Result<Value, String> {
+        match v {
+            Value::Func(_) | Value::Builtin(_) | Value::Method(..) | Value::Symbol(_)
+            | Value::PrivateName(_) => Err("could not be cloned".into()),
+            Value::Obj(i) => {
+                if let Some(existing) = seen.get(&(false, *i)) {
+                    return Ok(existing.clone());
+                }
+                if self.heap.get_obj(v).and_then(|m| m.get("__gen")).is_some() {
+                    return Err("generator objects could not be cloned".into());
+                }
+                // 組み込みプロトタイプを持つインスタンス (Error / RegExp 等) は
+                // 素のオブジェクトへ変換されてしまうため、複製不可として明示的に拒む。
+                let builtin_instance = self
+                    .heap
+                    .get_obj(v)
+                    .and_then(|m| m.get("__proto__").cloned())
+                    .map(|proto| {
+                        self.builtin_protos
+                            .values()
+                            .any(|p| matches!((p, &proto), (Value::Obj(a), Value::Obj(b)) if a == b))
+                    })
+                    .unwrap_or(false);
+                if builtin_instance {
+                    return Err("built-in objects could not be cloned".into());
+                }
+                let fresh = self.heap.alloc_obj(BTreeMap::new());
+                seen.insert((false, *i), fresh.clone());
+                let raw: Vec<String> = self.heap.get_obj(v).map(|m| m.keys().cloned().collect()).unwrap_or_default();
+                for name in raw {
+                    if name.starts_with("__") { continue; }
+                    let val = match self.heap.get_obj(v).and_then(|m| m.get(&name).cloned()) {
+                        Some(x) => x,
+                        None => continue,
+                    };
+                    let cloned = self.structured_clone_value(&val, seen)?;
+                    if let Value::Obj(fi) = &fresh {
+                        if let Some(cell) = self.heap.cell_mut_obj(*fi) {
+                            cell.insert(name, cloned);
+                        }
+                    }
+                }
+                Ok(fresh)
+            }
+            Value::Arr(i) => {
+                if let Some(existing) = seen.get(&(true, *i)) {
+                    return Ok(existing.clone());
+                }
+                let fresh = self.heap.alloc_arr(Vec::new());
+                seen.insert((true, *i), fresh.clone());
+                let items = self.heap.as_array(v).unwrap_or_default();
+                let cloned: Vec<Value> = items
+                    .iter()
+                    .map(|x| self.structured_clone_value(x, seen))
+                    .collect::<Result<_, _>>()?;
+                if let Value::Arr(fi) = &fresh {
+                    if let Some(cell) = self.heap.cell_mut_arr(*fi) {
+                        *cell = cloned;
+                    }
+                }
+                Ok(fresh)
+            }
+            other => Ok(other.clone()),
+        }
+    }
+
     fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
             Builtin::ProxyRevocable => {
@@ -7599,20 +7898,22 @@ Builtin::ObjectValues => {
             }
             Builtin::ObjectEntries => {
                 let target = args.first().ok_or("Object.entries の引数不足")?;
-                let pairs = self
+                let idx = match target {
+                    Value::Obj(i) => *i,
+                    _ => return Err("Object.entries はオブジェクトが必要".into()),
+                };
+                let raw_keys: Vec<String> = self
                     .heap
                     .get_obj(target)
-                    .ok_or("Object.entries はオブジェクトが必要")?
-                    .iter()
-                    .map(|(k, v)| (k.clone(), v.clone()))
-                    .collect::<Vec<_>>();
-                let items: Vec<Value> = pairs
+                    .map(|m| m.keys().cloned().collect())
+                    .unwrap_or_default();
+                let order_snapshot = self.heap.cell_order(idx).cloned().unwrap_or_default();
+                let names = Self::ordered_string_keys(&raw_keys, &order_snapshot);
+                let items: Vec<Value> = names
                     .into_iter()
-                    .map(|(k, v)| {
-                        let mut m = std::collections::BTreeMap::new();
-                        m.insert("key".to_string(), Value::StrHost(k));
-                        m.insert("value".to_string(), v);
-                        self.heap.alloc_obj(m)
+                    .filter_map(|k| {
+                        let v = self.heap.get_obj(target)?.get(&k)?.clone();
+                        Some(self.heap.alloc_arr(vec![Value::StrHost(k), v]))
                     })
                     .collect();
                 self.heap.alloc_arr(items)
@@ -7925,28 +8226,56 @@ Builtin::ObjectValues => {
                 }
             }
             Builtin::ObjectHasOwn => {
+                // HasOwnProperty(Target, Key): ToObject(target) して自身のプロパティだけを見る。
                 let target = args.first().ok_or("Object.hasOwn の対象不足")?;
                 let key = args.get(1).ok_or("Object.hasOwn のキー不足")?;
+                if matches!(target, Value::Null | Value::Undefined) {
+                    self.throw_error("TypeError", "Cannot convert undefined or null to object")?;
+                    return Ok(None);
+                }
+                if let Value::Symbol(sid) = key {
+                    let found = match target {
+                        Value::Obj(i) => self
+                            .heap
+                            .get_symbol_fields(*i)
+                            .map(|m| m.contains_key(sid))
+                            .unwrap_or(false)
+                            || self
+                                .heap
+                                .get_symbol_accessors(*i)
+                                .map(|m| m.contains_key(sid))
+                                .unwrap_or(false),
+                        _ => false,
+                    };
+                    return Ok(Some(Value::Bool(found)));
+                }
                 let key_str = self.to_js_string(key)?;
-                match target {
+                let found = match target {
                     Value::Arr(_) => {
                         if key_str == "length" {
-                            Value::Bool(true)
-                        } else if let Ok(i) = key_str.parse::<usize>() {
-                            Value::Bool(i < self.heap.as_array(target).map(|a| a.len()).unwrap_or(0))
+                            true
                         } else {
-                            Value::Bool(false)
+                            key_str
+                                .parse::<usize>()
+                                .map(|i| i < self.heap.as_array(target).map(|a| a.len()).unwrap_or(0))
+                                .unwrap_or(false)
                         }
                     }
                     Value::Obj(_) => {
                         if key_str == "__proto__" {
-                            Value::Bool(false)
+                            false
                         } else {
-                            Value::Bool(self.heap.get_obj(target).map(|m| m.contains_key(&key_str)).unwrap_or(false))
+                            self.heap.get_obj(target).map(|m| m.contains_key(&key_str)).unwrap_or(false)
                         }
                     }
-                    _ => return Err("Object.hasOwn の対象はオブジェクトが必要".into()),
-                }
+                    // ToObject("abc") は添字プロパティを持つ String ラッパになる。
+                    Value::Str(_) | Value::StrHost(_) => {
+                        let s = self.str_content(target).unwrap_or_default();
+                        key_str.parse::<usize>().map(|i| i < s.encode_utf16().count()).unwrap_or(false)
+                    }
+                    _ => false,
+                };
+                Value::Bool(found)
             }
             _ => return Ok(None),
         };
@@ -8665,6 +8994,87 @@ Builtin::ObjectValues => {
                 });
                 Ok(Value::Bool(hit))
             }
+            // Array のコールバック系メソッド (引数: callback(this, value, index, array))。
+            Builtin::ArrFind | Builtin::ArrFindLast => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let backward = b == Builtin::ArrFindLast;
+                let indexes: Vec<usize> = if backward {
+                    (0..items.len()).rev().collect()
+                } else {
+                    (0..items.len()).collect()
+                };
+                for i in indexes {
+                    let hit = self.sync_call_value(
+                        cb.clone(),
+                        this_arg.clone(),
+                        vec![items[i].clone(), Value::Number(i as f64), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    if self.truthy(&hit) {
+                        return Ok(items[i].clone());
+                    }
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::ArrMap | Builtin::ArrFilter | Builtin::ArrForEach | Builtin::ArrSome | Builtin::ArrEvery => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let mut out = Vec::new();
+                for (i, item) in items.iter().enumerate() {
+                    let v = self.sync_call_value(
+                        cb.clone(),
+                        this_arg.clone(),
+                        vec![item.clone(), Value::Number(i as f64), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    match b {
+                        Builtin::ArrMap => out.push(v),
+                        Builtin::ArrFilter => {
+                            if self.truthy(&v) { out.push(item.clone()); }
+                        }
+                        Builtin::ArrSome => {
+                            if self.truthy(&v) { return Ok(Value::Bool(true)); }
+                        }
+                        Builtin::ArrEvery => {
+                            if !self.truthy(&v) { return Ok(Value::Bool(false)); }
+                        }
+                        Builtin::ArrForEach => {}
+                        _ => unreachable!(),
+                    }
+                }
+                match b {
+                    Builtin::ArrMap | Builtin::ArrFilter => Ok(self.heap.alloc_arr(out)),
+                    Builtin::ArrSome => Ok(Value::Bool(false)),
+                    Builtin::ArrEvery => Ok(Value::Bool(true)),
+                    Builtin::ArrForEach => Ok(Value::Undefined),
+                    _ => unreachable!(),
+                }
+            }
+            Builtin::ArrSlice => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let len = items.len() as i64;
+                let to_index = |v: Option<&Value>, default: i64| -> i64 {
+                    let mut n = match v {
+                        Some(Value::Number(x)) => {
+                            if x.is_nan() { 0 } else { x.trunc() as i64 }
+                        }
+                        _ => default,
+                    };
+                    if n < 0 { n = (len + n).max(0); }
+                    n.clamp(0, len)
+                };
+                let start = to_index(args.first(), 0) as usize;
+                let end = to_index(args.get(1), len) as usize;
+                let slice = if start < end { items[start..end].to_vec() } else { Vec::new() };
+                Ok(self.heap.alloc_arr(slice))
+            }
             Builtin::ArrayAt => {
                 let items = self.heap.as_array(&recv).unwrap_or_default();
                 let len = items.len() as i64;
@@ -8689,10 +9099,80 @@ Builtin::ObjectValues => {
                 };
                 let idx = if i < 0 { len + i } else { i };
                 if idx < 0 || idx >= len {
-                    Ok(Value::StrHost(String::new()))
+                    Ok(Value::Undefined) // String.prototype.at は範囲外で undefined
                 } else {
                     Ok(Value::StrHost(String::from_utf16_lossy(&[units[idx as usize]])))
                 }
+            }
+            Builtin::StrStartsWith | Builtin::StrEndsWith => {
+                let s = self.str_content(&recv).unwrap_or_default();
+                let chars: Vec<char> = s.chars().collect();
+                let needle = match args.first() {
+                    Some(v) => self.to_js_string(v)?,
+                    None => String::new(),
+                };
+                let found = if b == Builtin::StrStartsWith {
+                    let pos = match args.get(1) {
+                        Some(Value::Number(n)) => (*n as usize).min(chars.len()),
+                        _ => 0,
+                    };
+                    let tail: String = chars[pos..].iter().collect();
+                    tail.starts_with(&needle)
+                } else {
+                    let end = match args.get(1) {
+                        Some(Value::Number(n)) => ((*n as i64).max(0) as usize).min(chars.len()),
+                        _ => chars.len(),
+                    };
+                    let head: String = chars[..end].iter().collect();
+                    head.ends_with(&needle)
+                };
+                Ok(Value::Bool(found))
+            }
+            Builtin::StrPadStart | Builtin::StrPadEnd => {
+                let s = self.str_content(&recv).unwrap_or_default();
+                let target = match args.first() {
+                    Some(v) => self.to_number(v)?,
+                    None => 0.0,
+                } as usize;
+                let pad = match args.get(1) {
+                    Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
+                    _ => " ".to_string(),
+                };
+                let len = s.chars().count();
+                if target <= len {
+                    return Ok(Value::StrHost(s));
+                }
+                let pad_chars: Vec<char> = pad.chars().collect();
+                if pad_chars.is_empty() {
+                    return Ok(Value::StrHost(s));
+                }
+                let need = target - len;
+                let mut filler = String::new();
+                while filler.chars().count() < need {
+                    filler.push_str(&pad);
+                }
+                let filler: String = filler.chars().take(need).collect();
+                let out = if b == Builtin::StrPadStart {
+                    format!("{filler}{s}")
+                } else {
+                    format!("{s}{filler}")
+                };
+                Ok(Value::StrHost(out))
+            }
+            Builtin::StrRepeat => {
+                let s = self.str_content(&recv).unwrap_or_default();
+                let n = match args.first() {
+                    Some(v) => self.to_number(v)?,
+                    None => 0.0,
+                };
+                if n < 0.0 || !n.is_finite() {
+                    return self.throw_error("RangeError", "Invalid count value").map(|_| Value::Undefined);
+                }
+                Ok(Value::StrHost(s.repeat(n as usize)))
+            }
+            Builtin::StrTrimStart => {
+                let s = self.str_content(&recv).unwrap_or_default();
+                Ok(Value::StrHost(s.trim_start().to_string()))
             }
             Builtin::ConsoleLog => {
                 let parts: Vec<String> = args.iter().map(display_host_value).collect();
@@ -9047,48 +9527,47 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
                 Ok(Value::Undefined)
             }
-            Builtin::ErrCause => { Ok(Value::Undefined) }
             Builtin::ArrFlat => {
-                let depth = match args.first() { Some(Value::Number(n)) => if n.is_nan() { 1 } else { *n as i64 }, _ => 1 };
-                fn flat_rec(arr: &[Value], depth: i64, out: &mut Vec<Value>) {
+                let depth = match args.first() {
+                    Some(Value::Number(n)) if n.is_nan() => 1,
+                    Some(Value::Number(n)) => *n as i64,
+                    _ => 1,
+                };
+                fn flat_rec(heap: &crate::gc::Heap, arr: &[Value], depth: i64, out: &mut Vec<Value>) {
                     for item in arr {
-                        if depth > 0 {
-                            if let Value::Obj(_) = item {
-                                // can't access heap here; flatten shallow via marker is complex; keep simple
-                            }
+                        if depth > 0 && heap.as_array(item).is_some() {
+                            let inner = heap.as_array(item).unwrap_or_default();
+                            flat_rec(heap, &inner, depth - 1, out);
+                            continue;
                         }
                         out.push(item.clone());
                     }
                 }
                 let src = self.heap.as_array(&recv).unwrap_or_default();
-                // shallow flatten depth-1 (nested arrays via obj indices hard without heap recursion; do 1 level)
                 let mut out = Vec::new();
-                let _ = depth;
-                for item in &src {
-                    if let Value::Obj(idx) = item {
-                        if let Some(inner) = self.heap.as_array(item) {
-                                out.extend(inner); continue;
-                            }
-                        let _ = idx;
-                    }
-                    out.push(item.clone());
-                }
-                let _ = flat_rec;
+                flat_rec(&self.heap, &src, depth.max(0), &mut out);
                 Ok(self.heap.alloc_arr(out))
             }
             Builtin::ArrFlatMap => {
-                // flatMap: map then flatten one level. Without full callback re-entrancy in this minimal impl, return map.
+                // flatMap: 各要素を callback に通し、1 段だけ平坦化する。
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let src = self.heap.as_array(&recv).unwrap_or_default();
                 let mut out = Vec::new();
                 for (i, item) in src.iter().enumerate() {
-                    let res = if matches!(cb, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
-                        self.sync_call_value(cb.clone(), recv.clone(), vec![item.clone(), Value::Number(i as f64), recv.clone()]).unwrap_or(Value::Undefined)
-                    } else { item.clone() };
-                    if let Value::Obj(_) = res {
-                        if let Some(inner) = self.heap.as_array(&res) { out.extend(inner); continue; }
+                    let res = self.sync_call_value(
+                        cb.clone(),
+                        this_arg.clone(),
+                        vec![item.clone(), Value::Number(i as f64), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
                     }
-                    out.push(res);
+                    if let Some(inner) = self.heap.as_array(&res) {
+                        out.extend(inner);
+                    } else {
+                        out.push(res);
+                    }
                 }
                 Ok(self.heap.alloc_arr(out))
             }
@@ -10615,6 +11094,202 @@ Ok(self.heap.alloc_obj(res_fields))
     }
 }
 
+/// JSON.parse の中間表現。ヒープ確保は Vm 側で行う (パーサ自体は純粋)。
+#[derive(Debug, Clone)]
+enum JsonValue {
+    Null,
+    Bool(bool),
+    Number(f64),
+    String(String),
+    Array(Vec<JsonValue>),
+    Object(Vec<(String, JsonValue)>),
+}
+
+/// JSON テキストの最小再帰下降パーサ (RFC 8259 準拠のサブセット)。
+struct JsonParser {
+    chars: Vec<char>,
+    pos: usize,
+}
+
+impl JsonParser {
+    fn new(s: &str) -> Self {
+        Self { chars: s.chars().collect(), pos: 0 }
+    }
+    fn peek(&self) -> Option<char> {
+        self.chars.get(self.pos).copied()
+    }
+    fn bump(&mut self) -> Option<char> {
+        let c = self.peek()?;
+        self.pos += 1;
+        Some(c)
+    }
+    fn skip_ws(&mut self) {
+        while matches!(self.peek(), Some(' ' | '\t' | '\n' | '\r')) {
+            self.pos += 1;
+        }
+    }
+    fn parse(mut self) -> Result<JsonValue, ()> {
+        self.skip_ws();
+        let v = self.value()?;
+        self.skip_ws();
+        if self.pos != self.chars.len() {
+            return Err(());
+        }
+        Ok(v)
+    }
+    fn value(&mut self) -> Result<JsonValue, ()> {
+        self.skip_ws();
+        match self.peek() {
+            Some('{') => self.object(),
+            Some('[') => self.array(),
+            Some('"') => self.string().map(JsonValue::String),
+            Some('t') => { self.literal("true")?; Ok(JsonValue::Bool(true)) }
+            Some('f') => { self.literal("false")?; Ok(JsonValue::Bool(false)) }
+            Some('n') => { self.literal("null")?; Ok(JsonValue::Null) }
+            Some('-') | Some('0'..='9') => self.number(),
+            _ => Err(()),
+        }
+    }
+    fn literal(&mut self, word: &str) -> Result<(), ()> {
+        for c in word.chars() {
+            if self.bump() != Some(c) {
+                return Err(());
+            }
+        }
+        Ok(())
+    }
+    fn object(&mut self) -> Result<JsonValue, ()> {
+        self.bump(); // '{'
+        let mut entries = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some('}') {
+            self.bump();
+            return Ok(JsonValue::Object(entries));
+        }
+        loop {
+            self.skip_ws();
+            if self.peek() != Some('"') {
+                return Err(());
+            }
+            let key = self.string()?;
+            self.skip_ws();
+            if self.bump() != Some(':') {
+                return Err(());
+            }
+            let val = self.value()?;
+            entries.push((key, val));
+            self.skip_ws();
+            match self.bump() {
+                Some(',') => continue,
+                Some('}') => break,
+                _ => return Err(()),
+            }
+        }
+        Ok(JsonValue::Object(entries))
+    }
+    fn array(&mut self) -> Result<JsonValue, ()> {
+        self.bump(); // '['
+        let mut items = Vec::new();
+        self.skip_ws();
+        if self.peek() == Some(']') {
+            self.bump();
+            return Ok(JsonValue::Array(items));
+        }
+        loop {
+            items.push(self.value()?);
+            self.skip_ws();
+            match self.bump() {
+                Some(',') => continue,
+                Some(']') => break,
+                _ => return Err(()),
+            }
+        }
+        Ok(JsonValue::Array(items))
+    }
+    fn string(&mut self) -> Result<String, ()> {
+        if self.bump() != Some('"') {
+            return Err(());
+        }
+        let mut out = String::new();
+        loop {
+            match self.bump() {
+                Some('"') => return Ok(out),
+                Some('\\') => {
+                    let esc = self.bump().ok_or(())?;
+                    match esc {
+                        '"' => out.push('"'),
+                        '\\' => out.push('\\'),
+                        '/' => out.push('/'),
+                        'b' => out.push('\u{0008}'),
+                        'f' => out.push('\u{000C}'),
+                        'n' => out.push('\n'),
+                        'r' => out.push('\r'),
+                        't' => out.push('\t'),
+                        'u' => {
+                            let hi = self.hex4()?;
+                            let cp = if (0xD800..=0xDBFF).contains(&hi)
+                                && self.peek() == Some('\\')
+                                && self.chars.get(self.pos + 1) == Some(&'u')
+                            {
+                                self.pos += 2;
+                                let lo = self.hex4()?;
+                                if (0xDC00..=0xDFFF).contains(&lo) {
+                                    0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+                                } else {
+                                    0xFFFD
+                                }
+                            } else {
+                                hi
+                            };
+                            out.push(char::from_u32(cp).unwrap_or('\u{FFFD}'));
+                        }
+                        _ => return Err(()),
+                    }
+                }
+                Some(c) if c >= '\u{0020}' => out.push(c),
+                _ => return Err(()),
+            }
+        }
+    }
+    fn hex4(&mut self) -> Result<u32, ()> {
+        let mut n = 0u32;
+        for _ in 0..4 {
+            let c = self.bump().ok_or(())?;
+            let d = c.to_digit(16).ok_or(())?;
+            n = n * 16 + d;
+        }
+        Ok(n)
+    }
+    fn number(&mut self) -> Result<JsonValue, ()> {
+        let start = self.pos;
+        if self.peek() == Some('-') {
+            self.pos += 1;
+        }
+        match self.peek() {
+            Some('0') => { self.pos += 1; }
+            Some('1'..='9') => {
+                self.pos += 1;
+                while matches!(self.peek(), Some('0'..='9')) { self.pos += 1; }
+            }
+            _ => return Err(()),
+        }
+        if self.peek() == Some('.') {
+            self.pos += 1;
+            if !matches!(self.peek(), Some('0'..='9')) { return Err(()); }
+            while matches!(self.peek(), Some('0'..='9')) { self.pos += 1; }
+        }
+        if matches!(self.peek(), Some('e' | 'E')) {
+            self.pos += 1;
+            if matches!(self.peek(), Some('+' | '-')) { self.pos += 1; }
+            if !matches!(self.peek(), Some('0'..='9')) { return Err(()); }
+            while matches!(self.peek(), Some('0'..='9')) { self.pos += 1; }
+        }
+        let text: String = self.chars[start..self.pos].iter().collect();
+        let n = text.parse::<f64>().map_err(|_| ())?;
+        Ok(JsonValue::Number(n))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -10872,6 +11547,158 @@ mod tests {
         )
         .unwrap();
         assert_eq!(vm.host.lines, vec!["30", "10", "c", "true", "false", "42", "agg", "2", "c"]);
+    }
+
+    #[test]
+    fn json_parse_and_stringify() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "var o = JSON.parse('{\"a\":1,\"b\":[2,3],\"c\":{\"d\":true},\"e\":null}');",
+            "console.log(o.a, o.b[1], o.c.d, o.e);",
+            "console.log(JSON.parse('\"a\\\\nb\\\\u0041\"'));",
+            "console.log(JSON.parse('-12.5e2') + 1);",
+            "console.log(JSON.parse('{\"x\":[1,2,3]}').x.length);",
+            "console.log(JSON.stringify([1,'a\\nb',true,null,undefined]));",
+            "console.log(JSON.stringify({a:1,b:{c:2},d:[3]}));",
+            "console.log(typeof JSON.stringify(undefined), typeof JSON.stringify(function(){}));",
+            "console.log(JSON.stringify([NaN, Infinity]));",
+            "console.log(JSON.stringify(JSON.parse('{\"x\":[1,2,3]}')));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "1 3 true null",
+                "a\nbA",
+                "-1249",
+                "3",
+                "[1,\"a\\nb\",true,null,null]",
+                "{\"a\":1,\"b\":{\"c\":2},\"d\":[3]}",
+                "undefined undefined",
+                "[null,null]",
+                "{\"x\":[1,2,3]}",
+            ]
+        );
+    }
+
+    #[test]
+    fn json_parse_rejects_invalid_text() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "try { JSON.parse('{bad}'); } catch (e) { console.log(e.name); } \
+             try { JSON.parse('1 2'); } catch (e) { console.log(e.name); } \
+             try { JSON.parse('[1,]'); } catch (e) { console.log(e.name); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["SyntaxError", "SyntaxError", "SyntaxError"]);
+    }
+
+    #[test]
+    fn json_stringify_circular_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("var o = {}; o.self = o; try { JSON.stringify(o); } catch (e) { console.log(e.name); }")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError"]);
+    }
+
+    #[test]
+    fn global_this_exposes_builtins() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log(globalThis === this); \
+             console.log(typeof globalThis.Object, typeof globalThis.Array, typeof globalThis.JSON); \
+             console.log(Object.hasOwn(globalThis, 'Object'));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true", "object object object", "false"]);
+    }
+
+    #[test]
+    fn error_cause_is_actually_stored() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var cause = {code: 42}; \
+             var e = new Error('boom', {cause: cause}); \
+             console.log(e.cause.code, e.cause === cause, e.message); \
+             var t = TypeError('t', {cause: 'why'}); \
+             console.log(t.cause, t.name); \
+             var ae = new AggregateError([1,2], 'agg', {cause: 9}); \
+             console.log(ae.cause, ae.errors.length);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["42 true boom", "why TypeError", "9 2"]);
+    }
+
+    #[test]
+    fn object_entries_and_has_own() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var en = Object.entries({a:1,b:2}); \
+             console.log(en.length, en[0][0], en[0][1], en[1][1]); \
+             var s = Symbol('s'); var o = {}; o[s] = 1; \
+             console.log(Object.hasOwn(o, s), Object.hasOwn(o, Symbol('s'))); \
+             console.log(Object.hasOwn('ab', 1), Object.hasOwn('ab', 5)); \
+             try { Object.hasOwn(null, 'x'); } catch (e) { console.log(e.name); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["2 a 1 2", "true false", "true false", "TypeError"]);
+    }
+
+    #[test]
+    fn es2022_array_callback_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var a = [1,2,3,4]; \
+             console.log(a.find(function(x){return x>2;})); \
+             console.log(a.findLast(function(x){return x<4;})); \
+             console.log(a.map(function(x){return x*2;}).join(',')); \
+             console.log(a.filter(function(x){return x%2===0;}).join(',')); \
+             var n=0; a.forEach(function(){n+=1;}); console.log(n); \
+             console.log(a.some(function(x){return x===3;}), a.every(function(x){return x>0;})); \
+             console.log(a.slice(1,3).join(',')); \
+             console.log(JSON.stringify([1,[2,[3]]].flat(2))); \
+             console.log(JSON.stringify([1,[2,[3]]].flat(1))); \
+             console.log(JSON.stringify([1,2].flatMap(function(x){return [x,x];})));",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["3", "3", "2,4,6,8", "2,4", "4", "true true", "2,3", "[1,2,3]", "[1,2,[3]]", "[1,1,2,2]"]
+        );
+    }
+
+    #[test]
+    fn es2022_string_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log('a b a'.replaceAll('a','X')); \
+             console.log('abc'.startsWith('a'), 'abc'.endsWith('c')); \
+             console.log('5'.padStart(3,'0'), '5'.padEnd(3,'0')); \
+             console.log('ab'.repeat(3)); \
+             console.log('  a '.trimStart() + '!'); \
+             console.log(typeof 'abc'.at(9), 'abc'.at(-1));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["X b X", "true true", "005 500", "ababab", "a !", "undefined c"]);
+    }
+
+    #[test]
+    fn structured_clone_deep_and_cycles() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var o = {a:1, nested:{b:2}}; var c = structuredClone(o); \
+             c.a = 7; c.nested.b = 99; console.log(o.a, o.nested.b, c.a, c.nested.b); \
+             var cyc = {}; cyc.self = cyc; var cl = structuredClone(cyc); console.log(cl.self === cl, cl.self === cyc); \
+             var arr = [1, {y:2}]; var ca = structuredClone(arr); ca[1].y = 8; console.log(arr[1].y, ca[1].y); \
+             try { structuredClone(function(){}); } catch (e) { console.log(e.name); } \
+             try { structuredClone(new TypeError('x')); } catch (e) { console.log(e.name); }",
+        )
+        .unwrap();
+        // the clone keeps its own cycle, independent of the original
+        assert_eq!(
+            vm.host.lines,
+            vec!["1 2 7 99", "true false", "2 8", "DataCloneError", "DataCloneError"]
+        );
     }
 
     #[test]
@@ -11952,7 +12779,8 @@ mod tests {
     }
 
     #[test]
-    fn gc_auto_triggers_and_dead_objects_collected() {        let mut vm = Vm::new(RecordHost::new());
+    fn gc_auto_triggers_and_dead_objects_collected() {
+        let mut vm = Vm::new(RecordHost::new());
         // 400回の f(i) 呼び出しで各回オブジェクトを作る。GCは自動で走り、
         // 不要なオブジェクトは回収される (ルートに残らないため)。
         vm.run_source(
@@ -11964,6 +12792,7 @@ mod tests {
         // 400個作ったオブジェクトが回収され、生き残りは組込み
         // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
         // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。         // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
+        // (prototype 表・Error 系コンストラクタ・JSON 等) を含めて少数のはず。
         assert!(live < 130, "too many live objects: {live}");
     }
 
