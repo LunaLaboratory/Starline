@@ -1,5 +1,3 @@
-# hikari (v1)
-
 Starail runtime の Promise / async-await 実装担当 (2026/11/29〜)。
 作業領域: worktree `promise` / ブランチ `promise`。
 crate: `dev/bang-runtime/crates/starail-engine`。

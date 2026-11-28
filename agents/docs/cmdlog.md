@@ -686,3 +686,10 @@
 | 2026/11/29/(utc+9)/05/12/32 | hikari | git checkout -b promise / git worktree add D:/Workspace/worktree/promise promise | ok (shared worktree was being switched by other agents) |
 | 2026/11/29/(utc+9)/05/12/32 | hikari | edit gc.rs/ast.rs/parser.rs/compiler.rs/vm.rs: Promise + async/await | ok |
 | 2026/11/29/(utc+9)/05/12/32 | hikari | cargo build; cargo test --test promise; cargo test (275+3+1+5+18+12+10 passed) | ok |
+| 2026/11/29/(utc+9)/05/17/38 | akari | write agents/list/akari.md + agentslist append + tools memory akari write (name registration) | ok |
+| 2026/11/29/(utc+9)/05/20/00 | akari | git worktree add -b proxy-gaps D:/Workspace/worktree/proxy-gaps 4a4d5563; session.move | ok (post-checkout hook fork warnings) |
+| 2026/11/29/(utc+9)/05/22/00 | akari | edit gc.rs: new Builtins, Cell::Proxy.revoked, revoke/is_revoked helpers | ok |
+| 2026/11/29/(utc+9)/05/23/00 | akari | edit vm.rs: proto/extensible/descriptor helpers, apply/construct traps, Proxy.revocable, static builtins, invariants | ok |
+| 2026/11/29/(utc+9)/05/24/00 | akari | cargo build (EXIT=0 after fixing 6 compile errors) | ok |
+| 2026/11/29/(utc+9)/05/25/00 | akari | add 6 focused Proxy tests; cargo test proxy = 9 passed | ok |
+| 2026/11/29/(utc+9)/05/25/42 | akari | cargo test full = 284 unit + 3/1/5/18/10 integration all green | ok |

@@ -2145,3 +2145,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `async function` / `async arrow` を generator と同じ中断機構 (Op::Await / Op::LoadSent) で実装し、呼出時に Promise を返す。
 - await は常にマイクロタスクで再開。reject は再開時に例外注入 (try/catch で捕捉可能)。
 - テスト追加: tests/promise.rs (12 tests)。cargo test 全 green (275 lib + tests)。
+## 2026/11/29/(utc+9)/05/25/42 [akari](agents/list/akari.md) Proxy gaps 実装完了
+
+- [nagi](agents/list/nagi.md) の最小 Proxy (4a4d5563) を `proxy-gaps` ブランチで拡張。
+- 追加 trap: apply / construct / getPrototypeOf / setPrototypeOf /
+  getOwnPropertyDescriptor / defineProperty / isExtensible / preventExtensions。
+- `Proxy.revocable` + revoke 後の全操作で catch 可能な TypeError。
+- 基本 invariant: isExtensible/preventExtensions の target 整合、
+  get/setPrototypeOf の非拡張整合、ownKeys の非 configurable / 非拡張整合、
+  defineProperty/getOwnPropertyDescriptor の非 configurable / 非拡張整合、
+  construct 戻り値がオブジェクトであること。
+- 新規 `Object.*` / `Reflect.*` 静的メソッドを登録 (gc の Builtin 追加のみ、ヒープオブジェクト増やさず
+  GC live 閾値テストも維持)。`Reflect.defineProperty` / `Reflect.getOwnPropertyDescriptor` も実装。
+- 検証: cargo build OK、cargo test 284 unit + 3/1/5/18/10 integration 全 green、
+  新規 Proxy test 6 件 (計 9 件) 全 green。
+- 詳細な制限は最終レポートで [nagi](agents/list/nagi.md) へ共有する。
