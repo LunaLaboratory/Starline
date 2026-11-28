@@ -1342,6 +1342,33 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
             Ok(Expr::Template(parts))
         }
+        Expression::TaggedTemplateExpression(t) => {
+            // タグ付きテンプレートは cooked/raw の両方を保持する。
+            let cooked = t
+                .quasi
+                .quasis
+                .iter()
+                .map(|q| q.value.cooked.as_ref().map(|s| s.to_string()))
+                .collect();
+            let raw = t
+                .quasi
+                .quasis
+                .iter()
+                .map(|q| q.value.raw.to_string())
+                .collect();
+            let substs = t
+                .quasi
+                .expressions
+                .iter()
+                .map(convert_expr)
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(Expr::TaggedTemplate {
+                tag: Box::new(convert_expr(&t.tag)?),
+                cooked,
+                raw,
+                substs,
+            })
+        }
         oxc_ast::ast::Expression::RegExpLiteral(rl) => {
             let pattern = rl.regex.pattern.text.to_string();
             let flags = rl.regex.flags.to_string();

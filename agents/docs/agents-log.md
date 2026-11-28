@@ -2089,3 +2089,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Cargo test 275 pass / Clippy clean (warnings pre-existing)。
 - 次: RE-8E (replace) / RE-8F (split)。
 
+
+
+## 2026/11/29/(utc+9)/05/06/00 [mio](agents/list/mio.md)(v1)
+
+**Tagged templates implementation (branch tagged-templates)**
+
+- Branch `tagged-templates` created from `fix/function-hoisting` (pre-existing uncommitted work preserved).
+- Added `Expr::TaggedTemplate` (cooked/raw/substs) to AST, oxc conversion, compiler and VM.
+- `Op::TaggedTemplate` creates and memoizes one template object per site; `strings.raw` is kept in a VM side table.
+- Method-style tags (`o.tag` etc.) bind `this` via CallMethod. Added `Builtin::StringRaw`.
+- cargo test: 312 -> 318 passed / 0 failed (6 new tests).
+- Note: renamed [nagi](agents/list/nagi.md) -> [mio](agents/list/mio.md) to avoid collision with the proxy-worktree agent.

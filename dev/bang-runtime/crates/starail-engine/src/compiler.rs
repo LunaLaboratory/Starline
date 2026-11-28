@@ -376,6 +376,10 @@ fn contains_closure_or_eval_expr(e: &Expr) -> bool {
             crate::ast::TemplatePart::Expr(e) => contains_closure_or_eval_expr(e),
             _ => false,
         }),
+        Expr::TaggedTemplate { tag, substs, .. } => {
+            contains_closure_or_eval_expr(tag)
+                || substs.iter().any(|e| contains_closure_or_eval_expr(e))
+        }
         Expr::Yield { value, .. } => value.as_ref().map_or(true, |e| contains_closure_or_eval_expr(e)),
         _ => false,
     }
@@ -383,6 +387,8 @@ fn contains_closure_or_eval_expr(e: &Expr) -> bool {
 
 thread_local! {
     static ENCLOSING_STRICT: std::cell::Cell<bool> = std::cell::Cell::new(false);
+    /// タグ付きテンプレートのサイト ID (template object の同一性確保用)。
+    static NEXT_TEMPLATE_SITE: std::cell::Cell<usize> = std::cell::Cell::new(0);
 }
 
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
@@ -2985,6 +2991,49 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             ops.push(Op::Concat(parts.len()));
+        }
+        Expr::TaggedTemplate { tag, cooked, raw, substs } => {
+            // 評価順: tag → template object → ${...} → 呼出。
+            // template object はサイトごとに 1 つに統一される (仕様の同一性要件)。
+            // メソッド形式のタグ (`o.tag` 等) は receiver を this に束縛する。
+            let is_method = match tag.as_ref() {
+                Expr::Member { object, property } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    ops.push(Op::GetMethod(property.clone()));
+                    true
+                }
+                Expr::Index { object, index } => {
+                    compile_expr(object, ops, loop_ctx)?;
+                    compile_expr(index, ops, loop_ctx)?;
+                    ops.push(Op::ToPropertyKey);
+                    ops.push(Op::GetMethodIndex);
+                    true
+                }
+                other => {
+                    compile_expr(other, ops, loop_ctx)?;
+                    false
+                }
+            };
+            let site_id = NEXT_TEMPLATE_SITE.with(|c| {
+                let id = c.get();
+                c.set(id + 1);
+                id
+            });
+            ops.push(Op::TaggedTemplate {
+                site_id,
+                cooked: cooked.clone(),
+                raw: raw.clone(),
+            });
+            for e in substs {
+                compile_expr(e, ops, loop_ctx)?;
+            }
+            // 第 1 引数 = strings 配列、続けて ${...} の値。
+            let nargs = substs.len() + 1;
+            if is_method {
+                ops.push(Op::CallMethod(nargs));
+            } else {
+                ops.push(Op::Call(nargs));
+            }
         }
     }
     Ok(())
