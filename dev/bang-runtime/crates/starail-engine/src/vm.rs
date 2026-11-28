@@ -820,7 +820,9 @@ impl<H: Host> Vm<H> {
         for (i, name) in wk_prop_names.iter().enumerate() {
             symbol_obj.insert(name.to_string(), Value::Symbol(i as u32));
         }
-symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
+symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
+        symbol_obj.insert("keyFor".to_string(), Value::Builtin(Builtin::SymbolKeyFor));
+        symbol_obj.insert("__call".to_string(), Value::Builtin(Builtin::SymbolCtor));
         let symbol_obj = self.heap.alloc_obj(symbol_obj);
         self.globals.borrow_mut().bindings.insert("Symbol".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_obj), mutable: true });
 
@@ -4100,6 +4102,27 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         }
         if let Some(v) = self.global_builtin(b, &args)? {
             self.stack.push(v);
+            return Ok(true);
+        }
+        if b == Builtin::SymbolFor {
+            let key = args.first().map(|x| self.to_js_string(x).unwrap_or_default()).unwrap_or_default();
+            if let Some(existing) = self.symbol_registry.get(&key).copied() {
+                self.stack.push(Value::Symbol(existing));
+                return Ok(true);
+            }
+            let id = self.alloc_symbol(Some(key.clone()));
+            self.symbol_registry.insert(key, id);
+            self.stack.push(Value::Symbol(id));
+            return Ok(true);
+        }
+        if b == Builtin::SymbolKeyFor {
+            let sym = args.first().cloned().unwrap_or(Value::Undefined);
+            if let Value::Symbol(id) = sym {
+                for (k, v) in &self.symbol_registry {
+                    if *v == id { self.stack.push(Value::StrHost(k.clone())); return Ok(true); }
+                }
+            }
+            self.stack.push(Value::Undefined);
             return Ok(true);
         }
         let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
