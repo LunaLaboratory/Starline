@@ -77,6 +77,14 @@ pub enum Builtin {
     StrIndexOf,
     StrSlice,
     StrCharAt,
+    /// `String.prototype.charCodeAt` (UTF-16 コードユニット値)。
+    StrCharCodeAt,
+    /// `String.prototype.codePointAt` (Unicode コードポイント値)。
+    StrCodePointAt,
+    /// `String.prototype.substring` (UTF-16 インデックス)。
+    StrSubstring,
+    /// `String.prototype.substr` (UTF-16 インデックス)。
+    StrSubstr,
     StrIncludes,
     StrTrim,
     StrSplit,
@@ -170,6 +178,10 @@ impl Builtin {
             | Builtin::StrIndexOf
             | Builtin::StrSlice
             | Builtin::StrCharAt
+            | Builtin::StrCharCodeAt
+            | Builtin::StrCodePointAt
+            | Builtin::StrSubstring
+            | Builtin::StrSubstr
             | Builtin::StrIncludes
             | Builtin::StrTrim
             | Builtin::StrSplit
@@ -232,6 +244,10 @@ impl Builtin {
             Builtin::StrIndexOf => "indexOf",
             Builtin::StrSlice => "slice",
             Builtin::StrCharAt => "charAt",
+            Builtin::StrCharCodeAt => "charCodeAt",
+            Builtin::StrCodePointAt => "codePointAt",
+            Builtin::StrSubstring => "substring",
+            Builtin::StrSubstr => "substr",
             Builtin::StrIncludes => "includes",
             Builtin::StrTrim => "trim",
             Builtin::StrSplit => "split",
