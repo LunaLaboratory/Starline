@@ -57,7 +57,6 @@ pub enum Builtin {
     ArrAt,
     ArrFlat,
     ArrFlatMap,
-    ErrCause,
     SymbolFor,
     SymbolKeyFor,
     RegExpCtor,
@@ -162,6 +161,27 @@ pub enum Builtin {
     FuncCall,
     FuncApply,
     ThrowTypeError,
+    /// `JSON.parse(text)` / `JSON.stringify(value, replacer, space)`。
+    JsonParse,
+    JsonStringify,
+    /// グローバル `structuredClone(value)` (JSON互換値の最小ディープクローン)。
+    StructuredClone,
+    /// Array のコールバック系メソッド (ES2022 で頻出するもの)。
+    ArrFind,
+    ArrFindLast,
+    ArrMap,
+    ArrFilter,
+    ArrForEach,
+    ArrSlice,
+    ArrSome,
+    ArrEvery,
+    /// String の頻出メソッド。
+    StrStartsWith,
+    StrEndsWith,
+    StrPadStart,
+    StrPadEnd,
+    StrRepeat,
+    StrTrimStart,
 }
 
 impl Builtin {
@@ -234,6 +254,22 @@ impl Builtin {
     Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
+            Builtin::JsonParse | Builtin::JsonStringify => "json",
+            Builtin::StructuredClone => "global",
+            Builtin::ArrFind
+            | Builtin::ArrFindLast
+            | Builtin::ArrMap
+            | Builtin::ArrFilter
+            | Builtin::ArrForEach
+            | Builtin::ArrSlice
+            | Builtin::ArrSome
+            | Builtin::ArrEvery => "array",
+            Builtin::StrStartsWith
+            | Builtin::StrEndsWith
+            | Builtin::StrPadStart
+            | Builtin::StrPadEnd
+            | Builtin::StrRepeat
+            | Builtin::StrTrimStart => "string",
             _ => "math",
         }
     }
@@ -266,7 +302,6 @@ impl Builtin {
     Builtin::ArrAt => "at",
     Builtin::ArrFlat => "flat",
     Builtin::ArrFlatMap => "flatMap",
-    Builtin::ErrCause => "cause",
     Builtin::SymbolFor => "for",
     Builtin::SymbolKeyFor => "keyFor",
             Builtin::StrReplace => "replace",
@@ -337,6 +372,23 @@ impl Builtin {
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
+            Builtin::JsonParse => "parse",
+            Builtin::JsonStringify => "stringify",
+            Builtin::StructuredClone => "structuredClone",
+            Builtin::ArrFind => "find",
+            Builtin::ArrFindLast => "findLast",
+            Builtin::ArrMap => "map",
+            Builtin::ArrFilter => "filter",
+            Builtin::ArrForEach => "forEach",
+            Builtin::ArrSlice => "slice",
+            Builtin::ArrSome => "some",
+            Builtin::ArrEvery => "every",
+            Builtin::StrStartsWith => "startsWith",
+            Builtin::StrEndsWith => "endsWith",
+            Builtin::StrPadStart => "padStart",
+            Builtin::StrPadEnd => "padEnd",
+            Builtin::StrRepeat => "repeat",
+            Builtin::StrTrimStart => "trimStart",
         }
     }
 }
