@@ -58,6 +58,8 @@ pub enum Builtin {
     StrSearch,
     StrReplace,
     StrReplaceAll,
+    /// `String.raw` (タグ付きテンプレート用の生文字列連結)。
+    StringRaw,
     ArrAt,
     ArrFlat,
     ArrFlatMap,
@@ -222,7 +224,7 @@ impl Builtin {
             | Builtin::ObjectGetOwnPropertyDescriptor
             | Builtin::ObjectHasOwn => "object",
             Builtin::ErrorCtor => "error",
-            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor | Builtin::BigIntCtor => "global",
+            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor | Builtin::BigIntCtor | Builtin::StringRaw => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
             Builtin::ThrowTypeError => "function",
             Builtin::RegExpCtor => "RegExp",
@@ -269,6 +271,7 @@ impl Builtin {
             Builtin::StrSearch => "search",
             Builtin::StrReplace => "replace",
     Builtin::StrReplaceAll => "replaceAll",
+    Builtin::StringRaw => "raw",
     Builtin::ArrAt => "at",
     Builtin::ArrFlat => "flat",
     Builtin::ArrFlatMap => "flatMap",

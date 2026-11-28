@@ -206,6 +206,14 @@ pub enum Op {
     NewObject(usize),
     /// 文字列連結: 直近 n 個の値を連結する。
     Concat(usize),
+    /// タグ付きテンプレートの strings 配列を作る: [] -> [array]。
+    /// site_id ごとに同一オブジェクトを返す (template object の同一性)。
+    /// `.raw` はテンプレート生文字列の配列 (別途保持)。
+    TaggedTemplate {
+        site_id: usize,
+        cooked: Vec<Option<String>>,
+        raw: Vec<String>,
+    },
     Not,
     Neg,
     Typeof,
@@ -655,6 +663,10 @@ pub struct Vm<H: Host> {
     proto_table: std::collections::HashMap<u32, Option<u32>>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
+    /// タグ付きテンプレートのサイト ID -> template object (strings 配列)。
+    template_objects: HashMap<usize, Value>,
+    /// strings 配列 (heap idx) -> `.raw` 配列。
+    template_raw: HashMap<u32, Value>,
     stack: Vec<Value>,
     frames: Vec<Frame>,
     /// for-in / for-of の反復子スタック。
@@ -723,6 +735,8 @@ impl<H: Host> Vm<H> {
             reg_exp_meta: std::collections::HashMap::new(),
             
             reg_exp_indices_groups: std::collections::HashMap::new(),
+            template_objects: HashMap::new(),
+            template_raw: HashMap::new(),
             stack: Vec::new(),
             frames: Vec::new(),
             forin: Vec::new(),
@@ -1007,6 +1021,12 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             ctor.insert("__call".to_string(), Value::Builtin(call));
             let ctor = self.heap.alloc_obj(ctor);
             self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
+        }
+        // String.raw: タグ付きテンプレートの生文字列を連結する。
+        if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("String").cloned() {
+            if let Some(fields) = self.heap.cell_mut_obj(i) {
+                fields.insert("raw".to_string(), Value::Builtin(Builtin::StringRaw));
+            }
         }
         // Number の静的プロパティ (Test262 で参照される代表値)。
         if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("Number").cloned() {
@@ -2150,6 +2170,33 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     let v = self.heap.alloc_str(&s);
                     self.stack.push(v);
                 }
+                Op::TaggedTemplate { site_id, cooked, raw } => {
+                    // 同一サイトは同一の template object を返す。
+                    let arr = match self.template_objects.get(&site_id).cloned() {
+                        Some(v) => v,
+                        None => {
+                            let cooked_vals: Vec<Value> = cooked
+                                .into_iter()
+                                .map(|s| match s {
+                                    Some(s) => self.heap.alloc_str(&s),
+                                    None => Value::Undefined,
+                                })
+                                .collect();
+                            let raw_vals: Vec<Value> = raw
+                                .into_iter()
+                                .map(|s| self.heap.alloc_str(&s))
+                                .collect();
+                            let arr = self.heap.alloc_arr(cooked_vals);
+                            let raw_arr = self.heap.alloc_arr(raw_vals);
+                            if let Value::Arr(i) = arr {
+                                self.template_raw.insert(i, raw_arr);
+                            }
+                            self.template_objects.insert(site_id, arr.clone());
+                            arr
+                        }
+                    };
+                    self.stack.push(arr);
+                }
                 Op::Not => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     self.stack.push(Value::Bool(!self.truthy(&v)));
@@ -3051,6 +3098,14 @@ let name = match key {
                 return Ok(Value::Undefined);
             }
             Value::Arr(_) => {
+                // タグ付きテンプレートの strings 配列は `.raw` を持つ。
+                if name == "raw" {
+                    if let Value::Arr(i) = obj {
+                        if let Some(v) = self.template_raw.get(i).cloned() {
+                            return Ok(v);
+                        }
+                    }
+                }
                 if name == "length" {
                     return Ok(Value::Number(
                         self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0) as f64,
@@ -4165,6 +4220,25 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         }
         if let Some(v) = self.global_builtin(b, &args)? {
             self.stack.push(v);
+            return Ok(true);
+        }
+        if b == Builtin::StringRaw {
+            // 第 1 引数は strings 配列。`.raw` の生文字列と残りの引数を交互に連結する。
+            let strings = args.first().cloned().unwrap_or(Value::Undefined);
+            let raw = if matches!(strings, Value::Undefined | Value::Null) {
+                Value::Undefined
+            } else {
+                self.get_member(&strings, &Value::StrHost("raw".to_string()))?
+            };
+            let items = self.heap.as_array(&raw).unwrap_or_default();
+            let mut out = String::new();
+            for (i, part) in items.iter().enumerate() {
+                out.push_str(&self.to_js_string(part)?);
+                if let Some(v) = args.get(i + 1) {
+                    out.push_str(&self.to_js_string(v)?);
+                }
+            }
+            self.stack.push(Value::StrHost(out));
             return Ok(true);
         }
         if b == Builtin::SymbolFor {
@@ -9156,6 +9230,63 @@ mod tests {
         let mut vm = Vm::new(RecordHost::new());
         vm.run_source("let s = `${2.50}`; console.log(s);").unwrap();
         assert_eq!(vm.host.lines, vec!["2.5"]);
+    }
+
+    #[test]
+    fn tagged_template_basic() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function tag(s, v) { return s[0] + v + s[1]; } console.log(tag`a${'X'}b`);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["aXb"]);
+    }
+
+    #[test]
+    fn tagged_template_args_and_raw() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function tag(s, a, b) { console.log(s.length); console.log(s.raw.length); console.log(a); console.log(b); } tag`a${1}b${2}c`;",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["3", "3", "1", "2"]);
+    }
+
+    #[test]
+    fn tagged_template_cooked_vs_raw() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function tag(s) { console.log(s[0] === 'a\\tb'); console.log(s.raw[0] === 'a\\\\tb'); } tag`a\\tb`;",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true", "true"]);
+    }
+
+    #[test]
+    fn tagged_template_object_identity() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "function tag(s) { return s; } function f() { return tag`x`; } console.log(f() === f());",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn tagged_template_member_tag_binds_this() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = { p: 'P', tag(s, v) { return this.p + s[0] + v; } }; console.log(o.tag`a${'X'}`);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["PaX"]);
+    }
+
+    #[test]
+    fn string_raw_tagged_template() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("console.log(String.raw`a\\nb${'X'}c`);").unwrap();
+        assert_eq!(vm.host.lines, vec!["a\\nbXc"]);
     }
 
     #[test]

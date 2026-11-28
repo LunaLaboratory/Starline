@@ -279,6 +279,15 @@ pub enum Expr {
     Object(Vec<ObjectProp>),
     /// テンプレートリテラル `` `a${x}b` ``
     Template(Vec<TemplatePart>),
+    /// タグ付きテンプレート `` tag`a${x}b` ``。
+    /// `cooked` は quasi の cooks 値 (不正エスケープなら None)、
+    /// `raw` は生文字列、`substs` は `${...}` の式。
+    TaggedTemplate {
+        tag: Box<Expr>,
+        cooked: Vec<Option<String>>,
+        raw: Vec<String>,
+        substs: Vec<Expr>,
+    },
     /// インクリメント/デクリメント。prefix なら加算後の値、postfix なら加算前の値を返す。
     Update {
         target: AssignTarget,
