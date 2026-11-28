@@ -612,6 +612,7 @@ pub struct Vm<H: Host> {
     reg_exp_data: std::collections::HashMap<u32, regress::Regex>,
     symbols: Vec<Option<crate::gc::SymbolData>>,
     next_symbol_id: u32,
+    symbol_registry: std::collections::BTreeMap<String, u32>,
     reg_exp_meta: std::collections::HashMap<u32, (String, String)>,
     proto_table: std::collections::HashMap<u32, Option<u32>>,
     regexp_prototype: Option<u32>,
@@ -678,6 +679,7 @@ impl<H: Host> Vm<H> {
             reg_exp_data: std::collections::HashMap::new(),
             symbols: Vec::new(),
             next_symbol_id: 100,
+            symbol_registry: std::collections::BTreeMap::new(),
             proto_table: std::collections::HashMap::new(),
             regexp_prototype: None,
             reg_exp_meta: std::collections::HashMap::new(),
@@ -3493,6 +3495,16 @@ let name = match &key {
     if n >= 4294967295 { return None; }
     Some(n)
 }
+
+    fn alloc_symbol(&mut self, description: Option<String>) -> u32 {
+        let id = self.next_symbol_id;
+        self.next_symbol_id += 1;
+        if self.symbols.len() <= id as usize {
+            self.symbols.resize(id as usize + 1, Some(crate::gc::SymbolData { description: None, is_well_known: false }));
+        }
+        let _ = description;
+        id
+    }
 
 fn ordered_string_keys(keys: &[String], order: &[crate::gc::ObjKey]) -> Vec<String> {
     let mut indices: Vec<u64> = Vec::new();
@@ -6870,6 +6882,26 @@ Ok(self.heap.alloc_obj(res_fields))
                 }
             }
 
+            Builtin::SymbolFor => {
+                let key = args.first().map(|x| self.to_js_string(x).unwrap_or_default()).unwrap_or_default();
+                // global symbol registry
+                if let Some(existing) = self.symbol_registry.get(&key).copied() {
+                    Ok(Value::Symbol(existing))
+                } else {
+                    let id = self.alloc_symbol(Some(key.clone()));
+                    self.symbol_registry.insert(key, id);
+                    Ok(Value::Symbol(id))
+                }
+            }
+            Builtin::SymbolKeyFor => {
+                let sym = args.first().cloned().unwrap_or(Value::Undefined);
+                if let Value::Symbol(id) = sym {
+                    for (k, v) in &self.symbol_registry {
+                        if *v == id { return Ok(Value::StrHost(k.clone())); }
+                    }
+                }
+                Ok(Value::Undefined)
+            }
             Builtin::ErrCause => { Ok(Value::Undefined) }
             Builtin::ArrFlat => {
                 let depth = match args.first() { Some(Value::Number(n)) => if n.is_nan() { 1 } else { *n as i64 }, _ => 1 };
