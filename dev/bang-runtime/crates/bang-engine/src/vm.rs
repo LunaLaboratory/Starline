@@ -3441,7 +3441,35 @@ let name = match &key {
     }
 
     /// for-in で列挙するキー (整数昇順 → 文字列挿入順)。
-    fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
+    fn is_array_index_key(s: &str) -> Option<u64> {
+    if s.is_empty() { return None; }
+    if s.len() > 10 { return None; }
+    if s.len() > 1 && s.starts_with('0') { return None; }
+    if !s.chars().all(|c| c.is_ascii_digit()) { return None; }
+    let n: u64 = s.parse().ok()?;
+    if n >= 4294967295 { return None; }
+    Some(n)
+}
+
+fn ordered_string_keys(keys: &[String]) -> Vec<String> {
+    let mut indices: Vec<u64> = Vec::new();
+    let mut others: Vec<String> = Vec::new();
+    for k in keys {
+        if k.starts_with("__") { continue; }
+        if let Some(idx) = Self::is_array_index_key(k) {
+            if !indices.contains(&idx) { indices.push(idx); }
+        } else {
+            others.push(k.clone());
+        }
+    }
+    indices.sort_unstable();
+    let mut result: Vec<String> = indices.iter().map(|n| n.to_string()).collect();
+    // others keep incoming order (BTreeMap -> lexicographic; insertion order tracked separately when available)
+    result.extend(others);
+    result
+}
+
+fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         match obj {
             Value::Obj(_) => {
                 let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
@@ -5310,12 +5338,14 @@ let name = match &key {
             Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
                 // 列挙可能の区別はしていない (keys == getOwnPropertyNames)。
                 let target = args.first().ok_or("Object.keys の引数不足")?;
-                let names = self
+                let raw_keys: Vec<String> = self
                     .heap
                     .get_obj(target)
-                    .ok_or("Object.keys はオブジェクトが必要")?
+                    .ok_or("Object.keys の引数不正")?
                     .keys()
-                    .cloned();
+                    .cloned()
+                    .collect();
+                let names = Self::ordered_string_keys(&raw_keys);
                 let items: Vec<Value> = names
                     .into_iter()
                     .map(|k| Value::StrHost(k))
