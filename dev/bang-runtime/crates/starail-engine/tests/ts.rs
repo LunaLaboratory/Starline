@@ -1,5 +1,5 @@
 // TypeScript: 型消去して Bang内部AST へ落ちることを確認する。
-use bang_engine::capi::run_source_ts_stdhost;
+use starail_engine::capi::run_source_ts_stdhost;
 
 fn run(src: &str) {
     if let Err(e) = run_source_ts_stdhost(src) {

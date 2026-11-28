@@ -19,12 +19,12 @@ fn main() {
             }
         };
         let ast = if path.ends_with(".ts") || path.ends_with(".mts") || path.ends_with(".cts") {
-            bang_engine::parser::parse_ts(&src)
+            starail_engine::parser::parse_ts(&src)
         } else {
-            bang_engine::parse(&src)
+            starail_engine::parse(&src)
         };
         match ast {
-            Ok(a) => match bang_engine::compiler::compile(&a) {
+            Ok(a) => match starail_engine::compiler::compile(&a) {
                 Ok(ops) => {
                     for (i, op) in ops.iter().enumerate() {
                         println!("{i:4} {op:?}");
@@ -56,7 +56,7 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        let result = bang_engine::capi::run_source_test262(&src);
+        let result = starail_engine::capi::run_source_test262(&src);
         if let Err(e) = result {
             eprintln!("bang error: {e}");
             std::process::exit(1);
@@ -86,7 +86,7 @@ fn main() {
                 std::process::exit(2);
             }
         };
-        if let Err(e) = bang_engine::capi::run_source_test262(&src) {
+        if let Err(e) = starail_engine::capi::run_source_test262(&src) {
             eprintln!("bang error: {e}");
             std::process::exit(1);
         }
@@ -102,9 +102,9 @@ fn main() {
     // Go Host と同じく process.argv = ["run_file", <file>, extra...] として渡す。
     let argv_vec = vec!["run_file".to_string(), path.clone()];
     let result = if path.ends_with(".ts") || path.ends_with(".mts") || path.ends_with(".cts") {
-        bang_engine::capi::run_source_ts_argv_stdhost(&src, &argv_vec)
+        starail_engine::capi::run_source_ts_argv_stdhost(&src, &argv_vec)
     } else {
-        bang_engine::capi::run_source_argv_stdhost(&src, &argv_vec)
+        starail_engine::capi::run_source_argv_stdhost(&src, &argv_vec)
     };
     if let Err(e) = result {
         eprintln!("bang error: {e}");

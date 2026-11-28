@@ -1,5 +1,5 @@
-use bang_engine::vm::RecordHost;
-use bang_engine::Vm;
+use starail_engine::vm::RecordHost;
+use starail_engine::Vm;
 
 #[test]
 fn gc_cycle_closure_env() {

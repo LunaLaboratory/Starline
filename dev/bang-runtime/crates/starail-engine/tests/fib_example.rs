@@ -1,5 +1,5 @@
 // examples/fib.js と同じソースで、staticlib 経由と同じ内部経路を検証する。
-use bang_engine::capi::run_source_stdhost;
+use starail_engine::capi::run_source_stdhost;
 
 const FIB: &str = r#"
 function fib(n) {

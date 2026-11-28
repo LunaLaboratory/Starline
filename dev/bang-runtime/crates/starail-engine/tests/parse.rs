@@ -1,9 +1,9 @@
-use bang_engine::ast::AssignTarget;
-use bang_engine::{BinOp, Expr, Stmt, VarKind};
+use starail_engine::ast::AssignTarget;
+use starail_engine::{BinOp, Expr, Stmt, VarKind};
 
 #[test]
 fn parse_hello_call() {
-    let ast = bang_engine::parse(r#"console.log("hello");"#).unwrap();
+    let ast = starail_engine::parse(r#"console.log("hello");"#).unwrap();
     assert_eq!(ast.len(), 1);
     match &ast[0] {
         Stmt::Expression(Expr::Call { callee, args }) => {
@@ -16,11 +16,11 @@ fn parse_hello_call() {
 
 #[test]
 fn parse_var_decl() {
-    let ast = bang_engine::parse("let x = 1 + 2;").unwrap();
+    let ast = starail_engine::parse("let x = 1 + 2;").unwrap();
     match &ast[0] {
         Stmt::VarDecl { kind, target, init } => {
             assert_eq!(*kind, VarKind::Let);
-            assert!(matches!(target, bang_engine::ast::BindPattern::Ident(n) if n == "x"));
+            assert!(matches!(target, starail_engine::ast::BindPattern::Ident(n) if n == "x"));
             assert!(matches!(
                 init,
                 Some(Expr::Binary { op: BinOp::Add, .. })
@@ -32,13 +32,13 @@ fn parse_var_decl() {
 
 #[test]
 fn parse_block() {
-    let ast = bang_engine::parse("{ const a = 1; }").unwrap();
+    let ast = starail_engine::parse("{ const a = 1; }").unwrap();
     assert!(matches!(&ast[0], Stmt::Block { body: v, .. } if v.len() == 1));
 }
 
 #[test]
 fn parse_assignment() {
-    let ast = bang_engine::parse("x = 1;").unwrap();
+    let ast = starail_engine::parse("x = 1;").unwrap();
     assert!(matches!(
         &ast[0],
         Stmt::Assign {
@@ -50,7 +50,7 @@ fn parse_assignment() {
 
 #[test]
 fn parse_member_and_index_assignment() {
-    let ast = bang_engine::parse("o.p = 1; a[0] = 2;").unwrap();
+    let ast = starail_engine::parse("o.p = 1; a[0] = 2;").unwrap();
     assert!(matches!(
         &ast[0],
         Stmt::Assign {
@@ -69,7 +69,7 @@ fn parse_member_and_index_assignment() {
 
 #[test]
 fn parse_for_statement() {
-    let ast = bang_engine::parse("for (let i = 0; i < 3; i = i + 1) { f(i); }").unwrap();
+    let ast = starail_engine::parse("for (let i = 0; i < 3; i = i + 1) { f(i); }").unwrap();
     match &ast[0] {
         Stmt::For { init, test, update, body } => {
             assert!(init.is_some());
@@ -83,21 +83,21 @@ fn parse_for_statement() {
 
 #[test]
 fn parse_for_in() {
-    let ast = bang_engine::parse("for (const k in o) { f(k); }").unwrap();
+    let ast = starail_engine::parse("for (const k in o) { f(k); }").unwrap();
     assert!(matches!(
         &ast[0],
-        Stmt::ForIn { target, .. } if matches!(target, bang_engine::ast::BindPattern::Ident(n) if n == "k")
+        Stmt::ForIn { target, .. } if matches!(target, starail_engine::ast::BindPattern::Ident(n) if n == "k")
     ));
 }
 
 #[test]
 fn parse_switch() {
-    let ast = bang_engine::parse("switch (x) { case 1: f(); break; default: g(); }").unwrap();
+    let ast = starail_engine::parse("switch (x) { case 1: f(); break; default: g(); }").unwrap();
     match &ast[0] {
         Stmt::Switch { cases, .. } => {
             assert_eq!(cases.len(), 2);
-            assert!(matches!(cases[0], bang_engine::ast::SwitchCase::Case(_, _)));
-            assert!(matches!(cases[1], bang_engine::ast::SwitchCase::Default(_)));
+            assert!(matches!(cases[0], starail_engine::ast::SwitchCase::Case(_, _)));
+            assert!(matches!(cases[1], starail_engine::ast::SwitchCase::Default(_)));
         }
         other => panic!("unexpected: {other:?}"),
     }
@@ -105,7 +105,7 @@ fn parse_switch() {
 
 #[test]
 fn parse_function_expression_and_arrow() {
-    let ast = bang_engine::parse("const f = function (x) { return x; }; const g = (x) => x * 2;")
+    let ast = starail_engine::parse("const f = function (x) { return x; }; const g = (x) => x * 2;")
         .unwrap();
     assert!(matches!(
         &ast[0],
@@ -125,7 +125,7 @@ fn parse_function_expression_and_arrow() {
 
 #[test]
 fn parse_try_catch_and_throw() {
-    let ast = bang_engine::parse("try { throw 1; } catch (e) { f(e); }").unwrap();
+    let ast = starail_engine::parse("try { throw 1; } catch (e) { f(e); }").unwrap();
     match &ast[0] {
         Stmt::Try {
             body,
@@ -143,12 +143,12 @@ fn parse_try_catch_and_throw() {
 
 #[test]
 fn finally_is_now_supported() {
-    let ast = bang_engine::parse("try { f(); } finally { g(); }").unwrap();
+    let ast = starail_engine::parse("try { f(); } finally { g(); }").unwrap();
     match &ast[0] {
         Stmt::Try { finally, .. } => assert_eq!(finally.len(), 1),
         other => panic!("unexpected: {other:?}"),
     }
-    let ast = bang_engine::parse("try { f(); } catch (e) { g(); } finally { h(); }").unwrap();
+    let ast = starail_engine::parse("try { f(); } catch (e) { g(); } finally { h(); }").unwrap();
     match &ast[0] {
         Stmt::Try { finally, .. } => assert_eq!(finally.len(), 1),
         other => panic!("unexpected: {other:?}"),
@@ -157,7 +157,7 @@ fn finally_is_now_supported() {
 
 #[test]
 fn parse_array_object_template() {
-    let ast = bang_engine::parse("let a = [1, 2]; let o = { k: 1 }; let s = `v=${a[0]}`;").unwrap();
+    let ast = starail_engine::parse("let a = [1, 2]; let o = { k: 1 }; let s = `v=${a[0]}`;").unwrap();
     assert!(matches!(&ast[0], Stmt::VarDecl { init: Some(Expr::Array(_)), .. }));
     assert!(matches!(&ast[1], Stmt::VarDecl { init: Some(Expr::Object(_)), .. }));
     assert!(matches!(&ast[2], Stmt::VarDecl { init: Some(Expr::Template(_)), .. }));
@@ -165,7 +165,7 @@ fn parse_array_object_template() {
 
 #[test]
 fn parse_if_else() {
-    let ast = bang_engine::parse("if (a) { b(); } else { c(); }").unwrap();
+    let ast = starail_engine::parse("if (a) { b(); } else { c(); }").unwrap();
     match &ast[0] {
         Stmt::If { cons, alt, .. } => {
             assert_eq!(cons.len(), 1);
@@ -177,13 +177,13 @@ fn parse_if_else() {
 
 #[test]
 fn parse_while() {
-    let ast = bang_engine::parse("while (a) { b(); }").unwrap();
+    let ast = starail_engine::parse("while (a) { b(); }").unwrap();
     assert!(matches!(&ast[0], Stmt::While { body, .. } if body.len() == 1));
 }
 
 #[test]
 fn parse_function_and_return() {
-    let ast = bang_engine::parse("function f(a, b) { return a + b; }").unwrap();
+    let ast = starail_engine::parse("function f(a, b) { return a + b; }").unwrap();
     match &ast[0] {
         Stmt::Function {
             name,
@@ -205,7 +205,7 @@ fn parse_function_and_return() {
 
 #[test]
 fn parse_break_continue() {
-    let ast = bang_engine::parse("while (a) { break; continue; }").unwrap();
+    let ast = starail_engine::parse("while (a) { break; continue; }").unwrap();
     match &ast[0] {
         Stmt::While { body, .. } => {
             assert!(matches!(body[0], Stmt::Break(None)));
@@ -226,7 +226,7 @@ fn parse_compound_assignments() {
         "o.p += 1;",
         "a[0] += 1;",
     ] {
-        let ast = bang_engine::parse(src).unwrap();
+        let ast = starail_engine::parse(src).unwrap();
         assert!(
             matches!(&ast[0], Stmt::Assign { op: Some(_), .. }),
             "複合代入として解析されるべき: {src}"
@@ -238,13 +238,13 @@ fn parse_compound_assignments() {
 fn unsupported_syntax_is_error() {
     // ES2022 の機能は未実装でも「明示エラー」になること (黙って無視しない)。
     // class 宣言は実装済み (Phase 6G: ClassDeclaration)。
-    assert!(bang_engine::parse("class A {}").is_ok());
-    assert!(bang_engine::parse("class B extends A {}").is_ok());
+    assert!(starail_engine::parse("class A {}").is_ok());
+    assert!(starail_engine::parse("class B extends A {}").is_ok());
     // 配列/オブジェクトの spread は実装済み。
-    assert!(bang_engine::parse("let a = [...b];").is_ok());
-    assert!(bang_engine::parse("let c = {...d};").is_ok());
+    assert!(starail_engine::parse("let a = [...b];").is_ok());
+    assert!(starail_engine::parse("let c = {...d};").is_ok());
     // ビット演算系の複合代入は実装済み、論理代入 (`||=` 等) は未対応。
-    assert!(bang_engine::parse("x &= 1;").is_ok());
-    assert!(bang_engine::parse("x ||= 1;").is_err());
-    assert!(bang_engine::parse("x ??= 1;").is_err());
+    assert!(starail_engine::parse("x &= 1;").is_ok());
+    assert!(starail_engine::parse("x ||= 1;").is_err());
+    assert!(starail_engine::parse("x ??= 1;").is_err());
 }

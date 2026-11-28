@@ -2,9 +2,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use bang_engine::gc::Value;
-use bang_engine::vm::{display_host_value, Host};
-use bang_engine::Vm;
+use starail_engine::gc::Value;
+use starail_engine::vm::{display_host_value, Host};
+use starail_engine::Vm;
 
 struct CaptureHost {
     lines: Rc<RefCell<Vec<String>>>,

@@ -1,5 +1,5 @@
 // Go Host から通る入口 (bang_run) と同じ内部経路の検証。
-use bang_engine::capi::run_source_stdhost;
+use starail_engine::capi::run_source_stdhost;
 
 #[test]
 fn stdhost_path_runs_arithmetic() {

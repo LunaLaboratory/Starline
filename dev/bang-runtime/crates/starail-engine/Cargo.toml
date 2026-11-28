@@ -1,10 +1,10 @@
 [package]
-name = "bang-engine"
+name = "starail-engine"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "bang_engine"
+name = "starail_engine"
 crate-type = ["rlib", "staticlib"]
 
 [dependencies]

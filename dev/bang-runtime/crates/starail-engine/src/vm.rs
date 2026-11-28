@@ -4656,7 +4656,6 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 }
                 Ok(Some(self.heap.alloc_proxy(target, handler)))
             }
-            }
             // `Array(...)`: 引数1つが非負整数なら長さ、それ以外は要素。
             Builtin::ArrayCtor => {
                 let v = match args {
