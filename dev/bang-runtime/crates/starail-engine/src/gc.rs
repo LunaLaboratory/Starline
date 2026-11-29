@@ -307,6 +307,26 @@ pub enum Builtin {
     TypedArrayMethod(u8),
     /// TypedArray コンストラクタ。u8 = 要素種別コード (TaKind::from_code)。
     TypedArrayCtor(u8),
+    // ---- SharedArrayBuffer / Atomics (基盤) ----
+    /// `SharedArrayBuffer(length)` / `new SharedArrayBuffer(length)`。
+    SharedArrayBufferCtor,
+    /// `SharedArrayBuffer.prototype.byteLength` の getter (receiver 必須)。
+    SharedArrayBufferByteLength,
+    /// `SharedArrayBuffer.prototype.slice(start, end)` (receiver 必須)。
+    SharedArrayBufferSlice,
+    /// `SharedArrayBuffer.isView(value)`。型付き配列が無い現状は常に false。
+    SharedArrayBufferIsView,
+    /// `Atomics.load / store / add / sub / and / or / xor / exchange / compareExchange / isLockFree`。
+    AtomicsLoad,
+    AtomicsStore,
+    AtomicsAdd,
+    AtomicsSub,
+    AtomicsAnd,
+    AtomicsOr,
+    AtomicsXor,
+    AtomicsExchange,
+    AtomicsCompareExchange,
+    AtomicsIsLockFree,
 }
 
 impl Builtin {
@@ -314,7 +334,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice)
     }
 
     pub fn module(&self) -> &'static str {
@@ -448,6 +468,20 @@ impl Builtin {
             | Builtin::DataViewMethod(_)
             | Builtin::TypedArrayMethod(_)
             | Builtin::TypedArrayCtor(_) => "typedarray",
+            Builtin::SharedArrayBufferCtor
+            | Builtin::SharedArrayBufferByteLength
+            | Builtin::SharedArrayBufferSlice
+            | Builtin::SharedArrayBufferIsView => "SharedArrayBuffer",
+            Builtin::AtomicsLoad
+            | Builtin::AtomicsStore
+            | Builtin::AtomicsAdd
+            | Builtin::AtomicsSub
+            | Builtin::AtomicsAnd
+            | Builtin::AtomicsOr
+            | Builtin::AtomicsXor
+            | Builtin::AtomicsExchange
+            | Builtin::AtomicsCompareExchange
+            | Builtin::AtomicsIsLockFree => "Atomics",
             _ => "math",
         }
     }
@@ -605,6 +639,20 @@ impl Builtin {
             Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
             Builtin::TypedArrayCtor(_) => "TypedArray",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
+            Builtin::SharedArrayBufferCtor => "SharedArrayBuffer",
+            Builtin::SharedArrayBufferByteLength => "get byteLength",
+            Builtin::SharedArrayBufferSlice => "slice",
+            Builtin::SharedArrayBufferIsView => "isView",
+            Builtin::AtomicsLoad => "load",
+            Builtin::AtomicsStore => "store",
+            Builtin::AtomicsAdd => "add",
+            Builtin::AtomicsSub => "sub",
+            Builtin::AtomicsAnd => "and",
+            Builtin::AtomicsOr => "or",
+            Builtin::AtomicsXor => "xor",
+            Builtin::AtomicsExchange => "exchange",
+            Builtin::AtomicsCompareExchange => "compareExchange",
+            Builtin::AtomicsIsLockFree => "isLockFree",
             _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",
