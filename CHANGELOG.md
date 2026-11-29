@@ -1,6 +1,7 @@
 ﻿# CHANGELOG
 
 ## Unreleased
+- 2026/11/29/(utc+9)/18/07/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡実装 (Object.defineProperty/Reflect, keys/getOwnPropertyNames, freeze/seal/isFrozen/isSealed)。tests/descriptor_flags.rs 11 件追加、cargo test 419 green。正確な制限は agents/docs/descriptor-flags.md。
 - 2026/11/29/(utc+9)/17/55/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡開始 (descriptor-flags worktree)。
 - 2026/11/29: [nagi](agents/list/nagi.md)(v1) Bang! / Starail runtime 最小 Proxy 実装 (branch proxy)。Value::Proxy / Cell::Proxy + ProxyCtor、get/set/has/deleteProperty/ownKeys traps を VM のプロパティ操作中核に組み込み、Object.keys / Reflect.* / in / delete から発火。cargo test 278 unit + integrations green。
 - 2026/11/03: [regast](agents/list/regast.md)(v1) Bang! runtime RegExp syntax and Pattern AST design. Docs: agents/docs/re-regexp-ast-design.md. No engine source changes.

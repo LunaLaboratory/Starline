@@ -127,6 +127,9 @@ pub enum Builtin {
     ObjectEntries,
     ObjectAssign,
     ObjectFreeze,
+    ObjectSeal,
+    ObjectIsFrozen,
+    ObjectIsSealed,
     ObjectGetOwnPropertyNames,
     ObjectGetOwnPropertySymbols,
     ReflectGet,
@@ -281,6 +284,9 @@ impl Builtin {
             | Builtin::ObjectEntries
             | Builtin::ObjectAssign
             | Builtin::ObjectFreeze
+            | Builtin::ObjectSeal
+            | Builtin::ObjectIsFrozen
+            | Builtin::ObjectIsSealed
             | Builtin::ObjectGetOwnPropertyNames
             | Builtin::ObjectDefineProperty
             | Builtin::ObjectGetOwnPropertyDescriptor
@@ -375,6 +381,9 @@ impl Builtin {
             Builtin::ObjectEntries => "entries",
             Builtin::ObjectAssign => "assign",
             Builtin::ObjectFreeze => "freeze",
+            Builtin::ObjectSeal => "seal",
+            Builtin::ObjectIsFrozen => "isFrozen",
+            Builtin::ObjectIsSealed => "isSealed",
             Builtin::ObjectGetOwnPropertyNames => "getOwnPropertyNames",
             Builtin::ObjectDefineProperty => "defineProperty",
             Builtin::ObjectGetOwnPropertyDescriptor => "getOwnPropertyDescriptor",
@@ -510,6 +519,23 @@ pub struct Accessor {
     pub set: Option<Value>,
     pub enumerable: bool,
     pub configurable: bool,
+}
+
+/// データプロパティのディスクリプタフラグ。
+/// 明示的に指定されないプロパティは DEFAULT (すべて true) として扱う。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DataFlags {
+    pub writable: bool,
+    pub enumerable: bool,
+    pub configurable: bool,
+}
+
+impl DataFlags {
+    pub const DEFAULT: Self = Self {
+        writable: true,
+        enumerable: true,
+        configurable: true,
+    };
 }
 
 #[derive(Clone, Debug)]

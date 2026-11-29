@@ -2176,3 +2176,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - [kasumi](agents/list/kasumi.md)(v1): `fix/function-hoisting` (18ce317d) から独立 worktree/branch `descriptor-flags` を作成。
 - タスク: Object.defineProperty / Reflect.defineProperty の writable/enumerable/configurable 追跡と Object.keys / getOwnPropertyNames / freeze / seal の対応。
 - ベースライン: cargo test 299 unit + 109 integration、全 green。
+
+
+## 2026/11/29/(utc+9)/18/07/00 [kasumi](agents/list/kasumi.md) descriptor-flags 実装完了
+
+- [kasumi](agents/list/kasumi.md)(v1): DataFlags (writable/enumerable/configurable) を VM 側 HashMap で追跡。
+  Object.defineProperty / Reflect.defineProperty を共通経路化し、部分ディスクリプタとアクセサにも対応。
+  Object.keys は enumerable で Filter、getOwnPropertyNames は全文字列キー。Object.freeze / seal /
+  isFrozen / isSealed を実装し、書込不可・拡張不可も反映。
+- 検証: cargo test 299 unit + 11 descriptor_flags + 109 既存 integration = 419 全 green
+  (D: 空き不足のため CARGO_TARGET_DIR は C: の一時ディレクトリを使用)。
+- 正確な制限: `agents/docs/descriptor-flags.md` に 9 項目で記載 (ValidateAndApply 非実装、
+  values/entries/for-in は非対応、配列 descriptor 非対応、Proxy invariant 簡易版 等)。
+- 親セッションへ: branch `descriptor-flags` は merge 可能。worktree `fix-function-hoisting` は未変更。
