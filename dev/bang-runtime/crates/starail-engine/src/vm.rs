@@ -11485,8 +11485,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     /// structuredClone の実装: プリミティブ / 配列 / 素のオブジェクトに加えて
-    /// Error 系と RegExp を循環参照・共有参照を保ってディープコピーする。
-    /// 関数・Symbol・Proxy・その他の組み込みインスタンスは複製できない。
+    /// Error 系 / RegExp / Map / Set を循環参照・共有参照を保ってディープコピーする。
+    /// 関数・Symbol・Proxy・WeakMap / WeakSet・その他の組み込みインスタンスは複製できない。
     fn structured_clone_value(
         &mut self,
         v: &Value,
@@ -11510,19 +11510,64 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     .as_deref()
                     .map(Self::is_cloneable_error_proto)
                     .unwrap_or(false);
-                // Error / RegExp 以外の組み込みプロトタイプを持つインスタンスは
-                // 素のオブジェクトへ変換されてしまうため、複製不可として拒む。
-                if proto_name.is_some() && !is_regexp && !is_error {
+                let is_map = self.map_id_of(v).is_some() || proto_name.as_deref() == Some("Map");
+                let is_set = self.set_id_of(v).is_some() || proto_name.as_deref() == Some("Set");
+                // WeakMap / WeakSet はキーへの弱参照しか持たず列挙手段が無いため複製できない
+                // (HTML の structured clone でも DataCloneError になる)。
+                if self.weakmap_data.contains_key(i)
+                    || self.weakset_data.contains_key(i)
+                    || matches!(proto_name.as_deref(), Some("WeakMap") | Some("WeakSet"))
+                {
+                    return Err("WeakMap/WeakSet objects could not be cloned".into());
+                }
+                // Error / RegExp / Map / Set 以外の組み込みプロトタイプを持つ
+                // インスタンスは素のオブジェクトへ変換されてしまうため、複製不可として拒む。
+                if proto_name.is_some() && !is_regexp && !is_error && !is_map && !is_set {
                     return Err("built-in objects could not be cloned".into());
                 }
-                let fresh = self.heap.alloc_obj(BTreeMap::new());
+                let fresh = if is_map {
+                    self.new_map_obj()
+                } else if is_set {
+                    self.new_set_obj()
+                } else {
+                    self.heap.alloc_obj(BTreeMap::new())
+                };
                 seen.insert((false, *i), fresh.clone());
                 // 種別を保つため Error / RegExp はプロトタイプも引き継ぐ。
+                // Map / Set は new_map_obj / new_set_obj がプロトタイプと id を設定済み。
                 if is_regexp || is_error {
                     if let Some(proto) =
                         self.heap.get_obj(v).and_then(|m| m.get("__proto__").cloned())
                     {
                         self.set_proto_field(&fresh, proto);
+                    }
+                }
+                // Map / Set の内部ストアを再帰的に複製する。seen に複製先を
+                // 登録済みなので、自分自身や共有オブジェクトへの参照も保たれる。
+                if is_map {
+                    if let (Some(old_id), Some(new_id)) =
+                        (self.map_id_of(v), self.map_id_of(&fresh))
+                    {
+                        let entries = self.map_store.get(&old_id).cloned().unwrap_or_default();
+                        let mut cloned = Vec::with_capacity(entries.len());
+                        for (key, val) in entries {
+                            let ck = self.structured_clone_value(&key, seen)?;
+                            let cv = self.structured_clone_value(&val, seen)?;
+                            cloned.push((ck, cv));
+                        }
+                        self.map_store.insert(new_id, cloned);
+                    }
+                }
+                if is_set {
+                    if let (Some(old_id), Some(new_id)) =
+                        (self.set_id_of(v), self.set_id_of(&fresh))
+                    {
+                        let values = self.set_store.get(&old_id).cloned().unwrap_or_default();
+                        let mut cloned = Vec::with_capacity(values.len());
+                        for val in values {
+                            cloned.push(self.structured_clone_value(&val, seen)?);
+                        }
+                        self.set_store.insert(new_id, cloned);
                     }
                 }
                 let raw: Vec<String> = self

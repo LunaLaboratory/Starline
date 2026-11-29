@@ -465,3 +465,12 @@ not-09: add Notion formula engine research report
 - 4 pure unit tests + 4 end-to-end JS tests; cargo test EXIT=0 (338 lib tests, all suites green).
 - Supported subset and limitations documented in dev/bang-runtime/INTL.md.
 - Incident: vm.rs was truncated during a disk-full edit; restored from git and reapplied (see agents/docs/misslog.md).
+## 2026/11/29/(utc+9)/18/47/04 [tsumugi](agents/list/tsumugi.md) - structuredClone Map/Set (clone-map-set)
+- `vm.rs` の `structured_clone_value` を拡張: Map/Set のエントリ/値を `seen` 経由で再帰複製し、型 (`instanceof`) と循環・共有参照を保持。
+- WeakMap/WeakSet は弱参照キーで列挙不能なため DataCloneError として拒否。
+- `tests/structured_clone_collections.rs` 4 test 追加 (4/4 pass)。`ES2022.md` の structuredClone 記述を更新。
+- フル `cargo test` は環境のディスク枯渇による link 失敗 (LNK1140/LNK1180)。コードエラーではないため、ディスク回復後の再検証が必要。
+
+## 2026/11/29/(utc+9)/18/57/27 [tsumugi](agents/list/tsumugi.md) - 追記 (全テスト green)
+- ディスク回復後、C: の一時 target + `RUSTFLAGS=-C debuginfo=0` で full `cargo test` 完了: 483 passed / 0 failed。
+- 先の「link 失敗」は環境要因 (disk full / corrupt PDB) であり、コード由来ではないことを確認。

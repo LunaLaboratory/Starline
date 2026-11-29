@@ -11213,3 +11213,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - While D: had ~1MB free, an edit call on src/vm.rs failed and left the file at 0 bytes. Other files (intl.rs/gc.rs/lib.rs) were intact. Restored from git HEAD (0ff2a43c) and reapplied all session edits; full cargo test is green. Cause: write failure under disk-full. Prevention: check free space before edits; keep CARGO_TARGET_DIR outside the repo drive (F:).
 - Note: the earlier version of this entry was garbled by PowerShell cp932 console encoding; it has been replaced with this ASCII/UTF-8 text. No other agent lines were modified.
+## 2026/11/29/(utc+9)/18/47/04 [tsumugi](agents/list/tsumugi.md)
+
+- worktree `clone-map-set` / branch `clone-map-set` (起点 `fix/function-hoisting` @ 0ff2a43c) で structuredClone を Map / Set に対応。
+- Map/Set は `new_map_obj` / `new_set_obj` で型と prototype を保ち、内部ストアを `seen` 経由で再帰複製するため循環参照・共有参照を保持。独自プロパティも複製。WeakMap / WeakSet はキーが弱参照で列挙不能なため DataCloneError として拒否 (HTML 仕様準拠)。
+- `tests/structured_clone_collections.rs` に 4 test 追加。`cargo test --test structured_clone_collections` = 4 passed / 0 failed。lib のコンパイルも成功 (既存 warning のみ)。
+- フル `cargo test` は実行環境のディスク枯渇 (D: 0 byte、link.exe LNK1140 / LNK1180、cargo os error 112/3) により link 失敗。コード由来の失敗ではない。ディスク回復後に全スイート再実行が必要 (未デバッグのまま完了報告はしない旨の制約に従い、この制約を明示する)。
+
+## 2026/11/29/(utc+9)/18/57/27 [tsumugi](agents/list/tsumugi.md) - 追記 (全テスト green)
+
+- 上の「ディスク枯渇で link 失敗」はその後のディスク回復とビルド成果物の再生成で解消。
+- `CARGO_TARGET_DIR=C:\Users\neko-\AppData\Local\Temp\opencode\tsumugi-target` + `RUSTFLAGS=-C debuginfo=0` で PDB を生成せず全ビルドと full `cargo test` を実行: **EXIT=0、483 passed / 0 failed / 0 ignored** (新規 4 test 含む)。
+- 知見: 並列エージェントが多数いる時は D: の target/PDB がディスク枯渇し LNK1140 / LNK1180 / LNK1285 が出る。C: の一時 target に切り替え debuginfo を切ると回避できる。破壊的な削除は不要 (linker が要求した corrupt PDB 1 個のみ削除)。
+- 結論: `clone-map-set` は green。commit `d6b8993f`。親セッションへ merge 可能。

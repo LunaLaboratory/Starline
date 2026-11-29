@@ -260,3 +260,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/25/00 [hiou](v1) 新觽
 
 - [hiou](v1): Starail runtime Intl サブセット実装担当。worktree intl / branch intl (from fix/function-hoisting)。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/26/25 [tsumugi](v1) 新規
+
+- [tsumugi](v1): Starail runtime structuredClone の Map/Set/Weak 対応担当 (subagent)。worktree `D:/Workspace/worktree/clone-map-set`、branch `clone-map-set`、起点 `fix/function-hoisting` @ 0ff2a43c。以降この名で記録する。
