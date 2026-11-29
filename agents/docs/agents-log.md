@@ -2169,3 +2169,20 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+## 2026/11/29/(utc)/09/05/18 [suzaku](agents/list/suzaku.md) SharedArrayBuffer/Atomics 基盤完了
+
+- worktree `D:/Workspace/worktree/atomics` / branch `atomics` を `fix/function-hoisting` @ 18ce317d から作成。
+- 実装: `src/shared_memory.rs` (SharedBytes / ElementKind / SharedView / bit access)、
+  `Vm` に共有バイト表と view 登録フック `define_shared_view` を追加。
+- グローバル `SharedArrayBuffer` (ctor / byteLength getter / slice / isView) と
+  `Atomics` (load, store, add, sub, and, or, xor, exchange, compareExchange, isLockFree) を実装。
+- 型付き配列が無いため Atomics は SAB 直接を Uint8 ビューとして扱う (非標準フォールバック)。
+  将来 TypedArray が `define_shared_view` を呼べば Atomics 側は無変更で接続可能。
+- ミス報告: 当初エージェント名を hikari と決めたが、hikari は Promise 担当で既存だった。
+  `agents/list/hikari.md` を上書きし `.agents/memory/hikari.md` に追記してしまった。
+  発覚直後に両ファイルを HEAD の内容へ復旧し、suzaku(v1) へ改名した
+  (agentslist.md の未commit行も suzaku に修正)。他 worktree への影響はなし。
+- 検証: cargo test 308 lib + 全 integration green。D: の空き枯渇により
+  CARGO_TARGET_DIR を C: の temp に設定してビルド。
+- 詳細な制限は `docs/design/shared-array-buffer-atomics.md` に記録。

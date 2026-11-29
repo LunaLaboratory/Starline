@@ -296,3 +296,9 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+## 2026/11/29/(utc+9)/19/05/18 suzaku (atomics)
+
+- SharedArrayBuffer / Atomics foundation (new module `shared_memory.rs`,
+  `Vm::define_shared_view` hook, SAB ctor/prototype/slice, 10 Atomics methods).
+- Focused tests +30-ish lines each; cargo test green (308 lib + integrations).
+- Branch `atomics` from `fix/function-hoisting` @ 18ce317d.

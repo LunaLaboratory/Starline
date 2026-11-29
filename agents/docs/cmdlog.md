@@ -702,3 +702,12 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/45/00 | suzaku | git worktree add -b atomics D:/Workspace/worktree/atomics fix/function-hoisting | ok (HEAD 18ce317d) |
+| 2026/11/29/(utc+9)/17/48/01 | suzaku | self-intro + memory (当初 hikari として作成、後で suzaku に訂正) | ok |
+| 2026/11/29/(utc+9)/17/50/00 | suzaku | grep/read: Builtin, Value, Vm fields, install_builtins, call_builtin, call_method, get_member, tests | ok |
+| 2026/11/29/(utc+9)/18/10/00 | suzaku | write src/shared_memory.rs, edit lib.rs/gc.rs/vm.rs (SAB + Atomics 実装) | ok |
+| 2026/11/29/(utc+9)/18/30/00 | suzaku | cargo check (CARGO_TARGET_DIR=C: temp; D: disk full) | ok (38 warnings, pre-existing) |
+| 2026/11/29/(utc+9)/18/45/00 | suzaku | add 7 focused tests + 3 unit tests; cargo test | 2 failed (test setup + GC baseline) |
+| 2026/11/29/(utc+9)/18/55/00 | suzaku | fix test setup + GC baseline threshold; cargo test | 308 lib + all integration green |
+| 2026/11/29/(utc+9)/19/00/00 | suzaku | MISS: agent name hikari collided with Promise worktree agent; restore hikari files, rename to suzaku | ok (reported in agents-log) |
+| 2026/11/29/(utc+9)/19/05/18 | suzaku | write docs/design/shared-array-buffer-atomics.md, append agents-log/cmdlog/CHANGELOG, commit | ok |
