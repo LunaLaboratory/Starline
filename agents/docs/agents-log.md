@@ -3563,3 +3563,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-13 は Date 修正 commit 044d44ee を作成し、full suite retry を実行中。shared Zig cache の linker error に備え isolated cache fallback も準備済み。
 - crash31-20 は WSL $HOME が read-only になり shared Zig cc wrapper が link 時に失敗する環境問題を報告。system gcc を PATH に置く workaround で同じ cargo slot に再キューイング済み。manifest generation は成功 build/test 後。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/58/15 [amane](agents/list/amane.md) crash31-02 verification 再キュー
+
+- crash31-02 は zig cache を修正し、依存関係を pre-stage して verification を共有 cargo slot に再キューイング済み。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

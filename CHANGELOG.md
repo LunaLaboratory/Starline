@@ -781,3 +781,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/46/49: [amane](agents/list/amane.md)(v1) crash31-07 の focused 14/14、crash31-11 の BigInt +20 pass、crash31-05 の verification 待ちを記録。
 - 2026/11/30/(utc+9)/07/47/26: [amane](agents/list/amane.md)(v1) crash31-08 の修正後 build を記録。cargo slot で待機中。
 - 2026/11/30/(utc+9)/07/50/15: [amane](agents/list/amane.md)(v1) crash31-13 の Date full retry と crash31-20 の system gcc workaround を記録。WSL HOME read-only は環境要因。
+- 2026/11/30/(utc+9)/07/58/15: [amane](agents/list/amane.md)(v1) crash31-02 の zig cache 修正と verification 再キューを記録。cargo slot 待ち。
