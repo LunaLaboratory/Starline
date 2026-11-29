@@ -3674,3 +3674,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 は gcc-linker build が green。targeted Rust tests は cargo slot、full Test262 module subset は built binary を直接使って並列実行中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/30/17 [amane](agents/list/amane.md) crash31-13 Date receiver-binding 完了
+
+- crash31-13 は Date.prototype の bare Builtin::DateMethod を own/prototype-chain 双方で Value::Method(code, receiver) へ包み、Host fallback を防ぐ修正を実装 (044d44ee)。
+- Date focused は10/10 pass。full crate は921 passed / 4 failed / 43 targets で、canonical の Date 8件を解消。残り4件は object_reflect 1、test262_harness 2、typedarray 1 の既存失敗。
+- isolated Zig cache で transient shared-cache link error を回避。統合候補。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

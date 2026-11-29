@@ -1714,3 +1714,5 @@
 - [2026/11/30/(utc+9)/08/27/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/29/17] [amane](agents/list/amane.md) crash31-09 interim: build green、targeted Rust tests と full Test262 module subset を並列実行中 -> OK
 - [2026/11/30/(utc+9)/08/29/17] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/30/17] [amane](agents/list/amane.md) crash31-13 完了: Date receiver-binding 044d44ee、Date 10/10、full 921 passed / 4 failed (Date 8件解消) -> 統合候補
+- [2026/11/30/(utc+9)/08/30/17] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
