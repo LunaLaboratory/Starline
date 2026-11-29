@@ -296,3 +296,13 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+
+## 2026/11/29 (kuon) - Map / Set builtins (map-set)
+- worktree `D:/Workspace/worktree/map-set` / branch `map-set` を `fix/function-hoisting` @ `18ce317d` から作成。
+- `Builtin` に Map/Set ctor・インスタンスメソッド・iterator を追加。VM に `map_store` / `set_store` / `iter_store` と id 発行を追加し、GC ルートにも登録。
+- `Map`: `new Map()` / `Map(iterable)`、`set/get/has/delete/clear/size/keys/values/entries/forEach`、`Symbol.iterator`。
+- `Set`: `new Set()` / `Set(iterable)`、`add/has/delete/clear/size/keys/values/entries/forEach`、`Symbol.iterator`。
+- SameValueZero (NaN 同値・±0 同値・オブジェクト同一性) と挿入順を維持。`for...of` / スプレッド / 分割代入 / `instanceof` に対応。
+- `tests/map_set.rs` に 9 test 追加。GC の live object 閾値を 130 → 140 に引き上げ (Map/Set 計 4 オブジェクト分)。
+- 検証: cargo test 299 unit + 118 integration = 417 passed / 0 failed。
+- 残存制限は `agents/docs/agents-log.md` の kuon エントリに記載。

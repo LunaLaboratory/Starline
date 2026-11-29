@@ -776,6 +776,16 @@ pub struct Vm<H: Host> {
     template_objects: HashMap<usize, Value>,
     /// strings 配列 (heap idx) -> `.raw` 配列。
     template_raw: HashMap<u32, Value>,
+    /// Map 本体: map id -> 挿入順の (key, value) 列。
+    map_store: HashMap<u32, Vec<(Value, Value)>>,
+    next_map_id: u32,
+    /// Set 本体: set id -> 挿入順の値列。
+    set_store: HashMap<u32, Vec<Value>>,
+    next_set_id: u32,
+    /// Map/Set iterator: iter id -> (種別 0=map/1=set, 値列, 現在位置)。
+    /// 種別 0 の値列は [key, value, key, value, ...] (keys/values/entries で滑る)。
+    iter_store: HashMap<u32, (u8, Vec<Value>, usize)>,
+    next_iter_id: u32,
     stack: Vec<Value>,
     frames: Vec<Frame>,
     /// for-in / for-of の反復子スタック。
@@ -871,6 +881,12 @@ impl<H: Host> Vm<H> {
             reg_exp_indices_groups: std::collections::HashMap::new(),
             template_objects: HashMap::new(),
             template_raw: HashMap::new(),
+            map_store: HashMap::new(),
+            next_map_id: 0,
+            set_store: HashMap::new(),
+            next_set_id: 0,
+            iter_store: HashMap::new(),
+            next_iter_id: 0,
             stack: Vec::new(),
             frames: Vec::new(),
             forin: Vec::new(),
@@ -1007,6 +1023,7 @@ impl<H: Host> Vm<H> {
 
         self.install_error_builtins();
         self.install_primitive_ctors();
+        self.install_map_set_builtins();
 
         // Symbol: well-known symbol は専用値として文字列化する表現を使う。
         let mut symbol_obj = BTreeMap::new();
@@ -1093,6 +1110,63 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         self.globals
             .borrow_mut()
             .bindings.insert("process".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(process_obj), mutable: true });
+    }
+
+    /// Map / Set のグローバルコンストラクタと prototype を登録する。
+    /// メソッド本体は `get_member_recv` で `Value::Method` として配り、
+    /// `call_method` 側で id 付きの内部ストアを操作する。
+    fn install_map_set_builtins(&mut self) {
+        let object_proto = self
+            .builtin_protos
+            .get("Object")
+            .cloned()
+            .unwrap_or_else(|| self.heap.alloc_obj(BTreeMap::new()));
+
+        // ---- Map ----
+        let mut proto_fields = BTreeMap::new();
+        proto_fields.insert("__proto__".to_string(), object_proto.clone());
+        let map_proto = self.heap.alloc_obj(proto_fields);
+        self.builtin_protos.insert("Map", map_proto.clone());
+        let mut ctor_fields = BTreeMap::new();
+        ctor_fields.insert("prototype".to_string(), map_proto.clone());
+        ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::MapCtor));
+        let map_ctor = self.heap.alloc_obj(ctor_fields);
+        if let Value::Obj(i) = map_proto {
+            if let Some(c) = self.heap.cell_mut_obj(i) {
+                c.insert("constructor".to_string(), map_ctor.clone());
+            }
+        }
+        self.globals.borrow_mut().bindings.insert(
+            "Map".into(),
+            Binding {
+                kind: BindingKind::Var,
+                state: BindingState::Initialized(map_ctor),
+                mutable: true,
+            },
+        );
+
+        // ---- Set ----
+        let mut proto_fields = BTreeMap::new();
+        proto_fields.insert("__proto__".to_string(), object_proto);
+        let set_proto = self.heap.alloc_obj(proto_fields);
+        self.builtin_protos.insert("Set", set_proto.clone());
+        let mut ctor_fields = BTreeMap::new();
+        ctor_fields.insert("prototype".to_string(), set_proto.clone());
+        ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::SetCtor));
+        let set_ctor = self.heap.alloc_obj(ctor_fields);
+        if let Value::Obj(i) = set_proto {
+            if let Some(c) = self.heap.cell_mut_obj(i) {
+                c.insert("constructor".to_string(), set_ctor.clone());
+            }
+        }
+        self.globals.borrow_mut().bindings.insert(
+            "Set".into(),
+            Binding {
+                kind: BindingKind::Var,
+                state: BindingState::Initialized(set_ctor),
+                mutable: true,
+            },
+        );
     }
 
     /// オブジェクトに `__proto__` (プロトタイプ連鎖の親) を設定する。
@@ -3511,6 +3585,15 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         if let Some(id) = self.gen_id_of(v) {
             return self.drain_generator(id);
         }
+        // Map / Set / その iterator は Symbol.iterator (または内部ストア) 経由で展開する。
+        // ここを通らないと ArraySpread が内部フィールド (__map / __proto__) を列挙してしまう。
+        if self.map_id_of(v).is_some()
+            || self.set_id_of(v).is_some()
+            || self.iter_id_of(v).is_some()
+        {
+            let arr = self.materialize_iterable(v.clone())?;
+            return Ok(self.heap.as_array(&arr).unwrap_or_default());
+        }
         match v {
             Value::Arr(_) => Ok(self.heap.as_array(v).unwrap_or_default()),
             Value::Obj(_) => Ok(self
@@ -4099,6 +4182,20 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             }
             return self.get_member_recv(&target, key, receiver);
         }
+        // Map / Set / iterator の Symbol.iterator (for-of / スプレッド用)。
+        if let Value::Symbol(sym_id) = *key {
+            if sym_id == 2 {
+                if self.map_id_of(obj).is_some() {
+                    return Ok(Value::Method(Builtin::MapEntries, Box::new(obj.clone())));
+                }
+                if self.set_id_of(obj).is_some() {
+                    return Ok(Value::Method(Builtin::SetValues, Box::new(obj.clone())));
+                }
+                if self.iter_id_of(obj).is_some() {
+                    return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
+                }
+            }
+        }
         // Symbol key handling
         if let Value::Symbol(sym_id) = *key {
             if let Value::Obj(i) = *obj {
@@ -4272,6 +4369,56 @@ let name = match key {
                 }
             }
             Value::Obj(_) => {
+                // Map / Set のインスタンスメソッドと size (内部ストアを直接参照)。
+                if let Some(id) = self.map_id_of(obj) {
+                    match name.as_str() {
+                        "size" => {
+                            let n = self.map_store.get(&id).map(|e| e.len()).unwrap_or(0);
+                            return Ok(Value::Number(n as f64));
+                        }
+                        "set" => return Ok(Value::Method(Builtin::MapSet, Box::new(obj.clone()))),
+                        "get" => return Ok(Value::Method(Builtin::MapGet, Box::new(obj.clone()))),
+                        "has" => return Ok(Value::Method(Builtin::MapHas, Box::new(obj.clone()))),
+                        "delete" => return Ok(Value::Method(Builtin::MapDelete, Box::new(obj.clone()))),
+                        "clear" => return Ok(Value::Method(Builtin::MapClear, Box::new(obj.clone()))),
+                        "keys" => return Ok(Value::Method(Builtin::MapKeys, Box::new(obj.clone()))),
+                        "values" => return Ok(Value::Method(Builtin::MapValues, Box::new(obj.clone()))),
+                        "entries" => return Ok(Value::Method(Builtin::MapEntries, Box::new(obj.clone()))),
+                        "forEach" => return Ok(Value::Method(Builtin::MapForEach, Box::new(obj.clone()))),
+                        "Symbol(Symbol.iterator)" => {
+                            return Ok(Value::Method(Builtin::MapEntries, Box::new(obj.clone())))
+                        }
+                        _ => {}
+                    }
+                }
+                if let Some(id) = self.set_id_of(obj) {
+                    match name.as_str() {
+                        "size" => {
+                            let n = self.set_store.get(&id).map(|e| e.len()).unwrap_or(0);
+                            return Ok(Value::Number(n as f64));
+                        }
+                        "add" => return Ok(Value::Method(Builtin::SetAdd, Box::new(obj.clone()))),
+                        "has" => return Ok(Value::Method(Builtin::SetHas, Box::new(obj.clone()))),
+                        "delete" => return Ok(Value::Method(Builtin::SetDelete, Box::new(obj.clone()))),
+                        "clear" => return Ok(Value::Method(Builtin::SetClear, Box::new(obj.clone()))),
+                        "keys" => return Ok(Value::Method(Builtin::SetValues, Box::new(obj.clone()))),
+                        "values" => return Ok(Value::Method(Builtin::SetValues, Box::new(obj.clone()))),
+                        "entries" => return Ok(Value::Method(Builtin::SetEntries, Box::new(obj.clone()))),
+                        "forEach" => return Ok(Value::Method(Builtin::SetForEach, Box::new(obj.clone()))),
+                        "Symbol(Symbol.iterator)" => {
+                            return Ok(Value::Method(Builtin::SetValues, Box::new(obj.clone())))
+                        }
+                        _ => {}
+                    }
+                }
+                if self.iter_id_of(obj).is_some() {
+                    if name == "next" {
+                        return Ok(Value::Method(Builtin::IterNext, Box::new(obj.clone())));
+                    }
+                    if name == "Symbol(Symbol.iterator)" {
+                        return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
+                    }
+                }
                 // アクセサプロパティがあれば getter を呼び出す。
                 if let Some(acc) = self.heap.get_accessors(obj).and_then(|m| m.get(&name).cloned()) {
                     if let Some(get_fn) = acc.get {
@@ -5462,6 +5609,16 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(true);
         }
         if let Some(v) = self.global_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
+        if b == Builtin::MapCtor || b == Builtin::SetCtor {
+            let source = args.first().cloned().unwrap_or(Value::Undefined);
+            let v = if b == Builtin::MapCtor {
+                self.construct_map(&source)?
+            } else {
+                self.construct_set(&source)?
+            };
             self.stack.push(v);
             return Ok(true);
         }
@@ -8441,6 +8598,90 @@ Builtin::ObjectValues => {
         }
     }
 
+    // ---- Map / Set 補助 ----
+
+    /// Map インスタンスの id (`__map` フィールド) を返す。
+    fn map_id_of(&self, v: &Value) -> Option<u32> {
+        if let Value::Obj(_) = v {
+            return self.heap.get_obj(v).and_then(|m| match m.get("__map") {
+                Some(Value::Number(n)) => Some(*n as u32),
+                _ => None,
+            });
+        }
+        None
+    }
+
+    /// Set インスタンスの id (`__set` フィールド) を返す。
+    fn set_id_of(&self, v: &Value) -> Option<u32> {
+        if let Value::Obj(_) = v {
+            return self.heap.get_obj(v).and_then(|m| match m.get("__set") {
+                Some(Value::Number(n)) => Some(*n as u32),
+                _ => None,
+            });
+        }
+        None
+    }
+
+    /// Map/Set iterator の id (`__iter` フィールド) を返す。
+    fn iter_id_of(&self, v: &Value) -> Option<u32> {
+        if let Value::Obj(_) = v {
+            return self.heap.get_obj(v).and_then(|m| match m.get("__iter") {
+                Some(Value::Number(n)) => Some(*n as u32),
+                _ => None,
+            });
+        }
+        None
+    }
+
+    /// 新しい Map オブジェクトを確保する (prototype は Map.prototype)。
+    fn new_map_obj(&mut self) -> Value {
+        let id = self.next_map_id;
+        self.next_map_id += 1;
+        self.map_store.insert(id, Vec::new());
+        let mut fields = BTreeMap::new();
+        fields.insert("__map".to_string(), Value::Number(id as f64));
+        if let Some(p) = self.builtin_protos.get("Map").cloned() {
+            fields.insert("__proto__".to_string(), p);
+        }
+        self.heap.alloc_obj(fields)
+    }
+
+    /// 新しい Set オブジェクトを確保する (prototype は Set.prototype)。
+    fn new_set_obj(&mut self) -> Value {
+        let id = self.next_set_id;
+        self.next_set_id += 1;
+        self.set_store.insert(id, Vec::new());
+        let mut fields = BTreeMap::new();
+        fields.insert("__set".to_string(), Value::Number(id as f64));
+        if let Some(p) = self.builtin_protos.get("Set").cloned() {
+            fields.insert("__proto__".to_string(), p);
+        }
+        self.heap.alloc_obj(fields)
+    }
+
+    /// Map/Set 用の iterator オブジェクトを作る。`stride` は 1 (Set/keys/values) か 2 (entries)。
+    fn new_collection_iter(&mut self, items: Vec<Value>, stride: usize) -> Value {
+        let id = self.next_iter_id;
+        self.next_iter_id += 1;
+        // stride は 2 のとき [key, value, ...]、1 のとき [value, ...]。
+        // iter_store の種別は 0=Map (2要素刻み) / 1=Set (1要素刻み)。
+        let kind = if stride == 2 { 0u8 } else { 1u8 };
+        self.iter_store.insert(id, (kind, items, 0));
+        let mut fields = BTreeMap::new();
+        fields.insert("__iter".to_string(), Value::Number(id as f64));
+        self.heap.alloc_obj(fields)
+    }
+
+    /// SameValueZero: `NaN` 同士を等しいとし、それ以外は `===` と同じ。
+    fn same_value_zero(&self, a: &Value, b: &Value) -> bool {
+        if let (Value::Number(x), Value::Number(y)) = (a, b) {
+            if x.is_nan() && y.is_nan() {
+                return true;
+            }
+        }
+        self.strict_equal(a, b)
+    }
+
     /// Test262 の SameValue 比較 (NaN は等しい、+0/-0 は区別する)。
     fn same_value(&self, a: &Value, b: &Value) -> bool {
         match (a, b) {
@@ -8523,9 +8764,310 @@ Builtin::ObjectValues => {
         self.to_js_string(v).unwrap_or_else(|_| "?".into())
     }
 
+    /// Map コンストラクタ: 引数の iterable を [key, value] 列として読み込む。
+    fn construct_map(&mut self, source: &Value) -> Result<Value, String> {
+        let m = self.new_map_obj();
+        if matches!(source, Value::Undefined | Value::Null) {
+            return Ok(m);
+        }
+        let id = self.map_id_of(&m).unwrap_or(0);
+        let arr = self.materialize_iterable(source.clone())?;
+        for item in self.heap.as_array(&arr).unwrap_or_default() {
+            let pair = self.materialize_iterable(item)?;
+            let pair_items = self.heap.as_array(&pair).unwrap_or_default();
+            if pair_items.is_empty() {
+                continue;
+            }
+            let k = pair_items[0].clone();
+            let v = pair_items.get(1).cloned().unwrap_or(Value::Undefined);
+            self.map_put(id, k, v);
+        }
+        Ok(m)
+    }
+
+    /// Set コンストラクタ: 引数の iterable を値列として読み込む。
+    fn construct_set(&mut self, source: &Value) -> Result<Value, String> {
+        let s = self.new_set_obj();
+        if matches!(source, Value::Undefined | Value::Null) {
+            return Ok(s);
+        }
+        let id = self.set_id_of(&s).unwrap_or(0);
+        let arr = self.materialize_iterable(source.clone())?;
+        for item in self.heap.as_array(&arr).unwrap_or_default() {
+            self.set_put(id, item);
+        }
+        Ok(s)
+    }
+
+    /// Map にエントリを挿入/更新する (SameValueZero で既存位置を保つ)。
+    fn map_put(&mut self, id: u32, k: Value, v: Value) {
+        let pos = self
+            .map_store
+            .get(&id)
+            .and_then(|entries| entries.iter().position(|(ek, _)| self.same_value_zero(ek, &k)));
+        if let Some(entries) = self.map_store.get_mut(&id) {
+            match pos {
+                Some(i) => entries[i].1 = v,
+                None => entries.push((k, v)),
+            }
+        }
+    }
+
+    /// Set に値を追加する (SameValueZero で重複を除く)。
+    fn set_put(&mut self, id: u32, v: Value) {
+        let exists = self
+            .set_store
+            .get(&id)
+            .map(|items| items.iter().any(|x| self.same_value_zero(x, &v)))
+            .unwrap_or(false);
+        if !exists {
+            if let Some(items) = self.set_store.get_mut(&id) {
+                items.push(v);
+            }
+        }
+    }
+
+    fn require_map_id(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        match self.map_id_of(recv) {
+            Some(id) => Ok(Some(id)),
+            None => {
+                self.throw_error("TypeError", "Map method called on incompatible receiver")?;
+                Ok(None)
+            }
+        }
+    }
+
+    fn require_set_id(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        match self.set_id_of(recv) {
+            Some(id) => Ok(Some(id)),
+            None => {
+                self.throw_error("TypeError", "Set method called on incompatible receiver")?;
+                Ok(None)
+            }
+        }
+    }
+
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         match b {
+            // ---- Map / Set (receiver は Value::Method が保持する) ----
+            Builtin::MapSet => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let k = args.first().cloned().unwrap_or(Value::Undefined);
+                let v = args.get(1).cloned().unwrap_or(Value::Undefined);
+                self.map_put(id, k, v);
+                Ok(recv)
+            }
+            Builtin::MapGet => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let k = args.first().cloned().unwrap_or(Value::Undefined);
+                let found = self
+                    .map_store
+                    .get(&id)
+                    .and_then(|entries| entries.iter().find(|(ek, _)| self.same_value_zero(ek, &k)))
+                    .map(|(_, v)| v.clone());
+                Ok(found.unwrap_or(Value::Undefined))
+            }
+            Builtin::MapHas => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let k = args.first().cloned().unwrap_or(Value::Undefined);
+                let found = self
+                    .map_store
+                    .get(&id)
+                    .map(|entries| entries.iter().any(|(ek, _)| self.same_value_zero(ek, &k)))
+                    .unwrap_or(false);
+                Ok(Value::Bool(found))
+            }
+            Builtin::MapDelete => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let k = args.first().cloned().unwrap_or(Value::Undefined);
+                let pos = self
+                    .map_store
+                    .get(&id)
+                    .and_then(|entries| entries.iter().position(|(ek, _)| self.same_value_zero(ek, &k)));
+                if let (Some(i), Some(entries)) = (pos, self.map_store.get_mut(&id)) {
+                    entries.remove(i);
+                    Ok(Value::Bool(true))
+                } else {
+                    Ok(Value::Bool(false))
+                }
+            }
+            Builtin::MapClear => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                if let Some(entries) = self.map_store.get_mut(&id) {
+                    entries.clear();
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::MapKeys | Builtin::MapValues | Builtin::MapEntries => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let entries = self.map_store.get(&id).cloned().unwrap_or_default();
+                let mut items = Vec::new();
+                for (k, v) in entries {
+                    match b {
+                        Builtin::MapKeys => items.push(k),
+                        Builtin::MapValues => items.push(v),
+                        _ => {
+                            items.push(k);
+                            items.push(v);
+                        }
+                    }
+                }
+                let stride = if b == Builtin::MapEntries { 2 } else { 1 };
+                Ok(self.new_collection_iter(items, stride))
+            }
+            Builtin::MapForEach => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let entries = self.map_store.get(&id).cloned().unwrap_or_default();
+                for (k, v) in entries {
+                    self.sync_call_value(cb.clone(), this_arg.clone(), vec![v, k, recv.clone()])?;
+                    if self.exception.is_some() {
+                        break;
+                    }
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::SetAdd => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                self.set_put(id, v);
+                Ok(recv)
+            }
+            Builtin::SetHas => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                let found = self
+                    .set_store
+                    .get(&id)
+                    .map(|items| items.iter().any(|x| self.same_value_zero(x, &v)))
+                    .unwrap_or(false);
+                Ok(Value::Bool(found))
+            }
+            Builtin::SetDelete => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                let pos = self
+                    .set_store
+                    .get(&id)
+                    .and_then(|items| items.iter().position(|x| self.same_value_zero(x, &v)));
+                if let (Some(i), Some(items)) = (pos, self.set_store.get_mut(&id)) {
+                    items.remove(i);
+                    Ok(Value::Bool(true))
+                } else {
+                    Ok(Value::Bool(false))
+                }
+            }
+            Builtin::SetClear => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                if let Some(items) = self.set_store.get_mut(&id) {
+                    items.clear();
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::SetKeys | Builtin::SetValues | Builtin::SetEntries => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let items = self.set_store.get(&id).cloned().unwrap_or_default();
+                let mut out = Vec::new();
+                if b == Builtin::SetEntries {
+                    for v in items {
+                        out.push(v.clone());
+                        out.push(v);
+                    }
+                } else {
+                    out = items;
+                }
+                let stride = if b == Builtin::SetEntries { 2 } else { 1 };
+                Ok(self.new_collection_iter(out, stride))
+            }
+            Builtin::SetForEach => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let items = self.set_store.get(&id).cloned().unwrap_or_default();
+                for v in items {
+                    self.sync_call_value(
+                        cb.clone(),
+                        this_arg.clone(),
+                        vec![v.clone(), v.clone(), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        break;
+                    }
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::IterNext => {
+                let id = match self.iter_id_of(&recv) {
+                    Some(id) => id,
+                    None => {
+                        self.throw_error("TypeError", "iterator next on incompatible receiver")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                let (kind, items, pos) = self
+                    .iter_store
+                    .get(&id)
+                    .cloned()
+                    .unwrap_or((1, Vec::new(), 0));
+                let stride = if kind == 0 { 2 } else { 1 };
+                let mut fields = BTreeMap::new();
+                if pos + stride <= items.len() {
+                    let value = if stride == 2 {
+                        self.heap.alloc_arr(vec![items[pos].clone(), items[pos + 1].clone()])
+                    } else {
+                        items[pos].clone()
+                    };
+                    self.iter_store.insert(id, (kind, items, pos + stride));
+                    fields.insert("value".to_string(), value);
+                    fields.insert("done".to_string(), Value::Bool(false));
+                } else {
+                    fields.insert("value".to_string(), Value::Undefined);
+                    fields.insert("done".to_string(), Value::Bool(true));
+                }
+                Ok(self.heap.alloc_obj(fields))
+            }
+            Builtin::IterSelf => Ok(recv),
             // `Error("msg")` / `new TypeError("msg")`。
             Builtin::ErrorCtor => {
                 let name = match &recv {
@@ -11063,6 +11605,19 @@ Ok(self.heap.alloc_obj(res_fields))
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
         }
+        // Map / Set / iterator の内部ストアも GC ルートとして生かす。
+        for entries in self.map_store.values() {
+            for (k, v) in entries {
+                roots.push(k.clone());
+                roots.push(v.clone());
+            }
+        }
+        for items in self.set_store.values() {
+            roots.extend(items.iter().cloned());
+        }
+        for (_, items, _) in self.iter_store.values() {
+            roots.extend(items.iter().cloned());
+        }
         for v in roots {
             self.heap.mark_value(&v);
         }
@@ -12795,8 +13350,9 @@ mod tests {
         // 400個作ったオブジェクトが回収され、生き残りは組込み
         // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
         // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。         // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
+        // Map / Set (ctor + prototype で 4 個) も加わったため閾値を 140 に緩める。
         // (prototype 表・Error 系コンストラクタ・JSON 等) を含めて少数のはず。
-        assert!(live < 130, "too many live objects: {live}");
+        assert!(live < 140, "too many live objects: {live}");
     }
 
     #[test]
