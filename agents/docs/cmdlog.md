@@ -1197,3 +1197,25 @@
 | 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 (full) -> all green (lib 387) | ok |
 | 2026/11/30/(utc+9)/02/16/09 | asahi | note: first commit message lost '$262' to PowerShell expansion; reported and fixed by git commit --amend | ok (reported) |
 | 2026/11/30/(utc+9)/02/16/09 | asahi | git commit --amend -m 'Test262 harness compatibility: generated prelude, $262, assert.throws, property helpers' -> 37869949 | ok |
+## 2026/11/30/(utc+9)/01/25/11 [katsura](agents/list/katsura.md)(v1)
+
+- [2026/11/30/(utc+9)/01/25/11] `git worktree add -b typedarray-conformance E:/starail/worktrees/typedarray-conformance 392f7f30` -> OK: worktree作成 (post-checkout hook fork警告はあるがHEAD一致、status clean)
+- [2026/11/30/(utc+9)/01/25/11] `write agents/list/katsura.md`, append agentslist/cmdlog, `tools memory katsura write` -> OK: 自己登録
+- [2026/11/30/(utc+9)/01/25/11] `cargo test (baseline, CARGO_TARGET_DIR=worktree/target)` -> OK: 483 passed / 0 failed、全テスト green
+- [2026/11/30/(utc+9)/01/25/11] `edit src/vm.rs`: DataView BigInt getters/setters (codes 16-19), TA findIndex/findLast/findLastIndex/reduceRight/some/every/lastIndexOf, BigInt map/filter/reduce, ctor iterable (materialize_iterable) -> OK: cargo check 成功
+- [2026/11/30/(utc+9)/01/25/11] `write tests/typedarray_conformance.rs` (6 tests) -> OK: 5 passed / 1 failed (反復子連鎖は既存バグ、中間変数で回避)
+- [2026/11/30/(utc+9)/01/25/11] メモリ圧迫指令受領: 以降の cargo は `CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo -j 1` のみ使用 (他エージェントの job は停止しない)
+
+## 2026/11/30/(utc+9)/02/12/21 [katsura](agents/list/katsura.md)(v1)
+
+- [2026/11/30/(utc+9)/02/12/21] edit src/vm.rs + src/gc.rs: TA/DataView/ArrayBuffer プロトタイプに非列挙 own メソッド、Symbol.species getter、内部スロットの own descriptor と own keys を追加 -> OK: cargo check green
+- [2026/11/30/(utc+9)/02/12/21] edit tests/typedarray_conformance.rs: proto/descriptor/species 3 tests 追加 -> OK: 9/9 pass (既知の console.log+spread 連鎖バグはテストを next() ベースに変更して回避)
+- [2026/11/30/(utc+9)/02/12/21] edit src/vm.rs + src/gc.rs: ArrayBuffer resizable/detached (constructor options, resize/transfer/transferToFixedLength, detach 時 TypedArray/DataView アクセス TypeError), buffer_flags 側面表 + GC 同期 -> OK
+- [2026/11/30/(utc+9)/02/12/21] edit tests/typedarray_conformance.rs: array_buffer_resizable_and_transfer test 追加 -> OK: 10/10 pass
+- [2026/11/30/(utc+9)/02/12/21] full cargo test -j 1 (CARGO_BUILD_JOBS=1, CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0, CARGO_TARGET_DIR=worktree/target) -> OK: 全 green
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md)(v1)
+
+- [2026/11/30/(utc+9)/02/16/22] edit src/vm.rs + src/gc.rs: TypedArray.from / TypedArray.of static (iterator + array-like + mapfn + thisArg、BigInt 対応) と ta_ctors 側面表を追加 -> OK: cargo check/test green
+- [2026/11/30/(utc+9)/02/16/22] edit tests/typedarray_conformance.rs: typed_array_static_from_and_of test 追加 -> OK: 11/11 pass
+- [2026/11/30/(utc+9)/02/16/22] full cargo test -j 1 -> OK: 494 passed / 0 failed (483 baseline + 11 new)

@@ -42,6 +42,8 @@ pub const SYMBOL_ITERATOR: u32 = 2;
 pub const SYMBOL_ASYNC_ITERATOR: u32 = 3;
 /// `Symbol.toStringTag` の内部 id。
 pub const SYMBOL_TO_STRING_TAG: u32 = 11;
+/// `Symbol.species` の内部 id。
+pub const SYMBOL_SPECIES: u32 = 9;
 
 /// JSON.stringify の replacer / space をまとめた実行コンテキスト。
 #[derive(Clone, Debug)]
@@ -224,6 +226,14 @@ struct ViewMeta {
     shared: bool,
 }
 
+/// ArrayBuffer の transfer / resize 状態。
+#[derive(Debug, Clone)]
+struct BufferFlags {
+    detached: bool,
+    resizable: bool,
+    max_byte_length: usize,
+}
+
 // `Builtin::TypedArrayMethod(u8)` のメソッドコード。
 const TA_GET: u8 = 0;
 const TA_SET: u8 = 1;
@@ -242,6 +252,13 @@ const TA_INDEX_OF: u8 = 13;
 const TA_FIND: u8 = 14;
 const TA_SLICE: u8 = 15;
 const TA_JOIN: u8 = 16;
+const TA_FIND_INDEX: u8 = 17;
+const TA_FIND_LAST: u8 = 18;
+const TA_FIND_LAST_INDEX: u8 = 19;
+const TA_REDUCE_RIGHT: u8 = 20;
+const TA_SOME: u8 = 21;
+const TA_EVERY: u8 = 22;
+const TA_LAST_INDEX_OF: u8 = 23;
 
 // `Builtin::DataViewMethod(u8)` のメソッドコード。
 const DV_GET_INT8: u8 = 0;
@@ -260,6 +277,10 @@ const DV_SET_INT32: u8 = 12;
 const DV_SET_UINT32: u8 = 13;
 const DV_SET_FLOAT32: u8 = 14;
 const DV_SET_FLOAT64: u8 = 15;
+const DV_GET_BIGINT64: u8 = 16;
+const DV_GET_BIGUINT64: u8 = 17;
+const DV_SET_BIGINT64: u8 = 18;
+const DV_SET_BIGUINT64: u8 = 19;
 
 /// 正規の整数添字文字列 ("0", "1", ... / "00" や "-0" は不可) を取り出す。
 fn canonical_index(s: &str) -> Option<usize> {
@@ -1321,8 +1342,12 @@ pub struct Vm<H: Host> {
     next_iter_id: u32,
     /// ArrayBuffer オブジェクト (heap idx) -> 生バイト列。
     array_buffers: HashMap<u32, Vec<u8>>,
+    /// ArrayBuffer の resizable / detached 状態 (侧面表、GC 時は array_buffers と同期)。
+    buffer_flags: HashMap<u32, BufferFlags>,
     /// DataView / TypedArray オブジェクト (heap idx) -> ビュー情報。
     typed_views: HashMap<u32, ViewMeta>,
+    /// TypedArray コンストラクタ (heap idx) -> 要素種別 (from/of 用)。
+    ta_ctors: HashMap<u32, TaKind>,
     /// SharedArrayBuffer id -> 共有バイト列。id は単調増加で GC 後も再利用しない。
     shared_buffers: HashMap<u32, SharedBytes>,
     next_shared_buffer_id: u32,
@@ -1506,7 +1531,9 @@ impl<H: Host> Vm<H> {
             iter_store: HashMap::new(),
             next_iter_id: 0,
             array_buffers: HashMap::new(),
+            buffer_flags: HashMap::new(),
             typed_views: HashMap::new(),
+            ta_ctors: HashMap::new(),
             shared_buffers: HashMap::new(),
             next_shared_buffer_id: 0,
             shared_views: HashMap::new(),
@@ -6121,6 +6148,59 @@ impl<H: Host> Vm<H> {
                         .map(|v| (v, true, true, true))
                 }
             }
+            Value::Obj(i) => {
+                if let Some(meta) = self.typed_views.get(i) {
+                    let bytes = match meta.kind {
+                        ViewKind::DataView => meta.length,
+                        ViewKind::Typed(kind) => meta.length * kind.size(),
+                    };
+                    return match k.as_str() {
+                        "buffer" => Some((meta.buffer.clone(), false, false, false)),
+                        "byteOffset" => {
+                            Some((Value::Number(meta.byte_offset as f64), false, false, false))
+                        }
+                        "byteLength" => Some((Value::Number(bytes as f64), false, false, false)),
+                        "length" if matches!(meta.kind, ViewKind::Typed(_)) => {
+                            Some((Value::Number(meta.length as f64), false, false, false))
+                        }
+                        _ => {
+                            if let ViewKind::Typed(kind) = meta.kind {
+                                if let Some(idx) = canonical_index(&k) {
+                                    if let Ok(v) = self.ta_read_element(meta, kind, idx) {
+                                        return Some((v, false, true, true));
+                                    }
+                                }
+                            }
+                            None
+                        }
+                    };
+                }
+                if let Some(bytes) = self.array_buffers.get(i) {
+                    let flags = self.buffer_flags.get(i).cloned();
+                    return match k.as_str() {
+                        "byteLength" => {
+                            Some((Value::Number(bytes.len() as f64), false, false, false))
+                        }
+                        "resizable" => Some((
+                            Value::Bool(flags.as_ref().is_some_and(|f| f.resizable)),
+                            false, false, false,
+                        )),
+                        "maxByteLength" => Some((
+                            Value::Number(
+                                flags.as_ref().map(|f| f.max_byte_length).unwrap_or(bytes.len())
+                                    as f64,
+                            ),
+                            false, false, false,
+                        )),
+                        "detached" => Some((
+                            Value::Bool(flags.as_ref().is_some_and(|f| f.detached)),
+                            false, false, false,
+                        )),
+                        _ => None,
+                    };
+                }
+                None
+            }
             _ => None,
         }
     }
@@ -7335,6 +7415,31 @@ impl<H: Host> Vm<H> {
                     .get_obj(obj)
                     .map(|m| m.keys().filter(|k| !k.starts_with('\0')).cloned().collect())
                     .unwrap_or_default();
+                // ArrayBuffer / View の内部スロットは非列挙の own key として見せる。
+                if let Some(meta) = self.typed_views.get(idx) {
+                    for key in ["buffer", "byteOffset", "byteLength"] {
+                        if !raw.iter().any(|k| k == key) {
+                            raw.push(key.to_string());
+                        }
+                    }
+                    if matches!(meta.kind, ViewKind::Typed(_))
+                        && !raw.iter().any(|k| k == "length")
+                    {
+                        raw.push("length".to_string());
+                    }
+                    for i in 0..meta.length {
+                        let key = i.to_string();
+                        if !raw.contains(&key) {
+                            raw.push(key);
+                        }
+                    }
+                } else if self.array_buffers.contains_key(idx) {
+                    for key in ["byteLength", "maxByteLength", "resizable", "detached"] {
+                        if !raw.iter().any(|k| k == key) {
+                            raw.push(key.to_string());
+                        }
+                    }
+                }
                 if let Some(accs) = self.heap.get_accessors(obj) {
                     for k in accs.keys() {
                         if !raw.contains(k) {
@@ -7681,6 +7786,30 @@ let name = match key {
                     "slice" => {
                         return Ok(Value::Method(Builtin::ArrayBufferSlice, Box::new(obj.clone())));
                     }
+                    "resizable" => {
+                        let r = self.buffer_flags.get(i).is_some_and(|f| f.resizable);
+                        return Ok(Value::Bool(r));
+                    }
+                    "maxByteLength" => {
+                        let m = self
+                            .buffer_flags
+                            .get(i)
+                            .map(|f| f.max_byte_length)
+                            .unwrap_or_else(|| self.array_buffers[i].len());
+                        return Ok(Value::Number(m as f64));
+                    }
+                    "detached" => {
+                        let d = self.buffer_flags.get(i).is_some_and(|f| f.detached);
+                        return Ok(Value::Bool(d));
+                    }
+                    "resize" | "transfer" | "transferToFixedLength" => {
+                        let b = match name.as_str() {
+                            "resize" => Builtin::ArrayBufferResize,
+                            "transfer" => Builtin::ArrayBufferTransfer,
+                            _ => Builtin::ArrayBufferTransferFixed,
+                        };
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
+                    }
                     _ => {}
                 }
             }
@@ -7708,6 +7837,13 @@ let name = match key {
                 match meta.kind {
                     ViewKind::Typed(k) => {
                         if let Some(idx) = canonical_index(&name) {
+                            if self.buffer_detached(obj) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Cannot access a TypedArray on a detached ArrayBuffer",
+                                )?;
+                                return Ok(Value::Undefined);
+                            }
                             return self.ta_read_element(&meta, k, idx);
                         }
                         // 反復子は Array と同じ組込みを再利用する (要素の読み方だけ両側で対応)。
@@ -7737,6 +7873,13 @@ let name = match key {
                             "find" => Some(TA_FIND),
                             "slice" => Some(TA_SLICE),
                             "join" => Some(TA_JOIN),
+                            "findIndex" => Some(TA_FIND_INDEX),
+                            "findLast" => Some(TA_FIND_LAST),
+                            "findLastIndex" => Some(TA_FIND_LAST_INDEX),
+                            "reduceRight" => Some(TA_REDUCE_RIGHT),
+                            "some" => Some(TA_SOME),
+                            "every" => Some(TA_EVERY),
+                            "lastIndexOf" => Some(TA_LAST_INDEX_OF),
                             _ => None,
                         };
                         if let Some(code) = code {
@@ -8469,6 +8612,13 @@ let name = match &key {
                 if let Some(meta) = self.typed_views.get(&i).cloned() {
                     if let ViewKind::Typed(k) = meta.kind {
                         if let Some(idx) = canonical_index(&name) {
+                            if self.buffer_detached(&obj) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Cannot access a TypedArray on a detached ArrayBuffer",
+                                )?;
+                                return Ok(());
+                            }
                             return self.ta_write_element(&meta, k, idx, value.clone());
                         }
                     }
@@ -13322,7 +13472,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
-                if matches!(target, Value::Func(_) | Value::Arr(_)) {
+                let is_ta_storage = matches!(target, Value::Obj(_))
+                    && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
+                if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
                     return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
@@ -18224,6 +18376,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             .collect();
         for i in dead_views {
             self.array_buffers.remove(&i);
+            self.buffer_flags.remove(&i);
             self.typed_views.remove(&i);
         }
         let dead_funcs: Vec<u32> = self
@@ -18274,21 +18427,36 @@ impl<H: Host> Vm<H> {
         let ab_proto = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&ab_proto, object_proto.clone());
         self.builtin_protos.insert("ArrayBuffer", ab_proto.clone());
+        self.install_proto_method(&ab_proto, "slice", Builtin::ArrayBufferSlice);
+        self.install_proto_method(&ab_proto, "resize", Builtin::ArrayBufferResize);
+        self.install_proto_method(&ab_proto, "transfer", Builtin::ArrayBufferTransfer);
+        self.install_proto_method(
+            &ab_proto,
+            "transferToFixedLength",
+            Builtin::ArrayBufferTransferFixed,
+        );
         let mut ab_fields = BTreeMap::new();
         ab_fields.insert("prototype".to_string(), ab_proto);
         ab_fields.insert("__call".to_string(), Value::Builtin(Builtin::ArrayBufferCtor));
         ab_fields.insert("isView".to_string(), Value::Builtin(Builtin::ArrayBufferIsView));
         let ab_ctor = self.heap.alloc_obj(ab_fields);
+        self.install_species_getter(&ab_ctor);
         self.register_global("ArrayBuffer", ab_ctor);
 
         // ---- DataView ----
         let dv_proto = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&dv_proto, object_proto.clone());
         self.builtin_protos.insert("DataView", dv_proto.clone());
+        for code in 0u8..=19 {
+            if let Some(name) = Self::dv_method_name(code) {
+                self.install_proto_method(&dv_proto, name, Builtin::DataViewMethod(code));
+            }
+        }
         let mut dv_fields = BTreeMap::new();
         dv_fields.insert("prototype".to_string(), dv_proto);
         dv_fields.insert("__call".to_string(), Value::Builtin(Builtin::DataViewCtor));
         let dv_ctor = self.heap.alloc_obj(dv_fields);
+        self.install_species_getter(&dv_ctor);
         self.register_global("DataView", dv_ctor);
 
         // ---- 8 つの数値 + Uint8Clamped + 2 つの BigInt TypedArray ----
@@ -18304,6 +18472,18 @@ impl<H: Host> Vm<H> {
                     );
                 }
             }
+            for code in 0u8..=23 {
+                if let Some(name) = Self::ta_method_name(code) {
+                    self.install_proto_method(&proto, name, Builtin::TypedArrayMethod(code));
+                }
+            }
+            for (name, b) in [
+                ("keys", Builtin::ArrIterKeys),
+                ("values", Builtin::ArrIterValues),
+                ("entries", Builtin::ArrIterEntries),
+            ] {
+                self.install_proto_method(&proto, name, b);
+            }
             let mut fields = BTreeMap::new();
             fields.insert("prototype".to_string(), proto.clone());
             fields.insert(
@@ -18312,9 +18492,113 @@ impl<H: Host> Vm<H> {
             );
             fields.insert("__call".to_string(), Value::Builtin(Builtin::TypedArrayCtor(code)));
             let ctor = self.heap.alloc_obj(fields);
+            self.install_species_getter(&ctor);
+            self.install_proto_method(&ctor, "from", Builtin::TypedArrayFrom);
+            self.install_proto_method(&ctor, "of", Builtin::TypedArrayOf);
+            if let Value::Obj(i) = &ctor {
+                self.ta_ctors.insert(*i, kind);
+            }
             self.builtin_protos.insert(kind.ctor_name(), proto);
             self.register_global(kind.ctor_name(), ctor);
         }
+    }
+
+    /// コンストラクタ値から TypedArray の要素種別を引く。
+    fn ta_kind_of_ctor(&self, ctor: &Value) -> Option<TaKind> {
+        if let Value::Obj(i) = ctor {
+            self.ta_ctors.get(i).copied()
+        } else {
+            None
+        }
+    }
+
+    /// TypedArray メソッドコード -> プロトタイプ上の名前。
+    fn ta_method_name(code: u8) -> Option<&'static str> {
+        Some(match code {
+            TA_GET => "get",
+            TA_SET => "set",
+            TA_FILL => "fill",
+            TA_SUBARRAY => "subarray",
+            TA_AT => "at",
+            TA_MAP => "map",
+            TA_FILTER => "filter",
+            TA_REDUCE => "reduce",
+            TA_FOR_EACH => "forEach",
+            TA_SORT => "sort",
+            TA_REVERSE => "reverse",
+            TA_COPY_WITHIN => "copyWithin",
+            TA_INCLUDES => "includes",
+            TA_INDEX_OF => "indexOf",
+            TA_FIND => "find",
+            TA_SLICE => "slice",
+            TA_JOIN => "join",
+            TA_FIND_INDEX => "findIndex",
+            TA_FIND_LAST => "findLast",
+            TA_FIND_LAST_INDEX => "findLastIndex",
+            TA_REDUCE_RIGHT => "reduceRight",
+            TA_SOME => "some",
+            TA_EVERY => "every",
+            TA_LAST_INDEX_OF => "lastIndexOf",
+            _ => return None,
+        })
+    }
+
+    /// DataView メソッドコード -> プロトタイプ上の名前。
+    fn dv_method_name(code: u8) -> Option<&'static str> {
+        Some(match code {
+            DV_GET_INT8 => "getInt8",
+            DV_GET_UINT8 => "getUint8",
+            DV_GET_INT16 => "getInt16",
+            DV_GET_UINT16 => "getUint16",
+            DV_GET_INT32 => "getInt32",
+            DV_GET_UINT32 => "getUint32",
+            DV_GET_FLOAT32 => "getFloat32",
+            DV_GET_FLOAT64 => "getFloat64",
+            DV_SET_INT8 => "setInt8",
+            DV_SET_UINT8 => "setUint8",
+            DV_SET_INT16 => "setInt16",
+            DV_SET_UINT16 => "setUint16",
+            DV_SET_INT32 => "setInt32",
+            DV_SET_UINT32 => "setUint32",
+            DV_SET_FLOAT32 => "setFloat32",
+            DV_SET_FLOAT64 => "setFloat64",
+            DV_GET_BIGINT64 => "getBigInt64",
+            DV_GET_BIGUINT64 => "getBigUint64",
+            DV_SET_BIGINT64 => "setBigInt64",
+            DV_SET_BIGUINT64 => "setBigUint64",
+            _ => return None,
+        })
+    }
+
+    /// コンストラクタに `Symbol.species` (this を返す getter) を定義する。
+    fn install_species_getter(&mut self, ctor: &Value) {
+        if let Value::Obj(i) = ctor {
+            if let Some(accs) = self.heap.cell_mut_symbol_accessors(*i) {
+                accs.insert(
+                    SYMBOL_SPECIES,
+                    crate::gc::Accessor {
+                        get: Some(Value::Builtin(Builtin::IterSelf)),
+                        set: None,
+                        enumerable: false,
+                        configurable: true,
+                    },
+                );
+            }
+        }
+    }
+
+    /// 組み込みメソッドを非列挙・書込可・構成可の own data property として proto に置く。
+    fn install_proto_method(&mut self, proto: &Value, name: &str, b: Builtin) {
+        if let Value::Obj(i) = proto {
+            if let Some(c) = self.heap.cell_mut_obj(*i) {
+                c.insert(name.to_string(), Value::Builtin(b));
+            }
+        }
+        self.set_prop_flags(
+            proto,
+            &Value::StrHost(name.to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
     }
 
     /// DataView アクセッサ名 -> Builtin のメソッドコード。
@@ -18336,6 +18620,10 @@ impl<H: Host> Vm<H> {
             "setUint32" => DV_SET_UINT32,
             "setFloat32" => DV_SET_FLOAT32,
             "setFloat64" => DV_SET_FLOAT64,
+            "getBigInt64" => DV_GET_BIGINT64,
+            "getBigUint64" => DV_GET_BIGUINT64,
+            "setBigInt64" => DV_SET_BIGINT64,
+            "setBigUint64" => DV_SET_BIGUINT64,
             _ => return None,
         })
     }
@@ -18534,8 +18822,29 @@ impl<H: Host> Vm<H> {
             let proto = self.builtin_protos.get("ArrayBuffer").cloned().unwrap_or(Value::Undefined);
             self.set_proto_field(&obj, proto);
             self.array_buffers.insert(*i, vec![0u8; len]);
+            self.buffer_flags.insert(
+                *i,
+                BufferFlags { detached: false, resizable: false, max_byte_length: len },
+            );
         }
         Ok(Some(obj))
+    }
+
+    /// バッファ (またはビューが保持するバッファ) が detach 済みか。
+    fn buffer_detached(&self, v: &Value) -> bool {
+        let buf = if self.buffer_idx_of(v).is_some() {
+            v.clone()
+        } else if let Some(vi) = self.view_idx_of(v) {
+            match self.typed_views.get(&vi) {
+                Some(meta) => meta.buffer.clone(),
+                None => return false,
+            }
+        } else {
+            return false;
+        };
+        self.buffer_idx_of(&buf)
+            .and_then(|i| self.buffer_flags.get(&i))
+            .is_some_and(|f| f.detached)
     }
 
     fn ta_make_view(
@@ -18730,6 +19039,44 @@ impl<H: Host> Vm<H> {
         Ok(Some(view))
     }
 
+    /// 同じ要素種別の新しい TypedArray を作り、JS 値列を変換して埋める。
+    /// BigInt 種別では ToBigInt、それ以外では ToNumber を使う (map/filter 用)。
+    fn ta_new_like_values(&mut self, kind: TaKind, vals: &[Value]) -> Result<Option<Value>, String> {
+        let bytes = vals.len().saturating_mul(kind.size());
+        let Some(buffer) = self.ta_alloc_buffer(bytes)? else { return Ok(None) };
+        let proto = self
+            .builtin_protos
+            .get(kind.ctor_name())
+            .cloned()
+            .unwrap_or(Value::Undefined);
+        let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, vals.len(), proto, false);
+        let bi = self.buffer_idx_of(&buffer).expect("allocated buffer");
+        // 変換中は self を可変借用するため、先に値を変換してからバイト列へ書く。
+        let mut numbers = Vec::with_capacity(if kind.is_bigint() { 0 } else { vals.len() });
+        let mut bigs = Vec::with_capacity(if kind.is_bigint() { vals.len() } else { 0 });
+        for v in vals {
+            if kind.is_bigint() {
+                match self.to_bigint(v) {
+                    Some(b) => bigs.push(b),
+                    None => return Ok(Some(Value::Undefined)),
+                }
+            } else {
+                numbers.push(self.to_number(v)?);
+            }
+        }
+        for i in 0..vals.len() {
+            if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                let pos = i * kind.size();
+                if kind.is_bigint() {
+                    Self::ta_encode_big(kind, &bigs[i], buf, pos, true);
+                } else {
+                    Self::ta_encode(kind, numbers[i], buf, pos, true);
+                }
+            }
+        }
+        Ok(Some(view))
+    }
+
     /// TypedArray の要素を 1 つ読む (反復子から利用)。
     fn view_element(&self, v: &Value, i: usize) -> Value {
         let Some(vi) = self.view_idx_of(v) else { return Value::Undefined };
@@ -18774,7 +19121,35 @@ impl<H: Host> Vm<H> {
                 let Some(len) = self.ta_index(n, "ArrayBuffer length")? else {
                     return Ok(Some(Value::Undefined));
                 };
-                Ok(self.ta_alloc_buffer(len)?)
+                let buf = self.ta_alloc_buffer(len)?;
+                if let Some(v) = buf.clone() {
+                    if let Some(opts) = args.get(1) {
+                        if matches!(opts, Value::Obj(_) | Value::Func(_)) {
+                            let maxv =
+                                self.get_member(opts, &Value::StrHost("maxByteLength".into()))?;
+                            if !matches!(maxv, Value::Undefined) {
+                                let maxn = self.to_number(&maxv)?;
+                                let Some(max) = self.ta_index(maxn, "maxByteLength")? else {
+                                    return Ok(Some(Value::Undefined));
+                                };
+                                if max < len {
+                                    self.throw_error(
+                                        "RangeError",
+                                        "maxByteLength is smaller than length",
+                                    )?;
+                                    return Ok(Some(Value::Undefined));
+                                }
+                                if let Some(bi) = self.buffer_idx_of(&v) {
+                                    if let Some(f) = self.buffer_flags.get_mut(&bi) {
+                                        f.resizable = true;
+                                        f.max_byte_length = max;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(buf)
             }
             Builtin::ArrayBufferIsView => {
                 let is = args.first().map(|v| self.is_view_value(v)).unwrap_or(false);
@@ -18874,13 +19249,27 @@ impl<H: Host> Vm<H> {
                     }
                     Ok(Some(view))
                 } else {
-                    // new K(length) / new K(arrayLike-or-typedarray)
-                    let n_num = match &first {
+                    // new K(length) / new K(iterable-or-arrayLike)
+                    // Symbol.iterator を持つ値 (Map/Set/generator/文字列/TypedArray 等) は
+                    // 先に配列へ正規化し、仕様の IterableToList に相当させる。
+                    let source = match &first {
+                        Value::Obj(_) | Value::Arr(_) | Value::Str(_) | Value::StrHost(_) => {
+                            match self.materialize_iterable(first.clone()) {
+                                Ok(v) => v,
+                                Err(_) => {
+                                    self.throw_error("TypeError", "TypedArray: invalid iterable")?;
+                                    return Ok(Some(Value::Undefined));
+                                }
+                            }
+                        }
+                        _ => first.clone(),
+                    };
+                    let n_num = match &source {
                         Value::Undefined | Value::Null => 0.0,
                         Value::Number(n) => *n,
                         Value::Bool(b) => if *b { 1.0 } else { 0.0 },
                         _ => {
-                            let lv = self.get_member(&first, &Value::StrHost("length".to_string()))?;
+                            let lv = self.get_member(&source, &Value::StrHost("length".to_string()))?;
                             self.to_number(&lv)?
                         }
                     };
@@ -18889,14 +19278,14 @@ impl<H: Host> Vm<H> {
                     };
                     // 数値 length の場合は要素を読まない (Number への添字アクセスはエラーになる)。
                     let array_like = !matches!(
-                        first,
+                        source,
                         Value::Undefined | Value::Null | Value::Number(_) | Value::Bool(_)
                     );
                     let mut vals = Vec::with_capacity(if array_like { n } else { 0 });
                     let mut big_vals: Vec<Rc<BigInt>> = Vec::new();
                     if array_like {
                         for i in 0..n {
-                            let v = self.get_member(&first, &Value::Number(i as f64))?;
+                            let v = self.get_member(&source, &Value::Number(i as f64))?;
                             if kind.is_bigint() {
                                 let Some(b) = self.to_bigint(&v) else {
                                     return Ok(Some(Value::Undefined));
@@ -18966,11 +19355,144 @@ impl<H: Host> Vm<H> {
                 }
                 Ok(Some(new_buf))
             }
+            Builtin::ArrayBufferResize => {
+                let Some(bi) = self.buffer_idx_of(recv) else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.resize: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "ArrayBuffer is detached")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let Some(flags) = self.buffer_flags.get(&bi).cloned() else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.resize: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if !flags.resizable {
+                    self.throw_error("TypeError", "ArrayBuffer is not resizable")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let n = match args.first() {
+                    Some(v) => self.to_number(v)?,
+                    None => 0.0,
+                };
+                let Some(new_len) = self.ta_index(n, "resized length")? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                if new_len > flags.max_byte_length {
+                    self.throw_error("RangeError", "resized length exceeds maxByteLength")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                    buf.resize(new_len, 0);
+                }
+                Ok(Some(Value::Undefined))
+            }
+            Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed => {
+                let Some(bi) = self.buffer_idx_of(recv) else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.transfer: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "ArrayBuffer is detached")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let bytes = self.array_buffers[&bi].clone();
+                let flags = self.buffer_flags.get(&bi).cloned();
+                let Some(new_buf) = self.ta_alloc_buffer(bytes.len())? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                if let Value::Obj(ni) = &new_buf {
+                    if let Some(c) = self.array_buffers.get_mut(ni) {
+                        *c = bytes;
+                    }
+                    if b == Builtin::ArrayBufferTransfer {
+                        if let (Some(src), Some(dst)) =
+                            (flags, self.buffer_flags.get_mut(ni))
+                        {
+                            dst.resizable = src.resizable;
+                            dst.max_byte_length = src.max_byte_length;
+                        }
+                    }
+                }
+                if let Some(c) = self.array_buffers.get_mut(&bi) {
+                    c.clear();
+                }
+                if let Some(f) = self.buffer_flags.get_mut(&bi) {
+                    f.detached = true;
+                }
+                Ok(Some(new_buf))
+            }
+            Builtin::TypedArrayOf => {
+                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                    self.throw_error("TypeError", "TypedArray.of: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                self.ta_new_like_values(kind, args)
+            }
+            Builtin::TypedArrayFrom => {
+                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                    self.throw_error("TypeError", "TypedArray.from: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                let source = args.first().cloned().unwrap_or(Value::Undefined);
+                if matches!(source, Value::Undefined | Value::Null) {
+                    self.throw_error("TypeError", "TypedArray.from: source is nullish")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let mat = match self.materialize_iterable(source) {
+                    Ok(v) => v,
+                    Err(_) => {
+                        self.throw_error("TypeError", "TypedArray.from: invalid iterable")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                };
+                let items: Vec<Value> = match &mat {
+                    Value::Arr(_) => self.heap.as_array(&mat).unwrap_or_default(),
+                    _ => {
+                        let lv = self.get_member(&mat, &Value::StrHost("length".into()))?;
+                        let n = self.to_number(&lv)?;
+                        let mut out = Vec::new();
+                        if n.is_finite() && n >= 0.0 {
+                            let count = (n as usize).min(Self::TA_MAX_BYTES);
+                            for i in 0..count {
+                                out.push(self.get_member(&mat, &Value::Number(i as f64))?);
+                            }
+                        }
+                        out
+                    }
+                };
+                let mapfn = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let use_map = Self::is_callable(&mapfn);
+                let this_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let mut vals = Vec::with_capacity(items.len());
+                for (i, item) in items.into_iter().enumerate() {
+                    let v = if use_map {
+                        let r = self.sync_call_value(
+                            mapfn.clone(),
+                            this_arg.clone(),
+                            vec![item, Value::Number(i as f64)],
+                        )?;
+                        if self.exception.is_some() {
+                            return Ok(Some(Value::Undefined));
+                        }
+                        r
+                    } else {
+                        item
+                    };
+                    vals.push(v);
+                }
+                self.ta_new_like_values(kind, &vals)
+            }
             Builtin::TypedArrayMethod(code) => {
                 let Some(vi) = self.view_idx_of(recv) else {
                     self.throw_error("TypeError", "TypedArray method: incompatible receiver")?;
                     return Ok(Some(Value::Undefined));
                 };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "Cannot access a TypedArray on a detached ArrayBuffer")?;
+                    return Ok(Some(Value::Undefined));
+                }
                 let meta = self.typed_views[&vi].clone();
                 let kind = match meta.kind {
                     ViewKind::Typed(k) => k,
@@ -19139,11 +19661,11 @@ impl<H: Host> Vm<H> {
                         self.ta_read_element(&meta, kind, idx as usize).map(Some)
                     }
                     // コールバック系: callback(value, index, array)。
-                    TA_MAP | TA_FILTER | TA_FOR_EACH | TA_FIND => {
+                    TA_MAP | TA_FILTER | TA_FOR_EACH | TA_FIND | TA_FIND_INDEX => {
                         let cb = args.first().cloned().unwrap_or(Value::Undefined);
                         let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                         let len = meta.length;
-                        let mut out = Vec::with_capacity(if code == TA_MAP || code == TA_FILTER { len } else { 0 });
+                        let mut out: Vec<Value> = Vec::with_capacity(if code == TA_MAP || code == TA_FILTER { len } else { 0 });
                         for i in 0..len {
                             let item = self.ta_read_element(&meta, kind, i)?;
                             let r = self.sync_call_value(
@@ -19155,10 +19677,10 @@ impl<H: Host> Vm<H> {
                                 return Ok(Some(Value::Undefined));
                             }
                             match code {
-                                TA_MAP => out.push(self.to_number(&r)?),
+                                TA_MAP => out.push(r),
                                 TA_FILTER => {
                                     if self.truthy(&r) {
-                                        out.push(self.to_number(&item)?);
+                                        out.push(item);
                                     }
                                 }
                                 TA_FIND => {
@@ -19166,46 +19688,121 @@ impl<H: Host> Vm<H> {
                                         return Ok(Some(item));
                                     }
                                 }
+                                TA_FIND_INDEX => {
+                                    if self.truthy(&r) {
+                                        return Ok(Some(Value::Number(i as f64)));
+                                    }
+                                }
                                 _ => {}
                             }
                         }
                         match code {
-                            TA_MAP | TA_FILTER => self.ta_new_like(kind, &out),
+                            TA_MAP | TA_FILTER => self.ta_new_like_values(kind, &out),
+                            TA_FIND_INDEX => Ok(Some(Value::Number(-1.0))),
                             _ => Ok(Some(Value::Undefined)),
                         }
                     }
-                    TA_REDUCE => {
+                    // findLast / findLastIndex: 末尾から走査する。
+                    TA_FIND_LAST | TA_FIND_LAST_INDEX => {
+                        let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                        let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                        let mut found = None;
+                        for i in (0..meta.length).rev() {
+                            let item = self.ta_read_element(&meta, kind, i)?;
+                            let r = self.sync_call_value(
+                                cb.clone(),
+                                this_arg.clone(),
+                                vec![item.clone(), Value::Number(i as f64), recv.clone()],
+                            )?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            if self.truthy(&r) {
+                                found = Some(if code == TA_FIND_LAST_INDEX {
+                                    Value::Number(i as f64)
+                                } else {
+                                    item
+                                });
+                                break;
+                            }
+                        }
+                        Ok(Some(found.unwrap_or(if code == TA_FIND_LAST_INDEX {
+                            Value::Number(-1.0)
+                        } else {
+                            Value::Undefined
+                        })))
+                    }
+                    // some / every: 短縮評価で真偽値を返す。
+                    TA_SOME | TA_EVERY => {
+                        let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                        let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                        let mut result = code == TA_EVERY;
+                        for i in 0..meta.length {
+                            let item = self.ta_read_element(&meta, kind, i)?;
+                            let r = self.sync_call_value(
+                                cb.clone(),
+                                this_arg.clone(),
+                                vec![item, Value::Number(i as f64), recv.clone()],
+                            )?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            let ok = self.truthy(&r);
+                            if code == TA_SOME && ok {
+                                result = true;
+                                break;
+                            }
+                            if code == TA_EVERY && !ok {
+                                result = false;
+                                break;
+                            }
+                        }
+                        Ok(Some(Value::Bool(result)))
+                    }
+                    TA_REDUCE | TA_REDUCE_RIGHT => {
                         let cb = args.first().cloned().unwrap_or(Value::Undefined);
                         let len = meta.length;
                         let has_init = args.len() >= 2;
-                        let mut acc = if has_init {
-                            self.to_number(&args[1])?
+                        let mut acc: Value = if has_init {
+                            args[1].clone()
                         } else if len == 0 {
                             self.throw_error(
                                 "TypeError",
                                 "Reduce of empty TypedArray with no initial value",
                             )?;
                             return Ok(Some(Value::Undefined));
+                        } else if code == TA_REDUCE_RIGHT {
+                            self.ta_read_element(&meta, kind, len - 1)?
                         } else {
-                            match self.ta_read_element(&meta, kind, 0)? {
-                                Value::Number(n) => n,
-                                other => self.to_number(&other)?,
-                            }
+                            self.ta_read_element(&meta, kind, 0)?
                         };
-                        let start = if has_init { 0 } else { 1 };
-                        for i in start..len {
+                        if !kind.is_bigint() {
+                            acc = Value::Number(self.to_number(&acc)?);
+                        }
+                        let indices: Vec<usize> = if code == TA_REDUCE_RIGHT {
+                            let end = if has_init { len } else { len - 1 };
+                            (0..end).rev().collect()
+                        } else {
+                            let start = if has_init { 0 } else { 1 };
+                            (start..len).collect()
+                        };
+                        for i in indices {
                             let item = self.ta_read_element(&meta, kind, i)?;
                             let r = self.sync_call_value(
                                 cb.clone(),
                                 Value::Undefined,
-                                vec![Value::Number(acc), item, Value::Number(i as f64), recv.clone()],
+                                vec![acc, item, Value::Number(i as f64), recv.clone()],
                             )?;
                             if self.exception.is_some() {
                                 return Ok(Some(Value::Undefined));
                             }
-                            acc = self.to_number(&r)?;
+                            acc = if kind.is_bigint() {
+                                r
+                            } else {
+                                Value::Number(self.to_number(&r)?)
+                            };
                         }
-                        Ok(Some(Value::Number(acc)))
+                        Ok(Some(acc))
                     }
                     TA_SORT => {
                         let cb = args.first().cloned().unwrap_or(Value::Undefined);
@@ -19287,41 +19884,43 @@ impl<H: Host> Vm<H> {
                         }
                         Ok(Some(recv.clone()))
                     }
-                    TA_INCLUDES | TA_INDEX_OF => {
+                    TA_INCLUDES | TA_INDEX_OF | TA_LAST_INDEX_OF => {
                         let needle = args.first().cloned().unwrap_or(Value::Undefined);
-                        let needle_num = match &needle {
-                            Value::Number(n) => Some(*n),
-                            _ => None,
-                        };
-                        let from = match args.get(1) {
+                        let reverse = code == TA_LAST_INDEX_OF;
+                        let from_arg = match args.get(1) {
                             Some(v) => self.to_number(v)?,
-                            None => 0.0,
+                            None => if reverse { meta.length as f64 - 1.0 } else { 0.0 },
                         };
-                        let from = Self::ta_relative_index(from, meta.length);
+                        let mut from = Self::ta_relative_index(from_arg, meta.length);
+                        if reverse && from >= meta.length {
+                            from = meta.length.saturating_sub(1);
+                        }
                         let mut result = if code == TA_INCLUDES {
                             Value::Bool(false)
                         } else {
                             Value::Number(-1.0)
                         };
-                        for i in from..meta.length {
-                            let n = match self.ta_read_element(&meta, kind, i)? {
-                                Value::Number(x) => x,
-                                _ => f64::NAN,
-                            };
-                            if let Some(m) = needle_num {
-                                let same = if code == TA_INCLUDES {
-                                    n == m || (n.is_nan() && m.is_nan())
-                                } else {
-                                    n == m
-                                };
-                                if same {
-                                    result = if code == TA_INCLUDES {
-                                        Value::Bool(true)
-                                    } else {
-                                        Value::Number(i as f64)
-                                    };
-                                    break;
+                        let indices: Box<dyn Iterator<Item = usize>> = if reverse {
+                            Box::new((0..=from).rev())
+                        } else {
+                            Box::new(from..meta.length)
+                        };
+                        for i in indices {
+                            let v = self.ta_read_element(&meta, kind, i)?;
+                            let same = match (&needle, &v) {
+                                (Value::Number(m), Value::Number(n)) => {
+                                    *n == *m || (code == TA_INCLUDES && n.is_nan() && m.is_nan())
                                 }
+                                (Value::BigInt(m), Value::BigInt(n)) => m.as_ref() == n.as_ref(),
+                                _ => false,
+                            };
+                            if same {
+                                result = if code == TA_INCLUDES {
+                                    Value::Bool(true)
+                                } else {
+                                    Value::Number(i as f64)
+                                };
+                                break;
                             }
                         }
                         Ok(Some(result))
@@ -19366,8 +19965,18 @@ impl<H: Host> Vm<H> {
                     self.throw_error("TypeError", "DataView method on TypedArray")?;
                     return Ok(Some(Value::Undefined));
                 }
-                let is_get = code < 8;
-                let kind = TaKind::from_code(code % 8).expect("valid DataView method code");
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "Cannot access a DataView on a detached ArrayBuffer")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                // 16..=17 は BigInt getter、18..=19 は BigInt setter。
+                let is_get = code < 8 || (DV_GET_BIGINT64..=DV_GET_BIGUINT64).contains(&code);
+                let kind_code = if code >= DV_GET_BIGINT64 {
+                    9 + (code - DV_GET_BIGINT64) % 2 // 16->BigInt64(9), 17/19->BigUint64(10)
+                } else {
+                    code % 8
+                };
+                let kind = TaKind::from_code(kind_code).expect("valid DataView method code");
                 let off_num = match args.first() {
                     Some(v) => self.to_number(v)?,
                     None => 0.0,
@@ -19403,13 +20012,23 @@ impl<H: Host> Vm<H> {
                     };
                     Ok(Some(value))
                 } else {
-                    let num = match args.get(1) {
-                        Some(v) => self.to_number(v)?,
-                        None => f64::NAN,
+                    let val = args.get(1).cloned().unwrap_or(Value::Undefined);
+                    let big = if kind.is_bigint() {
+                        match self.to_bigint(&val) {
+                            Some(b) => Some(b),
+                            None => return Ok(Some(Value::Undefined)),
+                        }
+                    } else {
+                        None
                     };
+let num = if kind.is_bigint() { 0.0 } else { self.to_number(&val)? };
                     self.ta_with_bytes_mut(&meta, |buf| {
                         if pos + kind.size() <= buf.len() {
-                            Self::ta_encode(kind, num, buf, pos, le);
+                            if let Some(b) = big {
+                                Self::ta_encode_big(kind, &b, buf, pos, le);
+                            } else {
+                                Self::ta_encode(kind, num, buf, pos, le);
+                            }
                         }
                     });
                     Ok(Some(Value::Undefined))

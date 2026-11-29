@@ -553,3 +553,28 @@ not-09: add Notion formula engine research report
 - Improve `compare_array` to accept array-like values; runner no longer skips assert.throws and supported includes.
 - Add 6 unit tests, 11 runner integration tests, local JS smoke test, coverage report `dev/bang-runtime/reports/test262-harness.md`.
 - Verify: `cargo test -j 1` all green (lib 387 + integration), low-memory target dir.
+## 2026/11/30/(utc+9)/01/50/00 [katsura](agents/list/katsura.md) - TypedArray conformance phase 1
+
+- worktree `typedarray-conformance` / branch `typedarray-conformance` を `fix/function-hoisting` @ `392f7f30` から作成。
+- `src/vm.rs`: DataView に BigInt アクセッサ (`getBigInt64`/`getBigUint64`/`setBigInt64`/`setBigUint64`) を追加 (LE/BE・範囲外 RangeError)。
+- `src/vm.rs`: TypedArray に `findIndex`/`findLast`/`findLastIndex`/`reduceRight`/`some`/`every`/`lastIndexOf` を追加。map/filter/reduce は BigInt 種別で ToBigInt を使うよう改善。
+- `src/vm.rs`: TypedArray コンストラクタが Symbol.iterator を持つ入力 (Map/Set/generator/文字列/TypedArray) を `materialize_iterable` で配列化して処理するよう改善。
+- `tests/typedarray_conformance.rs` を新設 (6 tests)。full `cargo test` は 489 passed / 0 failed (single-job, debuginfo=0)。
+- 既知の非回帰バグ: 複数の spread 式を `console.log` に渡すと配列要素が壊れる (ベースコミットでも再現、今回の変更範囲外)。
+
+## 2026/11/30/(utc+9)/02/12/21 [katsura](agents/list/katsura.md) - TypedArray conformance phase 2
+
+- src/vm.rs / src/gc.rs: TypedArray / DataView / ArrayBuffer の各 prototype にメソッドを非列挙 own data property として定義 (Uint8Array.prototype.map 等が参照可能)。
+- Symbol.species getter (this を返す) を ArrayBuffer / DataView / 全 TypedArray constructor に追加。
+- TypedArray / ArrayBuffer の内部スロット (length / yteLength / yteOffset / uffer / index) を Object.getOwnPropertyDescriptor / getOwnPropertyNames に反映 (非列挙・書込不可)。
+- ArrayBuffer の resizable / detached 対応: 
+ew ArrayBuffer(len, {maxByteLength})、
+esize / 	ransfer / 	ransferToFixedLength、
+esizable / maxByteLength / detached getter。detach 後の View アクセスは TypeError。uffer_flags 側面表を GC と同期。
+- 	ests/typedarray_conformance.rs に 4 件追加 (合計 10 件)。full cargo test -j 1 全 green。
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md) - TypedArray conformance phase 3
+
+- src/vm.rs / src/gc.rs: TypedArray.from / TypedArray.of static を全 11 種別に追加。iterable / array-like / mapfn / thisArg / BigInt 変換に対応 (	a_ctors 側面表で ctor -> TaKind を解決)。
+- 	ests/typedarray_conformance.rs に 1 件追加 (合計 11 件)。full cargo test -j 1 494 passed / 0 failed。
+- 既知の残課題: ArrayBuffer.slice / subarray / map / filter の species コンストラクタCall、TypedArray.prototype.with、BigInt 種別の sort 比較。

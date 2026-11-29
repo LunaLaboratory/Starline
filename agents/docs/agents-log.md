@@ -11347,3 +11347,26 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - Reported: initial `git commit -m "...$262..."` had the `$262` token expanded away by PowerShell (commit 4cf7788c). No source content was affected.
 - Fixed: `git commit --amend` with a single-quoted message restored the token; final commit `37869949` on branch `test262-harness-compat`.
+## 2026/11/30/(utc+9)/01/50/00 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 1 (worktree typedarray-conformance)**
+
+- 起点: fix/function-hoisting @ 392f7f30。作業領域 E:/starail/worktrees/typedarray-conformance。
+- 実装: DataView BigInt 4 メソッド、TypedArray findIndex/findLast/findLastIndex/reduceRight/some/every/lastIndexOf、BigInt map/filter/reduce、コンストラクタ iterable 対応。
+- テスト: tests/typedarray_conformance.rs (6 件) 追加。full cargo test 489 passed / 0 failed (single-job, CARGO_PROFILE_DEV_DEBUG=0)。
+- 確認: 複数 spread 式を console.log に渡す既存バグはベースコミットでも再現 (今回の変更範囲外)。次ターンは species/descriptors/prototype own properties、resizable/detached buffer を検討。
+
+## 2026/11/30/(utc+9)/02/12/21 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 2 (worktree typedarray-conformance)**
+
+- 実装: prototype own methods (非列挙) / Symbol.species / 内部スロット descriptor+ownKeys / ArrayBuffer resizable+detached (transfer, resize, flags)。
+- テスト: tests/typedarray_conformance.rs が 10 件。full cargo test (single-job, debuginfo=0) 全 green。
+- 次候補: TypedArray.from/of statics、ArrayBuffer.slice species、TypedArray.prototype.with、sort の BigInt 対応。必要なら継続ターンで実施。
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 3 (worktree typedarray-conformance)**
+
+- 実装: TypedArray.from/of static (iterable, array-like, mapfn, BigInt)。テスト 11 件、full cargo test 494 passed / 0 failed。
+- セッション完了。残課題は CHANGELOG 2026/11/30/02/16/22 エントリを参照。
