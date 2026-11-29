@@ -1301,6 +1301,9 @@ pub struct Vm<H: Host> {
     thenable_resolving: HashSet<u32>,
     /// マイクロタスクキュー (Promise 反応 / async 再開)。
     microtasks: VecDeque<Microtask>,
+    /// drain_microtasks 中の `step_all` の下限。module の top-level await を
+    /// 評価中は呼出元フレーム (import 文で停止している frame) を実行しない。
+    microtask_min_frames: usize,
     /// checkpoint で「ハンドラのない reject」と判定された理由 (報告順)。
     unhandled_rejections: Vec<Value>,
     /// 報告後に reject ハンドラが取り付けられた理由 (rejectionHandled)。
@@ -1368,6 +1371,8 @@ pub struct Vm<H: Host> {
     module_ops: HashMap<String, Rc<Vec<Op>>>,
     /// ES modules: specifier -> 公開名 -> 束縛への参照 (live binding)。
     module_exports: HashMap<String, HashMap<String, ExportRef>>,
+    /// ES modules: specifier -> namespace exotic object (同一 module は同一 object)。
+    module_namespaces: HashMap<String, Value>,
     /// ES modules: specifier -> `export * from` の参照先列表 (曖昧名の除外に使う)。
     module_star_sources: HashMap<String, Vec<String>>,
     /// 評価済み module (一度だけ評価する)。
@@ -1438,6 +1443,7 @@ impl<H: Host> Vm<H> {
             next_promise_id: 0,
             thenable_resolving: HashSet::new(),
             microtasks: VecDeque::new(),
+            microtask_min_frames: 1,
             unhandled_rejections: Vec::new(),
             handled_rejections: Vec::new(),
             unhandled_rejection_listeners: Vec::new(),
@@ -1470,6 +1476,7 @@ impl<H: Host> Vm<H> {
             module_sources: HashMap::new(),
             module_ops: HashMap::new(),
             module_exports: HashMap::new(),
+            module_namespaces: HashMap::new(),
             module_star_sources: HashMap::new(),
             evaluated_modules: HashSet::new(),
             module_errors: HashMap::new(),
@@ -2664,6 +2671,7 @@ impl<H: Host> Vm<H> {
         // 再登録された場合は再評価できるようにキャッシュを捨てる。
         self.module_ops.remove(name);
         self.module_exports.remove(name);
+        self.module_namespaces.remove(name);
         self.module_star_sources.remove(name);
         self.evaluated_modules.remove(name);
         self.module_errors.remove(name);
@@ -2722,26 +2730,73 @@ impl<H: Host> Vm<H> {
         with_meta.extend(ops.iter().cloned());
         let ops = Rc::new(with_meta);
         let before = self.frames.len();
-        let env = new_env();
         self.loading_modules.push(name.to_string());
         self.module_stack.push(name.to_string());
-        self.frames.push(Frame {
-            code: ops,
-            ip: 0,
-            env,
-            parents: vec![self.globals.clone()],
-            handlers: Vec::new(),
-            construct_this: ConstructThis::None,
-            gen_id: None,
-            loop_contexts: Vec::new(),
-            scratch: HashMap::new(),
-            destructure_iters: Vec::new(),
-            home_object: None,
-            is_arrow: false,
-            is_strict: strict,
-            new_target: None,
-        });
-        let result = self.step_all(before + 1);
+        // トップレベル await を含む module は async generator として走らせる。
+        // await で停止した frame は呼出元 (まだ import 文で止まっている frame)
+        // を残したまま退避され、マイクロタスクが再開する。
+        let has_await = ops.iter().any(|op| matches!(op, Op::Await));
+        let result = if has_await {
+            let gid = self.next_gen_id;
+            self.next_gen_id += 1;
+            let data = Rc::new(FuncData {
+                name: "<module>".into(),
+                params: Vec::new(),
+                code: ops.clone(),
+                env: vec![self.globals.clone()],
+                is_generator: false,
+                is_async: true,
+                is_arrow: false,
+                new_target: None,
+                home_object: None,
+                is_strict: strict,
+            });
+            let (pid, _) = self.new_pending_promise();
+            self.generators.insert(
+                gid,
+                GeneratorState {
+                    body: GenBody::Func(data),
+                    args: Vec::new(),
+                    this: Value::Undefined,
+                    home: None,
+                    frame: None,
+                    stack_seg: Vec::new(),
+                    resume_frames: 0,
+                    resume_stack: 0,
+                    done: false,
+                    sent: None,
+                    promise_id: Some(pid),
+                    pending_throw: None,
+                    pending_return: None,
+                    pending_marker: None,
+                },
+            );
+            let saved_min = self.microtask_min_frames;
+            self.microtask_min_frames = before + 1;
+            let started = self.resume_generator(gid).and_then(|_| self.step_all(before + 1));
+            let drained = self.drain_microtasks();
+            self.microtask_min_frames = saved_min;
+            started.and(drained.map(|_| false))
+        } else {
+            let env = new_env();
+            self.frames.push(Frame {
+                code: ops,
+                ip: 0,
+                env,
+                parents: vec![self.globals.clone()],
+                handlers: Vec::new(),
+                construct_this: ConstructThis::None,
+                gen_id: None,
+                loop_contexts: Vec::new(),
+                scratch: HashMap::new(),
+                destructure_iters: Vec::new(),
+                home_object: None,
+                is_arrow: false,
+                is_strict: strict,
+                new_target: None,
+            });
+            self.step_all(before + 1)
+        };
         self.module_stack.pop();
         self.loading_modules.pop();
         match result {
@@ -2756,6 +2811,8 @@ impl<H: Host> Vm<H> {
             }
             Ok(false) => {}
         }
+        // 循環 import 中に生成された namespace へ、評価後に追加された export を反映する。
+        self.refresh_namespace(name);
         self.finalize_star_exports(name);
         self.evaluated_modules.insert(name.to_string());
         Ok(())
@@ -2914,9 +2971,62 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// 値が module namespace exotic object かどうか。namespace は module ごとに
+    /// 1 つだけキャッシュされるので、キャッシュとの同一性で判定する
+    /// (GC で idx が再利用されても誤判定しない)。
+    fn is_module_namespace(&self, v: &Value) -> bool {
+        matches!(v, Value::Obj(i) if self.module_namespaces.values().any(|nv| matches!(nv, Value::Obj(j) if i == j)))
+    }
+
+    /// namespace の export キー/アクセサを現在の公開表へ追記する。
+    /// 循環 import では namespace 生成後に export が増えるため、評価完了後に呼ぶ。
+    fn refresh_namespace(&mut self, module: &str) {
+        let obj = match self.module_namespaces.get(module).cloned() {
+            Some(v) => v,
+            None => return,
+        };
+        let idx = match obj {
+            Value::Obj(i) => i,
+            _ => return,
+        };
+        let exports = match self.module_exports.get(module).cloned() {
+            Some(e) => e,
+            None => return,
+        };
+        if let Some(fields) = self.heap.cell_mut_obj(idx) {
+            for name in exports.keys() {
+                fields.entry(name.clone()).or_insert(Value::Undefined);
+            }
+        }
+        if let Some(accs) = self.heap.cell_mut_accessors(idx) {
+            for name in exports.keys() {
+                if accs.contains_key(name) {
+                    continue;
+                }
+                let key = format!("{module}\0{name}");
+                accs.insert(
+                    name.clone(),
+                    crate::gc::Accessor {
+                        get: Some(Value::Method(
+                            Builtin::ModuleNamespaceGet,
+                            Box::new(Value::StrHost(key)),
+                        )),
+                        set: None,
+                        enumerable: true,
+                        configurable: false,
+                    },
+                );
+            }
+        }
+    }
+
     /// 名前空間オブジェクトを作る。各 export は getter を通して参照先束縛を
     /// 読み取るため、export 側の再代入が即座に反映される (live binding)。
+    /// 同じ module からは常に同じ object が返る (spec の namespace 同一性)。
     fn namespace_object(&mut self, module: &str, exports: &HashMap<String, ExportRef>) -> Value {
+        if let Some(v) = self.module_namespaces.get(module) {
+            return v.clone();
+        }
         let obj = self.heap.alloc_obj(BTreeMap::new());
         if let Value::Obj(idx) = obj {
             if let Some(fields) = self.heap.cell_mut_obj(idx) {
@@ -2947,6 +3057,7 @@ impl<H: Host> Vm<H> {
                     );
                 }
             }
+            self.module_namespaces.insert(module.to_string(), obj.clone());
         }
         obj
     }
@@ -4844,7 +4955,9 @@ impl<H: Host> Vm<H> {
                             self.promise_settle(id, PromiseStatus::Fulfilled(ns));
                         }
                         Err(e) => {
-                            self.promise_settle(id, PromiseStatus::Rejected(Value::StrHost(e)));
+                            // import() の rejection reason は文字列ではなく Error オブジェクト。
+                            let reason = self.make_error("TypeError", &e);
+                            self.promise_settle(id, PromiseStatus::Rejected(reason));
                         }
                     }
                     self.stack.push(promise);
@@ -5203,6 +5316,11 @@ impl<H: Host> Vm<H> {
 
     /// 生の [[Prototype]]。このエンジンでは `__proto__` フィールドで表現する。
     fn raw_proto(&self, obj: &Value) -> Value {
+        // Module namespace exotic object の [[Prototype]] は null
+        // (独自の __proto__ フィールドを置かずに判定する)。
+        if self.is_module_namespace(obj) {
+            return Value::Null;
+        }
         if let Some(p) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
             return p;
         }
@@ -5623,6 +5741,10 @@ impl<H: Host> Vm<H> {
 
     /// [[SetPrototypeOf]]。成功したかを返す。
     fn set_prototype_of(&mut self, obj: &Value, proto: &Value) -> Result<bool, String> {
+        // Module namespace exotic: [[SetPrototypeOf]] は常に false。
+        if self.is_module_namespace(obj) {
+            return Ok(false);
+        }
         if !matches!(proto, Value::Null) && !Self::is_object_value(proto) {
             self.throw_error("TypeError", "Object prototype may only be an Object or null")?;
             return Ok(false);
@@ -5680,6 +5802,10 @@ impl<H: Host> Vm<H> {
 
     /// [[PreventExtensions]]。trap が true を返せるのは target が拡張不可のときだけ。
     fn prevent_extensions(&mut self, obj: &Value) -> Result<bool, String> {
+        // Module namespace exotic: [[PreventExtensions]] は常に false。
+        if self.is_module_namespace(obj) {
+            return Ok(false);
+        }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
             if let Some(res) = self.proxy_trap(obj, "preventExtensions", vec![target.clone()])? {
@@ -6208,6 +6334,10 @@ impl<H: Host> Vm<H> {
 
     /// [[DefineOwnProperty]] (Proxy trap 対応)。成功したかを返す。
     fn define_property(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
+        // Module namespace exotic: [[DefineOwnProperty]] は常に false。
+        if self.is_module_namespace(obj) {
+            return Ok(false);
+        }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
             let res = match self.proxy_trap(
@@ -9644,7 +9774,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         st.pending_throw = if is_throw { Some(value) } else { None };
                     }
                     self.resume_generator(gen_id)?;
-                    self.step_all(1)?;
+                    self.step_all(self.microtask_min_frames)?;
                 }
                 Microtask::Then {
                     handler,
@@ -15360,6 +15490,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
     }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
+        // Module namespace exotic: プロパティは削除できない ([[Delete]] -> false)。
+        if self.is_module_namespace(obj) {
+            if strict {
+                self.throw_error("TypeError", "Cannot delete module namespace property")?;
+            }
+            return Ok(false);
+        }
         // Proxy: deleteProperty trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;

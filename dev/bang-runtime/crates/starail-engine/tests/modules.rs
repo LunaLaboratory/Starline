@@ -488,12 +488,20 @@ fn cyclic_import_reads_uninitialized_binding_as_tdz_error() {
 }
 
 #[test]
-fn cyclic_import_can_read_binding_initialized_before_use() {
+fn cyclic_import_can_read_live_binding_after_initialization() {
+    // import は本文より前に評価される (spec)。循環先の関数は、呼出時点で
+    // 初期化済みの live binding を読むことができる。
     let lines = run(
         "import { c } from 'm1'; console.log(c);",
         &[
-            ("m1", "export const a = 1; import { b } from 'm2'; export const c = b;"),
-            ("m2", "import { a } from 'm1'; export const b = a + 1;"),
+            (
+                "m1",
+                "import { getB } from 'm2'; export const a = 1; export const c = getB();",
+            ),
+            (
+                "m2",
+                "import { a } from 'm1'; export function getB() { return a + 1; }",
+            ),
         ],
     );
     assert_eq!(lines, vec!["2"]);
@@ -509,4 +517,173 @@ fn deferred_cyclic_reexport_resolves_after_initialization() {
         ],
     );
     assert_eq!(lines, vec!["7"]);
+}
+
+// ---- modules-conformance2: ordering / namespace / dynamic import / import.meta / TLA ----
+
+#[test]
+fn static_import_is_hoisted_before_module_body() {
+    let lines = run(
+        "import { v } from 'm'; console.log('entry', v);",
+        &[
+            (
+                "m",
+                "console.log('body-before'); import 'dep'; console.log('body-after'); export const v = 1;",
+            ),
+            ("dep", "console.log('dep');"),
+        ],
+    );
+    assert_eq!(lines, vec!["dep", "body-before", "body-after", "entry 1"]);
+}
+
+#[test]
+fn export_from_is_hoisted_before_module_body() {
+    let lines = run(
+        "import { v } from 'm'; console.log(v);",
+        &[
+            ("m", "console.log('body'); export { v } from 'dep';"),
+            ("dep", "console.log('dep'); export const v = 5;"),
+        ],
+    );
+    assert_eq!(lines, vec!["dep", "body", "5"]);
+}
+
+#[test]
+fn namespace_objects_are_identical_per_module() {
+    let lines = run(
+        "import * as ns from 'm'; import * as ns2 from 'm'; console.log(ns === ns2);",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(lines, vec!["true"]);
+}
+
+#[test]
+fn dynamic_import_resolves_same_namespace_as_static_import() {
+    let lines = run(
+        "import * as ns from 'm'; import('m').then(d => console.log(ns === d));",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(lines, vec!["true"]);
+}
+
+#[test]
+fn dynamic_import_returns_fresh_promise() {
+    let lines = run(
+        "const p = import('m'); const q = import('m'); console.log(p === q); p.then(a => q.then(b => console.log(a === b)));",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(lines, vec!["false", "true"]);
+}
+
+#[test]
+fn dynamic_import_rejection_reason_is_error() {
+    let lines = run(
+        "import('missing').then(() => console.log('no')).catch(e => console.log(e.name, typeof e.message));",
+        &[],
+    );
+    assert_eq!(lines, vec!["TypeError string"]);
+}
+
+#[test]
+fn dynamic_import_caches_evaluation_failure() {
+    let lines = run(
+        "import('bad').catch(e => console.log('first', e.name)); import('bad').catch(e => console.log('second', e.name));",
+        &[("bad", "console.log('run'); throw new Error('boom');")],
+    );
+    assert_eq!(lines, vec!["run", "first TypeError", "second TypeError"]);
+}
+
+#[test]
+fn namespace_exotic_object_invariants() {
+    let lines = run(
+        "import * as ns from 'm';
+         console.log(Object.getPrototypeOf(ns) === null);
+         console.log(Reflect.preventExtensions(ns), Reflect.defineProperty(ns, 'x', {value: 1}), Reflect.deleteProperty(ns, 'x'), Reflect.setPrototypeOf(ns, null));
+         try { Object.preventExtensions(ns); } catch (e) { console.log(e.name); }
+         try { Object.defineProperty(ns, 'x', {value: 1}); } catch (e) { console.log(e.name); }
+         try { delete ns.x; } catch (e) { console.log(e.name); }
+         try { Object.setPrototypeOf(ns, null); } catch (e) { console.log(e.name); }",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(
+        lines,
+        vec![
+            "true",
+            "false false false false",
+            "TypeError",
+            "TypeError",
+            "TypeError",
+            "TypeError",
+        ]
+    );
+}
+
+#[test]
+fn namespace_own_property_descriptor_is_getter_only() {
+    let lines = run(
+        "import * as ns from 'm'; const d = Object.getOwnPropertyDescriptor(ns, 'x'); console.log(typeof d.get, d.set === undefined, d.enumerable, d.configurable);",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(lines, vec!["function true true false"]);
+}
+
+#[test]
+fn import_meta_url_and_identity() {
+    let lines = run(
+        "import { u, same } from 'm'; console.log(u); console.log(same());",
+        &[(
+            "m",
+            "export const u = import.meta.url; export function same() { return import.meta === import.meta; }",
+        )],
+    );
+    assert_eq!(lines, vec!["m", "true"]);
+}
+
+#[test]
+fn module_top_level_await_resolves_before_importer_continues() {
+    let lines = run(
+        "import { v, order } from 'm'; console.log(v, order.join(','));",
+        &[(
+            "m",
+            "const order = ['start']; export const v = await Promise.resolve(42); order.push('end'); export { order };",
+        )],
+    );
+    assert_eq!(lines, vec!["42 start,end"]);
+}
+
+#[test]
+fn dynamic_import_of_top_level_await_module() {
+    let lines = run(
+        "import('m').then(ns => console.log(ns.v));",
+        &[("m", "export const v = await Promise.resolve(7);")],
+    );
+    assert_eq!(lines, vec!["7"]);
+}
+
+#[test]
+fn duplicate_default_exports_are_early_errors() {
+    let res = run_result("import 'm';", &[("m", "export default 1; export default 2;")]);
+    assert!(res.is_err());
+}
+
+#[test]
+fn duplicate_import_local_alias_is_an_early_error() {
+    let res = run_result(
+        "import { x as y, z as y } from 'm';",
+        &[("m", "export const x = 1; export const z = 2;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn cyclic_tdz_applies_to_typeof() {
+    let res = run_result(
+        "import { a } from 'm1'; console.log(a);",
+        &[
+            ("m1", "import { b } from 'm2'; export const a = typeof b;"),
+            ("m2", "import { a } from 'm1'; export const b = a;"),
+        ],
+    );
+    assert!(res.is_err());
+    assert!(res.unwrap_err().contains("before initialization"));
 }
