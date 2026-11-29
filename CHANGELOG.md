@@ -507,3 +507,9 @@ ew ArrayBuffer(len, {maxByteLength})、
 esize / 	ransfer / 	ransferToFixedLength、
 esizable / maxByteLength / detached getter。detach 後の View アクセスは TypeError。uffer_flags 側面表を GC と同期。
 - 	ests/typedarray_conformance.rs に 4 件追加 (合計 10 件)。full cargo test -j 1 全 green。
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md) - TypedArray conformance phase 3
+
+- src/vm.rs / src/gc.rs: TypedArray.from / TypedArray.of static を全 11 種別に追加。iterable / array-like / mapfn / thisArg / BigInt 変換に対応 (	a_ctors 側面表で ctor -> TaKind を解決)。
+- 	ests/typedarray_conformance.rs に 1 件追加 (合計 11 件)。full cargo test -j 1 494 passed / 0 failed。
+- 既知の残課題: ArrayBuffer.slice / subarray / map / filter の species コンストラクタCall、TypedArray.prototype.with、BigInt 種別の sort 比較。

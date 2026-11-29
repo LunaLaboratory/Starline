@@ -1299,6 +1299,8 @@ pub struct Vm<H: Host> {
     buffer_flags: HashMap<u32, BufferFlags>,
     /// DataView / TypedArray オブジェクト (heap idx) -> ビュー情報。
     typed_views: HashMap<u32, ViewMeta>,
+    /// TypedArray コンストラクタ (heap idx) -> 要素種別 (from/of 用)。
+    ta_ctors: HashMap<u32, TaKind>,
     /// SharedArrayBuffer id -> 共有バイト列。id は単調増加で GC 後も再利用しない。
     shared_buffers: HashMap<u32, SharedBytes>,
     next_shared_buffer_id: u32,
@@ -1447,6 +1449,7 @@ impl<H: Host> Vm<H> {
             array_buffers: HashMap::new(),
             buffer_flags: HashMap::new(),
             typed_views: HashMap::new(),
+            ta_ctors: HashMap::new(),
             shared_buffers: HashMap::new(),
             next_shared_buffer_id: 0,
             shared_views: HashMap::new(),
@@ -16236,8 +16239,22 @@ impl<H: Host> Vm<H> {
             fields.insert("__call".to_string(), Value::Builtin(Builtin::TypedArrayCtor(code)));
             let ctor = self.heap.alloc_obj(fields);
             self.install_species_getter(&ctor);
+            self.install_proto_method(&ctor, "from", Builtin::TypedArrayFrom);
+            self.install_proto_method(&ctor, "of", Builtin::TypedArrayOf);
+            if let Value::Obj(i) = &ctor {
+                self.ta_ctors.insert(*i, kind);
+            }
             self.builtin_protos.insert(kind.ctor_name(), proto);
             self.register_global(kind.ctor_name(), ctor);
+        }
+    }
+
+    /// コンストラクタ値から TypedArray の要素種別を引く。
+    fn ta_kind_of_ctor(&self, ctor: &Value) -> Option<TaKind> {
+        if let Value::Obj(i) = ctor {
+            self.ta_ctors.get(i).copied()
+        } else {
+            None
         }
     }
 
@@ -17084,6 +17101,67 @@ impl<H: Host> Vm<H> {
                     f.detached = true;
                 }
                 Ok(Some(new_buf))
+            }
+            Builtin::TypedArrayOf => {
+                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                    self.throw_error("TypeError", "TypedArray.of: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                self.ta_new_like_values(kind, args)
+            }
+            Builtin::TypedArrayFrom => {
+                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                    self.throw_error("TypeError", "TypedArray.from: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                let source = args.first().cloned().unwrap_or(Value::Undefined);
+                if matches!(source, Value::Undefined | Value::Null) {
+                    self.throw_error("TypeError", "TypedArray.from: source is nullish")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let mat = match self.materialize_iterable(source) {
+                    Ok(v) => v,
+                    Err(_) => {
+                        self.throw_error("TypeError", "TypedArray.from: invalid iterable")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                };
+                let items: Vec<Value> = match &mat {
+                    Value::Arr(_) => self.heap.as_array(&mat).unwrap_or_default(),
+                    _ => {
+                        let lv = self.get_member(&mat, &Value::StrHost("length".into()))?;
+                        let n = self.to_number(&lv)?;
+                        let mut out = Vec::new();
+                        if n.is_finite() && n >= 0.0 {
+                            let count = (n as usize).min(Self::TA_MAX_BYTES);
+                            for i in 0..count {
+                                out.push(self.get_member(&mat, &Value::Number(i as f64))?);
+                            }
+                        }
+                        out
+                    }
+                };
+                let mapfn = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let use_map = Self::is_callable(&mapfn);
+                let this_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let mut vals = Vec::with_capacity(items.len());
+                for (i, item) in items.into_iter().enumerate() {
+                    let v = if use_map {
+                        let r = self.sync_call_value(
+                            mapfn.clone(),
+                            this_arg.clone(),
+                            vec![item, Value::Number(i as f64)],
+                        )?;
+                        if self.exception.is_some() {
+                            return Ok(Some(Value::Undefined));
+                        }
+                        r
+                    } else {
+                        item
+                    };
+                    vals.push(v);
+                }
+                self.ta_new_like_values(kind, &vals)
             }
             Builtin::TypedArrayMethod(code) => {
                 let Some(vi) = self.view_idx_of(recv) else {

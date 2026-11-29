@@ -205,6 +205,29 @@ fn typed_array_own_descriptors_and_keys() {
 }
 
 #[test]
+fn typed_array_static_from_and_of() {
+    let out = run(
+        r#"
+        console.log(Uint8Array.of(1, 2, 3).join(','), Uint8Array.of().length);
+        const a = Uint8Array.from([1, 2, 3], x => x * 2);
+        console.log(a.join(','), a instanceof Uint8Array);
+        const m = new Map([[0, 5], [1, 6]]);
+        const b = Int32Array.from(m.values());
+        console.log(b.join(','));
+        const c = BigInt64Array.from([1n, 2n]);
+        console.log(c.join(','), typeof c[0]);
+        let msg = "none";
+        try { Uint8Array.from(null); } catch (e) { msg = e.name; }
+        console.log(msg);
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["1,2,3 0", "2,4,6 true", "5,6", "1,2 bigint", "TypeError"]
+    );
+}
+
+#[test]
 fn array_buffer_resizable_and_transfer() {
     let out = run(
         r#"

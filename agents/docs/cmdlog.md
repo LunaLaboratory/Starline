@@ -1060,3 +1060,9 @@
 - [2026/11/30/(utc+9)/02/12/21] edit src/vm.rs + src/gc.rs: ArrayBuffer resizable/detached (constructor options, resize/transfer/transferToFixedLength, detach 時 TypedArray/DataView アクセス TypeError), buffer_flags 側面表 + GC 同期 -> OK
 - [2026/11/30/(utc+9)/02/12/21] edit tests/typedarray_conformance.rs: array_buffer_resizable_and_transfer test 追加 -> OK: 10/10 pass
 - [2026/11/30/(utc+9)/02/12/21] full cargo test -j 1 (CARGO_BUILD_JOBS=1, CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0, CARGO_TARGET_DIR=worktree/target) -> OK: 全 green
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md)(v1)
+
+- [2026/11/30/(utc+9)/02/16/22] edit src/vm.rs + src/gc.rs: TypedArray.from / TypedArray.of static (iterator + array-like + mapfn + thisArg、BigInt 対応) と ta_ctors 側面表を追加 -> OK: cargo check/test green
+- [2026/11/30/(utc+9)/02/16/22] edit tests/typedarray_conformance.rs: typed_array_static_from_and_of test 追加 -> OK: 11/11 pass
+- [2026/11/30/(utc+9)/02/16/22] full cargo test -j 1 -> OK: 494 passed / 0 failed (483 baseline + 11 new)

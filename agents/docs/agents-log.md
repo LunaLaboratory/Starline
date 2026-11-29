@@ -11261,3 +11261,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: prototype own methods (非列挙) / Symbol.species / 内部スロット descriptor+ownKeys / ArrayBuffer resizable+detached (transfer, resize, flags)。
 - テスト: tests/typedarray_conformance.rs が 10 件。full cargo test (single-job, debuginfo=0) 全 green。
 - 次候補: TypedArray.from/of statics、ArrayBuffer.slice species、TypedArray.prototype.with、sort の BigInt 対応。必要なら継続ターンで実施。
+
+## 2026/11/30/(utc+9)/02/16/22 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 3 (worktree typedarray-conformance)**
+
+- 実装: TypedArray.from/of static (iterable, array-like, mapfn, BigInt)。テスト 11 件、full cargo test 494 passed / 0 failed。
+- セッション完了。残課題は CHANGELOG 2026/11/30/02/16/22 エントリを参照。

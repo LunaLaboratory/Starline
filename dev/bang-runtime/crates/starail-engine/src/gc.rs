@@ -337,6 +337,10 @@ pub enum Builtin {
     DataViewMethod(u8),
     /// TypedArray のメソッド。receiver = view、u8 = メソッド種別コード。
     TypedArrayMethod(u8),
+    /// `TypedArray.from(source[, mapfn[, thisArg]])` (receiver = constructor)。
+    TypedArrayFrom,
+    /// `TypedArray.of(...items)` (receiver = constructor)。
+    TypedArrayOf,
     /// TypedArray コンストラクタ。u8 = 要素種別コード (TaKind::from_code)。
     TypedArrayCtor(u8),
     // ---- SharedArrayBuffer / Atomics (基盤) ----
@@ -401,6 +405,8 @@ impl Builtin {
         | Builtin::ArrayBufferTransfer
         | Builtin::ArrayBufferTransferFixed
         | Builtin::TypedArrayMethod(_)
+        | Builtin::TypedArrayFrom
+        | Builtin::TypedArrayOf
         | Builtin::DataViewMethod(_)
         | Builtin::ArrIterKeys
         | Builtin::ArrIterValues
@@ -549,6 +555,8 @@ impl Builtin {
             | Builtin::DataViewCtor
             | Builtin::DataViewMethod(_)
             | Builtin::TypedArrayMethod(_)
+            | Builtin::TypedArrayFrom
+            | Builtin::TypedArrayOf
             | Builtin::TypedArrayCtor(_) => "typedarray",
             Builtin::SharedArrayBufferCtor
             | Builtin::SharedArrayBufferByteLength
@@ -743,6 +751,8 @@ impl Builtin {
             Builtin::ArrayBufferTransferFixed => "transferToFixedLength",
             Builtin::DataViewCtor => "DataView",
             Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
+            Builtin::TypedArrayFrom => "from",
+            Builtin::TypedArrayOf => "of",
             Builtin::TypedArrayCtor(_) => "TypedArray",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
             Builtin::SharedArrayBufferCtor => "SharedArrayBuffer",
