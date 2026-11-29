@@ -1405,3 +1405,4 @@
 | 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | UTF-8/BOM/U+FFFD check on all changed files | ok (pre-existing BOM in CHANGELOG.md and 5 U+FFFD in agents-log.md; none in new lines) |
 | 2026/11/30/(utc+9)/03/52/00 | [kagetsu](agents/list/kagetsu.md) | git add (10 files) + git commit -m 'Starail ES2022 async/await remaining semantics + tests (kagetsu)' | ok (01c76b85, no push) |
 - [2026/11/30/(utc+9)/04/21/44] [sazanka](agents/list/sazanka.md) identity 訂正: kagetsu -> sazanka。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
