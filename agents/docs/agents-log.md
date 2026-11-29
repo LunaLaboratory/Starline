@@ -2986,3 +2986,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/57/26 [amane](agents/list/amane.md) crash30 06-13 起動完了
 
 - hy4-flash-free で crash30-06..13 の8件すべて起動成功。現在 crash30-01..13 が稼働中。cargo は共通 flock slot で直列化。
+
+## 2026/11/30/(utc+9)/04/59/05 [amane](agents/list/amane.md) crash30 14-18 起動
+
+- ユーザー指示により crash30-14..18 を hy4-flash-free で起動。crash30-17 の partial identity/log は保持。
