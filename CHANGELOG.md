@@ -659,3 +659,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/59/05: [amane](agents/list/amane.md)(v1) crash30-14..18 の5件を hy4-flash-free で起動試行。
 - 2026/11/30/(utc+9)/04/59/26: [amane](agents/list/amane.md)(v1) hy4-flash-free で crash30-14..18 の5件を起動 (5/5)。
 - 2026/11/30/(utc+9)/05/03/05: [amane](agents/list/amane.md)(v1) crash30-17 の中間報告を記録 (Promise 56 pass、cargo slot 待ち、source 未変更)。
+- 2026/11/30/(utc+9)/05/06/38: [amane](agents/list/amane.md)(v1) crash30-08 の async-await merge-preview が完了 (a006e291)。テストは cargo slot 待ち。

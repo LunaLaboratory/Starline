@@ -2998,3 +2998,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/03/05 [amane](agents/list/amane.md) crash30-17 interim
 
 - crash30-17 は既存 Promise 56件を通過。executor-error 回帰テストの red run が共通 cargo slot で待機中。implementation source は未変更。
+
+## 2026/11/30/(utc+9)/05/06/38 [amane](agents/list/amane.md) crash30-08 merge-preview 完了
+
+- crash30/08-async-await で async-await-remaining の2-parent merge-preview が完了 (a006e291)。conflict は append-only logs のみで、両側の unique 行を保持。generator-async の source/test/doc と identity は保持されている。
+- テスト sequence は async_await_remaining、Promise 群、generator_async_conformance、full no-fail-fast。約18 agent の cargo slot 待ちが blocker。
