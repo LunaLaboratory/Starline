@@ -197,7 +197,8 @@ untime)。以降この名で記録する。
 - [tsuyu](agents/list/tsuyu.md): Bang! runtime WeakMap / WeakSet 実装担当 (subagent)。worktree `weak-collections` / branch `weak-collections` (起点 fix/function-hoisting @ 18ce317d)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
-- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 
+ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
@@ -354,3 +355,5 @@ untime)。以降この名で記録する。
 
 ## 2026/11/30/(utc+9)/04/58/30 [crash30-09](agents/list/crash30-09.md) 新規登録
 - [crash30-09](agents/list/crash30-09.md)(v1): Starail runtime crash30 parallel trial ID 09. worktree E:/starail/worktrees/crash30-09-typedarray-remaining, branch crash30/09-typedarray-remaining, base f986fe23. typedarray-remaining-conformance merge preview / BigInt conversion preservation. 以降この名で記録する。
+## 2026/11/30/(utc+9)/03/30/00 [yukina](agents/list/yukina.md) 新規
+- [yukina](agents/list/yukina.md)(v1): Starail runtime TypedArray/DataView 残り準拠担当 (subagent)。worktree `E:/starail/worktrees/typedarray-remaining-conformance`、branch `typedarray-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。

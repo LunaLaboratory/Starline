@@ -401,6 +401,9 @@ pub enum Builtin {
     TypedArrayOf,
     /// TypedArray コンストラクタ。u8 = 要素種別コード (TaKind::from_code)。
     TypedArrayCtor(u8),
+    /// TypedArray / DataView / ArrayBuffer の prototype accessor getter。
+    /// receiver = view/buffer、u8 = フィールドコード (`vm::VIEW_GET_*`)。
+    TaViewGetter(u8),
     // ---- SharedArrayBuffer / Atomics (基盤) ----
     /// `SharedArrayBuffer(length)` / `new SharedArrayBuffer(length)`。
     SharedArrayBufferCtor,
@@ -482,7 +485,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IterSelf | Builtin::ArrayBufferSlice | Builtin::ArrayBufferResize | Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed | Builtin::TypedArrayMethod(_) | Builtin::TypedArrayFrom | Builtin::TypedArrayOf | Builtin::DataViewMethod(_) | Builtin::ArrIterKeys | Builtin::ArrIterValues | Builtin::ArrIterEntries | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare | Builtin::DateMethod(_))
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IterSelf | Builtin::ArrayBufferSlice | Builtin::ArrayBufferResize | Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed | Builtin::TypedArrayMethod(_) | Builtin::TaViewGetter(_) | Builtin::TypedArrayFrom | Builtin::TypedArrayOf | Builtin::DataViewMethod(_) | Builtin::ArrIterKeys | Builtin::ArrIterValues | Builtin::ArrIterEntries | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare | Builtin::DateMethod(_))
     }
 
     /// プロトタイプ上に公開され、`this` を receiver として必要とするメソッドか。
@@ -624,6 +627,16 @@ impl Builtin {
                 | WeakSetHas
                 | WeakSetDelete
                 | ProxyRevoke
+                // TypedArray / DataView / ArrayBuffer (prototype から .call 可能にする)
+                | ArrayBufferSlice
+                | ArrayBufferResize
+                | ArrayBufferTransfer
+                | ArrayBufferTransferFixed
+                | DataViewMethod(_)
+                | TypedArrayMethod(_)
+                | TaViewGetter(_)
+                | TypedArrayFrom
+                | TypedArrayOf
                 // SharedArrayBuffer / Intl (needs_receiver() 由来)
                 | SharedArrayBufferByteLength
                 | SharedArrayBufferSlice
@@ -806,6 +819,7 @@ impl Builtin {
             | Builtin::DataViewCtor
             | Builtin::DataViewMethod(_)
             | Builtin::TypedArrayMethod(_)
+            | Builtin::TaViewGetter(_)
             | Builtin::TypedArrayFrom
             | Builtin::TypedArrayOf
             | Builtin::TypedArrayCtor(_) => "typedarray",
@@ -1026,6 +1040,7 @@ impl Builtin {
             Builtin::ArrayBufferTransferFixed => "transferToFixedLength",
             Builtin::DataViewCtor => "DataView",
             Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
+            Builtin::TaViewGetter(_) => "get field",
             Builtin::TypedArrayFrom => "from",
             Builtin::TypedArrayOf => "of",
             Builtin::TypedArrayCtor(_) => "TypedArray",

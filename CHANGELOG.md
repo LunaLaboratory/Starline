@@ -341,7 +341,8 @@ not-09: add Notion formula engine research report
 - 新規 focused test 8 件追加。cargo test 307 unit + 109 integration = 416 passed / 0 failed。
 - 制限の詳細は `agents/docs/weak-collections.md` に記録。
 ## 2026/11/29/(utc+9)/18/11/25 [kumiko](agents/list/kumiko.md) - TypedArray foundation (typed-arrays)
-- worktree 	yped-arrays / branch 	yped-arrays を ix/function-hoisting @ 18ce317d から作成。
+- worktree 	yped-arrays / branch 	yped-arrays を 
+ix/function-hoisting @ 18ce317d から作成。
 - ArrayBuffer (byteLength / slice / isView), DataView (8型 get/set + littleEndian), 8 種の数値 TypedArray (Uint8/Int32/Float64 含む) を実装。
 - length / 添字 read-write / get / set / fill / subarray / at / for-of / spread をサポート。型変換は mod 2^N、DataView は BE 既定、TypedArray は LE 固定。
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
@@ -537,8 +538,10 @@ not-09: add Notion formula engine research report
 - worktree promise-error-conformance / branch promise-error-conformance (起点 392f7f30)。
 - Host: HostPromiseRejectionTracker 相当の on_unhandled_rejection / on_rejection_handled 既定フックを追加 (既存 embedder は非破壊)。
 - AggregateError: Promise.any 生成時の errors を非列挙 own データプロパティとして定義 (define_error_prop)。
-- thenable: Get(then) が投げた値で reject / 同一 thenable の再採用を検出して TypeError (無限マイクロタスク防止) / inally の cb 戻り値も同じ分類で adopt。
-- async iterator: Symbol.asyncIterator を優先する or await...of を実装 (next 結果と要素値の両方を await、break で return を呼ぶ)。
+- thenable: Get(then) が投げた値で reject / 同一 thenable の再採用を検出して TypeError (無限マイクロタスク防止) / 
+inally の cb 戻り値も同じ分類で adopt。
+- async iterator: Symbol.asyncIterator を優先する 
+or await...of を実装 (next 結果と要素値の両方を await、break で return を呼ぶ)。
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
@@ -649,3 +652,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/59/30: [crash30-09](agents/list/crash30-09.md)(v1) initial setup: identity, dedicated memory, cmdlog/agentslist/changelog entries for crash30 ID 09.
+- 2026/11/30/(utc+9)/03/54/00: [yukina](agents/list/yukina.md)(v1) ES2022 TypedArray/DataView 残り準拠 (branch `typedarray-remaining-conformance` from `integration-round2` @ `a3720572`): prototype accessor descriptors, integer-index exotic semantics, detached/resizable buffers, species for slice/subarray/map/filter/ArrayBuffer.slice, DataView offsets. Added `tests/typedarray_remaining.rs` (9 tests, all green). Details: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`.
+- 2026/11/30/(utc+9)/03/56/00: commit `3a8b0bed` (11 files, +805/-41) recorded for the above TypedArray/DataView conformance work.
+- 2026/11/30/(utc+9)/05/01/00: [crash30-09](agents/list/crash30-09.md)(v1) merge preview of typedarray-remaining-conformance: code auto-merged clean, shared append-only logs conflicted and resolved by appending only unique incoming lines.
+- 2026/11/30/(utc+9)/05/08/00: [crash30-09](agents/list/crash30-09.md)(v1) merge preview commit: typedarray-remaining-conformance auto-merged in vm.rs/gc.rs/tests/docs; append-only log conflicts resolved by keeping current-base lines and appending incoming unique lines. BigInt conversion path unchanged. Test verification in progress.

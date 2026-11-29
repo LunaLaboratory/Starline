@@ -1468,7 +1468,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   2. 配列リテラルの spread [...x] と穴 [, , 1] (NewArray(0) + ArrayAppend/ArraySpread)。
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
-  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と
@@ -1477,7 +1478,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. JS 意味論エラー (非関数呼出・非コンストラクタ new・nullish のプロパティ参照) を
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
-     .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -2424,7 +2427,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 **SE-EARLY 着手 (branch modules-early-errors)**
 
-- 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を 
+ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
 
 ## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
@@ -2956,3 +2960,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
 ## 2026/11/30/(utc+9)/04/59/30 [crash30-09](agents/list/crash30-09.md) start
 - crash30 ID 09 started in worktree E:/starail/worktrees/crash30-09-typedarray-remaining (branch crash30/09-typedarray-remaining, base f986fe23). Task: merge-preview typedarray-remaining-conformance, preserve BigInt conversions, run targeted typedarray/atomics + full cargo via flock slot.
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+## 2026/11/30/(utc+9)/03/30/00 [yukina](agents/list/yukina.md) セッション開始
+- `integration-round2` @ `a3720572` から worktree `E:/starail/worktrees/typedarray-remaining-conformance` / branch `typedarray-remaining-conformance` を作成。
+- 担当: ES2022 TypedArray/DataView の残り準拠 (detached/resizable、integer-index exotic、descriptors、species、要素変換、DataView offsets)。既存の [katsura](agents/list/katsura.md) の conformance を拡張する。
+- 低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / cargo -j 1) で進める。他 worktree には触れない。push しない。
+## 2026/11/30/(utc+9)/03/54/00 [yukina](agents/list/yukina.md) 実装完了・検証済み
+- TypedArray/DataView 残り準拠を実装: detached/resizable、integer-index exotic、
+  descriptor、species、要素変換、DataView offsets。
+- `tests/typedarray_remaining.rs` 9 tests 追加、全 green。既存 typedarray 3 スイート
+  (`typed_arrays` / `typed_array_methods` / `typedarray_conformance`) も green。
+- `date` / `gc_stress` / `object_reflect_conformance` / `test262_harness` の失敗は
+  基点 `a3720572` の detached worktree でも再現 = 既知の事前失敗。
+- 詳細: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`。
