@@ -10994,3 +10994,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/29/(utc+9)/18/26/30 [kohaku](agents/list/kohaku.md)(v1) worktree 設E
 
 - descriptor-validation worktree を fix/function-hoisting @ ec51ca4e から作成。ValidateAndApplyPropertyDescriptor 規則と accessor/data 変換の実装・テストを担当。共有ログは追記のみ。
+
+## 2026/11/29/(utc+9)/18/52/07 [kohaku](agents/list/kohaku.md)(v1) ValidateAndApplyPropertyDescriptor 完亁E
+
+- branch `descriptor-validation` (from fix/function-hoisting @ ec51ca4e)。
+- `define_property_raw` を ES2022 6.2.4.5 ValidateAndApplyPropertyDescriptor に準拠させた。
+  - 新規プロパティの省略 flag は false / undefined (従前はすべて true だっE)。
+  - 非 configurable: configurable の true 化・enumerable 変更・種別変更・非 writable の値変更・非 writable の true 化を拒否。
+  - 非 configurable accessor: get / set の変更を拒否 (SameValue 比較)。
+  - accessor <-> data 変換を許可 (configurable 時)。汎用ディスクリプタは種別を維持し flag のみ更新。
+  - data/accessor 両フィールド同時指定を拒否。拡張不可への新規定義を拒否。
+  - 書き込み helper (`write_data_prop` / `write_accessor_prop`) で反対側ストアと flag を確実に片付け。
+- `tests/descriptor_validation.rs` 12 件を追加 (既定値・拒否規則・双方向変換・部分ディスクリプタ・Symbol・関数 static・拡張不可)。
+- 検証: cargo test 339 lib + integrations green、clippy --all-targets EXIT=0 (新規 warning なし)。
+- 共有ファイルは追記のみ。MISS (C: disk full) は cmdlog に記録済み。

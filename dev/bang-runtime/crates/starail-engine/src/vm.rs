@@ -23,6 +23,39 @@ struct JsonStringifyCtx {
     indent: String,
 }
 
+/// ValidateAndApplyPropertyDescriptor が参照する、変更前の own property 状態。
+enum CurrentProp {
+    None,
+    Data {
+        value: Value,
+        flags: DataFlags,
+    },
+    Accessor {
+        get: Option<Value>,
+        set: Option<Value>,
+        enumerable: bool,
+        configurable: bool,
+    },
+}
+
+impl CurrentProp {
+    fn enumerable(&self) -> bool {
+        match self {
+            Self::Data { flags, .. } => flags.enumerable,
+            Self::Accessor { enumerable, .. } => *enumerable,
+            Self::None => false,
+        }
+    }
+
+    fn configurable(&self) -> bool {
+        match self {
+            Self::Data { flags, .. } => flags.configurable,
+            Self::Accessor { configurable, .. } => *configurable,
+            Self::None => false,
+        }
+    }
+}
+
 /// スコープ環境。Rc/RefCell にしてクロージャが同一のスコープを参照できるようにする。
 pub type EnvRef = Rc<RefCell<Environment>>;
 pub type Env = EnvRef;
@@ -4756,94 +4789,52 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         self.get_own_property_descriptor_raw(obj, key)
     }
 
-    /// 素の [[DefineOwnProperty]] (Reflect.defineProperty / Object.defineProperty / Proxy 委譲用)。
-    /// 部分ディスクリプタに対応し、データプロパティの flags を記録する。
-    fn define_property_raw(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
-        let dm = self.heap.get_obj(desc).cloned().unwrap_or_default();
-
-        // get / set のいずれかが存在すればアクセサディスクリプタとして扱う。
-        if dm.contains_key("get") || dm.contains_key("set") {
-            let get_fn = dm.get("get").cloned().filter(|v| !matches!(v, Value::Undefined));
-            let set_fn = dm.get("set").cloned().filter(|v| !matches!(v, Value::Undefined));
-            let old = self.stored_accessor_flags(obj, key).unwrap_or((false, false));
-            let enumerable = match dm.get("enumerable") {
-                Some(Value::Bool(b)) => *b,
-                _ => old.0,
-            };
-            let configurable = match dm.get("configurable") {
-                Some(Value::Bool(b)) => *b,
-                _ => old.1,
-            };
-            let acc = crate::gc::Accessor {
-                get: get_fn,
-                set: set_fn,
+    /// 現在の own property を ValidateAndApplyPropertyDescriptor 用に読み出す。
+    fn current_prop_state(&self, obj: &Value, key: &Value) -> CurrentProp {
+        if let Some((get, set, cfg)) = self.raw_accessor(obj, key) {
+            let (enumerable, configurable) = self
+                .stored_accessor_flags(obj, key)
+                .unwrap_or((true, cfg));
+            return CurrentProp::Accessor {
+                get,
+                set,
                 enumerable,
                 configurable,
             };
-            match key {
-                Value::Symbol(sym) => {
-                    let i = match obj {
-                        Value::Obj(i) => *i,
-                        _ => return Ok(false),
-                    };
-                    if let Some(cell) = self.heap.cell_mut_symbol_fields(i) {
-                        cell.remove(sym);
-                    }
-                    if let Some(cell) = self.heap.cell_mut_symbol_accessors(i) {
-                        cell.insert(*sym, acc);
-                    }
-                }
-                _ => {
-                    let k = self.to_js_string(key)?;
-                    match obj {
-                        Value::Obj(i) => {
-                            if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                                cell.remove(&k);
-                            }
-                            if let Some(cell) = self.heap.cell_mut_accessors(*i) {
-                                cell.insert(k, acc);
-                            }
-                        }
-                        Value::Func(i) => {
-                            self.func_props.entry(*i).or_default().remove(&k);
-                            self.func_accessors.entry(*i).or_default().insert(k, acc);
-                        }
-                        _ => return Ok(false),
-                    }
-                }
-            }
-            self.clear_prop_flags(obj, key);
-            return Ok(true);
         }
-
-        // 拡張不可オブジェクトには新しいプロパティを定義できない。
-        let existed = self.raw_data_value(obj, key).is_some()
-            || self.stored_accessor_flags(obj, key).is_some();
-        if !existed && !self.raw_is_extensible(obj) {
-            return Ok(false);
+        if let Some(value) = self.raw_data_value(obj, key) {
+            return CurrentProp::Data {
+                value,
+                flags: self.prop_flags(obj, key),
+            };
         }
+        CurrentProp::None
+    }
 
-        // データディスクリプタ: 指定の無い field は既存値を引き継ぐ。
-        let old = self.prop_flags(obj, key);
-        let flags = DataFlags {
-            writable: match dm.get("writable") {
-                Some(Value::Bool(b)) => *b,
-                _ => old.writable,
-            },
-            enumerable: match dm.get("enumerable") {
-                Some(Value::Bool(b)) => *b,
-                _ => old.enumerable,
-            },
-            configurable: match dm.get("configurable") {
-                Some(Value::Bool(b)) => *b,
-                _ => old.configurable,
-            },
-        };
-        let value = match dm.get("value") {
-            Some(v) => v.clone(),
-            None => self.raw_data_value(obj, key).unwrap_or(Value::Undefined),
-        };
+    fn bool_field(fields: &BTreeMap<String, Value>, name: &str, default: bool) -> bool {
+        match fields.get(name) {
+            Some(Value::Bool(b)) => *b,
+            _ => default,
+        }
+    }
 
+    /// get/set スロットの値。未指定・undefined は「getter/setter なし」に正規化する。
+    fn accessor_slot(v: Option<&Value>) -> Option<Value> {
+        match v {
+            Some(Value::Undefined) | None => None,
+            Some(v) => Some(v.clone()),
+        }
+    }
+
+    /// データプロパティを書き込む (反対側の accessor を片付け、フラグを記録)。
+    fn write_data_prop(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        value: Value,
+        flags: DataFlags,
+    ) -> Result<bool, String> {
+        let is_new = !self.raw_has_own(obj, key);
         match key {
             Value::Symbol(sym) => {
                 let i = match obj {
@@ -4854,7 +4845,6 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     cell.remove(sym);
                 }
                 if let Some(cell) = self.heap.cell_mut_symbol_fields(i) {
-                    let is_new = !cell.contains_key(sym);
                     cell.insert(*sym, value);
                     if is_new {
                         if let Some(order) = self.heap.cell_mut_order(i) {
@@ -4873,7 +4863,6 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                             cell.remove(&k);
                         }
                         if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                            let is_new = !cell.contains_key(&k);
                             cell.insert(k.clone(), value);
                             if is_new {
                                 if let Some(order) = self.heap.cell_mut_order(*i) {
@@ -4894,6 +4883,224 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         }
         self.set_prop_flags(obj, key, flags);
         Ok(true)
+    }
+
+    /// アクセサプロパティを書き込む (データ側を片付け、データ用フラグを消す)。
+    fn write_accessor_prop(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        acc: crate::gc::Accessor,
+    ) -> Result<bool, String> {
+        let is_new = !self.raw_has_own(obj, key);
+        match key {
+            Value::Symbol(sym) => {
+                let i = match obj {
+                    Value::Obj(i) => *i,
+                    _ => return Ok(false),
+                };
+                if let Some(cell) = self.heap.cell_mut_symbol_fields(i) {
+                    cell.remove(sym);
+                }
+                if let Some(cell) = self.heap.cell_mut_symbol_accessors(i) {
+                    cell.insert(*sym, acc);
+                }
+                if is_new {
+                    if let Some(order) = self.heap.cell_mut_order(i) {
+                        if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if x == sym)) {
+                            order.push(crate::gc::ObjKey::Sym(*sym));
+                        }
+                    }
+                }
+            }
+            _ => {
+                let k = self.to_js_string(key)?;
+                match obj {
+                    Value::Obj(i) => {
+                        if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                            cell.remove(&k);
+                        }
+                        if let Some(cell) = self.heap.cell_mut_accessors(*i) {
+                            cell.insert(k.clone(), acc);
+                        }
+                        if is_new {
+                            if let Some(order) = self.heap.cell_mut_order(*i) {
+                                if !order.iter().any(|x| matches!(x, crate::gc::ObjKey::Str(x) if x == &k)) {
+                                    order.push(crate::gc::ObjKey::Str(k.clone()));
+                                }
+                            }
+                        }
+                    }
+                    Value::Func(i) => {
+                        self.func_props.entry(*i).or_default().remove(&k);
+                        self.func_accessors.entry(*i).or_default().insert(k, acc);
+                    }
+                    _ => return Ok(false),
+                }
+            }
+        }
+        self.clear_prop_flags(obj, key);
+        Ok(true)
+    }
+
+    /// ES2022 6.2.4.5 ValidateAndApplyPropertyDescriptor。
+    /// 部分ディスクリプタ、データ/アクセサ相互変換、変更不可プロパティの検証を行う。
+    fn define_property_raw(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
+        let dm = self.heap.get_obj(desc).cloned().unwrap_or_default();
+        let has_value = dm.contains_key("value");
+        let has_writable = dm.contains_key("writable");
+        let has_get = dm.contains_key("get");
+        let has_set = dm.contains_key("set");
+        let has_enumerable = dm.contains_key("enumerable");
+        let has_configurable = dm.contains_key("configurable");
+        let is_accessor_desc = has_get || has_set;
+        let is_data_desc = has_value || has_writable;
+
+        // ToPropertyDescriptor: データ用とアクセサ用のフィールドは同時に指定できない。
+        if is_accessor_desc && is_data_desc {
+            return Ok(false);
+        }
+
+        let current = self.current_prop_state(obj, key);
+
+        // 新規プロパティ: 省略されたフィールドは false / undefined が既定値。
+        if matches!(current, CurrentProp::None) {
+            if !self.raw_is_extensible(obj) {
+                return Ok(false);
+            }
+            if is_accessor_desc {
+                let acc = crate::gc::Accessor {
+                    get: Self::accessor_slot(dm.get("get")),
+                    set: Self::accessor_slot(dm.get("set")),
+                    enumerable: Self::bool_field(&dm, "enumerable", false),
+                    configurable: Self::bool_field(&dm, "configurable", false),
+                };
+                return self.write_accessor_prop(obj, key, acc);
+            }
+            let flags = DataFlags {
+                writable: Self::bool_field(&dm, "writable", false),
+                enumerable: Self::bool_field(&dm, "enumerable", false),
+                configurable: Self::bool_field(&dm, "configurable", false),
+            };
+            let value = dm.get("value").cloned().unwrap_or(Value::Undefined);
+            return self.write_data_prop(obj, key, value, flags);
+        }
+
+        // 空のディスクリプタは現在の値をそのまま維持する。
+        if !(has_value || has_writable || has_get || has_set || has_enumerable || has_configurable) {
+            return Ok(true);
+        }
+
+        let cur_enumerable = current.enumerable();
+        let cur_configurable = current.configurable();
+        let new_enumerable = Self::bool_field(&dm, "enumerable", cur_enumerable);
+        let new_configurable = Self::bool_field(&dm, "configurable", cur_configurable);
+
+        // 変更不可プロパティの検証 (ValidateAndApplyPropertyDescriptor step 5)。
+        if !cur_configurable {
+            if has_configurable && new_configurable {
+                return Ok(false);
+            }
+            if has_enumerable && new_enumerable != cur_enumerable {
+                return Ok(false);
+            }
+            match &current {
+                CurrentProp::Data { value, flags } => {
+                    // データ <-> アクセサの種別変更は変更不可なら不可能。
+                    if is_accessor_desc {
+                        return Ok(false);
+                    }
+                    if is_data_desc {
+                        if has_writable && Self::bool_field(&dm, "writable", false) && !flags.writable {
+                            return Ok(false);
+                        }
+                        if has_value && !flags.writable {
+                            let undefined = Value::Undefined;
+                            let requested = dm.get("value").unwrap_or(&undefined);
+                            if !self.same_value(requested, value) {
+                                return Ok(false);
+                            }
+                        }
+                    }
+                }
+                CurrentProp::Accessor { get, set, .. } => {
+                    if is_data_desc {
+                        return Ok(false);
+                    }
+                    if is_accessor_desc {
+                        if has_get {
+                            let requested = Self::accessor_slot(dm.get("get")).unwrap_or(Value::Undefined);
+                            if !self.same_value(&requested, &get.clone().unwrap_or(Value::Undefined)) {
+                                return Ok(false);
+                            }
+                        }
+                        if has_set {
+                            let requested = Self::accessor_slot(dm.get("set")).unwrap_or(Value::Undefined);
+                            if !self.same_value(&requested, &set.clone().unwrap_or(Value::Undefined)) {
+                                return Ok(false);
+                            }
+                        }
+                    }
+                }
+                CurrentProp::None => unreachable!(),
+            }
+        }
+
+        // 種別の決定: 明示されたディスクリプタ種別が優先し、汎用ディスクリプタは現状を維持。
+        let keep_accessor = if is_accessor_desc {
+            true
+        } else if is_data_desc {
+            false
+        } else {
+            matches!(current, CurrentProp::Accessor { .. })
+        };
+
+        if keep_accessor {
+            let (old_get, old_set) = match &current {
+                CurrentProp::Accessor { get, set, .. } => (get.clone(), set.clone()),
+                _ => (None, None),
+            };
+            let get = if has_get {
+                Self::accessor_slot(dm.get("get"))
+            } else {
+                old_get
+            };
+            let set = if has_set {
+                Self::accessor_slot(dm.get("set"))
+            } else {
+                old_set
+            };
+            let acc = crate::gc::Accessor {
+                get,
+                set,
+                enumerable: new_enumerable,
+                configurable: new_configurable,
+            };
+            return self.write_accessor_prop(obj, key, acc);
+        }
+
+        let (old_value, old_flags, from_accessor) = match &current {
+            CurrentProp::Data { value, flags } => (Some(value.clone()), *flags, false),
+            CurrentProp::Accessor { .. } => (None, DataFlags::DEFAULT, true),
+            CurrentProp::None => unreachable!(),
+        };
+        // accessor -> data への変換では省略時の writable が false になる点に注意。
+        let writable = if has_writable {
+            Self::bool_field(&dm, "writable", false)
+        } else {
+            !from_accessor && old_flags.writable
+        };
+        let value = if has_value {
+            dm.get("value").cloned().unwrap_or(Value::Undefined)
+        } else {
+            old_value.unwrap_or(Value::Undefined)
+        };
+        let flags = DataFlags {
+            writable,
+            enumerable: new_enumerable,
+            configurable: new_configurable,
+        };
+        self.write_data_prop(obj, key, value, flags)
     }
 
     /// [[DefineOwnProperty]] (Proxy trap 対応)。成功したかを返す。

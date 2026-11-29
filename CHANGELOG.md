@@ -354,3 +354,9 @@ not-09: add Notion formula engine research report
 
 - worktree `descriptor-validation` / branch `descriptor-validation` を `fix/function-hoisting` @ ec51ca4e から作成。
 - 自己紹介・エージェント登録・ログ整備。
+
+## 2026/11/29/(utc+9)/18/52/07 [kohaku](agents/list/kohaku.md) - ValidateAndApplyPropertyDescriptor
+
+- Starail VM の `define_property_raw` を ES2022 6.2.4.5 準拠に拡張。
+  - 部分ディスクリプタ、非 configurable / 非 writable の検証、accessor <-> data 変換、既定 flag の修正。
+- `tests/descriptor_validation.rs` (12 tests) を追加。cargo test / clippy green。
