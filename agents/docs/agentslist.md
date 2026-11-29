@@ -201,3 +201,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/24/52 [suzume](v1) 新規
+
+- [suzume](agents/list/suzume.md)(v1): Starail runtime `Atomics.wait` / `Atomics.notify` / `Atomics.waitAsync` (シングルスレッド決定的意味論) 担当。worktree `D:/Workspace/worktree/atomics-wait`、branch `atomics-wait`、起点 `fix/function-hoisting` @ `ec51ca4e`。以降この名で記録する。

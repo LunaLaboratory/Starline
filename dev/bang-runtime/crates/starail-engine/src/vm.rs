@@ -1405,6 +1405,9 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             ("exchange", Builtin::AtomicsExchange),
             ("compareExchange", Builtin::AtomicsCompareExchange),
             ("isLockFree", Builtin::AtomicsIsLockFree),
+            ("wait", Builtin::AtomicsWait),
+            ("notify", Builtin::AtomicsNotify),
+            ("waitAsync", Builtin::AtomicsWaitAsync),
         ] {
             atomics.insert(name.to_string(), Value::Builtin(b));
         }
@@ -7254,6 +7257,70 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 shared_memory::write_bits(&mut bytes, slot.1, slot.2, new);
                 Ok(Some(Value::Number(shared_memory::decode(old, slot.2) as f64)))
             }
+            Builtin::AtomicsWait => {
+                // atomics_slot が対象/添字を検証し、必要なら例外を設定する。
+                let slot = match self.atomics_slot(args) {
+                    Some(s) => s,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let expected = match self.atomics_expected_number(args.get(2).unwrap_or(&Value::Undefined)) {
+                    Some(n) => n,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let timeout = self.atomics_timeout(args.get(3))?;
+                let current = shared_memory::decode(
+                    shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2),
+                    slot.2,
+                ) as f64;
+                if !Self::atomics_same_value(current, expected) {
+                    return Ok(Some(Value::StrHost("not-equal".to_string())));
+                }
+                if timeout.is_none() {
+                    self.throw_error(
+                        "TypeError",
+                        "Atomics.wait with an infinite timeout is not supported in a single-threaded VM",
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
+                // 他エージェントが存在しないため notify による起床 ("ok") は到達不能。
+                // 有限 timeout なら観測結果は決定的に "timed-out" (実スリープはしない)。
+                Ok(Some(Value::StrHost("timed-out".to_string())))
+            }
+            Builtin::AtomicsNotify => {
+                // 対象/添字・count の型だけ検証する (count の値は起床先が無いため使わない)。
+                if self.atomics_slot(args).is_none() {
+                    return Ok(Some(Value::Undefined));
+                }
+                self.atomics_timeout(args.get(2))?;
+                Ok(Some(Value::Number(0.0)))
+            }
+            Builtin::AtomicsWaitAsync => {
+                let slot = match self.atomics_slot(args) {
+                    Some(s) => s,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let expected = match self.atomics_expected_number(args.get(2).unwrap_or(&Value::Undefined)) {
+                    Some(n) => n,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let timeout = self.atomics_timeout(args.get(3))?;
+                let current = shared_memory::decode(
+                    shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2),
+                    slot.2,
+                ) as f64;
+                if !Self::atomics_same_value(current, expected) {
+                    return Ok(Some(self.atomics_wait_async_result(false, "not-equal")));
+                }
+                if timeout.is_none() {
+                    self.throw_error(
+                        "TypeError",
+                        "Atomics.waitAsync with an infinite timeout is not supported in a single-threaded VM",
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
+                // 起床経路が無いため async:true (Promise) の結果は作らない。
+                Ok(Some(self.atomics_wait_async_result(false, "timed-out")))
+            }
             _ => Ok(None),
         }
     }
@@ -7311,6 +7378,57 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             return None;
         }
         Some(self.to_number(v).unwrap_or(f64::NAN) as i64)
+    }
+
+    /// `Atomics.wait` / `waitAsync` の timeout を `ToIntegerOrInfinity` 相当に解釈する。
+    ///
+    /// - `None` = 無限待ち。シングルスレッド VM では起床経路が無いためサポートしない。
+    /// - `Some(ms)` = 有限の待ち時間 (ms >= 0、小数は切捨て、NaN/負数は 0)。
+    ///   実スリープはしない (他エージェントが居ないため結果は常に timed-out)。
+    fn atomics_timeout(&mut self, v: Option<&Value>) -> Result<Option<u128>, String> {
+        // 仕様どおり省略時 (および明示的な undefined) は +∞ = 無限待ち。
+        let v = match v {
+            None | Some(Value::Undefined) => return Ok(None),
+            Some(v) => v,
+        };
+        if matches!(v, Value::BigInt(_)) {
+            self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")?;
+            return Ok(Some(0));
+        }
+        let n = self.to_number(v).unwrap_or(f64::NAN);
+        if n.is_nan() || n <= 0.0 {
+            return Ok(Some(0));
+        }
+        if n.is_infinite() {
+            return Ok(None);
+        }
+        Ok(Some(n.trunc() as u128))
+    }
+
+    /// wait / waitAsync の比較値を数値として取る (BigInt は混在不可なので TypeError)。
+    fn atomics_expected_number(&mut self, v: &Value) -> Option<f64> {
+        if matches!(v, Value::BigInt(_)) {
+            self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")
+                .ok()?;
+            return None;
+        }
+        Some(self.to_number(v).unwrap_or(f64::NAN))
+    }
+
+    /// 数値の `SameValue` (wait の値比較用)。`+0` と `-0` は不同、NaN 同士は同一。
+    fn atomics_same_value(a: f64, b: f64) -> bool {
+        if a.is_nan() || b.is_nan() {
+            return a.is_nan() && b.is_nan();
+        }
+        a.to_bits() == b.to_bits()
+    }
+
+    /// `waitAsync` が返す同期結果オブジェクト `{ async, value }` を作る。
+    fn atomics_wait_async_result(&mut self, is_async: bool, value: &str) -> Value {
+        let mut fields = BTreeMap::new();
+        fields.insert("async".to_string(), Value::Bool(is_async));
+        fields.insert("value".to_string(), Value::StrHost(value.to_string()));
+        self.heap.alloc_obj(fields)
     }
 
     fn eval_builtin(&mut self, args: Vec<Value>) -> Result<bool, String> {
@@ -15076,6 +15194,134 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["-2 254 255", "-2 3"]);
+    }
+
+    // ---- Atomics.wait / notify / waitAsync (single-thread deterministic semantics) ----
+
+    #[test]
+    fn atomics_wait_deterministic_results() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "Atomics.store(sab, 0, 7);",
+            "console.log(Atomics.wait(sab, 0, 1, 0));",
+            "console.log(Atomics.wait(sab, 0, 7, 0));",
+            "console.log(Atomics.wait(sab, 0, 7, 5));",
+            "console.log(Atomics.wait(sab, 0, 7, -1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["not-equal", "timed-out", "timed-out", "timed-out"]
+        );
+    }
+
+    #[test]
+    fn atomics_wait_timeout_edge_cases() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "console.log(Atomics.wait(sab, 0, 1));",
+            "try { Atomics.wait(sab, 0, 0); } catch (e) { console.log(e.name); }",
+            "console.log(Atomics.wait(sab, 0, 0, NaN));",
+            "console.log(Atomics.wait(sab, 0, 0, 1.9));",
+            "try { Atomics.wait(sab, 0, 0, Infinity); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["not-equal", "TypeError", "timed-out", "timed-out", "TypeError"]
+        );
+    }
+
+    #[test]
+    fn atomics_notify_always_returns_zero() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "console.log(Atomics.notify(sab, 0), Atomics.notify(sab, 0, 0), Atomics.notify(sab, 0, 99));",
+            "console.log(Atomics.notify(sab, 0, Infinity));",
+            "try { Atomics.notify(sab, 0, 1n); } catch (e) { console.log(e.name); }",
+            "try { Atomics.notify({}, 0); } catch (e) { console.log(e.name); }",
+            "try { Atomics.notify(sab, 9); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["0 0 0", "0", "TypeError", "TypeError", "RangeError"]
+        );
+    }
+
+    #[test]
+    fn atomics_wait_async_returns_synchronous_result_objects() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "Atomics.store(sab, 0, 3);",
+            "const a = Atomics.waitAsync(sab, 0, 1, 0);",
+            "console.log(a.async, a.value, Object.keys(a).length);",
+            "const b = Atomics.waitAsync(sab, 0, 3, 0);",
+            "console.log(b.async, b.value);",
+            "const c = Atomics.waitAsync(sab, 0, 3, 10);",
+            "console.log(c.async, c.value);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["false not-equal 2", "false timed-out", "false timed-out"]
+        );
+    }
+
+    #[test]
+    fn atomics_wait_and_notify_errors() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "try { Atomics.wait({}, 0, 0, 0); } catch (e) { console.log(e.name); }",
+            "try { Atomics.wait(sab, 9, 0, 0); } catch (e) { console.log(e.name); }",
+            "try { Atomics.wait(sab, 0, 0n, 0); } catch (e) { console.log(e.name); }",
+            "try { Atomics.wait(sab, 0, 0, 1n); } catch (e) { console.log(e.name); }",
+            "try { Atomics.waitAsync({}, 0, 0, 0); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["TypeError", "RangeError", "TypeError", "TypeError", "TypeError"]
+        );
+    }
+
+    #[test]
+    fn atomics_wait_notify_via_registered_typed_array_view() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const sab = new SharedArrayBuffer(8); globalThis.s = sab;")
+            .unwrap();
+        let gidx = match vm.globals.borrow().bindings.get("globalThis") {
+            Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) => *i,
+            _ => panic!("globalThis not object"),
+        };
+        let sab = vm
+            .heap
+            .get_obj(&Value::Obj(gidx))
+            .and_then(|m| m.get("s").cloned())
+            .unwrap();
+        let view = vm.heap.alloc_obj(BTreeMap::new());
+        vm.define_shared_view(&view, &sab, 2, 2, ElementKind::Int16)
+            .unwrap();
+        vm.globals.borrow_mut().bindings.insert(
+            "v".to_string(),
+            Binding {
+                kind: BindingKind::Var,
+                state: BindingState::Initialized(view),
+                mutable: true,
+            },
+        );
+        let src = concat!(
+            "Atomics.store(v, 0, -2);",
+            "console.log(Atomics.wait(v, 0, 1, 0), Atomics.wait(v, 0, -2, 0));",
+            "console.log(Atomics.notify(v, 0, 1), Atomics.waitAsync(v, 0, -2, 0).value);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["not-equal timed-out", "0 timed-out"]);
     }
 
     #[test]

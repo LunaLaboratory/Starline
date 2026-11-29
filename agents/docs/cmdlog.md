@@ -797,3 +797,12 @@
 | 2026/11/29/(utc+9)/18/55/00 | suzaku | fix test setup + GC baseline threshold; cargo test | 308 lib + all integration green |
 | 2026/11/29/(utc+9)/19/00/00 | suzaku | MISS: agent name hikari collided with Promise worktree agent; restore hikari files, rename to suzaku | ok (reported in agents-log) |
 | 2026/11/29/(utc+9)/19/05/18 | suzaku | write docs/design/shared-array-buffer-atomics.md, append agents-log/cmdlog/CHANGELOG, commit | ok |
+| 2026/11/29/(utc+9)/18/24/52 | suzume | git worktree add -b atomics-wait D:/Workspace/worktree/atomics-wait fix/function-hoisting | ok (HEAD ec51ca4e, Atomics 基盤込み) |
+| 2026/11/29/(utc+9)/18/26/00 | suzume | write agents/list/suzume.md + .agents/memory/suzume.md, append agentslist.md | ok |
+| 2026/11/29/(utc+9)/18/30/00 | suzume | read shared_memory.rs / vm.rs / gc.rs (Atomics 基盤・Builtin・install_shared_memory_builtins・shared_builtin・tests) | ok |
+| 2026/11/29/(utc+9)/18/34/00 | suzume | edit gc.rs (Builtin 3種追加 + module/name) / vm.rs (登録・helper・shared_builtin 3腕・テスト6件) | ok |
+| 2026/11/29/(utc+9)/18/36/00 | suzume | cargo test (初期) | 1 failed (省略 timeout を 0 と解釈していた) |
+| 2026/11/29/(utc+9)/18/38/00 | suzume | fix atomics_timeout: 省略/undefined を +∞ として扱う | ok |
+| 2026/11/29/(utc+9)/18/40/56 | suzume | cargo test (CARGO_TARGET_DIR=C: temp): lib 345 passed + 全 integration green, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/41/00 | suzume | write dev/bang-runtime/docs/atomics-wait-semantics.md (意味論・7制約・テスト一覧) | ok |
+| 2026/11/29/(utc+9)/18/42/00 | suzume | python check-encoding.py (6 files) | ok (all OK) |
