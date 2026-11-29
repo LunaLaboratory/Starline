@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/05/00/12 [crash30-11](agents/list/crash30-11.md) 新規
+
+- [crash30-11](agents/list/crash30-11.md)(v1): Starail runtime global Function / Function.prototype / builtin name-length descriptor 担当 (crash30 task 11, subagent)。worktree `E:/starail/worktrees/crash30-11-function-prototype`、branch `crash30/11-function-prototype`、起点 `f986fe23`。以降この名で記録する。

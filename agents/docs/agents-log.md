@@ -2954,3 +2954,26 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+
+## 2026/11/30/(utc+9)/05/00/16 [crash30-11](agents/list/crash30-11.md) crash30 task 11 開始
+
+- identity crash30-11 を登録。worktree `E:/starail/worktrees/crash30-11-function-prototype`、branch `crash30/11-function-prototype`、base `f986fe23`。
+- 担当: global Function / Function.prototype、組込み関数の own name/length ディスクリプタ、builtin prototype 公開の基盤と焦点テスト。
+- cargo/rustc/go は必ず crash30_cargo_slot.sh 経由、target は `/mnt/e/starail-target-crash30-11-function-prototype`。push しない。
+
+
+## 2026/11/30/(utc+9)/06/35/41 [crash30-11](agents/list/crash30-11.md) crash30 task 11 完了
+
+- 実装: `Builtin` に FunctionCtor / FunctionPrototypeCall / FunctionProtoCall|Apply|Bind を追加。
+  `function_name()` / `function_length()` を追加し、`Value::Builtin` の own `name`/`length`
+  ディスクリプタ ({W:false,E:false,C:true}) と ownKeys を整備。
+- 実装: global `Function` (name=Function/length=1) と callable な `Function.prototype`
+  (call/apply/bind/constructor/name/length) をインストール。`new Function(params..., body)`
+  はパーサ/コンパイラを再利用して `Value::Func` を生成し、[[Prototype]] を Function.prototype に設定。
+  組込み関数の `.constructor` は global Function を返す。
+- テスト: `tests/function_prototype.rs` 7件追加 (global/ディスクリプタ/call-apply-bind 転送/組込み
+  name-length/prototype 公開/Function コンストラクタ)。7/7 green。
+- 検証: slot 経由で `cargo test -j 1 --no-fail-fast` -> 917 passed / 13 failed。
+  失敗13件は親 baseline (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 /
+  typedarray 1) と完全一致、新規回帰なし。

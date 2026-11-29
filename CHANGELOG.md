@@ -648,3 +648,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/37/01: [amane](agents/list/amane.md)(v1) 並列数30の見積もりを追記: 現実的30-50営業日、高競合時60日超、非推奨。
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
+- 2026/11/30/(utc+9)/06/35/41: [crash30-11](agents/list/crash30-11.md)(v1) crash30 task 11: global Function / Function.prototype / 組込み関数の own name-length ディスクリプタ / builtin prototype 公開の基盤を実装。新規テスト7件 (7/7 green)。`cargo test -j 1 --no-fail-fast` は 917 passed / 13 failed (既存 baseline と一致、回帰なし)。
