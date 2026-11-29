@@ -1569,3 +1569,4 @@
 - [2026/11/30/(utc+9)/06/19/14] [amane](agents/list/amane.md) crash30-15 隔離違反の再々発: 停止中に main cmdlog へ3回目の追記 -> 凍結継続、main/source/log は未変更
 - [2026/11/30/(utc+9)/06/19/14] [amane](agents/list/amane.md) crash30-15 RegExp: 既存 suites green、新規 residual 7/9 (期待値2件修正)、focused/full は slot で再実行待ち -> OK
 - [2026/11/30/(utc+9)/06/19/36] [amane](agents/list/amane.md) crash30-12 interim: full suite を cargo slot でコンパイル/実行中 -> OK
+- [2026/11/30/(utc+9)/06/20/14] [amane](agents/list/amane.md) crash30-11 interim: test harness を修正、function_prototype を cargo slot で再実行中 -> OK

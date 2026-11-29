@@ -3259,3 +3259,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/19/36 [amane](agents/list/amane.md) crash30-12 full suite 実行中
 
 - crash30-12 の Object prototype fallback は focused test 修正後、full suite を共通 cargo slot でコンパイル/実行中。結果後に最終 bookkeeping と commit 予定。
+
+## 2026/11/30/(utc+9)/06/20/14 [amane](agents/list/amane.md) crash30-11 test harness 修正
+
+- crash30-11 の test harness を修正し、function_prototype focused test を共通 cargo slot で再実行中。結果待ち。
