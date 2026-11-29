@@ -3653,3 +3653,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 は checkpoint commit 55833433 を作成済み。verification は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/24/22 [amane](agents/list/amane.md) crash31-12 numeric bug 修正
+
+- crash31-12 は toPrecision の二重 zero-padding と、2回目の MIN_VALUE 代入が subnormal を上書きする bug を修正。number_math_conformance regression suite を共有 cargo slot で再実行中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

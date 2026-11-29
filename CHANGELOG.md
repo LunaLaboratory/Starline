@@ -797,3 +797,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/19/43: [amane](agents/list/amane.md)(v1) crash31-05 の verification/Test262 delta run を記録。cargo slot で待機中。
 - 2026/11/30/(utc+9)/08/22/50: [amane](agents/list/amane.md)(v1) crash31-18/14 の writable Zig cache retry を記録。両方とも cargo slot 待ち。
 - 2026/11/30/(utc+9)/08/22/50: [amane](agents/list/amane.md)(v1) crash31-02 の checkpoint 55833433 を記録。verification は cargo slot 待ち。
+- 2026/11/30/(utc+9)/08/24/22: [amane](agents/list/amane.md)(v1) crash31-12 の toPrecision/MIN_VALUE bug 修正を記録。regression suite は slot で再実行中。
