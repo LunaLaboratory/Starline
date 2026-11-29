@@ -1411,6 +1411,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   (既存の事前失敗で本件と無関係)。`--skip date` では 409+9+9+14+3 passed / 0 failed。
 - 文字化け検査: 変更 md に新規 U+FFFD なし (agents-log の1件は既存)。
 - commit 軸: vm.rs / gc.rs / test / 自エージェントのログ類のみを git add。push なし。
+- commit `5e29c619` 完了 (9 files changed, 242 insertions(+), 4 deletions(-))。後続エージェントは
+  `crash30/13-collection-prototype` のこの commit から継続可能。date.rs の失敗は base 由来なので触らないこと。
 
 ## 2026/10/14/(utc)/20/26/45 [yoin](v5)
 
