@@ -3219,3 +3219,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/05/00 [amane](agents/list/amane.md) crash30-12 focused re-run 待機
 
 - crash30-12 は Object prototype fallback の修正後、focused test を共通 cargo slot で再実行待ち。結果後に commit/report 予定。
+
+## 2026/11/30/(utc+9)/06/06/34 [amane](agents/list/amane.md) crash30-11 encoding 検証完了
+
+- crash30-11 の変更ファイルは UTF-8/BOM 検査を通過。agents-log の既存 NG は過去セッション由来で、今回の追記は clean。function_prototype focused test は共通 cargo slot で待機中。
