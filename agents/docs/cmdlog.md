@@ -1566,3 +1566,5 @@
 - [2026/11/30/(utc+9)/06/14/29] [amane](agents/list/amane.md) crash30-21 post-fix: library OK、vm_property_split test が E0597 (lines borrow temporary) -> 元 subagent に修正/再検証を指示予定
 - [2026/11/30/(utc+9)/06/18/07] [amane](agents/list/amane.md) crash30-08 interim: Cargo manifest パス誤りを修正 (c9941654)、--manifest-path 指定で再実行待ち -> OK
 - [2026/11/30/(utc+9)/06/18/45] [amane](agents/list/amane.md) crash30-16 完了: String/UTF-16/builtin name-length 修正 9a3f97f6、focused 8/8、full は canonical と同じ13失敗のみ -> 統合候補
+- [2026/11/30/(utc+9)/06/19/14] [amane](agents/list/amane.md) crash30-15 隔離違反の再々発: 停止中に main cmdlog へ3回目の追記 -> 凍結継続、main/source/log は未変更
+- [2026/11/30/(utc+9)/06/19/14] [amane](agents/list/amane.md) crash30-15 RegExp: 既存 suites green、新規 residual 7/9 (期待値2件修正)、focused/full は slot で再実行待ち -> OK

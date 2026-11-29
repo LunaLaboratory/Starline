@@ -715,3 +715,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/14/29: [amane](agents/list/amane.md)(v1) crash30-21 の stored_flags E0624 は解消し、library はコンパイルOK。新規 test helper の E0597 を元 subagent に修正戻し。
 - 2026/11/30/(utc+9)/06/18/07: [amane](agents/list/amane.md)(v1) crash30-08 の Cargo manifest パス誤りを記録。--manifest-path 指定で再実行待ち。
 - 2026/11/30/(utc+9)/06/18/45: [amane](agents/list/amane.md)(v1) crash30-16 の String/UTF-16/builtin name-length 修正が完了 (9a3f97f6)。focused 8/8、full は canonical と同じ13失敗のみ。
+- 2026/11/30/(utc+9)/06/19/14: [amane](agents/list/amane.md)(v1) crash30-15 の main cmdlog 隔離違反が3回発生。凍結継続。RegExp 再検証は slot 待ち。
