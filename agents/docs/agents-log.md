@@ -3420,3 +3420,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-21 は raw_has_nonconfigurable が stored_flags を見ず side table のみ参照していた既存バグを修正 (b29c73bf)。target/full の post-fix Cargo は slot 未取得で未実行のため、親が full Cargo を再キューイング。
 - crash31-01 は Object 1567/1760/84、Reflect 41/49/63 を分類し、plain object の Object.prototype fallback、Reflect.set receiver、setPrototypeOf SameValue、Reflect argument/ToPropertyKey、Object.assign ToObject を実装 (768aa36a)。rebuild は約22 job の cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/07/15/04 [amane](agents/list/amane.md) crash31-18 focused test 再キュー
+
+- crash31-18 の初回 build は workdir 誤りで失敗し、agents-log/cmdlog に報告済み。--manifest-path 指定の corrected command で typedarray_subclass_residual を共有 cargo slot に再キューイング。
