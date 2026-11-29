@@ -645,3 +645,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/33/24: [amane](agents/list/amane.md)(v1) ES2022 plan を acceptance/effort audit 反映で改訂。frozen manifest/pass-total/skip cap、30-50営業日（descope 15-22日）へ更新。
 - 2026/11/30/(utc+9)/04/34/09: [amane](agents/list/amane.md)(v1) technical-dependency audit を受領。strict-eval rebase、log conflict、harness freeze、Array conflict を plan に反映予定。
 - 2026/11/30/(utc+9)/04/35/34: [amane](agents/list/amane.md)(v1) ES2022 plan を3 audit 反映で最終改訂。strict-eval rebase/log conflict/harness freeze/Array conflict を明記し、35-60営業日（descope 18-28日）へ更新。
+- 2026/11/30/(utc+9)/04/37/01: [amane](agents/list/amane.md)(v1) 並列数30の見積もりを追記: 現実的30-50営業日、高競合時60日超、非推奨。

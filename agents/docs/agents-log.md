@@ -2941,3 +2941,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 3 audit を反映。Phase 0 を5-8営業日へ拡大し、runner 硬化後に harness を固定。strict-eval は現行 spine へ rebase してから merge。Array は vm.rs code conflict を手動解消。全 merge の log conflict 手順を明記。
 - Phase 1 agent は6 lane の1体を再利用。Date/gc_stress を含む13 canonical failures の owner を lane D/E に明記。
 - 推奨は同時6実装+監査2、ES2022 達成まで35-60営業日、descope なら18-28営業日。
+
+## 2026/11/30/(utc+9)/04/37/01 [amane](agents/list/amane.md) 並列数30の見積もり
+
+- 30体でも vm.rs/gc.rs の統合、rebase/log conflict、低メモリ cargo、Test262 逐次実行が critical path。理論値7-12営業日ではなく、現実的30-50営業日、高競合時60日超。非推奨。
