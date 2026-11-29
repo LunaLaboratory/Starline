@@ -2088,7 +2088,16 @@ impl<H: Host> Vm<H> {
                     "toString".to_string(),
                     Value::Builtin(Builtin::ErrorToString),
                 );
+                // Error.prototype.name / message (仕様どおり非列挙)。
+                c.insert("name".to_string(), Value::StrHost("Error".to_string()));
+                c.insert("message".to_string(), Value::StrHost(String::new()));
             }
+        }
+        // Error.prototype の toString / name / message はすべて
+        // {writable: true, enumerable: false, configurable: true}。
+        let err_non_enum = DataFlags { writable: true, enumerable: false, configurable: true };
+        for key in ["toString", "name", "message"] {
+            self.set_prop_flags(&error_proto, &Value::StrHost(key.to_string()), err_non_enum);
         }
 
         for name in [
@@ -2107,6 +2116,16 @@ impl<H: Host> Vm<H> {
                 let p = self.heap.alloc_obj(BTreeMap::new());
                 self.set_proto_field(&p, error_proto.clone());
                 self.builtin_protos.insert(name, p.clone());
+                // NativeError.prototype も独自の name / message を持つ (非列挙)。
+                if let Value::Obj(i) = &p {
+                    if let Some(c) = self.heap.cell_mut_obj(*i) {
+                        c.insert("name".to_string(), Value::StrHost(name.to_string()));
+                        c.insert("message".to_string(), Value::StrHost(String::new()));
+                    }
+                }
+                for key in ["name", "message"] {
+                    self.set_prop_flags(&p, &Value::StrHost(key.to_string()), err_non_enum);
+                }
                 p
             };
             let mut ctor = BTreeMap::new();
@@ -2127,6 +2146,7 @@ impl<H: Host> Vm<H> {
                     c.insert("constructor".to_string(), ctor.clone());
                 }
             }
+            self.set_prop_flags(&proto, &Value::StrHost("constructor".to_string()), err_non_enum);
             self.globals
                 .borrow_mut()
                 .bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
@@ -7400,22 +7420,24 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 // Error 系オブジェクトは `Name: message` として文字列化する
                 // (捕捉されなかった例外のメッセージにも使う)。
                 if let Some(fields) = self.heap.get_obj(v) {
-                    if let Some(msg) = fields.get("message") {
-                        let msg = match msg {
-                            Value::StrHost(s) => s.clone(),
-                            Value::Str(_) => {
-                                self.heap.get_str(msg).unwrap_or("").to_string()
-                            }
-                            other => self.to_js_string(other).unwrap_or_default(),
-                        };
+                    if fields.contains_key("message") {
                         let name = match fields.get("name") {
-                            Some(Value::StrHost(s)) => s.clone(),
+                            Some(v) if !matches!(v, Value::Undefined) => {
+                                self.to_js_string(v).unwrap_or_default()
+                            }
                             _ => "Error".to_string(),
                         };
-                        return Ok(if msg.is_empty() {
-                            name
-                        } else {
-                            format!("{name}: {msg}")
+                        let msg = match fields.get("message") {
+                            Some(v) if !matches!(v, Value::Undefined) => {
+                                self.to_js_string(v).unwrap_or_default()
+                            }
+                            _ => String::new(),
+                        };
+                        return Ok(match (name.is_empty(), msg.is_empty()) {
+                            (true, true) => "Error".to_string(),
+                            (true, false) => msg,
+                            (false, true) => name,
+                            (false, false) => format!("{name}: {msg}"),
                         });
                     }
                 }
@@ -12372,31 +12394,29 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     };
                     (m, None, 1usize)
                 };
-                let mut e = self.make_error(&name, &msg);
-                // cause option
+                let e = self.make_error(&name, &msg);
+                // cause option: 仕様どおり非列挙の own データプロパティとして定義する。
                 if let Some(opts) = args.get(options_idx) {
                     if let Value::Obj(_) = opts {
                         if let Some(cause) = self.heap.get_obj(opts).and_then(|m| m.get("cause").cloned()) {
-                            if let Value::Obj(i) = &e {
-                                if let Some(c) = self.heap.cell_mut_obj(*i) {
-                                    c.insert("cause".to_string(), cause);
-                                }
-                            }
+                            self.define_error_prop(&e, "cause", cause);
                         }
                     }
                 }
-                // AggregateError errors
+                // AggregateError errors も非列挙。
                 if let Some(ev) = errors_val {
-                    if let Value::Obj(i) = &e {
-                        if let Some(c) = self.heap.cell_mut_obj(*i) {
-                            c.insert("errors".to_string(), ev);
-                        }
-                    }
+                    self.define_error_prop(&e, "errors", ev);
                 }
                 Ok(e)
             }
             // `e.toString()`: Error 系は "Name: message"、それ以外は "[object Object]"。
-            Builtin::ErrorToString => Ok(Value::StrHost(self.to_js_string(&recv)?)),
+            Builtin::ErrorToString => {
+                if !Self::is_object_value(&recv) {
+                    self.throw_error("TypeError", "Error.prototype.toString called on non-object")?;
+                    return Ok(Value::Undefined);
+                }
+                Ok(Value::StrHost(self.error_to_string(&recv)?))
+            }
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
             // `revoke()` は receiver の Proxy を無効化する。
@@ -15116,15 +15136,64 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         Ok(())
     }
 
-    /// `Error` 系オブジェクトを作る。`name` / `message` とプロトタイプ連鎖を持つ。
+    /// Error 由来の own プロパティを仕様どおり
+    /// {writable: true, enumerable: false, configurable: true} で定義する。
+    fn define_error_prop(&mut self, obj: &Value, key: &str, value: Value) {
+        let mut desc = BTreeMap::new();
+        desc.insert("value".to_string(), value);
+        desc.insert("writable".to_string(), Value::Bool(true));
+        desc.insert("enumerable".to_string(), Value::Bool(false));
+        desc.insert("configurable".to_string(), Value::Bool(true));
+        let desc = self.heap.alloc_obj(desc);
+        let _ = self.define_property_raw(obj, &Value::StrHost(key.to_string()), &desc);
+    }
+
+    /// `Error` 系オブジェクトを作る。`name` / `message` / `stack` と
+    /// プロトタイプ連鎖を持つ。3 つのプロパティはいずれも非列挙。
     fn make_error(&mut self, name: &str, msg: &str) -> Value {
         let mut m = BTreeMap::new();
-        m.insert("name".to_string(), Value::StrHost(name.to_string()));
-        m.insert("message".to_string(), Value::StrHost(msg.to_string()));
         if let Some(p) = self.builtin_protos.get(name).cloned() {
             m.insert("__proto__".to_string(), p);
         }
-        self.heap.alloc_obj(m)
+        let e = self.heap.alloc_obj(m);
+        // stack の先頭行は Error.prototype.toString と同じ表記。
+        let mut stack = if msg.is_empty() {
+            name.to_string()
+        } else {
+            format!("{name}: {msg}")
+        };
+        // 利用可能な呼出フレームを内側から最大 8 件まで添える。
+        for _ in self.frames.iter().rev().take(8) {
+            stack.push_str("\n    at <anonymous>");
+        }
+        self.define_error_prop(&e, "message", Value::StrHost(msg.to_string()));
+        self.define_error_prop(&e, "name", Value::StrHost(name.to_string()));
+        self.define_error_prop(&e, "stack", Value::StrHost(stack));
+        e
+    }
+
+    /// `Error.prototype.toString` 相当 (ES2022 19.2.3.4)。
+    /// `name` / `message` は自身から Get し (継承・アクセサも辿る)、
+    /// 両方が空文字なら "Error" を返す。
+    fn error_to_string(&mut self, obj: &Value) -> Result<String, String> {
+        let nv = self.get_member(obj, &Value::StrHost("name".to_string()))?;
+        let mv = self.get_member(obj, &Value::StrHost("message".to_string()))?;
+        let name = if matches!(nv, Value::Undefined) {
+            "Error".to_string()
+        } else {
+            self.to_js_string(&nv)?
+        };
+        let msg = if matches!(mv, Value::Undefined) {
+            String::new()
+        } else {
+            self.to_js_string(&mv)?
+        };
+        Ok(match (name.is_empty(), msg.is_empty()) {
+            (true, true) => "Error".to_string(),
+            (true, false) => msg,
+            (false, true) => name,
+            (false, false) => format!("{name}: {msg}"),
+        })
     }
 
     /// 実際の AggregateError オブジェクトを作る (`errors` に理由配列を保持)。
@@ -15771,12 +15840,12 @@ impl<H: Host> Vm<H> {
     }
 
     /// ビューの要素を f64 列として取り出す (数値メソッド用スナップショット)。
-    fn ta_elements(&self, meta: &ViewMeta, kind: TaKind) -> Vec<f64> {
+    fn ta_elements_values(&self, meta: &ViewMeta, kind: TaKind) -> Vec<Value> {
         let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-            return vec![f64::NAN; meta.length];
+            return vec![Value::Undefined; meta.length];
         };
         let Some(buf) = self.array_buffers.get(&bi) else {
-            return vec![f64::NAN; meta.length];
+            return vec![Value::Undefined; meta.length];
         };
         let size = kind.size();
         (0..meta.length)
@@ -15785,8 +15854,18 @@ impl<H: Host> Vm<H> {
                 if pos + size <= buf.len() {
                     Self::ta_decode(kind, buf, pos, true)
                 } else {
-                    f64::NAN
+                    Value::Undefined
                 }
+            })
+            .collect()
+    }
+
+    fn ta_elements(&self, meta: &ViewMeta, kind: TaKind) -> Vec<f64> {
+        self.ta_elements_values(meta, kind)
+            .into_iter()
+            .map(|v| match v {
+                Value::Number(n) => n,
+                _ => f64::NAN,
             })
             .collect()
     }

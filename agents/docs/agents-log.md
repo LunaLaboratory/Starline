@@ -11170,3 +11170,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: `cargo test` 483 passed / 0 failed、EXIT=0。D: が容量不足のため CARGO_TARGET_DIR を C: の一時領域へ退避。
 - 注意: Node v24.19.0 と Test262 (`replacer-array-wrong-type.js`) は配列 replacer の BigInt を黙って無視する。
   本リポジトリの `json-stringify-limits.md` の仕様解釈 (BigInt は TypeError) に従った実装となっている。要確認。
+## 2026/11/29/(utc+9)/18/52/55 [hibiki](agents/list/hibiki.md)
+
+- error-cause-desc ブランチ (fix/function-hoisting @ 0ff2a43c 起点) で Error の cause/ディスクリプタ/stack/name/message を改善。
+- message/name/stack と cause/AggregateError.errors を非列挙・書込可・構成可の own データプロパティ化。Error.prototype 系にも非列挙 name/message/toString/constructor を付与。
+- Error.prototype.toString を ES2022 4 分岐に準拠、to_js_string を統一、for-in が [[Enumerable]] を尊重するよう修正。
+- 回帰: tests/error_cause_desc.rs 7 test。cargo test 486 passed / 0 failed、clippy 新規 warning なし。
+- 正確な制限: agents/docs/error-cause-desc.md。
+
+- commit 9efedfd7 (9 files, +343/-43). post-commit hook fork warnings are benign.

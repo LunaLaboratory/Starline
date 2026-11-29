@@ -958,3 +958,22 @@
 | 2026/11/29/(utc+9)/18/54/09 | narumi | add 4 unit tests; fix 0xDE00 decimal constant 57000 -> 56832; full cargo test: 334+9+3+11+13+1+5+9+33+18+30+10+7 = 483 passed, EXIT=0 | ok |
 | 2026/11/29/(utc+9)/18/55/00 | narumi | update agents/docs/json-stringify-limits.md + bookkeeping (cmdlog/agents-log/CHANGELOG/agentslist/self-intro/memory) | ok |
 | 2026/11/29/(utc+9)/18/58/00 | narumi | git add (own files only) + git commit on json-edge-cases: c9630fe5 (post-commit hook fork error harmless) | ok |
+| 2026/11/29/(utc+9)/18/23/42 | hibiki | git worktree add -b error-cause-desc D:/Workspace/worktree/error-cause-desc fix/function-hoisting (post-checkout hook fork error, worktree clean @0ff2a43c) | ok |
+| 2026/11/29/(utc+9)/18/30/25 | hibiki | agent setup: agents/list/hibiki.md + agentslist append (name 'hibiki', unique) | ok |
+| 2026/11/29/(utc+9)/18/30/25 | hibiki | tools memory hibiki write (dedicated memory created) | ok |
+| 2026/11/29/(utc+9)/18/32/00 | hibiki | baseline cargo test (CARGO_TARGET_DIR on C:): 330 unit + 149 integration = 479 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/38/00 | hibiki | grep/read vm.rs+gc.rs: ErrorCtor / make_error / DataFlags / define_property_raw / enum_keys / to_js_string | ok |
+| 2026/11/29/(utc+9)/18/42/00 | hibiki | edit vm.rs: non-enumerable Error.prototype/NativeError props, define_error_prop, make_error+stack, error_to_string, ErrorCtor cause/errors | ok |
+| 2026/11/29/(utc+9)/18/44/00 | hibiki | edit vm.rs: enum_keys now honors [[Enumerable]] for for-in | ok |
+| 2026/11/29/(utc+9)/18/45/00 | hibiki | create tests/error_cause_desc.rs (6 tests) | ok |
+| 2026/11/29/(utc+9)/18/45/30 | hibiki | cargo test --test error_cause_desc: 4 pass / 2 fail (.call on Builtin unsupported; inherited name expectation) | fixed |
+| 2026/11/29/(utc+9)/18/46/00 | hibiki | fix tests (use __proto__ instead of .call; expect inherited Error.prototype.name), add for-in test = 7 tests | ok |
+| 2026/11/29/(utc+9)/18/47/00 | hibiki | cargo test full: 330 unit + 156 integration = 486 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/48/00 | hibiki | cargo clippy --all-targets: EXIT=0, 121 warnings; remove new `mut e` warning | ok |
+| 2026/11/29/(utc+9)/18/49/00 | hibiki | C: disk full during clippy rerun; removed own scratch build cache C:/.../ecause-target (2.7GB) -> 8.7GB free | ok |
+| 2026/11/29/(utc+9)/18/50/00 | hibiki | final cargo test (fresh target, CARGO_INCREMENTAL=0): 486 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/51/00 | hibiki | final cargo clippy --all-targets: EXIT=0, 120 warnings, none in new code; removed own scratch target dir -> 14.5GB free | ok |
+| 2026/11/29/(utc+9)/18/52/55 | hibiki | write agents/docs/error-cause-desc.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/18/54/00 | hibiki | tools check encoding: new files OK; CHANGELOG BOM/C1 + agents-log U+FFFD are pre-existing in HEAD | ok |
+| 2026/11/29/(utc+9)/18/55/00 | hibiki | git add own files (9) + git commit 9efedfd7 (post-commit hook fork warnings, commit OK); worktree clean | ok |
+| 2026/11/29/(utc+9)/18/55/55 | hibiki | append commit hash to CHANGELOG/cmdlog/agents-log + commit follow-up | ok |

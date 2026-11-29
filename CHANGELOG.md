@@ -442,3 +442,12 @@ not-09: add Notion formula engine research report
 - ToUint8Clamp の ties-to-even 判定を `% 2` から parity bit に変更 (clippy 新規 warning 0)。
 - 再検証: cargo test 484 passed / 0 failed。
 - 2026/11/29/(utc+9)/18/55/00 [narumi] json-edge-cases: JSON.stringify/parse edge cases (replacer BigInt TypeError, UTF-16 space truncation, well-formed JSON stringify, surrogate rewind in parse) + 4 tests, cargo test 483 green.
+## 2026/11/29/(utc+9)/18/52/55 [hibiki](agents/list/hibiki.md) - Error cause / descriptors / stack
+- worktree `error-cause-desc` / branch `error-cause-desc` を `fix/function-hoisting` @ 0ff2a43c から作成。
+- `Error` の `message` / `name` / `stack` と `cause` / `AggregateError.errors` を非列挙・書込可・構成可の own データプロパティとして定義 (旧実装はすべて列挙可)。
+- `Error.prototype` / NativeError prototype に非列挙の `name` / `message` / `toString` / `constructor` を付与。
+- `Error.prototype.toString` を ES2022 19.2.3.4 の 4 分岐に準拠させ、`to_js_string` も同じ書式に統一。
+- `for...in` のキー列挙が `[[Enumerable]]` を尊重するよう修正 (descriptor-flags の残件をこの経路で解消)。
+- `tests/error_cause_desc.rs` 7 test 追加。cargo test 486 passed / 0 failed、clippy 新規 warning なし。
+- 正確な制限は `agents/docs/error-cause-desc.md` に記載。
+- commit `9efedfd7`: 9 files, +343/-43。
