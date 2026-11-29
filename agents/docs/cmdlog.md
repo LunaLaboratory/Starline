@@ -1509,3 +1509,5 @@
 - [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `wsl fuser -v /tmp/starail-crash30-cargo.lock` + `ps` -> OK (約18件の wrapper が flock 待ち、先頭は number_math_conformance の cargo test、本エージェントはキュー中)
 - [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write` (進捗/テスト計画) -> OK
 - [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) 対象テスト文件の静的確認 (async_await_remaining / promise* / generator_async_conformance が全て存在) -> OK
+- [2026/11/30/(utc+9)/05/11/00] [crash30-08](agents/list/crash30-08.md) `install_species_getter` が ctor 引数汎用であることを静的確認 (Array/Promise 共存) -> OK
+- [2026/11/30/(utc+9)/05/12/00] [crash30-08](agents/list/crash30-08.md) `bash agents/temp/crash30_08_run_tests.sh` を background 起動 -> RUNNING (4段: async_await_remaining / promise* / generator_async_conformance / full --no-fail-fast、全て wrapper 経由、結果は agents/temp/crash30_08_test_result.txt)
