@@ -1451,6 +1451,9 @@ pub struct Vm<H: Host> {
     symbol_registry: std::collections::BTreeMap<String, u32>,
     reg_exp_meta: std::collections::HashMap<u32, (String, String)>,
     proto_table: std::collections::HashMap<u32, Option<u32>>,
+    /// 全ヒープ種別 (Obj / Arr / Func) 共通の per-instance [[Prototype]]。
+    /// 既存の `__proto__` フィールドは Obj の互換表現として残し、この表が優先される。
+    instance_protos: HashMap<u32, Value>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
     /// タグ付きテンプレートのサイト ID -> template object (strings 配列)。
@@ -1650,6 +1653,7 @@ impl<H: Host> Vm<H> {
             next_symbol_id: 100,
             symbol_registry: std::collections::BTreeMap::new(),
             proto_table: std::collections::HashMap::new(),
+            instance_protos: HashMap::new(),
             regexp_prototype: None,
             reg_exp_meta: std::collections::HashMap::new(),
             
@@ -1802,6 +1806,7 @@ impl<H: Host> Vm<H> {
                 Builtin::ObjectGetOwnPropertyDescriptor,
             ),
             ("hasOwn", Builtin::ObjectHasOwn),
+            ("create", Builtin::ObjectCreate),
             ("getPrototypeOf", Builtin::ObjectGetPrototypeOf),
             ("setPrototypeOf", Builtin::ObjectSetPrototypeOf),
             ("isExtensible", Builtin::ObjectIsExtensible),
@@ -6537,14 +6542,30 @@ impl<H: Host> Vm<H> {
         }
     }
 
-    /// 生の [[Prototype]]。このエンジンでは `__proto__` フィールドで表現する。
+    /// 明示的に設定された [[Prototype]] のみを返す (暗黙の既定値は使わない)。
+    /// per-instance テーブルを優先し、Obj のlegacy `__proto__` フィールドにフォールバックする。
+    fn declared_proto(&self, obj: &Value) -> Option<Value> {
+        if self.is_module_namespace(obj) {
+            return Some(Value::Null);
+        }
+        if let Some(i) = self.obj_idx(obj) {
+            if let Some(p) = self.instance_protos.get(&i) {
+                return Some(p.clone());
+            }
+        }
+        self.heap
+            .get_obj(obj)
+            .and_then(|m| m.get("__proto__").cloned())
+    }
+
+    /// 生の [[Prototype]]。未設定なら組み込みの既定値を返す。
     fn raw_proto(&self, obj: &Value) -> Value {
         // Module namespace exotic object の [[Prototype]] は null
         // (独自の __proto__ フィールドを置かずに判定する)。
         if self.is_module_namespace(obj) {
             return Value::Null;
         }
-        if let Some(p) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
+        if let Some(p) = self.declared_proto(obj) {
             return p;
         }
         self.builtin_protos.get("Object").cloned().unwrap_or(Value::Null)
@@ -7033,7 +7054,7 @@ impl<H: Host> Vm<H> {
             return Ok(false);
         }
         if !matches!(proto, Value::Null) && !Self::is_object_value(proto) {
-            self.throw_error("TypeError", "Object prototype may only be an Object or null")?;
+            // Reflect.setPrototypeOf は false を返す (Object.setPrototypeOf 側で TypeError 化する)。
             return Ok(false);
         }
         if let Value::Proxy(_) = obj {
@@ -7061,6 +7082,30 @@ impl<H: Host> Vm<H> {
         }
         if !self.raw_is_extensible(obj) {
             return Ok(false);
+        }
+        // 循環ガード (OrdinarySetPrototypeOf): O が V の鎖に現れたら失敗。
+        if values_identical(obj, proto) {
+            return Ok(false);
+        }
+        let mut cur = proto.clone();
+        let mut seen: std::collections::HashSet<u32> = std::collections::HashSet::new();
+        loop {
+            if values_identical(&cur, obj) {
+                return Ok(false);
+            }
+            let Some(i) = self.obj_idx(&cur) else { break };
+            if !seen.insert(i) {
+                break;
+            }
+            let next = self.get_prototype_of(&cur)?;
+            if self.exception.is_some() || matches!(next, Value::Null) {
+                break;
+            }
+            cur = next;
+        }
+        // 全ヒープ種別で per-instance [[Prototype]] を更新する。
+        if let Some(i) = self.obj_idx(obj) {
+            self.instance_protos.insert(i, proto.clone());
         }
         if let Value::Obj(i) = obj {
             if let Some(cell) = self.heap.cell_mut_obj(*i) {
@@ -8160,8 +8205,8 @@ impl<H: Host> Vm<H> {
                     }
                 }
             }
-            if let Some(proto) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
-                if let Value::Obj(_) = &proto {
+            if let Some(proto) = self.declared_proto(obj) {
+                if Self::is_object_value(&proto) {
                     let v = self.get_member_recv(&proto, key, receiver)?;
                     if !matches!(v, Value::Undefined) {
                         return Ok(v);
@@ -8459,7 +8504,10 @@ let name = match key {
                     "Symbol(Symbol.iterator)" => Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
-                        let p = self.builtin_protos.get("Array").cloned();
+                        // per-instance で差し替えられた [[Prototype]] を優先する。
+                        let p = self
+                            .declared_proto(obj)
+                            .or_else(|| self.builtin_protos.get("Array").cloned());
                         if let Some(p) = p {
                             let v = self.get_member(&p, &Value::StrHost(other.to_string()))?;
                             if !matches!(v, Value::Undefined) {
@@ -8625,7 +8673,7 @@ let name = match key {
                 }
                 // Prototype chain lookup via __proto__ field
                 {
-                    let mut cur = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned());
+                    let mut cur = self.declared_proto(obj);
                     let mut visited = std::collections::HashSet::new();
                     while let Some(p) = cur {
                         if let Value::Obj(pi) = &p {
@@ -8643,15 +8691,15 @@ let name = match key {
                                     return Ok(v.clone());
                                 }
                             }
-                            cur = self.heap.get_obj(&p).and_then(|m| m.get("__proto__").cloned());
+                            cur = self.declared_proto(&p);
                         } else {
                             break;
                         }
                     }
                 }
-                // プロトタイプ連鎖をたどる。
-                if let Some(p) = fields.get("__proto__").cloned() {
-                    if self.heap.get_obj(&p).is_some() {
+                // プロトタイプ連鎖をたどる (Proxy も [[Prototype]] になりうる)。
+                if let Some(p) = self.declared_proto(obj) {
+                    if Self::is_object_value(&p) {
                         let v = self.get_member_recv(&p, &Value::StrHost(name.clone()), receiver)?;
                         if !matches!(v, Value::Undefined) {
                             return Ok(v);
@@ -8742,11 +8790,16 @@ let name = match key {
                             .cloned()
                             .unwrap_or(Value::Undefined))
                     }
-                    "__proto__" => Ok(self
-                        .func_super
-                        .get(&heap_idx(obj))
-                        .cloned()
-                        .unwrap_or(Value::Undefined)),
+                    "__proto__" => {
+                        if let Some(p) = self.declared_proto(obj) {
+                            return Ok(p);
+                        }
+                        Ok(self
+                            .func_super
+                            .get(&heap_idx(obj))
+                            .cloned()
+                            .unwrap_or(Value::Undefined))
+                    }
                     // `f.call` / `f.apply` はthis (受け取り側) に束縛する。
                     // Proxy 経由 (`p.call(...)`) のときは proxy 自身を渡し、apply trap を通す。
                     "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(receiver.clone()))),
@@ -8769,6 +8822,13 @@ let name = match key {
                         if let Some(props) = self.func_props.get(&heap_idx(obj)) {
                             if let Some(v) = props.get(other) {
                                 return Ok(v.clone());
+                            }
+                        }
+                        // per-instance [[Prototype]] 上書きを優先する。
+                        if let Some(p) = self.declared_proto(obj) {
+                            let v = self.get_member_recv(&p, key, receiver)?;
+                            if !matches!(v, Value::Undefined) {
+                                return Ok(v);
                             }
                         }
                         // __proto__ 経由の静的継承。
@@ -9132,8 +9192,7 @@ let name = match &key {
                     return Ok(());
                 }
                 // inherited accessor? walk prototype chain.
-                let fields = self.heap.get_obj(&Value::Obj(i)).cloned().unwrap_or_default();
-                if let Some(proto) = fields.get("__proto__").cloned() {
+                if let Some(proto) = self.declared_proto(&obj) {
                     if self.heap.get_obj(&proto).is_some() {
                         if let Some(accs) = self.heap.get_accessors(&proto) {
                             if let Some(acc) = accs.get(&name) {
@@ -10470,6 +10529,82 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     _ => self.heap.alloc_obj(BTreeMap::new()),
                 };
                 Ok(Some(v))
+            }
+            Builtin::ObjectCreate => {
+                // Object.create(O, Properties): OrdinaryObjectCreate(O) のち
+                // Properties の own enumerable プロパティを DefinePropertyOrThrow で写す。
+                let proto = args.first().cloned().unwrap_or(Value::Undefined);
+                if !matches!(proto, Value::Null) && !Self::is_object_value(&proto) {
+                    self.throw_error(
+                        "TypeError",
+                        "Object prototype may only be an Object or null",
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let mut fields = BTreeMap::new();
+                if matches!(proto, Value::Obj(_)) {
+                    fields.insert("__proto__".to_string(), proto.clone());
+                }
+                let obj = self.heap.alloc_obj(fields);
+                if let Some(i) = self.obj_idx(&obj) {
+                    self.instance_protos.insert(i, proto.clone());
+                }
+                if let Some(props) = args.get(1) {
+                    if !matches!(props, Value::Undefined) {
+                        if !Self::is_object_value(props) {
+                            self.throw_error(
+                                "TypeError",
+                                "Object.create properties argument must be an object",
+                            )?;
+                            return Ok(Some(Value::Undefined));
+                        }
+                        let keys = self.own_keys(props)?;
+                        if self.exception.is_some() {
+                            return Ok(Some(Value::Undefined));
+                        }
+                        for key in keys {
+                            // Desc = Get(Properties, K)。これが ToPropertyDescriptor の入力。
+                            let desc = self.get_member(props, &key)?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            if matches!(desc, Value::Undefined) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Object.create: property descriptor is undefined",
+                                )?;
+                                return Ok(Some(Value::Undefined));
+                            }
+                            // 列挙性は Properties 自身の own descriptor で判定する。
+                            let holder = self.get_own_property_descriptor(props, &key)?;
+                            let enumerable = match self.get_member(
+                                &holder,
+                                &Value::StrHost("enumerable".to_string()),
+                            )? {
+                                Value::Bool(b) => b,
+                                _ => false,
+                            };
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            if !enumerable {
+                                continue;
+                            }
+                            let ok = self.define_property(&obj, &key, &desc)?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            if !ok {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Object.create: cannot define property",
+                                )?;
+                                return Ok(Some(Value::Undefined));
+                            }
+                        }
+                    }
+                }
+                Ok(Some(obj))
             }
             _ => Ok(None),
         }
@@ -18147,11 +18282,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if self.raw_has_own(&cur, key) {
                     return Ok(true);
                 }
-                let proto = match self
-                    .heap
-                    .get_obj(&cur)
-                    .and_then(|m| m.get("__proto__").cloned())
-                {
+                let proto = match self.declared_proto(&cur) {
                     Some(v @ Value::Obj(_)) => v,
                     _ => return Ok(false),
                 };
@@ -18185,8 +18316,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             return Ok(true);
                         }
                     }
-                    match fields.get("__proto__").cloned() {
-                        Some(Value::Obj(_)) => cur = fields.get("__proto__").cloned().unwrap(),
+                    match self.declared_proto(&cur) {
+                        Some(Value::Obj(_)) => cur = self.declared_proto(&cur).unwrap(),
                         _ => return Ok(false),
                     }
                 }
@@ -18200,11 +18331,22 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         return Ok(true);
                     }
                 }
+                // per-instance の [[Prototype]] が有ればそれを優先する。
+                if let Some(proto) = self.declared_proto(obj) {
+                    return self.has_property(&proto, &Value::StrHost(name));
+                }
                 // 添字以外 (メソッド等) は Array.prototype 連鎖を辿る。
                 if let Some(proto) = self.builtin_protos.get("Array").cloned() {
                     return self.has_property(&proto, &Value::StrHost(name));
                 }
                 Ok(false)
+            }
+            Value::Func(_) => {
+                // per-instance の [[Prototype]] が有ればそれを優先する。
+                match self.declared_proto(obj) {
+                    Some(proto) => self.has_property(&proto, &Value::StrHost(name)),
+                    None => Ok(false),
+                }
             }
             Value::Str(_) => {
                 let n = self.heap.get_str(obj).unwrap_or_default().chars().count();
@@ -18245,9 +18387,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let object_proto = self.builtin_protos.get("Object").cloned();
         let array_proto = self.builtin_protos.get("Array").cloned();
         let mut cur = lhs.clone();
+        let mut seen: std::collections::HashSet<u32> = std::collections::HashSet::new();
         loop {
             if values_identical(&cur, &target) {
                 return Ok(true);
+            }
+            if let Some(i) = self.obj_idx(&cur) {
+                if !seen.insert(i) {
+                    return Ok(false);
+                }
             }
             cur = match &cur {
                 Value::Obj(_) => {
@@ -18262,10 +18410,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         },
                     }
                 }
-                Value::Arr(_) => match array_proto.clone() {
-                    Some(p) => p,
-                    None => return Ok(false),
-                },
+                Value::Arr(_) => {
+                    if let Some(p) = self.declared_proto(&cur) {
+                        p
+                    } else {
+                        match array_proto.clone() {
+                            Some(p) => p,
+                            None => return Ok(false),
+                        }
+                    }
+                }
                 _ => return Ok(false),
             };
         }
@@ -18565,6 +18719,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
         roots.extend(self.builtin_protos.values().cloned());
+        // per-instance [[Prototype]] は side table にあるため明示的に root する。
+        roots.extend(self.instance_protos.values().cloned());
         // 未処理 reject の報告キューと process.on リスナーも生かす。
         roots.extend(self.unhandled_rejections.iter().cloned());
         roots.extend(self.handled_rejections.iter().cloned());
@@ -18767,6 +18923,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
         }
         self.heap.sweep();
+        // per-instance [[Prototype]] のキー (heap idx) は弱参照。
+        // idx 再利用で別のオブジェクトに誤った [[Prototype]] が付くのを防ぐ。
+        let dead_protos: Vec<u32> = self
+            .instance_protos
+            .keys()
+            .copied()
+            .filter(|i| !self.heap.is_live_idx(*i))
+            .collect();
+        for i in dead_protos {
+            self.instance_protos.remove(&i);
+        }
         // WeakMap / WeakSet のキーは弱参照。回収済みスロットのエントリと、
         // 回収済みのコレクション本体を捨てる (heap idx は再利用されるため)。
         let dead_wm: Vec<u32> = self

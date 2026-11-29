@@ -1244,3 +1244,12 @@
 - [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
 - [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
 - [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK
+- [2026/11/30/(utc+9)/02/35/10] [hoshikage] `git worktree add -b object-create-prototypes E:/starail/worktrees/object-create-prototypes 2cdf30ab` -> OK
+- [2026/11/30/(utc+9)/02/35/30] [hoshikage] `agents/list/hoshikage.md` created + agentslist.md appended -> OK
+- [2026/11/30/(utc+9)/02/37/00] [hoshikage] MISSTEP: edit targeted main worktree `E:/starail/dev/.../gc.rs` instead of own worktree -> reverted via `git checkout --` (main clean). Recording per rule 10.
+- [2026/11/30/(utc+9)/02/37/20] [hoshikage] re-apply ObjectCreate Builtin variant in OWN worktree gc.rs -> OK
+- [2026/11/30/(utc+9)/02/42/00] [hoshikage] `cargo check` (unique target E:, jobs=2, debug=0) -> 1 error (declared_proto arg) -> fixed
+- [2026/11/30/(utc+9)/02/46/00] [hoshikage] `--test object_create_prototypes` -> 10/15 pass; diagnosed descriptor & Reflect proto bugs -> fixed (17/17 green)
+- [2026/11/30/(utc+9)/02/50/00] [hoshikage] full `--no-fail-fast` -> 3 failures; verified all 3 also fail at base 2cdf30ab (diagnostic worktree removed)
+- [2026/11/30/(utc+9)/02/53/00] [hoshikage] docs/object-create-prototypes.md + CHANGELOG appended; encoding check UTF-8 OK
+- [2026/11/30/(utc+9)/02/54/00] [hoshikage] commit object-create-prototypes implementation + tests -> OK

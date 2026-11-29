@@ -315,3 +315,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/57/00 [toki](agents/list/toki.md) 新規
 
 - [toki](agents/list/toki.md)(v1): Starail runtime Date / time builtins 実装担当 (subagent)。worktree `E:/starail/worktrees/date-time-conformance`、branch `date-time-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/35/30 [hoshikage](agents/list/hoshikage.md) 新規
+
+- [hoshikage](agents/list/hoshikage.md)(v1): Starail runtime Object.create / per-instance prototype / getPrototypeOf・setPrototypeOf / 循環ガード / Proxy 連携担当 (subagent)。worktree `E:/starail/worktrees/object-create-prototypes`、branch `object-create-prototypes`、起点 `2cdf30ab`。以降この名で記録する。
