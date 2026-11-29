@@ -3003,3 +3003,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30/08-async-await で async-await-remaining の2-parent merge-preview が完了 (a006e291)。conflict は append-only logs のみで、両側の unique 行を保持。generator-async の source/test/doc と identity は保持されている。
 - テスト sequence は async_await_remaining、Promise 群、generator_async_conformance、full no-fail-fast。約18 agent の cargo slot 待ちが blocker。
+
+## 2026/11/30/(utc+9)/05/10/30 [amane](agents/list/amane.md) crash30-03 merge-preview 完了
+
+- crash30-03 は proxy-remaining-conformance の merge-preview を適用し、4つの append-only log conflict を両側保持で解消。vm.rs は object 側と proxy 側の descriptor check を併存。targeted tests は共通 cargo slot でコンパイル中。
