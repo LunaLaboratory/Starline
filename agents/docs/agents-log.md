@@ -3172,3 +3172,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 親側で再実行した crash30-21 の post-split full Cargo は E0624 3件で compile failed。すべて src/vm/property.rs の stored_flags が private のまま残り、src/vm.rs:12091/12020/12027 から参照できないため。
 - 修正方針は stored_flags を pub(super) 化し、対象 tests/full no-fail-fast を再実行。元 crash30-21 subagent へ follow-up する。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/05/52/12 [amane](agents/list/amane.md) crash30-07 merge commit 確定
+
+- crash30-07 の class-private-elements merge commit は 36024e41。base と e993ff0c の両親を保持し、tracked tree は clean。untracked は再生成可能な temp scripts のみ。
+- full cargo --no-fail-fast は共通 cargo slot で実行中。結果を final log commit に記録予定。

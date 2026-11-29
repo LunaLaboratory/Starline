@@ -1547,3 +1547,4 @@
 - [2026/11/30/(utc+9)/05/48/14] [amane](agents/list/amane.md) pass 数再集計: canonical 910 vs crash30-06 927 (失敗 target 内の成功を含む)、差17は新規 Array tests 8+9 -> OK
 - [2026/11/30/(utc+9)/05/49/32] [amane](agents/list/amane.md) crash30-21 post-split build: E0624 3件 (stored_flags private) -> 元 subagent に修正/再検証を指示予定
 - [2026/11/30/(utc+9)/05/49/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/05/52/12] [amane](agents/list/amane.md) crash30-07 interim: merge commit 36024e41 が両親を保持、tree は temp scripts 以外 clean、full cargo 結果待ち -> OK

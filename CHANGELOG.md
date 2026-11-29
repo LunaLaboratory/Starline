@@ -698,3 +698,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/44/33: [amane](agents/list/amane.md)(v1) crash30-02 の targeted 97/97 green を記録。full suite の全失敗集合を確認中。
 - 2026/11/30/(utc+9)/05/48/14: [amane](agents/list/amane.md)(v1) crash30-06 の Array merge-preview が完了 (5860f00d)。targeted/unit green、full は canonical と同じ13失敗。pass 910→927 は新規17件。
 - 2026/11/30/(utc+9)/05/49/32: [amane](agents/list/amane.md)(v1) crash30-21 の post-split build が stored_flags private による E0624 3件で失敗。元 subagent に修正を戻す。
+- 2026/11/30/(utc+9)/05/52/12: [amane](agents/list/amane.md)(v1) crash30-07 の class-private merge commit 36024e41 を記録。full Cargo 実行中。
