@@ -3608,3 +3608,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-04 の targeted Rust test を file-based log 付きで再キューイング済み。共有 cargo slot の完了待ち。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/12/46 [amane](agents/list/amane.md) cargo slot cc race 修正 / crash31 再キュー
+
+- crash30_cargo_slot.sh が lock 取得前に全 agent が /tmp/bin/cc を copy する race を起こしていた。各 invocation に mktemp -d の private cc wrapper directory を割り当てる形へ修正し、crash31-04 の transient failure を解消。
+- crash31-03 は WSL restart で /tmp が消えたため verification を再キュー。
+- crash31-17 は worktree 専用 Zig cache (/mnt/e/starail-zig-cache-crash31-17) で4回目 full run を待機。
+- crash31-20 は system gcc の corrected re-test を slot で実行中。
+- 親の記録コマンドは引用符ミスで1回実行失敗したが、ファイル変更はなかった。

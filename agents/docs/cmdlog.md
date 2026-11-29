@@ -1687,3 +1687,6 @@
 - [2026/11/30/(utc+9)/08/09/12] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/11/32] [amane](agents/list/amane.md) crash31-04 interim: targeted Rust test を file-based log 付きで再キュー、cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/11/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/12/46] [amane](agents/list/amane.md) cargo slot の /tmp/bin/cc race を process 専用 mktemp directory で修正 -> OK
+- [2026/11/30/(utc+9)/08/12/46] [amane](agents/list/amane.md) crash31-03: WSL restart 後に verification 再キュー / crash31-17: 4回目 full run 待機 / crash31-20: gcc re-test 実行中 -> OK
+- [2026/11/30/(utc+9)/08/12/46] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
