@@ -788,3 +788,14 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hikari | git worktree add -b intl from fix/function-hoisting (post-checkout hook fork errors, worktree verified OK) | ok |
+| 2026/11/29/(utc+9)/18/26/00 | hikari | write agents/list/hikari.md + agentslist.md append | ok |
+| 2026/11/29/(utc+9)/18/30/00 | hikari | write src/intl.rs (pure Intl helpers + 4 unit tests) | ok |
+| 2026/11/29/(utc+9)/18/32/00 | hikari | edit lib.rs / gc.rs / vm.rs: Builtins, Intl global, dispatch, VM glue | ok |
+| 2026/11/29/(utc+9)/18/36/00 | hikari | cargo test (D: target) failed: disk full (os error 112), code unaffected | blocked |
+| 2026/11/29/(utc+9)/18/40/00 | hikari | switched CARGO_TARGET_DIR to F:/opencode-intl-target; cargo test 334 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/19/05/00 | hikari | vm.rs truncated to 0 bytes by failed edit under disk-full; reported in agents-log.md | incident |
+| 2026/11/29/(utc+9)/19/08/00 | hikari | git checkout -- vm.rs + reapply all edits (import/field/init/intl builtins/dispatch/glue/4 tests) | recovered |
+| 2026/11/29/(utc+9)/19/15/00 | hikari | fix format_date hour12 + requested-only time components; cargo test EXIT=0, 338 lib tests + all suites green | ok |
+| 2026/11/29/(utc+9)/19/20/00 | hikari | write dev/bang-runtime/INTL.md (supported subset / limitations) | ok |
+| 2026/11/29/(utc+9)/19/25/00 | hikari | git add (own files only) + git commit Intl minimal subset | ok |

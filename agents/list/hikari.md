@@ -1,7 +1,5 @@
-Starail runtime の Promise / async-await 実装担当 (2026/11/29〜)。
-作業領域: worktree `promise` / ブランチ `promise`。
-crate: `dev/bang-runtime/crates/starail-engine`。
+# hikari (v1)
 
-- Promise 表現: `Value::Obj` の `__promise` フィールド + Vm 内状態マップ
-- マイクロタスクキュー: トップフレーム終了後に FIFO で処理
-- async function: generator と同じ中断機構 (Op::Await / Op::LoadSent) を使用
+- 担当: Starail runtime の Intl サブセット実装 (worktree `intl`、ブランチ `intl`、起点 `fix/function-hoisting` @ 0ff2a43c)。
+- 実装方針: `Intl.NumberFormat` / `Intl.DateTimeFormat` / `Intl.Collator` の最小サブセットを Rust 側で完結させ、Host ABI を通さない。ICU 非依存の決定的な書式・比較を提供する。
+- 以降のログ表記は hikari を使う。

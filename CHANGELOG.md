@@ -343,3 +343,10 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+## 2026/11/29/(utc+9)/19/22/00 [hikari](agents/list/hikari.md) - Intl minimal subset (intl)
+- worktree intl / branch intl, from fix/function-hoisting @ 0ff2a43c.
+- Intl.NumberFormat / Intl.DateTimeFormat / Intl.Collator implemented in Rust (ICU-free, no Host ABI).
+- Pure helpers in src/intl.rs; Builtins + global registration + dispatch in gc.rs / vm.rs.
+- 4 pure unit tests + 4 end-to-end JS tests; cargo test EXIT=0 (338 lib tests, all suites green).
+- Supported subset and limitations documented in dev/bang-runtime/INTL.md.
+- Incident: vm.rs was truncated during a disk-full edit; restored from git and reapplied (see agents/docs/misslog.md).

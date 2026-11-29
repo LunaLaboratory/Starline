@@ -8802,3 +8802,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+## 2026/11/29/(utc+9)/19/05/00 [hikari](agents/list/hikari.md) Incident report (re-written in ASCII/UTF-8)
+
+- While D: had ~1MB free, an edit call on src/vm.rs failed and left the file at 0 bytes. Other files (intl.rs/gc.rs/lib.rs) were intact. Restored from git HEAD (0ff2a43c) and reapplied all session edits; full cargo test is green. Cause: write failure under disk-full. Prevention: check free space before edits; keep CARGO_TARGET_DIR outside the repo drive (F:).
+- Note: the earlier version of this entry was garbled by PowerShell cp932 console encoding; it has been replaced with this ASCII/UTF-8 text. No other agent lines were modified.
+

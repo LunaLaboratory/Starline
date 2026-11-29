@@ -112,4 +112,9 @@
 - 同様の typo は rust-bench agent でも発生 (...\reports\14-rust-bench-compare.md に 	est7 5bytes)
 - 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (projects/software/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
 - 再発防止: ブリーフに「出力パスは write 前に Test-Path で確認・パスの日本語綴りを一字ずつ確認」を追記
-<!-- MISSLOG-B05-PATHTYPO -->
+<!-- MISSLOG-B05-PATHTYPO -->## 2026/11/29/(utc+9)/19/05/00 [hikari](agents/list/hikari.md) vm.rs 0-byte truncation
+
+- D drive ran out of free space (1 MB) during an edit call to src/vm.rs; the file was left at 0 bytes.
+- Reported to user + agents/docs/agents-log.md before fixing.
+- Recovery: restored from git HEAD (0ff2a43c), reapplied all session edits, full cargo test green.
+- Prevention: check free disk space before editing; keep CARGO_TARGET_DIR off the repository drive.

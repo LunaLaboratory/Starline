@@ -307,6 +307,27 @@ pub enum Builtin {
     TypedArrayMethod(u8),
     /// TypedArray コンストラクタ。u8 = 要素種別コード (TaKind::from_code)。
     TypedArrayCtor(u8),
+    // ---- Intl (最小サブセット / ICU 非依存、Rust 側で完結) ----
+    /// `new Intl.NumberFormat(locales, options)`。
+    IntlNumberFormatCtor,
+    /// `Intl.NumberFormat.prototype.format(value)`。
+    IntlNumberFormatFormat,
+    /// `Intl.NumberFormat.prototype.resolvedOptions()`。
+    IntlNumberFormatResolvedOptions,
+    /// `new Intl.DateTimeFormat(locales, options)`。
+    IntlDateTimeFormatCtor,
+    /// `Intl.DateTimeFormat.prototype.format(date)`。
+    IntlDateTimeFormatFormat,
+    /// `Intl.DateTimeFormat.prototype.resolvedOptions()`。
+    IntlDateTimeFormatResolvedOptions,
+    /// `new Intl.Collator(locales, options)`。
+    IntlCollatorCtor,
+    /// `Intl.Collator.prototype.compare(a, b)`。
+    IntlCollatorCompare,
+    /// `Intl.Collator.prototype.resolvedOptions()`。
+    IntlCollatorResolvedOptions,
+    /// `Intl.{NumberFormat,DateTimeFormat,Collator}.supportedLocalesOf(list)`。
+    IntlSupportedLocalesOf,
 }
 
 impl Builtin {
@@ -314,7 +335,14 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll
+            // Intl インスタンスメソッドは this から解決した設定を使う。
+            | Builtin::IntlNumberFormatFormat
+            | Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatFormat
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorCompare
+            | Builtin::IntlCollatorResolvedOptions)
     }
 
     pub fn module(&self) -> &'static str {
@@ -448,6 +476,16 @@ impl Builtin {
             | Builtin::DataViewMethod(_)
             | Builtin::TypedArrayMethod(_)
             | Builtin::TypedArrayCtor(_) => "typedarray",
+            Builtin::IntlNumberFormatCtor
+            | Builtin::IntlNumberFormatFormat
+            | Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatCtor
+            | Builtin::IntlDateTimeFormatFormat
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorCtor
+            | Builtin::IntlCollatorCompare
+            | Builtin::IntlCollatorResolvedOptions
+            | Builtin::IntlSupportedLocalesOf => "intl",
             _ => "math",
         }
     }
@@ -605,6 +643,15 @@ impl Builtin {
             Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
             Builtin::TypedArrayCtor(_) => "TypedArray",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
+            Builtin::IntlNumberFormatCtor => "NumberFormat",
+            Builtin::IntlNumberFormatFormat | Builtin::IntlDateTimeFormatFormat => "format",
+            Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorResolvedOptions => "resolvedOptions",
+            Builtin::IntlDateTimeFormatCtor => "DateTimeFormat",
+            Builtin::IntlCollatorCtor => "Collator",
+            Builtin::IntlCollatorCompare => "compare",
+            Builtin::IntlSupportedLocalesOf => "supportedLocalesOf",
             _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",
