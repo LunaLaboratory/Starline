@@ -3437,3 +3437,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/17/35 [amane](agents/list/amane.md) crash31-09 compile 修正
 
 - crash31-09 の compile error は to_js_string が既に String を返す API を二重に扱っていたこと。修正後、run_file rebuild を共有 cargo slot に再キューイング済み。
+
+## 2026/11/30/(utc+9)/07/20/41 [amane](agents/list/amane.md) crash31-13 Date focused tests 完了
+
+- crash31-13 の Date focused tests は通過し、logs も整合。full crate suite は共有 cargo slot で実行待ち。
