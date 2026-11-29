@@ -3337,3 +3337,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/53/03 [amane](agents/list/amane.md) crash30-14 Symbol focused suite 完了
 
 - crash30-14 の Symbol focused suite は22/22 green。full regression は共通 cargo slot で実行中。結果後に commit 予定。
+
+## 2026/11/30/(utc+9)/06/56/21 [amane](agents/list/amane.md) crash31-13 Date receiver-binding 修正
+
+- crash31-13 は Date method の receiver-binding について own-field と prototype-chain lookup の両方を修正。2件の回帰テストと docs を追加し、UTF-8 検査を通過。focused Date は共通 cargo slot で実行待ち。
