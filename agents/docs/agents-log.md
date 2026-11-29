@@ -2954,3 +2954,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/05/15/00 [crash30-18](agents/list/crash30-18.md) async generator 実装着手
+- 担当: async generator の yield 値 auto-await と yield* over async iterables (crash30 task 18)。
+- vm.rs に AwaitAsyncGen / LoadAsyncResult を追加し、同期 generator では no-op となる実行時ガードで既存 lowering を維持。
+- MakeIter は async generator 内で Symbol.asyncIterator を優先。compiler.rs は yield / yield* の結果を自動 await。
+- テスト tests/async_generator_autoawait.rs (5件) と設計メモ docs/async-generator-autoawait.md を追加。
+- cargo check は crash30_cargo_slot.sh 経由で実行中 (slot 待ち)。結果は次エントリで追記。

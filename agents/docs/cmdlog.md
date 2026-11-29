@@ -1461,3 +1461,22 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+
+| 2026/11/30/(utc+9)/05/01/20 | crash30-18 | git status --short --branch (worktree clean, branch crash30/18-async-generator) | ok |
+| 2026/11/30/(utc+9)/05/01/21 | crash30-18 | git log --oneline -5 (HEAD=f986fe23) | ok |
+| 2026/11/30/(utc+9)/05/01/22 | crash30-18 | git branch --show-current -> crash30/18-async-generator | ok |
+| 2026/11/30/(utc+9)/05/01/23 | crash30-18 | read AGENTS.md / agents/docs/agentslist.md (identity setup rules) | ok |
+| 2026/11/30/(utc+9)/05/01/24 | crash30-18 | grep async generator / yield* across dev/bang-runtime (found vm.rs compiler.rs generator_async_conformance.rs) | ok |
+| 2026/11/30/(utc+9)/05/01/25 | crash30-18 | read generator-async-conformance.md / generator_async_conformance.rs / crash30-plan.md | ok |
+| 2026/11/30/(utc+9)/05/01/26 | crash30-18 | read vm.rs generator/async-gen sections + compiler.rs compile_yield_star | ok |
+| 2026/11/30/(utc+9)/05/01/27 | crash30-18 | Get-Date -> 2026/11/30 (utc+9) 05:01:27; check crash30-18 name free | ok |
+| 2026/11/30/(utc+9)/05/01/28 | crash30-18 | write agents/list/crash30-18.md + append agents/docs/agentslist.md | ok |
+| 2026/11/30/(utc+9)/05/01/29 | crash30-18 | tools memory crash30-18 write (dedicated memory created) | ok |
+
+| 2026/11/30/(utc+9)/05/08/00 | crash30-18 | read crash30_cargo_slot.sh + bash --version (slot confirmed) | ok |
+| 2026/11/30/(utc+9)/05/09/00 | crash30-18 | edit vm.rs: add Op::AwaitAsyncGen / Op::LoadAsyncResult (async-gen-only await guard) | ok |
+| 2026/11/30/(utc+9)/05/10/00 | crash30-18 | edit vm.rs step_all: AwaitAsyncGen shares Op::Await logic, no-op for sync gen; add LoadAsyncResult handler | ok |
+| 2026/11/30/(utc+9)/05/11/00 | crash30-18 | edit vm.rs make_iter_state: async gen prefers Symbol.asyncIterator then Symbol.iterator | ok |
+| 2026/11/30/(utc+9)/05/12/00 | crash30-18 | edit compiler.rs: auto-await yield value + await yield* iterator result / yielded value / expression value | ok |
+| 2026/11/30/(utc+9)/05/13/00 | crash30-18 | write tests/async_generator_autoawait.rs (5 focused tests) | ok |
+| 2026/11/30/(utc+9)/05/14/00 | crash30-18 | cargo check -j 1 via crash30_cargo_slot.sh (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-18-async-generator) | running -> background |
