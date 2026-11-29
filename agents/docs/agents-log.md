@@ -2972,3 +2972,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
 
 - 本 branch は mizuho を登録していたが既存担当と重複したため、shizuru へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
+
+## 2026/11/30/(utc+9)/05/41/01 [crash30-10](agents/list/crash30-10.md) crash30 strict-eval merge preview 完了
+
+- `strict-eval-with` (shizuru / 7c7c98f2) を `f986fe23` へ merge preview。merge commit `c311a534` (parents 8ff83ecc + 7c7c98f2)。
+- 競合4件 (CHANGELOG/agents-log/agentslist/cmdlog) は追記専用で解消。現行 base の Symbol/Iterator/Object.create/Generator 変更を保持しつつ、先方の固有 section のみ追記。old-base の重複 snapshot 断片20行は意図的に破棄 (現行 base に正規形あり)。
+- `cargo test -j 1 --test strict_eval_with`: 23 passed / 0 failed。full cargo: 933 passed / 13 failed (既知 baseline 13 件のみ、新規失敗なし)。
+- 全 cargo/rustc は共通 flock slot 経由、target `/mnt/e/starail-target-crash30-10-strict-eval`。push なし、他 worktree 未変更。
