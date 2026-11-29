@@ -1183,3 +1183,4 @@
 - [2026/11/30/(utc+9)/02/41/00] [kagutsuchi](agents/list/kagutsuchi.md) patch vm.rs: replace callback を to_js_string_units に修正 + reg_exp_indices_groups を GC root に追加 -> OK
 - [2026/11/30/(utc+9)/02/42/00] [kagutsuchi](agents/list/kagutsuchi.md) `cargo test -j 1` 全件 -> OK: EXIT=0, 401 lib + 全 integration green (string_regexp_edge 17/17)
 - [2026/11/30/(utc+9)/02/43/00] [kagutsuchi](agents/list/kagutsuchi.md) dev/bang-runtime/docs/regexp-engine-deep.md 作成 + cmdlog/agents-log/CHANGELOG 追記 -> OK
+- [2026/11/30/(utc+9)/02/44/00] [kagutsuchi](agents/list/kagutsuchi.md) git add (自領域 9 files) + git commit -> OK (156288ff, push は親判断のため未実施)
