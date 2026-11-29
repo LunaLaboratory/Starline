@@ -3108,3 +3108,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/30/11 [amane](agents/list/amane.md) crash30-18 verification 待機
 
 - crash30-18 は async_generator_autoawait と generator_async_conformance の回帰テストを共通 cargo slot で実行待ち。implementation commit 45bd234a は保持。
+
+## 2026/11/30/(utc+9)/05/32/14 [amane](agents/list/amane.md) crash30-04 BigInt merge-preview 完了
+
+- crash30-04 で bigint-conformance の2-parent merge-preview が完了 (8c83bdbd)。source は自動マージ、log conflict は両側保持。BigInt/Number の match arm/helper が併存することを確認。
+- targeted は bigint 9/9、bigint_conformance 19/19、typed_array_methods 5/5、typed_arrays 12/12 green。typedarray_conformance は既存 join 欠落1件のみ。full suite の失敗13件は canonical baseline と完全一致し、新規回復なし。統合候補。
