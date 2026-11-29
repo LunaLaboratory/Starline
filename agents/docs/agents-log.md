@@ -8802,3 +8802,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/46/00 [hotori](agents/list/hotori.md) enumeration-prototypes 完了
+
+- subagent として `fix/function-hoisting` (@0ff2a43c) から worktree/branch `enumeration-prototypes` を作成して作業。
+- for-in がプロトタイプ連鎖の enumerable プロパティを列挙し、非 enumerable と重複 (shadowing) を除外するように修正。
+- Object.keys/values/entries を同一のキー列挙ヘルパーに統一。values/entries は getter / Proxy get trap を起動。
+- 新規 test 5 件追加。cargo test 335 lib + integration 全 green。commit はこのターンで実施。
+- 親セッションへ: ブランチ `enumeration-prototypes` は merge 可能。D: ドライブが満杯のため cargo target は C: を使用。

@@ -198,3 +198,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/45/12 [hotori](agents/list/hotori.md) 新規
+
+- [hotori](v1): Starail runtime for-in / プロトタイプ列挙 / 非 enumerable フィルタ / Object.values・entries 一致性改善担当 (subagent)。worktree `D:/Workspace/worktree/enumeration-prototypes`、branch `enumeration-prototypes`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。

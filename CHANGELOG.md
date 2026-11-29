@@ -343,3 +343,12 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/46/00 [hotori](agents/list/hotori.md) - for-in / prototype enumeration & Object.keys/values/entries consistency (enumeration-prototypes)
+- worktree `D:/Workspace/worktree/enumeration-prototypes` / branch `enumeration-prototypes` を `fix/function-hoisting` @ `0ff2a43c` から作成。
+- `vm.rs`: own で enumerable な文字列キーを共有する `own_enumerable_string_keys` を追加 (配列インデックス対応、非 enumerable 除外、[[OwnPropertyKeys]] 順)。
+- `Object.keys/values/entries` を同じキー列挙に統一。values/entries は `get_member` 経由で getter と Proxy get trap を尊重 (旧実装は生の値を直接読んでいた)。
+- `enum_keys` (for-in) を書き換え: プロトタイプ連鎖を辿り、継承した enumerable プロパティを含め、隠蔽されたキーの重複を排除、非 enumerable を除外、循環を防止。
+- `define_accessor_attrs`: アクセサも挿入順に記録し列挙順を改善。
+- 新規 test 5 件 (prototype walk / shadowing / keys-values-entries 一致 / getter 起動 / array indices)。cargo test 335 lib + integration 全 green。
+- 補足: D: ドライブ空き 0 のため CARGO_TARGET_DIR を C: に変更 (削除は行っていない)。
