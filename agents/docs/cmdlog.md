@@ -901,3 +901,13 @@
 | 2026/11/29/(utc+9)/18/50/00 | yukari | cargo test full: 331 unit + integrations all green, 0 failed | ok |
 | 2026/11/29/(utc+9)/18/55/00 | yukari | append cmdlog/CHANGELOG/agents-log then git commit on array-sparse | ok |
 | 2026/11/29/(utc+9)/19/02/00 | yukari | optimize array_callback_entries (single snapshot, O(n) instead of O(n^2)) + cargo test full 331 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/25/55 | kohaku | git worktree add -b descriptor-validation fix/function-hoisting | ok (HEAD ec51ca4e) |
+| 2026/11/29/(utc+9)/18/26/30 | kohaku | self-intro + agentslist/agents-log/cmdlog 追記 | ok |
+| 2026/11/29/(utc+9)/18/34/00 | kohaku | grep/read: vm.rs DataFlags/PropertyKey/current helpers, define_property_raw, descriptor_flags.rs tests | ok |
+| 2026/11/29/(utc+9)/18/42/00 | kohaku | edit vm.rs: CurrentProp enum + ValidateAndApplyPropertyDescriptor (define_property_raw) + write_data_prop/write_accessor_prop | ok |
+| 2026/11/29/(utc+9)/18/44/00 | kohaku | cargo check / cargo test (baseline 339+integration green, no regression) | ok |
+| 2026/11/29/(utc+9)/18/48/00 | kohaku | write tests/descriptor_validation.rs (12 tests); fix run() borrow error; fix wrong enumerable expectation | ok (11/12 -> 12/12) |
+| 2026/11/29/(utc+9)/18/50/00 | kohaku | MISS: C: disk full during link; removed own regenerable CARGO_TARGET_DIR cache, rebuilt with CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 | ok (reported) |
+| 2026/11/29/(utc+9)/18/51/00 | kohaku | cargo test full: 339 lib + integrations green (12 new tests) / cargo clippy --all-targets EXIT=0 (no new warnings) | ok |
+| 2026/11/29/(utc+9)/18/54/00 | kohaku | refine: bool_field -> ToBoolean (self.truthy) + 1 coercion test | ok |
+| 2026/11/29/(utc+9)/18/55/00 | kohaku | cargo test full green: 339 lib + integrations (13 new tests, 501 total) | ok |
