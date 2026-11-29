@@ -8802,3 +8802,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/52/55 [hibiki](agents/list/hibiki.md)
+
+- error-cause-desc ブランチ (fix/function-hoisting @ 0ff2a43c 起点) で Error の cause/ディスクリプタ/stack/name/message を改善。
+- message/name/stack と cause/AggregateError.errors を非列挙・書込可・構成可の own データプロパティ化。Error.prototype 系にも非列挙 name/message/toString/constructor を付与。
+- Error.prototype.toString を ES2022 4 分岐に準拠、to_js_string を統一、for-in が [[Enumerable]] を尊重するよう修正。
+- 回帰: tests/error_cause_desc.rs 7 test。cargo test 486 passed / 0 failed、clippy 新規 warning なし。
+- 正確な制限: agents/docs/error-cause-desc.md。
