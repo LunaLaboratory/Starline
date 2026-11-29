@@ -52,6 +52,11 @@ t262_setup_cargo() {
 t262_build() {
   t262_setup_cc
   t262_setup_cargo
+  # Low-memory builds: one rustc job, no debug info, no incremental cache.
+  # Overridable by the caller; applies to every cargo build invoked here.
+  export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-1}"
+  export CARGO_PROFILE_DEV_DEBUG="${CARGO_PROFILE_DEV_DEBUG:-0}"
+  export CARGO_INCREMENTAL="${CARGO_INCREMENTAL:-0}"
   if [ "${T262_NO_BUILD:-0}" = "1" ] && [ -x "$T262_RUN" ]; then
     return 0
   fi
@@ -126,7 +131,9 @@ t262_run_category() {
           pass=$((pass+1))
         else
           fail=$((fail+1))
-          echo "- FAIL \`$name\`: $(echo "$out" | head -1)" >> "$detail"
+          # Lone surrogates from UTF-16 tests can surface as U+FFFD in engine output;
+          # render them as an explicit marker so the report stays clean UTF-8.
+          echo "- FAIL \`$name\`: $(echo "$out" | head -1 | sed 's/\xEF\xBF\xBD/<U+FFFD>/g')" >> "$detail"
         fi
       fi
     done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)

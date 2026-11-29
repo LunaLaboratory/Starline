@@ -1,0 +1,105 @@
+RUN_ALL_START 2026/11/29/(utc)/16/33/28
+TEST262_DIR=/mnt/d/test262 CARGO_TARGET_DIR=/mnt/e/starail-t262-target-reeval20261130 T262_RUN=/mnt/e/starail-t262-target-reeval20261130/debug/examples/run_file
+=== CATEGORY symbol START 2026/11/29/(utc)/16/33/28 ===
+[Symbol] pass=10 fail=32 skip=56 (throws=15 harness=41 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-symbol.md
+=== CATEGORY symbol END rc=0 2026/11/29/(utc)/16/33/42 ===
+=== CATEGORY reflect START 2026/11/29/(utc)/16/33/42 ===
+[Reflect] pass=16 fail=25 skip=112 (throws=48 harness=64 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-reflect.md
+=== CATEGORY reflect END rc=0 2026/11/29/(utc)/16/33/55 ===
+=== CATEGORY bigint START 2026/11/29/(utc)/16/33/55 ===
+[BigInt] pass=6 fail=24 skip=47 (throws=23 harness=24 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-bigint.md
+=== CATEGORY bigint END rc=0 2026/11/29/(utc)/16/34/01 ===
+=== CATEGORY proxy START 2026/11/29/(utc)/16/34/01 ===
+progress: 200 files (pass=50 fail=29 skip=120)
+[Proxy] pass=80 fail=47 skip=184 (throws=150 harness=33 flag=1)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-proxy.md
+=== CATEGORY proxy END rc=0 2026/11/29/(utc)/16/34/37 ===
+=== CATEGORY modules START 2026/11/29/(utc)/16/34/37 ===
+progress: 200 files (pass=19 fail=38 skip=142)
+progress: 400 files (pass=37 fail=76 skip=286)
+progress: 600 files (pass=48 fail=100 skip=451)
+[Modules] pass=50 fail=107 skip=598 (throws=35 harness=27 flag=536)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-modules.md
+=== CATEGORY modules END rc=0 2026/11/29/(utc)/16/38/26 ===
+=== CATEGORY iterator START 2026/11/29/(utc)/16/38/26 ===
+progress: 200 files (pass=0 fail=77 skip=122)
+progress: 400 files (pass=0 fail=163 skip=236)
+progress: 600 files (pass=0 fail=231 skip=368)
+[Iterator] pass=0 fail=244 skip=440 (throws=271 harness=169 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-iterator.md
+=== CATEGORY iterator END rc=0 2026/11/29/(utc)/16/40/36 ===
+=== CATEGORY promise START 2026/11/29/(utc)/16/40/36 ===
+progress: 200 files (pass=5 fail=44 skip=150)
+progress: 400 files (pass=7 fail=87 skip=305)
+progress: 600 files (pass=10 fail=116 skip=473)
+[Promise] pass=14 fail=142 skip=576 (throws=76 harness=193 flag=307)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-promise.md
+=== CATEGORY promise END rc=0 2026/11/29/(utc)/16/44/16 ===
+=== CATEGORY regexp START 2026/11/29/(utc)/16/44/16 ===
+PAUSED at Promise->RegExp boundary 2026/11/29/(utc)/16/45/11 (WSL memory pressure; no in-flight category interrupted)
+RESUME_START 2026/11/29/(utc)/16/45/11 CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 T262_NO_BUILD=1
+=== CATEGORY regexp START 2026/11/29/(utc)/16/45/11 ===
+progress: 200 files (pass=37 fail=38 skip=124)
+progress: 400 files (pass=37 fail=38 skip=324)
+progress: 600 files (pass=37 fail=38 skip=524)
+progress: 800 files (pass=184 fail=62 skip=553)
+progress: 1000 files (pass=219 fail=132 skip=648)
+progress: 1200 files (pass=260 fail=194 skip=745)
+progress: 1400 files (pass=373 fail=240 skip=786)
+progress: 1600 files (pass=399 fail=384 skip=816)
+progress: 1800 files (pass=417 fail=436 skip=946)
+[RegExp] pass=421 fail=436 skip=1022 (throws=327 harness=695 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-regexp.md
+=== CATEGORY regexp END rc=0 2026/11/29/(utc)/16/49/24 ===
+=== CATEGORY string START 2026/11/29/(utc)/16/49/24 ===
+progress: 200 files (pass=59 fail=69 skip=71)
+progress: 400 files (pass=104 fail=148 skip=147)
+progress: 600 files (pass=172 fail=222 skip=205)
+progress: 800 files (pass=204 fail=353 skip=242)
+progress: 1000 files (pass=224 fail=491 skip=284)
+progress: 1200 files (pass=311 fail=549 skip=339)
+[String] pass=326 fail=557 skip=340 (throws=179 harness=161 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-string.md
+=== CATEGORY string END rc=0 2026/11/29/(utc)/16/52/17 ===
+=== CATEGORY typedarray START 2026/11/29/(utc)/16/52/17 ===
+progress: 200 files (pass=0 fail=5 skip=194)
+progress: 400 files (pass=0 fail=6 skip=393)
+progress: 600 files (pass=0 fail=8 skip=591)
+progress: 800 files (pass=0 fail=9 skip=790)
+progress: 1000 files (pass=0 fail=9 skip=990)
+progress: 1200 files (pass=2 fail=9 skip=1188)
+progress: 1400 files (pass=2 fail=10 skip=1387)
+progress: 1600 files (pass=24 fail=35 skip=1540)
+progress: 1800 files (pass=30 fail=77 skip=1692)
+progress: 2000 files (pass=66 fail=100 skip=1833)
+progress: 2200 files (pass=85 fail=113 skip=2001)
+progress: 2400 files (pass=102 fail=143 skip=2154)
+progress: 2600 files (pass=104 fail=160 skip=2335)
+[TypedArray] pass=105 fail=166 skip=2456 (throws=431 harness=2013 flag=12)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-typedarray.md
+=== CATEGORY typedarray END rc=0 2026/11/29/(utc)/16/54/49 ===
+=== CATEGORY object START 2026/11/29/(utc)/16/54/49 ===
+progress: 200 files (pass=4 fail=144 skip=51)
+progress: 400 files (pass=5 fail=301 skip=93)
+progress: 600 files (pass=5 fail=450 skip=144)
+progress: 800 files (pass=5 fail=535 skip=259)
+progress: 1000 files (pass=6 fail=548 skip=445)
+progress: 1200 files (pass=19 fail=701 skip=479)
+progress: 1400 files (pass=56 fail=815 skip=528)
+progress: 1600 files (pass=61 fail=851 skip=687)
+progress: 1800 files (pass=85 fail=920 skip=794)
+progress: 2000 files (pass=105 fail=1010 skip=884)
+progress: 2200 files (pass=136 fail=1026 skip=1037)
+progress: 2400 files (pass=198 fail=1146 skip=1055)
+progress: 2600 files (pass=248 fail=1265 skip=1086)
+progress: 2800 files (pass=313 fail=1364 skip=1122)
+progress: 3000 files (pass=410 fail=1421 skip=1168)
+progress: 3200 files (pass=412 fail=1545 skip=1242)
+progress: 3400 files (pass=474 fail=1624 skip=1301)
+[Object] pass=480 fail=1626 skip=1305 (throws=388 harness=917 flag=0)
+report: /mnt/e/starail/worktrees/test262-reeval-20261130/dev/bang-runtime/reports/reeval-20261130/test262-object.md
+=== CATEGORY object END rc=0 2026/11/29/(utc)/17/00/58 ===
+RESUME_DONE 2026/11/29/(utc)/17/00/58

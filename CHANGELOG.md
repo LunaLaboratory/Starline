@@ -487,3 +487,5 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+- 2026/11/30/(utc+9)/01/25/49: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 再評価開始 (worktree test262-reeval-20261130)。レポート・ランナー修正専用、ランタイム意味論変更なし。
+- 2026/11/30/(utc+9)/01/00/58: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 全11カテゴリ再評価完了 (branch test262-reeval-20261130)。`/mnt/d/test262` @ 2a1ade3 に対して逐次実行、低メモリビルド設定 (`CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0`) をランナーに設定。結果 1508 pass / 3406 fail / 7136 skip (旧比 +76/-76/±0)。レポートは `dev/bang-runtime/reports/reeval-20261130/`。ランタイム意味論変更なし、ランナー修正とレポートのみ。
