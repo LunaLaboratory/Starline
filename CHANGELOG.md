@@ -343,3 +343,4 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+- 2026/11/29: [kagami](agents/list/kagami.md)(v1) Starail runtime RegExp ES2022 conformance: RegExp.prototype.compile (in-place 再初期化 / this 返却 / catch 可能な TypeError+SyntaxError)、flags 正規化 (`dgimsy`) と unicode/unicodeSets getter 分離、match indices (`d`) を exec/String.match/matchAll へ伝播、lastIndex クランプと sticky (`y`) 開始位置一致。property escape / v-mode set 演算は regress で動作確認。新規 tests/regexp_conformance.rs (12 tests)。cargo test 491 passed / 0 failed。branch regexp-conformance。

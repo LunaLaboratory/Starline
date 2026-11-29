@@ -8802,3 +8802,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/19/35/00 [kagami](agents/list/kagami.md)
+
+- regexp-conformance ブランチで RegExp ES2022 conformance を実装。
+- `compile`: in-place 再初期化・this 返却・RegExp からのコピー・不正 flags/pattern の SyntaxError、RegExp+flags の TypeError (いずれも catch 可能)。
+- Unicode: property escape (`\p{...}`/`\P{...}`/Script=) と v-mode set 演算 (`--`/`&&`/`\q{}`) は regress 0.10 で動作。`unicode` getter を u のみに修正し `unicodeSets` を追加。
+- match indices: `d` フラグの `indices` (名前付きは `indices.groups`) を exec / String.match / matchAll のマッチオブジェクトへ伝播。
+- lastIndex: ToIntegerOrInfinity + [0,len] クランプ、sticky (`y`) は開始位置一致のみ、非 global は lastIndex を無視。flags は `dgimsy` 順に正規化。
+- 検証: `cargo test` 491 passed / 0 failed (新規 12 tests)。Node 24 の参照挙動と probe 結果が一致。
+- 残課題: `String.prototype.matchAll` は配列を返す既存挙動 (仕様は iterator) で、今回は配列要素の `indices` 付与まで対応。
