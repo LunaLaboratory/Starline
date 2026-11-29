@@ -2187,3 +2187,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証中に `import.meta.url` が module 外から呼んだ関数で `<entry>` になる問題を発見・修正。
 - module 評価の先頭で meta オブジェクトを生成し module 環境へキャッシュ (hidden binding ` starail_import_meta`)。
 - focused 13 tests、cargo test 421 passed / 0 failed。limits ドキュメント更新済み。
+- 2026/11/29/(utc+9)/18/06/43 [rinne](agents/list/rinne.md): fix CRLF churn in agents-log.md (mistake report: whole-file line-ending rewrite in 6d7a9721; content unchanged, restore LF normalization).
