@@ -3576,3 +3576,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31: 20件中、検証済み完了2件 (15-iterator、19-atomics)、slot 違反/検証未完のため統合保留1件 (16-completion)、実装/verification 進行中17件。
 - Test262: 現行統合 HEAD の再評価は未実施。round2 の 3282/4805/3963 (40.6%) は a3720572 の歴史値で、harness policy も異なるため現在の達成率として扱わない。
 - crash31 の category delta は branch-local で、harness 拡張を含むため統合後の数値へ単純合算できない。
+
+## 2026/11/30/(utc+9)/08/06/32 [amane](agents/list/amane.md) crash31-04 verification 中間結果
+
+- crash31-04 の Test262 verification は9件の実 test-pass gain を確認し、functional regression なし。 apparent regression 9件は slot load 下の5秒 timeout で、local では pass するため20秒 timeout で再実行中。
+- targeted Rust test の borrow-checker error は修正済みで再キュー。full suite は generated object_create_prototypes の Zig linker ReadOnlyFileSystem という環境 blocker に遭遇。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
