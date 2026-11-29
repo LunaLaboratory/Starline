@@ -3299,3 +3299,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ユーザー指示により crash31-01..20 を作成。01-12 は完了済み crash30 branch を base に Test262 follow-up、13-20 は現行 fa1d97c3 から残実装。
 - 各 target は /mnt/e/starail-target-crash31-NN-suffix。cargo は共通 crash30 slot で直列化。provider 上限で拒否された分は順次再試行。
 - 最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/06/38/33 [amane](agents/list/amane.md) crash31 20件起動 / crash30-11 完了
+
+- hy4-flash-free で crash31-01..20 の20件を起動。01-12 は完了済み branch を base に Test262 follow-up、13-20 は残実装8件。cargo は共通 slot で直列化。
+- crash30-11 は global Function/Function.prototype、builtin own name/length descriptor、Function(...) / new Function(...) を実装 (7b8a4bea)。function_prototype 7/7、builtin_prototype_exposure 10/10、full suite 917 passed / 13 failedで、失敗13件は canonical baseline と完全一致。統合候補。
