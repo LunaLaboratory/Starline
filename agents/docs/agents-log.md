@@ -3490,3 +3490,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/30/05 [amane](agents/list/amane.md) crash31-19 deferred version check 完了
 
 - crash31-19 の version check が共有 slot で完了し、cargo 1.100.0 / rustc 1.100.0 を確認。passing test runs と同一 toolchain。commit 1ab28750、code/test 変更なし。最終4 commits、focused 7/7、full lib 431/431 green。
+
+## 2026/11/30/(utc+9)/07/31/17 [amane](agents/list/amane.md) crash31-17 tuple pattern 修正
+
+- crash31-17 の初回 full run は DateMethod/DataViewMethod/TypedArrayMethod/TypedArrayCtor を unit pattern として生成した11件の E0532 で失敗。generator を (_) 出力へ修正し base source から再生成、報告・commit 04b49541。
+- 2回目 full cargo test --no-fail-fast は共有 cargo slot で実行中。結果後に最終集計予定。

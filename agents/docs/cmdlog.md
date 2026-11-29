@@ -1648,3 +1648,4 @@
 - [2026/11/30/(utc+9)/07/27/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/29/35] [amane](agents/list/amane.md) crash31-09 interim: cargo slot を取得し run_file をコンパイル中、binary 完成後に targeted/Test262 を実行予定 -> OK
 - [2026/11/30/(utc+9)/07/30/05] [amane](agents/list/amane.md) crash31-19 deferred version check 完了: cargo/rustc 1.100.0、最終4 commits、focused7/7・full lib431/431 green -> OK
+- [2026/11/30/(utc+9)/07/31/17] [amane](agents/list/amane.md) crash31-17 interim: tuple Builtin variant の unit pattern 誤りを修正 (04b49541)、2回目 full Cargo は slot で実行中 -> OK
