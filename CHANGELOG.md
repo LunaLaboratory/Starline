@@ -649,3 +649,11 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/55/33: [crash30-03](agents/list/crash30-03.md)(v1) crash30-03 専用記憶を作成し、proxy-remaining-conformance マージ検証の初期ログを記録
+﻿# CHANGELOG
+## 2026/11/30/(utc+9)/03/40/00 [kagetsu](agents/list/kagetsu.md) - proxy-remaining-conformance
+- `src/vm.rs`: Proxy の IsCallable を target に依存 (再帰)、`typeof` 判定を `type_name` に統一、call/construct で非 callable target を明示 TypeError 化。
+- `src/vm.rs`: getOwnPropertyDescriptor trap で ToPropertyDescriptor の get/set callable 検証を追加。`instanceof` を Proxy の [[GetPrototypeOf]] / [[Get]] 経由にし revocation で catch 可能な TypeError。
+- `tests/proxy_remaining_conformance.rs` 新規追加 (7 tests)。`proxy_conformance` と合わせ 14/14 pass。既存失敗 13 件は起点 a3720572 と同一 (新規回帰なし)。
+- `dev/bang-runtime/docs/proxy-remaining-conformance.md` 引継ぎメモ追加。起点 integration-round2 @ a3720572、branch proxy-remaining-conformance。push なし。
+- commit `041afd1f`: 9 files changed, 324 insertions(+), 40 deletions(-). branch proxy-remaining-conformance (no push).
+- 2026/11/30/(utc+9)/06/13/11: [crash30-03](agents/list/crash30-03.md)(v1) crash30-03: proxy-remaining-conformance を merge-preview 統合。4件のログ conflict を追記型で解消し、両 descriptor check (既存 invalid descriptor + source accessor callable) を保持。対象テストは proxy 14/14・descriptor 24/24・object 36/37 (1件は起点既知失敗)、full cargo も slot で検証

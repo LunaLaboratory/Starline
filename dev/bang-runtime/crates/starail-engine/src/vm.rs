@@ -4734,24 +4734,7 @@ impl<H: Host> Vm<H> {
                             }
                         }
                         Ok(v) => {
-                            let t = match v {
-                                Value::Undefined | Value::Hole => "undefined".to_string(),
-                                Value::Null => "object".to_string(),
-                                Value::Bool(_) => "boolean".to_string(),
-                                Value::Number(_) => "number".to_string(),
-                                Value::BigInt(_) => "bigint".to_string(),
-                                Value::Str(_) | Value::StrHost(_) => "string".to_string(),
-                                Value::Func(_) | Value::Builtin(_) => "function".to_string(),
-                                Value::Symbol(_) => "symbol".to_string(),
-                                Value::Obj(_)
-                                    if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
-                                {
-                                    "function".to_string()
-                                }
-                                Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object".to_string(),
-                                Value::Method(_, _) => "function".to_string(),
-                                Value::PrivateName(_) => "private".to_string(),
-                            };
+                            let t = self.type_name(&v).to_string();
                             self.stack.push(Value::StrHost(t));
                         }
                     }
@@ -5668,25 +5651,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::Typeof => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
-                    let t = match &v {
-                        Value::Undefined | Value::Hole => "undefined",
-                        Value::Null => "object",
-                        Value::Bool(_) => "boolean",
-                        Value::Number(_) => "number",
-                        Value::BigInt(_) => "bigint",
-                        Value::Str(_) | Value::StrHost(_) => "string",
-                        Value::Func(_) | Value::Builtin(_) => "function",
-                        // 呼出可能オブジェクト (`__call` を持つ組込みコンストラクタ) は function。
-                        Value::Obj(_)
-                            if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
-                        {
-                            "function"
-                        }
-                        Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
-                        Value::Method(_, _) => "function",
-                        Value::Symbol(_) => "symbol",
-                        Value::PrivateName(_) => "private",
-                    };
+                    let t = self.type_name(&v);
                     let v = self.heap.alloc_str(t);
                     self.stack.push(v);
                 }
@@ -6951,10 +6916,27 @@ impl<H: Host> Vm<H> {
     }
 
     /// Reflect.apply / bind が受け付ける呼出可能値。
+    /// Proxy の呼出可能性は target に依存する (ES2022 IsCallable)。
     fn is_callable_value(&self, v: &Value) -> bool {
+        self.is_callable_value_inner(v, 0)
+    }
+
+    fn is_callable_value_inner(&self, v: &Value, depth: usize) -> bool {
+        if depth > 32 {
+            return false;
+        }
         match v {
-            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) | Value::Proxy(_) => true,
-            Value::Obj(i) => self.heap.get_obj(v).map(|m| m.contains_key("__call")).unwrap_or(false),
+            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => true,
+            Value::Proxy(_) => self
+                .heap
+                .get_proxy(v)
+                .map(|(t, _)| self.is_callable_value_inner(&t, depth + 1))
+                .unwrap_or(false),
+            Value::Obj(_) => self
+                .heap
+                .get_obj(v)
+                .map(|m| m.contains_key("__call"))
+                .unwrap_or(false),
             _ => false,
         }
     }
@@ -7817,6 +7799,16 @@ impl<H: Host> Vm<H> {
             let desc_value = dfields.get("value").cloned();
             let desc_get = dfields.get("get").cloned();
             let desc_set = dfields.get("set").cloned();
+            // ToPropertyDescriptor: get / set は callable または undefined でなければならない。
+            for accessor in [desc_get.clone(), desc_set.clone()].into_iter().flatten() {
+                if !matches!(accessor, Value::Undefined) && !self.is_callable_value(&accessor) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getOwnPropertyDescriptor trap returned an invalid accessor descriptor",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
+            }
             if nonconfigurable {
                 if desc_cfg == Some(true) {
                     self.throw_error(
@@ -8607,7 +8599,17 @@ impl<H: Host> Vm<H> {
             Value::BigInt(_) => "bigint",
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
-            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
+            // Proxy exotic object の [[Call]] の有無は target で決まる。
+            Value::Proxy(_) => {
+                if self.is_callable_value(v) { "function" } else { "object" }
+            }
+            // 呼出可能オブジェクト (`__call` を持つ組込みコンストラクタ) は function。
+            Value::Obj(_)
+                if self.heap.get_obj(v).is_some_and(|m| m.contains_key("__call")) =>
+            {
+                "function"
+            }
+            Value::Obj(_) | Value::Arr(_) => "object",
             Value::Symbol(_) => "symbol",
             Value::PrivateName(_) => "private",
         }
@@ -10423,9 +10425,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(())
             }
             // Proxy: apply trap (無ければ target へ委譲)。
+            // Proxy 自体が呼出可能なのは target が呼出可能なときだけ。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not callable")?;
+                    return Ok(());
+                }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -10784,6 +10791,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not callable")?;
+                    return Ok(());
+                }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -11768,9 +11779,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(())
             }
             // Proxy: construct trap (無ければ target へ委譲)。
+            // target が呼出可能でなければ Proxy も constructor ではない。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not a constructor")?;
+                    return Ok(());
+                }
                 let nt = new_target.unwrap_or_else(|| callee.clone());
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
@@ -19662,6 +19678,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let f = self.get_member(rhs, &Value::StrHost("prototype".into()))?;
                 f
             }
+            // callable proxy は [[Get]] 経由で prototype を引く (trap / revocation を通す)。
+            Value::Proxy(_) => {
+                let f = self.get_member(rhs, &Value::StrHost("prototype".into()))?;
+                if self.exception.is_some() { return Ok(false); }
+                f
+            }
             _ => Value::Undefined,
         };
         if self.heap.get_obj(&target).is_none() {
@@ -19702,6 +19724,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             None => return Ok(false),
                         }
                     }
+                }
+                // Proxy の [[GetPrototypeOf]] は trap を通す。revoked なら TypeError。
+                Value::Proxy(_) => {
+                    let p = self.get_prototype_of(&cur)?;
+                    if self.exception.is_some() { return Ok(false); }
+                    p
                 }
                 _ => return Ok(false),
             };

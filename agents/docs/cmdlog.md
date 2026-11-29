@@ -1477,3 +1477,53 @@
 | 2026/11/30/(utc+9)/04/56/24 | [crash30-03](agents/list/crash30-03.md) | first git merge --no-commit attempt failed: committer identity missing (no global config change) | exit=128 |
 | 2026/11/30/(utc+9)/04/56/38 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance (retry with -c identity) | see merge-output2.txt |
 | 2026/11/30/(utc+9)/04/56/48 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance (attempt 3, clean tree) | running |
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md)
+
+- [2026/11/30/(utc+9)/03/24/57] [kagetsu] git worktree add -b proxy-remaining-conformance E:/starail/worktrees/proxy-remaining-conformance a3720572 -> OK (HEAD=a3720572)
+- [2026/11/30/(utc+9)/03/25/00] [kagetsu] agents/list/kagetsu.md 自己紹介作成 + agentslist.md / agents-log.md / cmdlog.md 追記 -> OK
+
+## 2026/11/30/(utc+9)/03/40/00 [kagetsu](agents/list/kagetsu.md) Proxy 残作業まとめ
+
+- [2026/11/30/(utc+9)/03/25/10] [kagetsu] git ls-tree integration-round2 -- dev/bang-runtime/ (proxy files) -> OK
+- [2026/11/30/(utc+9)/03/25/20] [kagetsu] grep proxy in integration-round2 vm.rs -> OK
+- [2026/11/30/(utc+9)/03/25/30] [kagetsu] git rev-parse integration-round2 / a3720572 / 58b8cafc -> base a3720572 chosen -> OK
+- [2026/11/30/(utc+9)/03/24/57] [kagetsu] git worktree add -b proxy-remaining-conformance E:/starail/worktrees/proxy-remaining-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/00] [kagetsu] agents/list/kagetsu.md + agentslist.md + agents-log.md + cmdlog.md setup -> OK
+- [2026/11/30/(utc+9)/03/25/05] [kagetsu] tools memory kagetsu write ... -> OK
+- [2026/11/30/(utc+9)/03/28/00] [kagetsu] read vm.rs proxy sections (proxy_trap/target, proto/extensible, gOPD, defineProperty, ownKeys, delete, get/set, call/construct, Ctor) -> OK
+- [2026/11/30/(utc+9)/03/30/00] [kagetsu] cargo -j 1 test --test proxy_conformance -> ERROR unexpected -j (must be `cargo test -j 1`)
+- [2026/11/30/(utc+9)/03/30/30] [kagetsu] cargo test -j 1 --test proxy_conformance (CARGO_TARGET_DIR=E:/starail-target-proxy-remaining-conformance) -> build OK, 7/7 pass
+- [2026/11/30/(utc+9)/03/32/00] [kagetsu] agents/temp/prc_probe.js created + run_file -> behavior probe (3 gaps found) -> OK
+- [2026/11/30/(utc+9)/03/33/00] [kagetsu] tests/proxy_remaining_conformance.rs created (6 tests) -> initial borrow error fixed -> OK
+- [2026/11/30/(utc+9)/03/33/30] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance (red) -> 3 FAILED / 3 passed -> OK
+- [2026/11/30/(utc+9)/03/34/00] [kagetsu] vm.rs: is_callable_value target recursion, type_name, call/construct target guards, gOPD accessor validation, instanceof proxy paths -> OK
+- [2026/11/30/(utc+9)/03/36/00] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance --test proxy_conformance -> proxy_conformance 7/7, remaining 5/7 (typeof path missed) -> OK
+- [2026/11/30/(utc+9)/03/36/30] [kagetsu] vm.rs: Op::Typeof / Op::TypeofVar unified to type_name -> OK
+- [2026/11/30/(utc+9)/03/37/00] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance --test proxy_conformance -> 7/7 + 7/7 pass -> OK
+- [2026/11/30/(utc+9)/03/37/30] [kagetsu] cargo test -j 1 --no-fail-fast -> 13 pre-existing failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) -> recorded
+- [2026/11/30/(utc+9)/03/38/00] [kagetsu] git worktree add --detach E:/starail/worktrees/prc-baseline-check a3720572 -> OK
+- [2026/11/30/(utc+9)/03/38/30] [kagetsu] baseline failing tests @ a3720572 -> identical 13 failures -> no regression -> OK
+- [2026/11/30/(utc+9)/03/38/50] [kagetsu] git worktree remove E:/starail/worktrees/prc-baseline-check -> OK
+- [2026/11/30/(utc+9)/03/39/00] [kagetsu] proxy_remaining_conformance.rs: add Reflect.construct non-callable case -> OK
+- [2026/11/30/(utc+9)/03/39/10] [kagetsu] cargo test with shared target dir -> stale baseline rlib -> 4 false failures (environment quirk) -> identified
+- [2026/11/30/(utc+9)/03/39/30] [kagetsu] cargo test -j 1 with fresh CARGO_TARGET_DIR=E:/starail-target-prc-green -> 7/7 + 7/7 pass -> OK
+- [2026/11/30/(utc+9)/03/39/45] [kagetsu] dev/bang-runtime/docs/proxy-remaining-conformance.md handoff note -> OK
+- [2026/11/30/(utc+9)/03/40/00] [kagetsu] cmdlog / agents-log / CHANGELOG 追記 + 文字化け検査 + commit -> (pending)
+
+## 2026/11/30/(utc+9)/03/41/00 [kagetsu](agents/list/kagetsu.md)
+
+- [2026/11/30/(utc+9)/03/41/00] [kagetsu] git add (9 own files) + git commit -> OK (041afd1f)
+- [2026/11/30/(utc+9)/03/41/30] [kagetsu] python -c with backticks -> SyntaxError (PowerShell quoting), no file change; retried via agents/temp script -> OK
+| 2026/11/30/(utc+9)/04/58/40 | [crash30-03](agents/list/crash30-03.md) | CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-03-proxy-remaining slot: cargo test -j 1 --test proxy_remaining_conformance --test proxy_conformance --test object_create_prototypes --test object_reflect_conformance --test descriptor_flags --test descriptor_validation | running |
+| 2026/11/30/(utc+9)/05/10/40 | [crash30-03](agents/list/crash30-03.md) | targeted proxy/object/descriptor tests via cargo slot | exit=101 |
+| 2026/11/30/(utc+9)/05/11/11 | [crash30-03](agents/list/crash30-03.md) | save merged vm.rs, temporarily restore HEAD vm.rs for pre-merge baseline of failing object_reflect test | running |
+| 2026/11/30/(utc+9)/05/30/25 | [crash30-03](agents/list/crash30-03.md) | pre-merge HEAD vm.rs: single object_reflect proxy ownKeys test (baseline) | exit=101 |
+| 2026/11/30/(utc+9)/05/30/38 | [crash30-03](agents/list/crash30-03.md) | CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-03-proxy-remaining slot: cargo test -j 1 --no-fail-fast --test proxy_remaining_conformance --test proxy_conformance --test object_create_prototypes --test object_reflect_conformance --test descriptor_flags --test descriptor_validation | running |
+| 2026/11/30/(utc+9)/06/00/18 | [crash30-03](agents/list/crash30-03.md) | targeted proxy/object/descriptor tests rerun with --no-fail-fast | exit=101 |
+| 2026/11/30/(utc+9)/06/00/23 | [crash30-03](agents/list/crash30-03.md) | CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-03-proxy-remaining slot: cargo test -j 1 --no-fail-fast | running |
+| 2026/11/30/(utc+9)/06/12/47 | [crash30-03](agents/list/crash30-03.md) | full cargo test --no-fail-fast via cargo slot | exit=101 |
+| 2026/11/30/(utc+9)/06/13/07 | [crash30-03](agents/list/crash30-03.md) | full cargo test --no-fail-fast result: 917 passed / 13 failed / 44 targets; failures exactly canonical 13 (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1), no new regression | exit=101(expected) |
+| 2026/11/30/(utc+9)/06/13/07 | [crash30-03](agents/list/crash30-03.md) | python count of full test output: targets=44 passed=917 failed=13 ignored=0 | exit=0 |
+| 2026/11/30/(utc+9)/06/13/15 | [crash30-03](agents/list/crash30-03.md) | git add resolved merge files + git commit (merge preview with both descriptor checks) | exit=0 |
+| 2026/11/30/(utc+9)/06/13/30 | [crash30-03](agents/list/crash30-03.md) | final cleanup: fold last cmdlog line into merge commit via --amend --no-edit | exit=0 |

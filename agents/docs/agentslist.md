@@ -355,3 +355,5 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(u午c+9)/04/50/09 [crash30-03](agents/list/crash30-03.md)(v1) 新規登録
 
 - [crash30-03](agents/list/crash30-03.md)(v1): Starail runtime proxy-remaining-conformance マージ検証担当 (subagent)。worktree E:/starail/worktrees/crash30-03-proxy-remaining、branch crash30/03-proxy-remaining、base 986fe23。以降この名で記録する。
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md)(v1) 新規
+- [kagetsu](agents/list/kagetsu.md)(v1): Starail runtime ES2022 Proxy 残作業 (subagent)。worktree `E:/starail/worktrees/proxy-remaining-conformance`、branch `proxy-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
