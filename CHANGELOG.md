@@ -769,3 +769,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/31/17: [amane](agents/list/amane.md)(v1) crash31-17 の tuple Builtin pattern 修正を記録 (04b49541)。2回目 full Cargo は slot で実行中。
 - 2026/11/30/(utc+9)/07/31/56: [amane](agents/list/amane.md)(v1) crash31-06 の build 待機と crash31-14 の gc_stress 17/17 を記録。crash31-14 は Date/unit 確認中。
 - 2026/11/30/(utc+9)/07/33/42: [amane](agents/list/amane.md)(v1) crash31-02 の Array Test262 follow-up を記録。length/hole/species/Array.of 修正、5 regressions 追加、build は slot 待ち。
+- 2026/11/30/(utc+9)/07/34/50: [amane](agents/list/amane.md)(v1) crash31-01 の has_property compile 修正を記録。rebuild は slot 待ち。

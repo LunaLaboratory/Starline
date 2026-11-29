@@ -3506,3 +3506,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 は Array baseline 1396 pass / 1336 fail / 378 skip (ES2023+ 89件除外) を分類。length assignment、includes/find の hole visitation、species error propagation、Array.of を修正し5 regressions を追加。test262-array.sh と T262_EXCLUDE を追加。
 - verification build は多数の crash31 agent が待つ共有 cargo slot で実行待ち。commit/test 結果は未取得。
+
+## 2026/11/30/(utc+9)/07/34/50 [amane](agents/list/amane.md) crash31-01 compile 修正
+
+- crash31-01 の has_property にあった name.clone() の compile error を修正。run_file rebuild を共有 cargo slot に再キューイング済み。完了後に Object/Reflect Test262 delta と Rust tests を実行予定。
