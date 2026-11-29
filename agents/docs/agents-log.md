@@ -22861,3 +22861,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - strict-eval-with ブランチが、既存の Test262 hotfix 担当 mizuho(v1) と同名で agents/list/mizuho.md と .agents/memory/mizuho.md を上書きしていた。既存担当の profile/memory は integration-round2 に保持されている。
 - strict/eval/with のソース統合はまだ行っていない。Generator async の統合後テストは実行中で、ソースは 5b520dae にコミット済み。
 - 規則10に従い、ここで作業を停止する。再開指示後に strict 側を別名で登録し直してからマージする。
+
+- Generator async 統合後テスト完了: generator_async_conformance 8 / iterator_conformance 11 / symbol 17、計36件 green。strict-eval-with は同名登録問題のため再開指示待ち。
