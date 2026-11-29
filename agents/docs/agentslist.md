@@ -359,3 +359,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/03/26/29 [tsukimori](agents/list/tsukimori.md) 新規
 
 - [tsukimori](agents/list/tsukimori.md)(v1): Starail runtime ES2022 module conformance 拡張担当 (subagent)。worktree `E:/starail/worktrees/modules-namespace-conformance`、ブランチ `modules-namespace-conformance`、起点 `integration-round2` @ `a3720572`。namespace exotic object / live bindings / export * 曖昧解決 / default / cyclic TDZ / dynamic import / TLA と Promise 連携。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/09 [crash31-09](agents/list/crash31-09.md) 新規
+
+- [crash31-09](agents/list/crash31-09.md)(v1): crash31 parallel trial agent 09。worktree `E:/starail/worktrees/crash31-09-modules-t262`、branch `crash31/09-modules-t262` (base `crash30/01-modules-namespace` @ 163a00d0)。Test262 module-code サブセットの fixture解決改善・ランナー成果物とエンジン失敗の分離・ES2022 module namespace/live binding/early-error 意味論修正・回帰追加担当。専用 target `/mnt/e/starail-target-crash31-09-modules-t262`、build slot 経由、push 禁止。以降この名で記録する。
