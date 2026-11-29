@@ -2978,3 +2978,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/55/34 [amane](agents/list/amane.md) crash30-23 復元完了
 
 - ユーザー許可に基づき既存 kotonoha 行を復元。crash30-23 の identity/log は保持し、branch commit 8ef161f3 を作成。Date 修正タスクは provider の空きスロットで再開する。
+
+## 2026/11/30/(utc+9)/04/57/00 [amane](agents/list/amane.md) crash30 06-13 起動試行
+
+- ユーザー指示により crash30-06..13 の8件を hy4-flash-free で起動。provider 上限に拒否された分は空きスロット後に再試行する。partial identity/log は保持。

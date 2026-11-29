@@ -1496,3 +1496,4 @@
 - [2026/11/30/(utc+9)/04/53/14] [amane](agents/list/amane.md) hy4-flash-free で crash30-01..05 を再起動 -> OK (5件)
 - [2026/11/30/(utc+9)/04/54/19] [amane](agents/list/amane.md) crash30-23 受領: agentslist.md 既存 kotonoha 行を誤変更し自己報告、未 commit/未 test -> 復元指示待ち
 - [2026/11/30/(utc+9)/04/55/34] [amane](agents/list/amane.md) crash30-23 復元完了 (branch commit 8ef161f3)、Date 修正は空きスロットで再開予定 -> OK
+- [2026/11/30/(utc+9)/04/57/00] [amane](agents/list/amane.md) crash30-06..13 の8件を hy4-flash-free で起動試行 -> RUNNING
