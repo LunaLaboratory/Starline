@@ -1724,3 +1724,5 @@
 - [2026/11/30/(utc+9)/08/35/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/37/00] [amane](agents/list/amane.md) crash31-12 interim: regression suite 21/21 green、Test262 post-fix run は build 込みで cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/37/00] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/38/13] [amane](agents/list/amane.md) crash31-20 interim: verification 16/16 green・両 example build 成功、54k-file manifest generation は継続中 -> OK
+- [2026/11/30/(utc+9)/08/38/13] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

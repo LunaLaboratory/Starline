@@ -3704,3 +3704,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-12 の number_math regression suite は21/21 green。Test262 post-fix run は run_file build を含めて共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/38/13 [amane](agents/list/amane.md) crash31-20 verification green / manifest generation
+
+- crash31-20 の unit verification は16/16 green、両 example も build 成功。54k-file corpus の manifest generation は継続中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
