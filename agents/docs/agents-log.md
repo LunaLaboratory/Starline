@@ -3077,3 +3077,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 旧 crash30-17 session が稼働中にもかかわらず、hy4-flash-free 再起動で同じ crash30/17-promise-capability worktree を割り当てた。foreign cmdlog、未作成のテスト、2つ目の promise_capability Cargo process が検出され、crash30-17 側が自己報告して停止。
 - 親は worktree の source/reset/checkout/deletion を行わず、統合も保留する。規則10に従い、ユーザーの指示後に ownership を解消する。
+
+## 2026/11/30/(utc+9)/05/25/46 [amane](agents/list/amane.md) crash30-07 cross-regression 待機
+
+- crash30-07 は class-private 対象に加え、function_class_conformance と generator_async_conformance の cross-regression を共通 cargo slot で実行待ち。documentation は更新済み。
