@@ -702,3 +702,6 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | git worktree add -b descriptor-flags D:/Workspace/worktree/descriptor-flags fix/function-hoisting | ok (18ce317d) |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | tools memory kasumi write (dedicated memory created) | ok |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | baseline cargo test in descriptor-flags worktree | ok (299 unit + 109 integration green) |
