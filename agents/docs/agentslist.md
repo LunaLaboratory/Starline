@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/58/34 [crash30-06](agents/list/crash30-06.md) v1 new registration
 
 - [crash30-06](agents/list/crash30-06.md)(v1): Starail runtime merge-preview subagent (crash30 parallel trial). worktree `E:/starail/worktrees/crash30-06-array-remaining`, branch `crash30/06-array-remaining`, base `f986fe23`. Responsible for `array-conformance-remaining` merge-preview and manual `vm.rs` species conflict resolution. Use this name for all records.
+## 2026/11/30/(utc+9)/03/25/04 [kozue](agents/list/kozue.md) 新規登録
+- [kozue](agents/list/kozue.md)(v1): Starail runtime ES2022 Array 残余適合担当 (subagent)。
+  worktree `E:/starail/worktrees/array-conformance-remaining`、branch `array-conformance-remaining`、
+  起点 `integration-round2` @ `a3720572`。以降この名で記録する。

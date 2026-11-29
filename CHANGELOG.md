@@ -649,3 +649,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/59/10: [crash30-06(v1)] identity registered and dedicated memory prepared (commit d13e934c)
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md) - array-conformance-remaining
+- Starail runtime: `Array.from` / `Array.fromAsync` (async iterator + async mapfn + Promise reaction ステートマシン) を追加。
+- Starail runtime: species を真の `Symbol.species` 優先へ改善、array-like 汎用 length 強制、live hole/iteration セマンティクス、sort/copyWithin/fill/reverse の端数処理を改善。
+- `tests/array_conformance_remaining.rs` (8 tests) と `agents/docs/array-conformance-remaining.md` を追加。
+- 検証: array_conformance 9/9 + array_conformance_remaining 8/8。全 suite の既存 5 目標失敗は起点と同一。
+- commit hash は `git log` の最新エントリを参照 (通常どおり追記専用)。
+- 2026/11/30/(utc+9)/05/13/16: [crash30-06(v1)] merge-preview array-conformance-remaining: resolved vm.rs species conflict (genuine Symbol.species + string-key fallback + constructor guard preserved) and append-only log conflicts (full HEAD history + kozue unique sections, LF restored)

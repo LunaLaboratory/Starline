@@ -1466,3 +1466,28 @@
 - [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: read crash30-plan.md + es2022-parallel-plan.md -> OK (task 06 = array-conformance-remaining merge preview)
 - [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: target branch array-conformance-remaining = 001aba79, merge-base a3720572, 38 commits divergence -> OK
 - [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: reviewed array_conformance_remaining.rs (8 tests, species + constructor guard) -> OK
+
+## 2026/11/30/(utc+9)/03/25/04 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/25/04] git worktree add -b array-conformance-remaining E:/starail/worktrees/array-conformance-remaining a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/04] agents/list/kozue.md 自己紹介 + agentslist.md 追記 -> OK
+
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/52/33] tools memory kozue write (専用記憶作成) -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: 汎用 array_length / array_index_has/get/set/delete / array_set_length を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: コールバック系 (find/map/filter/reduce/indexOf 等) を live HasProperty/Get と汎用 length へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: fill/sort/reverse/copyWithin/splice/slice/at を汎用 array-like 対応へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: species を @@species (id 9) 優先 + 旧文字列キー fallback、CreateDataProperty 相当で書き込み -> OK
+- [2026/11/30/(utc+9)/03/52/33] gc.rs + vm.rs: Builtin::ArrayFrom / ArrayFromAsync / ArrayFromAsyncStep / ArrayFromAsyncReject を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] Array.from / Array.fromAsync (async iterator, async mapfn, Promise reaction 連鎖) 実装 -> OK
+- [2026/11/30/(utc+9)/03/52/33] cargo check -j 1 (低メモリ設定) -> OK (新規 error / dead_code / unreachable なし)
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance -> 9/9 pass
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance_remaining (新規 8 tests) -> 8/8 pass
+- [2026/11/30/(utc+9)/03/52/33] 一時 baseline worktree (afa-baseline-check) で既存 5 目標の失敗が起点 a3720572 でも再現することを確認し worktree 削除 -> OK
+- [2026/11/30/(utc+9)/03/52/33] agents/docs/array-conformance-remaining.md (範囲と限界) 追加 -> OK
+- [2026/11/30/(utc+9)/04/59/31] [crash30-06](agents/list/crash30-06.md) merge --no-ff array-conformance-remaining -> conflicts in CHANGELOG.md, agents-log.md, agentslist.md, cmdlog.md, vm.rs (expected append-only + vm.rs species) -> resolving
+- [2026/11/30/(utc+9)/05/01/36] [crash30-06](agents/list/crash30-06.md) vm.rs species conflict resolved: kept genuine Symbol.species + string-key fallback AND ES2022 constructor guard (|| !is_constructor_value(species)) -> OK
+- [2026/11/30/(utc+9)/05/01/36] [crash30-06](agents/list/crash30-06.md) append-only logs (CHANGELOG/agents-log/agentslist/cmdlog) resolved preserving full HEAD history plus kozue unique sections -> OK
+- [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance_remaining via crash30 build slot (unique target) -> started, waiting on flock
+- [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) verification: HEAD/branch vm.rs both edited 800+ lines; static dupe check + gc.rs Builtin check found no duplicate definitions -> OK

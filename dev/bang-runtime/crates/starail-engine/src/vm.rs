@@ -1875,6 +1875,11 @@ impl<H: Host> Vm<H> {
             "isArray".to_string(),
             Value::Builtin(Builtin::ArrayIsArray),
         );
+        array_obj.insert("from".to_string(), Value::Builtin(Builtin::ArrayFrom));
+        array_obj.insert(
+            "fromAsync".to_string(),
+            Value::Builtin(Builtin::ArrayFromAsync),
+        );
         array_obj.insert("prototype".to_string(), array_proto.clone());
         array_obj.insert("name".to_string(), Value::StrHost("Array".to_string()));
         array_obj.insert("length".to_string(), Value::Number(1.0));
@@ -14911,6 +14916,113 @@ let before_ip = self.frames.last().map(|f| f.ip);
             Builtin::ArrayIsArray => {
                 Value::Bool(matches!(args.first(), Some(Value::Arr(_))))
             }
+            // Array.from(items, mapfn?, thisArg?) (array-conformance-remaining)。
+            Builtin::ArrayFrom => {
+                let items = args.first().cloned().unwrap_or(Value::Undefined);
+                let mapfn = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
+                if !self.require_object_coercible(&items, "Array.from")? {
+                    return Ok(Some(Value::Undefined));
+                }
+                let use_map = !matches!(mapfn, Value::Undefined | Value::Null);
+                if use_map && !Self::is_callable(&mapfn) {
+                    self.throw_error("TypeError", "Array.from mapfn is not callable")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let values = self.array_from_collect(
+                    &items,
+                    if use_map { Some(mapfn) } else { None },
+                    &this_arg,
+                )?;
+                if self.exception.is_some() {
+                    return Ok(Some(Value::Undefined));
+                }
+                let ctor = self.global_array_ctor();
+                let result = self.array_species_create(&ctor, values.len())?;
+                for (i, v) in values.into_iter().enumerate() {
+                    self.array_create_data_prop(&result, i, v)?;
+                }
+                return Ok(Some(result));
+            }
+            // Array.fromAsync: Promise を返し、async/sync iterator を逐次消費する。
+            Builtin::ArrayFromAsync => {
+                let items = args.first().cloned().unwrap_or(Value::Undefined);
+                let mapfn = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let (pid, promise) = self.new_pending_promise();
+                if !self.require_object_coercible(&items, "Array.fromAsync")? {
+                    self.promise_reject(pid, Value::StrHost("TypeError: Array.fromAsync".into()));
+                    return Ok(Some(promise));
+                }
+                if !matches!(mapfn, Value::Undefined | Value::Null) && !Self::is_callable(&mapfn) {
+                    self.promise_reject(pid, Value::StrHost("TypeError: mapfn is not callable".into()));
+                    return Ok(Some(promise));
+                }
+                // @@asyncIterator を優先し、次に @@iterator、最後に array-like。
+                let method = self.get_member(&items, &Value::Symbol(SYMBOL_ASYNC_ITERATOR))?;
+                if self.afa_take_pending_reject(pid) {
+                    return Ok(Some(promise));
+                }
+                let method = if Self::is_callable(&method) {
+                    method
+                } else {
+                    self.get_member(&items, &Value::Symbol(SYMBOL_ITERATOR))?
+                };
+                if self.afa_take_pending_reject(pid) {
+                    return Ok(Some(promise));
+                }
+                let mut fields = std::collections::BTreeMap::new();
+                fields.insert("iter".to_string(), Value::Undefined);
+                fields.insert("next".to_string(), Value::Undefined);
+                fields.insert("items".to_string(), Value::Undefined);
+                fields.insert("cursor".to_string(), Value::Number(0.0));
+                fields.insert("values".to_string(), self.heap.alloc_arr(Vec::new()));
+                fields.insert("map".to_string(), mapfn);
+                fields.insert("this".to_string(), this_arg);
+                fields.insert("pid".to_string(), Value::Number(pid as f64));
+                fields.insert("ctor".to_string(), self.global_array_ctor());
+                fields.insert("mode".to_string(), Value::Number(0.0));
+                let state = self.heap.alloc_obj(fields);
+
+                let is_iter = Self::is_callable(&method);
+                if is_iter {
+                    let iter = self.sync_call_value(method, items.clone(), Vec::new())?;
+                    if self.afa_take_pending_reject(pid) {
+                        return Ok(Some(promise));
+                    }
+                    let next = self.get_member(&iter, &Value::StrHost("next".into()))?;
+                    if self.afa_take_pending_reject(pid) {
+                        return Ok(Some(promise));
+                    }
+                    if !Self::is_callable(&next) {
+                        self.promise_reject(pid, Value::StrHost("TypeError: iterator.next is not callable".into()));
+                        return Ok(Some(promise));
+                    }
+                    self.afa_set(&state, "iter", iter.clone())?;
+                    self.afa_set(&state, "next", next.clone())?;
+                } else {
+                    let len = self.array_length(&items)?;
+                    let mut snapshot = Vec::with_capacity(len.min(1024));
+                    for k in 0..len {
+                        snapshot.push(if self.array_index_has(&items, k)? {
+                            self.array_index_get(&items, k)?
+                        } else {
+                            Value::Undefined
+                        });
+                    }
+                    let snapshot_arr = self.heap.alloc_arr(snapshot);
+                    self.afa_set(&state, "items", snapshot_arr)?;
+                }
+                let first = self.afa_next_input(&state)?;
+                if self.afa_take_pending_reject(pid) {
+                    return Ok(Some(promise));
+                }
+                match first {
+                    Some(v) => self.afa_run(&state, v)?,
+                    None => self.afa_finish(&state)?,
+                }
+                return Ok(Some(promise));
+            }
             Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
                 // keys は enumerable な文字列 own key のみ。getOwnPropertyNames は
                 // 非 enumerable も含む全ての文字列 own key。Proxy は ownKeys trap 経由。
@@ -17145,11 +17257,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::ArrayIndexOf => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
-                let entries = self.array_callback_entries(&recv, len, true)?;
                 let mut found: f64 = -1.0;
-                for (i, it) in entries {
+                for i in 0..len {
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let it = self.array_index_get(&recv, i)?;
                     if self.same_value_zero(&it, &needle) {
                         found = i as f64;
                         break;
@@ -17158,23 +17273,34 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(found))
             }
             Builtin::ArrayIncludes => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
-                let entries = self.array_callback_entries(&recv, len, true)?;
-                let hit = entries
-                    .iter()
-                    .any(|(_, it)| self.same_value_zero(it, &needle));
+                let mut hit = false;
+                for i in 0..len {
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let it = self.array_index_get(&recv, i)?;
+                    if self.same_value_zero(&it, &needle) {
+                        hit = true;
+                        break;
+                    }
+                }
                 Ok(Value::Bool(hit))
             }
             // Array のコールバック系メソッド (引数: callback(this, value, index, array))。
             Builtin::ArrFind | Builtin::ArrFindLast => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrFindLast;
-                let entries = self.array_callback_entries(&recv, len, !backward)?;
-                for (i, item) in entries {
+                for step in 0..len {
+                    let i = if backward { len - 1 - step } else { step };
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),
                         this_arg.clone(),
@@ -17190,17 +17316,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Undefined)
             }
             Builtin::ArrMap | Builtin::ArrFilter | Builtin::ArrForEach | Builtin::ArrSome | Builtin::ArrEvery => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
-                let entries = self.array_callback_entries(&recv, len, true)?;
                 let mut out = Vec::new();
                 // map は穴を保持するため、欠落添字は Hole として残す。
                 if b == Builtin::ArrMap {
                     out.resize(len, Value::Hole);
                 }
-                for (i, item) in entries {
+                for i in 0..len {
+                    // 各ステップで HasProperty/Get をやり直す (反復中の変更を反映)。
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let item = self.array_index_get(&recv, i)?;
                     let v = self.sync_call_value(
                         cb.clone(),
                         this_arg.clone(),
@@ -17242,25 +17372,43 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // ---- Array の集約 / 破壊的メソッド ----
             // reduce / reduceRight: callback(acc, value, index, array)。
             Builtin::ArrReduce | Builtin::ArrReduceRight => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrReduceRight;
                 let has_init = args.len() >= 2;
-                let entries = self.array_callback_entries(&recv, len, !backward)?;
+                // 最初に存在する添字 (初期値なし reduce のシード) を先に探す。
                 let mut acc = if has_init {
                     args[1].clone()
-                } else if entries.is_empty() {
-                    self.throw_error(
-                        "TypeError",
-                        "Reduce of empty array with no initial value",
-                    )?;
-                    return Ok(Value::Undefined);
                 } else {
-                    entries[0].1.clone()
+                    let mut seed: Option<Value> = None;
+                    for step in 0..len {
+                        let i = if backward { len - 1 - step } else { step };
+                        if self.array_index_has(&recv, i)? {
+                            seed = Some(self.array_index_get(&recv, i)?);
+                            break;
+                        }
+                    }
+                    match seed {
+                        Some(v) => v,
+                        None => {
+                            self.throw_error(
+                                "TypeError",
+                                "Reduce of empty array with no initial value",
+                            )?;
+                            return Ok(Value::Undefined);
+                        }
+                    }
                 };
-                for (k, (i, item)) in entries.into_iter().enumerate() {
-                    if !has_init && k == 0 {
+                let mut skipped_seed = false;
+                for step in 0..len {
+                    let i = if backward { len - 1 - step } else { step };
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let item = self.array_index_get(&recv, i)?;
+                    if !has_init && !skipped_seed {
+                        skipped_seed = true;
                         continue;
                     }
                     acc = self.sync_call_value(
@@ -17276,12 +17424,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // findLastIndex: callback(value, index, array) が真の最後の添字。
             Builtin::ArrFindLastIndex => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
-                let entries = self.array_callback_entries(&recv, len, false)?;
-                for (i, item) in entries {
+                for step in 0..len {
+                    let i = len - 1 - step;
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
+                    let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),
                         this_arg.clone(),
@@ -17298,26 +17450,39 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // fill(value, start?, end?): [start, end) を value で埋めて this を返す。
             Builtin::ArrFill => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let len = self.array_length(&recv)? as i64;
                 let start = self.index_arg(args.get(1), 0, len) as usize;
                 let end = self.index_arg(args.get(2), len, len) as usize;
                 let value = args.first().cloned().unwrap_or(Value::Undefined);
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
-                for i in start..end {
-                    items[i] = value.clone();
+                // Set(O, Pk, value, true): プロトタイプの setter も呼ぶ汎用版。
+                for i in start..end.min(len as usize) {
+                    self.array_index_set(&recv, i, value.clone())?;
+                    if self.exception.is_some() {
+                        break;
+                    }
                 }
-                self.replace_array(&recv, items)?;
                 Ok(recv)
             }
             // sort(compareFn?): 安定ソート。穴/undefined は末尾、比較子が無ければ UTF-16 辞書順。
             Builtin::ArrSort => {
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                // undefined のみ「比較子なし」。null は callable でないため TypeError。
                 let has_cb = !matches!(cb, Value::Undefined);
                 if has_cb && !Self::is_callable(&cb) {
                     self.throw_error("TypeError", "Array.prototype.sort comparator is not callable")?;
                     return Ok(Value::Undefined);
                 }
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                let len = self.array_length(&recv)?;
+                // None = 穴 (HasProperty が偽)。undefined の明示要素は Some(Undefined)。
+                let mut items: Vec<Option<Value>> = Vec::with_capacity(len);
+                for i in 0..len {
+                    if self.array_index_has(&recv, i)? {
+                        let v = self.array_index_get(&recv, i)?;
+                        items.push(if matches!(v, Value::Hole) { None } else { Some(v) });
+                    } else {
+                        items.push(None);
+                    }
+                }
                 let mut failed = false;
                 // slice::sort_by は安定ソート (同一キーの入力順を保持する)。
                 items.sort_by(|a, b| {
@@ -17325,8 +17490,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if failed || self.exception.is_some() {
                         return Ordering::Equal;
                     }
-                    let a_missing = matches!(a, Value::Hole | Value::Undefined);
-                    let b_missing = matches!(b, Value::Hole | Value::Undefined);
+                    let a_missing = matches!(a, None | Some(Value::Undefined));
+                    let b_missing = matches!(b, None | Some(Value::Undefined));
                     if a_missing || b_missing {
                         return match (a_missing, b_missing) {
                             (true, true) => Ordering::Equal,
@@ -17335,11 +17500,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             _ => unreachable!(),
                         };
                     }
+                    let av = a.as_ref().cloned().unwrap_or(Value::Undefined);
+                    let bv = b.as_ref().cloned().unwrap_or(Value::Undefined);
                     if has_cb {
                         match self.sync_call_value(
                             cb.clone(),
                             Value::Undefined,
-                            vec![a.clone(), b.clone()],
+                            vec![av, bv],
                         ) {
                             Ok(v) => {
                                 // 比較結果は ToNumber で数値化する (文字列/オブジェクトも許可)。
@@ -17361,20 +17528,29 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             }
                         }
                     } else {
-                        let sa = self.to_js_string(a).unwrap_or_default();
-                        let sb = self.to_js_string(b).unwrap_or_default();
+                        let sa = self.to_js_string(&av).unwrap_or_default();
+                        let sb = self.to_js_string(&bv).unwrap_or_default();
                         sa.encode_utf16().cmp(sb.encode_utf16())
                     }
                 });
+                // 比較子が例外を投げた場合は書き戻さない (元配列を保全)。
                 if failed || self.exception.is_some() {
                     return Ok(Value::Undefined);
                 }
-                self.replace_array(&recv, items)?;
+                for (i, slot) in items.into_iter().enumerate() {
+                    match slot {
+                        Some(v) => self.array_index_set(&recv, i, v)?,
+                        None => self.array_index_delete(&recv, i)?,
+                    }
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
                 Ok(recv)
             }
             // splice(start, deleteCount?, ...items): 削除分を species 配列で返し、this を更新。
             Builtin::ArrSplice => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let len = self.array_length(&recv)? as i64;
                 let start = self.index_arg(args.first(), 0, len) as usize;
                 // deleteCount 省略時は len - start。省略でなければ ToIntegerOrInfinity で 0 以上に丸める。
                 let delete = match args.get(1) {
@@ -17394,13 +17570,33 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         }
                     }
                 };
-                let items = self.heap.as_array(&recv).unwrap_or_default();
-                let removed = items[start..start + delete].to_vec();
-                let mut out = Vec::with_capacity(items.len() - delete + args.len().saturating_sub(2));
-                out.extend_from_slice(&items[..start]);
+                let mut old: Vec<Value> = Vec::with_capacity(len as usize);
+                for i in 0..len as usize {
+                    old.push(if self.array_index_has(&recv, i)? {
+                        self.array_index_get(&recv, i)?
+                    } else {
+                        Value::Hole
+                    });
+                }
+                let removed = old[start..start + delete].to_vec();
+                let mut out = Vec::with_capacity(len as usize - delete + args.len().saturating_sub(2));
+                out.extend_from_slice(&old[..start]);
                 out.extend(args.iter().skip(2).cloned());
-                out.extend_from_slice(&items[start + delete..]);
-                self.replace_array(&recv, out)?;
+                out.extend_from_slice(&old[start + delete..]);
+                for (i, v) in out.iter().enumerate() {
+                    if matches!(v, Value::Hole) {
+                        self.array_index_delete(&recv, i)?;
+                    } else {
+                        self.array_index_set(&recv, i, v.clone())?;
+                    }
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                for i in out.len()..len as usize {
+                    self.array_index_delete(&recv, i)?;
+                }
+                self.array_set_length(&recv, out.len())?;
                 let result = self.array_species_create(&recv, delete)?;
                 self.array_species_fill(&result, &removed)?;
                 if self.exception.is_some() {
@@ -17410,24 +17606,61 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // reverse(): 反転して this を返す。
             Builtin::ArrReverse => {
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
-                items.reverse();
-                self.replace_array(&recv, items)?;
+                let len = self.array_length(&recv)?;
+                for k in 0..len / 2 {
+                    let j = len - 1 - k;
+                    let k_has = self.array_index_has(&recv, k)?;
+                    let j_has = self.array_index_has(&recv, j)?;
+                    let k_val = if k_has { Some(self.array_index_get(&recv, k)?) } else { None };
+                    let j_val = if j_has { Some(self.array_index_get(&recv, j)?) } else { None };
+                    match (k_val, j_val) {
+                        (Some(a), Some(b)) => {
+                            self.array_index_set(&recv, k, b)?;
+                            self.array_index_set(&recv, j, a)?;
+                        }
+                        (Some(a), None) => {
+                            self.array_index_delete(&recv, k)?;
+                            self.array_index_set(&recv, j, a)?;
+                        }
+                        (None, Some(b)) => {
+                            self.array_index_set(&recv, k, b)?;
+                            self.array_index_delete(&recv, j)?;
+                        }
+                        (None, None) => {}
+                    }
+                    if self.exception.is_some() {
+                        break;
+                    }
+                }
                 Ok(recv)
             }
             // copyWithin(target, start, end?): 同一配列内 [start,end) を target へコピー。
             Builtin::ArrCopyWithin => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let len = self.array_length(&recv)? as i64;
                 let target = self.index_arg(args.first(), 0, len) as usize;
                 let start = self.index_arg(args.get(1), 0, len) as usize;
                 let end = self.index_arg(args.get(2), len, len) as usize;
-                let count = (len as usize - target).min(end.saturating_sub(start));
-                let items = self.heap.as_array(&recv).unwrap_or_default();
-                let mut out = items.clone();
-                for i in 0..count {
-                    out[target + i] = items[start + i].clone();
+                let count = ((len as usize).saturating_sub(target)).min(end.saturating_sub(start));
+                // 読み取り専用スナップショットから書き込む (上書きの連鎖を避ける)。
+                let mut source: Vec<Option<Value>> = Vec::with_capacity(count);
+                for d in 0..count {
+                    let from = start + d;
+                    if self.array_index_has(&recv, from)? {
+                        source.push(Some(self.array_index_get(&recv, from)?));
+                    } else {
+                        source.push(None);
+                    }
                 }
-                self.replace_array(&recv, out)?;
+                for (d, slot) in source.into_iter().enumerate() {
+                    let to = target + d;
+                    match slot {
+                        Some(v) => self.array_index_set(&recv, to, v)?,
+                        None => self.array_index_delete(&recv, to)?,
+                    }
+                    if self.exception.is_some() {
+                        break;
+                    }
+                }
                 Ok(recv)
             }
             // Array iterator: entries() / keys() / values() / Symbol.iterator()。
@@ -17441,11 +17674,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 fields.insert("__iter_kind".to_string(), Value::Number(kind));
                 fields.insert("__iter_index".to_string(), Value::Number(0.0));
                 fields.insert("__iter_target".to_string(), recv.clone());
-                // TypedArray は生成時の length を固定し、要素はその都度ビューから読む。
+                // 生成時の length を固定する (仕様: 反復子は length をキャプチャする)。
                 if let Some(vi) = self.view_idx_of(&recv) {
                     if let Some(meta) = self.typed_views.get(&vi) {
                         fields.insert("__iter_len".to_string(), Value::Number(meta.length as f64));
                     }
+                } else {
+                    let captured = self.array_length(&recv)?;
+                    fields.insert("__iter_len".to_string(), Value::Number(captured as f64));
                 }
                 let iter = self.heap.alloc_obj(fields);
                 self.define_own_data_prop(
@@ -17478,6 +17714,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // iterator 自身を返す (Symbol.iterator)。
             Builtin::IterSelf => Ok(recv),
+            // Array.fromAsync の内部ハンドラ (Promise 反応から呼ばれる)。
+            Builtin::ArrayFromAsyncStep => {
+                let input = args.first().cloned().unwrap_or(Value::Undefined);
+                self.afa_run(&recv, input)?;
+                Ok(Value::Undefined)
+            }
+            Builtin::ArrayFromAsyncReject => {
+                let reason = args.first().cloned().unwrap_or(Value::Undefined);
+                self.afa_reject(&recv, reason)?;
+                Ok(Value::Undefined)
+            }
             // iterator.next() -> { value, done }。
             Builtin::ArrIterNext => {
                 let idx = match self.get_member(&recv, &Value::StrHost("__iter_index".into())) {
@@ -17493,14 +17740,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     Ok(Value::Number(n)) => Some(n as usize),
                     _ => None,
                 };
-                let items = self.heap.as_array(&target);
-                let len = cap.unwrap_or_else(|| items.as_ref().map(|a| a.len()).unwrap_or(0));
+                let len = cap.unwrap_or_else(|| {
+                    self.heap.as_array(&target).map(|a| a.len()).unwrap_or(0)
+                });
                 if idx >= len {
                     return self.gen_result_obj(Value::Undefined, true);
                 }
-                let element = match &items {
-                    Some(_) => self.array_get_index(&target, idx)?,
-                    None => self.view_element(&target, idx),
+                let element = if self.view_idx_of(&target).is_some() {
+                    self.view_element(&target, idx)
+                } else if self.array_index_has(&target, idx)? {
+                    self.array_index_get(&target, idx)?
+                } else {
+                    // 穴は undefined として返す (コールバック系とは異なり飛ばさない)。
+                    Value::Undefined
                 };
                 let value = match kind {
                     0 => element,
@@ -17525,8 +17777,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.gen_result_obj(value, true)
             }
             Builtin::ArrSlice => {
-                let items = self.heap.as_array(&recv).unwrap_or_default();
-                let len = items.len() as i64;
+                let len = self.array_length(&recv)? as i64;
                 let to_index = |v: Option<&Value>, default: i64| -> i64 {
                     let mut n = match v {
                         Some(Value::Number(x)) => {
@@ -17539,7 +17790,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 };
                 let start = to_index(args.first(), 0) as usize;
                 let end = to_index(args.get(1), len) as usize;
-                let slice = if start < end { items[start..end].to_vec() } else { Vec::new() };
+                let mut slice = Vec::new();
+                for i in start..end {
+                    slice.push(if self.array_index_has(&recv, i)? {
+                        self.array_index_get(&recv, i)?
+                    } else {
+                        Value::Hole
+                    });
+                }
                 let result = self.array_species_create(&recv, slice.len())?;
                 self.array_species_fill(&result, &slice)?;
                 if self.exception.is_some() {
@@ -17548,16 +17806,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(result)
             }
             Builtin::ArrayAt => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let len = self.array_length(&recv)? as i64;
                 let i = match args.first() {
-                    Some(Value::Number(n)) => *n as i64,
-                    _ => 0,
+                    Some(n) => self.to_number(n).unwrap_or(f64::NAN).trunc() as i64,
+                    None => 0,
                 };
                 let idx = if i < 0 { len + i } else { i };
                 if idx < 0 || idx >= len {
                     Ok(Value::Undefined)
                 } else {
-                    self.array_get_index(&recv, idx as usize)
+                    self.array_index_get(&recv, idx as usize)
                 }
             }
             Builtin::StrAt => {
@@ -18502,6 +18760,82 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         self.array_proto_has_index(idx, arr)
     }
 
+    // ---- ES2022 Array 残余適合 (kozue) ----
+
+    /// LengthOfArrayLike: 配列はそのまま、それ以外は `length` を ToLength する。
+    /// array-conformance-remaining: 汎用レシーバ (`Function.prototype.call` 等) 対応。
+    fn array_length(&mut self, v: &Value) -> Result<usize, String> {
+        if let Some(items) = self.heap.as_array(v) {
+            return Ok(items.len());
+        }
+        let raw = self.get_member(v, &Value::StrHost("length".into()))?;
+        if self.exception.is_some() {
+            return Ok(0);
+        }
+        let n = self.to_number(&raw).unwrap_or(f64::NAN);
+        if n.is_nan() || n <= 0.0 {
+            return Ok(0);
+        }
+        if n >= 9007199254740991.0 {
+            return Ok(usize::MAX);
+        }
+        Ok(n.trunc() as usize)
+    }
+
+    /// 配列 / array-like の添字 HasProperty (配列はプロトタイプ連鎖も考慮)。
+    fn array_index_has(&mut self, v: &Value, idx: usize) -> Result<bool, String> {
+        if matches!(v, Value::Arr(_)) {
+            self.array_has_index(v, idx)
+        } else {
+            self.has_property(v, &Value::Number(idx as f64))
+        }
+    }
+
+    /// 配列 / array-like の添字 Get (配列は内部 Hole を外部へ見せない)。
+    fn array_index_get(&mut self, v: &Value, idx: usize) -> Result<Value, String> {
+        if matches!(v, Value::Arr(_)) {
+            self.array_get_index(v, idx)
+        } else {
+            self.get_member(v, &Value::Number(idx as f64))
+        }
+    }
+
+    /// 配列 / array-like の添字 Set (プロトタイプの setter も呼ぶ)。
+    fn array_index_set(&mut self, v: &Value, idx: usize, value: Value) -> Result<(), String> {
+        self.set_member(v.clone(), Value::Number(idx as f64), value)?;
+        Ok(())
+    }
+
+    /// 配列 / array-like の添字 Delete (移動系メソッドが穴を保つために使う)。
+    fn array_index_delete(&mut self, v: &Value, idx: usize) -> Result<(), String> {
+        if let Value::Arr(i) = v {
+            if let Some(cell) = self.heap.cell_mut_arr(*i) {
+                if idx < cell.len() {
+                    cell[idx] = Value::Hole;
+                }
+                return Ok(());
+            }
+        }
+        self.delete_member(v, &Value::Number(idx as f64), false)?;
+        Ok(())
+    }
+
+    /// 配列 / array-like の length を設定する (配列は内部セルを直接リサイズ)。
+    fn array_set_length(&mut self, v: &Value, len: usize) -> Result<(), String> {
+        if let Value::Arr(i) = v {
+            if let Some(cell) = self.heap.cell_mut_arr(*i) {
+                cell.resize(len, Value::Hole);
+                return Ok(());
+            }
+        }
+        self.set_member(
+            v.clone(),
+            Value::StrHost("length".into()),
+            Value::Number(len as f64),
+        )?;
+        Ok(())
+    }
+
     /// コールバック系メソッドが巡回する (index, Get 値) 列。
     /// HasProperty が偽の添字 (= 穴) は飛ばし、真の添字は Get で読む。
     fn array_callback_entries(
@@ -18510,8 +18844,6 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         len: usize,
         forward: bool,
     ) -> Result<Vec<(usize, Value)>, String> {
-        // 配列のスナップショットは1度だけ取る (添字ごとの O(n) コピーを避ける)。
-        let items = self.heap.as_array(arr).unwrap_or_default();
         let indexes: Vec<usize> = if forward {
             (0..len).collect()
         } else {
@@ -18519,15 +18851,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         };
         let mut out = Vec::with_capacity(indexes.len());
         for i in indexes {
-            let own = items.get(i).cloned().unwrap_or(Value::Hole);
-            let value = if matches!(own, Value::Hole) {
-                if !self.array_proto_has_index(i, arr)? {
-                    continue;
-                }
-                self.array_proto_get_index(i, arr)?
-            } else {
-                own
-            };
+            if !self.array_index_has(arr, i)? {
+                continue;
+            }
+            let value = self.array_index_get(arr, i)?;
             if matches!(value, Value::Hole) {
                 continue;
             }
@@ -18569,6 +18896,341 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             .unwrap_or(Value::Undefined)
     }
 
+    /// Array.from の同期コア。iterable なら iterator protocol、それ以外は array-like。
+    /// 戻り値は Some(要素) 列 (array-like の穴は Some(undefined))。
+    fn array_from_collect(
+        &mut self,
+        items: &Value,
+        mapfn: Option<Value>,
+        this_arg: &Value,
+    ) -> Result<Vec<Value>, String> {
+        let mut values = Vec::new();
+        let method = self.get_member(items, &Value::Symbol(SYMBOL_ITERATOR))?;
+        if self.exception.is_some() {
+            return Ok(values);
+        }
+        if Self::is_callable(&method) {
+            let iter = self.sync_call_value(method, items.clone(), Vec::new())?;
+            if self.exception.is_some() {
+                return Ok(values);
+            }
+            let mut guard = 0usize;
+            loop {
+                let next = self.get_member(&iter, &Value::StrHost("next".into()))?;
+                if self.exception.is_some() {
+                    break;
+                }
+                let r = self.sync_call_value(next, iter.clone(), Vec::new())?;
+                if self.exception.is_some() {
+                    break;
+                }
+                if !Self::is_object_value(&r) {
+                    self.throw_error("TypeError", "iterator.next() did not return an object")?;
+                    break;
+                }
+                let done = self.get_member(&r, &Value::StrHost("done".into()))?;
+                if self.exception.is_some() {
+                    break;
+                }
+                if self.truthy(&done) {
+                    break;
+                }
+                let v = self.get_member(&r, &Value::StrHost("value".into()))?;
+                if self.exception.is_some() {
+                    break;
+                }
+                let k = values.len();
+                let out = match &mapfn {
+                    Some(cb) => {
+                        let x = self.sync_call_value(
+                            cb.clone(),
+                            this_arg.clone(),
+                            vec![v, Value::Number(k as f64)],
+                        )?;
+                        if self.exception.is_some() {
+                            break;
+                        }
+                        x
+                    }
+                    None => v,
+                };
+                values.push(out);
+                guard += 1;
+                if guard > 1_000_000 {
+                    break;
+                }
+            }
+        } else {
+            let len = self.array_length(items)?;
+            for k in 0..len {
+                let v = if self.array_index_has(items, k)? {
+                    self.array_index_get(items, k)?
+                } else {
+                    Value::Undefined
+                };
+                let out = match &mapfn {
+                    Some(cb) => {
+                        let x = self.sync_call_value(
+                            cb.clone(),
+                            this_arg.clone(),
+                            vec![v, Value::Number(k as f64)],
+                        )?;
+                        if self.exception.is_some() {
+                            break;
+                        }
+                        x
+                    }
+                    None => v,
+                };
+                values.push(out);
+            }
+        }
+        Ok(values)
+    }
+
+    // ---- Array.fromAsync のステートマシン (kozue) ----
+
+    fn afa_get(&mut self, state: &Value, name: &str) -> Result<Value, String> {
+        self.get_member(state, &Value::StrHost(name.to_string()))
+    }
+
+    fn afa_set(&mut self, state: &Value, name: &str, value: Value) -> Result<(), String> {
+        self.set_member(state.clone(), Value::StrHost(name.to_string()), value)?;
+        Ok(())
+    }
+
+    fn afa_pid(&self, state: &Value) -> Option<u32> {
+        match self.heap.get_obj(state).and_then(|m| m.get("pid")) {
+            Some(Value::Number(n)) => Some(*n as u32),
+            _ => None,
+        }
+    }
+
+    fn afa_reject(&mut self, state: &Value, reason: Value) -> Result<(), String> {
+        if let Some(pid) = self.afa_pid(state) {
+            self.promise_reject(pid, reason);
+        }
+        Ok(())
+    }
+
+    /// 直近の例外を取り出して Promise を reject する (fromAsync の setter 群用)。
+    fn afa_take_pending_reject(&mut self, pid: u32) -> bool {
+        if self.exception.is_some() {
+            let e = self.exception.take().unwrap_or(Value::Undefined);
+            self.promise_reject(pid, e);
+            return true;
+        }
+        false
+    }
+
+    fn afa_take_exception(&mut self, state: &Value) -> Result<bool, String> {
+        if self.exception.is_some() {
+            let e = self.exception.take().unwrap_or(Value::Undefined);
+            self.afa_reject(state, e)?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    fn afa_finish(&mut self, state: &Value) -> Result<(), String> {
+        let vals = self.afa_get(state, "values")?;
+        let ctor = self.afa_get(state, "ctor")?;
+        let items = self.heap.as_array(&vals).unwrap_or_default().to_vec();
+        let result = self.array_species_create(&ctor, items.len())?;
+        for (i, v) in items.into_iter().enumerate() {
+            self.array_create_data_prop(&result, i, v)?;
+        }
+        if let Some(pid) = self.afa_pid(state) {
+            self.promise_resolve(pid, result);
+        }
+        Ok(())
+    }
+
+    /// 保留中 Promise に次のステップを登録する (確定済みは呼出側が直接処理)。
+    fn afa_attach(&mut self, state: &Value, id: u32) -> Result<(), String> {
+        let dummy = self.new_pending_promise();
+        let reactions = &mut self
+            .promises
+            .get_mut(&id)
+            .ok_or("Array.fromAsync: promise not found")?
+            .reactions;
+        reactions.push(Reaction::Then {
+            on_fulfilled: Some(Value::Method(
+                Builtin::ArrayFromAsyncStep,
+                Box::new(state.clone()),
+            )),
+            on_rejected: Some(Value::Method(
+                Builtin::ArrayFromAsyncReject,
+                Box::new(state.clone()),
+            )),
+            target: dummy.0,
+        });
+        Ok(())
+    }
+
+    /// 次の反復入力。None は iterator/array-like の終端を意味する。
+    fn afa_next_input(&mut self, state: &Value) -> Result<Option<Value>, String> {
+        let iter = self.afa_get(state, "iter")?;
+        if !matches!(iter, Value::Undefined | Value::Null) {
+            let next = self.afa_get(state, "next")?;
+            let r = self.sync_call_value(next, iter, Vec::new())?;
+            return Ok(Some(r));
+        }
+        let items = self.afa_get(state, "items")?;
+        let cursor = match self.afa_get(state, "cursor")? {
+            Value::Number(n) => n as usize,
+            _ => 0,
+        };
+        let arr = self.heap.as_array(&items).unwrap_or_default().to_vec();
+        if cursor >= arr.len() {
+            return Ok(None);
+        }
+        self.afa_set(state, "cursor", Value::Number((cursor + 1) as f64))?;
+        Ok(Some(arr[cursor].clone()))
+    }
+
+    /// values 配列へ 1 要素追加する (fromAsync 専用)。
+    fn afa_push(&mut self, state: &Value, value: Value) -> Result<(), String> {
+        let vals = self.afa_get(state, "values")?;
+        if let Value::Arr(i) = &vals {
+            if let Some(cell) = self.heap.cell_mut_arr(*i) {
+                cell.push(value);
+            }
+        }
+        Ok(())
+    }
+
+    /// input を処理し、必要なら次の steps を進める。Promise はここで settle を待つ。
+    /// mode 0: iterator.next() の結果 (または array-like の要素)。
+    /// mode 2: mapfn が返した Promise の解決値を待っている状態。
+    fn afa_run(&mut self, state: &Value, mut input: Value) -> Result<(), String> {
+        let mut guard = 0usize;
+        loop {
+            guard += 1;
+            if guard > 1_000_000 {
+                break;
+            }
+            if let Some(pid) = self.promise_id_of(&input) {
+                let status = self.promises.get(&pid).map(|s| s.status.clone());
+                match status {
+                    Some(PromiseStatus::Pending) => {
+                        self.afa_attach(state, pid)?;
+                        return Ok(());
+                    }
+                    Some(PromiseStatus::Fulfilled(v)) => {
+                        input = v;
+                    }
+                    Some(PromiseStatus::Rejected(r)) => {
+                        self.afa_reject(state, r)?;
+                        return Ok(());
+                    }
+                    None => {}
+                }
+            }
+            let mode = match self.afa_get(state, "mode")? {
+                Value::Number(n) => n as usize,
+                _ => 0,
+            };
+            if mode == 2 {
+                // mapfn の Promise が解決した: 値を積んで次の入力へ。
+                self.afa_push(state, input)?;
+                self.afa_set(state, "mode", Value::Number(0.0))?;
+            } else {
+                let iter = self.afa_get(state, "iter")?;
+                let is_iter = !matches!(iter, Value::Undefined | Value::Null);
+                let value = if is_iter {
+                    if !Self::is_object_value(&input) {
+                        self.afa_reject(
+                            state,
+                            Value::StrHost("TypeError: iterator result is not an object".into()),
+                        )?;
+                        return Ok(());
+                    }
+                    let done = self.get_member(&input, &Value::StrHost("done".into()))?;
+                    if self.afa_take_exception(state)? {
+                        return Ok(());
+                    }
+                    if self.truthy(&done) {
+                        self.afa_finish(state)?;
+                        return Ok(());
+                    }
+                    let v = self.get_member(&input, &Value::StrHost("value".into()))?;
+                    if self.afa_take_exception(state)? {
+                        return Ok(());
+                    }
+                    v
+                } else {
+                    input.clone()
+                };
+                let idx = match self.afa_get(state, "values")? {
+                    Value::Arr(i) => self.heap.as_array(&Value::Arr(i)).map(|a| a.len()).unwrap_or(0),
+                    _ => 0,
+                };
+                let map = self.afa_get(state, "map")?;
+                if matches!(map, Value::Undefined | Value::Null) {
+                    self.afa_push(state, value)?;
+                } else {
+                    let this_arg = self.afa_get(state, "this")?;
+                    let mapped = self.sync_call_value(
+                        map,
+                        this_arg,
+                        vec![value, Value::Number(idx as f64)],
+                    )?;
+                    if self.afa_take_exception(state)? {
+                        return Ok(());
+                    }
+                    // mapfn が Promise を返したら解決まで次の入力を読まない。
+                    if let Some(mpid) = self.promise_id_of(&mapped) {
+                        match self.promises.get(&mpid).map(|s| s.status.clone()) {
+                            Some(PromiseStatus::Pending) => {
+                                self.afa_set(state, "mode", Value::Number(2.0))?;
+                                self.afa_attach(state, mpid)?;
+                                return Ok(());
+                            }
+                            Some(PromiseStatus::Fulfilled(v)) => {
+                                self.afa_push(state, v)?;
+                            }
+                            Some(PromiseStatus::Rejected(r)) => {
+                                self.afa_reject(state, r)?;
+                                return Ok(());
+                            }
+                            None => self.afa_push(state, mapped)?,
+                        }
+                    } else {
+                        self.afa_push(state, mapped)?;
+                    }
+                }
+            }
+            match self.afa_next_input(state)? {
+                Some(v) => {
+                    input = v;
+                    if self.afa_take_exception(state)? {
+                        return Ok(());
+                    }
+                }
+                None => {
+                    self.afa_finish(state)?;
+                    return Ok(());
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// species 結果への CreateDataProperty (配列は内部セルへ直接書く)。
+    fn array_create_data_prop(&mut self, out: &Value, idx: usize, value: Value) -> Result<(), String> {
+        if let Value::Arr(i) = out {
+            if let Some(cell) = self.heap.cell_mut_arr(*i) {
+                if idx >= cell.len() {
+                    cell.resize(idx + 1, Value::Hole);
+                }
+                cell[idx] = value;
+            }
+            return Ok(());
+        }
+        self.define_own_data_prop(out, idx.to_string(), value)
+    }
+
     /// ArraySpeciesCreate(original, len): `original.constructor[Symbol.species]`
     /// を解決して `new C(len)` を呼ぶ。失敗 or 非オブジェクトなら通常配列へ落とす。
     fn array_species_create(&mut self, original: &Value, len: usize) -> Result<Value, String> {
@@ -18581,21 +19243,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         let mut c = ctor;
         if self.is_constructor_value(&c) {
-            let mut species = self
-                .get_member(&c, &Value::Symbol(SYMBOL_SPECIES))?;
+            // Resolve the genuine @@species first (array-conformance-remaining).
+            // Legacy engines stored well-known symbol properties under a string
+            // key; keep that bridge for existing programs.
+            let mut species = self.get_member(&c, &Value::Symbol(SYMBOL_SPECIES))?;
             if self.exception.is_some() {
                 return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
             }
             if matches!(species, Value::Undefined) {
-                // Legacy engines stored well-known symbol properties under a
-                // string key; keep that bridge for existing programs.
                 species = self
                     .get_member(&c, &Value::StrHost("Symbol(Symbol.species)".into()))?;
                 if self.exception.is_some() {
                     return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
                 }
             }
-            c = if matches!(species, Value::Null | Value::Undefined) {
+            // ES2022 ArraySpeciesCreate: fall back to Array when the resolved
+            // species is null/undefined or not a constructor (constructor guard).
+            c = if matches!(species, Value::Null | Value::Undefined)
+                || !self.is_constructor_value(&species)
+            {
                 self.global_array_ctor()
             } else {
                 species
@@ -18620,7 +19286,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             if matches!(v, Value::Hole) {
                 continue;
             }
-            self.set_member(out.clone(), Value::Number(i as f64), v.clone())?;
+            // CreateDataPropertyOrThrow: プロトタイプの setter を呼ばず own に置く。
+            self.array_create_data_prop(out, i, v.clone())?;
             if self.exception.is_some() {
                 break;
             }
