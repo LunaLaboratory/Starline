@@ -652,3 +652,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/47/58: [amane](agents/list/amane.md)(v1) crash30 の30 subagent を一斉起動。独立 worktree/target と cargo flock slot で試験運用開始。
 - 2026/11/30/(utc+9)/04/52/36: [amane](agents/list/amane.md)(v1) crash30 を hy4-flash-free で5件ずつ再起動。provider 同時実行上限5に対応。crash30-24 はミス報告のため停止。
 - 2026/11/30/(utc+9)/04/53/14: [amane](agents/list/amane.md)(v1) hy4-flash-free で crash30-01..05 を再起動。5件ずつのローリング運転を継続。
+- 2026/11/30/(utc+9)/04/54/19: [amane](agents/list/amane.md)(v1) crash30-23 の agentslist.md 誤変更報告を受領。未 commit/未 test、復元指示待ち。

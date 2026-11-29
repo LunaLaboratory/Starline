@@ -2970,3 +2970,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/53/14 [amane](agents/list/amane.md) crash30 01-05 再起動
 
 - hy4-flash-free で crash30-01..05 を起動。partial 状態は保持。crash30-24 はミス報告のため停止。次は完了結果に応じて06-10を起動する。
+
+## 2026/11/30/(utc+9)/04/54/19 [amane](agents/list/amane.md) crash30-23 誤変更報告
+
+- crash30-23 が agentslist.md 追記時に既存 kotonoha 行を誤変更。本人が agents-log/cmdlog に報告し、commit/test を行わず停止。規則10により親は復元しない。ユーザーの復元許可後に続行する。
