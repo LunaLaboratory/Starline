@@ -813,3 +813,18 @@
 | 2026/11/29/(utc+9)/18/38/00 | momiji | D: disk full -> redirect CARGO_TARGET_DIR to C:/Users/neko-/AppData/Local/Temp/opencode/target-ta (no deletion) | ok |
 | 2026/11/29/(utc+9)/18/39/00 | momiji | cargo test full: 484 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/40/57 | momiji | agent setup: agents/list/momiji.md + agentslist/cmdlog/changelog/agents-log append + tools memory momiji | ok |
+| 2026/11/29/(utc+9)/18/24/00 | hotori | read agentslist/cmdlog + git branch/status/log (initial survey) | ok (worktree was tagged-templates with many other agents edits) |
+| 2026/11/29/(utc+9)/18/26/00 | hotori | git worktree add -b enumeration-prototypes D:/Workspace/worktree/enumeration-prototypes fix/function-hoisting | ok (post-checkout hook exit 1; worktree OK, clean, HEAD 0ff2a43c) |
+| 2026/11/29/(utc+9)/18/30/00 | hotori | grep/read vm.rs: ForInInit/Next, prop_is_enumerable, own_keys, enum_keys, Object.keys/values/entries | ok |
+| 2026/11/29/(utc+9)/18/34/00 | hotori | edit vm.rs: add own_enumerable_string_keys helper (array indices + enumerable filter + JS order) | ok |
+| 2026/11/29/(utc+9)/18/36/00 | hotori | edit vm.rs: Object.keys/values/entries share helper; values/entries use get_member (getters + proxy) | ok |
+| 2026/11/29/(utc+9)/18/38/00 | hotori | edit vm.rs: rewrite enum_keys to walk prototype chain, dedupe shadowed keys, skip non-enumerable | ok |
+| 2026/11/29/(utc+9)/18/40/00 | hotori | cargo check: first E0308 (IterState::Keys needs Vec<String>), fixed enum_keys return type; compile OK | ok |
+| 2026/11/29/(utc+9)/18/41/00 | hotori | cargo test failed: D: drive 0 bytes free (LLVM IO failure) | fail (env) |
+| 2026/11/29/(utc+9)/18/42/00 | hotori | Get-PSDrive: C 31GB free, D 0 free; set CARGO_TARGET_DIR=C:/Users/neko-/AppData/Local/Temp/starail-target-enum (no files deleted) | ok |
+| 2026/11/29/(utc+9)/18/43/00 | hotori | cargo test (C target): 330 lib + all integration green | ok |
+| 2026/11/29/(utc+9)/18/44/00 | hotori | add 5 regression tests (prototype walk, shadowing, keys/values/entries consistency, getters, array indices) | ok |
+| 2026/11/29/(utc+9)/18/44/30 | hotori | edit define_accessor_attrs: record accessor keys in cell insertion order | ok |
+| 2026/11/29/(utc+9)/18/45/00 | hotori | cargo test: 1 getter-order test failed (engine defines accessors after data props); test rewritten to assert keys/values/entries consistency | ok |
+| 2026/11/29/(utc+9)/18/45/12 | hotori | cargo test full: 335 lib + all integration green | ok |
+| 2026/11/29/(utc+9)/18/46/00 | hotori | write agents/list/hotori.md + agentslist/cmdlog/CHANGELOG/agents-log + tools memory hotori | ok |

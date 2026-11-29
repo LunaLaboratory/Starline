@@ -5151,6 +5151,32 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         Ok(keys)
     }
 
+    /// own で enumerable な文字列キーを [[OwnPropertyKeys]] 順で返す。
+    /// Object.keys / values / entries と for-in のプロトタイプ走査で共有し、
+    /// 3 つの組み込みメソッドの列挙結果を常に一致させる。
+    fn own_enumerable_string_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
+        // 配列は Cell::Arr に値を保持するため own_keys では取得できない。
+        if let Value::Arr(_) = obj {
+            let n = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
+            return Ok((0..n).map(|i| i.to_string()).collect());
+        }
+        let mut out = Vec::new();
+        for k in self.own_keys(obj)? {
+            let s = match &k {
+                Value::StrHost(s) => s.clone(),
+                Value::Str(_) => self.to_js_string(&k)?,
+                _ => continue, // シンボルは keys/values/entries の対象外
+            };
+            if s.starts_with("__") {
+                continue;
+            }
+            if self.prop_is_enumerable(obj, &k) {
+                out.push(s);
+            }
+        }
+        Ok(out)
+    }
+
     /// nullish へのプロパティアクセスは JS と同じく catch 可能な TypeError。
     fn get_member_checked(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
         if matches!(obj, Value::Null | Value::Undefined) {
@@ -6298,34 +6324,40 @@ fn ordered_string_keys(keys: &[String], order: &[crate::gc::ObjKey]) -> Vec<Stri
     result
 }
 
-fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
-        match obj {
-            Value::Obj(_) => {
-                let fields = self.heap.get_obj(obj).ok_or("オブジェクトでない値")?;
-                let mut keys: Vec<String> = fields
-                    .keys()
-                    .filter(|k| !k.starts_with("__"))
-                    .cloned()
-                    .collect();
-                if let Some(accs) = self.heap.get_accessors(obj) {
-                    for k in accs.keys() {
-                        if !k.starts_with("__") && !keys.contains(k) {
-                            keys.push(k.clone());
+fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
+        // for-in は own だけでなく prototype 連鎖の enumerable プロパティも列挙する。
+        // 派生が基底を隠すため、一度見たキーは二度出さない。
+        let mut result: Vec<String> = Vec::new();
+        let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut visited: std::collections::HashSet<u32> = std::collections::HashSet::new();
+        let mut cur = obj.clone();
+        loop {
+            let keys: Vec<String> = match &cur {
+                Value::Null | Value::Undefined => break,
+                // 文字列プリミティブのインデックスは仕様では列挙しないが、
+                // 従来の for-in 挙動を維持するためそのまま列挙する。
+                Value::Str(_) | Value::StrHost(_) => {
+                    let s = self.to_js_string(&cur)?;
+                    (0..s.chars().count()).map(|i| i.to_string()).collect()
+                }
+                Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_) => {
+                    if let Some(i) = self.obj_idx(&cur) {
+                        if !visited.insert(i) {
+                            break; // プロトタイプ循環を防ぐ
                         }
                     }
+                    self.own_enumerable_string_keys(&cur)?
                 }
-                Ok(keys)
+                _ => break,
+            };
+            for k in keys {
+                if seen.insert(k.clone()) {
+                    result.push(k);
+                }
             }
-            Value::Arr(_) => {
-                let n = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
-                Ok((0..n).map(|i| i.to_string()).collect())
-            }
-            Value::Str(_) => {
-                let s = self.heap.get_str(obj).unwrap_or("").to_string();
-                Ok((0..s.chars().count()).map(|i| i.to_string()).collect())
-            }
-            other => Err(format!("列挙不可: {other:?}")),
+            cur = self.get_prototype_of(&cur)?;
         }
+        Ok(result)
     }
 
     /// JS の toString 相当の変換 (Host ABI 境界でも使う)。
@@ -9713,17 +9745,20 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 Value::Bool(matches!(args.first(), Some(Value::Arr(_))))
             }
             Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
-                // keys は [[Enumerable]] だけ、getOwnPropertyNames は全ての文字列 own key。
-                // Proxy は ownKeys trap 経由でキーを集める。
+                // keys は enumerable な文字列 own key のみ。getOwnPropertyNames は
+                // 非 enumerable も含む全ての文字列 own key。Proxy は ownKeys trap 経由。
                 let target = args.first().cloned().ok_or("Object.keys の引数不足")?;
-                let items: Vec<Value> = self
-                    .own_keys(&target)?
-                    .into_iter()
-                    .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_)))
-                    .filter(|k| {
-                        b == Builtin::ObjectGetOwnPropertyNames || self.prop_is_enumerable(&target, k)
-                    })
-                    .collect();
+                let items: Vec<Value> = if b == Builtin::ObjectKeys {
+                    self.own_enumerable_string_keys(&target)?
+                        .into_iter()
+                        .map(Value::StrHost)
+                        .collect()
+                } else {
+                    self.own_keys(&target)?
+                        .into_iter()
+                        .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_)))
+                        .collect()
+                };
                 self.heap.alloc_arr(items)
             }
             Builtin::ObjectGetOwnPropertySymbols => {
@@ -9774,37 +9809,21 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 // Proxy の has trap もここで発火する (in 演算子と同じ経路)。
                 Value::Bool(self.has_property(&target, &key)?)
             }
-Builtin::ObjectValues => {
-                let target = args.first().ok_or("Object.values の引数不足")?;
-                let vals: Vec<Value> = self
-                    .heap
-                    .get_obj(target)
-                    .ok_or("Object.values はオブジェクトが必要")?
-                    .values()
-                    .cloned()
-                    .collect();
-                self.heap.alloc_arr(vals)
-            }
-            Builtin::ObjectEntries => {
-                let target = args.first().ok_or("Object.entries の引数不足")?;
-                let idx = match target {
-                    Value::Obj(i) => *i,
-                    _ => return Err("Object.entries はオブジェクトが必要".into()),
-                };
-                let raw_keys: Vec<String> = self
-                    .heap
-                    .get_obj(target)
-                    .map(|m| m.keys().cloned().collect())
-                    .unwrap_or_default();
-                let order_snapshot = self.heap.cell_order(idx).cloned().unwrap_or_default();
-                let names = Self::ordered_string_keys(&raw_keys, &order_snapshot);
-                let items: Vec<Value> = names
-                    .into_iter()
-                    .filter_map(|k| {
-                        let v = self.heap.get_obj(target)?.get(&k)?.clone();
-                        Some(self.heap.alloc_arr(vec![Value::StrHost(k), v]))
-                    })
-                    .collect();
+Builtin::ObjectValues | Builtin::ObjectEntries => {
+                // Object.keys と同一のキー列挙を使い、値は Get(O, key) で取得する。
+                // これにより getter の起動と Proxy の get trap が尊重され、
+                // keys / values / entries の結果が常に一致する。
+                let target = args.first().cloned().ok_or("Object.values の引数不足")?;
+                let keys = self.own_enumerable_string_keys(&target)?;
+                let mut items = Vec::with_capacity(keys.len());
+                for k in keys {
+                    let v = self.get_member(&target, &Value::StrHost(k.clone()))?;
+                    if b == Builtin::ObjectValues {
+                        items.push(v);
+                    } else {
+                        items.push(self.heap.alloc_arr(vec![Value::StrHost(k), v]));
+                    }
+                }
                 self.heap.alloc_arr(items)
             }
             Builtin::ObjectAssign => {
@@ -13254,20 +13273,28 @@ Ok(self.heap.alloc_obj(res_fields))
                 if let Some(cell) = self.heap.cell_mut_obj(*i) {
                     cell.remove(&name);
                 }
-                let accs = self.heap.cell_mut_accessors(*i).ok_or("not an object")?;
-                let entry = accs.entry(name).or_insert(crate::gc::Accessor {
-                    get: None,
-                    set: None,
-                    enumerable,
-                    configurable,
-                });
-                // update attributes
-                entry.enumerable = enumerable;
-                entry.configurable = configurable;
-                if is_get {
-                    entry.get = Some(fnv);
-                } else {
-                    entry.set = Some(fnv);
+                {
+                    let accs = self.heap.cell_mut_accessors(*i).ok_or("not an object")?;
+                    let entry = accs.entry(name.clone()).or_insert(crate::gc::Accessor {
+                        get: None,
+                        set: None,
+                        enumerable,
+                        configurable,
+                    });
+                    // update attributes
+                    entry.enumerable = enumerable;
+                    entry.configurable = configurable;
+                    if is_get {
+                        entry.get = Some(fnv);
+                    } else {
+                        entry.set = Some(fnv);
+                    }
+                }
+                // アクセサもデータプロパティと同じ挿入順で列挙する。
+                if let Some(order) = self.heap.cell_mut_order(*i) {
+                    if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Str(x) if *x == name)) {
+                        order.push(crate::gc::ObjKey::Str(name.clone()));
+                    }
                 }
                 Ok(())
             }
@@ -16190,6 +16217,76 @@ mod tests {
         vm.run_source("let o = { a: 1, b: 2, c: 3 }; let n = 0; for (const k in o) { n = n + 1; break; } console.log(n);")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["1"]);
+    }
+
+    #[test]
+    fn for_in_walks_prototype_chain_and_skips_non_enumerable() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const proto = { inherited: 'p' }; \
+             Object.defineProperty(proto, 'protoHidden', { value: 'h', enumerable: false, writable: true, configurable: true }); \
+             const o = { __proto__: proto, own: 'o' }; \
+             Object.defineProperty(o, 'ownHidden', { value: 'h', enumerable: false, writable: true, configurable: true }); \
+             const keys = []; for (const k in o) { keys.push(k); } \
+             console.log(keys.join(','));",
+        )
+        .unwrap();
+        // own enumerable が先、次に継承した enumerable。非 enumerable は除外。
+        assert_eq!(vm.host.lines, vec!["own,inherited"]);
+    }
+
+    #[test]
+    fn for_in_shadowed_property_appears_once() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const proto = { x: 1, onlyProto: 2 }; \
+             const o = { __proto__: proto, x: 9 }; \
+             const keys = []; for (const k in o) { keys.push(k); } \
+             console.log(keys.join(','));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["x,onlyProto"]);
+    }
+
+    #[test]
+    fn keys_values_entries_share_enumerable_keys() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const o = { a: 1, b: 2 }; \
+             Object.defineProperty(o, 'hidden', { value: 3, enumerable: false, writable: true, configurable: true }); \
+             const k = Object.keys(o), v = Object.values(o), e = Object.entries(o); \
+             console.log(k.join(','), v.join(','), e.length, e[0][0], e[0][1], e[1][0], e[1][1]);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["a,b 1,2 2 a 1 b 2"]);
+    }
+
+    #[test]
+    fn values_entries_invoke_getters_like_keys_selection() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "let calls = 0; \
+             const o = { get x() { calls = calls + 1; return 7; }, y: 2 }; \
+             const k = Object.keys(o), v = Object.values(o), e = Object.entries(o); \
+             console.log(k.join(','), v.join(','), e.length, \
+                         e[0][0], e[0][1], e[1][0], e[1][1], calls);",
+        )
+        .unwrap();
+        // キー順はエンジンの挿入順 (データプロパティが先)。重要なのは
+        // keys / values / entries が同じ順序・同じキー集合を共有し、
+        // getter が values と entries で 1 回ずつ起動されること。
+        assert_eq!(vm.host.lines, vec!["y,x 2,7 2 y 2 x 7 2"]);
+    }
+
+    #[test]
+    fn keys_values_entries_on_array_use_indices() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "const a = [10, 20]; \
+             console.log(Object.keys(a).join(','), Object.values(a).join(','), Object.entries(a).length);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["0,1 10,20 2"]);
     }
 
     #[test]

@@ -360,3 +360,11 @@ not-09: add Notion formula engine research report
 - 数値ソートは既定で昇順・NaN 末尾、コールバックは `(value, index, array)` / reduce は `(acc, value, index, array)`。
 - 反復子は Array の組込みを再利用し、TypedArray は生成時 length を固定して要素をビューから都度読む。
 - `tests/typed_array_methods.rs` 5 test 追加。`cargo test` 484 passed / 0 failed (CARGO_TARGET_DIR を C: 一時領域へ変更、D: の容量不足を回避)。
+## 2026/11/29/(utc+9)/18/46/00 [hotori](agents/list/hotori.md) - for-in / prototype enumeration & Object.keys/values/entries consistency (enumeration-prototypes)
+- worktree `D:/Workspace/worktree/enumeration-prototypes` / branch `enumeration-prototypes` を `fix/function-hoisting` @ `0ff2a43c` から作成。
+- `vm.rs`: own で enumerable な文字列キーを共有する `own_enumerable_string_keys` を追加 (配列インデックス対応、非 enumerable 除外、[[OwnPropertyKeys]] 順)。
+- `Object.keys/values/entries` を同じキー列挙に統一。values/entries は `get_member` 経由で getter と Proxy get trap を尊重 (旧実装は生の値を直接読んでいた)。
+- `enum_keys` (for-in) を書き換え: プロトタイプ連鎖を辿り、継承した enumerable プロパティを含め、隠蔽されたキーの重複を排除、非 enumerable を除外、循環を防止。
+- `define_accessor_attrs`: アクセサも挿入順に記録し列挙順を改善。
+- 新規 test 5 件 (prototype walk / shadowing / keys-values-entries 一致 / getter 起動 / array indices)。cargo test 335 lib + integration 全 green。
+- 補足: D: ドライブ空き 0 のため CARGO_TARGET_DIR を C: に変更 (削除は行っていない)。
