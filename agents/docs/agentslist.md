@@ -257,3 +257,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/55/32 [hikari](v1) → [aoi](v1)
 
 - 既存の [hikari](agents/list/hikari.md) (Promise 担当) と名前が衝突したため、globalThis 担当セッションは [aoi](agents/list/aoi.md) に改名。以降のログ表記は aoi を使う。
+## 2026/11/29/(utc+9)/18/25/00 [hiou](v1) 新觽
+
+- [hiou](v1): Starail runtime Intl サブセット実装担当。worktree intl / branch intl (from fix/function-hoisting)。以降この名で記録する。

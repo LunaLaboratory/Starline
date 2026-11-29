@@ -139,3 +139,9 @@
 **Name correction: hikari(v1) → aoi(v1)**
 
 - [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。
+<!-- MISSLOG-B05-PATHTYPO -->## 2026/11/29/(utc+9)/19/05/00 [hiou](agents/list/hiou.md) vm.rs 0-byte truncation
+
+- D drive ran out of free space (1 MB) during an edit call to src/vm.rs; the file was left at 0 bytes.
+- Reported to user + agents/docs/agents-log.md before fixing.
+- Recovery: restored from git HEAD (0ff2a43c), reapplied all session edits, full cargo test green.
+- Prevention: check free disk space before editing; keep CARGO_TARGET_DIR off the repository drive.

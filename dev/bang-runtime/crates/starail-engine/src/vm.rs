@@ -9,6 +9,7 @@ use num_bigint::BigInt;
 
 use crate::ast::BinOp;
 use crate::gc::{Builtin, DataFlags, FuncData, Heap, PropertyKey, Value};
+use crate::intl::{IntlConfig, IntlKind};
 use crate::parser;
 use crate::shared_memory::{self, ElementKind, SharedBytes, SharedView};
 
@@ -1382,6 +1383,8 @@ pub struct Vm<H: Host> {
     weakmap_data: HashMap<u32, HashMap<u32, Value>>,
     /// WeakSet (obj heap idx -> key obj heap idx 集合)。WeakMap 同様に弱参照。
     weakset_data: HashMap<u32, HashSet<u32>>,
+    /// Intl インスタンス (obj heap idx) -> 解決済みオプション。
+    intl_configs: HashMap<u32, IntlConfig>,
     host: H,
 }
 
@@ -1474,6 +1477,7 @@ impl<H: Host> Vm<H> {
             loading_modules: Vec::new(),
             weakmap_data: HashMap::new(),
             weakset_data: HashMap::new(),
+            intl_configs: HashMap::new(),
             host,
         };
         vm.install_builtins();
@@ -2286,6 +2290,326 @@ impl<H: Host> Vm<H> {
         ws_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakSetCtor));
         let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
         self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
+        self.install_intl_builtins();
+    }
+
+    /// Intl サブセット (NumberFormat / DateTimeFormat / Collator) を導入する。
+    /// いずれも Rust 側で完結し、Host ABI は使わない。
+    fn install_intl_builtins(&mut self) {
+        let mut intl = BTreeMap::new();
+
+        // Intl.NumberFormat
+        let mut nf_proto = BTreeMap::new();
+        nf_proto.insert("format".to_string(), Value::Builtin(Builtin::IntlNumberFormatFormat));
+        nf_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlNumberFormatResolvedOptions));
+        let nf_proto = self.heap.alloc_obj(nf_proto);
+        let mut nf_ctor = BTreeMap::new();
+        nf_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlNumberFormatCtor));
+        nf_ctor.insert("prototype".to_string(), nf_proto);
+        nf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
+        intl.insert("NumberFormat".to_string(), self.heap.alloc_obj(nf_ctor));
+
+        // Intl.DateTimeFormat
+        let mut dtf_proto = BTreeMap::new();
+        dtf_proto.insert("format".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatFormat));
+        dtf_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatResolvedOptions));
+        let dtf_proto = self.heap.alloc_obj(dtf_proto);
+        let mut dtf_ctor = BTreeMap::new();
+        dtf_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatCtor));
+        dtf_ctor.insert("prototype".to_string(), dtf_proto);
+        dtf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
+        intl.insert("DateTimeFormat".to_string(), self.heap.alloc_obj(dtf_ctor));
+
+        // Intl.Collator
+        let mut col_proto = BTreeMap::new();
+        col_proto.insert("compare".to_string(), Value::Builtin(Builtin::IntlCollatorCompare));
+        col_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlCollatorResolvedOptions));
+        let col_proto = self.heap.alloc_obj(col_proto);
+        let mut col_ctor = BTreeMap::new();
+        col_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlCollatorCtor));
+        col_ctor.insert("prototype".to_string(), col_proto);
+        col_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
+        intl.insert("Collator".to_string(), self.heap.alloc_obj(col_ctor));
+
+        let intl_obj = self.heap.alloc_obj(intl);
+        self.globals.borrow_mut().bindings.insert("Intl".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(intl_obj), mutable: true });
+    }
+
+    /// Intl コンストラクタ / 静的メソッドのディスパッチ。
+    fn intl_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        let kind = match b {
+            Builtin::IntlNumberFormatCtor => IntlKind::NumberFormat,
+            Builtin::IntlDateTimeFormatCtor => IntlKind::DateTimeFormat,
+            Builtin::IntlCollatorCtor => IntlKind::Collator,
+            Builtin::IntlSupportedLocalesOf => {
+                return Ok(Some(self.intl_supported_locales_of(args)?));
+            }
+            _ => return Ok(None),
+        };
+        Ok(Some(self.intl_make_instance(kind, args)?))
+    }
+
+    fn intl_locale_from_value(&mut self, v: &Value) -> Result<String, String> {
+        let s = self.to_js_string(v)?;
+        match crate::intl::canonicalize_locale(&s) {
+            Ok(l) => Ok(l),
+            Err(()) => {
+                self.throw_error("RangeError", "Incorrect locale information provided")?;
+                Ok("en-US".to_string())
+            }
+        }
+    }
+
+    fn intl_parse_locale(&mut self, v: Option<&Value>) -> Result<String, String> {
+        match v {
+            None | Some(Value::Undefined) | Some(Value::Null) => Ok("en-US".to_string()),
+            Some(v @ Value::Arr(_)) => {
+                let items = self.heap.as_array(v).unwrap_or_default();
+                match items.first() {
+                    Some(s) => self.intl_locale_from_value(s),
+                    None => Ok("en-US".to_string()),
+                }
+            }
+            Some(s) => self.intl_locale_from_value(s),
+        }
+    }
+
+    fn intl_opt_str(&self, map: &BTreeMap<String, Value>, name: &str) -> Option<String> {
+        map.get(name).and_then(|v| self.str_content(v))
+    }
+
+    fn intl_opt_bool(&self, map: &BTreeMap<String, Value>, name: &str) -> Option<bool> {
+        match map.get(name) {
+            Some(Value::Bool(b)) => Some(*b),
+            _ => None,
+        }
+    }
+
+    fn intl_opt_u32(&self, map: &BTreeMap<String, Value>, name: &str) -> Option<u32> {
+        let n = self.to_number(map.get(name)?).ok()?;
+        if !n.is_finite() || n < 0.0 {
+            return None;
+        }
+        Some((n as u32).min(20))
+    }
+
+    fn intl_component(&self, map: &BTreeMap<String, Value>, name: &str) -> Option<String> {
+        let s = self.intl_opt_str(map, name)?;
+        if s == "numeric" || s == "2-digit" {
+            Some(s)
+        } else {
+            None
+        }
+    }
+
+    /// ユーザー opts を IntlConfig へ反映する (未知プロパティは無視)。
+    fn intl_apply_options(
+        &mut self,
+        kind: IntlKind,
+        opts: &Value,
+        cfg: &mut IntlConfig,
+    ) -> Result<(), String> {
+        let map = match self.heap.get_obj(opts) {
+            Some(m) => m.clone(),
+            None => return Ok(()),
+        };
+        match kind {
+            IntlKind::NumberFormat => {
+                if let Some(s) = self.intl_opt_str(&map, "style") {
+                    if matches!(s.as_str(), "decimal" | "percent" | "currency") {
+                        cfg.style = s;
+                    }
+                }
+                if let Some(c) = self.intl_opt_str(&map, "currency") {
+                    cfg.currency = Some(c);
+                }
+                if let Some(n) = self.intl_opt_u32(&map, "minimumFractionDigits") {
+                    cfg.min_fraction = n;
+                }
+                if let Some(n) = self.intl_opt_u32(&map, "maximumFractionDigits") {
+                    cfg.max_fraction = n;
+                    cfg.max_fraction_explicit = true;
+                }
+                if let Some(b) = self.intl_opt_bool(&map, "useGrouping") {
+                    cfg.use_grouping = b;
+                }
+            }
+            IntlKind::DateTimeFormat => {
+                for name in ["year", "month", "day", "hour", "minute", "second"] {
+                    if let Some(v) = self.intl_component(&map, name) {
+                        match name {
+                            "year" => cfg.year = Some(v),
+                            "month" => cfg.month = Some(v),
+                            "day" => cfg.day = Some(v),
+                            "hour" => cfg.hour = Some(v),
+                            "minute" => cfg.minute = Some(v),
+                            "second" => cfg.second = Some(v),
+                            _ => {}
+                        }
+                    }
+                }
+                if let Some(b) = self.intl_opt_bool(&map, "hour12") {
+                    cfg.hour12 = b;
+                }
+            }
+            IntlKind::Collator => {
+                if let Some(s) = self.intl_opt_str(&map, "sensitivity") {
+                    if matches!(s.as_str(), "base" | "accent" | "case" | "variant") {
+                        cfg.sensitivity = s;
+                    }
+                }
+                if let Some(s) = self.intl_opt_str(&map, "caseFirst") {
+                    if matches!(s.as_str(), "upper" | "lower" | "default") {
+                        cfg.case_first = s;
+                    }
+                }
+                if let Some(b) = self.intl_opt_bool(&map, "numeric") {
+                    cfg.numeric = b;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn intl_make_instance(&mut self, kind: IntlKind, args: &[Value]) -> Result<Value, String> {
+        let locale = self.intl_parse_locale(args.first())?;
+        let opts = args.get(1).cloned().unwrap_or(Value::Undefined);
+        let mut cfg = IntlConfig::new(kind);
+        cfg.locale = locale;
+        self.intl_apply_options(kind, &opts, &mut cfg)?;
+        if kind == IntlKind::NumberFormat {
+            cfg.finalize_number_format();
+        }
+        let mut fields = BTreeMap::new();
+        match kind {
+            IntlKind::NumberFormat => {
+                fields.insert("format".to_string(), Value::Builtin(Builtin::IntlNumberFormatFormat));
+                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlNumberFormatResolvedOptions));
+            }
+            IntlKind::DateTimeFormat => {
+                fields.insert("format".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatFormat));
+                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatResolvedOptions));
+            }
+            IntlKind::Collator => {
+                fields.insert("compare".to_string(), Value::Builtin(Builtin::IntlCollatorCompare));
+                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlCollatorResolvedOptions));
+            }
+        }
+        let obj = self.heap.alloc_obj(fields);
+        self.intl_configs.insert(heap_idx(&obj), cfg);
+        Ok(obj)
+    }
+
+    fn intl_resolved_options(&mut self, cfg: &IntlConfig) -> Value {
+        let mut m = BTreeMap::new();
+        m.insert("locale".to_string(), Value::StrHost(cfg.locale.clone()));
+        match cfg.kind {
+            IntlKind::NumberFormat => {
+                m.insert("style".to_string(), Value::StrHost(cfg.style.clone()));
+                if cfg.style == "currency" {
+                    m.insert("currency".to_string(), Value::StrHost(cfg.currency.clone().unwrap_or_else(|| "USD".to_string())));
+                }
+                m.insert("minimumFractionDigits".to_string(), Value::Number(cfg.min_fraction as f64));
+                m.insert("maximumFractionDigits".to_string(), Value::Number(cfg.max_fraction as f64));
+                m.insert("useGrouping".to_string(), Value::Bool(cfg.use_grouping));
+                m.insert("numberingSystem".to_string(), Value::StrHost("latn".to_string()));
+            }
+            IntlKind::DateTimeFormat => {
+                let (y, mo, d, h, mi, sec) = if !cfg.has_date_components() && !cfg.has_time_components() {
+                    (Some("numeric"), Some("numeric"), Some("numeric"), None, None, None)
+                } else {
+                    (cfg.year.as_deref(), cfg.month.as_deref(), cfg.day.as_deref(),
+                     cfg.hour.as_deref(), cfg.minute.as_deref(), cfg.second.as_deref())
+                };
+                for (name, val) in [
+                    ("year", y), ("month", mo), ("day", d),
+                    ("hour", h), ("minute", mi), ("second", sec),
+                ] {
+                    if let Some(v) = val {
+                        m.insert(name.to_string(), Value::StrHost(v.to_string()));
+                    }
+                }
+                m.insert("hour12".to_string(), Value::Bool(cfg.hour12));
+            }
+            IntlKind::Collator => {
+                m.insert("sensitivity".to_string(), Value::StrHost(cfg.sensitivity.clone()));
+                m.insert("numeric".to_string(), Value::Bool(cfg.numeric));
+                m.insert("caseFirst".to_string(), Value::StrHost(cfg.case_first.clone()));
+                m.insert("ignorePunctuation".to_string(), Value::Bool(false));
+            }
+        }
+        self.heap.alloc_obj(m)
+    }
+
+    fn intl_supported_locales_of(&mut self, args: &[Value]) -> Result<Value, String> {
+        let v = args.first().cloned().unwrap_or(Value::Undefined);
+        let items = if matches!(v, Value::Arr(_)) {
+            self.heap.as_array(&v).unwrap_or_default()
+        } else {
+            vec![v]
+        };
+        let mut out = Vec::new();
+        for item in items {
+            let s = self.to_js_string(&item)?;
+            if let Ok(canon) = crate::intl::canonicalize_locale(&s) {
+                out.push(Value::StrHost(canon));
+            }
+        }
+        Ok(self.heap.alloc_arr(out))
+    }
+
+    /// Intl インスタンスメソッドのディスパッチ (`call_method` から呼ぶ)。
+    fn intl_method(
+        &mut self,
+        b: Builtin,
+        recv: &Value,
+        args: &[Value],
+    ) -> Result<Option<Value>, String> {
+        if !matches!(
+            b,
+            Builtin::IntlNumberFormatFormat
+                | Builtin::IntlNumberFormatResolvedOptions
+                | Builtin::IntlDateTimeFormatFormat
+                | Builtin::IntlDateTimeFormatResolvedOptions
+                | Builtin::IntlCollatorCompare
+                | Builtin::IntlCollatorResolvedOptions
+        ) {
+            return Ok(None);
+        }
+        let cfg = match self.intl_configs.get(&heap_idx(recv)).cloned() {
+            Some(c) => c,
+            None => return Ok(Some(Value::Undefined)),
+        };
+        let v = match b {
+            Builtin::IntlNumberFormatFormat => {
+                let n = self.to_number(args.first().unwrap_or(&Value::Undefined))?;
+                Value::StrHost(crate::intl::format_number(&cfg, n))
+            }
+            Builtin::IntlDateTimeFormatFormat => {
+                let ms = match args.first() {
+                    Some(Value::Number(n)) => *n,
+                    Some(v @ Value::Str(_)) | Some(v @ Value::StrHost(_)) => {
+                        crate::intl::parse_iso_date(&self.to_js_string(v)?).unwrap_or(f64::NAN)
+                    }
+                    Some(v) => self.to_number(v)?,
+                    None => std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis() as f64)
+                        .unwrap_or(0.0),
+                };
+                Value::StrHost(crate::intl::format_date(&cfg, ms))
+            }
+            Builtin::IntlCollatorCompare => {
+                let a = self.to_js_string(args.first().unwrap_or(&Value::Undefined))?;
+                let bb = self.to_js_string(args.get(1).unwrap_or(&Value::Undefined))?;
+                Value::Number(crate::intl::compare_strings(&cfg, &a, &bb) as f64)
+            }
+            Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorResolvedOptions => self.intl_resolved_options(&cfg),
+            _ => Value::Undefined,
+        };
+        Ok(Some(v))
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -8245,6 +8569,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.stack.push(v);
             return Ok(true);
         }
+        if let Some(v) = self.intl_builtin(b, &args)? {
+            if self.exception.is_some() {
+                return Ok(false);
+            }
+            self.stack.push(v);
+            return Ok(true);
+        }
         let host_args: Vec<Value> = args.iter().map(|v| self.to_host_value(v)).collect();
         let ret = self.host.call(b.module(), b.operation(), &host_args);
         self.stack.push(ret);
@@ -12188,6 +12519,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
 
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         if let Some(v) = self.typed_array_method(b, &recv, args)? {
+            return Ok(v);
+        }
+        if let Some(v) = self.intl_method(b, &recv, args)? {
             return Ok(v);
         }
         match b {
@@ -16992,6 +17326,72 @@ mod tests {
         vm.run_source("console.log('a=' + 1); console.log(1 + 'b'); console.log('x' + 'y'); console.log(1 + 2);")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["a=1", "1b", "xy", "3"]);
+    }
+
+    #[test]
+    fn intl_number_format_subset() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const nf = new Intl.NumberFormat('en-US');",
+            "console.log(nf.format(1234.5678));",
+            "console.log(nf.format(-1234.5));",
+            "console.log(nf.format(NaN));",
+            "const p = new Intl.NumberFormat('en-US', {style:'percent', maximumFractionDigits:1});",
+            "console.log(p.format(0.125));",
+            "const c = new Intl.NumberFormat('ja-JP', {style:'currency', currency:'JPY', minimumFractionDigits:0, maximumFractionDigits:0});",
+            "console.log(c.format(1234));",
+            "console.log(c.resolvedOptions().locale, c.resolvedOptions().currency);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["1,234.568", "-1,234.5", "NaN", "12.5%", "JPY 1,234", "ja-JP JPY"]
+        );
+    }
+
+    #[test]
+    fn intl_date_time_format_subset() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const d = new Intl.DateTimeFormat('en-US');",
+            "console.log(d.format('2024-02-29T12:34:56Z'));",
+            "const d2 = new Intl.DateTimeFormat('en-US', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'});",
+            "console.log(d2.format('2024-02-29T12:34:56Z'));",
+            "const d3 = new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit', hour12:true});",
+            "console.log(d3.format(0));",
+            "console.log(d2.resolvedOptions().month, d2.resolvedOptions().hour12);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["2024-2-29", "2024-02-29, 12:34:56", "12:00 AM", "2-digit false"]
+        );
+    }
+
+    #[test]
+    fn intl_collator_subset() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const c = new Intl.Collator('en', {sensitivity:'base'});",
+            "console.log(c.compare('a', 'A'), c.compare('b', 'a'));",
+            "const n = new Intl.Collator('en', {numeric:true});",
+            "console.log(n.compare('item2', 'item10'));",
+            "console.log(n.resolvedOptions().numeric, n.resolvedOptions().sensitivity);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["0 1", "-1", "true variant"]);
+    }
+
+    #[test]
+    fn intl_supported_locales_and_bad_locale() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "console.log(Intl.NumberFormat.supportedLocalesOf(['en-US', '!!', 'ja-jp']).join(','));",
+            "try { new Intl.NumberFormat('!!'); } catch (e) { console.log(e.name); }",
+            "console.log(typeof Intl, typeof Intl.NumberFormat, typeof Intl.NumberFormat.prototype.format);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["en-US,ja-JP", "RangeError", "object object function"]);
     }
 
     #[test]

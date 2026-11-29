@@ -985,3 +985,14 @@
 | 2026/11/29/(utc+9)/18/55/32 | aoi | rename hikari(v1) -> aoi(v1) after detecting name collision; append-only corrections | ok |
 | 2026/11/29/(u午c+9)/18/56/20 | aoi | git commit e04ca9c7 (globalThis backing; 7 files, +270/-1); post-commit hook fork warnings benign | ok |
 | 2026/11/29/(u午c+9)/18/56/20 | aoi | cargo test full on branch globalthis-writes: 336+9+3+11+13+1+5+9+33+18+30+10+7+0 = 485 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hiou | git worktree add -b intl from fix/function-hoisting (post-checkout hook fork errors, worktree verified OK) | ok |
+| 2026/11/29/(utc+9)/18/26/00 | hiou | write agents/list/hiou.md + agentslist.md append | ok |
+| 2026/11/29/(utc+9)/18/30/00 | hiou | write src/intl.rs (pure Intl helpers + 4 unit tests) | ok |
+| 2026/11/29/(utc+9)/18/32/00 | hiou | edit lib.rs / gc.rs / vm.rs: Builtins, Intl global, dispatch, VM glue | ok |
+| 2026/11/29/(utc+9)/18/36/00 | hiou | cargo test (D: target) failed: disk full (os error 112), code unaffected | blocked |
+| 2026/11/29/(utc+9)/18/40/00 | hiou | switched CARGO_TARGET_DIR to F:/opencode-intl-target; cargo test 334 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/19/05/00 | hiou | vm.rs truncated to 0 bytes by failed edit under disk-full; reported in agents-log.md | incident |
+| 2026/11/29/(utc+9)/19/08/00 | hiou | git checkout -- vm.rs + reapply all edits (import/field/init/intl builtins/dispatch/glue/4 tests) | recovered |
+| 2026/11/29/(utc+9)/19/15/00 | hiou | fix format_date hour12 + requested-only time components; cargo test EXIT=0, 338 lib tests + all suites green | ok |
+| 2026/11/29/(utc+9)/19/20/00 | hiou | write dev/bang-runtime/INTL.md (supported subset / limitations) | ok |
+| 2026/11/29/(utc+9)/19/25/00 | hiou | git add (own files only) + git commit Intl minimal subset | ok |

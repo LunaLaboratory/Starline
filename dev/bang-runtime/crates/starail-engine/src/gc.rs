@@ -359,6 +359,27 @@ pub enum Builtin {
     AtomicsNotify,
     /// `Atomics.waitAsync` (非同期待機)。同期結果オブジェクトのみを返す。
     AtomicsWaitAsync,
+    // ---- Intl (最小サブセット / ICU 非依存、Rust 側で完結) ----
+    /// `new Intl.NumberFormat(locales, options)`。
+    IntlNumberFormatCtor,
+    /// `Intl.NumberFormat.prototype.format(value)`。
+    IntlNumberFormatFormat,
+    /// `Intl.NumberFormat.prototype.resolvedOptions()`。
+    IntlNumberFormatResolvedOptions,
+    /// `new Intl.DateTimeFormat(locales, options)`。
+    IntlDateTimeFormatCtor,
+    /// `Intl.DateTimeFormat.prototype.format(date)`。
+    IntlDateTimeFormatFormat,
+    /// `Intl.DateTimeFormat.prototype.resolvedOptions()`。
+    IntlDateTimeFormatResolvedOptions,
+    /// `new Intl.Collator(locales, options)`。
+    IntlCollatorCtor,
+    /// `Intl.Collator.prototype.compare(a, b)`。
+    IntlCollatorCompare,
+    /// `Intl.Collator.prototype.resolvedOptions()`。
+    IntlCollatorResolvedOptions,
+    /// `Intl.{NumberFormat,DateTimeFormat,Collator}.supportedLocalesOf(list)`。
+    IntlSupportedLocalesOf,
 }
 
 impl Builtin {
@@ -366,7 +387,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
     }
 
     pub fn module(&self) -> &'static str {
@@ -525,6 +546,16 @@ impl Builtin {
             | Builtin::AtomicsWait
             | Builtin::AtomicsNotify
             | Builtin::AtomicsWaitAsync => "Atomics",
+            Builtin::IntlNumberFormatCtor
+            | Builtin::IntlNumberFormatFormat
+            | Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatCtor
+            | Builtin::IntlDateTimeFormatFormat
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorCtor
+            | Builtin::IntlCollatorCompare
+            | Builtin::IntlCollatorResolvedOptions
+            | Builtin::IntlSupportedLocalesOf => "intl",
             _ => "math",
         }
     }
@@ -707,6 +738,15 @@ impl Builtin {
             Builtin::AtomicsWait => "wait",
             Builtin::AtomicsNotify => "notify",
             Builtin::AtomicsWaitAsync => "waitAsync",
+            Builtin::IntlNumberFormatCtor => "NumberFormat",
+            Builtin::IntlNumberFormatFormat | Builtin::IntlDateTimeFormatFormat => "format",
+            Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlCollatorResolvedOptions => "resolvedOptions",
+            Builtin::IntlDateTimeFormatCtor => "DateTimeFormat",
+            Builtin::IntlCollatorCtor => "Collator",
+            Builtin::IntlCollatorCompare => "compare",
+            Builtin::IntlSupportedLocalesOf => "supportedLocalesOf",
             _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",

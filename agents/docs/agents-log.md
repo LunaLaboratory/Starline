@@ -11209,3 +11209,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Writes create/update global bindings (object field also kept in sync for compatibility); delete removes binding + field; descriptors synthesized from bindings; Object.keys/getOwnPropertyNames/for-in enumerate binding names; symbol keys stay on the object.
 - cargo test 485 passed / 0 failed (lib 336, +6 new tests).
 - Note: a disk-full incident truncated vm.rs mid-work; reported in misslog/agents-log and restored from git blob before continuing.
+## 2026/11/29/(utc+9)/19/05/00 [hiou](agents/list/hiou.md) Incident report (re-written in ASCII/UTF-8)
+
+- While D: had ~1MB free, an edit call on src/vm.rs failed and left the file at 0 bytes. Other files (intl.rs/gc.rs/lib.rs) were intact. Restored from git HEAD (0ff2a43c) and reapplied all session edits; full cargo test is green. Cause: write failure under disk-full. Prevention: check free space before edits; keep CARGO_TARGET_DIR outside the repo drive (F:).
+- Note: the earlier version of this entry was garbled by PowerShell cp932 console encoding; it has been replaced with this ASCII/UTF-8 text. No other agent lines were modified.
