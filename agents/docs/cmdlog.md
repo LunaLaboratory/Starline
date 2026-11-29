@@ -1539,3 +1539,5 @@
 - [2026/11/30/(utc+9)/05/36/13] [amane](agents/list/amane.md) crash30-11 interim: 修正後 builtin_prototype_exposure build/test は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/36/38] [amane](agents/list/amane.md) crash30-09 interim: targeted BigInt/TA/Atomics 全 green (9+5+12+11+8+16=61)、full suite は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/37/18] [amane](agents/list/amane.md) crash30-14 interim: 新規/変更ファイルの encoding check pass、symbol test は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/05/41/09] [amane](agents/list/amane.md) crash30-17 現状 compile blocker: E0308 3件 (promise_builtin this x2 / make_iter_state input x1) -> 凍結継続、指示待ち
+- [2026/11/30/(utc+9)/05/41/09] [amane](agents/list/amane.md) crash30-03 interim: vm.rs は staged merge result と一致、両 descriptor check 保持、--no-fail-fast targeted rerun 待ち -> OK

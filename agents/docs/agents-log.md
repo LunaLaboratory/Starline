@@ -3143,3 +3143,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/37/18 [amane](agents/list/amane.md) crash30-14 encoding 検証完了
 
 - crash30-14 の新規/変更ファイルは UTF-8/BOM 検査を通過。agents-log の既存置換文字は過去エントリのため append-only 規約に従い未変更。symbol focused test は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/41/09 [amane](agents/list/amane.md) crash30-17 現状ツリー compile 不能
+
+- hy4-flash-free 側 crash30-17 の queued focused test が共有 slot 後に実行され、現状 worktree は E0308 3件で compile failed。vm.rs:10860 と 13727 の promise_builtin は this を &Value にする必要があり、vm.rs:12871 の make_iter_state は input を &Value にする必要がある。
+- 両 session とも停止中、HEAD は f986fe23、commit/reset/rollback なし。親は source に触れず凍結を継続し、単一 owner 決定と検証/commit の指示を待つ。
+
+## 2026/11/30/(utc+9)/05/41/09 [amane](agents/list/amane.md) crash30-03 targeted rerun 待機
+
+- crash30-03 は vm.rs が staged merge result と一致し、object/proxy 両方の descriptor check が保持されている。--no-fail-fast の targeted rerun は共通 cargo slot で実行待ち。
