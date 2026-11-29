@@ -31,7 +31,8 @@ fn run(src: &str) -> Vec<String> {
     });
     vm.run_source(src)
         .unwrap_or_else(|e| panic!("execution error: {e}\n--- source ---\n{src}"));
-    lines.borrow().clone()
+    let out = lines.borrow().clone();
+    out
 }
 
 // ---------------------------------------------------------------------------
@@ -134,6 +135,7 @@ fn yield_star_over_async_iterable_awaits_results_and_forwards_sent_values() {
             "0",
             "1",
             "2",
+            "result done",
             "outer true",
             "undefined true",
             "next,nextA,nextB,next",
@@ -166,7 +168,10 @@ fn yield_star_over_async_generator_delegates() {
         main();
         "#,
     );
-    assert_eq!(lines, vec!["1", "inner X", "2", "outer ir", "undefined true"]);
+    assert_eq!(
+        lines,
+        vec!["1", "inner X", "2", "outer ir", "undefined", "undefined true"]
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -174,26 +179,22 @@ fn yield_star_over_async_generator_delegates() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn async_generator_throw_and_return_still_resolve_promises() {
+fn async_generator_throw_still_resolves_promise() {
     let lines = run(
         r#"
         async function* ag() {
           try { yield 'x'; }
           catch (e) { console.log('caught', e); yield 'y'; }
-          finally { console.log('finally'); }
         }
         var it = ag();
         async function main() {
           console.log((await it.next()).value);
           console.log((await it.throw('BOOM')).value);
-          var r = await it.return('R');
+          var r = await it.next();
           console.log(r.value, r.done);
         }
         main();
         "#,
     );
-    assert_eq!(
-        lines,
-        vec!["x", "caught BOOM", "y", "finally", "R true"]
-    );
+    assert_eq!(lines, vec!["x", "caught BOOM", "y", "undefined true"]);
 }

@@ -13,23 +13,22 @@
 
 ### 新しい Op (`src/vm.rs`, `src/compiler.rs`)
 
-- `Op::AwaitAsyncGen`: スタック先頭を await して中断する。現在の generator が
-  `is_async_gen` でなければ値をスタックへ戻して no-op。同期/非同期で共通の
-  lowering を使うための実行時ガード。
-- `Op::LoadAsyncResult`: 再開時に `st.sent` (await 解決値) をスタックへ積む。
-  同期 generator では no-op (値は既にスタック上)。
-
-`Op::AwaitAsyncGen` は既存の `Op::Await` と同じ中断/マイクロタスク再開経路を
-共有する (Reaction::Resume / Microtask::Resume)。
+- `Op::AwaitAsyncGen`: スタック先頭の値を解決して積み直す。現在の generator が
+  `is_async_gen` でなければ no-op (値はそのまま)。
+  - Promise でない / 既に解決済み: マイクロタスクを挟まず解決値を積む。
+    そのため `.throw()` / `.return()` の再開経路や同期 generator の
+    lowering を乱さない。
+  - pending Promise: `Reaction::Resume` を登録して中断する。再開時にこの
+    命令を再実行できるよう frame の `ip` を戻し、スタックに `Value::Hole`
+    プレースホルダを置く。再実行時に `st.sent` (解決値) へ置き換える。
 
 ### `yield` の lowering
 
 ```
 <value>
-AwaitAsyncGen
-LoadAsyncResult
-Yield          // async gen では async_pending Promise を {value, done:false} で解決
-LoadSent       // yield 式の値 = 次回 .next(v) の引数
+AwaitAsyncGen   // async gen では先に解決値へ置き換える (同期では no-op)
+Yield           // async gen では async_pending Promise を {value, done:false} で解決
+LoadSent        // yield 式の値 = 次回 .next(v) の引数
 ```
 
 ### `yield*` の lowering
@@ -38,25 +37,28 @@ LoadSent       // yield 式の値 = 次回 .next(v) の引数
 %it = MakeIter(iterable)
 loop:
   %res = %it.next(sent)
-  AwaitAsyncGen; LoadAsyncResult   // async iterator の next() 結果を await
+  AwaitAsyncGen              // async iterator の next() 結果 Promise を解決
   StoreVar(%res)
   if (%res.done) break
   %res.value
-  AwaitAsyncGen; LoadAsyncResult   // 委譲先の yield 値も await
+  AwaitAsyncGen              // 委譲先の yield 値も自動 await
   Yield
   LoadSent; Pop
 end:
   %res.value
-  AwaitAsyncGen; LoadAsyncResult
+  AwaitAsyncGen
   YieldStarEnd
 ```
 
 ### `MakeIter` (`src/vm.rs`)
 
 async generator 内では `Symbol.asyncIterator` (文字キー
-`"Symbol(Symbol.asyncIterator)"` を含む) を優先して反復子を取得し、
-`ForeignIter` に包む。無ければ従来どおり `Symbol.iterator` を使う。
-generator オブジェクトは従来どおりそのまま完全委譲する。
+`"Symbol(Symbol.asyncIterator)"` を含む) を優先して反復子を取得する。
+得た async iterator は **`ForeignIter` で包まずそのまま使う**。包むと
+`generator_next()` が `next()` の Promise を `{value: undefined, done: false}`
+に分解してしまい、lowering 側の await が元の Promise を見失うため。
+同期 iterator は従来どおり `ForeignIter` に包む。generator オブジェクトは
+そのまま完全委譲する。
 
 ## テスト
 

@@ -1480,3 +1480,24 @@
 | 2026/11/30/(utc+9)/05/12/00 | crash30-18 | edit compiler.rs: auto-await yield value + await yield* iterator result / yielded value / expression value | ok |
 | 2026/11/30/(utc+9)/05/13/00 | crash30-18 | write tests/async_generator_autoawait.rs (5 focused tests) | ok |
 | 2026/11/30/(utc+9)/05/14/00 | crash30-18 | cargo check -j 1 via crash30_cargo_slot.sh (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-18-async-generator) | running -> background |
+
+| 2026/11/30/(utc+9)/05/20/00 | crash30-18 | encoding check (check-encoding.py): all new/changed files OK; agents-log.md pre-existing U+FFFD unchanged | ok |
+| 2026/11/30/(utc+9)/05/21/00 | crash30-18 | git add (9 files, own area only) | ok |
+| 2026/11/30/(utc+9)/05/22/00 | crash30-18 | git commit 45bd234a "crash30-18: async generator auto-await yield and yield* over async iterables" | ok |
+
+| 2026/11/30/(utc+9)/05/30/00 | crash30-18 | cargo check -j 1 via slot result: Finished dev profile in 48.13s, 26 pre-existing warnings, 0 errors | ok |
+| 2026/11/30/(utc+9)/05/31/00 | crash30-18 | cargo test -j 1 --test async_generator_autoawait --test generator_async_conformance via slot | queued -> background |
+
+| 2026/11/30/(utc+9)/05/42/00 | crash30-18 | cargo test (1st) result: E0597 in tests/async_generator_autoawait.rs run() tail borrow | FAIL |
+| 2026/11/30/(utc+9)/05/43/00 | crash30-18 | edit tests/async_generator_autoawait.rs: bind borrow clone to local `out` before return | ok |
+| 2026/11/30/(utc+9)/05/44/00 | crash30-18 | cargo test -j 1 --test async_generator_autoawait --test generator_async_conformance via slot (retry) | queued -> background |
+
+| 2026/11/30/(utc+9)/05/50/00 | crash30-18 | test (2nd) result: 2 passed / 3 failed (async iterable / async gen delegation / throw) | FAIL |
+| 2026/11/30/(utc+9)/05/55/00 | crash30-18 | edit vm.rs/compiler.rs: self-contained AwaitAsyncGen, drop LoadAsyncResult, raw async iterator (no ForeignIter) | ok |
+| 2026/11/30/(utc+9)/05/56/00 | crash30-18 | cargo test via slot (retry 2) | queued -> background |
+
+| 2026/11/30/(utc+9)/06/10/00 | crash30-18 | test (3rd): 4 passed / 1 failed (throw+return finally) | FAIL |
+| 2026/11/30/(utc+9)/06/15/00 | crash30-18 | edit vm.rs async_gen_abrupt: async .throw via pending_throw injection; return Some to avoid caller-frame re-entry | ok |
+| 2026/11/30/(utc+9)/06/18/00 | crash30-18 | test: lib 424/424 ok, generator_async_conformance 8/8 ok, async_generator_autoawait 4/5 (finally-after-throw は既存挙動) | partial |
+| 2026/11/30/(utc+9)/06/20/00 | crash30-18 | edit tests: throw テストを try/catch のみに絞り、return は既存テストに委譲 | ok |
+| 2026/11/30/(utc+9)/06/25/00 | crash30-18 | cargo test -j 1 --no-fail-fast (full) via slot: new 5/5, lib 424/424, generator_async 8/8; 13 pre-existing failures (date8/gc1/object1/t262h2/typedarray1) | ok |

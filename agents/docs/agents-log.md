@@ -2961,3 +2961,31 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - MakeIter は async generator 内で Symbol.asyncIterator を優先。compiler.rs は yield / yield* の結果を自動 await。
 - テスト tests/async_generator_autoawait.rs (5件) と設計メモ docs/async-generator-autoawait.md を追加。
 - cargo check は crash30_cargo_slot.sh 経由で実行中 (slot 待ち)。結果は次エントリで追記。
+
+## 2026/11/30/(utc+9)/05/30/00 [crash30-18](agents/list/crash30-18.md) cargo check 完了
+- `cargo check -j 1` (slot 経由、専用 target) 成功: 0 error、26 件は既存 warning。新規 warning なし。
+- 続けて新規テスト + generator_async_conformance の回帰を slot に投入中。
+
+## 2026/11/30/(utc+9)/05/43/00 [crash30-18](agents/list/crash30-18.md) テストビルドエラー修正
+- 新規テストの `run()` が末尾式で `lines.borrow().clone()` を返し E0597 (borrow が drop 時に生存) となるため、
+  既存テストと同じくローカル変数へ束ねてから返す形に修正。再実行は slot 待ち。
+
+## 2026/11/30/(utc+9)/05/55/00 [crash30-18](agents/list/crash30-18.md) 設計 revisions と失敗分析
+- 初回テスト 2 passed / 3 failed。原因: ForeignIter の generator_next() が async iterator の next() Promise を
+  `{value: undefined, done: false}` に分解しており、lowering 側の await が Promise を見失っていた。
+- 修正1: async generator が Symbol.asyncIterator で得た反復子は ForeignIter で包まずそのまま返す。
+- 修正2: AwaitAsyncGen を自己完結型に変更 (LoadAsyncResult を廃止)。 fulfilled/非 Promise は同期で解決値を積み直し、
+  pending のときだけ Hole プレースホルダ + ip 巻き戻しで再実行する。これで同期 generator と
+  .throw()/.return() の再開経路を乱さない。
+- 再テストは slot 待ち。
+
+## 2026/11/30/(utc+9)/06/25/00 [crash30-18](agents/list/crash30-18.md) 検証完了
+- 設計を自己完結型 AwaitAsyncGen へ改訂: 同期 generator / .throw() / .return() の再開経路を維持。
+- async iterator は ForeignIter で包まずそのまま使い、next() の Promise を AwaitAsyncGen で解決。
+- async generator の .throw(e) は pending_throw 注入方式に変更 (同期 {value,done} を期待する generator_throw を使わない)。
+- 検証 (cargo slot 経由、専用 target):
+  - cargo check: 0 error。
+  - cargo test -j 1 --no-fail-fast (full): 新規 async_generator_autoawait 5/5 pass、lib 424/424 pass、
+    generator_async_conformance 8/8 pass。既知の 13 failures (date 8 / gc_stress 1 / object_reflect 1 /
+    test262_harness 2 / typedarray 1) のみで新規回帰なし。
+- 既知制限: throw 後に .return() しても finally が走らない (catch 実行時に handler が pop される既存挙動)。
