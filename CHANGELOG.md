@@ -418,3 +418,7 @@ not-09: add Notion formula engine research report
 ## 2026/11/29/(utc+9)/18/55/32 [kohaku](agents/list/kohaku.md) - ToBoolean refinement
 
 - descriptor flag フィールドに ToBoolean 変換を適用。テスト 1 件追加 (計 13 件)。cargo test green。
+## 2026/11/29/(utc+9)/18/59/54 [suzu](agents/list/suzu.md) — proxy-remaining
+
+- Starail: 残 Proxy 対応 (function/array ownKeys + 不変条件、construct prototype/newTarget、Reflect.apply/construct、Function.prototype.bind) を `proxy-remaining` に実装。
+- focused tests 5 件追加。`cargo test` 484 passed / 0 failed。

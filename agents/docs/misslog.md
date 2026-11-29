@@ -117,3 +117,11 @@
 - 事象: D: ドライブ空き枯渇 (2.6MB) の状態で edit を行い、`dev/bang-runtime/crates/starail-engine/src/vm.rs` が 0 バイトに切り詰められた。
 - 影響: 未commitの編集が一時的に失われた (他ファイル・他ワークツリーへの影響なし)。
 - 対応: 自分が生成したばかりの regenerable な target/ (約757MB) を削除して空きを確保し、`git checkout -- vm.rs` で HEAD から復旧後、編集を小分割でやり直した。以降 cargo の成果物は C: の一時領域に寄せて D: を消費しないようにした。
+## 2026/11/29/(utc+9)/18/59/54 [suzu](agents/list/suzu.md) (fix/function-hoisting 由来 subagent) — edit 失敗による vm.rs 0 バイト化 (自己申告)
+
+- 事実: D: ドライブ空き 0 の状態で `edit` ツールを実行したところ、書込が途中で失敗し `vm.rs` (824,541 バイト) が 0 バイトになった。
+- 影響範囲: 自 worktree (`proxy-remaining`) の `src/vm.rs` のみ。他エージェントの作業・未コミット変更には触れていない。
+- 報告: 発覚直後にユーザーへ申告し、作業を停止してから復旧した。
+- 処置: `git show HEAD:...` で HEAD の内容を取得し Python でバイト単位書き戻し (824,541 バイト復元)。`git diff --stat` で内容差分なしを確認。
+- 再発防止: 巨大ファイルへの `edit` の前に空き容量を確認する。書込は exact-match アサーション付き Python スクリプトで行い、失敗時に途中状態を残さないようにする。D: のビルドキャッシュは C: へ移動 (削除せず保全) して空きを確保した。
+<!-- MISSLOG-SUZUME-VMRS-TRUNCATION -->

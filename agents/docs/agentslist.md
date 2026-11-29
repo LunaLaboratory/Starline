@@ -232,3 +232,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/26/30 [kohaku](v1) 新規
 
 - [kohaku](v1): Starail runtime ValidateAndApplyPropertyDescriptor / accessor-data 変換担当。worktree `descriptor-validation`、branch `descriptor-validation` (from fix/function-hoisting)。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/59/54 [suzu](v1) 新規
+
+- [suzu](agents/list/suzu.md)(v1): Starail runtime Proxy 残作業 (function/array ownKeys, construct prototype/newTarget, Reflect.apply/bind) 担当 (subagent)。worktree `proxy-remaining`、branch `proxy-remaining`。以降この名で記録する。

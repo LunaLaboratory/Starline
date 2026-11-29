@@ -1529,6 +1529,8 @@ impl<H: Host> Vm<H> {
         reflect_obj.insert("setPrototypeOf".to_string(), Value::Builtin(Builtin::ReflectSetPrototypeOf));
         reflect_obj.insert("isExtensible".to_string(), Value::Builtin(Builtin::ReflectIsExtensible));
         reflect_obj.insert("preventExtensions".to_string(), Value::Builtin(Builtin::ReflectPreventExtensions));
+        reflect_obj.insert("apply".to_string(), Value::Builtin(Builtin::ReflectApply));
+        reflect_obj.insert("construct".to_string(), Value::Builtin(Builtin::ReflectConstruct));
         let reflect_obj = self.heap.alloc_obj(reflect_obj);
         self.globals.borrow_mut().bindings.insert("Reflect".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(reflect_obj), mutable: true });
         // Proxy: 呼出/構築どちらでも使える組込み (追加のヒープオブジェクトは作らない)。
@@ -4709,6 +4711,15 @@ impl<H: Host> Vm<H> {
         matches!(v, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_))
     }
 
+    /// Reflect.apply / bind が受け付ける呼出可能値。
+    fn is_callable_value(&self, v: &Value) -> bool {
+        match v {
+            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) | Value::Proxy(_) => true,
+            Value::Obj(i) => self.heap.get_obj(v).map(|m| m.contains_key("__call")).unwrap_or(false),
+            _ => false,
+        }
+    }
+
     fn obj_idx(&self, v: &Value) -> Option<u32> {
         match v {
             Value::Obj(i) | Value::Arr(i) | Value::Func(i) | Value::Proxy(i) => Some(*i),
@@ -4737,7 +4748,61 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// Function / Array の組込み own data property: (value, writable, enumerable, configurable)。
+    /// 不変条件チェックと ownKeys / descriptor で共通して使う。
+    fn builtin_own_data(&self, target: &Value, key: &Value) -> Option<(Value, bool, bool, bool)> {
+        let k = match key {
+            Value::Symbol(_) => return None,
+            _ => self.to_js_string(key).ok()?,
+        };
+        match target {
+            Value::Func(i) => match k.as_str() {
+                "length" => Some((
+                    Value::Number(
+                        self.heap.get_func(target).map(|f| f.params.len()).unwrap_or(0) as f64,
+                    ),
+                    false, false, false,
+                )),
+                "name" => Some((
+                    Value::StrHost(
+                        self.heap.get_func(target).map(|f| f.name.clone()).unwrap_or_default(),
+                    ),
+                    false, false, false,
+                )),
+                "prototype" => {
+                    let arrow = self.heap.get_func(target).map(|f| f.is_arrow).unwrap_or(false);
+                    if arrow {
+                        None
+                    } else {
+                        Some((
+                            self.fn_protos.get(i).cloned().unwrap_or(Value::Undefined),
+                            true, false, false,
+                        ))
+                    }
+                }
+                _ => None,
+            },
+            Value::Arr(_) => {
+                if k == "length" {
+                    Some((
+                        Value::Number(self.heap.as_array(target).map(|a| a.len()).unwrap_or(0) as f64),
+                        true, false, false,
+                    ))
+                } else {
+                    k.parse::<usize>()
+                        .ok()
+                        .and_then(|idx| self.heap.as_array(target).and_then(|a| a.get(idx).cloned()))
+                        .map(|v| (v, true, true, true))
+                }
+            }
+            _ => None,
+        }
+    }
+
     fn raw_has_own(&self, target: &Value, key: &Value) -> bool {
+        if self.builtin_own_data(target, key).is_some() {
+            return true;
+        }
         match key {
             Value::Symbol(s) => match target {
                 Value::Obj(i) => {
@@ -4890,6 +4955,12 @@ impl<H: Host> Vm<H> {
         }
     }
     fn raw_has_nonconfigurable(&self, target: &Value, key: &Value) -> bool {
+        if let Some((_, _, _, configurable)) = self.builtin_own_data(target, key) {
+            return !self
+                .stored_flags(target, key)
+                .map(|f| f.configurable)
+                .unwrap_or(configurable);
+        }
         let i = match self.obj_idx(target) {
             Some(i) => i,
             None => return false,
@@ -4924,6 +4995,12 @@ impl<H: Host> Vm<H> {
     }
 
     fn raw_is_nonwritable(&self, target: &Value, key: &Value) -> bool {
+        if let Some((_, writable, _, _)) = self.builtin_own_data(target, key) {
+            return !self
+                .stored_flags(target, key)
+                .map(|f| f.writable)
+                .unwrap_or(writable);
+        }
         let i = match self.obj_idx(target) {
             Some(i) => i,
             None => return false,
@@ -4939,6 +5016,9 @@ impl<H: Host> Vm<H> {
 
     /// データプロパティの実際の値。アクセッサなら None。
     fn raw_data_value(&self, target: &Value, key: &Value) -> Option<Value> {
+        if let Some((v, _, _, _)) = self.builtin_own_data(target, key) {
+            return Some(v);
+        }
         match key {
             Value::Symbol(s) => match target {
                 Value::Obj(i) => {
@@ -5133,6 +5213,23 @@ impl<H: Host> Vm<H> {
             return Ok(Value::Undefined);
         }
         let k = self.to_js_string(key)?;
+        if let Some((v, writable, enumerable, configurable)) = self.builtin_own_data(target, key) {
+            let flags = self.stored_flags(target, key);
+            m.insert("value".to_string(), v);
+            m.insert(
+                "writable".to_string(),
+                Value::Bool(flags.map(|f| f.writable).unwrap_or(writable)),
+            );
+            m.insert(
+                "enumerable".to_string(),
+                Value::Bool(flags.map(|f| f.enumerable).unwrap_or(enumerable)),
+            );
+            m.insert(
+                "configurable".to_string(),
+                Value::Bool(flags.map(|f| f.configurable).unwrap_or(configurable)),
+            );
+            return Ok(self.heap.alloc_obj(m));
+        }
         let acc = match target {
             Value::Obj(_) => self.heap.get_accessors(target).and_then(|a| a.get(&k)),
             Value::Func(i) => self.func_accessors.get(i).and_then(|a| a.get(&k)),
@@ -5776,46 +5873,79 @@ impl<H: Host> Vm<H> {
             }
             return Ok(keys);
         }
-        let idx = match obj {
-            Value::Obj(i) => *i,
-            _ => return Ok(Vec::new()),
-        };
-        let mut raw: Vec<String> = self
-            .heap
-            .get_obj(obj)
-            .map(|m| m.keys().filter(|k| !k.starts_with('\0')).cloned().collect())
-            .unwrap_or_default();
-        if let Some(accs) = self.heap.get_accessors(obj) {
-            for k in accs.keys() {
-                if !raw.contains(k) {
-                    raw.push(k.clone());
+        Ok(self.raw_own_keys(obj))
+    }
+
+    /// Proxy 以外の [[OwnPropertyKeys]]。Obj / Func / Arr を網羅する。
+    fn raw_own_keys(&mut self, obj: &Value) -> Vec<Value> {
+        match obj {
+            Value::Obj(idx) => {
+                let mut raw: Vec<String> = self
+                    .heap
+                    .get_obj(obj)
+                    .map(|m| m.keys().cloned().collect())
+                    .unwrap_or_default();
+                if let Some(accs) = self.heap.get_accessors(obj) {
+                    for k in accs.keys() {
+                        if !raw.contains(k) {
+                            raw.push(k.clone());
+                        }
+                    }
                 }
-            }
-        }
-        let order = self.heap.cell_order(idx).cloned().unwrap_or_default();
-        let mut names = Self::ordered_string_keys(&raw, &order);
-        // アクセサも own property として列挙する (enumerable 判定は呼び出し側で行う)。
-        if let Some(accs) = self.heap.get_accessors(obj) {
-            for k in accs.keys() {
-                if !names.contains(k) {
-                    names.push(k.clone());
+                let order = self.heap.cell_order(*idx).cloned().unwrap_or_default();
+                let mut names = Self::ordered_string_keys(&raw, &order);
+                if let Some(accs) = self.heap.get_accessors(obj) {
+                    for k in accs.keys() {
+                        if !names.contains(k) {
+                            names.push(k.clone());
+                        }
+                    }
                 }
-            }
-        }
-        let mut keys: Vec<Value> = names.into_iter().map(Value::StrHost).collect();
-        if let Some(sf) = self.heap.get_symbol_fields(idx) {
-            for k in sf.keys() {
-                keys.push(Value::Symbol(*k));
-            }
-        }
-        if let Some(sa) = self.heap.get_symbol_accessors(idx) {
-            for k in sa.keys() {
-                if !keys.iter().any(|x| matches!(x, Value::Symbol(s) if s == k)) {
-                    keys.push(Value::Symbol(*k));
+                let mut keys: Vec<Value> = names.into_iter().map(Value::StrHost).collect();
+                if let Some(sf) = self.heap.get_symbol_fields(*idx) {
+                    for k in sf.keys() {
+                        keys.push(Value::Symbol(*k));
+                    }
                 }
+                if let Some(sa) = self.heap.get_symbol_accessors(*idx) {
+                    for k in sa.keys() {
+                        if !keys.iter().any(|x| matches!(x, Value::Symbol(s) if s == k)) {
+                            keys.push(Value::Symbol(*k));
+                        }
+                    }
+                }
+                keys
             }
+            Value::Func(i) => {
+                let mut names: Vec<String> = vec!["length".into(), "name".into()];
+                let arrow = self.heap.get_func(obj).map(|f| f.is_arrow).unwrap_or(false);
+                if !arrow {
+                    names.push("prototype".into());
+                }
+                if let Some(props) = self.func_props.get(i) {
+                    for k in props.keys() {
+                        if !names.contains(k) {
+                            names.push(k.clone());
+                        }
+                    }
+                }
+                if let Some(accs) = self.func_accessors.get(i) {
+                    for k in accs.keys() {
+                        if !names.contains(k) {
+                            names.push(k.clone());
+                        }
+                    }
+                }
+                names.into_iter().map(Value::StrHost).collect()
+            }
+            Value::Arr(_) => {
+                let len = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
+                let mut keys: Vec<Value> = (0..len).map(|i| Value::StrHost(i.to_string())).collect();
+                keys.push(Value::StrHost("length".into()));
+                keys
+            }
+            _ => Vec::new(),
         }
-        Ok(keys)
     }
 
     /// own で enumerable な文字列キーを [[OwnPropertyKeys]] 順で返す。
@@ -6482,6 +6612,7 @@ let name = match key {
                     // Proxy 経由 (`p.call(...)`) のときは proxy 自身を渡し、apply trap を通す。
                     "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(receiver.clone()))),
                     "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(receiver.clone()))),
+                    "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(receiver.clone()))),
                     other => {
                         // アクセサプロパティがあれば getter を呼び出す。
                         let hi = heap_idx(obj);
@@ -7541,6 +7672,43 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             };
             return self.do_call_with_this(recv, this, rest);
         }
+        if b == Builtin::FuncBind {
+            // Function.prototype.bind: keep the target (possibly a Proxy), this and
+            // leading args in a bound function object. Copy the target's prototype
+            // so `new bound()` resolves newTarget.prototype correctly.
+            let this = args.first().cloned().unwrap_or(Value::Undefined);
+            let bound: Vec<Value> = args.iter().skip(1).cloned().collect();
+            let proto = self
+                .get_member(&recv, &Value::StrHost("prototype".to_string()))
+                .unwrap_or(Value::Undefined);
+            let bf = self.heap.alloc_obj(BTreeMap::new());
+            let call = Value::Method(Builtin::FuncBoundCall, Box::new(bf.clone()));
+            let bound_arr = self.heap.alloc_arr(bound);
+            if let Value::Obj(i) = bf {
+                if let Some(cell) = self.heap.cell_mut_obj(i) {
+                    cell.insert("__call".to_string(), call);
+                    cell.insert("__bound_target".to_string(), recv);
+                    cell.insert("__bound_this".to_string(), this);
+                    cell.insert("__bound_args".to_string(), bound_arr);
+                    cell.insert("prototype".to_string(), proto.clone());
+                }
+                self.fn_protos.insert(i, proto);
+            }
+            self.stack.push(bf);
+            return Ok(());
+        }
+        if b == Builtin::FuncBoundCall {
+            let fields = self.heap.get_obj(&recv).cloned().unwrap_or_default();
+            let target = fields.get("__bound_target").cloned().unwrap_or(Value::Undefined);
+            let this = fields.get("__bound_this").cloned().unwrap_or(Value::Undefined);
+            let mut all = fields
+                .get("__bound_args")
+                .cloned()
+                .and_then(|v| self.heap.as_array(&v))
+                .unwrap_or_default();
+            all.extend(args);
+            return self.do_call_with_this(target, this, all);
+        }
         let ret = self.call_method(b, recv, &args)?;
         self.stack.push(ret);
         Ok(())
@@ -7689,6 +7857,38 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         if b == Builtin::ThrowTypeError {
             self.throw_error("TypeError", "ThrowTypeError")?;
             return Ok(false);
+        }
+        if b == Builtin::ReflectApply {
+            let target = args.first().cloned().unwrap_or(Value::Undefined);
+            if !self.is_callable_value(&target) {
+                self.throw_error("TypeError", "Reflect.apply: target is not callable")?;
+                return Ok(false);
+            }
+            let this = args.get(1).cloned().unwrap_or(Value::Undefined);
+            let rest = match args.get(2) {
+                Some(a) => self.heap.as_array(a).unwrap_or_default(),
+                None => Vec::new(),
+            };
+            self.do_call_with_this(target, this, rest)?;
+            return Ok(true);
+        }
+        if b == Builtin::ReflectConstruct {
+            let target = args.first().cloned().unwrap_or(Value::Undefined);
+            if !Self::is_object_value(&target) {
+                self.throw_error("TypeError", "Reflect.construct: target is not a constructor")?;
+                return Ok(false);
+            }
+            let rest = match args.get(1) {
+                Some(a) => self.heap.as_array(a).unwrap_or_default(),
+                None => Vec::new(),
+            };
+            let nt = args.get(2).cloned().unwrap_or_else(|| target.clone());
+            if !Self::is_object_value(&nt) {
+                self.throw_error("TypeError", "Reflect.construct: newTarget must be an object")?;
+                return Ok(false);
+            }
+            self.do_new_with(target, rest, Some(nt))?;
+            return Ok(true);
         }
         if let Some(v) = self.weak_collection_builtin(b, &args)? {
             self.stack.push(v);
@@ -8334,7 +8534,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             // Proxy: construct trap (無ければ target へ委譲)。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
-                let had_nt = new_target.is_some();
                 let nt = new_target.unwrap_or_else(|| callee.clone());
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
@@ -8347,14 +8546,29 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                             "TypeError",
                             "Proxy construct trap must return an object",
                         )?;
+                        return Ok(());
+                    }
+                    // If target.prototype is a non-configurable, non-writable data
+                    // property, the trap must return that exact value.
+                    let pk = Value::StrHost("prototype".to_string());
+                    if self.raw_has_nonconfigurable(&target, &pk)
+                        && self.raw_is_nonwritable(&target, &pk)
+                    {
+                        if let Some(actual) = self.raw_data_value(&target, &pk) {
+                            if !self.same_value(&res, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy construct trap violates prototype invariant",
+                                )?;
+                                return Ok(());
+                            }
+                        }
                     }
                     self.stack.push(res);
                     return Ok(());
                 }
-                // このエンジンは newTarget から prototype を解決するので、
-                // 明示指定が無い場合は target を newTarget として委譲する。
-                let nt_for_target = if had_nt { Some(nt) } else { Some(target.clone()) };
-                self.do_new_with(target, args, nt_for_target)?;
+                // newTarget stays the proxy itself when the trap is absent.
+                self.do_new_with(target, args, Some(nt))?;
                 Ok(())
             }
             Value::Func(_) => {
@@ -8440,6 +8654,23 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             // `new Error(...)` 等の組込みコンストラクタ (呼出可能オブジェクト)。
             Value::Obj(_) => {
+                // Bound function (Function.prototype.bind): forward to the real
+                // target with bound arguments and the original newTarget.
+                let bound_target = self
+                    .heap
+                    .get_obj(&callee)
+                    .and_then(|m| m.get("__bound_target").cloned());
+                if let Some(target) = bound_target {
+                    let fields = self.heap.get_obj(&callee).cloned().unwrap_or_default();
+                    let mut all = fields
+                        .get("__bound_args")
+                        .cloned()
+                        .and_then(|v| self.heap.as_array(&v))
+                        .unwrap_or_default();
+                    all.extend(args);
+                    let nt = new_target.unwrap_or_else(|| callee.clone());
+                    return self.do_new_with(target, all, Some(nt));
+                }
                 let target = self
                     .heap
                     .get_obj(&callee)
@@ -9166,10 +9397,16 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     /// `new` 用の this オブジェクトを作る。newTarget の prototype を継承する。
     fn alloc_this(&mut self, new_target: &Value) -> Value {
         let this_obj = self.heap.alloc_obj(BTreeMap::new());
-        if let Some(p) = self.fn_protos.get(&heap_idx(new_target)).cloned() {
+        let proto = if Self::is_object_value(new_target) {
+            self.get_member(new_target, &Value::StrHost("prototype".to_string()))
+                .unwrap_or(Value::Undefined)
+        } else {
+            Value::Undefined
+        };
+        if matches!(proto, Value::Null) || Self::is_object_value(&proto) {
             if let Value::Obj(i) = this_obj {
                 if let Some(c) = self.heap.cell_mut_obj(i) {
-                    c.insert("__proto__".to_string(), p);
+                    c.insert("__proto__".to_string(), proto);
                 }
             }
         }
@@ -10751,6 +10988,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
+                }
+                if matches!(target, Value::Func(_) | Value::Arr(_)) {
+                    return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
                     Value::Obj(i) => *i,
@@ -20524,6 +20764,135 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["1:2:true", "3:4:true", "5:6:false"]);
+    }
+
+
+    // ---- proxy-remaining: function/array ownKeys, newTarget/prototype, Reflect.apply/bind ----
+
+    #[test]
+    fn proxy_remaining_function_array_own_keys() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function f(a, b) {}",
+            "f.extra = 1;",
+            "console.log(Reflect.ownKeys(f).join(','));",
+            "const a = [10, 20];",
+            "console.log(Reflect.ownKeys(a).join(','));",
+            "console.log(Object.keys(a).join(','));",
+            "console.log(Object.getOwnPropertyNames(a).join(','));",
+            "console.log(Reflect.ownKeys(new Proxy(f, {})).join(','));",
+            "console.log(Reflect.ownKeys(new Proxy(a, {})).join(','));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "length,name,prototype,extra",
+                "0,1,length",
+                "0,1",
+                "0,1,length",
+                "length,name,prototype,extra",
+                "0,1,length",
+            ]
+        );
+    }
+
+    #[test]
+    fn proxy_remaining_function_array_descriptors_and_ownkeys_invariants() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const a = [1, 2];",
+            "const d0 = Object.getOwnPropertyDescriptor(a, '0');",
+            "const dl = Object.getOwnPropertyDescriptor(a, 'length');",
+            "console.log(d0.value, d0.writable, d0.enumerable, d0.configurable);",
+            "console.log(dl.value, dl.writable, dl.enumerable, dl.configurable);",
+            "function f(x) {}",
+            "const dp = Object.getOwnPropertyDescriptor(f, 'prototype');",
+            "console.log(dp.writable, dp.enumerable, dp.configurable);",
+            "Object.defineProperty(f, 'prototype', { writable: false, configurable: false });",
+            "const bad = new Proxy(f, { ownKeys() { return ['length', 'name']; } });",
+            "try { Reflect.ownKeys(bad); console.log('no'); } catch (e) { console.log(e.name); }",
+            "Object.preventExtensions(a);",
+            "const bad2 = new Proxy(a, { ownKeys() { return ['0']; } });",
+            "try { Reflect.ownKeys(bad2); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "1 true true true",
+                "2 true false false",
+                "true false false",
+                "TypeError",
+                "TypeError",
+            ]
+        );
+    }
+
+    #[test]
+    fn proxy_remaining_construct_prototype_invariant_and_new_target() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function F() { this.seen = new.target === p; }",
+            "const p = new Proxy(F, {});",
+            "const o = new p();",
+            "console.log(o.seen, o instanceof F);",
+            "const other = {};",
+            "const p2 = new Proxy(F, { construct() { return other; } });",
+            "console.log(new p2() === other);",
+            "Object.defineProperty(F, 'prototype', { writable: false, configurable: false });",
+            "const p3 = new Proxy(F, { construct() { return other; } });",
+            "try { new p3(); console.log('no'); } catch (e) { console.log(e.name); }",
+            "function G() {}",
+            "const p4 = new Proxy(G, { construct(t, args, nt) { return { nt: nt === p4 }; } });",
+            "console.log(new p4().nt);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true true", "true", "TypeError", "true"]
+        );
+    }
+
+    #[test]
+    fn proxy_remaining_reflect_apply_and_bind() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function f(a, b) { return this.tag + ':' + (a + b); }",
+            "const o = { tag: 'O' };",
+            "console.log(Reflect.apply(f, o, [2, 3]));",
+            "const p = new Proxy(f, {",
+            "  apply(t, thisArg, args) { return 'trap:' + thisArg.tag + ':' + args.join(','); },",
+            "});",
+            "console.log(Reflect.apply(p, o, [4, 5]));",
+            "const g = f.bind(o, 10);",
+            "console.log(g(5));",
+            "const bf = p.bind(o, 7);",
+            "console.log(bf(8));",
+            "try { Reflect.apply({}, o, []); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["O:5", "trap:O:4,5", "O:15", "trap:O:7,8", "TypeError"]
+        );
+    }
+
+    #[test]
+    fn proxy_remaining_reflect_construct_and_bound_new_target() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function A(x) { this.x = x; this.ntOk = new.target === nt; }",
+            "const proto = { mark: 1 };",
+            "const nt = { prototype: proto };",
+            "const inst = Reflect.construct(A, [9], nt);",
+            "console.log(inst.x, inst.ntOk, Object.getPrototypeOf(inst) === proto);",
+            "const bf = A.bind(null, 7);",
+            "const inst2 = new bf();",
+            "console.log(inst2.x, inst2 instanceof A);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["9 true true", "7 true"]);
     }
 
 }

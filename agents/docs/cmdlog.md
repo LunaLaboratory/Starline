@@ -911,3 +911,10 @@
 | 2026/11/29/(utc+9)/18/51/00 | kohaku | cargo test full: 339 lib + integrations green (12 new tests) / cargo clippy --all-targets EXIT=0 (no new warnings) | ok |
 | 2026/11/29/(utc+9)/18/54/00 | kohaku | refine: bool_field -> ToBoolean (self.truthy) + 1 coercion test | ok |
 | 2026/11/29/(utc+9)/18/55/00 | kohaku | cargo test full green: 339 lib + integrations (13 new tests, 501 total) | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | git worktree add -b proxy-remaining D:/Workspace/worktree/proxy-remaining fix/function-hoisting | ok (post-checkout hook fork warning) |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | baseline `cargo test` (CARGO_TARGET_DIR=C:/.../starail-proxy-remaining-target): 479 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | edit gc.rs: ReflectApply / ReflectConstruct / FuncBind / FuncBoundCall + module/operation mapping | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | edit vm.rs: Reflect.apply/construct, Function.prototype.bind, function/array ownKeys + descriptors, construct invariant, newTarget resolution | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | add 5 focused unit tests (proxy_remaining_*) in vm.rs | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | cargo test full: 335 unit + 149 integration = 484 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzu | write agents/docs/proxy-remaining.md + CHANGELOG/agents-log/cmdlog/misslog; git add (自領域のみ) + commit | ok |
