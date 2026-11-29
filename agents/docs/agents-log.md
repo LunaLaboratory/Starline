@@ -14433,3 +14433,9 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - Test262 Proxy/Reflect の reeval レポートを分類: Proxy 40/47 が Proxy クラス、Reflect 25 件は receiver / setPrototypeOf 戻り値 / coercion の 3 群。
 - 修正を実装: `Vm::reflect_set` (receiver 対応)、`set_prototype_of` step 4、`proxy_trap` の callable 検証、Reflect coercion。回帰 5 件を `tests/proxy_reflect_es2022.rs` に追加。
 - **未検証**: 共有スロットが多数エージェントで集中しておりビルド/テストはキュー待ち。スロット取得後に cargo test と Test262 ランナーを実行し、結果を次ターンで報告する。
+
+## 2026/11/30/(utc+9)/08/10/00 [crash31-10](agents/list/crash31-10.md) 完了報告
+
+- 共有スロット取得後、run_file ビルド RC=0。新規回帰 5/5、proxy_conformance 7/7、proxy_remaining 7/7 すべて green。object_reflect_conformance は 19/20 で、残り 1 件は未変更の Object.entries 経路の既知事前失敗。
+- Test262: Proxy pass=213/fail=74/skip=24、Reflect pass=36/fail=54/skip=63 (レポート `reports/crash31-10/`)。旧 reeval 比で Proxy 22 件 / Reflect 17 件の FAIL が解消。追加 FAIL は概ね旧政策で skip だった assert.throws 系。
+- commit: 6899d8fc / df925625 / 6e428625。push せず。引き継ぎは `dev/bang-runtime/docs/proxy-reflect-es2022-crash31-10.md`。

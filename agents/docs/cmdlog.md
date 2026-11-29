@@ -1545,3 +1545,5 @@
 | 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | Test262 Proxy/Reflect via runner with fresh binary: Proxy 213/74/24, Reflect 36/54/63; reports in reports/crash31-10 | OK |
 | 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | diff reeval-vs-new failure sets: Proxy 22 fixed, Reflect 17 fixed; added failures are mostly newly-enabled assert.throws tests | OK |
 | 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | fix Rc borrow in test helper; retry cargo test via slot | queued |
+| 2026/11/30/(utc+9)/08/10/00 | [crash31-10](agents/list/crash31-10.md) | zig cc global cache ReadOnlyFileSystem -> set ZIG_*_CACHE_DIR to /tmp and rerun via slot | OK |
+| 2026/11/30/(utc+9)/08/10/00 | [crash31-10](agents/list/crash31-10.md) | slot build RC=0 + targeted cargo test: proxy_reflect_es2022 5/5, proxy_conformance 7/7, proxy_remaining 7/7, object_reflect 19/20 (known pre-existing entries failure) | OK |

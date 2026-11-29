@@ -46,6 +46,17 @@ Proxy 側は trap の呼出可能性 (callability) と revocation を重点対�
 
 - ビルド: `cargo build -j 1 --example run_file` → **BUILD_RC=0** (共有スロット経由、
   固有 target `/mnt/e/starail-target-crash31-10-proxy-reflect-t262`)。
+  zig cc の global cache が並列負荷で一時 ReadOnlyFileSystem になったため、
+  `ZIG_GLOBAL_CACHE_DIR` / `ZIG_LOCAL_CACHE_DIR` を `/tmp` 配下へ退避して再実行した。
+- cargo test (共有スロット経由、`-j 1 --no-fail-fast`):
+  - `proxy_reflect_es2022` **5/5 pass** (新規回帰すべて green)
+  - `proxy_conformance` **7/7 pass**
+  - `proxy_remaining_conformance` **7/7 pass**
+  - `object_reflect_conformance` **19/20 pass** — 唯一の失敗
+    `proxy_own_keys_trap_drives_keys_values_entries_and_forin`
+    (`Object.entries` の先頭キーが空文字) は今回未変更の `ObjectValues|ObjectEntries`
+    経路で、起点 `eb11825f` でも既知の事前失敗 (crash30-03 の引継ぎにも記録済み)。
+    新規回帰ではない。
 - Test262 (現行ランナー / `assert.throws` 有効、レポートは `reports/crash31-10/`):
 
 | カテゴリ | pass | fail | skip | 備考 |
