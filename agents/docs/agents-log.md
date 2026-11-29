@@ -3003,3 +3003,21 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
   全 cargo test は lib 424 passed、date 8 failed (既存ベースライン失敗)。--no-fail-fast の結果は cmdlog 参照。
 - push せず。他 worktree 未編集。文字化け検査: 追加した cmdlog/agentslist は OK
   (CHANGELOG.md の U+0080 と agents-log.md の U+FFFD はマージ前から存在する履歴内容)。
+
+## 2026/11/30/(utc+9)/07/25/00 [crash31-01](agents/list/crash31-01.md) Test262 Object/Reflect サブセット適合
+
+- worktree/branch: `crash31-01-object-t262` / `crash31/01-object-t262` (base `crash30/02-object-remaining` @ 1bd4c394)。
+- 低メモリランナー (`T262_NO_BUILD=1`, `/mnt/d/test262`) でベースライン取得:
+  Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip。
+- 最大レバレッジは暗黙の Object.prototype 継承欠落。`o.hasOwnProperty` / `o.toString` /
+  `in` がすべて失敗する一方 `Object.getPrototypeOf(o) === Object.prototype` は真だった。
+  `get_member_recv` / `has_property` / `set_member` が `declared_proto()` のみを見ていたため、
+  未設定時に組み込み Object.prototype へフォールバックする `lookup_proto()` を追加。
+- その他: Reflect.set の receiver 意味論 (`reflect_set_value`)、
+  OrdinarySetPrototypeOf の SameValue(current)->true、Reflect 各メソッドの TypeError /
+  ToPropertyKey、Object.assign の ToObject(target) を修正。
+- 未修正 (担当外/ブロッカー): Proxy trap 内の例外が `false` に化ける問題、
+  ハーネス `assert.throws` の Test262Error 判定 (横断的)。詳細は
+  `dev/bang-runtime/docs/object-reflect-t262-crash31-01.md`。
+- Rust 回帰: `tests/object_t262_semantics.rs` 9 件を追加。
+- push しない。検証結果は追記で更新する。

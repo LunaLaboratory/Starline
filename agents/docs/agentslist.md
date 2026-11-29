@@ -368,3 +368,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
   Object ES2022 担当セッションは [tsukihana](agents/list/tsukihana.md)(v1) に改名。
   上書きした `agents/list/shinonome.md` / `.agents/memory/shinonome.md` は HEAD に復旧済み。
   以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/39/30 [crash31-01](agents/list/crash31-01.md) 新規
+
+- [crash31-01](agents/list/crash31-01.md)(v1): Starail runtime Test262 Object/Reflect 適合 (subagent)。worktree `E:/starail/worktrees/crash31-01-object-t262`、branch `crash31/01-object-t262`、base `crash30/02-object-remaining` @ 1bd4c394。低メモリランナーで Object/Reflect を再実行し ES2022 失敗を分類、記述子/プロトタイプ/Object 意味論を修正、Rust 回帰を追加。以降この名で記録する。

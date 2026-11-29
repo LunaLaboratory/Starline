@@ -7042,6 +7042,23 @@ impl<H: Host> Vm<H> {
         self.builtin_protos.get("Object").cloned().unwrap_or(Value::Null)
     }
 
+    /// 通常のプロパティ検索で辿る次の [[Prototype]]。
+    /// per-instance の上書きが無い場合は組み込み Object.prototype へフォールバックする
+    /// (ES2022: 通常オブジェクトは暗黙に Object.prototype を継承する)。
+    /// Object.prototype 自身では無限再帰を避けるため None を返す。
+    fn lookup_proto(&self, obj: &Value) -> Option<Value> {
+        if let Some(p) = self.declared_proto(obj) {
+            return Some(p);
+        }
+        let default = self.builtin_protos.get("Object").cloned()?;
+        if let (Some(a), Some(b)) = (self.obj_idx(obj), self.obj_idx(&default)) {
+            if a == b {
+                return None;
+            }
+        }
+        Some(default)
+    }
+
     fn raw_is_extensible(&self, v: &Value) -> bool {
         match self.obj_idx(v) {
             Some(i) => !self.nonextensible.contains(&i),
@@ -7614,6 +7631,11 @@ impl<H: Host> Vm<H> {
                 return Ok(ok);
             }
             return self.set_prototype_of(&target, proto);
+        }
+        // ES2022 OrdinarySetPrototypeOf step 3: SameValue(V, current) は
+        // 拡張性チェックより前に true を返す (現在の proto を再設定する場合)。
+        if values_identical(proto, &self.raw_proto(obj)) {
+            return Ok(true);
         }
         if !self.raw_is_extensible(obj) {
             return Ok(false);
@@ -8847,7 +8869,7 @@ impl<H: Host> Vm<H> {
                     }
                 }
             }
-            if let Some(proto) = self.declared_proto(obj) {
+            if let Some(proto) = self.lookup_proto(obj) {
                 if Self::is_object_value(&proto) {
                     let v = self.get_member_recv(&proto, key, receiver)?;
                     if !matches!(v, Value::Undefined) {
@@ -9326,9 +9348,10 @@ let name = match key {
                         }
                     }
                 }
-                // Prototype chain lookup via __proto__ field
+                // Prototype chain lookup. The first hop must fall back to the
+                // intrinsic Object.prototype for ordinary objects (ES2022).
                 {
-                    let mut cur = self.declared_proto(obj);
+                    let mut cur = self.lookup_proto(obj);
                     let mut visited = std::collections::HashSet::new();
                     while let Some(p) = cur {
                         if let Value::Obj(pi) = &p {
@@ -9346,14 +9369,14 @@ let name = match key {
                                     return Ok(v.clone());
                                 }
                             }
-                            cur = self.declared_proto(&p);
+                            cur = self.lookup_proto(&p);
                         } else {
                             break;
                         }
                     }
                 }
                 // プロトタイプ連鎖をたどる (Proxy も [[Prototype]] になりうる)。
-                if let Some(p) = self.declared_proto(obj) {
+                if let Some(p) = self.lookup_proto(obj) {
                     if Self::is_object_value(&p) {
                         let v = self.get_member_recv(&p, &Value::StrHost(name.clone()), receiver)?;
                         if !matches!(v, Value::Undefined) {
@@ -9936,7 +9959,7 @@ let name = match &key {
                     return Ok(());
                 }
                 // inherited accessor? walk prototype chain.
-                if let Some(proto) = self.declared_proto(&obj) {
+                if let Some(proto) = self.lookup_proto(&obj) {
                     if self.heap.get_obj(&proto).is_some() {
                         if let Some(accs) = self.heap.get_accessors(&proto) {
                             if let Some(acc) = accs.get(&name) {
@@ -10071,6 +10094,112 @@ let name = match &key {
                 &format!("Cannot set property on {other:?}"),
             ),
         }
+    }
+
+    /// ES2022 7.3.5 Set(O, P, V, Throw) の [[Set]] 部分。
+    /// 失敗時は例外ではなく false を返す (Reflect.set 用)。
+    fn reflect_set_value(
+        &mut self,
+        target: &Value,
+        key: &Value,
+        value: Value,
+        receiver: &Value,
+    ) -> Result<bool, String> {
+        // Proxy: set trap に receiver を渡す。
+        if let Value::Proxy(_) = target {
+            let trap_target = self.proxy_target(target)?;
+            if self.exception.is_some() { return Ok(false); }
+            if let Some(res) = self.proxy_trap(
+                target,
+                "set",
+                vec![trap_target.clone(), key.clone(), value.clone(), receiver.clone()],
+            )? {
+                let ok = self.truthy(&res);
+                if ok {
+                    if self.raw_has_nonconfigurable(&trap_target, key)
+                        && self.raw_is_nonwritable(&trap_target, key)
+                    {
+                        if let Some(actual) = self.raw_data_value(&trap_target, key) {
+                            if !self.same_value(&value, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy set trap violates non-configurable/non-writable invariant",
+                                )?;
+                                return Ok(false);
+                            }
+                        }
+                    }
+                    if let Some((getter, setter, configurable)) = self.raw_accessor(&trap_target, key) {
+                        if !configurable && getter.is_none() && setter.is_none() {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy set trap violates accessor invariant",
+                            )?;
+                            return Ok(false);
+                        }
+                    }
+                }
+                return Ok(ok);
+            }
+            return self.reflect_set_value(&trap_target, key, value, receiver);
+        }
+        let desc = self.get_own_property_descriptor(target, key)?;
+        if self.exception.is_some() { return Ok(false); }
+        if matches!(desc, Value::Undefined) {
+            let parent = self.get_prototype_of(target)?;
+            if self.exception.is_some() { return Ok(false); }
+            // Object.prototype の既定 [[Prototype]] は自身を指す表現になっている
+            // ため、自己ループは null と同じく探索終了とみなす。
+            if matches!(parent, Value::Null) || values_identical(&parent, target) {
+                // CreateDataProperty(receiver, P, V)
+                if !Self::is_object_value(receiver) { return Ok(false); }
+                let mut m = std::collections::BTreeMap::new();
+                m.insert("value".to_string(), value);
+                m.insert("writable".to_string(), Value::Bool(true));
+                m.insert("enumerable".to_string(), Value::Bool(true));
+                m.insert("configurable".to_string(), Value::Bool(true));
+                let d = self.heap.alloc_obj(m);
+                return self.define_property(receiver, key, &d);
+            }
+            return self.reflect_set_value(&parent, key, value, receiver);
+        }
+        let dm = self.heap.get_obj(&desc).cloned().unwrap_or_default();
+        let is_accessor = dm.contains_key("get") || dm.contains_key("set");
+        if is_accessor {
+            let setter = dm.get("set").cloned().unwrap_or(Value::Undefined);
+            if matches!(setter, Value::Undefined) {
+                return Ok(false);
+            }
+            self.sync_call_value(setter, receiver.clone(), vec![value])?;
+            return Ok(self.exception.is_none());
+        }
+        // IsDataDescriptor: writable が false なら false。
+        if !dm.get("writable").map(|v| self.truthy(v)).unwrap_or(false) {
+            return Ok(false);
+        }
+        if !Self::is_object_value(receiver) {
+            return Ok(false);
+        }
+        let existing = self.get_own_property_descriptor(receiver, key)?;
+        if self.exception.is_some() { return Ok(false); }
+        let mut m = std::collections::BTreeMap::new();
+        m.insert("value".to_string(), value);
+        if matches!(existing, Value::Undefined) {
+            // CreateDataProperty: 全フラグ true。
+            m.insert("writable".to_string(), Value::Bool(true));
+            m.insert("enumerable".to_string(), Value::Bool(true));
+            m.insert("configurable".to_string(), Value::Bool(true));
+        } else {
+            let em = self.heap.get_obj(&existing).cloned().unwrap_or_default();
+            if em.contains_key("get") || em.contains_key("set") {
+                return Ok(false);
+            }
+            if !em.get("writable").map(|v| self.truthy(v)).unwrap_or(false) {
+                return Ok(false);
+            }
+        }
+        let d = self.heap.alloc_obj(m);
+        self.define_property(receiver, key, &d)
     }
 
     /// for-in で列挙するキー (整数昇順 → 文字列挿入順)。
@@ -15128,33 +15257,51 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 self.heap.alloc_arr(syms)
             }
             Builtin::ReflectOwnKeys => {
-                let target = args.first().ok_or("Reflect.ownKeys requires target")?;
-                if !self.require_object_coercible(target, "Reflect.ownKeys")? {
+                let target = args.first().cloned().ok_or("Reflect.ownKeys requires target")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.ownKeys called on non-object")?;
                     return Ok(Some(Value::Undefined));
                 }
-                let keys = self.own_keys(target)?;
+                let keys = self.own_keys(&target)?;
                 self.heap.alloc_arr(keys)
             }
             Builtin::ReflectGet => {
                 let target = args.first().cloned().ok_or("Reflect.get requires target")?;
-                let key = args.get(1).cloned().ok_or("Reflect.get requires key")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.get called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.get requires key")?)?;
                 let recv = args.get(2).cloned().unwrap_or(target.clone());
                 self.get_member_recv(&target, &key, &recv).unwrap_or(Value::Undefined)
             }
             Builtin::ReflectSet => {
                 let target = args.first().cloned().ok_or("Reflect.set requires target")?;
-                let key = args.get(1).cloned().ok_or("Reflect.set requires key")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.set called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.set requires key")?)?;
                 let val = args.get(2).cloned().unwrap_or(Value::Undefined);
-                if self.set_member(target.clone(), key.clone(), val).is_ok() { Value::Bool(true) } else { Value::Bool(false) }
+                let recv = args.get(3).cloned().unwrap_or(target.clone());
+                Value::Bool(self.reflect_set_value(&target, &key, val, &recv)?)
             }
             Builtin::ReflectDeleteProperty => {
                 let target = args.first().cloned().ok_or("Reflect.deleteProperty requires target")?;
-                let key = args.get(1).cloned().ok_or("Reflect.deleteProperty requires key")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.deleteProperty called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.deleteProperty requires key")?)?;
                 Value::Bool(matches!(self.delete_member(&target, &key, false), Ok(true)))
             }
             Builtin::ReflectHas => {
                 let target = args.first().cloned().ok_or("Reflect.has requires target")?;
-                let key = args.get(1).cloned().ok_or("Reflect.has requires key")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.has called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.has requires key")?)?;
                 // Proxy の has trap もここで発火する (in 演算子と同じ経路)。
                 Value::Bool(self.has_property(&target, &key)?)
             }
@@ -15179,10 +15326,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.heap.alloc_arr(items)
             }
             Builtin::ObjectAssign => {
-                // 第1引数に後続の引数のプロパティを書き込む。
-                let target = args.first().cloned().ok_or("Object.assign の対象不足")?;
-                if self.heap.get_obj(&target).is_none() {
-                    return Err("Object.assign の対象はオブジェクトが必要".into());
+                // 第1引数に後続の引数のプロパティを書き込む (ES2022: ToObject(target))。
+                let mut target = args.first().cloned().ok_or("Object.assign の対象不足")?;
+                if matches!(target, Value::Null | Value::Undefined) {
+                    self.throw_error(
+                        "TypeError",
+                        "Cannot convert undefined or null to object",
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if !Self::is_object_value(&target) {
+                    target = self.to_object_wrapper(&target);
                 }
                 for src in args.iter().skip(1) {
                     if matches!(src, Value::Str(_) | Value::StrHost(_)) {
@@ -15549,9 +15703,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::ReflectDefineProperty => {
                 let target = args.first().cloned().ok_or("Reflect.defineProperty の対象不足")?;
-                let key = args.get(1).ok_or("Reflect.defineProperty のキー不足")?;
-                let desc = args.get(2).ok_or("Reflect.defineProperty のディスクリプタ不足")?;
-                Value::Bool(self.define_property(&target, key, desc)?)
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Reflect.defineProperty called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.defineProperty のキー不足")?)?;
+                let desc = args.get(2).cloned().unwrap_or(Value::Undefined);
+                if !Self::is_object_value(&desc) {
+                    self.throw_error("TypeError", "Property description must be an object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                Value::Bool(self.define_property(&target, &key, &desc)?)
             }
             Builtin::ObjectGetOwnPropertyDescriptor
             | Builtin::ReflectGetOwnPropertyDescriptor => {
@@ -15736,9 +15898,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::ObjectSetPrototypeOf | Builtin::ReflectSetPrototypeOf => {
                 let target = args.first().cloned().ok_or("setPrototypeOf の対象不足")?;
-                let proto = args.get(1).ok_or("setPrototypeOf の prototype 不足")?;
-                let ok = self.set_prototype_of(&target, proto)?;
+                let proto = args.get(1).cloned().ok_or("setPrototypeOf の prototype 不足")?;
                 let is_reflect = b == Builtin::ReflectSetPrototypeOf;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "setPrototypeOf called on non-object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                // 仕様: proto が Object でも null でもなければ TypeError。
+                if !matches!(proto, Value::Null) && !Self::is_object_value(&proto) {
+                    self.throw_error("TypeError", "Object prototype may only be an Object or null")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let ok = self.set_prototype_of(&target, &proto)?;
                 if !ok && !is_reflect && self.exception.is_none() {
                     self.throw_error("TypeError", "Object.setPrototypeOf failed")?;
                 }
@@ -19946,7 +20117,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if self.raw_has_own(&cur, key) {
                     return Ok(true);
                 }
-                let proto = match self.declared_proto(&cur) {
+                let proto = match self.lookup_proto(&cur) {
                     Some(v @ Value::Obj(_)) => v,
                     _ => return Ok(false),
                 };
@@ -19980,8 +20151,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             return Ok(true);
                         }
                     }
-                    match self.declared_proto(&cur) {
-                        Some(Value::Obj(_)) => cur = self.declared_proto(&cur).unwrap(),
+                    match self.lookup_proto(&cur) {
+                        Some(v @ Value::Obj(_)) => cur = v,
                         _ => return Ok(false),
                     }
                 }
@@ -19999,6 +20170,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Some(proto) = self.declared_proto(obj) {
                     return self.has_property(&proto, &Value::StrHost(name));
                 }
+                // 既定の Object.prototype も暗黙に継承する。
+                if let Some(proto) = self.lookup_proto(obj) {
+                    if self.has_property(&proto, &Value::StrHost(name))? {
+                        return Ok(true);
+                    }
+                }
                 // 添字以外 (メソッド等) は Array.prototype 連鎖を辿る。
                 if let Some(proto) = self.builtin_protos.get("Array").cloned() {
                     return self.has_property(&proto, &Value::StrHost(name));
@@ -20007,10 +20184,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Value::Func(_) => {
                 // per-instance の [[Prototype]] が有ればそれを優先する。
-                match self.declared_proto(obj) {
-                    Some(proto) => self.has_property(&proto, &Value::StrHost(name)),
-                    None => Ok(false),
+                if let Some(proto) = self.declared_proto(obj) {
+                    return self.has_property(&proto, &Value::StrHost(name));
                 }
+                // 既定では Object.prototype を暗黙に継承する。
+                if let Some(proto) = self.lookup_proto(obj) {
+                    return self.has_property(&proto, &Value::StrHost(name));
+                }
+                Ok(false)
             }
             Value::Str(_) => {
                 let n = self.heap.get_str(obj).unwrap_or_default().chars().count();

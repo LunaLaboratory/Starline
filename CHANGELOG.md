@@ -658,3 +658,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03/51/31: 訂正: Object ES2022 担当セッション名を [shinonome](agents/list/shinonome.md)(v1) から [tsukihana](agents/list/tsukihana.md)(v1) に改名 (既存 Supervisor と重複)。上書きした既存ファイルは HEAD から復旧。コード変更はなし。
 
 - 2026/11/30/(utc+9)/06/00/49: [crash30-02](agents/list/crash30-02.md) object-remaining-conformance の merge-preview (7984edba) と両側保持の競合解消。object/descriptor 系 97 tests green、全 cargo は既存 date 8 失敗のみ。
+
+- 2026/11/30/(utc+9)/07/25/00: [crash31-01](agents/list/crash31-01.md)(v1) Test262 Object/Reflect ES2022 適合。ベースライン Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip。暗黙の Object.prototype 継承 (`lookup_proto`) / Reflect.set receiver / OrdinarySetPrototypeOf SameValue / Reflect 引数 TypeError / ToPropertyKey / Object.assign ToObject を修正。`tests/object_t262_semantics.rs` (9 tests) と分類レポートを追加。
