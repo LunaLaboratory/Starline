@@ -3312,3 +3312,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ランタイム意味論の変更なし (テスト追加とドキュメントのみ)。文字化け検査 OK。
 - 検証は cargo slot の flock が他セッション約20件で混雑し、最初の試行は600秒で SIGTERM。
   focused+full を1取得で再キュー中。結果が出次第 CHANGELOG と cmdlog に追記する。
+
+
+## 2026/11/30/(utc+9)/07/24/55 [crash31-19](agents/list/crash31-19.md) 検証完了
+
+- cargo slot の混雑は解消し、1回の slot 取得で focused + full を実施。
+- `cargo test -j 1 --lib deviation_`: **7 passed / 0 failed** (FOCUSED_RC=0)。A/B/C/D/E/F/I の全テストが green。
+- `cargo test -j 1 --lib`: **431 passed / 0 failed** (FULL_RC=0)。既存 atomics 群・全体回帰も green。
+- 28 warnings はすべて既存コード (gc.rs / compiler.rs / intl.rs / vm.rs の無関係行) のもので、本変更由来の warning はなし。
+- コミット `87481025` (親 fa1d97c3)。push は行っていない。

@@ -1588,3 +1588,6 @@
 - [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) cargo slot 経由 cargo/rustc --version と cargo test --lib を投下 -> flock 待ちで600秒タイムアウト (SIGTERM)、出力なし
 - [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) flock 保有/待機プロスを読取り診断 -> 他セッション約20件が待機中、自残留プロセスなし
 - [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) focused+full テストを1回の slot 取得で再キュー (timeout 1800s, background) -> RUNNING
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) cargo slot 取得後に focused 実施: deviation_* 7/7 pass (FOCUSED_RC=0) -> ok
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) cargo slot 同一取得で full lib 実施: 431 passed / 0 failed (FULL_RC=0) -> ok
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) commit 87481025 を記録、検証結果を cmdlog/agents-log/CHANGELOG へ追記 -> ok
