@@ -3538,3 +3538,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/44/56 [amane](agents/list/amane.md) crash31-10 verification 待機
 
 - crash31-10 の Test262 reports と updated handoff doc は準備済み。regression suite の verification は共有 cargo slot で待機中。結果後に最終化予定。
+
+## 2026/11/30/(utc+9)/07/45/37 [amane](agents/list/amane.md) crash31-12 type mismatch 修正
+
+- crash31-12 は &Builtin と Builtin の型不一致を修正。full cargo check を共有 cargo slot にキューイング済み。残 diagnostic の確認後に tests/Test262 を実行予定。

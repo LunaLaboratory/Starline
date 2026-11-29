@@ -1662,3 +1662,4 @@
 - [2026/11/30/(utc+9)/07/43/10] [amane](agents/list/amane.md) crash31-18 interim: class constructor の fn_protos を確認、typedarray_subclass_residual は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/44/26] [amane](agents/list/amane.md) crash31-06 interim: zig cache を /tmp へ redirect して build retry をキュー、失敗/workaround は 0cc5a0a4 -> OK
 - [2026/11/30/(utc+9)/07/44/56] [amane](agents/list/amane.md) crash31-10 interim: Test262 reports/handoff doc 準備済み、regression verification は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/45/37] [amane](agents/list/amane.md) crash31-12 interim: &Builtin/Builtin 型不一致を修正、full cargo check は cargo slot 待ち -> OK

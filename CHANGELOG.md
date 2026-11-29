@@ -776,3 +776,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/43/10: [amane](agents/list/amane.md)(v1) crash31-18 の class constructor prototype 前提確認を記録。subclass regression は slot 待ち。
 - 2026/11/30/(utc+9)/07/44/26: [amane](agents/list/amane.md)(v1) crash31-06 の zig cache workaround を記録 (0cc5a0a4)。build retry は slot 待ち。
 - 2026/11/30/(utc+9)/07/44/56: [amane](agents/list/amane.md)(v1) crash31-10 の Test262 reports/handoff 準備を記録。regression verification は slot 待ち。
+- 2026/11/30/(utc+9)/07/45/37: [amane](agents/list/amane.md)(v1) crash31-12 の Builtin 型不一致修正を記録。full cargo check は slot 待ち。
