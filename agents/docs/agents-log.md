@@ -3104,3 +3104,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-17 の expanded run は E0308 3件で compile failed。promise_builtin receiver を &Value にする2経路と、make_iter_state input を &input にする1経路。二重 session collision のため source 修正/commit/rollback は行わず、worktree は凍結継続。
 - 親の記録コマンドは引用符ミスで1回実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/05/30/11 [amane](agents/list/amane.md) crash30-18 verification 待機
+
+- crash30-18 は async_generator_autoawait と generator_async_conformance の回帰テストを共通 cargo slot で実行待ち。implementation commit 45bd234a は保持。
