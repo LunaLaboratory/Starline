@@ -1493,3 +1493,4 @@
 - [2026/11/30/(utc+9)/04/45/56] [amane](agents/list/amane.md) git worktree add -b crash30/30-t262-detach-realm E:\starail\worktrees\crash30-30-t262-detach-realm f986fe23 -> OK
 - [2026/11/30/(utc+9)/04/47/58] [amane](agents/list/amane.md) crash30-01..30 の30 subagent を一斉起動 -> OK (独立 worktree/target、cargo flock slot)
 - [2026/11/30/(utc+9)/04/52/36] [amane](agents/list/amane.md) crash30 を provider 上限5に合わせ hy4-flash-free で5件ずつ再起動 -> OK (01-05 から開始、partial 状態は保持)
+- [2026/11/30/(utc+9)/04/53/14] [amane](agents/list/amane.md) hy4-flash-free で crash30-01..05 を再起動 -> OK (5件)

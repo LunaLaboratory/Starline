@@ -2966,3 +2966,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/52/36 [amane](agents/list/amane.md) crash30 hy4-flash-free 再起動
 
 - 30件一斉起動は provider rate limit/concurrency limit 5 で失敗。hy4-flash-free を指定し、5件ずつのローリング再起動へ変更。crash30-02..05 などの partial identity/log 変更は削除せず引き継ぐ。crash30-24 は本人のミス報告により停止扱い。
+
+## 2026/11/30/(utc+9)/04/53/14 [amane](agents/list/amane.md) crash30 01-05 再起動
+
+- hy4-flash-free で crash30-01..05 を起動。partial 状態は保持。crash30-24 はミス報告のため停止。次は完了結果に応じて06-10を起動する。
