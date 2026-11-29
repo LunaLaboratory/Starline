@@ -145,3 +145,11 @@
 - Reported to user + agents/docs/agents-log.md before fixing.
 - Recovery: restored from git HEAD (0ff2a43c), reapplied all session edits, full cargo test green.
 - Prevention: check free disk space before editing; keep CARGO_TARGET_DIR off the repository drive.
+## 2026/11/30/(utc+9)/06/20/00 [crash30-08](agents/list/crash30-08.md) wrong Cargo.toml path in test script
+
+**MISSTEP: assumed workspace root `dev/bang-runtime` (no Cargo.toml)**
+
+- `agents/temp/crash30_08_run_tests.sh` used `cd .../dev/bang-runtime` then plain `cargo test`, but this repo's only manifest is `dev/bang-runtime/crates/starail-engine/Cargo.toml`.
+- All four queued runs exited 101 with "could not find Cargo.toml" after long `crash30_cargo_slot.sh` flock waits (20:06-21:17 UTC). No tests actually ran; this is a harness-side path error, not a code/test regression.
+- Reported to user and `agents/docs/agents-log.md` before fixing. Recovery: re-run every cargo command as `bash <wrapper> cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml ...` with the same unique target dir.
+- Prevention: verify the manifest path with `Get-ChildItem -Filter Cargo.toml -Recurse` in this worktree before writing any cargo script.

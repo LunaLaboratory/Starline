@@ -1511,3 +1511,4 @@
 - [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) 対象テスト文件の静的確認 (async_await_remaining / promise* / generator_async_conformance が全て存在) -> OK
 - [2026/11/30/(utc+9)/05/11/00] [crash30-08](agents/list/crash30-08.md) `install_species_getter` が ctor 引数汎用であることを静的確認 (Array/Promise 共存) -> OK
 - [2026/11/30/(utc+9)/05/12/00] [crash30-08](agents/list/crash30-08.md) `bash agents/temp/crash30_08_run_tests.sh` を background 起動 -> RUNNING (4段: async_await_remaining / promise* / generator_async_conformance / full --no-fail-fast、全て wrapper 経由、結果は agents/temp/crash30_08_test_result.txt)
+- [2026/11/30/(utc+9)/06/20/00] [crash30-08](agents/list/crash30-08.md) MISSTEP 報告: テストスクリプトの Cargo.toml パス誤認 (dev/bang-runtime に manifest なし) -> 4実行 exit 101、ユーザー/misslog/agents-log に報告、--manifest-path で再実行予定

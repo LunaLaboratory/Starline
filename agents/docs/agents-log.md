@@ -2973,3 +2973,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 競合は共有ログ4件 (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md) のみ。ours 全行 + theirs 未出現行を追記して両側保持、sazanka の agents-log.md CRLF 正規化チャーンは取り込まない。
 - vm.rs / gc.rs / compiler.rs / symbol.rs / 新規 test/doc は自動マージ。generator-async-conformance の資産 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) は残存を確認。
 - 共有 cargo slot (crash30_cargo_slot.sh) は他エージェントの flock 中で待ち。対象テスト (async_await_remaining / promise* / generator_async_conformance) と全 cargo は slot 解放後に実行し、結果を追記する。
+## 2026/11/30/(utc+9)/06/20/00 [crash30-08](agents/list/crash30-08.md) MISSTEP 報告 (cargo path)
+
+- テストスクリプトの作業ディレクトリを `dev/bang-runtime` と誤認。実際の manifest は `dev/bang-runtime/crates/starail-engine/Cargo.toml`。
+- slot 待ちの後、4実行すべてが exit 101 (Cargo.toml 不在) で失敗。テスト未実行、コード回帰ではない。ユーザー・misslog に報告済み、`--manifest-path` 指定で再実行する。
