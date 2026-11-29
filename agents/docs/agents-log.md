@@ -3365,3 +3365,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-18 は TypedArray.from/of の subclass receiver 解決と TypedArrayCreate、growable SAB の length-tracking view、grow() の length/byteLength/Atomics elements 更新を実装 (98e42bde)。Float16 は除外。tests/typedarray_subclass_residual.rs に8件を追加。
 - cargo build は多数の agent が待つ共有 slot で未実行。結果後に検証予定。
+
+## 2026/11/30/(utc+9)/07/01/55 [amane](agents/list/amane.md) crash31-09 Modules Test262 follow-up 実装中
+
+- crash31-09 は capi::run_module_test262_file と run_file --test262-module による fixture resolution、test262-modules.sh の engine/runner-artifact 分類、 guard を実装。namespace の IsExtensible=false、GetOwnProperty live data descriptor、DefineOwnProperty no-change acceptance を追加。
+- bash -n は通過。初回 build は600秒の slot contention で timeout、retry は background で実行待ち。targeted/Test262 delta は未取得。
