@@ -3186,3 +3186,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/56/47 [amane](agents/list/amane.md) crash30-13 focused suite 完了
 
 - crash30-13 の builtin_prototype_exposure focused suite は14/14 green。full crate regression は共通 cargo slot で実行中。結果後に commit 予定。
+
+## 2026/11/30/(utc+9)/05/58/14 [amane](agents/list/amane.md) crash30-18 test helper 修正
+
+- crash30-18 の初回 verification は新規 test helper の borrow-checker 問題で失敗。問題は修正・記録済みで、async_generator_autoawait と generator_async_conformance の再テストを共通 cargo slot で待機中。

@@ -701,3 +701,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/52/12: [amane](agents/list/amane.md)(v1) crash30-07 の class-private merge commit 36024e41 を記録。full Cargo 実行中。
 - 2026/11/30/(utc+9)/05/54/22: [amane](agents/list/amane.md)(v1) crash30-09 の TypedArray merge-preview が完了 (b107048c)。targeted 61件 green、full 919 passed / 12 failed、TypedArray 既存1失敗を解消。
 - 2026/11/30/(utc+9)/05/56/47: [amane](agents/list/amane.md)(v1) crash30-13 の focused suite 14/14 green を記録。full crate regression 実行中。
+- 2026/11/30/(utc+9)/05/58/14: [amane](agents/list/amane.md)(v1) crash30-18 の test helper borrow-checker 問題を記録。再テストは slot 待ち。
