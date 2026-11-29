@@ -619,3 +619,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03:20:30: [amane](agents/list/amane.md)(v1) generator-async-conformance を統合。yield* の sent/throw/return 委譲、ForeignIter、async generator の Promise/asyncIterator プロトコルを追加。
 - 2026/11/30/(utc+9)/03:24:00: [amane](agents/list/amane.md)(v1) Generator async 統合後の相互回帰を記録 (generator 8 / iterator 11 / symbol 17、計36件 green)。
 - 2026/11/30/(utc+9)/03/37/45: [amane](agents/list/amane.md)(v1) modules-namespace-conformance (f22b1bb5 / 84515421) の完了報告を受領。新規14件 green、統合は再開指示後に実施。
+- 2026/11/30/(utc+9)/03/40/46: [amane](agents/list/amane.md)(v1) proxy-remaining-conformance (041afd1f / e232f4c4) の完了報告を受領。Proxy 14件 green、統合は再開指示後に実施。
