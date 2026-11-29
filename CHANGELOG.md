@@ -764,3 +764,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/26/24: [amane](agents/list/amane.md)(v1) crash31-19 の Atomics deviation manifest と7 tests が完了 (87481025)。focused 7/7、full lib 431/431 green。
 - 2026/11/30/(utc+9)/07/26/44: [amane](agents/list/amane.md)(v1) crash31-04 の language build/probes green と crash31-12 の Number/Math baseline/修正を記録。両方とも verification は slot 待ち。
 - 2026/11/30/(utc+9)/07/27/32: [amane](agents/list/amane.md)(v1) crash31-15 の iterator protocol が完了 (fb55074f)。crash31-20 の manifest 2失敗を修正し、combined re-test/build は slot で実行中。
+- 2026/11/30/(utc+9)/07/29/35: [amane](agents/list/amane.md)(v1) crash31-09 の run_file build 開始を記録。binary 完成後に targeted/Test262 を実行。
