@@ -3161,3 +3161,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/44/33 [amane](agents/list/amane.md) crash30-02 full suite 確認中
 
 - crash30-02 の対象7スイートは97/97 green。full suite で Date 8件が確認されているが、conformance branch の記録どおり a3720572 baseline の既存失敗。--no-fail-fast の完了後に全失敗集合を確認して最終化する。
+
+## 2026/11/30/(utc+9)/05/48/14 [amane](agents/list/amane.md) crash30-06 Array merge-preview 完了
+
+- crash30-06 で array-conformance-remaining の merge-preview が完了 (5860f00d)。ArraySpeciesCreate は genuine Symbol.species lookup/string fallback と ES2022 constructor guard を併存。append-only logs は HEAD history と kozue unique sections を保持。
+- targeted は array_conformance_remaining 8/8、array_conformance 9/9、unit 424/424。full suite の失敗13件は canonical baseline と一致。pass 総数は canonical 910、crash30-06 927で、差17は新規8+9 tests。subagent の867は成功 target のみの集計差。統合候補。
