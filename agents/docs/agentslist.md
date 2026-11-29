@@ -266,3 +266,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/28/35 [suzune](agents/list/suzune.md)(v1) 新規
 
 - [suzune](agents/list/suzune.md)(v1): Starail Test262 ランナー整備担当 (subagent)。worktree `test262-runner` / branch `test262-runner` (起点 fix/function-hoisting @ ec51ca4e)。ランナーの starail-engine パス / LF / cc ラッパー対応とカテゴリランナー整備。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/01/26/01 [aozora](v1) 新規
+
+- [aozora](agents/list/aozora.md)(v1): Starail runtime Array 適合性 (第2次) 担当 (subagent)。worktree `E:/starail/worktrees/array-conformance2`、branch `array-conformance2`、起点 `392f7f30`。以降この名で記録する。

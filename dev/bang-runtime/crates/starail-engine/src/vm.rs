@@ -4787,24 +4787,31 @@ impl<H: Host> Vm<H> {
                         // コンストラクタ呼出: オブジェクトを返した場合はそれを、
                         // そうでなければ this を返す (JS の new の意味論)。
                         match fr.construct_this {
-                            ConstructThis::Base(t) => match &v {
-                                Value::Obj(_) => self.stack.push(v),
-                                _ => self.stack.push(t),
-                            },
-                            ConstructThis::Derived { this, .. } => match &v {
+                            ConstructThis::Base(t) => {
+                                // 明示的にオブジェクト (配列/関数を含む) を返した場合はそれが new の結果。
+                                if Self::is_object_value(&v) {
+                                    self.stack.push(v);
+                                } else {
+                                    self.stack.push(t);
+                                }
+                            }
+                            ConstructThis::Derived { this, .. } => {
                                 // オブジェクトを明示的に返した場合はそれが new の結果。
-                                Value::Obj(_) => self.stack.push(v),
-                                _ => match this {
-                                    Some(t) => self.stack.push(t),
-                                    None => {
-                                        self.throw_error(
-                                            "ReferenceError",
-                                            "Must call super constructor before returning from derived constructor",
-                                        )?;
-                                        self.stack.push(Value::Undefined);
+                                if Self::is_object_value(&v) {
+                                    self.stack.push(v);
+                                } else {
+                                    match this {
+                                        Some(t) => self.stack.push(t),
+                                        None => {
+                                            self.throw_error(
+                                                "ReferenceError",
+                                                "Must call super constructor before returning from derived constructor",
+                                            )?;
+                                            self.stack.push(Value::Undefined);
+                                        }
                                     }
-                                },
-                            },
+                                }
+                            }
                             ConstructThis::None => self.stack.push(v),
                         }
                     }
@@ -7591,6 +7598,11 @@ let name = match &key {
                 }
                 match name.parse::<usize>() {
                     Ok(idx) => {
+                        // [[Set]] はプロトタイプ連鎖の setter を優先する (HasProperty 的な穴でも同様)。
+                        if let Some(setter) = self.array_proto_index_setter(&Value::Arr(i), idx)? {
+                            self.sync_call_value(setter, Value::Arr(i), vec![value])?;
+                            return Ok(());
+                        }
                         // mapped arguments: sloppy simple params では arguments[idx] の設定は param を更新する
                     if !self.frames.last().map(|f| f.is_strict).unwrap_or(true) {
                         let frame = self.frames.last().unwrap();
@@ -8659,7 +8671,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         if *n < 0.0 || n.fract() != 0.0 || *n > 4294967295.0 {
                             return self.throw_error("RangeError", "Invalid array length").map(|()| None);
                         }
-                        self.heap.alloc_arr(vec![Value::Undefined; *n as usize])
+                        // new Array(n) は n 個の穴を持つ (undefined の埋まった配列ではない)。
+                        self.heap.alloc_arr(vec![Value::Hole; *n as usize])
                     }
                     _ => self.heap.alloc_arr(args.to_vec()),
                 };
@@ -12363,6 +12376,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         self.to_js_string(v).unwrap_or_else(|_| "?".into())
     }
 
+    /// 配列メソッドの index 引数 (文字列なども ToNumber して解釈する版)。
+    fn index_arg(&self, v: Option<&Value>, default: i64, len: i64) -> i64 {
+        let mut n = match v {
+            None => default,
+            Some(value) => {
+                let x = self.to_number(value).unwrap_or(f64::NAN);
+                if x.is_nan() { 0 } else { x.trunc() as i64 }
+            }
+        };
+        if n < 0 {
+            n = len.saturating_add(n);
+        }
+        n.clamp(0, len)
+    }
+
     /// 配列メソッドの index 引数: ToIntegerOrInfinity、負は末尾基準、[0, len] に丸め。
     fn arg_index(v: Option<&Value>, default: i64, len: i64) -> i64 {
         let mut n = match v {
@@ -13408,6 +13436,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrFindLast;
                 let entries = self.array_callback_entries(&recv, len, !backward)?;
                 for (i, item) in entries {
@@ -13429,6 +13458,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                self.check_callable(&cb)?;
                 let entries = self.array_callback_entries(&recv, len, true)?;
                 let mut out = Vec::new();
                 // map は穴を保持するため、欠落添字は Hole として残す。
@@ -13460,7 +13490,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 }
                 match b {
-                    Builtin::ArrMap | Builtin::ArrFilter => Ok(self.heap.alloc_arr(out)),
+                    Builtin::ArrMap | Builtin::ArrFilter => {
+                        let result = self.array_species_create(&recv, out.len())?;
+                        self.array_species_fill(&result, &out)?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        Ok(result)
+                    }
                     Builtin::ArrSome => Ok(Value::Bool(false)),
                     Builtin::ArrEvery => Ok(Value::Bool(true)),
                     Builtin::ArrForEach => Ok(Value::Undefined),
@@ -13472,6 +13509,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::ArrReduce | Builtin::ArrReduceRight => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrReduceRight;
                 let has_init = args.len() >= 2;
                 let entries = self.array_callback_entries(&recv, len, !backward)?;
@@ -13506,6 +13544,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                self.check_callable(&cb)?;
                 let entries = self.array_callback_entries(&recv, len, false)?;
                 for (i, item) in entries {
                     let hit = self.sync_call_value(
@@ -13525,8 +13564,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // fill(value, start?, end?): [start, end) を value で埋めて this を返す。
             Builtin::ArrFill => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
-                let start = Self::arg_index(args.get(1), 0, len) as usize;
-                let end = Self::arg_index(args.get(2), len, len) as usize;
+                let start = self.index_arg(args.get(1), 0, len) as usize;
+                let end = self.index_arg(args.get(2), len, len) as usize;
                 let value = args.first().cloned().unwrap_or(Value::Undefined);
                 let mut items = self.heap.as_array(&recv).unwrap_or_default();
                 for i in start..end {
@@ -13535,37 +13574,52 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.replace_array(&recv, items)?;
                 Ok(recv)
             }
-            // sort(compareFn?): 安定ソート。undefined は末尾、比較子が無ければ UTF-16 辞書順。
+            // sort(compareFn?): 安定ソート。穴/undefined は末尾、比較子が無ければ UTF-16 辞書順。
             Builtin::ArrSort => {
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
-                let use_cmp = Self::is_callable(&cb);
+                let has_cb = !matches!(cb, Value::Undefined);
+                if has_cb && !Self::is_callable(&cb) {
+                    self.throw_error("TypeError", "Array.prototype.sort comparator is not callable")?;
+                    return Ok(Value::Undefined);
+                }
                 let mut items = self.heap.as_array(&recv).unwrap_or_default();
                 let mut failed = false;
+                // slice::sort_by は安定ソート (同一キーの入力順を保持する)。
                 items.sort_by(|a, b| {
                     use std::cmp::Ordering;
-                    if failed {
+                    if failed || self.exception.is_some() {
                         return Ordering::Equal;
                     }
-                    if matches!(a, Value::Undefined) {
-                        return if matches!(b, Value::Undefined) {
-                            Ordering::Equal
-                        } else {
-                            Ordering::Greater
+                    let a_missing = matches!(a, Value::Hole | Value::Undefined);
+                    let b_missing = matches!(b, Value::Hole | Value::Undefined);
+                    if a_missing || b_missing {
+                        return match (a_missing, b_missing) {
+                            (true, true) => Ordering::Equal,
+                            (true, false) => Ordering::Greater,
+                            (false, true) => Ordering::Less,
+                            _ => unreachable!(),
                         };
                     }
-                    if matches!(b, Value::Undefined) {
-                        return Ordering::Less;
-                    }
-                    if use_cmp {
+                    if has_cb {
                         match self.sync_call_value(
                             cb.clone(),
                             Value::Undefined,
                             vec![a.clone(), b.clone()],
                         ) {
-                            Ok(Value::Number(n)) if n.is_nan() => Ordering::Equal,
-                            Ok(Value::Number(n)) if n > 0.0 => Ordering::Greater,
-                            Ok(Value::Number(n)) if n < 0.0 => Ordering::Less,
-                            Ok(_) => Ordering::Equal,
+                            Ok(v) => {
+                                // 比較結果は ToNumber で数値化する (文字列/オブジェクトも許可)。
+                                let n = match v {
+                                    Value::Number(n) => n,
+                                    other => self.to_number(&other).unwrap_or(f64::NAN),
+                                };
+                                if n.is_nan() || n == 0.0 {
+                                    Ordering::Equal
+                                } else if n < 0.0 {
+                                    Ordering::Less
+                                } else {
+                                    Ordering::Greater
+                                }
+                            }
                             Err(_) => {
                                 failed = true;
                                 Ordering::Equal
@@ -13583,28 +13637,41 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.replace_array(&recv, items)?;
                 Ok(recv)
             }
-            // splice(start, deleteCount?, ...items): 削除分を配列で返し、this を更新。
+            // splice(start, deleteCount?, ...items): 削除分を species 配列で返し、this を更新。
             Builtin::ArrSplice => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
-                let start = Self::arg_index(args.first(), 0, len) as usize;
-                let raw_delete = match args.get(1) {
-                    Some(Value::Number(x)) if x.is_nan() => 0,
-                    Some(Value::Number(x)) => x.trunc() as i64,
-                    _ => len - start as i64,
+                let start = self.index_arg(args.first(), 0, len) as usize;
+                // deleteCount 省略時は len - start。省略でなければ ToIntegerOrInfinity で 0 以上に丸める。
+                let delete = match args.get(1) {
+                    None => (len - start as i64) as usize,
+                    Some(v) => {
+                        let n = match v {
+                            Value::Number(x) if x.is_nan() => 0.0,
+                            Value::Number(x) => x.trunc(),
+                            other => self.to_number(other).unwrap_or(0.0).trunc(),
+                        };
+                        if n <= 0.0 {
+                            0
+                        } else if n >= len as f64 {
+                            (len - start as i64) as usize
+                        } else {
+                            n as usize
+                        }
+                    }
                 };
-                let delete = if raw_delete < 0 {
-                    0
-                } else {
-                    (raw_delete as usize).min(len as usize - start)
-                };
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                let items = self.heap.as_array(&recv).unwrap_or_default();
                 let removed = items[start..start + delete].to_vec();
                 let mut out = Vec::with_capacity(items.len() - delete + args.len().saturating_sub(2));
                 out.extend_from_slice(&items[..start]);
                 out.extend(args.iter().skip(2).cloned());
                 out.extend_from_slice(&items[start + delete..]);
                 self.replace_array(&recv, out)?;
-                Ok(self.heap.alloc_arr(removed))
+                let result = self.array_species_create(&recv, delete)?;
+                self.array_species_fill(&result, &removed)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                Ok(result)
             }
             // reverse(): 反転して this を返す。
             Builtin::ArrReverse => {
@@ -13616,9 +13683,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // copyWithin(target, start, end?): 同一配列内 [start,end) を target へコピー。
             Builtin::ArrCopyWithin => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
-                let target = Self::arg_index(args.first(), 0, len) as usize;
-                let start = Self::arg_index(args.get(1), 0, len) as usize;
-                let end = Self::arg_index(args.get(2), len, len) as usize;
+                let target = self.index_arg(args.first(), 0, len) as usize;
+                let start = self.index_arg(args.get(1), 0, len) as usize;
+                let end = self.index_arg(args.get(2), len, len) as usize;
                 let count = (len as usize - target).min(end.saturating_sub(start));
                 let items = self.heap.as_array(&recv).unwrap_or_default();
                 let mut out = items.clone();
@@ -13701,14 +13768,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 )?;
                 self.gen_result_obj(value, false)
             }
-            // iterator.return(): 以後 next() は常に done を返す。
+            // iterator.return(value): 引数をそのまま value として返し、以後 done。
             Builtin::ArrIterReturn => {
+                let value = args.first().cloned().unwrap_or(Value::Undefined);
                 self.define_own_data_prop(
                     &recv,
                     "__iter_index".to_string(),
                     Value::Number(u32::MAX as f64),
                 )?;
-                self.gen_result_obj(Value::Undefined, true)
+                self.gen_result_obj(value, true)
             }
             Builtin::ArrSlice => {
                 let items = self.heap.as_array(&recv).unwrap_or_default();
@@ -13726,7 +13794,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let start = to_index(args.first(), 0) as usize;
                 let end = to_index(args.get(1), len) as usize;
                 let slice = if start < end { items[start..end].to_vec() } else { Vec::new() };
-                Ok(self.heap.alloc_arr(slice))
+                let result = self.array_species_create(&recv, slice.len())?;
+                self.array_species_fill(&result, &slice)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                Ok(result)
             }
             Builtin::ArrayAt => {
                 let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
@@ -14610,23 +14683,42 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         Err("配列の更新に失敗".into())
     }
 
-    /// 配列の穴をプロトタイプ連鎖 (Array.prototype → Object.prototype) で解決する。
-    fn array_proto_get_index(&mut self, idx: usize, receiver: &Value) -> Result<Value, String> {
-        if let Some(proto) = self.builtin_protos.get("Array").cloned() {
-            let v = self.get_member_recv(&proto, &Value::Number(idx as f64), receiver)?;
-            if !matches!(v, Value::Undefined | Value::Hole) {
-                return Ok(v);
-            }
+    /// 配列の穴を **実際の** プロトタイプ連鎖で解決する。
+    /// receiver を維持するので getter の this は元の配列になる。
+    /// 戻り値は (HasProperty, Get 結果)。値が undefined でも発見済みは true。
+    fn array_proto_chain_index(
+        &mut self,
+        receiver: &Value,
+        idx: usize,
+    ) -> Result<(bool, Value), String> {
+        // 配列はインスタンスごとの [[Prototype]] を持たないため、
+        // 既定の連鎖は Array.prototype から始める (通常の Object は実連鎖)。
+        let proto = if matches!(receiver, Value::Arr(_)) {
+            self.builtin_protos
+                .get("Array")
+                .cloned()
+                .unwrap_or(Value::Null)
+        } else {
+            self.get_prototype_of(receiver)?
+        };
+        if matches!(proto, Value::Null | Value::Undefined) {
+            return Ok((false, Value::Undefined));
         }
-        Ok(Value::Undefined)
+        let key = Value::Number(idx as f64);
+        if !self.has_property(&proto, &key)? {
+            return Ok((false, Value::Undefined));
+        }
+        let v = self.get_member_recv(&proto, &key, receiver)?;
+        Ok((true, v))
+    }
+
+    fn array_proto_get_index(&mut self, idx: usize, receiver: &Value) -> Result<Value, String> {
+        Ok(self.array_proto_chain_index(receiver, idx)?.1)
     }
 
     /// プロトタイプに配列添字のプロパティがあるか。
-    fn array_proto_has_index(&mut self, idx: usize) -> Result<bool, String> {
-        if let Some(proto) = self.builtin_protos.get("Array").cloned() {
-            return self.has_property(&proto, &Value::Number(idx as f64));
-        }
-        Ok(false)
+    fn array_proto_has_index(&mut self, idx: usize, receiver: &Value) -> Result<bool, String> {
+        Ok(self.array_proto_chain_index(receiver, idx)?.0)
     }
 
     /// 配列添字の Get。内部センチネル `Hole` は決してユーザーへ見せず、
@@ -14648,7 +14740,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 return Ok(true);
             }
         }
-        self.array_proto_has_index(idx)
+        self.array_proto_has_index(idx, arr)
     }
 
     /// コールバック系メソッドが巡回する (index, Get 値) 列。
@@ -14670,7 +14762,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for i in indexes {
             let own = items.get(i).cloned().unwrap_or(Value::Hole);
             let value = if matches!(own, Value::Hole) {
-                if !self.array_proto_has_index(i)? {
+                if !self.array_proto_has_index(i, arr)? {
                     continue;
                 }
                 self.array_proto_get_index(i, arr)?
@@ -14683,6 +14775,115 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             out.push((i, value));
         }
         Ok(out)
+    }
+
+    /// コールバック引数が呼び出し可能か検証する (不可能なら TypeError)。
+    fn check_callable(&mut self, v: &Value) -> Result<(), String> {
+        if !Self::is_callable(v) {
+            self.throw_error("TypeError", "callback is not a function")?;
+        }
+        Ok(())
+    }
+
+    /// 値が `new` 可能なコンストラクタか (arrow / generator は除外)。
+    fn is_constructor_value(&self, v: &Value) -> bool {
+        match v {
+            Value::Func(_) => self
+                .heap
+                .get_func(v)
+                .map(|d| !d.is_arrow && !d.is_generator)
+                .unwrap_or(false),
+            Value::Builtin(_) | Value::Proxy(_) => true,
+            _ => false,
+        }
+    }
+
+    fn global_array_ctor(&self) -> Value {
+        self.globals
+            .borrow()
+            .bindings
+            .get("Array")
+            .and_then(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            })
+            .unwrap_or(Value::Undefined)
+    }
+
+    /// ArraySpeciesCreate(original, len): `original.constructor[Symbol.species]`
+    /// を解決して `new C(len)` を呼ぶ。失敗 or 非オブジェクトなら通常配列へ落とす。
+    fn array_species_create(&mut self, original: &Value, len: usize) -> Result<Value, String> {
+        let ctor = match self.get_member(original, &Value::StrHost("constructor".into())) {
+            Ok(v) => v,
+            Err(_) => return Ok(self.heap.alloc_arr(vec![Value::Hole; len])),
+        };
+        if self.exception.is_some() {
+            return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+        }
+        let mut c = ctor;
+        if self.is_constructor_value(&c) {
+            let species = self
+                .get_member(&c, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+            if self.exception.is_some() {
+                return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+            }
+            c = if matches!(species, Value::Null | Value::Undefined) {
+                self.global_array_ctor()
+            } else {
+                species
+            };
+        } else {
+            c = self.global_array_ctor();
+        }
+        if self.is_constructor_value(&c) {
+            let nt = c.clone();
+            if let Some(v) = self.sync_new_value(c, vec![Value::Number(len as f64)], nt)? {
+                if Self::is_object_value(&v) && self.exception.is_none() {
+                    return Ok(v);
+                }
+            }
+        }
+        Ok(self.heap.alloc_arr(vec![Value::Hole; len]))
+    }
+
+    /// species で作った結果へ index を書き込む (Hole は元の穴として残す)。
+    fn array_species_fill(&mut self, out: &Value, values: &[Value]) -> Result<(), String> {
+        for (i, v) in values.iter().enumerate() {
+            if matches!(v, Value::Hole) {
+                continue;
+            }
+            self.set_member(out.clone(), Value::Number(i as f64), v.clone())?;
+            if self.exception.is_some() {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    /// 配列添字の [[Set]]: プロトタイプ連鎖に setter があれば呼ぶ。
+    fn array_proto_index_setter(
+        &mut self,
+        receiver: &Value,
+        idx: usize,
+    ) -> Result<Option<Value>, String> {
+        let name = crate::gc::number_to_index_key(idx as f64);
+        let mut cur = if matches!(receiver, Value::Arr(_)) {
+            self.builtin_protos
+                .get("Array")
+                .cloned()
+                .unwrap_or(Value::Null)
+        } else {
+            self.get_prototype_of(receiver)?
+        };
+        let mut guard = 0usize;
+        while !matches!(cur, Value::Null | Value::Undefined) && guard < 64 {
+            guard += 1;
+            if let Some(acc) = self.heap.get_accessors(&cur).and_then(|m| m.get(&name).cloned()) {
+                return Ok(acc.set);
+            }
+            cur = self.get_prototype_of(&cur)?;
+        }
+        Ok(None)
     }
 
     /// resolve binding location (env containing it).
@@ -15885,6 +16086,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // TypedArray / DataView が保持する ArrayBuffer も生かす (side table は GC ルート外)。
         roots.extend(self.typed_views.values().map(|m| m.buffer.clone()));
         if let Some(v) = &self.completion {
+            roots.push(v.clone());
+        }
+        // 投げられた例外 (catch 待ち) と未捕捉例外の記録もルートに含める。
+        // これを外すと throw 後のアロケーションで GC が走った際に
+        // 例外オブジェクトが回収され、catch 側で「オブジェクトでない」になる。
+        if let Some(v) = &self.exception {
+            roots.push(v.clone());
+        }
+        if let Some(v) = &self.last_uncaught {
             roots.push(v.clone());
         }
         roots.extend(self.completion_stack.iter().flatten().cloned());

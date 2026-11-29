@@ -11244,3 +11244,20 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/29/(utc)/16/57/06 [aozora](agents/list/aozora.md)(v1)
+
+**Array 適合性 (array-conformance2) 第1ターン完了報告 (親セッションへ)**
+
+- worktree/branch: `E:/starail/worktrees/array-conformance2` / `array-conformance2` (起点 `392f7f30`)。
+- 修正 (`dev/bang-runtime/crates/starail-engine/src/vm.rs`):
+  - sparse: `new Array(n)` を穴で生成、callback 系は穴をスキップ、map は穴を保持。
+  - prototype index Get/Has/Set: 配列の既定連鎖を `Array.prototype` に統一、getter/setter を尊重。
+  - callback: callable 検査 (TypeError)、thisArg、reduce/findLastIndex の穴対応。
+  - species: `ArraySpeciesCreate` を新設し map/filter/slice/splice が `constructor[Symbol.species]` を使用。
+  - sort: 安定 (Rust sort_by)、穴/undefined を末尾、比較子 ToNumber 強制、callable 検査。
+  - splice: deleteCount の ToIntegerOrInfinity (undefined は 0)、species 配列を返却。
+  - iterator: `return(value)` が value を返し、for-of の break は `ForOfClose` で閉じる (既存を確認)。
+  - 副作用修正: GC が exception/last_uncaught をルート化、明示的な配列/関数 return を `new` が尊重。
+- テスト: `tests/array_conformance.rs` に 9 件追加。全テスト green (381 lib + 9 new + 他 integration)。
+- 既知制約: 配列インスタンスごとの `[[Prototype]]` 変更は未対応 (Array.prototype 連鎖のみ)、関数への Symbol キー prop は内部文字列表現で設定する必要あり。

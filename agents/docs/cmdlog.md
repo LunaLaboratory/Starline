@@ -1043,3 +1043,16 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+- 2026/11/30/(utc+9)/01/26/01 aozora(v1): git -C E:/starail worktree add E:/starail/worktrees/array-conformance2 -b array-conformance2 392f7f30 -> worktree created (post-checkout hook fork warnings, worktree valid)
+- 2026/11/30/(utc+9)/01/26/01 aozora(v1): git -C E:/starail/worktrees/array-conformance2 rev-parse --abbrev-ref HEAD -> array-conformance2
+- 2026/11/30/(utc+9)/01/26/01 aozora(v1): git -C E:/starail/worktrees/array-conformance2 status --short -> clean
+- 2026/11/30/(utc+9)/01/26/01 aozora(v1): setup: agents/list/aozora.md created; agentslist.md appended; tools memory aozora initialized
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): git worktree add E:/starail/worktrees/array-conformance2 -b array-conformance2 392f7f30 -> branch created (hook fork warnings, valid)
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): read/grep array builtins in vm.rs -> found existing Arr* methods, sparse helpers, ForOfClose
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): cargo test --lib (baseline) -> 381 passed
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): edit vm.rs: sparse helpers use Array.prototype chain + add species/callable/setter helpers -> cargo check clean
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): edit vm.rs: splice deleteCount ToIntegerOrInfinity + species, sort holes/coercion/stability, iterator return(value), ArrayCtor holes
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): add tests/array_conformance.rs (8 tests) -> 4 pass / 4 fail; isolated GC root bug + constructor return bug
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): fix vm.rs gc(): root exception/last_uncaught; fix Return for explicit array/function constructor returns
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): cargo test -j 1 (full suite) -> 381 lib + 9 new + all integration tests green
+- 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md)(v1): agent memory: tools memory aozora write (limitations + decisions)

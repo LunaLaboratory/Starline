@@ -487,3 +487,9 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+
+## 2026/11/30/(utc+9)/01/57/06 [aozora](agents/list/aozora.md) - Array conformance pass 2 (array-conformance2)
+
+- sparse arrays / prototype index Get-Has-Set / callback methods / species / sort stability+coercion / splice-reverse-fill / iterator closing を改善 (`vm.rs`)。
+- GC ルート (exception) と `new` の明示オブジェクト return も修正。
+- `tests/array_conformance.rs` を追加 (9 tests)。全テスト green。
