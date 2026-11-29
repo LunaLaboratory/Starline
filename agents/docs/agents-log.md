@@ -1394,6 +1394,24 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 検証: cargo test 125/125、spec 3件PASS、e2e 7例一致。
 - 次: generator (再開可能フレーム) または Test262 再測定。
 
+## 2026/11/29/(utc)/20/12/40 [crash30-13](agents/list/crash30-13.md) collection prototype exposure 着手
+
+- worktree `E:/starail/worktrees/crash30-13-collection-prototype` / branch `crash30/13-collection-prototype` / base `f986fe23`。
+- 実装: Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype メソッドを
+  `expose_proto_methods` で own 非列挙・書込可・設定可なデータプロパティとして公開。
+  `gc.rs::is_proto_method()` に WeakRefDeref / FinalizationRegister / FinalizationUnregister /
+  FinalizationCleanupSome を追加し、`.call` / `.apply` 経由の `invoke_method` 配送を有効化。
+- テスト: `tests/builtin_prototype_exposure.rs` に公開・ディスクリプタ・call/apply の 4 テスト追加。
+- 検証は cargo flock slot 経由で実施中。結果次第で commit。
+
+## 2026/11/29/(utc)/21/32/42 [crash30-13](agents/list/crash30-13.md) collection prototype exposure 検証完了
+
+- フォーカス test `builtin_prototype_exposure`: 14 passed / 0 failed。
+- crate 全体: `date.rs` の 8 件のみ失敗。source 変更を stash して base でも同一失敗を確認済み
+  (既存の事前失敗で本件と無関係)。`--skip date` では 409+9+9+14+3 passed / 0 failed。
+- 文字化け検査: 変更 md に新規 U+FFFD なし (agents-log の1件は既存)。
+- commit 軸: vm.rs / gc.rs / test / 自エージェントのログ類のみを git add。push なし。
+
 ## 2026/10/14/(utc)/20/26/45 [yoin](v5)
 
 - natsune(v4) の未完だった generator を完成させた。

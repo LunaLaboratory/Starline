@@ -623,6 +623,10 @@ impl Builtin {
                 | WeakSetAdd
                 | WeakSetHas
                 | WeakSetDelete
+                | WeakRefDeref
+                | FinalizationRegister
+                | FinalizationUnregister
+                | FinalizationCleanupSome
                 | ProxyRevoke
                 // SharedArrayBuffer / Intl (needs_receiver() 由来)
                 | SharedArrayBufferByteLength

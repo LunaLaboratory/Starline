@@ -282,6 +282,10 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/55 [yanagi](agents/list/yanagi.md)(v1) 新規
 
 - [yanagi](agents/list/yanagi.md)(v1): Starail runtime Object/Reflect 記述子・列挙セマンティクス担当 (subagent)。worktree `E:/starail/worktrees/object-reflect-conformance`、branch `object-reflect-conformance`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
+## 2026/11/30/(utc+9)/05/00/00 [crash30-13](agents/list/crash30-13.md) new
+
+- [crash30-13](agents/list/crash30-13.md)(v1): Starail runtime collection prototype exposure subagent. worktree `E:/starail/worktrees/crash30-13-collection-prototype`, branch `crash30/13-collection-prototype`, base `f986fe23`. Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry prototype methods as own non-enumerable descriptors with .call/.apply. Use this name for subsequent logs.
+
 ## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1) 新規登録
 
 - [konoha](agents/list/konoha.md)(v1): Starail runtime Intl 拡張サブセット担当 (subagent)。worktree `E:/starail/worktrees/intl-conformance`、branch `intl-conformance`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。

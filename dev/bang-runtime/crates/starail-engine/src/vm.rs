@@ -2164,6 +2164,23 @@ impl<H: Host> Vm<H> {
         proto_fields.insert("__proto__".to_string(), object_proto.clone());
         let map_proto = self.heap.alloc_obj(proto_fields);
         self.builtin_protos.insert("Map", map_proto.clone());
+        // メソッド本体は get_member_recv が receiver 束縛で配るが、
+        // Map.prototype.get のような参照 / .call / .apply のために
+        // 列挙不可の own データプロパティとしても公開する。
+        self.expose_proto_methods(
+            &map_proto,
+            &[
+                ("set", Builtin::MapSet),
+                ("get", Builtin::MapGet),
+                ("has", Builtin::MapHas),
+                ("delete", Builtin::MapDelete),
+                ("clear", Builtin::MapClear),
+                ("keys", Builtin::MapKeys),
+                ("values", Builtin::MapValues),
+                ("entries", Builtin::MapEntries),
+                ("forEach", Builtin::MapForEach),
+            ],
+        );
         let mut ctor_fields = BTreeMap::new();
         ctor_fields.insert("prototype".to_string(), map_proto.clone());
         ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::MapCtor));
@@ -2187,6 +2204,19 @@ impl<H: Host> Vm<H> {
         proto_fields.insert("__proto__".to_string(), object_proto);
         let set_proto = self.heap.alloc_obj(proto_fields);
         self.builtin_protos.insert("Set", set_proto.clone());
+        self.expose_proto_methods(
+            &set_proto,
+            &[
+                ("add", Builtin::SetAdd),
+                ("has", Builtin::SetHas),
+                ("delete", Builtin::SetDelete),
+                ("clear", Builtin::SetClear),
+                ("keys", Builtin::SetKeys),
+                ("values", Builtin::SetValues),
+                ("entries", Builtin::SetEntries),
+                ("forEach", Builtin::SetForEach),
+            ],
+        );
         let mut ctor_fields = BTreeMap::new();
         ctor_fields.insert("prototype".to_string(), set_proto.clone());
         ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::SetCtor));
@@ -2918,14 +2948,23 @@ impl<H: Host> Vm<H> {
         self.globals.borrow_mut().bindings.insert("Promise".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(promise_ctor), mutable: true });
 
         // WeakMap / WeakSet: object-key only, 列挙 API なし。
-        // メソッドは `get_member_recv` の専用分岐が receiver 束縛済みの
-        // `Value::Method` として返す (prototype には置かない)。
+        // インスタンス呼出は `get_member_recv` の専用分岐が receiver 束縛済みの
+        // `Value::Method` を返す。prototype にも .call / .apply 用の実体を置く。
         let mut wm_proto_fields = BTreeMap::new();
         if let Some(op) = self.builtin_protos.get("Object").cloned() {
             wm_proto_fields.insert("__proto__".to_string(), op);
         }
         let wm_proto = self.heap.alloc_obj(wm_proto_fields);
         self.builtin_protos.insert("WeakMap", wm_proto.clone());
+        self.expose_proto_methods(
+            &wm_proto,
+            &[
+                ("get", Builtin::WeakMapGet),
+                ("set", Builtin::WeakMapSet),
+                ("has", Builtin::WeakMapHas),
+                ("delete", Builtin::WeakMapDelete),
+            ],
+        );
         let mut wm_ctor_fields = BTreeMap::new();
         wm_ctor_fields.insert("prototype".to_string(), wm_proto);
         wm_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakMapCtor));
@@ -2938,20 +2977,30 @@ impl<H: Host> Vm<H> {
         }
         let ws_proto = self.heap.alloc_obj(ws_proto_fields);
         self.builtin_protos.insert("WeakSet", ws_proto.clone());
+        self.expose_proto_methods(
+            &ws_proto,
+            &[
+                ("add", Builtin::WeakSetAdd),
+                ("has", Builtin::WeakSetHas),
+                ("delete", Builtin::WeakSetDelete),
+            ],
+        );
         let mut ws_ctor_fields = BTreeMap::new();
         ws_ctor_fields.insert("prototype".to_string(), ws_proto);
         ws_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakSetCtor));
         let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
         self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
 
-        // WeakRef / FinalizationRegistry: メソッドは get_member_recv の専用分岐が
-        // receiver 束縛済みの Value::Method として返す (WeakMap/WeakSet と同じ形)。
+        // WeakRef / FinalizationRegistry: インスタンス呼出は get_member_recv の
+        // 専用分岐が receiver 束縛済み Value::Method を返し、prototype 側にも
+        // .call / .apply 用の実体を置く (WeakMap/WeakSet と同じ形)。
         let mut wr_proto_fields = BTreeMap::new();
         if let Some(op) = self.builtin_protos.get("Object").cloned() {
             wr_proto_fields.insert("__proto__".to_string(), op);
         }
         let wr_proto = self.heap.alloc_obj(wr_proto_fields);
         self.builtin_protos.insert("WeakRef", wr_proto.clone());
+        self.expose_proto_methods(&wr_proto, &[("deref", Builtin::WeakRefDeref)]);
         let mut wr_ctor_fields = BTreeMap::new();
         wr_ctor_fields.insert("prototype".to_string(), wr_proto);
         wr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakRefCtor));
@@ -2964,6 +3013,14 @@ impl<H: Host> Vm<H> {
         }
         let fr_proto = self.heap.alloc_obj(fr_proto_fields);
         self.builtin_protos.insert("FinalizationRegistry", fr_proto.clone());
+        self.expose_proto_methods(
+            &fr_proto,
+            &[
+                ("register", Builtin::FinalizationRegister),
+                ("unregister", Builtin::FinalizationUnregister),
+                ("cleanupSome", Builtin::FinalizationCleanupSome),
+            ],
+        );
         let mut fr_ctor_fields = BTreeMap::new();
         fr_ctor_fields.insert("prototype".to_string(), fr_proto);
         fr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::FinalizationRegistryCtor));

@@ -1461,3 +1461,18 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/59/55] [crash30-13](agents/list/crash30-13.md) git status/branch/log 確認 (crash30/13-collection-prototype @ f986fe23, clean) -> OK
+- [2026/11/30/(utc+9)/05/00/00] [crash30-13](agents/list/crash30-13.md) agentslist.md で固有名 crash30-13 の重複不在を確認 -> OK
+- [2026/11/30/(utc+9)/05/00/10] [crash30-13](agents/list/crash30-13.md) dev/bang-runtime/crates/starail-engine の構造調査 (vm.rs/gc.rs/tests) -> OK
+- [2026/11/30/(utc+9)/05/00/20] [crash30-13](agents/list/crash30-13.md) expose_proto_methods / is_proto_method / invoke_method / call_method の実装を調査 -> OK
+- [2026/11/30/(utc+9)/05/00/30] [crash30-13](agents/list/crash30-13.md) agents/list/crash30-13.md 作成 + agentslist.md 登録 + tools memory 初期化 -> OK
+- [2026/11/30/(utc+9)/05/00/40] [crash30-13](agents/list/crash30-13.md) crash30_cargo_slot.sh (flock + cargo PATH) の内容確認 -> OK
+- [2026/11/30/(utc+9)/05/13/00] [crash30-13](agents/list/crash30-13.md) cargo test --test builtin_prototype_exposure (slot経由) -> 13 passed / 1 failed (descriptor test の for-of destructuring + globalThis[name] が原因) -> NG
+- [2026/11/30/(utc+9)/05/14/00] [crash30-13](agents/list/crash30-13.md) descriptor test を配列+添字ループ写法へ修正 -> OK
+- [2026/11/30/(utc+9)/05/15/00] [crash30-13](agents/list/crash30-13.md) cargo test 再実行 (slot経由、flock待ちでbackground) -> 実行中
+- [2026/11/30/(utc+9)/05/18/00] [crash30-13](agents/list/crash30-13.md) cargo test --test builtin_prototype_exposure 結果: 14 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/19/00] [crash30-13](agents/list/crash30-13.md) cargo test (crate全体、回帰確認・slot経由) -> date.rs 8件失敗、他は通過 -> 要調査
+- [2026/11/30/(utc+9)/05/25/00] [crash30-13](agents/list/crash30-13.md) HEAD の date.rs 8件が元々失敗していることを git stash で source 変更のみ退避して確認 -> 既知の事前失敗と断定
+- [2026/11/30/(utc+9)/05/26/00] [crash30-13](agents/list/crash30-13.md) git stash pop で自変更を復元 -> OK
+- [2026/11/30/(utc+9)/05/27/00] [crash30-13](agents/list/crash30-13.md) cargo test -- --skip date (slot経由) -> 409+9+9+14+3 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/06/32/42] [crash30-13](agents/list/crash30-13.md) 変更した md の UTF-8 文字化け検査 (U+FFFD 新規なし、agents-log の1件は既存) -> OK
