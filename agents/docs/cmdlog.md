@@ -1494,3 +1494,4 @@
 - [2026/11/30/(utc+9)/05/12/00] [crash30-04](agents/list/crash30-04.md) 全体 cargo test --no-fail-fast -j 1 (flock slot / 専用target) 完了: lib 424 passed / 0 failed。失敗は既知5ターゲット13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) で amane の canonical baseline と完全一致 -> BigInt 回帰なし
 - [2026/11/30/(utc+9)/05/14/00] [crash30-04](agents/list/crash30-04.md) 文字化け検査: 残る C1 (CHANGELOG) と U+FFFD (agents-log) は両親 blob に同一存在の既知問題で追記規約により未修正。marge で生じた agents-log の CRLF/LF 混在は CRLF に正規化して解消 -> OK
 - [2026/11/30/(utc+9)/05/15/00] [crash30-04](agents/list/crash30-04.md) git commit: bigint-conformance の merge-preview を確定 (merge commit、push なし) -> OK
+- [2026/11/30/(utc+9)/05/18/00] [crash30-04](agents/list/crash30-04.md) git commit f4cb89a5: 2コミット (98d6a570 / merge 8c83bdbd) を CHANGELOG.md に記録。merge commit は2親 (98d6a570 + a93769cb) を確認、working tree clean、push なし、他 worktree 未接触 -> OK
