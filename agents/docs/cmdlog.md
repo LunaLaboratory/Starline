@@ -1388,3 +1388,18 @@
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
 - [2026/11/30/(utc+9)/03:12:00] [amane](agents/list/amane.md) 追加10 subagent 起動 (Array/Object/Number-Math/BigInt/Proxy/Class-private/Modules/Promise/TypedArray/Test262再評価) -> OK (各独立 E: worktree/target、低メモリ)
+- [2026/11/30/(utc+9)/02/33/13] [kaguya] `git worktree add --no-checkout E:/starail/worktrees/symbol-protocol-completion -b symbol-protocol-completion 2cdf30ab` -> OK
+- [2026/11/30/(utc+9)/02/34/00] [kaguya] sparse-checkout init/set(dev/bang-runtime agents docs .agents ...) + checkout -> OK
+- [2026/11/30/(utc+9)/02/35/00] [kaguya] baseline `cargo test -j 1` (CARGO_TARGET_DIR=E:/starail-target-symbol-protocol-completion, jobs=1/debug=0/incremental=0) -> 419 unit pass; array_conformance 1 pre-existing fail
+- [2026/11/30/(utc+9)/02/40/00] [kaguya] src/vm.rs: well-known symbol constants + function symbol property maps added -> editing
+- [2026/11/30/(utc+9)/02/45/00] [kaguya] install_symbol_builtins: Symbol ctor/prototype/well-known descriptors fixed; Array @@species getter installed -> OK
+- [2026/11/30/(utc+9)/02/50/00] [kaguya] symbol-key paths for method/accessor/assignment/super/delete/ownKeys + NewObject computed symbol keys implemented -> OK
+- [2026/11/30/(utc+9)/02/52/00] [kaguya] Object.assign/ObjSpread: enumerable-only string+symbol keys via [[Get]] and ownKeys -> OK
+- [2026/11/30/(utc+9)/02/54/00] [kaguya] `cargo test -j 1 --test symbol` -> 17/17 pass (8 new)
+- [2026/11/30/(utc+9)/02/56/00] [kaguya] `cargo test -j 1 --no-fail-fast` -> only 3 pre-existing failures at base (array sort, intl formatToParts, test262 realm); verified via git stash
+- [2026/11/30/(utc+9)/02/57/00] [kaguya] docs/symbol-protocol-completion.md + tests/local/symbol_protocol_completion.js created; UTF-8 checked
+- [2026/11/30/(utc+9)/03:14:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> CONFLICT (vm.rs / append-only logs / kaguya profile)
+- [2026/11/30/(utc+9)/03:14:30] [amane](agents/list/amane.md) Symbol 統合解消: Array species + prototype descriptor、Object.assign 文字列 index/getter/Proxy/symbol を併存、kaguya 2案件を保持 -> OK
+- [2026/11/30/(utc+9)/03:18:00] [amane](agents/list/amane.md) Symbol 統合後 cargo build -> OK (error 0)
+- [2026/11/30/(utc+9)/03:18:30] [amane](agents/list/amane.md) cargo test --test symbol --test test262_hotfixes --test object_create_prototypes -> OK (17 + 8 + 17 = 42 passed)
+- [2026/11/30/(utc+9)/03:18:40] [amane](agents/list/amane.md) Object.assign 統合部分のインデント整列 -> OK

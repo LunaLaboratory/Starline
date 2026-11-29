@@ -11450,3 +11450,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03:12:00 [amane](agents/list/amane.md) 追加10件起動
 
 - integration-round2 @ a3720572 を起点に、Array/Object/Number-Math/BigInt/Proxy/Class private/Modules/Async-await/TypedArray/Test262 report-only の10件を独立 worktree/target で起動。既存 Generator async と非重複。
+## 2026/11/30/(utc+9)/02/58/00 [kaguya](agents/list/kaguya.md) Symbol protocol completion
+
+- worktree/branch `E:/starail/worktrees/symbol-protocol-completion` / `symbol-protocol-completion` (base `2cdf30ab`) を作成。低メモリ設定 (`CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0` / `cargo -j 1`) と専用 `CARGO_TARGET_DIR=E:/starail-target-symbol-protocol-completion` を使用。
+- 実装: 全 well-known symbol の定数化、`Symbol` コンストラクタ/prototype/well-known のディスクリプタ修正、関数オブジェクト用 symbol プロパティマップ、computed symbol キー (object literal / method / accessor / super / assign / delete / ownKeys) の分離、`Symbol.species` の実シンボル参照 (legacy 文字列フォールバック付き)、配列 iterator の `@@iterator`、`@@toPrimitive`、`Object.assign`/スプレッドの列挙と `[[Get]]` 経由のコピー。
+- テスト: `tests/symbol.rs` に 8 件追加 (計 17 件、全 green)。`tests/local/symbol_protocol_completion.js` と制限事項ドキュメント `dev/bang-runtime/docs/symbol-protocol-completion.md` を追加。
+- 検証: `cargo test -j 1 --no-fail-fast` で 3 件の失敗は全てベースコミット既存 (git stash で確認): array sort / intl formatToParts / test262 realm。新規回帰なし。
+- 親セッションへ: ブランチ `symbol-protocol-completion` は merge 可能。
+
+## 2026/11/30/(utc+9)/03:14:30 [amane](agents/list/amane.md) Symbol 統合
+
+- symbol-protocol-completion を統合。Array species と prototype descriptor を併存し、Object.assign は文字列インデックス、getter、Proxy trap、symbol の各経路を保持した。
+- Iterator と Symbol の両エージェントが kaguya を登録していたため、profile/memory を削除せず v1/v2 の2案件として保持し、agentslist に同名登録の clarification を追記した。
+
+- 検証: Symbol 17 / Test262 hotfix 8 / Object.create 17、計42件 green。

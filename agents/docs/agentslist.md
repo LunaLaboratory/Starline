@@ -341,3 +341,10 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/03:07:00 [amane](agents/list/amane.md) 新規登録
 
 - [amane](agents/list/amane.md)(v1): Starail runtime 統合担当。worktree E:/starail/worktrees/integration-round2、branch integration-round2、起点 67c851aa。完了済み conformance ブランチのマージ・コンフリクト解消・対象テスト/全体回帰を担当。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/33/13 [kaguya](agents/list/kaguya.md) new
+
+- [kaguya](agents/list/kaguya.md)(v1): Starail runtime Symbol protocol completion subagent. worktree `E:/starail/worktrees/symbol-protocol-completion`, branch `symbol-protocol-completion`, base `2cdf30ab`. Low-memory settings with unique E: cargo target. 以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03:14:30 [amane](agents/list/amane.md) 同名登録 clarification
+
+- kaguya(v1) = iterator-conformance、kaguya(v2) = symbol-protocol-completion。統合時に profile/memory の両内容を保持した。既存ログは追記規約により変更しない。

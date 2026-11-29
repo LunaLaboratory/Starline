@@ -607,3 +607,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/02/54/00: [hoshikage](agents/list/hoshikage.md)(v1) Starail runtime Object.create / per-instance [[Prototype]] (branch object-create-prototypes from 2cdf30ab): added `Builtin::ObjectCreate` with full descriptor/symbol handling, `Vm::instance_protos` covering Obj/Arr/Func, OrdinarySetPrototypeOf cycle guard, Reflect/Object return contract, proxy trap integration, and GC rooting/cleanup. New `tests/object_create_prototypes.rs` (17 tests, all green). Details: `dev/bang-runtime/docs/object-create-prototypes.md`.
 - 2026/11/30/(utc+9)/03:07:00: [amane](agents/list/amane.md)(v1) integration-round2 統合セッションを再開。Object.create/per-instance prototype 統合と full handler への適応を完了し、対象17件 green。
 - 2026/11/30/(utc+9)/03:12:00: [amane](agents/list/amane.md)(v1) ES2022 追加10件を独立 worktree で起動 (Array/Object/Number-Math/BigInt/Proxy/Class private/Modules/Async-await/TypedArray/Test262再評価)。
+## 2026/11/30/(utc+9)/02/59/00 [kaguya](agents/list/kaguya.md) symbol-protocol-completion
+
+- `src/vm.rs`: well-known symbol ids/descriptors, function symbol-key maps, computed symbol keys, species/iterator/toPrimitive protocols, enumerable-only assign/spread.
+- `tests/symbol.rs` +8 tests (17 total), `tests/local/symbol_protocol_completion.js`, `docs/symbol-protocol-completion.md`.
+- Full suite: only 3 pre-existing base failures; all new tests green under low-memory settings.
+- 2026/11/30/(utc+9)/03:14:30: [amane](agents/list/amane.md)(v1) symbol-protocol-completion を統合。Array species、Object.assign の getter/Proxy/symbol 対応、文字列 UTF-16 index 複製を併存。kaguya 同名登録は2案件を保持。

@@ -44,6 +44,28 @@ pub const SYMBOL_ASYNC_ITERATOR: u32 = 3;
 pub const SYMBOL_TO_STRING_TAG: u32 = 11;
 /// `Symbol.species` の内部 id。
 pub const SYMBOL_SPECIES: u32 = 9;
+/// `Symbol.hasInstance` の内部 id。
+pub const SYMBOL_HAS_INSTANCE: u32 = 0;
+/// `Symbol.isConcatSpreadable` の内部 id。
+pub const SYMBOL_IS_CONCAT_SPREADABLE: u32 = 1;
+/// `Symbol.match` の内部 id。
+pub const SYMBOL_MATCH: u32 = 4;
+/// `Symbol.matchAll` の内部 id。
+pub const SYMBOL_MATCH_ALL: u32 = 5;
+/// `Symbol.replace` の内部 id。
+pub const SYMBOL_REPLACE: u32 = 6;
+/// `Symbol.search` の内部 id。
+pub const SYMBOL_SEARCH: u32 = 7;
+/// `Symbol.split` の内部 id。
+pub const SYMBOL_SPLIT: u32 = 8;
+/// `Symbol.toPrimitive` の内部 id。
+pub const SYMBOL_TO_PRIMITIVE: u32 = 10;
+/// `Symbol.unscopables` の内部 id。
+pub const SYMBOL_UNSCOPABLES: u32 = 12;
+/// `Symbol.dispose` の内部 id。
+pub const SYMBOL_DISPOSE: u32 = 13;
+/// `Symbol.asyncDispose` の内部 id。
+pub const SYMBOL_ASYNC_DISPOSE: u32 = 14;
 
 /// JSON.stringify の replacer / space をまとめた実行コンテキスト。
 #[derive(Clone, Debug)]
@@ -1554,6 +1576,9 @@ pub struct Vm<H: Host> {
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
     func_props: HashMap<u32, BTreeMap<String, Value>>,
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
+    /// Symbol-keyed own properties of function objects (class static methods/fields).
+    func_symbol_fields: HashMap<u32, BTreeMap<u32, Value>>,
+    func_symbol_accessors: HashMap<u32, BTreeMap<u32, crate::gc::Accessor>>,
     /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
     /// (既存の Proxy invariant / delete 経路との互換用。flags と同期させる。)
     nonconfigurable_props: HashSet<(u32, String)>,
@@ -1709,6 +1734,8 @@ impl<H: Host> Vm<H> {
             func_instance_fields: HashMap::new(),
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
+            func_symbol_fields: HashMap::new(),
+            func_symbol_accessors: HashMap::new(),
             nonconfigurable_props: HashSet::new(),
             nonwritable_props: HashSet::new(),
             nonconfigurable_syms: HashSet::new(),
@@ -1855,6 +1882,7 @@ impl<H: Host> Vm<H> {
             &Value::StrHost("constructor".to_string()),
             DataFlags { writable: true, enumerable: false, configurable: true },
         );
+        self.install_species_getter(&array_obj);
         self.globals.borrow_mut().bindings.insert("Array".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(array_obj), mutable: true });
 
         // Object: Rust側で実装する静的メソッド。
@@ -2033,6 +2061,14 @@ impl<H: Host> Vm<H> {
         proto_fields.insert("toString".to_string(), Value::Builtin(Builtin::SymbolToString));
         proto_fields.insert("valueOf".to_string(), Value::Builtin(Builtin::SymbolValueOf));
         let sym_proto = self.heap.alloc_obj(proto_fields);
+        // String methods on Symbol.prototype are writable/non-enumerable/configurable.
+        for method in ["toString", "valueOf"] {
+            self.set_prop_flags(
+                &sym_proto,
+                &Value::StrHost(method.to_string()),
+                DataFlags { writable: true, enumerable: false, configurable: true },
+            );
+        }
         let _ = self.define_accessor_attrs(
             &sym_proto,
             &Value::StrHost("description".to_string()),
@@ -2046,6 +2082,12 @@ impl<H: Host> Vm<H> {
                 cell.insert(SYMBOL_TO_STRING_TAG, Value::StrHost("Symbol".to_string()));
             }
         }
+        // @@toStringTag: non-writable, non-enumerable, configurable.
+        self.set_prop_flags(
+            &sym_proto,
+            &Value::Symbol(SYMBOL_TO_STRING_TAG),
+            DataFlags { writable: false, enumerable: false, configurable: true },
+        );
         self.builtin_protos.insert("Symbol", sym_proto.clone());
 
         // Symbol constructor: prototype / for / keyFor / well-known symbols.
@@ -2058,11 +2100,38 @@ impl<H: Host> Vm<H> {
             ctor_fields.insert((*name).to_string(), Value::Symbol(i as u32));
         }
         let symbol_ctor = self.heap.alloc_obj(ctor_fields);
+        // [[Prototype]] is non-writable/non-enumerable/non-configurable;
+        // for/keyFor are writable/non-enumerable/configurable; well-known
+        // symbols are non-writable/non-enumerable/non-configurable.
+        self.set_prop_flags(
+            &symbol_ctor,
+            &Value::StrHost("prototype".to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: false },
+        );
+        for method in ["for", "keyFor"] {
+            self.set_prop_flags(
+                &symbol_ctor,
+                &Value::StrHost(method.to_string()),
+                DataFlags { writable: true, enumerable: false, configurable: true },
+            );
+        }
+        for i in 0..WELL_KNOWN_SYMBOLS.len() as u32 {
+            self.set_prop_flags(
+                &symbol_ctor,
+                &Value::StrHost(WELL_KNOWN_SYMBOLS[i as usize].to_string()),
+                DataFlags { writable: false, enumerable: false, configurable: false },
+            );
+        }
         if let Value::Obj(pi) = &sym_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("constructor".to_string(), symbol_ctor.clone());
             }
         }
+        self.set_prop_flags(
+            &sym_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         self.globals.borrow_mut().bindings.insert(
             "Symbol".into(),
             Binding { kind: BindingKind::Var, state: BindingState::Initialized(symbol_ctor), mutable: true },
@@ -5463,9 +5532,17 @@ impl<H: Host> Vm<H> {
                 Op::NewObject(n) => {
                     let flat = self.pop_n(n * 2)?;
                     let mut fields = BTreeMap::new();
+                    let mut sym_fields: Vec<(u32, Value)> = Vec::new();
                     // リテラルの Source text 順を order に記録する (ownKeys / keys の順序)。
                     let mut order: Vec<crate::gc::ObjKey> = Vec::new();
                     for pair in flat.chunks(2) {
+                        if let Value::Symbol(id) = &pair[0] {
+                            if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if x == id)) {
+                                order.push(crate::gc::ObjKey::Sym(*id));
+                            }
+                            sym_fields.push((*id, pair[1].clone()));
+                            continue;
+                        }
                         let key = match &pair[0] {
                             Value::StrHost(s) => s.clone(),
                             Value::Number(x) => crate::gc::number_to_index_key(*x),
@@ -5488,14 +5565,32 @@ impl<H: Host> Vm<H> {
                     // (`{ m() { return super.x; } }` の super 解決に必要)。
                     let method_vals: Vec<Value> = fields
                         .values()
+                        .chain(sym_fields.iter().map(|(_, v)| v))
                         .filter(|val| matches!(val, Value::Func(_)))
                         .cloned()
                         .collect();
+                    let method_sym_ids: Vec<u32> = sym_fields
+                        .iter()
+                        .filter(|(_, val)| matches!(val, Value::Func(_)))
+                        .map(|(id, _)| *id)
+                        .collect();
                     let v = self.heap.alloc_obj(fields);
                     if let Value::Obj(i) = &v {
+                        if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                            for (id, val) in sym_fields {
+                                cell.insert(id, val);
+                            }
+                        }
                         if let Some(cell) = self.heap.cell_mut_order(*i) {
                             *cell = order;
                         }
+                    }
+                    for id in method_sym_ids {
+                        self.set_prop_flags(
+                            &v,
+                            &Value::Symbol(id),
+                            DataFlags { writable: true, enumerable: false, configurable: true },
+                        );
                     }
                     for val in method_vals {
                         if let Value::Func(fi) = val {
@@ -5693,27 +5788,27 @@ impl<H: Host> Vm<H> {
                 Op::ObjSpread => {
                     let src = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.last().cloned().ok_or("スタック不足")?;
-                    let fields = self.heap.get_obj(&src).cloned().unwrap_or_default();
-                    for (k, v) in fields {
-                        let k = self.heap.alloc_str(&k);
-                        self.set_member(obj.clone(), k, v)?;
-                    }
-                    // 列挙可能な own symbol プロパティもコピーする。
-                    let sym_keys: Vec<u32> = match &src {
-                        Value::Obj(i) => self
-                            .heap
-                            .get_symbol_fields(*i)
-                            .map(|m| m.keys().copied().collect())
-                            .unwrap_or_default(),
-                        _ => Vec::new(),
-                    };
-                    for id in sym_keys {
-                        let key = Value::Symbol(id);
-                        if !self.prop_is_enumerable(&src, &key) {
-                            continue;
+                    if !matches!(src, Value::Null | Value::Undefined) {
+                        // Spread copies enumerable own keys via [[Get]], including
+                        // symbols, and honours Proxy ownKeys/get traps.
+                        let str_keys = self.own_enumerable_string_keys(&src)?;
+                        for k in str_keys {
+                            let v = self.get_member(&src, &Value::StrHost(k.clone()))?;
+                            let key = self.heap.alloc_str(&k);
+                            self.set_member(obj.clone(), key, v)?;
                         }
-                        let v = self.get_member(&src, &key)?;
-                        self.set_member(obj.clone(), key, v)?;
+                        let sym_keys: Vec<Value> = self
+                            .own_keys(&src)?
+                            .into_iter()
+                            .filter(|k| matches!(k, Value::Symbol(_)))
+                            .collect();
+                        for key in sym_keys {
+                            if !self.prop_is_enumerable(&src, &key) {
+                                continue;
+                            }
+                            let v = self.get_member(&src, &key)?;
+                            self.set_member(obj.clone(), key, v)?;
+                        }
                     }
                 }
                 Op::Stash(slot) => {
@@ -7029,6 +7124,10 @@ impl<H: Host> Vm<H> {
                             .map(|m| m.contains_key(s))
                             .unwrap_or(false)
                 }
+                Value::Func(i) => {
+                    self.func_symbol_fields.get(i).map(|m| m.contains_key(s)).unwrap_or(false)
+                        || self.func_symbol_accessors.get(i).map(|m| m.contains_key(s)).unwrap_or(false)
+                }
                 _ => false,
             },
             _ => {
@@ -7527,6 +7626,23 @@ impl<H: Host> Vm<H> {
                     return Ok(self.heap.alloc_obj(m));
                 }
                 if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|f| f.get(sym)) {
+                    let flags = self.prop_flags(target, key);
+                    m.insert("value".to_string(), v.clone());
+                    m.insert("writable".to_string(), Value::Bool(flags.writable));
+                    m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+                    m.insert("configurable".to_string(), Value::Bool(flags.configurable));
+                    return Ok(self.heap.alloc_obj(m));
+                }
+            }
+            if let Value::Func(i) = target {
+                if let Some(acc) = self.func_symbol_accessors.get(i).and_then(|a| a.get(sym)) {
+                    m.insert("get".to_string(), acc.get.clone().unwrap_or(Value::Undefined));
+                    m.insert("set".to_string(), acc.set.clone().unwrap_or(Value::Undefined));
+                    m.insert("enumerable".to_string(), Value::Bool(acc.enumerable));
+                    m.insert("configurable".to_string(), Value::Bool(acc.configurable));
+                    return Ok(self.heap.alloc_obj(m));
+                }
+                if let Some(v) = self.func_symbol_fields.get(i).and_then(|f| f.get(sym)) {
                     let flags = self.prop_flags(target, key);
                     m.insert("value".to_string(), v.clone());
                     m.insert("writable".to_string(), Value::Bool(flags.writable));
@@ -8350,7 +8466,17 @@ impl<H: Host> Vm<H> {
                         }
                     }
                 }
-                names.into_iter().map(Value::StrHost).collect()
+                let mut keys: Vec<Value> = names.into_iter().map(Value::StrHost).collect();
+                let mut syms: Vec<u32> = Vec::new();
+                for (s, _) in self.func_symbol_fields.get(i).into_iter().flatten() {
+                    if !syms.contains(s) { syms.push(*s); }
+                }
+                for (s, _) in self.func_symbol_accessors.get(i).into_iter().flatten() {
+                    if !syms.contains(s) { syms.push(*s); }
+                }
+                syms.sort_unstable();
+                keys.extend(syms.into_iter().map(Value::Symbol));
+                keys
             }
             Value::Arr(_) => {
                 let items = self.heap.as_array(obj).unwrap_or_default();
@@ -8512,6 +8638,17 @@ impl<H: Host> Vm<H> {
                     return Ok(v);
                 }
                 if let Some(acc) = self.heap.get_symbol_accessors(i).and_then(|m| m.get(&sym_id).cloned()) {
+                    if let Some(get_fn) = acc.get {
+                        return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
+                    }
+                    return Ok(Value::Undefined);
+                }
+            }
+            if let Value::Func(i) = *obj {
+                if let Some(v) = self.func_symbol_fields.get(&i).and_then(|m| m.get(&sym_id).cloned()) {
+                    return Ok(v);
+                }
+                if let Some(acc) = self.func_symbol_accessors.get(&i).and_then(|m| m.get(&sym_id).cloned()) {
                     if let Some(get_fn) = acc.get {
                         return self.sync_call_value(get_fn, receiver.clone(), Vec::new());
                     }
@@ -9255,18 +9392,52 @@ let name = match key {
         value: Value,
         receiver: Value,
     ) -> Result<(), String> {
+        // Symbol keys follow the symbol property maps; they must never be
+        // converted into a "Symbol(...)" string key.
+        if let Value::Symbol(sym_id) = &key {
+            let mut cur = base.clone();
+            loop {
+                match &cur {
+                    Value::Obj(i) => {
+                        if let Some(acc) = self.heap.get_symbol_accessors(*i).and_then(|m| m.get(sym_id).cloned()) {
+                            if let Some(set_fn) = acc.set {
+                                let _ = self.sync_call_value(set_fn, receiver.clone(), vec![value]);
+                            }
+                            return Ok(());
+                        }
+                        if self.heap.get_symbol_fields(*i).map(|m| m.contains_key(sym_id)).unwrap_or(false) {
+                            return self.set_member(receiver, key, value);
+                        }
+                        match self.heap.get_obj(&cur).and_then(|m| m.get("__proto__").cloned()) {
+                            Some(p) if self.heap.get_obj(&p).is_some() => cur = p,
+                            _ => break,
+                        }
+                    }
+                    Value::Func(i) => {
+                        if let Some(acc) = self.func_symbol_accessors.get(i).and_then(|m| m.get(sym_id).cloned()) {
+                            if let Some(set_fn) = acc.set {
+                                let _ = self.sync_call_value(set_fn, receiver.clone(), vec![value]);
+                            }
+                            return Ok(());
+                        }
+                        if self.func_symbol_fields.get(i).map(|m| m.contains_key(sym_id)).unwrap_or(false) {
+                            return self.set_member(receiver, key, value);
+                        }
+                        match self.func_super.get(i).cloned() {
+                            Some(s) => cur = s,
+                            None => break,
+                        }
+                    }
+                    _ => break,
+                }
+            }
+            return self.set_member(receiver, key, value);
+        }
         let name = match &key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
             Value::Str(_) => self.heap.get_str(&key).map(|s| s.to_string()).unwrap_or_default(),
-            Value::Symbol(id) => {
-                let wk_names = WELL_KNOWN_SYMBOLS;
-                if (*id as usize) < wk_names.len() {
-                    format!("Symbol(Symbol.{})", wk_names[*id as usize])
-                } else {
-                    format!("Symbol({})", id)
-                }
-            },
+            Value::Symbol(_) => unreachable!(),
             other => return Err(format!("プロパティキーが不正: {other:?}")),
         };
         // base チェーン上の setter を探す。
@@ -9444,6 +9615,17 @@ let name = match key {
                         let _ = self.sync_call_value(set_fn, obj.clone(), vec![value.clone()]);
                     }
                 } else {
+                    // [[Set]] walks the prototype chain for an inherited setter.
+                    let mut proto = self.heap.get_obj(&obj).and_then(|m| m.get("__proto__").cloned());
+                    while let Some(Value::Obj(pi)) = proto.clone() {
+                        if let Some(acc) = self.heap.get_symbol_accessors(pi).and_then(|m| m.get(sym_id).cloned()) {
+                            if let Some(set_fn) = acc.set {
+                                let _ = self.sync_call_value(set_fn, obj.clone(), vec![value.clone()]);
+                            }
+                            return Ok(());
+                        }
+                        proto = self.heap.get_obj(&Value::Obj(pi)).and_then(|m| m.get("__proto__").cloned());
+                    }
                     // own field: writable=false は代入を拒否 (strict では TypeError)。
                     let exists = self
                         .heap
@@ -9475,6 +9657,29 @@ let name = match key {
                             }
                         }
                     }
+                }
+            } else if let Value::Func(i) = &obj {
+                if let Some(acc) = self.func_symbol_accessors.get(i).and_then(|m| m.get(sym_id).cloned()) {
+                    if let Some(set_fn) = acc.set {
+                        let _ = self.sync_call_value(set_fn, obj.clone(), vec![value.clone()]);
+                    }
+                } else {
+                    let exists = self.func_symbol_fields.get(i).map(|m| m.contains_key(sym_id)).unwrap_or(false);
+                    if exists && !self.prop_flags(&obj, &key).writable {
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("TypeError", "Cannot assign to read only property")?;
+                        }
+                        return Ok(());
+                    }
+                    if !exists && !self.raw_is_extensible(&obj) {
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("TypeError", "Cannot add property; object is not extensible")?;
+                        }
+                        return Ok(());
+                    }
+                    self.func_symbol_fields.entry(*i).or_default().insert(*sym_id, value.clone());
                 }
             }
             // Do not fall through to the string path: a Symbol key must never
@@ -9934,7 +10139,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             | Value::Symbol(_)
             | Value::PrivateName(_) => Ok(v),
             Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) | Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => {
-                let to_prim = self.get_member(&v, &Value::StrHost("Symbol(Symbol.toPrimitive)".to_string()))?;
+                let to_prim = self.get_member(&v, &Value::Symbol(SYMBOL_TO_PRIMITIVE))?;
                 if matches!(to_prim, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
                     let res = self.sync_call_value(to_prim, v.clone(), vec![Value::StrHost(hint.to_string())])?;
                     if self.exception.is_some() {
@@ -14335,34 +14540,30 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     return Err("Object.assign の対象はオブジェクトが必要".into());
                 }
                 for src in args.iter().skip(1) {
-                    let fields = match self.heap.get_obj(src) {
-                        Some(m) => m.clone(),
-                        None => {
-                            // 文字列プリミティブは ToObject すると各 UTF-16 コードユニットが
-                            // 列挙可能な own index プロパティになる (assert.sameValue 不整合の修正)。
-                            if matches!(src, Value::Str(_) | Value::StrHost(_)) {
-                                for (i, unit) in self.utf16_units_of(src).into_iter().enumerate() {
-                                    let v = self.heap.alloc_str_units(&[unit]);
-                                    self.set_member(target.clone(), Value::StrHost(i.to_string()), v)?;
-                                }
-                            }
-                            continue;
+                    if matches!(src, Value::Str(_) | Value::StrHost(_)) {
+                        // ToObject(string) creates enumerable own UTF-16 index properties.
+                        for (i, unit) in self.utf16_units_of(src).into_iter().enumerate() {
+                            let v = self.heap.alloc_str_units(&[unit]);
+                            self.set_member(target.clone(), Value::StrHost(i.to_string()), v)?;
                         }
-                    };
-                    for (k, v) in fields {
+                        continue;
+                    }
+                    if matches!(src, Value::Null | Value::Undefined) {
+                        continue;
+                    }
+                    // Copy enumerable own string keys through [[Get]] so getters
+                    // and Proxy get traps fire, and non-enumerable keys are skipped.
+                    for k in self.own_enumerable_string_keys(src)? {
+                        let v = self.get_member(src, &Value::StrHost(k.clone()))?;
                         self.set_member(target.clone(), Value::StrHost(k), v)?;
                     }
-                    // Object.assign は列挙可能な own symbol もコピーする。
-                    let sym_keys: Vec<u32> = match src {
-                        Value::Obj(i) => self
-                            .heap
-                            .get_symbol_fields(*i)
-                            .map(|m| m.keys().copied().collect())
-                            .unwrap_or_default(),
-                        _ => Vec::new(),
-                    };
-                    for id in sym_keys {
-                        let key = Value::Symbol(id);
+                    // Own symbols go through ownKeys so Proxy traps are honoured.
+                    let sym_keys: Vec<Value> = self
+                        .own_keys(src)?
+                        .into_iter()
+                        .filter(|k| matches!(k, Value::Symbol(_)))
+                        .collect();
+                    for key in sym_keys {
                         if !self.prop_is_enumerable(src, &key) {
                             continue;
                         }
@@ -16799,6 +17000,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     "Symbol(Symbol.iterator)".to_string(),
                     Value::Method(Builtin::IterSelf, Box::new(iter.clone())),
                 )?;
+                // ES iterator objects expose @@iterator returning themselves.
+                if let Value::Obj(i) = &iter {
+                    if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                        cell.insert(SYMBOL_ITERATOR, Value::Method(Builtin::IterSelf, Box::new(iter.clone())));
+                    }
+                    if let Some(order) = self.heap.cell_mut_order(*i) {
+                        if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if *x == SYMBOL_ITERATOR)) {
+                            order.push(crate::gc::ObjKey::Sym(SYMBOL_ITERATOR));
+                        }
+                    }
+                }
                 Ok(iter)
             }
             // iterator 自身を返す (Symbol.iterator)。
@@ -17906,10 +18118,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         let mut c = ctor;
         if self.is_constructor_value(&c) {
-            let species = self
-                .get_member(&c, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+            let mut species = self
+                .get_member(&c, &Value::Symbol(SYMBOL_SPECIES))?;
             if self.exception.is_some() {
                 return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+            }
+            if matches!(species, Value::Undefined) {
+                // Legacy engines stored well-known symbol properties under a
+                // string key; keep that bridge for existing programs.
+                species = self
+                    .get_member(&c, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+                if self.exception.is_some() {
+                    return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+                }
             }
             c = if matches!(species, Value::Null | Value::Undefined) {
                 self.global_array_ctor()
@@ -18299,6 +18520,36 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     /// `delete` の実体。オブジェクトからキーを消す。配列は穴 (undefined) にする。
     /// クラス/オブジェクトリテラルのメソッド定義 (DefineOwnProperty + [[HomeObject]] 設定)。
     fn define_method(&mut self, obj: &Value, key: &Value, func: Value) -> Result<(), String> {
+        // Computed symbol keys are real symbol properties, never "Symbol(...)"
+        // string keys (which would leak into Object.keys / for-in / JSON).
+        if let Value::Symbol(sym_id) = key {
+            match obj {
+                Value::Obj(i) => {
+                    if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                        cell.insert(*sym_id, func.clone());
+                    }
+                    if let Some(order) = self.heap.cell_mut_order(*i) {
+                        if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id)) {
+                            order.push(crate::gc::ObjKey::Sym(*sym_id));
+                        }
+                    }
+                }
+                Value::Func(i) => {
+                    self.func_symbol_fields.entry(*i).or_default().insert(*sym_id, func.clone());
+                }
+                _ => return Err("オブジェクトでない値へのメソッド定義".into()),
+            }
+            // Methods are writable, non-enumerable and configurable.
+            self.set_prop_flags(
+                obj,
+                key,
+                DataFlags { writable: true, enumerable: false, configurable: true },
+            );
+            if let Value::Func(fi) = &func {
+                self.func_home.insert(*fi, obj.clone());
+            }
+            return Ok(());
+        }
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -18528,6 +18779,39 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     }
 
     fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value) -> Result<(), String> {
+        if let Value::Symbol(sym_id) = key {
+            let default = crate::gc::Accessor {
+                get: None,
+                set: None,
+                enumerable: false,
+                configurable: true,
+            };
+            match obj {
+                Value::Obj(i) => {
+                    let legacy = format!("Symbol({sym_id})");
+                    if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                        cell.remove(&legacy);
+                    }
+                    let accs = self.heap.cell_mut_symbol_accessors(*i).ok_or("オブジェクトでない値")?;
+                    let entry = accs.entry(*sym_id).or_insert(default);
+                    if is_get { entry.get = Some(fnv); } else { entry.set = Some(fnv); }
+                    if let Some(order) = self.heap.cell_mut_order(*i) {
+                        if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id)) {
+                            order.push(crate::gc::ObjKey::Sym(*sym_id));
+                        }
+                    }
+                }
+                Value::Func(i) => {
+                    if let Some(fields) = self.func_symbol_fields.get_mut(i) {
+                        fields.remove(sym_id);
+                    }
+                    let entry = self.func_symbol_accessors.entry(*i).or_default().entry(*sym_id).or_insert(default);
+                    if is_get { entry.get = Some(fnv); } else { entry.set = Some(fnv); }
+                }
+                _ => return Err("オブジェクトでない値へのアクセッサ定義".into()),
+            }
+            return Ok(());
+        }
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
@@ -18705,6 +18989,22 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 if let Some(order) = self.heap.cell_mut_order(*i) {
                     order.retain(|k| !matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id));
+                }
+                self.clear_prop_flags(obj, key);
+            } else if let Value::Func(i) = obj {
+                let exists = self.func_symbol_fields.get(i).map(|m| m.contains_key(sym_id)).unwrap_or(false)
+                    || self.func_symbol_accessors.get(i).map(|m| m.contains_key(sym_id)).unwrap_or(false);
+                if exists && !self.prop_flags(obj, key).configurable {
+                    if strict {
+                        self.throw_error("TypeError", "Cannot delete property")?;
+                    }
+                    return Ok(false);
+                }
+                if let Some(fields) = self.func_symbol_fields.get_mut(i) {
+                    fields.remove(sym_id);
+                }
+                if let Some(accs) = self.func_symbol_accessors.get_mut(i) {
+                    accs.remove(sym_id);
                 }
                 self.clear_prop_flags(obj, key);
             }
