@@ -3597,3 +3597,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-01 は Zig global/local cache を writable /tmp へ redirect し、run_file rebuild を再キューイング済み。完了後に Object/Reflect Test262 と Rust tests の最終 verification を実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/09/12 [amane](agents/list/amane.md) crash31-04 Test262 delta 確定
+
+- crash31-04 の post-fix Test262 は 1465 pass / 691 fail から 1474 pass / 682 fail へ +9 pass / -9 fail。generator/iteration-env の再実行も baseline と一致し、実 regression なし。
+- summary は dev/bang-runtime/reports/crash31-04-summary.md に作成済み。targeted Rust test は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
