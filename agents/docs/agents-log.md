@@ -22929,3 +22929,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - strict-eval-with は最大の再base 対象。fix/completion-control-flow の ClearPendingReturn 相当は旧 bang-engine 由来のため cherry-pick せず starail-engine で再実装する。analysis/gen-throw は docs-only かつ現行実装に superseded。
 - 残課題は early-error pass、per-iteration lexical env、completion locality、dynamic import/module namespace、async generator yield* など。canonical テスト起動ミスの停止状態は継続し、再開指示後に計画文書へ統合する。
+
+## 2026/11/30/(utc+9)/04/15/45 [amane](agents/list/amane.md) Pending-branch integration survey 受領
+
+- 統合順は report → modules → object → proxy → bigint → number/math → array → class private → async/await → TypedArray → rebased strict-eval。identity は proxy の kagetsu を v1 として保持し、async 側と strict 側を別名へ再登録する。
+- agents-log.md が baseline で10重複しているという重大リスクを受領。append-only 規約のため勝手に正規化せず、再開指示時にユーザー判断を求める。canonical テスト起動ミスの停止状態は継続。
