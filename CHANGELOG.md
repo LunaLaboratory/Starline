@@ -657,3 +657,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/57/00: [amane](agents/list/amane.md)(v1) crash30-06..13 の8件を hy4-flash-free で起動試行。
 - 2026/11/30/(utc+9)/04/57/26: [amane](agents/list/amane.md)(v1) hy4-flash-free で crash30-06..13 の8件を起動 (8/8)。
 - 2026/11/30/(utc+9)/04/59/05: [amane](agents/list/amane.md)(v1) crash30-14..18 の5件を hy4-flash-free で起動試行。
+- 2026/11/30/(utc+9)/04/59/26: [amane](agents/list/amane.md)(v1) hy4-flash-free で crash30-14..18 の5件を起動 (5/5)。
