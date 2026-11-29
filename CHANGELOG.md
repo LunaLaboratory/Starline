@@ -625,3 +625,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03/50/40: [amane](agents/list/amane.md)(v1) number-math-conformance (729e6399) の完了報告を受領。新規13件 green、統合は再開指示後に実施。
 - 2026/11/30/(utc+9)/03/51/06: [amane](agents/list/amane.md)(v1) async-await-remaining (01c76b85 / 0c326a46) の完了報告を受領。新規20件 green、Proxy 担当との同名 kagetsu 登録のため統合は保留。
 - 2026/11/30/(utc+9)/03/54/09: [amane](agents/list/amane.md)(v1) array-conformance-remaining (001aba79) の完了報告を受領。新規8件 green、統合は再開指示後に実施。
+- 2026/11/30/(utc+9)/03/54/20: [amane](agents/list/amane.md)(v1) object-remaining-conformance (a804411c) の完了報告を受領。新規19件 green、identity は tsukihana、統合は再開指示後に実施。
