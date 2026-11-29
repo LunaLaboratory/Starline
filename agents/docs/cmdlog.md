@@ -1254,3 +1254,4 @@
 | 2026/11/30/(utc+9)/03/15/00 | mizuho | full cargo test -j 1 --no-fail-fast; verify baseline failures in clean base worktree | ok: only 3 pre-existing failures (array/intl/test262), confirmed at 2cdf30ab |
 | 2026/11/30/(utc+9)/03/20/00 | mizuho | write dev/bang-runtime/docs/strict-eval-with.md; UTF-8 encoding check on changed files | ok |
 | 2026/11/30/(utc+9)/03/25/00 | mizuho | git add (12 files, own area only) + git commit -> 78855384 | ok |
+- [2026/11/30/(utc+9)/04/21/44] [shizuru](agents/list/shizuru.md) identity 訂正: mizuho -> shizuru。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK

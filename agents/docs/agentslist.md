@@ -318,3 +318,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md)(v1) 新規
 
 - [mizuho](agents/list/mizuho.md)(v1): Starail runtime strict/eval/with 信義完善 (subagent)。worktree \E:/starail/worktrees/strict-eval-with\u3001ブランチ \strict-eval-with\u3001起点 cdf30ab\u3002直接/間接 eval、strict arguments.callee、delete 識別子、with 環境、eval 完了値、早期エラー。以际この名で記録する。
+
+## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
+
+- [mizuho](agents/list/mizuho.md)(v1) → [shizuru](agents/list/shizuru.md)(v1): strict/eval/with conformance。既存の同名登録と衝突したため、本 branch の identity ファイルを shizuru へ改名。過去ログは追記規約により変更しない。

@@ -1,4 +1,4 @@
-# mizuho (v1)
+# shizuru (v1)
 
 Starail (Bang!) runtime strict / eval / with semantics agent (subagent).
 

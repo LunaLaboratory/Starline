@@ -1,4 +1,4 @@
-# memory: mizuho
+# memory: shizuru
 
 所有者専用。他者は読まないこと。
 

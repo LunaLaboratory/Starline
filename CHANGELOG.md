@@ -595,3 +595,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - src/compiler.rs: with の early error (strict) と WithEnter/WithLeave 生成、delete <識別子> の strict early error、strict 継承 (compile_with_strict / compile_function_body)。
 - src/vm.rs: オブジェクト環境レコード (with_obj) による Load/Store/Delete 解決、strict rguments.callee poison-pill、直接/間接 eval の strict 継承・非文字列 Identity・捕捉可能 SyntaxError。
 - 	ests/strict_eval_with.rs 追加 (23 tests, 23 green)。docs/strict-eval-with.md 追加。
+- 2026/11/30/(utc+9)/04/21/44: [shizuru](agents/list/shizuru.md)(v1) identity 訂正 (mizuho -> shizuru)。strict/eval/with conformance の既存同名登録と衝突したため、本 branch の identity を変更。

@@ -11391,3 +11391,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/25/00 [mizuho](agents/list/mizuho.md) commit strict-eval-with
 
 - commit 78855384: with オブジェクト環境 / strict early errors / strict arguments.callee / eval strict・完了値 / 23 tests。23 green、既知先行失敗3件はベース確認済み。
+
+## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
+
+- 本 branch は mizuho を登録していたが既存担当と重複したため、shizuru へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
