@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/58/45 [crash30-07](agents/list/crash30-07.md) 新規
+
+- [crash30-07](agents/list/crash30-07.md)(v1): crash30 試験運用 subagent。worktree crash30-07-class-private、branch crash30/07-class-private、起点 f986fe23。class-private-elements の merge preview / フィールド初期化順・入れ子 class private scope 検証担当。以降この名で記録する。

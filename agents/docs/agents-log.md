@@ -2954,3 +2954,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/04/49/35 [crash30-07](agents/list/crash30-07.md) MISSTEP report
+
+- Read-only inspection via Python stdout hit cp932 UnicodeEncodeError; no files changed. Work stopped pending user instruction to retry with PYTHONIOENCODING=utf-8.
+
+## 2026/11/30/(utc+9)/04/58/45 [crash30-07](agents/list/crash30-07.md) 再開・merge preview
+
+- ASCII 出力で再開。class-private-elements (e993ff0c) の merge preview を `git merge-tree --write-tree` で実施。コンフリクトは追記専用ログ 3 ファイル (CHANGELOG.md / agents-log.md / cmdlog.md) のみで、compiler.rs / vm.rs / class_private_elements.rs / class-private-elements.md は clean にマージ可能。
+- e993ff0c の意味: (1) public/private instance field を宣言順 1 本の `InstanceFieldInit` 列で保持し InitializeInstanceElements がソース順評価、 (2) strict メソッド/static block 内の入れ子 class でも private name var を StoreVar できるよう `Op::DeclareVar` を先用意。
+- 既存の未 commit ログ差分 (前回 MISSTEP 記録) は保持したまま identity 設定と合わせて commit する。
