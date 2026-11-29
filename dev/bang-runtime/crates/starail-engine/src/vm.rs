@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use num_bigint::BigInt;
 
+use crate::jsstring::JsString;
 use crate::ast::BinOp;
 use crate::gc::{Builtin, DataFlags, FuncData, Heap, PropertyKey, Value};
 use crate::intl::{IntlConfig, IntlKind};
@@ -2019,20 +2020,19 @@ impl<H: Host> Vm<H> {
         &mut self,
         mat: &regress::Match,
         utf16: &[u16],
-        input: &str,
         flags: &str,
     ) -> Value {
-        let slice = |r: &std::ops::Range<usize>| String::from_utf16_lossy(&utf16[r.start..r.end]);
+        let slice = |r: &std::ops::Range<usize>| utf16[r.start..r.end].to_vec();
         let named: Vec<(String, Option<std::ops::Range<usize>>)> = mat
             .named_groups()
             .map(|(name, range)| (name.to_string(), range))
             .collect();
         let mut fields = BTreeMap::new();
-        fields.insert("0".to_string(), Value::StrHost(slice(&mat.range())));
+        fields.insert("0".to_string(), self.heap.alloc_str_units(&slice(&mat.range())));
         for gi in 1..=mat.captures.len() {
             let key = gi.to_string();
             let val = match mat.group(gi) {
-                Some(r) => Value::StrHost(slice(&r)),
+                Some(r) => self.heap.alloc_str_units(&slice(&r)),
                 None => Value::Undefined,
             };
             fields.insert(key, val);
@@ -2041,7 +2041,7 @@ impl<H: Host> Vm<H> {
             let mut gfields = BTreeMap::new();
             for (name, range) in &named {
                 let val = match range {
-                    Some(r) => Value::StrHost(slice(r)),
+                    Some(r) => self.heap.alloc_str_units(&slice(r)),
                     None => Value::Undefined,
                 };
                 gfields.insert(name.clone(), val);
@@ -2051,7 +2051,7 @@ impl<H: Host> Vm<H> {
             fields.insert("groups".to_string(), Value::Undefined);
         }
         fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-        fields.insert("input".to_string(), Value::StrHost(input.to_string()));
+        fields.insert("input".to_string(), self.heap.alloc_jsstring(JsString::from_slice(utf16)));
         if flags.contains('d') {
             let mut pairs: Vec<Value> = Vec::with_capacity(mat.captures.len() + 1);
             pairs.push(regexp_index_pair(&mut self.heap, Some(&mat.range())));
@@ -5061,7 +5061,7 @@ impl<H: Host> Vm<H> {
             Value::Str(_) => Ok(self
                 .heap
                 .get_str(v)
-                .unwrap_or("")
+                .unwrap_or_default()
                 .chars()
                 .map(|c| Value::StrHost(c.to_string()))
                 .collect()),
@@ -7077,20 +7077,16 @@ let name = match key {
                 Ok(Value::Undefined)
             }
             Value::Str(_) | Value::StrHost(_) => {
-                let s = match obj {
-                    Value::StrHost(x) => x.clone(),
-                    _ => self.heap.get_str(obj).unwrap_or("").to_string(),
-                };
+                let units: Vec<u16> = self.utf16_units_of(obj);
                 if name == "length" {
-                    return Ok(Value::Number(s.encode_utf16().count() as f64));
+                    return Ok(Value::Number(units.len() as f64));
                 }
-                // STR-1: 文字列添字 `str[index]` は UTF-16 コードユニットを返す (範囲外は undefined)。
+                // 文字列添字 `str[index]` は UTF-16 コードユニットを返す (範囲外は undefined)。
                 // 正規の数値添字文字列 ("0","1",...) のみを受け付ける (JS と同じ)。
                 if let Ok(idx) = name.parse::<usize>() {
                     if name == idx.to_string() {
-                        let units: Vec<u16> = s.encode_utf16().collect();
                         if let Some(unit) = units.get(idx) {
-                            return Ok(Value::StrHost(String::from_utf16_lossy(&[*unit])));
+                            return Ok(self.heap.alloc_str_units(&[*unit]));
                         }
                         return Ok(Value::Undefined);
                     }
@@ -7794,20 +7790,42 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     fn string_of(&self, v: &Value) -> String {
         match v {
             Value::StrHost(s) => s.clone(),
-            Value::Str(_) => self.heap.get_str(v).unwrap_or("").to_string(),
+            Value::Str(_) => self
+                .heap
+                .get_jsstring(v)
+                .map(|s| s.to_lossy_string())
+                .unwrap_or_default(),
             _ => String::new(),
         }
     }
 
-    /// 文字列を UTF-16 コードユニット列 (Vec<u16>) に変換する。
-    /// STR-1: 保存は UTF-8 のまま、操作時のみ UTF-16 へ変換する。
+    /// 文字列を UTF-16 コードユニット列 (Vec<u16>) として取り出す。
+    /// GC 上の文字列は UTF-16 で保持されているためコードユニットを直接読む。
+    /// Host ABI 境界の StrHost は UTF-8 なので、ここでのみ変換する。
     fn utf16_units_of(&self, v: &Value) -> Vec<u16> {
-        self.string_of(v).encode_utf16().collect()
+        match v {
+            Value::Str(_) => self
+                .heap
+                .get_jsstring(v)
+                .map(|s| s.units().to_vec())
+                .unwrap_or_default(),
+            Value::StrHost(s) => s.encode_utf16().collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// ToString 相当の変換を UTF-16 コードユニット列で返す。
+    /// 文字列値はコードユニットをそのまま保ち、それ以外は UTF-8 から変換する。
+    fn to_js_string_units(&self, v: &Value) -> Result<Vec<u16>, String> {
+        match v {
+            Value::Str(_) | Value::StrHost(_) => Ok(self.utf16_units_of(v)),
+            _ => Ok(self.to_js_string(v)?.encode_utf16().collect()),
+        }
     }
 
     fn to_js_string(&self, v: &Value) -> Result<String, String> {
         match v {
-            Value::Str(_) => Ok(self.heap.get_str(v).unwrap_or("").to_string()),
+            Value::Str(_) => Ok(self.heap.get_str(v).unwrap_or_default().to_string()),
             Value::StrHost(s) => Ok(s.clone()),
             Value::Symbol(id) => {
                 let desc = self.symbols.get(*id as usize).and_then(|s| s.as_ref()).and_then(|d| d.description.clone());
@@ -8033,7 +8051,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             (Value::BigInt(x), Value::BigInt(y)) => x == y,
             (Value::Bool(x), Value::Bool(y)) => x == y,
             (Value::Str(_) | Value::StrHost(_), Value::Str(_) | Value::StrHost(_)) => {
-                self.str_content(&a) == self.str_content(&b)
+                self.utf16_units_of(&a) == self.utf16_units_of(&b)
             }
             (Value::Undefined, Value::Undefined) | (Value::Null, Value::Null) => true,
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => x == y,
@@ -9981,7 +9999,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 };
                 let mode = match fields.get("__mode") {
                     Some(Value::StrHost(s)) => s.clone(),
-                    Some(Value::Str(i)) => self.heap.get_str(&Value::Str(*i)).unwrap_or("").to_string(),
+                    Some(Value::Str(i)) => self.heap.get_str(&Value::Str(*i)).unwrap_or_default().to_string(),
                     _ => "all".to_string(),
                 };
                 let settled = match fields.get("__settled") {
@@ -10078,7 +10096,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Str(_) => self
                 .heap
                 .get_str(v)
-                .unwrap_or("")
+                .unwrap_or_default()
                 .chars()
                 .map(|c| Value::StrHost(c.to_string()))
                 .collect(),
@@ -10289,7 +10307,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Str(_) | Value::StrHost(_) => {
                 let s = match &v {
                     Value::StrHost(s) => s.clone(),
-                    _ => self.heap.get_str(&v).unwrap_or("").to_string(),
+                    _ => self.heap.get_str(&v).unwrap_or_default().to_string(),
                 };
                 let items: Vec<Value> = s
                     .chars()
@@ -10382,7 +10400,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Str(_) | Value::StrHost(_) => {
                 let s = match v {
                     Value::StrHost(s) => s.clone(),
-                    _ => self.heap.get_str(v).unwrap_or("").to_string(),
+                    _ => self.heap.get_str(v).unwrap_or_default().to_string(),
                 };
                 let items: Vec<Value> = s.chars().map(|c| self.heap.alloc_str(&c.to_string())).collect();
                 Ok(DestrIter { kind: DestrIterKind::Indexed { items, pos: 0 }, done: false })
@@ -11081,7 +11099,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             JsonValue::Null => Value::Null,
             JsonValue::Bool(b) => Value::Bool(b),
             JsonValue::Number(n) => Value::Number(n),
-            JsonValue::String(s) => Value::StrHost(s),
+            JsonValue::String(s) => self.heap.alloc_jsstring(s),
             JsonValue::Array(items) => {
                 let vals = items.into_iter().map(|x| self.json_materialize(x)).collect();
                 self.heap.alloc_arr(vals)
@@ -11102,8 +11120,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     /// `\uXXXX` にエスケープする。Rust の String は UTF-8 なので
     /// 孤立サロゲートは通常現れないが、仕様どおりの処理を保持する。
     fn json_quote(s: &str, out: &mut String) {
-        out.push('"');
         let units: Vec<u16> = s.encode_utf16().collect();
+        Self::json_quote_units(&units, out);
+    }
+
+    /// UTF-16 コードユニット列から JSON 文字列リテラルを組み立てる。
+    fn json_quote_units(units: &[u16], out: &mut String) {
+        out.push('"');
         let mut i = 0;
         while i < units.len() {
             let u = units[i];
@@ -11286,8 +11309,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(true)
             }
             Value::Str(_) | Value::StrHost(_) => {
-                let s = self.str_content(v).unwrap_or_default();
-                Self::json_quote(&s, out);
+                Self::json_quote_units(&self.utf16_units_of(v), out);
                 Ok(true)
             }
             Value::Arr(i) => {
@@ -12964,7 +12986,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::StrToUpper | Builtin::StrToLower => {
                 let s = match &recv {
                     Value::StrHost(x) => x.clone(),
-                    _ => self.heap.get_str(&recv).unwrap_or("").to_string(),
+                    _ => self.heap.get_str(&recv).unwrap_or_default().to_string(),
                 };
                 let out = if b == Builtin::StrToUpper {
                     s.to_uppercase()
@@ -12975,13 +12997,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrIndexOf => {
                 // STR-1: UTF-16 コードユニット列で検索し、UTF-16 インデックスを返す。
-                let s = self.string_of(&recv);
-                let units: Vec<u16> = s.encode_utf16().collect();
-                let needle_str = match args.first() {
-                    Some(a) => self.to_js_string(a)?,
-                    None => String::new(),
+                let units: Vec<u16> = self.utf16_units_of(&recv);
+                let needle: Vec<u16> = match args.first() {
+                    Some(a) => self.to_js_string_units(a)?,
+                    None => Vec::new(),
                 };
-                let needle: Vec<u16> = needle_str.encode_utf16().collect();
                 // JS の fromIndex (省略時 0、負は 0、長さ超えは空 needle のみ最後尾に当たる)
                 let len = units.len();
                 let from = match args.get(1) {
@@ -12999,13 +13019,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrIncludes => {
                 // STR-1: UTF-16 コードユニット列で包含判定する。
-                let s = self.string_of(&recv);
-                let needle_str = match args.first() {
-                    Some(a) => self.to_js_string(a)?,
-                    None => String::new(),
+                let units: Vec<u16> = self.utf16_units_of(&recv);
+                let needle: Vec<u16> = match args.first() {
+                    Some(a) => self.to_js_string_units(a)?,
+                    None => Vec::new(),
                 };
-                let units: Vec<u16> = s.encode_utf16().collect();
-                let needle: Vec<u16> = needle_str.encode_utf16().collect();
                 let len = units.len();
                 let from = match args.get(1) {
                     Some(v) => {
@@ -13045,8 +13063,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let start = start.clamp(0, len) as usize;
                 let end = end.clamp(0, len) as usize;
-                let sub = if start < end { String::from_utf16_lossy(&s[start..end]) } else { String::new() };
-                Ok(Value::StrHost(sub))
+                let sub: Vec<u16> = if start < end { s[start..end].to_vec() } else { Vec::new() };
+                Ok(self.heap.alloc_str_units(&sub))
             }
             Builtin::StrCharAt => {
                 // STR-1: UTF-16 コードユニットを1つ返す (範囲外は空文字列、引数は ToIntegerOrInfinity、省略/NaN→0)。
@@ -13059,7 +13077,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     None => 0i64,
                 };
                 let unit = if i < 0 { None } else { s.get(i as usize).copied() };
-                Ok(Value::StrHost(unit.map(|u| String::from_utf16_lossy(&[u])).unwrap_or_default()))
+                Ok(match unit {
+                    Some(u) => self.heap.alloc_str_units(&[u]),
+                    None => Value::StrHost(String::new()),
+                })
             }
             Builtin::StrCharCodeAt => {
                 // STR-1: UTF-16 コードユニット値 (0-65535)、範囲外は NaN。
@@ -13130,7 +13151,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if start > end {
                     std::mem::swap(&mut start, &mut end);
                 }
-                Ok(Value::StrHost(String::from_utf16_lossy(&s[start..end])))
+                Ok(self.heap.alloc_str_units(&s[start..end]))
             }
             Builtin::StrSubstr => {
                 // STR-1: UTF-16 インデックスの substr(start, length) (負 start は末尾から、undefined→既定)。
@@ -13157,7 +13178,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if n.is_nan() { 0i64 } else { n.trunc() as i64 }.max(0)
                 };
                 let end = ((start as i64).saturating_add(length)).clamp(start as i64, len) as usize;
-                Ok(Value::StrHost(String::from_utf16_lossy(&s[start..end])))
+                Ok(self.heap.alloc_str_units(&s[start..end]))
             }
             Builtin::StrTrim => {
                 let s = self.string_of(&recv).trim().to_string();
@@ -13170,13 +13191,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrLastIndexOf => {
                 // STR-1: UTF-16 コードユニット列を後方検索し UTF-16 インデックスを返す。
-                let s = self.string_of(&recv);
-                let units: Vec<u16> = s.encode_utf16().collect();
-                let needle_str = match args.first() {
-                    Some(Value::Undefined) | None => "undefined".to_string(),
-                    Some(a) => self.to_js_string(a)?,
+                let units: Vec<u16> = self.utf16_units_of(&recv);
+                let needle: Vec<u16> = match args.first() {
+                    Some(Value::Undefined) | None => "undefined".encode_utf16().collect(),
+                    Some(a) => self.to_js_string_units(a)?,
                 };
-                let needle: Vec<u16> = needle_str.encode_utf16().collect();
                 let len = units.len();
                 let from = match args.get(1) {
                     None | Some(Value::Undefined) => len,
@@ -13742,8 +13761,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::StrAt => {
-                let s = self.string_of(&recv);
-                let units: Vec<u16> = s.encode_utf16().collect();
+                let units: Vec<u16> = self.utf16_units_of(&recv);
                 let len = units.len() as i64;
                 let i = match args.first() {
                     Some(Value::Number(n)) => *n as i64,
@@ -13753,7 +13771,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if idx < 0 || idx >= len {
                     Ok(Value::Undefined) // String.prototype.at は範囲外で undefined
                 } else {
-                    Ok(Value::StrHost(String::from_utf16_lossy(&[units[idx as usize]])))
+                    Ok(self.heap.alloc_str_units(&[units[idx as usize]]))
                 }
             }
             Builtin::StrStartsWith | Builtin::StrEndsWith => {
@@ -13833,18 +13851,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // RegExp.prototype.compile (Annex B): 既存インスタンスを再初期化し this を返す。
             Builtin::RegExpTest => {
-                let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
                 let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                    self.regexp_start_index(&recv, s_units.len())
                 } else {
                     0
                 };
-                let utf16: Vec<u16> = s.encode_utf16().collect();
+                let utf16 = s_units;
                 let result = if let Some(re) = &regex {
                     match self.regexp_find(re, &utf16, start, is_sticky) {
                         Some(mat) => {
@@ -13865,25 +13883,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Bool(result))
             }
             Builtin::RegExpExec => {
-                let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
                 let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                    self.regexp_start_index(&recv, s_units.len())
                 } else {
                     0
                 };
-                let utf16: Vec<u16> = s.encode_utf16().collect();
+                let utf16 = s_units;
                 if let Some(re) = &regex {
                     if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
                         let end = mat.range().end;
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
                         }
-                        Ok(self.regexp_make_match_object(&mat, &utf16, &s, &flags))
+                        Ok(self.regexp_make_match_object(&mat, &utf16, &flags))
                     } else {
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
@@ -13965,18 +13983,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::RegExpTest => {
-                let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
                 let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                    self.regexp_start_index(&recv, s_units.len())
                 } else {
                     0
                 };
-                let utf16: Vec<u16> = s.encode_utf16().collect();
+                let utf16 = s_units;
                 let result = if let Some(re) = &regex {
                     match self.regexp_find(re, &utf16, start, is_sticky) {
                         Some(mat) => {
@@ -13997,18 +14015,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Bool(result))
             }
             Builtin::RegExpExec => {
-                let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
                 let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                    self.regexp_start_index(&recv, s_units.len())
                 } else {
                     0
                 };
-                let utf16: Vec<u16> = s.encode_utf16().collect();
+                let utf16 = s_units;
                 if let Some(re) = &regex {
                     if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
                         let end = mat.range().end;
@@ -14016,9 +14034,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
                         }
                         let mut res_fields = BTreeMap::new();
-                        res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[mat.range().start..mat.range().end])));
+                        res_fields.insert("0".to_string(), self.heap.alloc_str_units(&utf16[mat.range().start..mat.range().end]));
                         res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-                        res_fields.insert("input".to_string(), Value::StrHost(s.clone()));
+                        res_fields.insert("input".to_string(), self.heap.alloc_jsstring(JsString::from_slice(&utf16)));
                         Ok(self.heap.alloc_obj(res_fields))
                     } else {
                         if is_global || is_sticky {
@@ -14096,7 +14114,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             let utf16: Vec<u16> = input.encode_utf16().collect();
                             if let Some(re) = &regex {
                                 if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
-                                    Some(self.regexp_make_match_object(&mat, &utf16, &input, &flags))
+                                    Some(self.regexp_make_match_object(&mat, &utf16, &flags))
                                 } else { None }
                             } else { None }
                         } else { None };
@@ -14435,7 +14453,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 } else {
                     if let Some(re) = &regex {
                         if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
-                            Ok(self.regexp_make_match_object(&mat, &utf16, &input, &flags))
+                            Ok(self.regexp_make_match_object(&mat, &utf16, &flags))
                         } else {
                             Ok(Value::Null)
                         }
@@ -14546,8 +14564,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::ModuleNamespaceGet => {
                 if let Value::StrHost(key) = &recv {
                     let mut parts = key.splitn(2, '\0');
-                    let module = parts.next().unwrap_or("");
-                    let name = parts.next().unwrap_or("");
+                    let module = parts.next().unwrap_or_default();
+                    let name = parts.next().unwrap_or_default();
                     match self.module_exports.get(module).and_then(|t| t.get(name)) {
                         Some(r) => self.read_export_ref(r),
                         None => Ok(Value::Undefined),
@@ -14879,7 +14897,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Value::BigInt(n) => n.as_ref() != &BigInt::from(0i32),
             // 空文字列は falsy (JS と同じ)。
             Value::StrHost(s) => !s.is_empty(),
-            Value::Str(_) => !self.heap.get_str(v).unwrap_or("").is_empty(),
+            Value::Str(_) => !self.heap.get_str(v).unwrap_or_default().is_empty(),
             _ => true,
         }
     }
@@ -15421,7 +15439,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
-            Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            Value::Str(_) => self.heap.get_str(key).unwrap_or_default().to_string(),
             Value::Symbol(id) => {
                 let wk_names = WELL_KNOWN_SYMBOLS;
                 if (*id as usize) < wk_names.len() {
@@ -15523,7 +15541,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let name = match key {
             Value::StrHost(s) => s.clone(),
             Value::Number(n) => crate::gc::number_to_index_key(*n),
-            Value::Str(_) => self.heap.get_str(key).unwrap_or("").to_string(),
+            Value::Str(_) => self.heap.get_str(key).unwrap_or_default().to_string(),
             Value::Symbol(id) => {
                 let wk_names = WELL_KNOWN_SYMBOLS;
                 if (*id as usize) < wk_names.len() {
@@ -15569,7 +15587,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(false)
             }
             Value::Str(_) => {
-                let n = self.heap.get_str(obj).unwrap_or("").chars().count();
+                let n = self.heap.get_str(obj).unwrap_or_default().chars().count();
                 Ok(name
                     .parse::<usize>()
                     .map(|i| i < n)
@@ -15744,8 +15762,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if nullish(a) || nullish(b) {
             return Ok(nullish(a) && nullish(b));
         }
-        if let (Some(x), Some(y)) = (self.str_content(a), self.str_content(b)) {
-            return Ok(x == y);
+        if matches!(a, Value::Str(_) | Value::StrHost(_))
+            && matches!(b, Value::Str(_) | Value::StrHost(_))
+        {
+            return Ok(self.utf16_units_of(a) == self.utf16_units_of(b));
         }
         match (a, b) {
             (Value::Number(x), Value::Number(y)) => return Ok(x == y),
@@ -17096,7 +17116,7 @@ enum JsonValue {
     Null,
     Bool(bool),
     Number(f64),
-    String(String),
+    String(JsString),
     Array(Vec<JsonValue>),
     Object(Vec<(String, JsonValue)>),
 }
@@ -17167,7 +17187,7 @@ impl JsonParser {
             if self.peek() != Some('"') {
                 return Err(());
             }
-            let key = self.string()?;
+            let key = self.string()?.to_lossy_string();
             self.skip_ws();
             if self.bump() != Some(':') {
                 return Err(());
@@ -17202,28 +17222,28 @@ impl JsonParser {
         }
         Ok(JsonValue::Array(items))
     }
-    fn string(&mut self) -> Result<String, ()> {
+    fn string(&mut self) -> Result<JsString, ()> {
         if self.bump() != Some('"') {
             return Err(());
         }
-        let mut out = String::new();
+        let mut out = Vec::<u16>::new();
         loop {
             match self.bump() {
-                Some('"') => return Ok(out),
+                Some('"') => return Ok(JsString::from_units(out)),
                 Some('\\') => {
                     let esc = self.bump().ok_or(())?;
                     match esc {
-                        '"' => out.push('"'),
-                        '\\' => out.push('\\'),
-                        '/' => out.push('/'),
-                        'b' => out.push('\u{0008}'),
-                        'f' => out.push('\u{000C}'),
-                        'n' => out.push('\n'),
-                        'r' => out.push('\r'),
-                        't' => out.push('\t'),
+                        '"' => out.push(b'"' as u16),
+                        '\\' => out.push(b'\\' as u16),
+                        '/' => out.push(b'/' as u16),
+                        'b' => out.push(0x0008),
+                        'f' => out.push(0x000C),
+                        'n' => out.push(b'\n' as u16),
+                        'r' => out.push(b'\r' as u16),
+                        't' => out.push(b'\t' as u16),
                         'u' => {
-                            let hi = self.hex4()?;
-                            let cp = if (0xD800..=0xDBFF).contains(&hi)
+                            let hi = self.hex4()? as u16;
+                            if (0xD800..=0xDBFF).contains(&hi)
                                 && self.peek() == Some('\\')
                                 && self.chars.get(self.pos + 1) == Some(&'u')
                             {
@@ -17232,24 +17252,26 @@ impl JsonParser {
                                 // そのエスケープを飲み込んではならない。
                                 let save = self.pos;
                                 self.pos += 2;
-                                let lo = self.hex4()?;
+                                let lo = self.hex4()? as u16;
                                 if (0xDC00..=0xDFFF).contains(&lo) {
-                                    0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+                                    out.push(hi);
+                                    out.push(lo);
                                 } else {
                                     self.pos = save;
-                                    0xFFFD
+                                    out.push(hi);
                                 }
                             } else {
-                                hi
-                            };
-                            // Rust の String は UTF-8 なので孤立サロゲートは
-                            // U+FFFD に置き換わる (char::from_u32 が None)。
-                            out.push(char::from_u32(cp).unwrap_or('\u{FFFD}'));
+                                // 孤立サロゲートも 1 コードユニットとして保持する。
+                                out.push(hi);
+                            }
                         }
                         _ => return Err(()),
                     }
                 }
-                Some(c) if c >= '\u{0020}' => out.push(c),
+                Some(c) if c >= '\u{0020}' => {
+                    let mut buf = [0u16; 2];
+                    out.extend_from_slice(c.encode_utf16(&mut buf));
+                }
                 _ => return Err(()),
             }
         }
@@ -18328,10 +18350,12 @@ mod tests {
             var s = JSON.parse('"\\uD83D\\uDE00"');
             console.log(s.length === 2, s.charCodeAt(0) === 55357, s.charCodeAt(1) === 56832);
             var t = JSON.parse('"\\uD83D\\u0041"');
-            console.log(t.length === 2, t.charCodeAt(0) === 65533, t.charCodeAt(1) === 65);
+            console.log(t.length === 2, t.charCodeAt(0) === 55357, t.charCodeAt(1) === 65);
             var u = JSON.parse('"\\uD83D\\uD83D\\uDE00"');
-            console.log(u.length === 3, u.charCodeAt(0) === 65533, u.charCodeAt(1) === 55357, u.charCodeAt(2) === 56832);
+            console.log(u.length === 3, u.charCodeAt(0) === 55357, u.charCodeAt(1) === 55357, u.charCodeAt(2) === 56832);
+            console.log(t[0] === u[0], t[0] === u[2]);
             console.log(JSON.stringify(s));
+            console.log(JSON.stringify(t));
             "#,
         )
         .unwrap();
@@ -18341,7 +18365,9 @@ mod tests {
                 "true true true",
                 "true true true",
                 "true true true true",
+                "true false",
                 "\"😀\"",
+                "\"\\ud83dA\"",
             ]
         );
     }

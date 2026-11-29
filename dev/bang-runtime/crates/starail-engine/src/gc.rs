@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use num_bigint::BigInt;
 
+use crate::jsstring::JsString;
 use crate::vm::{BindingState, Env, Environment, Op};
 
 /// GC管理下のJS値。Str/Obj/Func はヒープインデックス。
@@ -864,7 +865,8 @@ pub enum ObjKey {
 }
 
 enum Cell {
-    Str(String),
+    /// JS 文字列は UTF-16 コードユニット列で保持する (孤立サロゲートを保持するため)。
+    Str(JsString),
     Obj {
         fields: BTreeMap<String, Value>,
         accessors: BTreeMap<String, Accessor>,
@@ -944,8 +946,20 @@ impl Heap {
         self.alloc_count = 0;
     }
 
+    /// Host ABI 境界から受け取った UTF-8 文字列を確保する。
     pub fn alloc_str(&mut self, s: &str) -> Value {
-        self.alloc(Cell::Str(s.to_string()))
+        self.alloc(Cell::Str(JsString::from_str(s)))
+    }
+
+    /// UTF-16 コードユニット列から文字列を確保する。
+    /// 孤立サロゲートを含むコードユニットをそのまま保持できる。
+    pub fn alloc_str_units(&mut self, units: &[u16]) -> Value {
+        self.alloc(Cell::Str(JsString::from_slice(units)))
+    }
+
+    /// 組み立て済みの [`JsString`] を確保する。
+    pub fn alloc_jsstring(&mut self, s: JsString) -> Value {
+        self.alloc(Cell::Str(s))
     }
 
     pub fn alloc_obj(&mut self, fields: BTreeMap<String, Value>) -> Value {
@@ -1169,7 +1183,9 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
         v
     }
 
-    pub fn get_str(&self, v: &Value) -> Option<&str> {
+    /// 文字列値の UTF-16 表現への参照。
+    /// VM 内部のコードユニット基準の操作はこちらを使う。
+    pub fn get_jsstring(&self, v: &Value) -> Option<&JsString> {
         match v {
             Value::Str(i) => match &self.cells[*i as usize] {
                 Some(GcCell { val: Cell::Str(s), .. }) => Some(s),
@@ -1177,6 +1193,12 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
             },
             _ => None,
         }
+    }
+
+    /// 文字列値を Host ABI 向けの UTF-8 `String` として取り出す。
+    /// 孤立サロゲートは U+FFFD に置き換わる (境界変換)。
+    pub fn get_str(&self, v: &Value) -> Option<String> {
+        self.get_jsstring(v).map(|s| s.to_lossy_string())
     }
 
     pub fn get_obj(&self, v: &Value) -> Option<&BTreeMap<String, Value>> {
@@ -1334,7 +1356,7 @@ mod tests {
         heap.mark_value(&keep);
         heap.sweep();
         assert_eq!(heap.live_count(), 1);
-        assert_eq!(heap.get_str(&keep), Some("keep"));
+        assert_eq!(heap.get_str(&keep).as_deref(), Some("keep"));
     }
 
     #[test]

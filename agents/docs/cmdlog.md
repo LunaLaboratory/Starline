@@ -1043,3 +1043,16 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+
+## 2026/11/30/(utc+9)/01/26/11 [yozora](agents/list/yozora.md)(v1)
+
+- [2026/11/30/(utc+9)/01/26/11] `git worktree add -b str1b-utf16-storage E:/starail/worktrees/str1b-utf16-storage 392f7f30` -> OK (head 392f7f30)
+- [2026/11/30/(utc+9)/01/26/11] agent setup (yozora self-intro / agentslist / cmdlog) -> OK
+
+## 2026/11/30/(utc+9)/01/51/37 [yozora](agents/list/yozora.md)(v1)
+
+- [2026/11/30/(utc+9)/01/51/37] python yozora_setup.py -> OK: agent 登録 / cmdlog / 専用記憶
+- [2026/11/30/(utc+9)/01/51/37] edit src/jsstring.rs + src/gc.rs -> OK: UTF-16 wrapper + Cell::Str 変更
+- [2026/11/30/(utc+9)/01/51/37] python yozora_core_edit.py / yozora_eq_edit.py / yozora_regexp_edit.py -> OK: code-unit based ops
+- [2026/11/30/(utc+9)/01/51/37] cargo check --all-targets (target-str1b) -> OK: errors 0
+- [2026/11/30/(utc+9)/01/51/37] cargo test -j 1 (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0) -> OK: all green
