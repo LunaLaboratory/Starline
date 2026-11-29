@@ -2962,3 +2962,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/47/58 [amane](agents/list/amane.md) crash30 30体起動
 
 - crash30-01..30 を一斉起動。01-10 は pending branch merge preview、11-27 は残実装/module split spike、28-30 は Test262 runner/harness。cargo は /tmp/starail-crash30-cargo.lock で直列化。ユーザーが「継続」を送るたびに完了結果を統合する。
+
+## 2026/11/30/(utc+9)/04/52/36 [amane](agents/list/amane.md) crash30 hy4-flash-free 再起動
+
+- 30件一斉起動は provider rate limit/concurrency limit 5 で失敗。hy4-flash-free を指定し、5件ずつのローリング再起動へ変更。crash30-02..05 などの partial identity/log 変更は削除せず引き継ぐ。crash30-24 は本人のミス報告により停止扱い。
