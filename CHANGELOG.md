@@ -502,3 +502,6 @@ not-09: add Notion formula engine research report
 - 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
 - `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
 - 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。
+## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1)
+
+- `intl-conformance` (from 392f7f30): Intl 拡張サブセット (NumberFormat/DateTimeFormat/Collator オプション、timeZone/calendar、formatToParts、supportedLocalesOf、prototype/descriptor) と テスト 18 件を追加。
