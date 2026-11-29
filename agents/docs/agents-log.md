@@ -3310,3 +3310,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash30-15 は dotAll supplementary-plane、constructor return semantics、prototype accessor descriptors、legacy exec Array/lastIndex を実装 (fa75a2e8)。ES2025 escape/modifiers は除外。
 - regexp_es2022_residual 9/9、regexp_conformance 12/12、regexp_engine_deep 12/12、string_regexp_edge 17/17、utf16_storage 8/8、parser_surrogates 13/13。full suite の失敗13件は canonical baseline と完全一致。統合候補。
 - 過去に main cmdlog への隔離違反を3回報告済みだが、今回の commit は指定 worktree のみ。
+
+## 2026/11/30/(utc+9)/06/46/03 [amane](agents/list/amane.md) crash31-19 Atomics deviation manifest 実装中
+
+- crash31-19 は atomics-deviations.md を authoritative manifest とし、atomics-wait-semantics.md を superseded、atomics-full.md を正本へ誘導。A/B/C/F/I を vm.rs、D/E を shared_memory.rs に7件の deterministic tests を追加。runtime semantics は変更なし。cargo --lib は共通 slot で待機中。

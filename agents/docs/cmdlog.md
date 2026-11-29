@@ -1602,3 +1602,4 @@
 - [2026/11/30/(utc+9)/06/38/33] [amane](agents/list/amane.md) crash31-01..20 の20 subagent を hy4-flash-free で起動 -> OK (20/20)
 - [2026/11/30/(utc+9)/06/38/33] [amane](agents/list/amane.md) crash30-11 完了: Function global/prototype 7b8a4bea、focused 7/7 + builtin 10/10、full 917 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/44/17] [amane](agents/list/amane.md) crash30-15 完了: RegExp residual fa75a2e8、focused 9/9 + 既存 RegExp/String/UTF16 suites green、full は canonical と同じ13失敗のみ -> 統合候補
+- [2026/11/30/(utc+9)/06/46/03] [amane](agents/list/amane.md) crash31-19 interim: atomics-deviations.md 正本化、旧 docs superseded、7 deviation tests 追加、cargo --lib は slot 待ち -> OK
