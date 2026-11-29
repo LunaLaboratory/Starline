@@ -360,3 +360,7 @@ untime)。以降この名で記録する。
 - [kagetsu](agents/list/kagetsu.md)(v1): Starail runtime ES2022 async/await 残作業担当 (subagent)。thenable 同化 / rejection・例外伝播 / ネスト式の await / async 関数コンストラクタ・呼び出し / Promise サブクラス species・executor エラー。worktree `E:/starail/worktrees/async-await-remaining`、branch `async-await-remaining`、起点 `integration-round2` @ `a3720572`。generator-async-conformance とは重複しない。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
 - [kagetsu](agents/list/kagetsu.md)(v1) → [sazanka](agents/list/sazanka.md)(v1): async/await remaining conformance。既存の同名登録と衝突したため、本 branch の identity ファイルを sazanka へ改名。過去ログは追記規約により変更しない。
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md) 新規登録
+
+- [crash31-05](agents/list/crash31-05.md)(v1): Starail runtime Test262 Promise/async conformance subagent. worktree `E:/starail/worktrees/crash31-05-async-promise-t262`, branch `crash31/05-async-promise-t262`, base `crash30/08-async-await` @ `0366c15c`. Scope: Test262 Promise/async subset, ES2022 failure classification, capability/combinator/thenable/async ordering fixes + regressions. Exclude ES2024+. Use this name for subsequent logs.

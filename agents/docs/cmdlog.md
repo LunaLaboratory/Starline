@@ -1518,3 +1518,10 @@
 - [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) unit 424 passed / 0 failed、async_await_remaining 20/20、promise 30/30、promise_error_conformance 10/10、promise_rejections 16/16、generator_async_conformance 8/8 -> 対象計 84 件すべて green
 - [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 全スイート -> 5 targets failed / 13 tests (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1)。amane の canonical baseline と同一内訳で merge による回帰なし
 - [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 初回スクリプトの manifest パス誤認は misslog 報告・修正済み (c9941654)、再実行で全対象 green を確認
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md)
+
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] git worktree list / branch --show-current / status / log -> branch crash31/05-async-promise-t262 @ 0366c15c, clean
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] repo + WSL env inspect: test262 /mnt/d/test262 @ 2a1ade30, /mnt/e targets present, cc wrapper ok
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] read reeval-20261130 Promise report + Promise VM impl (new_promise_capability / combinators / thenable) -> baseline 14/142/576
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] identity setup: agents/list/crash31-05.md + agentslist registration + tools memory crash31-05 write -> OK

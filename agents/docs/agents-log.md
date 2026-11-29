@@ -2983,3 +2983,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 全スイートは既知13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) のみ失敗。amane の canonical baseline と同一内訳で、async/await マージによる回帰なし。
 - 初回スクリプトの manifest パス誤認は misslog に報告済み (c9941654)。`--manifest-path` 指定で再実行し解消。
 - ログ: `agents/temp/crash30_08_test_result2.txt` (agents/temp は未commit・再生成可)。
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md) セッション開始 (subagent)
+
+- [crash31-05](agents/list/crash31-05.md)(v1): Starail Test262 Promise/async ES2022 適合サブエージェント。worktree `E:/starail/worktrees/crash31-05-async-promise-t262`、branch `crash31/05-async-promise-t262`、起点 `crash30/08-async-await` @ `0366c15c`。
+- 範囲: Test262 Promise/async サブセット実行、ES2022 失敗分類、capability / combinator / thenable / async 順序の修正と回帰テスト追加。ES2024+ (withResolvers / try / *Keyed) は対象外。
+- 全 cargo/rustc/go は crash30_cargo_slot.sh (flock) 経由、固有 target `/mnt/e/starail-target-crash31-05-async-promise-t262`。push しない。
