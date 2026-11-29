@@ -315,3 +315,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/57/00 [toki](agents/list/toki.md) 新規
 
 - [toki](agents/list/toki.md)(v1): Starail runtime Date / time builtins 実装担当 (subagent)。worktree `E:/starail/worktrees/date-time-conformance`、branch `date-time-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md)(v1) 新規
+
+- [mizuho](agents/list/mizuho.md)(v1): Starail runtime strict/eval/with 信義完善 (subagent)。worktree \E:/starail/worktrees/strict-eval-with\u3001ブランチ \strict-eval-with\u3001起点 cdf30ab\u3002直接/間接 eval、strict arguments.callee、delete 識別子、with 環境、eval 完了値、早期エラー。以际この名で記録する。

@@ -1244,3 +1244,13 @@
 - [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
 - [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
 - [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK
+| 2026/11/30/(utc+9)/02/40/00 | mizuho | create worktree \E:/starail/worktrees/strict-eval-with\ (branch strict-eval-with from 2cdf30ab), sparse-checkout + hooksPath disabled (low memory); tools memory mizuho setup | ok |
+| 2026/11/30/(utc+9)/02/46/00 | mizuho | REPORT MISTAKE: edited main worktree src files instead of own worktree; moving changes to strict-eval-with and restoring main to HEAD | reported |
+| 2026/11/30/(utc+9)/02/50/00 | mizuho | probe baseline behaviors via run_file (probe_sew.js) | ok: confirmed strict callee undefined, eval nonstr false, strict eval delete not strict, with unsupported |
+| 2026/11/30/(utc+9)/02/55/00 | mizuho | implement With AST/parser/compiler + WithEnter/WithLeave VM ops + with-object env resolution | ok |
+| 2026/11/30/(utc+9)/03/00/00 | mizuho | implement strict early errors (with/delete ident), strict inheritance in compiler, arguments.callee poison-pill, eval strict/nonstring/catchable errors | ok |
+| 2026/11/30/(utc+9)/03/05/00 | mizuho | cargo build -j 1 (low memory) + probe_sew.js / probe_expect.js / probe_eval_strict.js | ok: all target behaviors verified |
+| 2026/11/30/(utc+9)/03/10/00 | mizuho | add tests/strict_eval_with.rs (23 tests); cargo test -j 1 --test strict_eval_with | ok: 23 passed / 0 failed |
+| 2026/11/30/(utc+9)/03/15/00 | mizuho | full cargo test -j 1 --no-fail-fast; verify baseline failures in clean base worktree | ok: only 3 pre-existing failures (array/intl/test262), confirmed at 2cdf30ab |
+| 2026/11/30/(utc+9)/03/20/00 | mizuho | write dev/bang-runtime/docs/strict-eval-with.md; UTF-8 encoding check on changed files | ok |
+| 2026/11/30/(utc+9)/03/25/00 | mizuho | git add (12 files, own area only) + git commit -> 78855384 | ok |

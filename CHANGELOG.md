@@ -584,3 +584,14 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
 - `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。
 - 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) - strict/eval/with worktree init
+
+- 新規 worktree \strict-eval-with\ (base 2cdf30ab)。strict/eval/with 信義完善への準備。
+
+## 2026/11/30/(utc+9)/03/20/00 [mizuho](agents/list/mizuho.md) - strict/eval/with semantics
+
+- src/ast.rs / src/parser.rs: Stmt::With 追加、oxc WithStatement 変換。
+- src/compiler.rs: with の early error (strict) と WithEnter/WithLeave 生成、delete <識別子> の strict early error、strict 継承 (compile_with_strict / compile_function_body)。
+- src/vm.rs: オブジェクト環境レコード (with_obj) による Load/Store/Delete 解決、strict rguments.callee poison-pill、直接/間接 eval の strict 継承・非文字列 Identity・捕捉可能 SyntaxError。
+- 	ests/strict_eval_with.rs 追加 (23 tests, 23 green)。docs/strict-eval-with.md 追加。

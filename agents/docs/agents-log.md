@@ -11381,3 +11381,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - [toki](agents/list/toki.md)(v1): worktree/branch `E:/starail/worktrees/date-time-conformance` / `date-time-conformance` (from `7cc1de63`). Implemented global `Date` (call/construct), `Date.now/parse/UTC`, full getter/setter families, ISO/UTC/Date/Time string conversions, plus `src/date.rs` pure math module. 8 new integration tests + 3 unit tests; full suite green under low-memory settings.
 - Incidental: `typeof` now reports `function` for callable builtin objects (3 old expectations updated); `Vm::gc()` now roots `exception`/`caught_stack`/`last_uncaught` (caught-error GC regression exposed by the new startup allocations).
 - Docs: `dev/bang-runtime/docs/date-time-conformance.md`. Ready for parent review/merge.
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) strict-eval-with worktree 開宬
+
+- 視点ὓf: direct/indirect eval、strict arguments.callee、delete 識別子、with environment、eval 完了値、early errorsを改善し、Rust統合テストを追加。低メモリ設定で build/test。
+## 2026/11/30/(utc+9)/02/46/00 [mizuho](agents/list/mizuho.md) ミス報告: 修標が主ワークツリーへ
+
+- 享作用ディレクトリ E:/starail (branch fix/function-hoisting) の src/ast.rs, compiler.rs, parser.rs, vm.rs を修標してしまった。自分の作業頗域ではないため规則第7条違反。すぐてて登録し、修標を自ワークツリー (strict-eval-with) へ移し、主ワークツリーは HEAD に帰元する (commit 前の亢修標のみで他エージェントの作業に干涉していない)。
+
+## 2026/11/30/(utc+9)/03/25/00 [mizuho](agents/list/mizuho.md) commit strict-eval-with
+
+- commit 78855384: with オブジェクト環境 / strict early errors / strict arguments.callee / eval strict・完了値 / 23 tests。23 green、既知先行失敗3件はベース確認済み。
