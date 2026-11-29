@@ -1070,3 +1070,15 @@
 - [2026/11/30/(utc+9)/00/00/00] `run_file pc2_probe.js / pc2_probe2.js` -> OK: canceled 3 gaps (array descriptor, gOPD coercion, revoked proxy)
 - [2026/11/30/(utc+9)/00/00/00] patch `src/vm.rs` (array data props, gOPD ToPropertyDescriptor, revoked guards, Function.prototype) -> OK
 - [2026/11/30/(utc+9)/00/00/00] add `tests/proxy_conformance.rs` (7 tests) -> OK: 7 passed
+- [2026/11/30/(utc+9)/01/56/00] git worktree add -b json-full-conformance E:/starail/worktrees/json-full-conformance 7cc1de63 -> OK
+- [2026/11/30/(utc+9)/01/56/00] agents/list/sakuya.md 作成 + agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/02/13/33] git worktree add -b json-full-conformance 7cc1de63 -> OK
+- [2026/11/30/(utc+9)/02/13/33] agents/list/sakuya.md 作成 / tools memory sakuya write -> OK
+- [2026/11/30/(utc+9)/02/13/33] vm.rs: JSON.parse reviver, replacer 配列 BigInt 無視, Proxy 直接シリアライズ, 循環 detected key 種別化 -> OK
+- [2026/11/30/(utc+9)/02/13/33] gc.rs: number_to_js_string を ES しきい値 (1e21 / 1e-6) に修正 -> OK
+- [2026/11/30/(utc+9)/02/13/33] vm.rs: json_materialize に JSON ソース順 order を設定 -> OK
+- [2026/11/30/(utc+9)/02/13/33] cargo test -j 1 --lib json_ -> 19 passed / 0 failed
+- [2026/11/30/(utc+9)/02/13/33] cargo test -j 1 (全件) -> unit 389 + integration 全件 green
+- [2026/11/30/(utc+9)/02/13/33] tests/json_full_conformance.rs 追加 -> 6 passed / 0 failed
+- [2026/11/30/(utc+9)/02/13/33] agents/docs/json-full-conformance.md 作成 -> OK
+- [2026/11/30/(utc+9)/02/13/33] git add (自領域のみ) + git commit -> 予定

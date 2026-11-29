@@ -501,3 +501,8 @@ not-09: add Notion formula engine research report
 - 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
 - `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
 - 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。
+
+## JSON.parse / JSON.stringify full conformance (sakuya / json-full-conformance)
+
+- Added JSON.parse reviver, spec-correct replacer arrays, direct Proxy serialization, JSON source-order keys, and ES Number::toString formatting.
+- Added `tests/json_full_conformance.rs` (6 tests); full `cargo test` suite green.
