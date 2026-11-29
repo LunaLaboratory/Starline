@@ -721,3 +721,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/20/30: [amane](agents/list/amane.md)(v1) crash30-18 の revised implementation を記録。async generator tests は slot 待ち。
 - 2026/11/30/(utc+9)/06/23/05: [amane](agents/list/amane.md)(v1) crash30-21 の borrow 修正 5c6061f7 を受領。post-fix full Cargo を親側で再キューイング。
 - 2026/11/30/(utc+9)/06/30/51: [amane](agents/list/amane.md)(v1) crash30-08 の async/await merge-preview が完了 (a006e291)。targeted 84件 + unit 424 green、full は canonical と同じ13失敗のみ。
+- 2026/11/30/(utc+9)/06/31/38: [amane](agents/list/amane.md)(v1) crash30-12 の Object prototype fallback が完了 (01b11b7d)。focused 9/9、full 919 passed / 13 failed (canonical と同じ13失敗)。
