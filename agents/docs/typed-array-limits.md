@@ -33,3 +33,11 @@
 11. **文字列キー**: `"01"`, `"-0"`, `"1.0"` は正規整数添字ではないため通常のオブジェクトフィールドとして扱われ、要素にはならない。
 12. **整列チェック**: TypedArray を buffer 上に作る場合のみ `byteOffset % BYTES_PER_ELEMENT === 0` を要求 (RangeError)。DataView には整列要件はない (仕様どおり)。
 13. **型付き配列の `constructor`**: 各 prototype の `constructor` プロパティは未設定。`instanceof` はグローバル ctor の `prototype` フィールドで解決する。
+
+## 追加実装 (typedarray-kinds branch, 上記制限 1 の解消)
+
+- [asagi](agents/list/asagi.md) が 3 種を追加: `Uint8ClampedArray` (code 8), `BigInt64Array` (code 9), `BigUint64Array` (code 10)。グローバル ctor / prototype / `instanceof` / `BYTES_PER_ELEMENT` / 添字・`get`/`set`/`fill`/`subarray`/`at`/`for...of`/spread は既存 8 種と同じ経路で動作。
+- **ToUint8Clamp**: NaN/負 -> 0、255 以上 -> 255、`.5` は偶数側へ丸める (ties-to-even: 0.5->0, 1.5->2, 2.5->2, 254.5->254)。
+- **ToBigInt64 / ToBigUint64**: `ToBigInt` 後 2^64 で割った非負剰余をビット列として保持。読み出しは `Value::BigInt` を返すため `typeof` は `"bigint"`。Number の整数値も `ToBigInt` で BigInt 化され、非整数は RangeError。DataView の既存 8 型アクセッサには影響なし (メソッドコードは 0..7 のまま)。
+- 64 MiB 上限・LE 固定・仮想プロパティ・プロトタイプ上のメソッド未設定等の他の制限は変更なし。DataView の `getBigInt64` / `setBigInt64` / `getBigUint64` / `setBigUint64` は未実装のまま。
+- 回帰: `tests/typed_arrays.rs` 7 -> 12 tests、cargo test 484 passed / 0 failed。

@@ -78,6 +78,9 @@ enum TaKind {
     Uint32,
     Float32,
     Float64,
+    Uint8Clamped,
+    BigInt64,
+    BigUint64,
 }
 
 impl TaKind {
@@ -91,16 +94,19 @@ impl TaKind {
             5 => TaKind::Uint32,
             6 => TaKind::Float32,
             7 => TaKind::Float64,
+            8 => TaKind::Uint8Clamped,
+            9 => TaKind::BigInt64,
+            10 => TaKind::BigUint64,
             _ => return None,
         })
     }
     /// 1 要素あたりのバイト数。
     fn size(self) -> usize {
         match self {
-            TaKind::Int8 | TaKind::Uint8 => 1,
+            TaKind::Int8 | TaKind::Uint8 | TaKind::Uint8Clamped => 1,
             TaKind::Int16 | TaKind::Uint16 => 2,
             TaKind::Int32 | TaKind::Uint32 | TaKind::Float32 => 4,
-            TaKind::Float64 => 8,
+            TaKind::Float64 | TaKind::BigInt64 | TaKind::BigUint64 => 8,
         }
     }
     fn ctor_name(self) -> &'static str {
@@ -113,10 +119,17 @@ impl TaKind {
             TaKind::Uint32 => "Uint32Array",
             TaKind::Float32 => "Float32Array",
             TaKind::Float64 => "Float64Array",
+            TaKind::Uint8Clamped => "Uint8ClampedArray",
+            TaKind::BigInt64 => "BigInt64Array",
+            TaKind::BigUint64 => "BigUint64Array",
         }
     }
     fn is_signed(self) -> bool {
         matches!(self, TaKind::Int8 | TaKind::Int16 | TaKind::Int32)
+    }
+    /// BigInt 値として読み書きする種別 (Number へ変換してはならない)。
+    fn is_bigint(self) -> bool {
+        matches!(self, TaKind::BigInt64 | TaKind::BigUint64)
     }
 }
 
@@ -13340,9 +13353,9 @@ impl<H: Host> Vm<H> {
         let dv_ctor = self.heap.alloc_obj(dv_fields);
         self.register_global("DataView", dv_ctor);
 
-        // ---- 8 つの数値 TypedArray (要件の Uint8/Int32/Float64 を含む) ----
-        for code in 0u8..8 {
-            let kind = TaKind::from_code(code).expect("0..8 is a valid TaKind");
+        // ---- 8 つの数値 + Uint8Clamped + 2 つの BigInt TypedArray ----
+        for code in 0u8..11 {
+            let kind = TaKind::from_code(code).expect("0..11 is a valid TaKind");
             let proto = self.heap.alloc_obj(BTreeMap::new());
             self.set_proto_field(&proto, object_proto.clone());
             if let Value::Obj(i) = &proto {
@@ -13438,6 +13451,44 @@ impl<H: Host> Vm<H> {
         if r < 0.0 { r + m } else { r }
     }
 
+    /// ToUint8Clamp: 0..255 へクランプし、.5 は偶数側へ丸める (ties-to-even)。
+    fn to_uint8_clamp(n: f64) -> u8 {
+        if n.is_nan() || n <= 0.0 {
+            return 0;
+        }
+        if n >= 255.0 {
+            return 255;
+        }
+        let lower = n.floor();
+        let frac = n - lower;
+        let rounded = if frac < 0.5 {
+            lower
+        } else if frac > 0.5 {
+            lower + 1.0
+        } else if (lower as u64) % 2 == 0 {
+            lower
+        } else {
+            lower + 1.0
+        };
+        rounded as u8
+    }
+
+    /// BigInt を 2^64 で割った非負剰余 (ToBigInt64 / ToBigUint64 共通)。
+    fn ta_u64_bits(b: &BigInt) -> u64 {
+        let modulus = BigInt::from(u64::MAX) + BigInt::from(1u8);
+        let mut r = b % &modulus;
+        if r < BigInt::from(0u8) {
+            r += &modulus;
+        }
+        // 非負剰余は 2^64 未満なので下位 8 バイトで表現できる。
+        let (_, bytes) = r.to_bytes_le();
+        let mut out = 0u64;
+        for (i, byte) in bytes.iter().take(8).enumerate() {
+            out |= (*byte as u64) << (8 * i);
+        }
+        out
+    }
+
     fn read_bytes(buf: &[u8], pos: usize, len: usize, le: bool) -> Vec<u8> {
         let mut v = buf[pos..pos + len].to_vec();
         if !le {
@@ -13458,6 +13509,9 @@ impl<H: Host> Vm<H> {
             TaKind::Int8 | TaKind::Uint8 => {
                 buf[pos] = Self::js_mod(n, 256.0) as u8;
             }
+            TaKind::Uint8Clamped => {
+                buf[pos] = Self::to_uint8_clamp(n);
+            }
             TaKind::Int16 | TaKind::Uint16 => {
                 let v = Self::js_mod(n, 65536.0) as u16;
                 Self::write_bytes(buf, pos, &v.to_le_bytes(), le);
@@ -13473,14 +13527,40 @@ impl<H: Host> Vm<H> {
             TaKind::Float64 => {
                 Self::write_bytes(buf, pos, &n.to_bits().to_le_bytes(), le);
             }
+            TaKind::BigInt64 | TaKind::BigUint64 => {
+                // Number 入力の保険。通常の呼出は ta_encode_big を使う。
+                let v = Self::js_mod(n, 18446744073709551616.0) as u64;
+                Self::write_bytes(buf, pos, &v.to_le_bytes(), le);
+            }
         }
     }
 
-    /// 1 要素をバイト列から読み出す。
-    fn ta_decode(kind: TaKind, buf: &[u8], pos: usize, le: bool) -> f64 {
-        match kind {
+    /// BigInt 値を 64 ビットの 2 の補数 (符号なしビット列) として書き込む。
+    fn ta_encode_big(kind: TaKind, n: &BigInt, buf: &mut [u8], pos: usize, le: bool) {
+        let u = Self::ta_u64_bits(n);
+        let bytes = if kind == TaKind::BigInt64 {
+            (u as i64).to_le_bytes()
+        } else {
+            u.to_le_bytes()
+        };
+        Self::write_bytes(buf, pos, &bytes, le);
+    }
+
+    /// 1 要素をバイト列から読み出す (BigInt 種別は Value::BigInt を返す)。
+    fn ta_decode(kind: TaKind, buf: &[u8], pos: usize, le: bool) -> Value {
+        if kind.is_bigint() {
+            let b = Self::read_bytes(buf, pos, 8, le);
+            let words = [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]];
+            let n = if kind == TaKind::BigInt64 {
+                BigInt::from(i64::from_le_bytes(words))
+            } else {
+                BigInt::from(u64::from_le_bytes(words))
+            };
+            return Value::BigInt(Rc::new(n));
+        }
+        let v = match kind {
             TaKind::Int8 => (buf[pos] as i8) as f64,
-            TaKind::Uint8 => buf[pos] as f64,
+            TaKind::Uint8 | TaKind::Uint8Clamped => buf[pos] as f64,
             TaKind::Int16 | TaKind::Uint16 => {
                 let b = Self::read_bytes(buf, pos, 2, le);
                 let v = u16::from_le_bytes([b[0], b[1]]);
@@ -13501,7 +13581,9 @@ impl<H: Host> Vm<H> {
                     b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7],
                 ]))
             }
-        }
+            TaKind::BigInt64 | TaKind::BigUint64 => unreachable!(),
+        };
+        Value::Number(v)
     }
 
     fn ta_alloc_buffer(&mut self, len: usize) -> Result<Option<Value>, String> {
@@ -13556,7 +13638,7 @@ impl<H: Host> Vm<H> {
         if pos + kind.size() > buf.len() {
             return Ok(Value::Undefined);
         }
-        Ok(Value::Number(Self::ta_decode(kind, buf, pos, true)))
+        Ok(Self::ta_decode(kind, buf, pos, true))
     }
 
     fn ta_write_element(
@@ -13569,14 +13651,27 @@ impl<H: Host> Vm<H> {
         if idx >= meta.length {
             return Ok(());
         }
-        let n = self.to_number(&value)?;
+        // BigInt 型は ToNumber すると TypeError になるため専用変換を使う。
+        let big = if kind.is_bigint() {
+            let Some(b) = self.to_bigint(&value) else {
+                return Ok(());
+            };
+            Some(b)
+        } else {
+            None
+        };
+        let num = if kind.is_bigint() { 0.0 } else { self.to_number(&value)? };
         let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
             return Ok(());
         };
         let pos = meta.byte_offset + idx * kind.size();
         if let Some(buf) = self.array_buffers.get_mut(&bi) {
             if pos + kind.size() <= buf.len() {
-                Self::ta_encode(kind, n, buf, pos, true);
+                if let Some(b) = big {
+                    Self::ta_encode_big(kind, &b, buf, pos, true);
+                } else {
+                    Self::ta_encode(kind, num, buf, pos, true);
+                }
             }
         }
         Ok(())
@@ -13696,10 +13791,18 @@ impl<H: Host> Vm<H> {
                         Value::Undefined | Value::Null | Value::Number(_) | Value::Bool(_)
                     );
                     let mut vals = Vec::with_capacity(if array_like { n } else { 0 });
+                    let mut big_vals: Vec<Rc<BigInt>> = Vec::new();
                     if array_like {
                         for i in 0..n {
                             let v = self.get_member(&first, &Value::Number(i as f64))?;
-                            vals.push(self.to_number(&v)?);
+                            if kind.is_bigint() {
+                                let Some(b) = self.to_bigint(&v) else {
+                                    return Ok(Some(Value::Undefined));
+                                };
+                                big_vals.push(b);
+                            } else {
+                                vals.push(self.to_number(&v)?);
+                            }
                         }
                     }
                     let bytes = n.saturating_mul(kind.size());
@@ -13711,6 +13814,11 @@ impl<H: Host> Vm<H> {
                     for (i, num) in vals.into_iter().enumerate() {
                         if let Some(buf) = self.array_buffers.get_mut(&bi) {
                             Self::ta_encode(kind, num, buf, i * kind.size(), true);
+                        }
+                    }
+                    for (i, b) in big_vals.into_iter().enumerate() {
+                        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                            Self::ta_encode_big(kind, &b, buf, i * kind.size(), true);
                         }
                     }
                     Ok(Some(view))
@@ -13786,6 +13894,7 @@ impl<H: Host> Vm<H> {
                             first,
                             Value::Number(_)
                                 | Value::Bool(_)
+                                | Value::BigInt(_)
                                 | Value::Null
                                 | Value::Undefined
                                 | Value::Str(_)
@@ -13809,7 +13918,15 @@ impl<H: Host> Vm<H> {
                             let count = if cnt.is_finite() && cnt > 0.0 { cnt as usize } else { 0 };
                             for i in 0..count {
                                 let v = self.get_member(&first, &Value::Number(i as f64))?;
-                                let num = self.to_number(&v)?;
+                                let big = if kind.is_bigint() {
+                                    let Some(b) = self.to_bigint(&v) else {
+                                        return Ok(Some(Value::Undefined));
+                                    };
+                                    Some(b)
+                                } else {
+                                    None
+                                };
+                                let num = if kind.is_bigint() { 0.0 } else { self.to_number(&v)? };
                                 let dst = off + i;
                                 if dst >= meta.length {
                                     break;
@@ -13818,7 +13935,11 @@ impl<H: Host> Vm<H> {
                                 let pos = meta.byte_offset + dst * kind.size();
                                 if let Some(buf) = self.array_buffers.get_mut(&bi) {
                                     if pos + kind.size() <= buf.len() {
-                                        Self::ta_encode(kind, num, buf, pos, true);
+                                        if let Some(b) = big {
+                                            Self::ta_encode_big(kind, &b, buf, pos, true);
+                                        } else {
+                                            Self::ta_encode(kind, num, buf, pos, true);
+                                        }
                                     }
                                 }
                             }
@@ -13826,9 +13947,20 @@ impl<H: Host> Vm<H> {
                         Ok(Some(Value::Undefined))
                     }
                     TA_FILL => {
+                        let big = if kind.is_bigint() {
+                            match args.first() {
+                                Some(v) => match self.to_bigint(v) {
+                                    Some(b) => Some(b),
+                                    None => return Ok(Some(Value::Undefined)),
+                                },
+                                None => Some(Rc::new(BigInt::from(0i32))),
+                            }
+                        } else {
+                            None
+                        };
                         let num = match args.first() {
-                            Some(v) => self.to_number(v)?,
-                            None => f64::NAN,
+                            Some(v) if !kind.is_bigint() => self.to_number(v)?,
+                            _ => f64::NAN,
                         };
                         let start = match args.get(1) {
                             Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
@@ -13848,7 +13980,11 @@ impl<H: Host> Vm<H> {
                             for i in s..e {
                                 let pos = meta.byte_offset + i * kind.size();
                                 if pos + kind.size() <= buf.len() {
-                                    Self::ta_encode(kind, num, buf, pos, true);
+                                    if let Some(b) = &big {
+                                        Self::ta_encode_big(kind, b, buf, pos, true);
+                                    } else {
+                                        Self::ta_encode(kind, num, buf, pos, true);
+                                    }
                                 }
                             }
                         }
@@ -13940,8 +14076,8 @@ impl<H: Host> Vm<H> {
                         .array_buffers
                         .get(&bi)
                         .map(|buf| Self::ta_decode(kind, buf, pos, le))
-                        .unwrap_or(f64::NAN);
-                    Ok(Some(Value::Number(value)))
+                        .unwrap_or(Value::Undefined);
+                    Ok(Some(value))
                 } else {
                     let num = match args.get(1) {
                         Some(v) => self.to_number(v)?,

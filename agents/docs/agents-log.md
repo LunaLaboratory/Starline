@@ -8802,3 +8802,23 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/26/00 [asagi](agents/list/asagi.md)(v1)
+
+- typedarray-kinds worktree を fix/function-hoisting @ 0ff2a43c から作成し、セッションを移行。
+- 担当範囲: Uint8ClampedArray (ToUint8Clamp, ties-to-even) と BigInt64Array / BigUint64Array (ToBigInt + mod 2^64) の追加と回帰テスト。
+
+## 2026/11/29/(utc+9)/18/33/00 [asagi](agents/list/asagi.md)(v1) - disk full report
+
+- `cargo check --all-targets` が os error 112 ( disk full ) で失敗。D: の空きは 843,776 bytes、C: は 30 GB 空き。
+- 破壊的な削除・整形は行わず、以降のビルドは `CARGO_TARGET_DIR=C:/Users/neko-/AppData/Local/Temp/typedarray-kinds-target` を使用する。
+- 既存 `target/` の清理が必要ならユーザー指示を待つ。
+
+## 2026/11/29/(utc+9)/18/46/00 [asagi](agents/list/asagi.md)(v1) - typedarray-kinds progress
+
+- TaKind += Uint8Clamped(8), BigInt64(9), BigUint64(10); ctor registration 0..11.
+- ToUint8Clamp ties-to-even (0.5->0, 1.5->2, 2.5->2), NaN/negative->0, >=255->255.
+- BigInt kinds: ToBigInt then mod 2^64 bit pattern; reads return Value::BigInt; integer Numbers accepted, non-integer -> RangeError.
+- Existing DataView method codes (0..7) untouched; no regressions.
+- tests/typed_arrays.rs 7 -> 12; cargo test 484 passed / 0 failed.
+- Note: disk full (os error 112) on D: and C: during builds; no deletion performed, reported at 18/33. Builds switched between warm targets.

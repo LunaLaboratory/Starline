@@ -788,3 +788,9 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/26/00 | asagi | git worktree add -b typedarray-kinds from fix/function-hoisting @ 0ff2a43c, session moved | ok |
+| 2026/11/29/(utc+9)/18/26/30 | asagi | setup: agents/list/asagi.md, memory asagi, agentslist/cmdlog/agents-log append | ok |
+| 2026/11/29/(utc+9)/18/33/00 | asagi | cargo check --all-targets FAILED: os error 112 (D: free 843776 bytes). No deletion; switching to CARGO_TARGET_DIR on C: | report |
+| 2026/11/29/(utc+9)/18/35/00 | asagi | edit src/vm.rs: TaKind +3, ToUint8Clamp, BigInt encode/decode, ctor/set/fill paths | ok |
+| 2026/11/29/(utc+9)/18/42/00 | asagi | tests/typed_arrays.rs +5 tests; fixed byteLength expectation 4*8=32; 12/12 ok | ok |
+| 2026/11/29/(utc+9)/18/46/00 | asagi | cargo test full 484 passed / 0 failed; docs + CHANGELOG append | ok |

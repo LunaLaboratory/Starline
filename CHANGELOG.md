@@ -343,3 +343,10 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/46/00 [asagi](agents/list/asagi.md)(v1)
+
+- worktree `typedarray-kinds` / branch `typedarray-kinds` from `fix/function-hoisting` @ `0ff2a43c`.
+- Starail engine: add Uint8ClampedArray (ToUint8Clamp, ties-to-even) and BigInt64Array/BigUint64Array (ToBigInt + mod 2^64, read as BigInt).
+- tests/typed_arrays.rs: +5 tests (7 -> 12). cargo test 484 passed / 0 failed.
+- Scope/limits recorded in agents/docs/typed-array-limits.md.
