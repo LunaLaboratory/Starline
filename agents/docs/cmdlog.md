@@ -1311,3 +1311,22 @@
 - [2026/11/30/(utc+9)/02:32:00] [nayuta] gents/list/nayuta.md self-intro + agentslist.md 追記 -> OK
 - [2026/11/30/(utc+9)/02:33:00] [nayuta] 	ools memory nayuta write ... -> OK
 - [2026/11/30/(utc+9)/02:34:00] [nayuta] gc.rs / vm.rs GC root & side-table inspection -> OK (symbol-field marking & multiple stale idx tables identified)
+- [2026/11/30/(utc+9)/02/15/06] [kagutsuchi](agents/list/kagutsuchi.md) `git worktree add -b regexp-engine-deep E:/starail/worktrees/regexp-engine-deep 0bc77559` -> OK (HEAD=0bc77559)
+- [2026/11/30/(utc+9)/02/15/06] [kagutsuchi](agents/list/kagutsuchi.md) 初期セットアップ (自己紹介 / agentslist / 専用記憶) -> OK
+- [2026/11/30/(utc+9)/02/16/00] [kagutsuchi](agents/list/kagutsuchi.md) baseline `cargo build -j 1 --example run_file` (低メモリ env, 専用 target) -> OK: Finished dev (2m13s)
+- [2026/11/30/(utc+9)/02/18/00] [kagutsuchi](agents/list/kagutsuchi.md) JS probe 34 ケース実行 (regexp_probe.js / run_cases.py) -> OK: /$/g exec ループは Node も無限 (仕様どおり)、lastIndex 文字列/bool/object と u フラグ空一致・split に不整合を検出
+- [2026/11/30/(utc+9)/02/19/00] [kagutsuchi](agents/list/kagutsuchi.md) Node 24 reference 比較 (reference.js / reference2.js) -> OK: 期待値を確定
+- [2026/11/30/(utc+9)/02/22/00] [kagutsuchi](agents/list/kagutsuchi.md) patch vm.rs: regexp_start_index を ToPrimitive+ToIntegerOrInfinity に変更 / regexp_advance_index 追加 -> OK
+- [2026/11/30/(utc+9)/02/24/00] [kagutsuchi](agents/list/kagutsuchi.md) patch vm.rs: match_all_impl / collect_replace_matches / apply_replacements を UTF-16 + code point 前進に修正 -> OK
+- [2026/11/30/(utc+9)/02/27/00] [kagutsuchi](agents/list/kagutsuchi.md) patch vm.rs: StrMatch / RegExp[Symbol.match] / RegExp[Symbol.split] / StrSplit の空一致ループと末尾空要素を修正 -> OK
+- [2026/11/30/(utc+9)/02/30/00] [kagutsuchi](agents/list/kagutsuchi.md) `cargo check -j 1 --lib` -> OK: error 0 (低メモリ env)
+- [2026/11/30/(utc+9)/02/31/00] [kagutsuchi](agents/list/kagutsuchi.md) probe 再実行 (run_cases.py / run_cases2.py) -> OK: 全ケースが Node と一致 (matchAll 非 global 除く)
+- [2026/11/30/(utc+9)/02/33/00] [kagutsuchi](agents/list/kagutsuchi.md) MDN 仕様確認: [Symbol.matchAll] はフラグ検証しない / String.matchAll が検証 -> patch vm.rs -> OK
+- [2026/11/30/(utc+9)/02/35/00] [kagutsuchi](agents/list/kagutsuchi.md) probe3 比較 (kagutsuchi / Node) -> OK: 6/6 一致
+- [2026/11/30/(utc+9)/02/38/00] [kagutsuchi](agents/list/kagutsuchi.md) 新規 tests/regexp_engine_deep.rs (12 tests) 作成 -> OK: 12 passed
+- [2026/11/30/(utc+9)/02/39/00] [kagutsuchi](agents/list/kagutsuchi.md) `cargo test -j 1` 全件 -> NG: string_regexp_edge 2 failed (1 件は既存、1 件は自作 replace 回帰)
+- [2026/11/30/(utc+9)/02/40/00] [kagutsuchi](agents/list/kagutsuchi.md) git stash push vm.rs -> base で string_regexp_edge 実行 -> OK: 既存 1 failed を確認 (indices.groups GC) / stash pop で復帰
+- [2026/11/30/(utc+9)/02/41/00] [kagutsuchi](agents/list/kagutsuchi.md) patch vm.rs: replace callback を to_js_string_units に修正 + reg_exp_indices_groups を GC root に追加 -> OK
+- [2026/11/30/(utc+9)/02/42/00] [kagutsuchi](agents/list/kagutsuchi.md) `cargo test -j 1` 全件 -> OK: EXIT=0, 401 lib + 全 integration green (string_regexp_edge 17/17)
+- [2026/11/30/(utc+9)/02/43/00] [kagutsuchi](agents/list/kagutsuchi.md) dev/bang-runtime/docs/regexp-engine-deep.md 作成 + cmdlog/agents-log/CHANGELOG 追記 -> OK
+- [2026/11/30/(utc+9)/02/44/00] [kagutsuchi](agents/list/kagutsuchi.md) git add (自領域 9 files) + git commit -> OK (156288ff, push は親判断のため未実施)

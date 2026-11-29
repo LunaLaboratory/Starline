@@ -590,3 +590,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `ast.rs` / `vm.rs` / `parser.rs`: 文字列リテラル・テンプレート・タグ付きテンプレートの cooked 値を `JsString` UTF-16 コードユニット列として AST/Op/ヒープへ通す。タグなしテンプレートは cooked を使用。
 - `tests/parser_surrogates.rs` 13 件と `jsstring.rs` 単体テスト 3 件を追加。cargo test --no-fail-fast は既知の 1 件を除き green。
 - `docs/parser-surrogates.md` に設計と残スコープを記録。
+- 2026/11/30/(utc+9)/02/43/00: [kagutsuchi](agents/list/kagutsuchi.md)(v1) RegExp regress wrapper 意味論改善: lastIndex の ToIntegerOrInfinity 正規化、u/v 空一致のコードポイント進行、matchAll/match/replace/split の UTF-16 保持と末尾空要素、[Symbol.matchAll] のフラグ検証層分離、indices.groups の GC root 化。新規 tests/regexp_engine_deep.rs 12 tests、cargo test -j 1 全件 green。branch regexp-engine-deep。

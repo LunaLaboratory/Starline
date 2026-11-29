@@ -322,3 +322,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02:30:00 [nayuta](agents/list/nayuta.md) 新規
 
 - [nayuta](agents/list/nayuta.md)(v1): Starail runtime GC stress/fuzz 担当(subagent)。worktree E:/starail/worktrees/gc-stress-fuzz、branch gc-stress-fuzz、起点 2cdf30ab。低メモリ設定でルート漏れ / side table stale idx 修正・決定論的回帰テスト。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/15/06 [kagutsuchi](agents/list/kagutsuchi.md) v1 新規登録
+
+- [kagutsuchi](agents/list/kagutsuchi.md)(v1): Starail runtime RegExp エンジン regress wrapper 意味論改善担当 (subagent)。worktree `E:/starail/worktrees/regexp-engine-deep`、branch `regexp-engine-deep`、起点 `0bc77559`。以降この名で記録する。
