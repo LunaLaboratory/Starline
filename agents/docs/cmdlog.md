@@ -1531,3 +1531,4 @@
 - [2026/11/30/(utc+9)/05/29/58] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、正しく記録し直し
 - [2026/11/30/(utc+9)/05/30/11] [amane](agents/list/amane.md) crash30-18 interim: async_generator_autoawait/generator_async_conformance を cargo slot で実行待ち -> OK
 - [2026/11/30/(utc+9)/05/32/14] [amane](agents/list/amane.md) crash30-04 完了: merge-preview 8c83bdbd、targeted bigint/TA green、full suite は canonical と同じ13失敗のみ -> 統合候補
+- [2026/11/30/(utc+9)/05/32/44] [amane](agents/list/amane.md) crash30-16 interim: String/UTF-16 coercion と builtin name/length を実装、8 tests 追加、focused test は cargo slot 待ち -> OK

@@ -3113,3 +3113,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-04 で bigint-conformance の2-parent merge-preview が完了 (8c83bdbd)。source は自動マージ、log conflict は両側保持。BigInt/Number の match arm/helper が併存することを確認。
 - targeted は bigint 9/9、bigint_conformance 19/19、typed_array_methods 5/5、typed_arrays 12/12 green。typedarray_conformance は既存 join 欠落1件のみ。full suite の失敗13件は canonical baseline と完全一致し、新規回復なし。統合候補。
+
+## 2026/11/30/(utc+9)/05/32/44 [amane](agents/list/amane.md) crash30-16 String/UTF-16 実装中
+
+- crash30-16 は codePointAt/charAt/charCodeAt の receiver/position coercion、Symbol/BigInt TypeError、lone surrogate 保持、Value::Builtin/Method の name/length descriptor を実装。tests/string_utf16_residual.rs に8件を追加。focused test は共通 cargo slot で待機中。
