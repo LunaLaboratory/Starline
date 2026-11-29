@@ -22895,3 +22895,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/54/20 [amane](agents/list/amane.md) Object 残作業の完了報告を保留
 
 - object-remaining-conformance (a804411c) が完了。新規19件 green。本ブランチの identity は tsukihana に訂正済み。strict-eval-with の mizuho 重複と async/Proxy の kagetsu 重複が未解消のため、現時点では統合しない。
+
+## 2026/11/30/(utc+9)/03/55/10 [amane](agents/list/amane.md) TypedArray 残作業の完了報告を保留
+
+- typedarray-remaining-conformance (3a8b0bed / c433f47f) が完了。新規9件と既存 TypedArray 群 green。strict-eval-with の mizuho 重複と async/Proxy の kagetsu 重複が未解消のため、現時点では統合しない。
