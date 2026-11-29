@@ -2954,3 +2954,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/05/02/00 [crash30-12](agents/list/crash30-12.md) 着手
+
+- crash30 並列試験の task 12 (object-prototype-fallback) を受領。base f986fe23、worktree/branch は指定されたもののみ編集。既存の cmdlog 部分的変更 (04/49:29) は保持。
+- 調査: get_member_recv の Obj 分岐は declared_proto のみを辿り、リテラル (−−proto−− 未設定) は Object.prototype へ到達しない。raw_proto は既定値を返すが member lookup と不一致。Object.create(null) は instance_protos に Null を保持しており境界は維持されている。Value::Builtin は call/apply/bind/name/length のみで Object.prototype へ委譲せず、Value::Method はプロパティアクセスで Err になる。
+- 計画: effective_proto helper (null 境界を尊重) を導入し Obj の lookup / has_property / getPrototypeOf を統一。Builtin/Method に Object.prototype フォールバックを追加。focused test を追加。
+
+## 2026/11/30/(utc+9)/06/30/03 [crash30-12](agents/list/crash30-12.md) 完了
+
+- 実装: `vm.rs` に `effective_proto()` を追加。明示された null (`Object.create(null)` / `setPrototypeOf(o, null)`) はフォールバックせず境界を維持し、未設定のリテラルのみ Object.prototype を継承。`raw_proto` / `get_member_recv` / `has_property` を統一。
+- 実装: `builtin_function_member()` を追加し `Value::Builtin` / `Value::Method` に call/apply/bind と Object.prototype 委譲を提供。`has_property` も整合。
+- テスト: `tests/object_prototype_fallback.rs` 9件 (literal 継承 / null 境界 / 組み込み関数値の prototype 到達)。
+- 検証: `cargo test -j 1 --test object_prototype_fallback` = 9 passed / 0 failed。`cargo test -j 1 --no-fail-fast` = 919 passed / 13 failed / 43 targets。失敗13件は date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1 で、amane が記録した baseline と完全一致 (新規回帰なし)。
+- デバッグ: 新規テストの `run()` 末尾の一時 borrow (E0597) を既存テストと同じ形に修正。
+- 境界: Function.prototype 実体は未実装 (task 11 担当)。`m.call(thisArg, ...)` は Value::Method の束縛 receiver が優先される既存規約を維持。
+- 全 cargo は共有 flock slot 経由・target は `/mnt/e/starail-target-crash30-12-object-prototype-fallback`。push せず、他 worktree は未編集。

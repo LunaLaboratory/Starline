@@ -1461,3 +1461,25 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/49/29] [crash30-12](agents/list/crash30-12.md) Get-Date (JST timestamp) -> OK
+- [2026/11/30/(utc+9)/05/01/52] [crash30-12](agents/list/crash30-12.md) Get-Date (JST timestamp) -> OK
+- [2026/11/30/(utc+9)/05/02/00] [crash30-12](agents/list/crash30-12.md) git status --short / branch --show-current / log -1 (worktree at f986fe23, cmdlog.md partially modified = preserved) -> OK
+- [2026/11/30/(utc+9)/05/02/30] [crash30-12](agents/list/crash30-12.md) read crash30_cargo_slot.sh (flock + low-memory env) -> OK
+- [2026/11/30/(utc+9)/05/03/00] [crash30-12](agents/list/crash30-12.md) read dev/bang-runtime/docs/crash30-plan.md (task 12 = object-prototype-fallback) -> OK
+- [2026/11/30/(utc+9)/05/03/30] [crash30-12](agents/list/crash30-12.md) grep Object.create / prototype in dev/bang-runtime -> OK
+- [2026/11/30/(utc+9)/05/04/00] [crash30-12](agents/list/crash30-12.md) read object_create_prototypes.rs / builtin_prototype_exposure.rs tests -> OK
+- [2026/11/30/(utc+9)/05/04/30] [crash30-12](agents/list/crash30-12.md) read vm.rs get_member_recv / declared_proto / raw_proto / get_prototype_of / has_property / instance_of -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-12](agents/list/crash30-12.md) write agents/list/crash30-12.md (self-intro) + tools memory crash30-12 write -> OK
+- [2026/11/30/(utc+9)/05/10/00] [crash30-12](agents/list/crash30-12.md) edit vm.rs: effective_proto helper (null 境界を尊重) + raw_proto/get_member_recv/has_property を統一。Builtin/Method に builtin_function_member (call/apply/bind + Object.prototype 委譲) を追加 -> OK
+- [2026/11/30/(utc+9)/05/10/30] [crash30-12](agents/list/crash30-12.md) add tests/object_prototype_fallback.rs (8 focused tests) -> OK
+- [2026/11/30/(utc+9)/05/11/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback via crash30_cargo_slot.sh (target /mnt/e/starail-target-crash30-12-object-prototype-fallback) -> FAILED (wrong cwd: dev/bang-runtime に Cargo.toml なし)
+- [2026/11/30/(utc+9)/05/13/00] [crash30-12](agents/list/crash30-12.md) Get-ChildItem -Recurse Cargo.toml -> dev/bang-runtime/crates/starail-engine/Cargo.toml を確認 -> OK
+- [2026/11/30/(utc+9)/05/13/30] [crash30-12](agents/list/crash30-12.md) edit vm.rs: Builtin/Method のメンバ呼出を &b -> b に修正 (borrow 明確化) -> OK
+- [2026/11/30/(utc+9)/05/14/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback (cwd=crates/starail-engine) via crash30_cargo_slot.sh -> FAILED (E0597: 新規テストの run() 末尾で lines.borrow() の一時参照が lines より長生き)
+- [2026/11/30/(utc+9)/05/20/00] [crash30-12](agents/list/crash30-12.md) debug: run() を `let out: Vec<String> = lines.borrow().clone(); out` に修正 (既存テストと同じ形) -> OK
+- [2026/11/30/(utc+9)/05/20/30] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback via crash30_cargo_slot.sh -> OK (9 passed / 0 failed; 既存 warning 26 件は base と同種で新規なし)
+- [2026/11/30/(utc+9)/05/22/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 (full suite) via crash30_cargo_slot.sh -> PARTIAL (lib 424 + array 9 + bigint 9 + builtin_prototype_exposure 10 + capi 3 green; date 8 failed = plan task 23 の既知 baseline。cargo が最初の失敗で停止)
+- [2026/11/30/(utc+9)/06/20/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --no-fail-fast (full suite) via crash30_cargo_slot.sh -> OK (919 passed / 13 failed / 43 targets。失敗は date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1 = amane 記録の baseline 13 件と完全一致、新規回帰なし)
+- [2026/11/30/(utc+9)/06/30/03] [crash30-12](agents/list/crash30-12.md) write dev/bang-runtime/docs/object-prototype-fallback.md (実装・境界・テスト記録) -> OK
+- [2026/11/30/(utc+9)/06/30/30] [crash30-12](agents/list/crash30-12.md) 文字化け検査 (U+FFFD=0: vm.rs / new test / new doc / self-intro / cmdlog) -> OK
+- [2026/11/30/(utc+9)/06/31/00] [crash30-12](agents/list/crash30-12.md) git add 自領域のみ + commit (push しない) -> RUNNING

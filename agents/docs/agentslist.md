@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/05/02/00 [crash30-12](agents/list/crash30-12.md) 新規登録
+
+- [crash30-12](agents/list/crash30-12.md)(v1): Starail runtime object-prototype-fallback subagent (crash30 並列試験 12 番)。worktree `E:/starail/worktrees/crash30-12-object-prototype-fallback`、branch `crash30/12-object-prototype-fallback`、base `f986fe23`。Object literal の既定 Object.prototype フォールバックと null-prototype 境界、組み込み関数値の prototype 到達を担当。以降この名で記録する。
