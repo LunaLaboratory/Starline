@@ -148,6 +148,106 @@ fn typed_array_constructor_iterables() {
 }
 
 #[test]
+fn typed_array_prototype_methods_are_own_and_non_enumerable() {
+    let out = run(
+        r#"
+        console.log(typeof Uint8Array.prototype.map, typeof DataView.prototype.getBigInt64, typeof ArrayBuffer.prototype.slice);
+        const d = Object.getOwnPropertyDescriptor(Uint8Array.prototype, 'map');
+        console.log(d.enumerable, d.configurable, typeof d.value);
+        console.log(Object.keys(Uint8Array.prototype).indexOf('map') >= 0);
+        console.log(Object.getOwnPropertyNames(Uint8Array.prototype).indexOf('map') >= 0);
+        const a = new Uint8Array([1, 2, 3]);
+        console.log(a.map(x => x + 1).join(','));
+        const dv = new DataView(a.buffer);
+        console.log(dv.getUint8(0));
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["function function function", "false true function", "false", "true", "2,3,4", "1"]
+    );
+}
+
+#[test]
+fn typed_array_constructor_species_getters() {
+    let out = run(
+        r#"
+        console.log(Uint8Array[Symbol.species] === Uint8Array);
+        console.log(ArrayBuffer[Symbol.species] === ArrayBuffer);
+        console.log(DataView[Symbol.species] === DataView);
+        console.log(BigInt64Array[Symbol.species] === BigInt64Array);
+        "#,
+    );
+    assert_eq!(out, vec!["true", "true", "true", "true"]);
+}
+
+#[test]
+fn typed_array_own_descriptors_and_keys() {
+    let out = run(
+        r#"
+        const a = new Uint8Array([1, 2]);
+        const l = Object.getOwnPropertyDescriptor(a, 'length');
+        const bl = Object.getOwnPropertyDescriptor(a, 'byteLength');
+        const e0 = Object.getOwnPropertyDescriptor(a, '0');
+        console.log(l.value, l.writable, l.enumerable, l.configurable);
+        console.log(bl.value, bl.writable, bl.enumerable, bl.configurable);
+        console.log(e0.value, e0.enumerable);
+        const names = Object.getOwnPropertyNames(a);
+        console.log(names.indexOf('0') >= 0, names.indexOf('length') >= 0, names.indexOf('buffer') >= 0);
+        const bd = Object.getOwnPropertyDescriptor(a.buffer, 'byteLength');
+        console.log(bd.value, bd.writable, bd.enumerable, bd.configurable);
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["2 false false false", "2 false false false", "1 true", "true true true", "2 false false false"]
+    );
+}
+
+#[test]
+fn array_buffer_resizable_and_transfer() {
+    let out = run(
+        r#"
+        const fixed = new ArrayBuffer(4);
+        console.log(fixed.resizable, fixed.maxByteLength, fixed.detached);
+        const r = new ArrayBuffer(2, { maxByteLength: 8 });
+        console.log(r.byteLength, r.resizable, r.maxByteLength);
+        r.resize(5);
+        console.log(r.byteLength, r.maxByteLength);
+        r.resize(2);
+        console.log(r.byteLength);
+        let e1 = "none", e2 = "none", e3 = "none";
+        try { fixed.resize(8); } catch (e) { e1 = e.name; }
+        try { r.resize(9); } catch (e) { e2 = e.name; }
+        try { new ArrayBuffer(9, { maxByteLength: 4 }); } catch (e) { e3 = e.name; }
+        console.log(e1, e2, e3);
+        const a = new Uint8Array(r);
+        a[0] = 7;
+        const t = r.transfer();
+        console.log(t.byteLength, r.detached, t.resizable, t.byteLength);
+        let e4 = "none";
+        try { a[0] = 1; } catch (e) { e4 = e.name; }
+        console.log(e4);
+        const f = t.transferToFixedLength();
+        console.log(f.resizable, f.byteLength, new Uint8Array(f)[0]);
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "false 4 false",
+            "2 true 8",
+            "5 8",
+            "2",
+            "TypeError RangeError RangeError",
+            "2 true true 2",
+            "TypeError",
+            "false 2 7",
+        ]
+    );
+}
+
+#[test]
 fn typed_array_iterators_are_distinct_and_indexed() {
     let out = run(
         r#"

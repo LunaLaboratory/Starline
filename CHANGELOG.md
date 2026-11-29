@@ -496,3 +496,14 @@ not-09: add Notion formula engine research report
 - `src/vm.rs`: TypedArray コンストラクタが Symbol.iterator を持つ入力 (Map/Set/generator/文字列/TypedArray) を `materialize_iterable` で配列化して処理するよう改善。
 - `tests/typedarray_conformance.rs` を新設 (6 tests)。full `cargo test` は 489 passed / 0 failed (single-job, debuginfo=0)。
 - 既知の非回帰バグ: 複数の spread 式を `console.log` に渡すと配列要素が壊れる (ベースコミットでも再現、今回の変更範囲外)。
+
+## 2026/11/30/(utc+9)/02/12/21 [katsura](agents/list/katsura.md) - TypedArray conformance phase 2
+
+- src/vm.rs / src/gc.rs: TypedArray / DataView / ArrayBuffer の各 prototype にメソッドを非列挙 own data property として定義 (Uint8Array.prototype.map 等が参照可能)。
+- Symbol.species getter (this を返す) を ArrayBuffer / DataView / 全 TypedArray constructor に追加。
+- TypedArray / ArrayBuffer の内部スロット (length / yteLength / yteOffset / uffer / index) を Object.getOwnPropertyDescriptor / getOwnPropertyNames に反映 (非列挙・書込不可)。
+- ArrayBuffer の resizable / detached 対応: 
+ew ArrayBuffer(len, {maxByteLength})、
+esize / 	ransfer / 	ransferToFixedLength、
+esizable / maxByteLength / detached getter。detach 後の View アクセスは TypeError。uffer_flags 側面表を GC と同期。
+- 	ests/typedarray_conformance.rs に 4 件追加 (合計 10 件)。full cargo test -j 1 全 green。

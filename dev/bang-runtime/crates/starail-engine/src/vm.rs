@@ -37,6 +37,8 @@ pub const WELL_KNOWN_SYMBOLS: &[&str] = &[
 pub const SYMBOL_ITERATOR: u32 = 2;
 /// `Symbol.toStringTag` の内部 id。
 pub const SYMBOL_TO_STRING_TAG: u32 = 11;
+/// `Symbol.species` の内部 id。
+pub const SYMBOL_SPECIES: u32 = 9;
 
 /// JSON.stringify の replacer / space をまとめた実行コンテキスト。
 #[derive(Clone, Debug)]
@@ -211,6 +213,14 @@ struct ViewMeta {
     byte_offset: usize,
     /// TypedArray は要素数、DataView はバイト長。
     length: usize,
+}
+
+/// ArrayBuffer の transfer / resize 状態。
+#[derive(Debug, Clone)]
+struct BufferFlags {
+    detached: bool,
+    resizable: bool,
+    max_byte_length: usize,
 }
 
 // `Builtin::TypedArrayMethod(u8)` のメソッドコード。
@@ -1285,6 +1295,8 @@ pub struct Vm<H: Host> {
     next_iter_id: u32,
     /// ArrayBuffer オブジェクト (heap idx) -> 生バイト列。
     array_buffers: HashMap<u32, Vec<u8>>,
+    /// ArrayBuffer の resizable / detached 状態 (侧面表、GC 時は array_buffers と同期)。
+    buffer_flags: HashMap<u32, BufferFlags>,
     /// DataView / TypedArray オブジェクト (heap idx) -> ビュー情報。
     typed_views: HashMap<u32, ViewMeta>,
     /// SharedArrayBuffer id -> 共有バイト列。id は単調増加で GC 後も再利用しない。
@@ -1433,6 +1445,7 @@ impl<H: Host> Vm<H> {
             iter_store: HashMap::new(),
             next_iter_id: 0,
             array_buffers: HashMap::new(),
+            buffer_flags: HashMap::new(),
             typed_views: HashMap::new(),
             shared_buffers: HashMap::new(),
             next_shared_buffer_id: 0,
@@ -5280,6 +5293,59 @@ impl<H: Host> Vm<H> {
                         .map(|v| (v, true, true, true))
                 }
             }
+            Value::Obj(i) => {
+                if let Some(meta) = self.typed_views.get(i) {
+                    let bytes = match meta.kind {
+                        ViewKind::DataView => meta.length,
+                        ViewKind::Typed(kind) => meta.length * kind.size(),
+                    };
+                    return match k.as_str() {
+                        "buffer" => Some((meta.buffer.clone(), false, false, false)),
+                        "byteOffset" => {
+                            Some((Value::Number(meta.byte_offset as f64), false, false, false))
+                        }
+                        "byteLength" => Some((Value::Number(bytes as f64), false, false, false)),
+                        "length" if matches!(meta.kind, ViewKind::Typed(_)) => {
+                            Some((Value::Number(meta.length as f64), false, false, false))
+                        }
+                        _ => {
+                            if let ViewKind::Typed(kind) = meta.kind {
+                                if let Some(idx) = canonical_index(&k) {
+                                    if let Ok(v) = self.ta_read_element(meta, kind, idx) {
+                                        return Some((v, false, true, true));
+                                    }
+                                }
+                            }
+                            None
+                        }
+                    };
+                }
+                if let Some(bytes) = self.array_buffers.get(i) {
+                    let flags = self.buffer_flags.get(i).cloned();
+                    return match k.as_str() {
+                        "byteLength" => {
+                            Some((Value::Number(bytes.len() as f64), false, false, false))
+                        }
+                        "resizable" => Some((
+                            Value::Bool(flags.as_ref().is_some_and(|f| f.resizable)),
+                            false, false, false,
+                        )),
+                        "maxByteLength" => Some((
+                            Value::Number(
+                                flags.as_ref().map(|f| f.max_byte_length).unwrap_or(bytes.len())
+                                    as f64,
+                            ),
+                            false, false, false,
+                        )),
+                        "detached" => Some((
+                            Value::Bool(flags.as_ref().is_some_and(|f| f.detached)),
+                            false, false, false,
+                        )),
+                        _ => None,
+                    };
+                }
+                None
+            }
             _ => None,
         }
     }
@@ -6428,6 +6494,31 @@ impl<H: Host> Vm<H> {
                     .get_obj(obj)
                     .map(|m| m.keys().filter(|k| !k.starts_with('\0')).cloned().collect())
                     .unwrap_or_default();
+                // ArrayBuffer / View の内部スロットは非列挙の own key として見せる。
+                if let Some(meta) = self.typed_views.get(idx) {
+                    for key in ["buffer", "byteOffset", "byteLength"] {
+                        if !raw.iter().any(|k| k == key) {
+                            raw.push(key.to_string());
+                        }
+                    }
+                    if matches!(meta.kind, ViewKind::Typed(_))
+                        && !raw.iter().any(|k| k == "length")
+                    {
+                        raw.push("length".to_string());
+                    }
+                    for i in 0..meta.length {
+                        let key = i.to_string();
+                        if !raw.contains(&key) {
+                            raw.push(key);
+                        }
+                    }
+                } else if self.array_buffers.contains_key(idx) {
+                    for key in ["byteLength", "maxByteLength", "resizable", "detached"] {
+                        if !raw.iter().any(|k| k == key) {
+                            raw.push(key.to_string());
+                        }
+                    }
+                }
                 if let Some(accs) = self.heap.get_accessors(obj) {
                     for k in accs.keys() {
                         if !raw.contains(k) {
@@ -6747,6 +6838,30 @@ let name = match key {
                     "slice" => {
                         return Ok(Value::Method(Builtin::ArrayBufferSlice, Box::new(obj.clone())));
                     }
+                    "resizable" => {
+                        let r = self.buffer_flags.get(i).is_some_and(|f| f.resizable);
+                        return Ok(Value::Bool(r));
+                    }
+                    "maxByteLength" => {
+                        let m = self
+                            .buffer_flags
+                            .get(i)
+                            .map(|f| f.max_byte_length)
+                            .unwrap_or_else(|| self.array_buffers[i].len());
+                        return Ok(Value::Number(m as f64));
+                    }
+                    "detached" => {
+                        let d = self.buffer_flags.get(i).is_some_and(|f| f.detached);
+                        return Ok(Value::Bool(d));
+                    }
+                    "resize" | "transfer" | "transferToFixedLength" => {
+                        let b = match name.as_str() {
+                            "resize" => Builtin::ArrayBufferResize,
+                            "transfer" => Builtin::ArrayBufferTransfer,
+                            _ => Builtin::ArrayBufferTransferFixed,
+                        };
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
+                    }
                     _ => {}
                 }
             }
@@ -6774,6 +6889,13 @@ let name = match key {
                 match meta.kind {
                     ViewKind::Typed(k) => {
                         if let Some(idx) = canonical_index(&name) {
+                            if self.buffer_detached(obj) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Cannot access a TypedArray on a detached ArrayBuffer",
+                                )?;
+                                return Ok(Value::Undefined);
+                            }
                             return self.ta_read_element(&meta, k, idx);
                         }
                         // 反復子は Array と同じ組込みを再利用する (要素の読み方だけ両側で対応)。
@@ -7516,6 +7638,13 @@ let name = match &key {
                 if let Some(meta) = self.typed_views.get(&i).cloned() {
                     if let ViewKind::Typed(k) = meta.kind {
                         if let Some(idx) = canonical_index(&name) {
+                            if self.buffer_detached(&obj) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Cannot access a TypedArray on a detached ArrayBuffer",
+                                )?;
+                                return Ok(());
+                            }
                             return self.ta_write_element(&meta, k, idx, value.clone());
                         }
                     }
@@ -11824,7 +11953,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
-                if matches!(target, Value::Func(_) | Value::Arr(_)) {
+                let is_ta_storage = matches!(target, Value::Obj(_))
+                    && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
+                if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
                     return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
@@ -15988,6 +16119,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             .collect();
         for i in dead_views {
             self.array_buffers.remove(&i);
+            self.buffer_flags.remove(&i);
             self.typed_views.remove(&i);
         }
         let dead_funcs: Vec<u32> = self
@@ -16038,21 +16170,36 @@ impl<H: Host> Vm<H> {
         let ab_proto = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&ab_proto, object_proto.clone());
         self.builtin_protos.insert("ArrayBuffer", ab_proto.clone());
+        self.install_proto_method(&ab_proto, "slice", Builtin::ArrayBufferSlice);
+        self.install_proto_method(&ab_proto, "resize", Builtin::ArrayBufferResize);
+        self.install_proto_method(&ab_proto, "transfer", Builtin::ArrayBufferTransfer);
+        self.install_proto_method(
+            &ab_proto,
+            "transferToFixedLength",
+            Builtin::ArrayBufferTransferFixed,
+        );
         let mut ab_fields = BTreeMap::new();
         ab_fields.insert("prototype".to_string(), ab_proto);
         ab_fields.insert("__call".to_string(), Value::Builtin(Builtin::ArrayBufferCtor));
         ab_fields.insert("isView".to_string(), Value::Builtin(Builtin::ArrayBufferIsView));
         let ab_ctor = self.heap.alloc_obj(ab_fields);
+        self.install_species_getter(&ab_ctor);
         self.register_global("ArrayBuffer", ab_ctor);
 
         // ---- DataView ----
         let dv_proto = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&dv_proto, object_proto.clone());
         self.builtin_protos.insert("DataView", dv_proto.clone());
+        for code in 0u8..=19 {
+            if let Some(name) = Self::dv_method_name(code) {
+                self.install_proto_method(&dv_proto, name, Builtin::DataViewMethod(code));
+            }
+        }
         let mut dv_fields = BTreeMap::new();
         dv_fields.insert("prototype".to_string(), dv_proto);
         dv_fields.insert("__call".to_string(), Value::Builtin(Builtin::DataViewCtor));
         let dv_ctor = self.heap.alloc_obj(dv_fields);
+        self.install_species_getter(&dv_ctor);
         self.register_global("DataView", dv_ctor);
 
         // ---- 8 つの数値 + Uint8Clamped + 2 つの BigInt TypedArray ----
@@ -16068,6 +16215,18 @@ impl<H: Host> Vm<H> {
                     );
                 }
             }
+            for code in 0u8..=23 {
+                if let Some(name) = Self::ta_method_name(code) {
+                    self.install_proto_method(&proto, name, Builtin::TypedArrayMethod(code));
+                }
+            }
+            for (name, b) in [
+                ("keys", Builtin::ArrIterKeys),
+                ("values", Builtin::ArrIterValues),
+                ("entries", Builtin::ArrIterEntries),
+            ] {
+                self.install_proto_method(&proto, name, b);
+            }
             let mut fields = BTreeMap::new();
             fields.insert("prototype".to_string(), proto.clone());
             fields.insert(
@@ -16076,9 +16235,99 @@ impl<H: Host> Vm<H> {
             );
             fields.insert("__call".to_string(), Value::Builtin(Builtin::TypedArrayCtor(code)));
             let ctor = self.heap.alloc_obj(fields);
+            self.install_species_getter(&ctor);
             self.builtin_protos.insert(kind.ctor_name(), proto);
             self.register_global(kind.ctor_name(), ctor);
         }
+    }
+
+    /// TypedArray メソッドコード -> プロトタイプ上の名前。
+    fn ta_method_name(code: u8) -> Option<&'static str> {
+        Some(match code {
+            TA_GET => "get",
+            TA_SET => "set",
+            TA_FILL => "fill",
+            TA_SUBARRAY => "subarray",
+            TA_AT => "at",
+            TA_MAP => "map",
+            TA_FILTER => "filter",
+            TA_REDUCE => "reduce",
+            TA_FOR_EACH => "forEach",
+            TA_SORT => "sort",
+            TA_REVERSE => "reverse",
+            TA_COPY_WITHIN => "copyWithin",
+            TA_INCLUDES => "includes",
+            TA_INDEX_OF => "indexOf",
+            TA_FIND => "find",
+            TA_SLICE => "slice",
+            TA_JOIN => "join",
+            TA_FIND_INDEX => "findIndex",
+            TA_FIND_LAST => "findLast",
+            TA_FIND_LAST_INDEX => "findLastIndex",
+            TA_REDUCE_RIGHT => "reduceRight",
+            TA_SOME => "some",
+            TA_EVERY => "every",
+            TA_LAST_INDEX_OF => "lastIndexOf",
+            _ => return None,
+        })
+    }
+
+    /// DataView メソッドコード -> プロトタイプ上の名前。
+    fn dv_method_name(code: u8) -> Option<&'static str> {
+        Some(match code {
+            DV_GET_INT8 => "getInt8",
+            DV_GET_UINT8 => "getUint8",
+            DV_GET_INT16 => "getInt16",
+            DV_GET_UINT16 => "getUint16",
+            DV_GET_INT32 => "getInt32",
+            DV_GET_UINT32 => "getUint32",
+            DV_GET_FLOAT32 => "getFloat32",
+            DV_GET_FLOAT64 => "getFloat64",
+            DV_SET_INT8 => "setInt8",
+            DV_SET_UINT8 => "setUint8",
+            DV_SET_INT16 => "setInt16",
+            DV_SET_UINT16 => "setUint16",
+            DV_SET_INT32 => "setInt32",
+            DV_SET_UINT32 => "setUint32",
+            DV_SET_FLOAT32 => "setFloat32",
+            DV_SET_FLOAT64 => "setFloat64",
+            DV_GET_BIGINT64 => "getBigInt64",
+            DV_GET_BIGUINT64 => "getBigUint64",
+            DV_SET_BIGINT64 => "setBigInt64",
+            DV_SET_BIGUINT64 => "setBigUint64",
+            _ => return None,
+        })
+    }
+
+    /// コンストラクタに `Symbol.species` (this を返す getter) を定義する。
+    fn install_species_getter(&mut self, ctor: &Value) {
+        if let Value::Obj(i) = ctor {
+            if let Some(accs) = self.heap.cell_mut_symbol_accessors(*i) {
+                accs.insert(
+                    SYMBOL_SPECIES,
+                    crate::gc::Accessor {
+                        get: Some(Value::Builtin(Builtin::IterSelf)),
+                        set: None,
+                        enumerable: false,
+                        configurable: true,
+                    },
+                );
+            }
+        }
+    }
+
+    /// 組み込みメソッドを非列挙・書込可・構成可の own data property として proto に置く。
+    fn install_proto_method(&mut self, proto: &Value, name: &str, b: Builtin) {
+        if let Value::Obj(i) = proto {
+            if let Some(c) = self.heap.cell_mut_obj(*i) {
+                c.insert(name.to_string(), Value::Builtin(b));
+            }
+        }
+        self.set_prop_flags(
+            proto,
+            &Value::StrHost(name.to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
     }
 
     /// DataView アクセッサ名 -> Builtin のメソッドコード。
@@ -16302,8 +16551,29 @@ impl<H: Host> Vm<H> {
             let proto = self.builtin_protos.get("ArrayBuffer").cloned().unwrap_or(Value::Undefined);
             self.set_proto_field(&obj, proto);
             self.array_buffers.insert(*i, vec![0u8; len]);
+            self.buffer_flags.insert(
+                *i,
+                BufferFlags { detached: false, resizable: false, max_byte_length: len },
+            );
         }
         Ok(Some(obj))
+    }
+
+    /// バッファ (またはビューが保持するバッファ) が detach 済みか。
+    fn buffer_detached(&self, v: &Value) -> bool {
+        let buf = if self.buffer_idx_of(v).is_some() {
+            v.clone()
+        } else if let Some(vi) = self.view_idx_of(v) {
+            match self.typed_views.get(&vi) {
+                Some(meta) => meta.buffer.clone(),
+                None => return false,
+            }
+        } else {
+            return false;
+        };
+        self.buffer_idx_of(&buf)
+            .and_then(|i| self.buffer_flags.get(&i))
+            .is_some_and(|f| f.detached)
     }
 
     fn ta_make_view(
@@ -16529,7 +16799,35 @@ impl<H: Host> Vm<H> {
                 let Some(len) = self.ta_index(n, "ArrayBuffer length")? else {
                     return Ok(Some(Value::Undefined));
                 };
-                Ok(self.ta_alloc_buffer(len)?)
+                let buf = self.ta_alloc_buffer(len)?;
+                if let Some(v) = buf.clone() {
+                    if let Some(opts) = args.get(1) {
+                        if matches!(opts, Value::Obj(_) | Value::Func(_)) {
+                            let maxv =
+                                self.get_member(opts, &Value::StrHost("maxByteLength".into()))?;
+                            if !matches!(maxv, Value::Undefined) {
+                                let maxn = self.to_number(&maxv)?;
+                                let Some(max) = self.ta_index(maxn, "maxByteLength")? else {
+                                    return Ok(Some(Value::Undefined));
+                                };
+                                if max < len {
+                                    self.throw_error(
+                                        "RangeError",
+                                        "maxByteLength is smaller than length",
+                                    )?;
+                                    return Ok(Some(Value::Undefined));
+                                }
+                                if let Some(bi) = self.buffer_idx_of(&v) {
+                                    if let Some(f) = self.buffer_flags.get_mut(&bi) {
+                                        f.resizable = true;
+                                        f.max_byte_length = max;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(buf)
             }
             Builtin::ArrayBufferIsView => {
                 let is = args
@@ -16719,11 +17017,83 @@ impl<H: Host> Vm<H> {
                 }
                 Ok(Some(new_buf))
             }
+            Builtin::ArrayBufferResize => {
+                let Some(bi) = self.buffer_idx_of(recv) else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.resize: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "ArrayBuffer is detached")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let Some(flags) = self.buffer_flags.get(&bi).cloned() else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.resize: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if !flags.resizable {
+                    self.throw_error("TypeError", "ArrayBuffer is not resizable")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let n = match args.first() {
+                    Some(v) => self.to_number(v)?,
+                    None => 0.0,
+                };
+                let Some(new_len) = self.ta_index(n, "resized length")? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                if new_len > flags.max_byte_length {
+                    self.throw_error("RangeError", "resized length exceeds maxByteLength")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                    buf.resize(new_len, 0);
+                }
+                Ok(Some(Value::Undefined))
+            }
+            Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed => {
+                let Some(bi) = self.buffer_idx_of(recv) else {
+                    self.throw_error("TypeError", "ArrayBuffer.prototype.transfer: incompatible receiver")?;
+                    return Ok(Some(Value::Undefined));
+                };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "ArrayBuffer is detached")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let bytes = self.array_buffers[&bi].clone();
+                let flags = self.buffer_flags.get(&bi).cloned();
+                let Some(new_buf) = self.ta_alloc_buffer(bytes.len())? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                if let Value::Obj(ni) = &new_buf {
+                    if let Some(c) = self.array_buffers.get_mut(ni) {
+                        *c = bytes;
+                    }
+                    if b == Builtin::ArrayBufferTransfer {
+                        if let (Some(src), Some(dst)) =
+                            (flags, self.buffer_flags.get_mut(ni))
+                        {
+                            dst.resizable = src.resizable;
+                            dst.max_byte_length = src.max_byte_length;
+                        }
+                    }
+                }
+                if let Some(c) = self.array_buffers.get_mut(&bi) {
+                    c.clear();
+                }
+                if let Some(f) = self.buffer_flags.get_mut(&bi) {
+                    f.detached = true;
+                }
+                Ok(Some(new_buf))
+            }
             Builtin::TypedArrayMethod(code) => {
                 let Some(vi) = self.view_idx_of(recv) else {
                     self.throw_error("TypeError", "TypedArray method: incompatible receiver")?;
                     return Ok(Some(Value::Undefined));
                 };
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "Cannot access a TypedArray on a detached ArrayBuffer")?;
+                    return Ok(Some(Value::Undefined));
+                }
                 let meta = self.typed_views[&vi].clone();
                 let kind = match meta.kind {
                     ViewKind::Typed(k) => k,
@@ -17188,6 +17558,10 @@ impl<H: Host> Vm<H> {
                 let meta = self.typed_views[&vi].clone();
                 if meta.kind != ViewKind::DataView {
                     self.throw_error("TypeError", "DataView method on TypedArray")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if self.buffer_detached(recv) {
+                    self.throw_error("TypeError", "Cannot access a DataView on a detached ArrayBuffer")?;
                     return Ok(Some(Value::Undefined));
                 }
                 // 16..=17 は BigInt getter、18..=19 は BigInt setter。

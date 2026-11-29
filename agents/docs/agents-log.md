@@ -11253,3 +11253,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: DataView BigInt 4 メソッド、TypedArray findIndex/findLast/findLastIndex/reduceRight/some/every/lastIndexOf、BigInt map/filter/reduce、コンストラクタ iterable 対応。
 - テスト: tests/typedarray_conformance.rs (6 件) 追加。full cargo test 489 passed / 0 failed (single-job, CARGO_PROFILE_DEV_DEBUG=0)。
 - 確認: 複数 spread 式を console.log に渡す既存バグはベースコミットでも再現 (今回の変更範囲外)。次ターンは species/descriptors/prototype own properties、resizable/detached buffer を検討。
+
+## 2026/11/30/(utc+9)/02/12/21 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 2 (worktree typedarray-conformance)**
+
+- 実装: prototype own methods (非列挙) / Symbol.species / 内部スロット descriptor+ownKeys / ArrayBuffer resizable+detached (transfer, resize, flags)。
+- テスト: tests/typedarray_conformance.rs が 10 件。full cargo test (single-job, debuginfo=0) 全 green。
+- 次候補: TypedArray.from/of statics、ArrayBuffer.slice species、TypedArray.prototype.with、sort の BigInt 対応。必要なら継続ターンで実施。

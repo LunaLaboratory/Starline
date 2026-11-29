@@ -325,6 +325,12 @@ pub enum Builtin {
     ArrayBufferIsView,
     /// `ArrayBuffer.prototype.slice(start, end)` (receiver = buffer)。
     ArrayBufferSlice,
+    /// `ArrayBuffer.prototype.resize(newLength)`。
+    ArrayBufferResize,
+    /// `ArrayBuffer.prototype.transfer()`。
+    ArrayBufferTransfer,
+    /// `ArrayBuffer.prototype.transferToFixedLength()`。
+    ArrayBufferTransferFixed,
     /// `new DataView(buffer, byteOffset, byteLength)`。
     DataViewCtor,
     /// DataView の accessor。receiver = view、u8 = メソッド種別コード。
@@ -387,7 +393,19 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength
+        | Builtin::SharedArrayBufferSlice
+        | Builtin::IterSelf
+        | Builtin::ArrayBufferSlice
+        | Builtin::ArrayBufferResize
+        | Builtin::ArrayBufferTransfer
+        | Builtin::ArrayBufferTransferFixed
+        | Builtin::TypedArrayMethod(_)
+        | Builtin::DataViewMethod(_)
+        | Builtin::ArrIterKeys
+        | Builtin::ArrIterValues
+        | Builtin::ArrIterEntries
+        | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
     }
 
     pub fn module(&self) -> &'static str {
@@ -525,6 +543,9 @@ impl Builtin {
             Builtin::ArrayBufferCtor
             | Builtin::ArrayBufferIsView
             | Builtin::ArrayBufferSlice
+            | Builtin::ArrayBufferResize
+            | Builtin::ArrayBufferTransfer
+            | Builtin::ArrayBufferTransferFixed
             | Builtin::DataViewCtor
             | Builtin::DataViewMethod(_)
             | Builtin::TypedArrayMethod(_)
@@ -717,6 +738,9 @@ impl Builtin {
             Builtin::ArrayBufferCtor => "ArrayBuffer",
             Builtin::ArrayBufferIsView => "isView",
             Builtin::ArrayBufferSlice => "slice",
+            Builtin::ArrayBufferResize => "resize",
+            Builtin::ArrayBufferTransfer => "transfer",
+            Builtin::ArrayBufferTransferFixed => "transferToFixedLength",
             Builtin::DataViewCtor => "DataView",
             Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
             Builtin::TypedArrayCtor(_) => "TypedArray",
