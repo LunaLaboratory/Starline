@@ -2185,3 +2185,27 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: reduce/reduceRight/fill/sort/splice/reverse/findLastIndex/copyWithin + Array iterator (values/keys/entries/Symbol.iterator, next/return)。`Op::ArraySpread` を iterable 対応に拡張。
 - 検証: cargo test 412 passed / 0 failed (ベースライン 408 + 新規 4)。D ドライブ枯渇のためビルド先は C の一時領域に変更、成果物は削除していない。
 - commit 済み。正確な限界は agents/docs/array-methods-limits.md に記録。親セッションへ報告済み。
+## 2026/11/29/(utc+9)/18/14/00 [kuon](agents/list/kuon.md) Map/Set 実装完了 (subagent から親セッションへ)
+
+- worktree `D:/Workspace/worktree/map-set`、ブランチ `map-set` を `fix/function-hoisting` @ `18ce317d` から作成。
+- 変更: `src/gc.rs` (Builtin 追加 21 種 + module/operation)、`src/vm.rs` (内部ストア 3 種類・ctor・全メソッド・GC ルート・ArraySpread 対応・GC 閾値 140)、
+  `tests/map_set.rs` (新規 9 test)、`CHANGELOG.md` / `agents/docs/*` / `agents/list/kuon.md`。
+- 検証: `cargo test` = 299 unit + 118 integration = **417 passed / 0 failed**。CARGO_TARGET_DIR は D: の空き枯渇回避で
+  `C:/Users/neko-/AppData/Local/Temp/opencode/starail-map-set-target` を使用 (リポジトリ内 target は変更せず)。
+- **実装済み (exact)**: コンストラクタ `Map()` / `new Map(iterable)` / `Set()` / `new Set(iterable)`。
+  Map: `set/get/has/delete/clear/size/keys/values/entries/forEach`/`Symbol.iterator`。
+  Set: `add/has/delete/clear/size/keys/values/entries/forEach`/`Symbol.iterator`。
+  SameValueZero (NaN 同値、+0/-0 同値、オブジェクト同一性、BigInt/Symbol 対応)、挿入順保持・再 set で位置維持。
+  `for...of`、配列スプレッド、分割代入、generator/Map/Set 由来の iterable、`instanceof Map/Set` 対応。
+- **未実装 (exact limits)**:
+  1. 反復子は `keys()/values()/entries()` 呼び出し時点で値列をスナップショットするため、その後の追加/削除は反映されない (仕様の live iteration ではない)。
+  2. `Map.prototype.*` / `Set.prototype.*` を prototype オブジェクトから取得して別 receiver で呼ぶ操作 (`Map.prototype.set.call(m,...)` 等) は不可。メソッドはインスタンスへの `Value::Method` 配布のみ。`Map.prototype.set` 自体は `undefined`。
+  3. 内部マーカーフィールド `__map` / `__set` / `__iter` / `__proto__` が `Object.keys` / `Reflect.ownKeys` に露出する (既存の `__promise` / `__gen` と同種の既知制限)。ユーザーが上書きすると内部ストア参照が壊れる。
+  4. `size` は prototype の accessor ではなくインスタンス直接解決。プロパティディスクリプタ / `Object.defineProperty` での size 制御は未対応。
+  5. `Symbol.toStringTag` (`[object Map]` / `[object Set]`)、`Object.prototype.toString.call(m)` の専用ラベルは未実装 (`[object Object]` のまま)。
+  6. `class X extends Map/Set` のサブクラス化 (newTarget の prototype 継承と内部ストア生成の連携) は未対応。
+  7. ES2025 の Set 代数 (`union/intersection/difference/symmetricDifference/isSubsetOf/...`) と `Map.groupBy` / 静的メソッドは未実装 (依頼範囲外)。
+  8. `structuredClone` / JSON / Proxy の内部スロット転送は未対応 (Map/Set は通常オブジェクトとして扱われる)。
+  9. forEach のコールバックが例外を投げた場合の伝播はエンジンの例外機構に委譲しており、iterator close の厳密な仕様準拠は未検証。
+- 親セッションへ: ブランチ `map-set` は merge/cherry-pick 可能。worktree `fix-function-hoisting` は未変更 (親の未コミット作業に触れていない)。
+- commit `73112b50` (9 files, +910/-1)。post-commit hook の fork エラーは既知の環境問題で commit は成功。

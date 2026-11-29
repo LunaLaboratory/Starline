@@ -249,6 +249,33 @@ pub enum Builtin {
     StrPadEnd,
     StrRepeat,
     StrTrimStart,
+    // ---- Map / Set ----
+    /// グローバル `Map(...)` / `new Map(...)`。
+    MapCtor,
+    /// グローバル `Set(...)` / `new Set(...)`。
+    SetCtor,
+    /// `Map.prototype.*` (receiver は Value::Method で保持)。
+    MapSet,
+    MapGet,
+    MapHas,
+    MapDelete,
+    MapClear,
+    MapKeys,
+    MapValues,
+    MapEntries,
+    MapForEach,
+    /// `Set.prototype.*` (receiver は Value::Method で保持)。
+    SetAdd,
+    SetHas,
+    SetDelete,
+    SetClear,
+    SetKeys,
+    SetValues,
+    SetEntries,
+    SetForEach,
+    /// Map/Set iterator の `next()` と `Symbol.iterator` (自分を返す)。
+    IterNext,
+    IterSelf,
 }
 
 impl Builtin {
@@ -351,6 +378,26 @@ impl Builtin {
             | Builtin::StrPadEnd
             | Builtin::StrRepeat
             | Builtin::StrTrimStart => "string",
+            Builtin::MapCtor
+            | Builtin::MapSet
+            | Builtin::MapGet
+            | Builtin::MapHas
+            | Builtin::MapDelete
+            | Builtin::MapClear
+            | Builtin::MapKeys
+            | Builtin::MapValues
+            | Builtin::MapEntries
+            | Builtin::MapForEach => "map",
+            Builtin::SetCtor
+            | Builtin::SetAdd
+            | Builtin::SetHas
+            | Builtin::SetDelete
+            | Builtin::SetClear
+            | Builtin::SetKeys
+            | Builtin::SetValues
+            | Builtin::SetEntries
+            | Builtin::SetForEach => "set",
+            Builtin::IterNext | Builtin::IterSelf => "iterator",
             _ => "math",
         }
     }
@@ -445,6 +492,27 @@ impl Builtin {
             Builtin::ArrayConcat => "concat",
             Builtin::ArrayAt => "at",
             Builtin::StrAt => "at",
+            Builtin::MapCtor => "Map",
+            Builtin::MapSet => "set",
+            Builtin::MapGet => "get",
+            Builtin::MapHas => "has",
+            Builtin::MapDelete => "delete",
+            Builtin::MapClear => "clear",
+            Builtin::MapKeys => "keys",
+            Builtin::MapValues => "values",
+            Builtin::MapEntries => "entries",
+            Builtin::MapForEach => "forEach",
+            Builtin::SetCtor => "Set",
+            Builtin::SetAdd => "add",
+            Builtin::SetHas => "has",
+            Builtin::SetDelete => "delete",
+            Builtin::SetClear => "clear",
+            Builtin::SetKeys => "keys",
+            Builtin::SetValues => "values",
+            Builtin::SetEntries => "entries",
+            Builtin::SetForEach => "forEach",
+            Builtin::IterNext => "next",
+            Builtin::IterSelf => "Symbol.iterator",
             Builtin::ObjectHasOwn => "hasOwn",
             Builtin::ErrorToString => "toString",
             Builtin::ProxyCtor => "Proxy",

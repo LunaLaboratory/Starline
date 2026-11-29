@@ -174,10 +174,12 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/15/28 [nagisa](v1) 新規
 
 - [nagisa](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。
-
 ## 2026/11/29/(utc+9)/17/54/00 [kumori](v1) 新規
 
 - [kumori](agents/list/kumori.md)(v1): Starail runtime JSON.stringify replacer/space/toJSON 実装担当。worktree `json-replacer`、branch `json-replacer`。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/58/45 [homura](v1) 新登録
 
 - [homura](v1): Bang!/Starail runtime Array メソッド (reduce/reduceRight/fill/sort/splice/reverse/findLastIndex/copyWithin + Array iterator) 実装・テスト担当 (subagent)。worktree `D:/Workspace/worktree/array-methods`、branch `array-methods`、起点 `fix/function-hoisting` @ `18ce317d`。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/49/30 [kuon](agents/list/kuon.md) 新規
+
+- [kuon](agents/list/kuon.md): Starail runtime Map/Set 実装担当 (subagent)。worktree `D:/Workspace/worktree/map-set`、ブランチ `map-set`、起点 `fix/function-hoisting` @ `18ce317d`。以降この名で記録する。

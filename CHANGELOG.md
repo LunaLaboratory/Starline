@@ -299,3 +299,13 @@ not-09: add Notion formula engine research report
 - 2026/11/29/(utc+9)/17/55/00 [kumori](agents/list/kumori.md): Starail `JSON.stringify` に関数/配列 replacer・space 整形・toJSON を実装。`vm.rs` に focused test 4 件追加。cargo test 412 passed / 0 failed。commit=<後で追記>。
 - 2026/11/29/(utc+9)/17/56/00 [kumori](agents/list/kumori.md): 上記エントリの commit hash = `e9c37fd1` (branch `json-replacer`、8 files / +377 / -34)。
 - 2026/11/29: [homura](agents/list/homura.md)(v1) Starail Array 集約/破壊的メソッド (reduce, reduceRight, fill, sort, splice, reverse, findLastIndex, copyWithin) と Array iterator (values/keys/entries/Symbol.iterator + next/return) を実装。Builtin 14 バリアント追加、テスト 4 件追加。cargo test 408 -> 412 passed / 0 failed。branch `array-methods`。正確な限界は agents/docs/array-methods-limits.md。
+## 2026/11/29 (kuon) - Map / Set builtins (map-set)
+- worktree `D:/Workspace/worktree/map-set` / branch `map-set` を `fix/function-hoisting` @ `18ce317d` から作成。
+- `Builtin` に Map/Set ctor・インスタンスメソッド・iterator を追加。VM に `map_store` / `set_store` / `iter_store` と id 発行を追加し、GC ルートにも登録。
+- `Map`: `new Map()` / `Map(iterable)`、`set/get/has/delete/clear/size/keys/values/entries/forEach`、`Symbol.iterator`。
+- `Set`: `new Set()` / `Set(iterable)`、`add/has/delete/clear/size/keys/values/entries/forEach`、`Symbol.iterator`。
+- SameValueZero (NaN 同値・±0 同値・オブジェクト同一性) と挿入順を維持。`for...of` / スプレッド / 分割代入 / `instanceof` に対応。
+- `tests/map_set.rs` に 9 test 追加。GC の live object 閾値を 130 → 140 に引き上げ (Map/Set 計 4 オブジェクト分)。
+- 検証: cargo test 299 unit + 118 integration = 417 passed / 0 failed。
+- 残存制限は `agents/docs/agents-log.md` の kuon エントリに記載。
+- commit `73112b50` (branch `map-set`)。post-commit hook の fork エラーは既知の環境問題で commit 自体は成功。

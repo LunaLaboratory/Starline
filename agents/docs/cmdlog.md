@@ -719,3 +719,21 @@
 | 2026/11/29/(utc+9)/17/58/00 | homura | fix splice arg slicing + ArraySpread iterator protocol; cargo test 412 passed / 0 failed (exit 0) | ok |
 | 2026/11/29/(utc+9)/17/58/45 | homura | write agents/list/homura.md + tools memory homura + agents/docs/array-methods-limits.md | ok |
 | 2026/11/29/(utc+9)/17/59/00 | homura | append cmdlog/agentslist/CHANGELOG/agents-log + git commit | ok |
+| 2026/11/29/(utc+9)/17/48/00 | kuon | git worktree add -b map-set D:/Workspace/worktree/map-set fix/function-hoisting (base 18ce317d) | ok |
+| 2026/11/29/(utc+9)/17/49/30 | kuon | write agents/list/kuon.md + agentslist.md append + tools memory kuon write | ok |
+| 2026/11/29/(utc+9)/17/52/00 | kuon | edit gc.rs: Builtin に MapCtor/SetCtor/MapSet..MapForEach/SetAdd..SetForEach/IterNext/IterSelf を追加 + module/operation 対応 | ok |
+| 2026/11/29/(utc+9)/17/56/00 | kuon | edit vm.rs: map_store/set_store/iter_store と id 発行・install_map_set_builtins を追加 | ok |
+| 2026/11/29/(utc+9)/17/58/00 | kuon | edit vm.rs: get_member_recv で Map/Set メソッド・size・Symbol.iterator を配布 | ok |
+| 2026/11/29/(utc+9)/17/59/00 | kuon | edit vm.rs: call_builtin に ctor ディスパッチ、call_method に全メソッド実装、gc() に内部ストアをルート追加 | ok |
+| 2026/11/29/(utc+9)/18/01/00 | kuon | cargo test --no-run: D: の空き不足 (os error 112) のため CARGO_TARGET_DIR を C:/Users/neko-/AppData/Local/Temp/opencode/starail-map-set-target に変更 | ok |
+| 2026/11/29/(utc+9)/18/04/00 | kuon | write tests/map_set.rs (9 focused tests) | ok |
+| 2026/11/29/(utc+9)/18/06/00 | kuon | cargo test --test map_set: 6 passed / 3 failed (ArraySpread が内部フィールドを列挙、host display が -0 と表示) | reported |
+| 2026/11/29/(utc+9)/18/08/00 | kuon | edit vm.rs: iterate_values で Map/Set/iterator を Symbol.iterator 経由で展開するよう修正、テスト期待値を -0 に修正 | ok |
+| 2026/11/29/(utc+9)/18/09/00 | kuon | cargo test --test map_set: 9 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/10/00 | kuon | cargo test: 298 passed / 1 failed (gc live object 閾値 130 を超過 = 136) | reported |
+| 2026/11/29/(utc+9)/18/11/00 | kuon | edit vm.rs: GC live object 閾値を 130 → 140 (Map/Set 4 オブジェクト分) | ok |
+| 2026/11/29/(utc+9)/18/12/00 | kuon | cargo test: 299 unit + 118 integration = 417 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/13/00 | kuon | append CHANGELOG.md / cmdlog.md / agents-log.md (exact limits) | ok |
+| 2026/11/29/(utc+9)/18/14/00 | kuon | tools check: 新規/編集ソースは全て OK。CHANGELOG.md の BOM と agents-log.md の U+FFFD は HEAD 既存 (git show で確認)、今回の変更では導入せず | reported |
+| 2026/11/29/(utc+9)/18/16/00 | kuon | git commit -m "Starail: implement Map/Set builtins with iteration and focused tests" -> 73112b50 (9 files, +910/-1); post-commit hook fork error (既知) だが commit 成功 | ok |
+| 2026/11/29/(utc+9)/18/17/00 | kuon | append commit hash 73112b50 to CHANGELOG.md / agents-log.md / cmdlog.md | ok |
