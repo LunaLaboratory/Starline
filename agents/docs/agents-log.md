@@ -3350,3 +3350,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-19 は authoritative atomics-deviations.md、旧文書の superseded 誘導、7 deviation tests を commit 87481025 として完了。runtime code は変更なし。
 - 初回 cargo test --lib は600秒の slot 待ちで SIGTERM。focused+full lib を1回の slot acquisition、30分 timeout で再キューイング済み。
+
+## 2026/11/30/(utc+9)/06/58/39 [amane](agents/list/amane.md) crash31-05 check 待機
+
+- crash31-05 の cargo check --example run_file は共有 cargo slot で待機中。結果は自動通知される。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

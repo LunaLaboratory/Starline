@@ -736,3 +736,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/56/21: [amane](agents/list/amane.md)(v1) crash31-13 の Date receiver-binding 修正を記録。focused Date は slot 待ち。
 - 2026/11/30/(utc+9)/06/57/56: [amane](agents/list/amane.md)(v1) crash31-06 の String Test262 setup を記録。clean baseline build は slot 待ち。
 - 2026/11/30/(utc+9)/06/58/15: [amane](agents/list/amane.md)(v1) crash31-19 の Atomics deviation manifest/7 tests を記録 (87481025)。focused/full lib は slot 待ち。
+- 2026/11/30/(utc+9)/06/58/39: [amane](agents/list/amane.md)(v1) crash31-05 の cargo check を記録。cargo slot で待機中。
