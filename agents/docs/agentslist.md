@@ -238,3 +238,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/10/00 [shion](v1) 新規
 
 - [shion](agents/list/shion.md)(v1): Starail runtime unhandled rejection 追跡 / AggregateError / Promise combinators エッジケース担当 (subagent)。worktree `D:/Workspace/worktree/promise-rejections`、branch `promise-rejections`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/25/00 [hoshino](agents/list/hoshino.md)(v1) 新規登録
+
+- [hoshino](agents/list/hoshino.md): Starail runtime ES module early errors (duplicate export/import, ambiguous export *, cyclic TDZ) 実装担当。worktree D:/Workspace/worktree/modules-early-errors、branch modules-early-errors、起点 fix/function-hoisting @ 0ff2a43c。以降この名で記録する。

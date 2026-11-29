@@ -109,6 +109,9 @@ pub enum BindingState {
     Initialized(Value),
     /// ES module の import 束縛。参照先の環境・束縛をたどって値を読む (live binding)。
     Indirect(EnvRef, String),
+    /// 循環 import でまだ公開されていない export への参照。(module, export 名) を
+    /// 保持し、読み取り時にレジストリを参照する。未公開なら TDZ (ReferenceError)。
+    Deferred(String, String),
 }
 
 /// ES module の export は「値のスナップショット」ではなく束縛への参照を持つ。
@@ -1351,6 +1354,8 @@ pub struct Vm<H: Host> {
     module_ops: HashMap<String, Rc<Vec<Op>>>,
     /// ES modules: specifier -> 公開名 -> 束縛への参照 (live binding)。
     module_exports: HashMap<String, HashMap<String, ExportRef>>,
+    /// ES modules: specifier -> `export * from` の参照先列表 (曖昧名の除外に使う)。
+    module_star_sources: HashMap<String, Vec<String>>,
     /// 評価済み module (一度だけ評価する)。
     evaluated_modules: HashSet<String>,
     /// 評価に失敗した module のエラー (同一エラーを再importで再スローする)。
@@ -1449,6 +1454,7 @@ impl<H: Host> Vm<H> {
             module_sources: HashMap::new(),
             module_ops: HashMap::new(),
             module_exports: HashMap::new(),
+            module_star_sources: HashMap::new(),
             evaluated_modules: HashSet::new(),
             module_errors: HashMap::new(),
             module_stack: Vec::new(),
@@ -2301,6 +2307,7 @@ impl<H: Host> Vm<H> {
         // 再登録された場合は再評価できるようにキャッシュを捨てる。
         self.module_ops.remove(name);
         self.module_exports.remove(name);
+        self.module_star_sources.remove(name);
         self.evaluated_modules.remove(name);
         self.module_errors.remove(name);
     }
@@ -2392,6 +2399,7 @@ impl<H: Host> Vm<H> {
             }
             Ok(false) => {}
         }
+        self.finalize_star_exports(name);
         self.evaluated_modules.insert(name.to_string());
         Ok(())
     }
@@ -2411,6 +2419,13 @@ impl<H: Host> Vm<H> {
                 BindingState::Initialized(v) => Ok(v),
                 BindingState::Indirect(next, next_name) => {
                     self.read_binding_from(&next, &next_name, depth + 1)
+                }
+                BindingState::Deferred(module, export) => {
+                    // 循環 import のプレースホルダ: 読み取り時に公開表を見直す。
+                    match self.module_exports.get(&module).and_then(|t| t.get(&export)) {
+                        Some(r) => self.read_binding_from(&r.0, &r.1, depth + 1),
+                        None => Err(format!("Cannot access '{export}' before initialization")),
+                    }
                 }
             },
         }
@@ -2435,8 +2450,23 @@ impl<H: Host> Vm<H> {
         (env, "value".to_string())
     }
 
+    /// 循環中の未公開 export 用プレースホルダ参照。読み取り時に解決する。
+    fn deferred_export_ref(module: &str, export: &str) -> ExportRef {
+        let env = new_env();
+        env.borrow_mut().bindings.insert(
+            "value".to_string(),
+            Binding {
+                kind: BindingKind::Const,
+                state: BindingState::Deferred(module.to_string(), export.to_string()),
+                mutable: false,
+            },
+        );
+        (env, "value".to_string())
+    }
+
     /// import 束縛を現在フレームに const (間接束縛) として宣言する。
-    fn declare_import(&mut self, name: &str, reference: Option<ExportRef>) {
+    /// `deferred` は循環 import で export がまだ無い場合の (module, export 名)。
+    fn declare_import(&mut self, name: &str, reference: Option<ExportRef>, deferred: Option<(String, String)>) {
         let env = match self.frames.last() {
             Some(f) => f.env.clone(),
             None => self.globals.clone(),
@@ -2445,8 +2475,12 @@ impl<H: Host> Vm<H> {
         if let Some(b) = env.borrow_mut().bindings.get_mut(name) {
             b.state = match reference {
                 Some((ref_env, ref_name)) => BindingState::Indirect(ref_env, ref_name),
-                // 循環 import でまだ export が無い場合のプレースホルダ。
-                None => BindingState::Initialized(Value::Undefined),
+                // 循環 import でまだ export が無い場合は TDZ プレースホルダにする。
+                // 公開された後に読めば Deferred が解決して値が見える。
+                None => match deferred {
+                    Some((m, e)) => BindingState::Deferred(m, e),
+                    None => BindingState::Uninitialized,
+                },
             };
         };
     }
@@ -2471,6 +2505,56 @@ impl<H: Host> Vm<H> {
             .cloned()
             .unwrap_or_else(|| "<entry>".to_string());
         self.module_exports.entry(key).or_default()
+    }
+
+    /// 2 つの export 参照が同じ束縛を指すか (Rc の同一性で判定)。
+    fn same_export_ref(a: &ExportRef, b: &ExportRef) -> bool {
+        Rc::ptr_eq(&a.0, &b.0) && a.1 == b.1
+    }
+
+    /// `export *` 経由で見える export 表。参照先 module は事前に確定済み。
+    fn star_resolved_exports(&self, module: &str) -> HashMap<String, ExportRef> {
+        self.module_exports.get(module).cloned().unwrap_or_default()
+    }
+
+    /// `export * from` の曖昧名を除外して公開表を確定する。
+    /// 明示 export が優先され、異なる 2 束縛が同じ名前を出した場合は除外する (spec 通り)。
+    fn finalize_star_exports(&mut self, module: &str) {
+        let sources = match self.module_star_sources.get(module).cloned() {
+            Some(s) if !s.is_empty() => s,
+            _ => return,
+        };
+        let explicit = self.module_exports.get(module).cloned().unwrap_or_default();
+        let mut resolved: HashMap<String, Result<ExportRef, ()>> = HashMap::new();
+        for src in sources {
+            for (name, r) in self.star_resolved_exports(&src) {
+                if name == "default" {
+                    continue; // export * は default を転送しない
+                }
+                match resolved.entry(name) {
+                    std::collections::hash_map::Entry::Vacant(e) => {
+                        e.insert(Ok(r));
+                    }
+                    std::collections::hash_map::Entry::Occupied(mut e) => {
+                        let ambiguous = match e.get() {
+                            Ok(prev) => !Self::same_export_ref(prev, &r),
+                            Err(()) => true,
+                        };
+                        if ambiguous {
+                            let _ = e.insert(Err(()));
+                        }
+                    }
+                }
+            }
+        }
+        let table = self.module_exports.entry(module.to_string()).or_default();
+        for (name, r) in resolved {
+            if let Ok(r) = r {
+                if !explicit.contains_key(&name) {
+                    table.insert(name, r);
+                }
+            }
+        }
     }
 
     /// 名前空間オブジェクトを作る。各 export は getter を通して参照先束縛を
@@ -4461,7 +4545,15 @@ impl<H: Host> Vm<H> {
                                         ));
                                     }
                                 };
-                                self.declare_import(local, reference);
+                                self.declare_import(
+                                    local,
+                                    reference,
+                                    if cyclic {
+                                        Some((source.clone(), imported.clone()))
+                                    } else {
+                                        None
+                                    },
+                                );
                             }
                             crate::ast::ImportBinding::Default { local } => {
                                 let reference = match exports.get("default").cloned() {
@@ -4473,7 +4565,15 @@ impl<H: Host> Vm<H> {
                                         ));
                                     }
                                 };
-                                self.declare_import(local, reference);
+                                self.declare_import(
+                                    local,
+                                    reference,
+                                    if cyclic {
+                                        Some((source.clone(), "default".to_string()))
+                                    } else {
+                                        None
+                                    },
+                                );
                             }
                             crate::ast::ImportBinding::Namespace { local } => {
                                 let v = self.namespace_object(&source, &exports);
@@ -4495,7 +4595,10 @@ impl<H: Host> Vm<H> {
                             .iter()
                             .map(|(imported, _)| match exports.get(imported).cloned() {
                                 Some(r) => Ok(Some(r)),
-                                None if cyclic => Ok(None),
+                                // 循環中は公開後に解決する TDZ プレースホルダを置く。
+                                None if cyclic => {
+                                    Ok(Some(Self::deferred_export_ref(&src, imported)))
+                                }
                                 None => Err(format!(
                                     "Module '{src}' does not provide an export named '{imported}'"
                                 )),
@@ -4518,17 +4621,8 @@ impl<H: Host> Vm<H> {
                     };
                     let table = self.current_exports_mut();
                     for ((_, exported), r) in names.iter().zip(references) {
-                        match r {
-                            Some(r) => {
-                                table.insert(exported.clone(), r);
-                            }
-                            // 循環中の未解決参照: 読み取り時に Undefined になるプレースホルダ。
-                            None => {
-                                table.insert(
-                                    exported.clone(),
-                                    Self::value_export_ref(Value::Undefined),
-                                );
-                            }
+                        if let Some(r) = r {
+                            table.insert(exported.clone(), r);
                         }
                     }
                 }
@@ -4549,12 +4643,15 @@ impl<H: Host> Vm<H> {
                         self.current_exports_mut()
                             .insert(ns.clone(), Self::value_export_ref(v));
                     } else {
-                        let table = self.current_exports_mut();
-                        for (k, v) in exports {
-                            // export * は default を転送しない。
-                            if k != "default" {
-                                table.insert(k, v);
-                            }
+                        // 曖昧名の判定は評価完了後にまとめるため、ここでは参照先だけ記録する。
+                        let key = self
+                            .module_stack
+                            .last()
+                            .cloned()
+                            .unwrap_or_else(|| "<entry>".to_string());
+                        let list = self.module_star_sources.entry(key).or_default();
+                        if !list.contains(&source) {
+                            list.push(source.clone());
                         }
                     }
                 }
@@ -14093,6 +14190,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     BindingState::Uninitialized => Err(format!("Cannot access '{}' before initialization", name)),
                     BindingState::Initialized(v) => Ok(v),
                     BindingState::Indirect(env, target) => self.read_binding_from(&env, &target, 0),
+                    BindingState::Deferred(module, export) => {
+                        match self.module_exports.get(&module).and_then(|t| t.get(&export)) {
+                            Some(r) => self.read_binding_from(&r.0, &r.1, 0),
+                            None => Err(format!("Cannot access '{export}' before initialization")),
+                        }
+                    }
                 }
             } else {
                 Err(format!("{name} is not defined"))
@@ -14120,7 +14223,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                     BindingState::Initialized(_) => {}
                     // import 束縛は読み取り専用。下の mutable チェックで TypeError になる。
-                    BindingState::Indirect(..) => {}
+                    BindingState::Indirect(..) | BindingState::Deferred(..) => {}
                 }
                 if !b.mutable {
                     return Err(format!("TypeError:Assignment to constant variable '{name}'"));

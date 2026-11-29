@@ -396,6 +396,117 @@ thread_local! {
     static NEXT_TEMPLATE_SITE: std::cell::Cell<usize> = std::cell::Cell::new(0);
 }
 
+/// ES module の早期エラー (spec の link 時検査に相当する compile 時検査)。
+/// - 同じ公開名の重複 export (`export default` と `export {x as default}` を含む)
+/// - 同じローカル名の重複 import
+/// - import ローカル束縛とモジュールトップレベル宣言の衝突
+fn validate_module_early_errors(stmts: &[Stmt]) -> Result<(), String> {
+    let mut exports: HashSet<String> = HashSet::new();
+    let mut imports: HashSet<String> = HashSet::new();
+    for s in stmts {
+        collect_module_binding_names(s, &mut exports, &mut imports)?;
+    }
+    let mut declared: HashSet<String> = HashSet::new();
+    module_top_level_declarations(stmts, &mut declared);
+    for n in &imports {
+        if declared.contains(n) {
+            return Err(format!("SyntaxError: Identifier '{n}' has already been declared"));
+        }
+    }
+    Ok(())
+}
+
+/// import/export 名を (export 宣言のラッパ Block も含めて) 再帰的に集める。
+fn collect_module_binding_names(
+    s: &Stmt,
+    exports: &mut HashSet<String>,
+    imports: &mut HashSet<String>,
+) -> Result<(), String> {
+    match s {
+        Stmt::Import { bindings, .. } => {
+            for b in bindings {
+                let local = match b {
+                    crate::ast::ImportBinding::Named { local, .. }
+                    | crate::ast::ImportBinding::Default { local }
+                    | crate::ast::ImportBinding::Namespace { local } => local,
+                };
+                if !imports.insert(local.clone()) {
+                    return Err(format!("SyntaxError: Identifier '{local}' has already been declared"));
+                }
+            }
+        }
+        Stmt::ExportNamed { names, .. } => {
+            for (_, exported) in names {
+                if !exports.insert(exported.clone()) {
+                    return Err(format!("SyntaxError: Duplicate export name '{exported}'"));
+                }
+            }
+        }
+        Stmt::ExportDefault { .. } => {
+            if !exports.insert("default".to_string()) {
+                return Err("SyntaxError: Duplicate export name 'default'".to_string());
+            }
+        }
+        Stmt::ExportAll { namespace, .. } => {
+            if let Some(ns) = namespace {
+                if !exports.insert(ns.clone()) {
+                    return Err(format!("SyntaxError: Duplicate export name '{ns}'"));
+                }
+            }
+        }
+        Stmt::Block { body, .. } => {
+            for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+        }
+        Stmt::If { cons, alt, .. } => {
+            for s2 in cons { collect_module_binding_names(s2, exports, imports)?; }
+            for s2 in alt { collect_module_binding_names(s2, exports, imports)?; }
+        }
+        Stmt::While { body, .. } | Stmt::DoWhile { body, .. }
+        | Stmt::ForIn { body, .. } | Stmt::ForOf { body, .. } => {
+            for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+        }
+        Stmt::For { init, body, .. } => {
+            if let Some(i) = init { collect_module_binding_names(i, exports, imports)?; }
+            for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+        }
+        Stmt::Switch { cases, .. } => {
+            for c in cases {
+                let body = match c {
+                    crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b,
+                };
+                for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+            }
+        }
+        Stmt::Try { body, handler, finally, .. } => {
+            for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+            for s2 in handler { collect_module_binding_names(s2, exports, imports)?; }
+            for s2 in finally { collect_module_binding_names(s2, exports, imports)?; }
+        }
+        Stmt::Labeled { body, .. } => collect_module_binding_names(body, exports, imports)?,
+        _ => {}
+    }
+    Ok(())
+}
+
+/// モジュールトップレベルの束縛名 (let/const/class/var/function) を集める。
+/// `export const x` は `Block { scoped: false }` で包まれるのでその中も見る。
+fn module_top_level_declarations(stmts: &[Stmt], out: &mut HashSet<String>) {
+    for s in stmts {
+        match s {
+            Stmt::Block { body, scoped: false } => {
+                for s2 in body { module_top_level_declarations(std::slice::from_ref(s2), out); }
+            }
+            Stmt::Function { name, .. } => { out.insert(name.clone()); }
+            _ => {
+                for n in lexical_decl_names(s) { out.insert(n); }
+                let mut vars = HashSet::new();
+                collect_var_decl_names(s, &mut vars);
+                out.extend(vars);
+            }
+        }
+    }
+}
+
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     let prev = ENCLOSING_STRICT.get();
     ENCLOSING_STRICT.set(false);
@@ -405,6 +516,7 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
 }
 
 fn compile_inner(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
+    validate_module_early_errors(stmts)?;
     let mut ops = Vec::new();
     // トップレベルスコープの重複宣言検出。
     {

@@ -361,3 +361,152 @@ fn module_syntax_error_propagates() {
     vm.register_module("bad", "export const = ;");
     assert!(vm.run_source("import 'bad';").is_err());
 }
+
+// ---- SE-EARLY: module early errors / ambiguous export * / cyclic TDZ ----
+
+#[test]
+fn duplicate_export_names_are_early_errors() {
+    let res = run_result("import 'm';", &[("m", "const x = 1; export { x }; export { x };")]);
+    assert!(res.is_err());
+}
+
+#[test]
+fn duplicate_default_export_name_is_an_early_error() {
+    let res = run_result(
+        "import 'm';",
+        &[("m", "const x = 1; export default 2; export { x as default };")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn duplicate_import_local_bindings_are_early_errors() {
+    let res = run_result(
+        "import { x } from 'a'; import { x } from 'b'; console.log(x);",
+        &[("a", "export const x = 1;"), ("b", "export const x = 2;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn import_binding_conflicting_with_declaration_is_an_early_error() {
+    let res = run_result(
+        "import { x } from 'a'; const x = 1;",
+        &[("a", "export const x = 2;")],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn duplicate_reexport_names_are_early_errors() {
+    let res = run_result(
+        "import 'm';",
+        &[
+            ("m", "export { a as x } from 'a'; export { b as x } from 'b';"),
+            ("a", "export const a = 1;"),
+            ("b", "export const b = 2;"),
+        ],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn ambiguous_star_export_names_are_excluded() {
+    let lines = run(
+        "import * as ns from 'm'; console.log(Object.keys(ns).join(','));",
+        &[
+            ("m", "export * from 'a'; export * from 'b';"),
+            ("a", "export const shared = 1; export const onlyA = 2;"),
+            ("b", "export const shared = 3; export const onlyB = 4;"),
+        ],
+    );
+    assert_eq!(lines, vec!["onlyA,onlyB"]);
+
+    let res = run_result(
+        "import { shared } from 'm';",
+        &[
+            ("m", "export * from 'a'; export * from 'b';"),
+            ("a", "export const shared = 1;"),
+            ("b", "export const shared = 3;"),
+        ],
+    );
+    assert!(res.is_err());
+}
+
+#[test]
+fn explicit_export_overrides_ambiguous_star() {
+    let lines = run(
+        "import { shared } from 'm'; console.log(shared);",
+        &[
+            ("m", "export const shared = 9; export * from 'a'; export * from 'b';"),
+            ("a", "export const shared = 1;"),
+            ("b", "export const shared = 3;"),
+        ],
+    );
+    assert_eq!(lines, vec!["9"]);
+}
+
+#[test]
+fn star_exports_pointing_to_same_binding_are_not_ambiguous() {
+    let lines = run(
+        "import { shared } from 'm'; console.log(shared);",
+        &[
+            ("m", "export * from 'a'; export * from 'b';"),
+            ("a", "export { shared } from 'c';"),
+            ("b", "export { shared } from 'c';"),
+            ("c", "export const shared = 5;"),
+        ],
+    );
+    assert_eq!(lines, vec!["5"]);
+}
+
+#[test]
+fn nested_star_exports_of_same_module_are_not_ambiguous() {
+    let lines = run(
+        "import * as ns from 'm'; console.log(Object.keys(ns).join(','));",
+        &[
+            ("m", "export * from 'a'; export * from 'b';"),
+            ("a", "export * from 'shared';"),
+            ("b", "export * from 'shared';"),
+            ("shared", "export const dup = 1; export const keep = 2;"),
+        ],
+    );
+    assert_eq!(lines, vec!["dup,keep"]);
+}
+
+#[test]
+fn cyclic_import_reads_uninitialized_binding_as_tdz_error() {
+    let res = run_result(
+        "import { a } from 'm1'; console.log(a);",
+        &[
+            ("m1", "import { b } from 'm2'; export const a = b;"),
+            ("m2", "import { a } from 'm1'; export const b = a;"),
+        ],
+    );
+    let err = res.unwrap_err();
+    assert!(err.contains("before initialization"), "unexpected error: {err}");
+}
+
+#[test]
+fn cyclic_import_can_read_binding_initialized_before_use() {
+    let lines = run(
+        "import { c } from 'm1'; console.log(c);",
+        &[
+            ("m1", "export const a = 1; import { b } from 'm2'; export const c = b;"),
+            ("m2", "import { a } from 'm1'; export const b = a + 1;"),
+        ],
+    );
+    assert_eq!(lines, vec!["2"]);
+}
+
+#[test]
+fn deferred_cyclic_reexport_resolves_after_initialization() {
+    let lines = run(
+        "import { b } from 'm1'; console.log(b);",
+        &[
+            ("m1", "export { b } from 'm2';"),
+            ("m2", "export { a } from 'm1'; export const b = 7;"),
+        ],
+    );
+    assert_eq!(lines, vec!["7"]);
+}

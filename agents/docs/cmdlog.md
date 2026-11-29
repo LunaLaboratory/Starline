@@ -925,3 +925,19 @@
 | 2026/11/29/(utc+9)/18/47/00 | shion | write tests/promise_rejections.rs (16 tests); fixed Promise.race([]) pending bug + E0499 borrow error; 16/16 pass | ok |
 | 2026/11/29/(utc+9)/18/50/00 | shion | cargo test full suite: 330 lib + all integration tests green | ok |
 | 2026/11/29/(utc+9)/18/51/07 | shion | write dev/bang-runtime/PROMISE-REJECTIONS.md; append CHANGELOG/cmdlog/agents-log; git add own files + commit | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshino | git worktree add -b modules-early-errors D:/Workspace/worktree/modules-early-errors fix/function-hoisting | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshino | session.move to modules-early-errors worktree | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshino | create agents/list/hoshino.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | git worktree add -b modules-early-errors D:/Workspace/worktree/modules-early-errors fix/function-hoisting | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | session.move to modules-early-errors worktree | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | create agents/list/hoshino.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | tools memory hoshino write | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | read module-conformance.md / vm.rs / compiler.rs / tests/modules.rs | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | edit vm.rs: BindingState::Deferred + deferred_export_ref + TDZ handling | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | edit vm.rs: module_star_sources + finalize_star_exports + ExportAll record | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | edit compiler.rs: validate_module_early_errors + call in compile_inner | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | cargo check (CARGO_TARGET_DIR=temp/hoshino-se-early-target) | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | edit tests/modules.rs: add 12 tests | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | cargo test --test modules: 45 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | cargo test full (dedicated target dir): 440 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshino | append CHANGELOG.md / agents-log.md / cmdlog.md | ok |

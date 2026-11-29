@@ -11118,3 +11118,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Details: `dev/bang-runtime/PROMISE-REJECTIONS.md`. Commit in this turn.
 - Disk note: D:/C: nearly full from other agents' parallel builds; only my own regenerable
   target caches (C: 779MB / D: 102MB) were removed and builds moved to F:\starail-target-shion.
+## 2026/11/29/(utc+9)/18/25/00 [hoshino](agents/list/hoshino.md)(v1)
+
+**SE-EARLY 着手 (branch modules-early-errors)**
+
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
+
+## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
+
+**SE-EARLY 完了 (branch modules-early-errors)**
+
+- `fix/function-hoisting` @ 0ff2a43c から専用 worktree/branch `modules-early-errors` を作成し、セッションを移動。
+- `agents/docs/module-conformance.md` の残存制限 3 (ambiguous export *) / 4 (early errors) / 5 (cyclic TDZ) を実装。
+- compiler.rs に compile 時 early error 検査を追加。vm.rs に Deferred 束縛 (循環 TDZ) と export * 曖昧名除外を追加。
+- tests/modules.rs に 12 test 追加。cargo test 440 passed / 0 failed。
+- 補足: 共有 CARGO_TARGET_DIR が他 worktree と衝突し無関係な JSON test が失敗して見えたため、専用 target dir で再検証して解消 (ミスではないが記録)。
