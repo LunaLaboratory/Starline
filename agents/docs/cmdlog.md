@@ -1637,3 +1637,4 @@
 - [2026/11/30/(utc+9)/07/21/22] [amane](agents/list/amane.md) crash31-07 interim: Object prototype fallback の baseline/classification と修正を完了、focused test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/21/34] [amane](agents/list/amane.md) crash31-06 interim: split(limit=0) 修正 0b2d075a、run_file rebuild は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/21/52] [amane](agents/list/amane.md) crash31-10 interim: Test262 Proxy 旧FAIL22件/Reflect17件解消、harness 拡張で新規失敗あり、regression suite は slot で実行中 -> OK
+- [2026/11/30/(utc+9)/07/22/30] [amane](agents/list/amane.md) crash31-05 interim: verification は cargo slot で待機中 -> OK

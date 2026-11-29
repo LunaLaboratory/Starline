@@ -3454,3 +3454,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-10 の新 runner は assert.throws を有効化したため旧 reeval と直接比較不可。Proxy は旧47 FAIL 中22件が pass、残74 FAIL のうち49件は旧 skip の新規実行。Reflect は旧25 FAIL 中17件が pass、Reflect.set receiver と setPrototypeOf SameValue を含む。残54 FAIL は新規 target/type/abrupt 系と harness gap。
 - regression suite は共有 cargo slot で再実行中。最終結果後に commit/report 予定。
+
+## 2026/11/30/(utc+9)/07/22/30 [amane](agents/list/amane.md) crash31-05 verification 待機
+
+- crash31-05 の build/targeted/Test262 verification は共有 cargo slot で待機中。結果は自動通知される。
