@@ -1461,3 +1461,7 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/53/00 [crash30-01] git status/log/branch inspect on crash30/01-modules-namespace @ f986fe23 -> OK (clean)]
+- [2026/11/30/(utc+9)/04/54/00 [crash30-01] identity setup: agents/list/crash30-01.md + agentslist.md append + tools memory crash30-01 write -> OK]
+- [2026/11/30/(utc+9)/04/55/00 [crash30-01] git merge-base / log HEAD..modules-namespace-conformance -> base a3720572, 2 source commits (f22b1bb5,84515421), HEAD +38]
+- [2026/11/30/(utc+9)/04/55/30 [crash30-01] git show f22b1bb5 vm.rs diff inspect -> star-exports reorder + @@toStringTag flags]

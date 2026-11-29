@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/54/00 [crash30-01](agents/list/crash30-01.md) new
+
+- [crash30-01](agents/list/crash30-01.md)(v1): Starail runtime modules-namespace pending branch (modules-namespace-conformance) を crash30/01-modules-namespace へ merge preview。worktree E:/starail/worktrees/crash30-01-modules-namespace、base f986fe23。低メモリ build slot 経由で検証、push 禁止。以降この名で記録する。
