@@ -2760,7 +2760,21 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 Op::ArraySpread => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     let arr = self.stack.last().cloned().ok_or("スタック不足")?;
-                    let items = self.iterate_values(&v)?;
+                    // iterable オブジェクトは iterator protocol で展開する
+                    // (配列/文字列/通常オブジェクトは従来の iterate_values)。
+                    let items = if let Value::Obj(_) = &v {
+                        let sym = self
+                            .get_member(&v, &Value::StrHost("Symbol(Symbol.iterator)".into()))
+                            .ok();
+                        if matches!(sym, Some(f) if !matches!(f, Value::Undefined | Value::Null)) {
+                            let iterable = self.materialize_iterable(v.clone())?;
+                            self.heap.as_array(&iterable).unwrap_or_default()
+                        } else {
+                            self.iterate_values(&v)?
+                        }
+                    } else {
+                        self.iterate_values(&v)?
+                    };
                     for it in items {
                         if !self.heap.arr_push(&arr, it) {
                             return Err("配列でない値への展開".into());
@@ -4112,6 +4126,12 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     return Ok(Value::Undefined);
                 }
             }
+            // 配列の Symbol.iterator は values() と同じ反復子を返す。
+            if sym_id == 2 {
+                if let Value::Arr(_) = obj {
+                    return Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone())));
+                }
+            }
             if let Some(proto) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
                 if let Value::Obj(_) = &proto {
                     let v = self.get_member_recv(&proto, key, receiver)?;
@@ -4258,6 +4278,18 @@ let name = match key {
                     "slice" => Ok(Value::Method(Builtin::ArrSlice, Box::new(obj.clone()))),
                     "some" => Ok(Value::Method(Builtin::ArrSome, Box::new(obj.clone()))),
                     "every" => Ok(Value::Method(Builtin::ArrEvery, Box::new(obj.clone()))),
+                    "reduce" => Ok(Value::Method(Builtin::ArrReduce, Box::new(obj.clone()))),
+                    "reduceRight" => Ok(Value::Method(Builtin::ArrReduceRight, Box::new(obj.clone()))),
+                    "fill" => Ok(Value::Method(Builtin::ArrFill, Box::new(obj.clone()))),
+                    "sort" => Ok(Value::Method(Builtin::ArrSort, Box::new(obj.clone()))),
+                    "splice" => Ok(Value::Method(Builtin::ArrSplice, Box::new(obj.clone()))),
+                    "reverse" => Ok(Value::Method(Builtin::ArrReverse, Box::new(obj.clone()))),
+                    "findLastIndex" => Ok(Value::Method(Builtin::ArrFindLastIndex, Box::new(obj.clone()))),
+                    "copyWithin" => Ok(Value::Method(Builtin::ArrCopyWithin, Box::new(obj.clone()))),
+                    "values" => Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone()))),
+                    "keys" => Ok(Value::Method(Builtin::ArrIterKeys, Box::new(obj.clone()))),
+                    "entries" => Ok(Value::Method(Builtin::ArrIterEntries, Box::new(obj.clone()))),
+                    "Symbol(Symbol.iterator)" => Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone()))),
                     // 未知のプロパティは prototype 経由、無ければ undefined (JS と同じ)。
                     other => {
                         let p = self.builtin_protos.get("Array").cloned();
@@ -8523,6 +8555,24 @@ Builtin::ObjectValues => {
         self.to_js_string(v).unwrap_or_else(|_| "?".into())
     }
 
+    /// 配列メソッドの index 引数: ToIntegerOrInfinity、負は末尾基準、[0, len] に丸め。
+    fn arg_index(v: Option<&Value>, default: i64, len: i64) -> i64 {
+        let mut n = match v {
+            Some(Value::Number(x)) if x.is_nan() => 0,
+            Some(Value::Number(x)) => x.trunc() as i64,
+            _ => default,
+        };
+        if n < 0 {
+            n = len.saturating_add(n);
+        }
+        n.clamp(0, len)
+    }
+
+    /// コールバックが呼び出し可能か。
+    fn is_callable(v: &Value) -> bool {
+        matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _))
+    }
+
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         match b {
@@ -9059,6 +9109,238 @@ Builtin::ObjectValues => {
                     Builtin::ArrForEach => Ok(Value::Undefined),
                     _ => unreachable!(),
                 }
+            }
+            // ---- Array の集約 / 破壊的メソッド ----
+            // reduce / reduceRight: callback(acc, value, index, array)。
+            Builtin::ArrReduce | Builtin::ArrReduceRight => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let backward = b == Builtin::ArrReduceRight;
+                let first = if backward { items.len().saturating_sub(1) } else { 0 };
+                let has_init = args.len() >= 2;
+                let mut acc = if has_init {
+                    args[1].clone()
+                } else if items.is_empty() {
+                    self.throw_error(
+                        "TypeError",
+                        "Reduce of empty array with no initial value",
+                    )?;
+                    return Ok(Value::Undefined);
+                } else {
+                    items[first].clone()
+                };
+                let indexes: Vec<usize> = if backward {
+                    (0..items.len()).rev().collect()
+                } else {
+                    (0..items.len()).collect()
+                };
+                for i in indexes {
+                    if !has_init && i == first {
+                        continue;
+                    }
+                    acc = self.sync_call_value(
+                        cb.clone(),
+                        Value::Undefined,
+                        vec![acc.clone(), items[i].clone(), Value::Number(i as f64), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                Ok(acc)
+            }
+            // findLastIndex: callback(value, index, array) が真の最後の添字。
+            Builtin::ArrFindLastIndex => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                for i in (0..items.len()).rev() {
+                    let hit = self.sync_call_value(
+                        cb.clone(),
+                        this_arg.clone(),
+                        vec![items[i].clone(), Value::Number(i as f64), recv.clone()],
+                    )?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    if self.truthy(&hit) {
+                        return Ok(Value::Number(i as f64));
+                    }
+                }
+                Ok(Value::Number(-1.0))
+            }
+            // fill(value, start?, end?): [start, end) を value で埋めて this を返す。
+            Builtin::ArrFill => {
+                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let start = Self::arg_index(args.get(1), 0, len) as usize;
+                let end = Self::arg_index(args.get(2), len, len) as usize;
+                let value = args.first().cloned().unwrap_or(Value::Undefined);
+                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                for i in start..end {
+                    items[i] = value.clone();
+                }
+                self.replace_array(&recv, items)?;
+                Ok(recv)
+            }
+            // sort(compareFn?): 安定ソート。undefined は末尾、比較子が無ければ UTF-16 辞書順。
+            Builtin::ArrSort => {
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                let use_cmp = Self::is_callable(&cb);
+                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                let mut failed = false;
+                items.sort_by(|a, b| {
+                    use std::cmp::Ordering;
+                    if failed {
+                        return Ordering::Equal;
+                    }
+                    if matches!(a, Value::Undefined) {
+                        return if matches!(b, Value::Undefined) {
+                            Ordering::Equal
+                        } else {
+                            Ordering::Greater
+                        };
+                    }
+                    if matches!(b, Value::Undefined) {
+                        return Ordering::Less;
+                    }
+                    if use_cmp {
+                        match self.sync_call_value(
+                            cb.clone(),
+                            Value::Undefined,
+                            vec![a.clone(), b.clone()],
+                        ) {
+                            Ok(Value::Number(n)) if n.is_nan() => Ordering::Equal,
+                            Ok(Value::Number(n)) if n > 0.0 => Ordering::Greater,
+                            Ok(Value::Number(n)) if n < 0.0 => Ordering::Less,
+                            Ok(_) => Ordering::Equal,
+                            Err(_) => {
+                                failed = true;
+                                Ordering::Equal
+                            }
+                        }
+                    } else {
+                        let sa = self.to_js_string(a).unwrap_or_default();
+                        let sb = self.to_js_string(b).unwrap_or_default();
+                        sa.encode_utf16().cmp(sb.encode_utf16())
+                    }
+                });
+                if failed || self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                self.replace_array(&recv, items)?;
+                Ok(recv)
+            }
+            // splice(start, deleteCount?, ...items): 削除分を配列で返し、this を更新。
+            Builtin::ArrSplice => {
+                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let start = Self::arg_index(args.first(), 0, len) as usize;
+                let raw_delete = match args.get(1) {
+                    Some(Value::Number(x)) if x.is_nan() => 0,
+                    Some(Value::Number(x)) => x.trunc() as i64,
+                    _ => len - start as i64,
+                };
+                let delete = if raw_delete < 0 {
+                    0
+                } else {
+                    (raw_delete as usize).min(len as usize - start)
+                };
+                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                let removed = items[start..start + delete].to_vec();
+                let mut out = Vec::with_capacity(items.len() - delete + args.len().saturating_sub(2));
+                out.extend_from_slice(&items[..start]);
+                out.extend(args.iter().skip(2).cloned());
+                out.extend_from_slice(&items[start + delete..]);
+                self.replace_array(&recv, out)?;
+                Ok(self.heap.alloc_arr(removed))
+            }
+            // reverse(): 反転して this を返す。
+            Builtin::ArrReverse => {
+                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                items.reverse();
+                self.replace_array(&recv, items)?;
+                Ok(recv)
+            }
+            // copyWithin(target, start, end?): 同一配列内 [start,end) を target へコピー。
+            Builtin::ArrCopyWithin => {
+                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as i64;
+                let target = Self::arg_index(args.first(), 0, len) as usize;
+                let start = Self::arg_index(args.get(1), 0, len) as usize;
+                let end = Self::arg_index(args.get(2), len, len) as usize;
+                let count = (len as usize - target).min(end.saturating_sub(start));
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let mut out = items.clone();
+                for i in 0..count {
+                    out[target + i] = items[start + i].clone();
+                }
+                self.replace_array(&recv, out)?;
+                Ok(recv)
+            }
+            // Array iterator: entries() / keys() / values() / Symbol.iterator()。
+            Builtin::ArrIterValues | Builtin::ArrIterKeys | Builtin::ArrIterEntries => {
+                let kind = match b {
+                    Builtin::ArrIterValues => 0.0,
+                    Builtin::ArrIterKeys => 1.0,
+                    _ => 2.0,
+                };
+                let mut fields = std::collections::BTreeMap::new();
+                fields.insert("__iter_kind".to_string(), Value::Number(kind));
+                fields.insert("__iter_index".to_string(), Value::Number(0.0));
+                fields.insert("__iter_target".to_string(), recv.clone());
+                let iter = self.heap.alloc_obj(fields);
+                self.define_own_data_prop(
+                    &iter,
+                    "next".to_string(),
+                    Value::Method(Builtin::ArrIterNext, Box::new(iter.clone())),
+                )?;
+                self.define_own_data_prop(
+                    &iter,
+                    "return".to_string(),
+                    Value::Method(Builtin::ArrIterReturn, Box::new(iter.clone())),
+                )?;
+                self.define_own_data_prop(
+                    &iter,
+                    "Symbol(Symbol.iterator)".to_string(),
+                    Value::Method(Builtin::IterSelf, Box::new(iter.clone())),
+                )?;
+                Ok(iter)
+            }
+            // iterator 自身を返す (Symbol.iterator)。
+            Builtin::IterSelf => Ok(recv),
+            // iterator.next() -> { value, done }。
+            Builtin::ArrIterNext => {
+                let idx = match self.get_member(&recv, &Value::StrHost("__iter_index".into())) {
+                    Ok(Value::Number(n)) => n as usize,
+                    _ => 0,
+                };
+                let kind = match self.get_member(&recv, &Value::StrHost("__iter_kind".into())) {
+                    Ok(Value::Number(n)) => n as usize,
+                    _ => 0,
+                };
+                let target = self.get_member(&recv, &Value::StrHost("__iter_target".into()))?;
+                let items = self.heap.as_array(&target).unwrap_or_default();
+                if idx >= items.len() {
+                    return self.gen_result_obj(Value::Undefined, true);
+                }
+                let value = match kind {
+                    0 => items[idx].clone(),
+                    1 => Value::Number(idx as f64),
+                    _ => self.heap.alloc_arr(vec![Value::Number(idx as f64), items[idx].clone()]),
+                };
+                self.define_own_data_prop(
+                    &recv,
+                    "__iter_index".to_string(),
+                    Value::Number((idx + 1) as f64),
+                )?;
+                self.gen_result_obj(value, false)
+            }
+            // iterator.return(): 以後 next() は常に done を返す。
+            Builtin::ArrIterReturn => {
+                self.define_own_data_prop(
+                    &recv,
+                    "__iter_index".to_string(),
+                    Value::Number(u32::MAX as f64),
+                )?;
+                self.gen_result_obj(Value::Undefined, true)
             }
             Builtin::ArrSlice => {
                 let items = self.heap.as_array(&recv).unwrap_or_default();
@@ -11667,6 +11949,75 @@ mod tests {
         assert_eq!(
             vm.host.lines,
             vec!["3", "3", "2,4,6,8", "2,4", "4", "true true", "2,3", "[1,2,3]", "[1,2,[3]]", "[1,1,2,2]"]
+        );
+    }
+
+    #[test]
+    fn es2022_array_reduce_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var a = [1,2,3,4]; \
+             console.log(a.reduce(function(acc,x){return acc+x;},0)); \
+             console.log(a.reduce(function(acc,x){return acc+x;})); \
+             console.log(a.reduceRight(function(acc,x){return acc+x;},'')); \
+             console.log(a.reduceRight(function(acc,x){return acc+x;})); \
+             console.log(a.reduce(function(acc,x,i,arr){return acc+i;},0)); \
+             try { [].reduce(function(x,y){return x+y;}); } catch (e) { console.log(e.name); }",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["10", "10", "4321", "10", "6", "TypeError"]);
+    }
+
+    #[test]
+    fn es2022_array_mutating_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log([1,2,3,4,5].fill(0,1,3).join(',')); \
+             console.log([1,2,3,4,5].copyWithin(0,3).join(',')); \
+             console.log([1,2,3,4,5].reverse().join(',')); \
+             var a = [1,2,3,4,5]; console.log(a.splice(1,2,9,8).join(','), a.join(',')); \
+             var b = [1,2,3]; console.log(b.splice(1).join(','), b.join(',')); \
+             console.log(b.fill(7).join(',')); \
+             console.log([1,2,3].copyWithin(1,0,2).join(','));",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["1,0,0,4,5", "4,5,3,4,5", "5,4,3,2,1", "2,3 1,9,8,4,5", "2,3 1", "7", "1,1,2"]
+        );
+    }
+
+    #[test]
+    fn es2022_array_sort_and_find_last_index() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "console.log([10,2,1].sort().join(',')); \
+             console.log([10,2,1].sort(function(a,b){return a-b;}).join(',')); \
+             console.log([3,1,2].sort(function(a,b){return b-a;}).join(',')); \
+             console.log([undefined,2,1].sort().join(',')); \
+             console.log([1,2,3,2].findLastIndex(function(x){return x===2;})); \
+             console.log([1,2,3].findLastIndex(function(x){return x===9;}));",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1,10,2", "1,2,10", "3,2,1", "1,2,", "3", "-1"]);
+    }
+
+    #[test]
+    fn es2022_array_iterator_methods() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var it = [10,20].values(); console.log(it.next().value, it.next().value, it.next().done); \
+             var it2 = ['a','b'].keys(); console.log(it2.next().value, it2.next().value); \
+             var it3 = ['a','b'].entries(); var r = it3.next(); console.log(r.value[0], r.value[1]); \
+             console.log(JSON.stringify([...['x','y'].entries()])); \
+             var it4 = [1,2,3][Symbol.iterator](); console.log(it4.next().value); \
+             var it5 = [1,2].values(); it5.return(); console.log(it5.next().done); \
+             var sum = 0; for (const v of [1,2,3].values()) { sum += v; } console.log(sum);",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["10 20 true", "0 1", "0 a", "[[0,\"x\"],[1,\"y\"]]", "1", "true", "6"]
         );
     }
 

@@ -702,3 +702,13 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+
+| 2026/11/29/(utc+9)/17/47/30 | homura | git worktree add -b array-methods from fix/function-hoisting (18ce317d) | ok (post-checkout hook fork error, worktree OK) |
+| 2026/11/29/(utc+9)/17/50/00 | homura | cargo test baseline: 408 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/17/52/00 | homura | edit gc.rs: +14 Builtin variants + module()/operation() mappings | ok |
+| 2026/11/29/(utc+9)/17/54/00 | homura | edit vm.rs: array method dispatch, Symbol.iterator path, implementations, 4 tests | ok |
+| 2026/11/29/(utc+9)/17/56/00 | homura | D: disk full (79 MB free); CARGO_TARGET_DIR redirected to C:/Users/neko-/AppData/Local/Temp/opencode/starail-array-methods-target; no artifacts deleted | ok |
+| 2026/11/29/(utc+9)/17/57/30 | homura | cargo test es2022_array_: 3 passed / 2 failed (splice args[2..] panic; spread ignored iterator protocol) | diagnosed |
+| 2026/11/29/(utc+9)/17/58/00 | homura | fix splice arg slicing + ArraySpread iterator protocol; cargo test 412 passed / 0 failed (exit 0) | ok |
+| 2026/11/29/(utc+9)/17/58/45 | homura | write agents/list/homura.md + tools memory homura + agents/docs/array-methods-limits.md | ok |
+| 2026/11/29/(utc+9)/17/59/00 | homura | append cmdlog/agentslist/CHANGELOG/agents-log + git commit | ok |

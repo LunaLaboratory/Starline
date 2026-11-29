@@ -296,3 +296,5 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+
+- 2026/11/29: [homura](agents/list/homura.md)(v1) Starail Array 集約/破壊的メソッド (reduce, reduceRight, fill, sort, splice, reverse, findLastIndex, copyWithin) と Array iterator (values/keys/entries/Symbol.iterator + next/return) を実装。Builtin 14 バリアント追加、テスト 4 件追加。cargo test 408 -> 412 passed / 0 failed。branch `array-methods`。正確な限界は agents/docs/array-methods-limits.md。

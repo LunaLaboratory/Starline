@@ -225,6 +225,23 @@ pub enum Builtin {
     ArrSlice,
     ArrSome,
     ArrEvery,
+    /// Array の破壊的 / 集約系メソッド。
+    ArrReduce,
+    ArrReduceRight,
+    ArrFill,
+    ArrSort,
+    ArrSplice,
+    ArrReverse,
+    ArrFindLastIndex,
+    ArrCopyWithin,
+    /// Array iterator (`entries` / `keys` / `values` / `Symbol.iterator`) とその next/return。
+    ArrIterValues,
+    ArrIterKeys,
+    ArrIterEntries,
+    ArrIterNext,
+    ArrIterReturn,
+    /// iterator の `Symbol.iterator` (自身を返す)。
+    IterSelf,
     /// String の頻出メソッド。
     StrStartsWith,
     StrEndsWith,
@@ -313,7 +330,21 @@ impl Builtin {
             | Builtin::ArrForEach
             | Builtin::ArrSlice
             | Builtin::ArrSome
-            | Builtin::ArrEvery => "array",
+            | Builtin::ArrEvery
+            | Builtin::ArrReduce
+            | Builtin::ArrReduceRight
+            | Builtin::ArrFill
+            | Builtin::ArrSort
+            | Builtin::ArrSplice
+            | Builtin::ArrReverse
+            | Builtin::ArrFindLastIndex
+            | Builtin::ArrCopyWithin
+            | Builtin::ArrIterValues
+            | Builtin::ArrIterKeys
+            | Builtin::ArrIterEntries
+            | Builtin::ArrIterNext
+            | Builtin::ArrIterReturn
+            | Builtin::IterSelf => "array",
             Builtin::StrStartsWith
             | Builtin::StrEndsWith
             | Builtin::StrPadStart
@@ -449,6 +480,20 @@ impl Builtin {
             Builtin::ArrSlice => "slice",
             Builtin::ArrSome => "some",
             Builtin::ArrEvery => "every",
+            Builtin::ArrReduce => "reduce",
+            Builtin::ArrReduceRight => "reduceRight",
+            Builtin::ArrFill => "fill",
+            Builtin::ArrSort => "sort",
+            Builtin::ArrSplice => "splice",
+            Builtin::ArrReverse => "reverse",
+            Builtin::ArrFindLastIndex => "findLastIndex",
+            Builtin::ArrCopyWithin => "copyWithin",
+            Builtin::ArrIterValues => "values",
+            Builtin::ArrIterKeys => "keys",
+            Builtin::ArrIterEntries => "entries",
+            Builtin::ArrIterNext => "next",
+            Builtin::ArrIterReturn => "return",
+            Builtin::IterSelf => "Symbol.iterator",
             Builtin::StrStartsWith => "startsWith",
             Builtin::StrEndsWith => "endsWith",
             Builtin::StrPadStart => "padStart",
