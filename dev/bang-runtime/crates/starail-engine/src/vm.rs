@@ -3929,11 +3929,30 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             return;
         };
         self.data_flags.insert((i, pk.clone()), flags);
-        if let PropertyKey::String(k) = pk {
-            if flags.configurable {
-                self.nonconfigurable_props.remove(&(i, k));
-            } else {
-                self.nonconfigurable_props.insert((i, k));
+        match pk {
+            PropertyKey::String(k) => {
+                if flags.configurable {
+                    self.nonconfigurable_props.remove(&(i, k.clone()));
+                } else {
+                    self.nonconfigurable_props.insert((i, k.clone()));
+                }
+                if flags.writable {
+                    self.nonwritable_props.remove(&(i, k));
+                } else {
+                    self.nonwritable_props.insert((i, k));
+                }
+            }
+            PropertyKey::Symbol(s) => {
+                if flags.configurable {
+                    self.nonconfigurable_syms.remove(&(i, s));
+                } else {
+                    self.nonconfigurable_syms.insert((i, s));
+                }
+                if flags.writable {
+                    self.nonwritable_syms.remove(&(i, s));
+                } else {
+                    self.nonwritable_syms.insert((i, s));
+                }
             }
         }
     }
@@ -3942,8 +3961,15 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
     fn clear_prop_flags(&mut self, obj: &Value, key: &Value) {
         if let (Some(i), Some(pk)) = (self.obj_idx(obj), self.property_key(key)) {
             self.data_flags.remove(&(i, pk.clone()));
-            if let PropertyKey::String(k) = pk {
-                self.nonconfigurable_props.remove(&(i, k));
+            match pk {
+                PropertyKey::String(k) => {
+                    self.nonconfigurable_props.remove(&(i, k.clone()));
+                    self.nonwritable_props.remove(&(i, k));
+                }
+                PropertyKey::Symbol(s) => {
+                    self.nonconfigurable_syms.remove(&(i, s));
+                    self.nonwritable_syms.remove(&(i, s));
+                }
             }
         }
     }
