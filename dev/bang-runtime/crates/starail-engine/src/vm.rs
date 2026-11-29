@@ -1522,6 +1522,9 @@ pub struct Vm<H: Host> {
     rejection_handled_listeners: Vec<Value>,
     /// step_all が捕捉できなかった例外の実値 (マイクロタスクの reject 用)。
     last_uncaught: Option<Value>,
+    /// `Builtin` を明示的な this 付きで呼んだときの receiver。
+    /// `Promise.resolve.call(C, x)` のような静的メソッドが `this` を見られるようにする。
+    current_builtin_this: Option<Value>,
     /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
     /// `new F()` と `x instanceof F` のために必要 (関数データ自体は不変)。
     fn_protos: HashMap<u32, Value>,
@@ -1694,6 +1697,7 @@ impl<H: Host> Vm<H> {
             unhandled_rejection_listeners: Vec::new(),
             rejection_handled_listeners: Vec::new(),
             last_uncaught: None,
+            current_builtin_this: None,
             fn_protos: HashMap::new(),
             arguments_callee: HashMap::new(),
             func_super: HashMap::new(),
@@ -2834,6 +2838,9 @@ impl<H: Host> Vm<H> {
         }
         self.set_prototype_descriptor(&promise_ctor);
         self.set_non_enum(&promise_ctor, &["name", "length"]);
+        // Promise コンストラクタは Symbol.species として自分自身を返す getter を持つ。
+        // 継承した subclass からも同じ getter が見え、species がその subclass になる。
+        self.install_species_getter(&promise_ctor);
         self.builtin_protos.insert("Promise", promise_proto.clone());
         self.globals.borrow_mut().bindings.insert("Promise".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(promise_ctor), mutable: true });
 
@@ -6046,7 +6053,39 @@ impl<H: Host> Vm<H> {
                     let gid = self.frames[fi2]
                         .gen_id
                         .ok_or("await は async function の外では使えない")?;
-                    let pid = self.promise_id_of(&awaited);
+                    // ES2022 Await: Promise でない値も ResolvePromise を通す。
+                    // thenable はマイクロタスクで `.then` を呼んで同化し、
+                    // `then` の getter が投げた例外はそのまま再開時の throw になる。
+                    let pid = match self.promise_id_of(&awaited) {
+                        Some(id) => Some(id),
+                        None => match self.check_thenable(&awaited) {
+                            ThenableCheck::Threw(e) => {
+                                let (id, _) = self.new_pending_promise();
+                                // await 自身がこの Promise を消費するため unhandled にしない。
+                                if let Some(st) = self.promises.get_mut(&id) {
+                                    st.handled = true;
+                                }
+                                self.promise_reject(id, e);
+                                Some(id)
+                            }
+                            ThenableCheck::Thenable(_) => {
+                                let (id, _) = self.new_pending_promise();
+                                if let Some(st) = self.promises.get_mut(&id) {
+                                    st.handled = true;
+                                }
+                                self.promise_resolve(id, awaited.clone());
+                                Some(id)
+                            }
+                            ThenableCheck::NotThenable => None,
+                        },
+                    };
+                    // await 自身が Promise の reject を消費するため、
+                    // 既に確定済みでも未処理として報告しない。
+                    if let Some(id) = pid {
+                        if let Some(st) = self.promises.get_mut(&id) {
+                            st.handled = true;
+                        }
+                    }
                     let status = match pid {
                         Some(id) => self
                             .promises
@@ -10472,6 +10511,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Builtin(b) if b.is_proto_method() => {
                 self.invoke_method(*b, this, args)
             }
+            // 静的な組込み (`Promise.resolve` 等) は this を受け取るために
+            // 一時スロット経由で receiver を渡す (`promise_builtin` が参照)。
+            Value::Builtin(b) => {
+                let prev = self.current_builtin_this.replace(this);
+                let res = self.call_builtin(*b, args);
+                self.current_builtin_this = prev;
+                res.map(|_| ())
+            }
             _ => self.do_call(callee, args),
         }
     }
@@ -11489,6 +11536,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 if data.is_generator {
                     return Err("generator 関数への new は未対応".into());
                 }
+                // ES2022: async function は constructor ではない。
+                if data.is_async {
+                    self.throw_error("TypeError", "async function is not a constructor")?;
+                    return Ok(());
+                }
                 // arrow function は constructor ではない。
                 if data.is_arrow {
                     return Err("arrow function は constructor ではない".into());
@@ -12164,10 +12216,116 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         Ok(())
     }
 
+    /// `SpeciesConstructor(value, %Promise%)` を解決する。
+    /// `Value::Undefined` は「既定の素の Promise を使う」ことを表す。
+    /// constructor / species の getter が投げた例外は `self.exception` に残す。
+    fn promise_species_ctor(&mut self, value: &Value) -> Result<Value, String> {
+        let ctor = self.get_member(value, &Value::StrHost("constructor".into()))?;
+        // `last_uncaught` は非同期関数完了後の残置値なので、ここでは消費しない。
+        let exc = self.exception.take();
+        if let Some(e) = exc {
+            self.exception = Some(e);
+            return Ok(Value::Undefined);
+        }
+        if !self.is_constructor_value(&ctor) {
+            return Ok(Value::Undefined);
+        }
+        let species = self
+            .get_member(&ctor, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+        let exc = self.exception.take();
+        if let Some(e) = exc {
+            self.exception = Some(e);
+            return Ok(Value::Undefined);
+        }
+        let mut species = species;
+        if matches!(species, Value::Null | Value::Undefined) {
+            // `class P extends Promise {}` は静的 [[Prototype]] をまだ持たないため、
+            // 内部の func_super チェーンから既定 species (= P 自身) を補う。
+            let promise_ctor = self
+                .globals
+                .borrow()
+                .bindings
+                .get("Promise")
+                .and_then(|b| match &b.state {
+                    BindingState::Initialized(v) => Some(v.clone()),
+                    _ => None,
+                })
+                .unwrap_or(Value::Undefined);
+            let mut cur = ctor.clone();
+            let mut found = false;
+            for _ in 0..64 {
+                match self.func_super.get(&heap_idx(&cur)).cloned() {
+                    Some(base) => {
+                        if base == promise_ctor {
+                            found = true;
+                            break;
+                        }
+                        cur = base;
+                    }
+                    None => break,
+                }
+            }
+            if found {
+                species = ctor.clone();
+            }
+        }
+        if matches!(species, Value::Null | Value::Undefined) {
+            return Ok(Value::Undefined);
+        }
+        if !self.is_constructor_value(&species) {
+            self.throw_error("TypeError", "Symbol.species is not a constructor")?;
+            return Ok(Value::Undefined);
+        }
+        Ok(species)
+    }
+
+    /// `NewPromiseCapability(C)` 相当。C がコンストラクタなら
+    /// `new C(executor)` を呼び、生成された Promise を返す。
+    fn new_promise_capability(&mut self, ctor: &Value) -> Result<(u32, Value), String> {
+        if self.exception.is_some() {
+            return Ok(self.new_pending_promise());
+        }
+        if self.is_constructor_value(ctor) {
+            let holder = self.heap.alloc_obj(BTreeMap::new());
+            let exec = Value::Method(
+                Builtin::PromiseCapabilityExecutor,
+                Box::new(holder),
+            );
+            let built = self.sync_new_value(ctor.clone(), vec![exec], ctor.clone())?;
+            if self.exception.is_some() {
+                return Ok(self.new_pending_promise());
+            }
+            if let Some(v) = built {
+                if let Some(id) = self.promise_id_of(&v) {
+                    return Ok((id, v));
+                }
+                self.throw_error(
+                    "TypeError",
+                    "Promise species constructor did not return a promise",
+                )?;
+                return Ok(self.new_pending_promise());
+            }
+        }
+        Ok(self.new_pending_promise())
+    }
+
+    /// Promise 値から species を解決して capability を作る (then の戻り値用)。
+    fn promise_species_capability(&mut self, value: &Value) -> Result<(u32, Value), String> {
+        let ctor = self.promise_species_ctor(value)?;
+        self.new_promise_capability(&ctor)
+    }
+
     /// 静的な Promise メソッド (Promise(...) / Promise.resolve など)。
     fn promise_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
             Builtin::PromiseCtor => {
+                // ES2022: executor が呼出可能でなければ同期 TypeError。
+                if let Some(exec) = args.first() {
+                    if !self.is_callable_value(exec) {
+                        self.throw_error("TypeError", "Promise executor is not a function")?;
+                        return Ok(None);
+                    }
+                }
                 let (id, promise) = self.new_pending_promise();
                 let resolve = Value::Method(
                     Builtin::PromiseResolveFn,
@@ -12178,22 +12336,86 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     Box::new(Value::Number(id as f64)),
                 );
                 if let Some(exec) = args.first() {
-                    let _ = self.sync_call_value(exec.clone(), Value::Undefined, vec![resolve, reject]);
+                    // executor の例外は Promise が吸収するため、外側の try/catch へ
+                    // 届かせない。呼出し中だけ外側フレームの catch ハンドラを隠し、
+                    // 完了後にフレーム/スタックを復元する (バリア)。
+                    let saved_frames = self.frames.clone();
+                    let before_stack = self.stack.len();
+                    for fr in self.frames.iter_mut() {
+                        fr.handlers.clear();
+                    }
+                    let called = self.sync_call_value(
+                        exec.clone(),
+                        Value::Undefined,
+                        vec![resolve, reject],
+                    );
+                    let exc = self.last_uncaught.take().or_else(|| self.exception.take());
+                    self.exception = None;
+                    self.last_uncaught = None;
+                    self.frames = saved_frames;
+                    self.stack.truncate(before_stack);
+                    // ES2022: executor が投げた例外は同期的に再スローせず、
+                    // 生成した Promise をその理由で reject する。
+                    if let Some(e) = exc {
+                        self.promise_reject(id, e);
+                    } else if let Err(e) = called {
+                        let err = self.make_error("TypeError", &e);
+                        self.promise_reject(id, err);
+                    }
                 }
                 promise
             }
             Builtin::PromiseResolve => {
                 let v = args.first().cloned().unwrap_or(Value::Undefined);
-                if self.promise_id_of(&v).is_some() {
-                    v
-                } else {
-                    let (id, obj) = self.new_pending_promise();
-                    self.promise_resolve(id, v);
-                    obj
+                // ES2022: `this` がコンストラクタなら NewPromiseCapability(this) を使う。
+                let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
+                let global_promise = self
+                    .globals
+                    .borrow()
+                    .bindings
+                    .get("Promise")
+                    .and_then(|b| match &b.state {
+                        BindingState::Initialized(v) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or(Value::Undefined);
+                // 組み込み Promise は呼出可能オブジェクトなので通常の
+                // is_constructor_value では見落とされる (callable object も constructor)。
+                let c_is_ctor = self.is_constructor_value(&c) || c == global_promise;
+                if c_is_ctor && self.promise_id_of(&v).is_some() {
+                    let vctor = self
+                        .get_member(&v, &Value::StrHost("constructor".into()))
+                        .unwrap_or(Value::Undefined);
+                    let exc = self.exception.take();
+                    if let Some(e) = exc {
+                        self.exception = Some(e);
+                        return Ok(None);
+                    }
+                    if vctor == c {
+                        return Ok(Some(v));
+                    }
                 }
+                let (id, obj) = if c_is_ctor {
+                    self.new_promise_capability(&c)?
+                } else {
+                    self.new_pending_promise()
+                };
+                if self.exception.is_some() {
+                    return Ok(None);
+                }
+                self.promise_resolve(id, v);
+                obj
             }
             Builtin::PromiseReject => {
-                let (id, obj) = self.new_pending_promise();
+                let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
+                let (id, obj) = if self.is_constructor_value(&c) {
+                    self.new_promise_capability(&c)?
+                } else {
+                    self.new_pending_promise()
+                };
+                if self.exception.is_some() {
+                    return Ok(None);
+                }
                 self.promise_reject(id, args.first().cloned().unwrap_or(Value::Undefined));
                 obj
             }
@@ -12298,6 +12520,19 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         args: &[Value],
     ) -> Result<Option<Value>, String> {
         match b {
+            Builtin::PromiseCapabilityExecutor => {
+                // NewPromiseCapability が C へ渡す executor。C が呼ぶ resolve/reject を
+                // receiver に保存する (実際の Promise は C が生成したものを使う)。
+                let resolve = args.first().cloned().unwrap_or(Value::Undefined);
+                let reject = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if let Value::Obj(i) = recv {
+                    if let Some(c) = self.heap.cell_mut_obj(*i) {
+                        c.insert("__resolve".to_string(), resolve);
+                        c.insert("__reject".to_string(), reject);
+                    }
+                }
+                Ok(Some(Value::Undefined))
+            }
             Builtin::PromiseResolveFn | Builtin::PromiseRejectFn => {
                 let id = match recv {
                     Value::Number(n) => *n as u32,
@@ -12331,7 +12566,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         // finally(non-callable) は then(cb, cb) と同じく素通し。
                         return self.promise_method(Builtin::PromiseThen, recv, &[]);
                     }
-                    let (nid, obj) = self.new_pending_promise();
+                    let (nid, obj) = self.promise_species_capability(recv)?;
+                    if self.exception.is_some() {
+                        return Ok(None);
+                    }
                     self.promise_add_reaction(
                         id,
                         Reaction::Finally {
@@ -12344,7 +12582,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 let callable = |v: &Value| matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
                 let on_ok = args.first().cloned().filter(|v| callable(v));
                 let on_err = args.get(1).cloned().filter(|v| callable(v));
-                let (nid, obj) = self.new_pending_promise();
+                let (nid, obj) = self.promise_species_capability(recv)?;
+                if self.exception.is_some() {
+                    return Ok(None);
+                }
                 self.promise_add_reaction(
                     id,
                     Reaction::Then {
@@ -17875,7 +18116,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Value::Func(_) => self
                 .heap
                 .get_func(v)
-                .map(|d| !d.is_arrow && !d.is_generator)
+                .map(|d| !d.is_arrow && !d.is_generator && !d.is_async)
                 .unwrap_or(false),
             Value::Builtin(_) | Value::Proxy(_) => true,
             _ => false,
@@ -19335,6 +19576,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         roots.extend(self.caught_stack.iter().cloned());
         if let Some(e) = &self.last_uncaught {
             roots.push(e.clone());
+        }
+        if let Some(t) = &self.current_builtin_this {
+            roots.push(t.clone());
         }
         for mt in &self.microtasks {
             match mt {

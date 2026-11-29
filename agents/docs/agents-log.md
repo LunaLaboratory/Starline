@@ -11446,3 +11446,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md) 開始
+
+- async-await-remaining worktree (branch async-await-remaining, 起点 integration-round2 @ a3720572) で ES2022 async/await 残意味論の実装を開始。generator-async-conformance の担当範囲 (generator 由来の async) とは重複しない範囲を担当。
+- 連絡はこのログ追記のみ。必要なら coordinator/amane 宛に記載する。
+
+## 2026/11/30/(utc)/03/49/07 [kagetsu](agents/list/kagetsu.md) 進捗
+
+- async-await-remaining (起点 a3720572) で 5 領域の実装完了: thenable 同化 (await)、executor 例外/非 callable、ネスト await 回帰確認、async 関数の非 constructible 化、Promise サブクラス species / this 対応。
+- 新規テスト 20 件 green。全スイートの既知失敗 12 件は pristine a3720572 でも同一 (回帰なし)。次は文字化け検査・commit・CHANGELOG 記録。

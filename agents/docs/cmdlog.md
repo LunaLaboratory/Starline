@@ -1387,3 +1387,19 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git status/branch/log/rev-parse a3720572 確認 (worktree 作成前調査) | ok (target a3720572 存在確認) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git worktree add -b async-await-remaining E:/starail/worktrees/async-await-remaining a3720572 | ok (HEAD a3720572) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | 自己紹介/専用記憶/agentslist 登録 + cmdlog/agents-log 追記 | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | read vm.rs / gc.rs / tests + PROMISE-GAPS.md (Promise/async base survey) | ok (5 areas gap identified) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs probe harness (12 cases) | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining -- --nocapture (baseline probe) | ok (thenable/executor/species gaps confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: current_builtin_this field + GC root + do_call_with_this builtin branch | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: Op::Await thenable assimilation + handled marking | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: PromiseCtor executor exception + handler barrier + callable check | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs/gc.rs: PromiseCapabilityExecutor builtin + species helpers + species getter | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: async function non-constructible + is_constructor_value async exclusion | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining (probe iteration x4) | ok (all target behaviors confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs: 20 assertion tests | ok (20/20 green) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 (full suite, low-memory env) | 424 unit + integrations green except pre-existing failures |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | git worktree add --detach E:/starail-async-await-base-check a3720572 + base test + remove | ok (12 failures identical at base: no regression) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | UTF-8/BOM/U+FFFD check on all changed files | ok (pre-existing BOM in CHANGELOG.md and 5 U+FFFD in agents-log.md; none in new lines) |
