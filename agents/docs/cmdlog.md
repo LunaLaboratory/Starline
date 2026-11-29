@@ -1561,3 +1561,4 @@
 - [2026/11/30/(utc+9)/06/05/00] [amane](agents/list/amane.md) crash30-12 interim: 修正後の object_prototype_fallback を cargo slot で再実行待ち -> OK
 - [2026/11/30/(utc+9)/06/06/34] [amane](agents/list/amane.md) crash30-11 interim: 変更ファイルの encoding check pass、function_prototype focused test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/06/10/03] [amane](agents/list/amane.md) crash30-14 interim: HashMap<u32,u32> 型修正を適用、symbol focused test は cargo slot で再実行中 -> OK
+- [2026/11/30/(utc+9)/06/10/44] [amane](agents/list/amane.md) crash30-03 interim: targeted Proxy 14/14・descriptor 24/24・Object 36/37 (1件は既存証明済み)、full suite は cargo slot で実行中 -> OK

@@ -3227,3 +3227,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/10/03 [amane](agents/list/amane.md) crash30-14 型修正
 
 - crash30-14 は symbol wrapper side table の型を HashMap<u32,u32> へ修正。symbol focused test は共通 cargo slot で再実行中。
+
+## 2026/11/30/(utc+9)/06/10/44 [amane](agents/list/amane.md) crash30-03 targeted verification 完了
+
+- crash30-03 の targeted は proxy 14/14、descriptor 24/24、object 36/37。object の1失敗は pre-existing と証明済み。full suite は共通 cargo slot で実行待ち。
