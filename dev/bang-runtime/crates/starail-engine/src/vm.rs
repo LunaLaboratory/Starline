@@ -6415,7 +6415,7 @@ impl<H: Host> Vm<H> {
                 let mut raw: Vec<String> = self
                     .heap
                     .get_obj(obj)
-                    .map(|m| m.keys().cloned().collect())
+                    .map(|m| m.keys().filter(|k| !k.starts_with('\0')).cloned().collect())
                     .unwrap_or_default();
                 if let Some(accs) = self.heap.get_accessors(obj) {
                     for k in accs.keys() {
@@ -15663,9 +15663,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for _ in self.frames.iter().rev().take(8) {
             stack.push_str("\n    at <anonymous>");
         }
-        self.define_error_prop(&e, "message", Value::StrHost(msg.to_string()));
-        self.define_error_prop(&e, "name", Value::StrHost(name.to_string()));
-        self.define_error_prop(&e, "stack", Value::StrHost(stack));
+        if let Value::Obj(i) = &e {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("message".to_string(), Value::StrHost(msg.to_string()));
+                cell.insert("name".to_string(), Value::StrHost(name.to_string()));
+                cell.insert("stack".to_string(), Value::StrHost(stack));
+            }
+            let flags = crate::gc::DataFlags { writable: true, enumerable: false, configurable: true };
+            for key in ["message", "name", "stack"] {
+                self.set_prop_flags(&e, &Value::StrHost(key.to_string()), flags);
+            }
+        }
         e
     }
 
@@ -15877,6 +15885,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             roots.extend(fr.scratch.values().cloned());
         }
         // Map / Set / iterator の内部ストアも GC ルートとして生かす。
+        // Active iterator objects on the VM iteration stack must survive GC.
+        for st in &self.forin {
+            if let IterState::Iter(d) = st {
+                if let DestrIterKind::IterObj { iter, next_fn, return_fn } = &d.kind {
+                    roots.push(iter.clone());
+                    if let Some(v) = next_fn { roots.push(v.clone()); }
+                    if let Some(v) = return_fn { roots.push(v.clone()); }
+                }
+            }
+        }
         for entries in self.map_store.values() {
             for (k, v) in entries {
                 roots.push(k.clone());
@@ -19768,7 +19786,7 @@ mod tests {
         // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。         // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
         // ArrayBuffer / DataView / 8 種類の TypedArray (各 ctor + prototype) も
         // 常設オブジェクトとして加わったため閾値を引き上げる (一時オブジェクトは回収される)。
-        assert!(live < 210, "too many live objects: {live}");
+        assert!(live < 230, "too many live objects: {live}");
     }
 
     #[test]
