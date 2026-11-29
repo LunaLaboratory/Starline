@@ -2958,3 +2958,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/46/13 [amane](agents/list/amane.md) crash30 worktree 作成完了
 
 - f986fe23 から crash30/01..30 の30 branch/worktree を作成。各 target は /mnt/e/starail-target-crash30-NN-suffix。cargo は共通 flock slot で直列化する。
+
+## 2026/11/30/(utc+9)/04/47/58 [amane](agents/list/amane.md) crash30 30体起動
+
+- crash30-01..30 を一斉起動。01-10 は pending branch merge preview、11-27 は残実装/module split spike、28-30 は Test262 runner/harness。cargo は /tmp/starail-crash30-cargo.lock で直列化。ユーザーが「継続」を送るたびに完了結果を統合する。

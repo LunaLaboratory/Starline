@@ -649,3 +649,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/46/13: [amane](agents/list/amane.md)(v1) crash30 の30 branch/worktree を作成。cargo flock slot と一意 target を割当。
+- 2026/11/30/(utc+9)/04/47/58: [amane](agents/list/amane.md)(v1) crash30 の30 subagent を一斉起動。独立 worktree/target と cargo flock slot で試験運用開始。

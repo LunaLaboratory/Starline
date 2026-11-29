@@ -1491,3 +1491,4 @@
 - [2026/11/30/(utc+9)/04/45/55] [amane](agents/list/amane.md) git worktree add -b crash30/28-t262-manifest-negative E:\starail\worktrees\crash30-28-t262-manifest-negative f986fe23 -> OK
 - [2026/11/30/(utc+9)/04/45/55] [amane](agents/list/amane.md) git worktree add -b crash30/29-t262-fixtures-async E:\starail\worktrees\crash30-29-t262-fixtures-async f986fe23 -> OK
 - [2026/11/30/(utc+9)/04/45/56] [amane](agents/list/amane.md) git worktree add -b crash30/30-t262-detach-realm E:\starail\worktrees\crash30-30-t262-detach-realm f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/47/58] [amane](agents/list/amane.md) crash30-01..30 の30 subagent を一斉起動 -> OK (独立 worktree/target、cargo flock slot)
