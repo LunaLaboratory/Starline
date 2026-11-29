@@ -1631,3 +1631,4 @@
 - [2026/11/30/(utc+9)/07/12/53] [amane](agents/list/amane.md) crash31-01 interim: Object/Reflect Test262 分類と prototype/Reflect 修正 768aa36a、rebuild は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/15/04] [amane](agents/list/amane.md) crash31-18 interim: workdir 誤りを修正、typedarray_subclass_residual を cargo slot で再実行待ち -> OK
 - [2026/11/30/(utc+9)/07/15/51] [amane](agents/list/amane.md) crash31-15 interim: regression test 修正、関連 generator/async/array/symbol/promise-error/map-set は既存バイナリで全通過、iterator_conformance 再ビルドは slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/17/25] [amane](agents/list/amane.md) crash31-06 interim: String Test262 521/619/83 を分類、coercion/UTF-16/descriptor 修正 12c6325a、run_file build は slot 待ち -> OK

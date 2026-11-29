@@ -3428,3 +3428,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/15/51 [amane](agents/list/amane.md) crash31-15 regression 修正と関連 suite 通過
 
 - crash31-15 の regression test を修正。generator/async、array、symbol、promise-error、map/set の関連 suite は既存バイナリから直接実行して全通過。cargo test --test iterator_conformance の再ビルドは共有 slot で待機中。
+
+## 2026/11/30/(utc+9)/07/17/25 [amane](agents/list/amane.md) crash31-06 String Test262 follow-up 実装中
+
+- crash31-06 は String baseline 521 pass / 619 fail / 83 skip を docs/string-t262.md に分類。receiver coercion、UTF-16 code units、ToIntegerOrInfinity/ToUint32、ES2022 length descriptors を修正し7 regressions を追加 (12c6325a)。
+- run_file build は共有 cargo slot で待機中。focused/Test262 delta は未取得。
