@@ -1482,3 +1482,11 @@
 - [2026/11/30/(utc+9)/03/37/00] [tsukimori](agents/list/tsukimori.md) git add (自領域のみ) + git commit f22b1bb5 -> OK (push なし)
 - [2026/11/30/(utc+9)/04/56/00] [crash30-01] git merge --no-ff --no-commit modules-namespace-conformance -> CONFLICT (agents-log.md / agentslist.md / cmdlog.md only); vm.rs auto-merged, new test/doc added
 - [2026/11/30/(utc+9)/04/58/00] [crash30-01] resolve 3 append-only log conflicts preserving BOTH sides (HEAD + tsukimori) -> markers 0, encoding UTF-8
+- [2026/11/30/(utc+9)/05/01/00] [crash30-01] CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-01-modules-namespace bash crash30_cargo_slot.sh cargo test -j 1 --test modules_namespace_conformance (targeted) -> START
+- [2026/11/30/(utc+9)/05/01/30] [crash30-01] cargo test targeted attempt from worktree root -> FAIL (no Cargo.toml at root; crate is dev/bang-runtime/crates/starail-engine)
+- [2026/11/30/(utc+9)/05/02/00] [crash30-01] CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-01-modules-namespace bash crash30_cargo_slot.sh cargo test -j 1 --test modules_namespace_conformance (from starail-engine crate dir) -> START
+- [2026/11/30/(utc+9)/05/04/00] [crash30-01] bash crash30_cargo_slot.sh cargo test -j 1 --test modules_namespace_conformance -> 14 passed / 0 failed (OK)
+- [2026/11/30/(utc+9)/05/05/00] [crash30-01] bash crash30_cargo_slot.sh cargo test -j 1 --test modules --test dynamic_import (related suites) -> START
+- [2026/11/30/(utc+9)/05/06/00] [crash30-01] group test (modules/dynamic_import) running in WSL build slot (waiting on flock if another agent holds it) -> RUNNING
+- [2026/11/30/(utc+9)/05/20/00] [crash30-01] bash crash30_cargo_slot.sh cargo test -j 1 --test modules --test dynamic_import -> OK (modules 60/60, dynamic_import 13/13)
+- [2026/11/30/(utc+9)/05/21/00] [crash30-01] CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-01-modules-namespace bash crash30_cargo_slot.sh cargo test -j 1 --no-fail-fast (full) -> START
