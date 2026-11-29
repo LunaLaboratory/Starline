@@ -2915,3 +2915,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/28/57 [amane](agents/list/amane.md) ES2022 plan audit 起動
 
 - technical dependency / effort estimate / acceptance scope の3観点で読み取り専用監査を開始。結果を受けて plan を修正する。
+
+## 2026/11/30/(utc+9)/04/31/58 [amane](agents/list/amane.md) Acceptance-scope audit 受領
+
+- 40.6% と ES2022 ~3990 / ES2023+ 709 の数値を根拠付き gate として使うことは不可。round2 は policy/corpus が異なり、source report 自身が like-for-like ではないと明記。
+- 修正方針: frozen ES2022 manifest、pass/total、skip cap、negative phase/error class、assert.throws expectedName、fixture/detach/realm の runner 帰属、Intl の ECMA-402 分離、Atomics の authoritative deviation 文書化。
