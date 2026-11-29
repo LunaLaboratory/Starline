@@ -3616,3 +3616,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-17 は worktree 専用 Zig cache (/mnt/e/starail-zig-cache-crash31-17) で4回目 full run を待機。
 - crash31-20 は system gcc の corrected re-test を slot で実行中。
 - 親の記録コマンドは引用符ミスで1回実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/13/34 [amane](agents/list/amane.md) crash31-06 combined verification キュー
+
+- crash31-06 は combined verification を commit c0040288 として作成済み。共有 cargo slot をまだ取得しておらず、build/test/Test262 results を待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

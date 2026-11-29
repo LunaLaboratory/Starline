@@ -790,3 +790,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/09/12: [amane](agents/list/amane.md)(v1) crash31-04 の Test262 delta +9 pass/-9 fail を記録。実 regression なし、targeted Rust test は slot 待ち。
 - 2026/11/30/(utc+9)/08/11/32: [amane](agents/list/amane.md)(v1) crash31-04 の targeted Rust test 再キューを記録。file-based log、cargo slot 待ち。
 - 2026/11/30/(utc+9)/08/12/46: [amane](agents/list/amane.md)(v1) cargo slot の共有 /tmp/bin/cc race を process 専用 directory で修正。crash31-03/17/20 の再キュー状況を記録。
+- 2026/11/30/(utc+9)/08/13/34: [amane](agents/list/amane.md)(v1) crash31-06 の combined verification commit c0040288 を記録。cargo slot 取得待ち。
