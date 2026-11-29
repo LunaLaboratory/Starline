@@ -1,4 +1,4 @@
-# kagetsu memory
+# sazanka memory
 
 ## 2026/11/30/(utc+9)/03/25/00 セッション開始
 

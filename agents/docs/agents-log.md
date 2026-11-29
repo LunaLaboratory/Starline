@@ -11462,3 +11462,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - commit `01c76b85` (branch async-await-remaining、起点 a3720572)。push なし。
 - 成果: thenable assimilation / executor 例外 / ネスト await / async 非 constructible / Promise species + this 対応。tests/async_await_remaining.rs 20 件 green。
 - 全スイート既知失敗 12 件は pristine a3720572 と同一 (回帰なし)。coordinator (amane) が統合する際は generator-async-conformance との重複に注意。
+
+## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
+
+- 本 branch は kagetsu を登録していたが既存担当と重複したため、sazanka へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。

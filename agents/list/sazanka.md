@@ -1,6 +1,6 @@
-# kagetsu
+# sazanka
 
-- 固有名: kagetsu (v1)
+- 固有名: sazanka (v1)
 - 担当: Starail runtime (dev/bang-runtime/) ES2022 async/await 残意味論の実装・テスト。
 - 作業領域: worktree `E:/starail/worktrees/async-await-remaining`、branch `async-await-remaining`、起点 `integration-round2` @ `a3720572`。
 - 他ブランチ (特に generator-async-conformance) には触れない。必要なら agents/docs/agents-log.md でのみ連絡。
