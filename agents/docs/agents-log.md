@@ -11321,3 +11321,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+## 2026/11/30/(utc+9)/02/10/00 [shiranui](agents/list/shiranui.md)
+
+- [shiranui](agents/list/shiranui.md)(v1): GC ephemeron / WeakRef / FinalizationRegistry 実装中。worktree `E:/starail/worktrees/gc-weakrefs`、branch `gc-weakrefs`、起点 `7cc1de63`。新規テスト 8 件 green、full suite 検証済み。詳細は `dev/bang-runtime/docs/gc-weakrefs.md`。

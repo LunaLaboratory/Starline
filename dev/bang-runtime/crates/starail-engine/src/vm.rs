@@ -1228,6 +1228,17 @@ enum Reaction {
     },
 }
 
+/// FinalizationRegistry の 1 登録。
+/// - `target`: 弱参照。回収されたら cleanup ジョブを積む。
+/// - `holdings`: target が生きている間だけ強参照 (ephemeron 相当)。
+/// - `token`: unregister 用の弱参照トークン。回収されたら None に落とす。
+#[derive(Clone)]
+struct FinalizationEntry {
+    target: u32,
+    holdings: Value,
+    token: Option<u32>,
+}
+
 #[derive(Clone)]
 struct PromiseState {
     status: PromiseStatus,
@@ -1426,6 +1437,16 @@ pub struct Vm<H: Host> {
     weakmap_data: HashMap<u32, HashMap<u32, Value>>,
     /// WeakSet (obj heap idx -> key obj heap idx 集合)。WeakMap 同様に弱参照。
     weakset_data: HashMap<u32, HashSet<u32>>,
+    /// WeakRef オブジェクト (obj heap idx) -> target の heap idx。
+    /// target は弱参照 (GC ルートに含めない)。target 回収後は None に落とす
+    /// (エントリ自体は WeakRef オブジェクトの識別子として残す)。
+    weakref_targets: HashMap<u32, Option<u32>>,
+    /// FinalizationRegistry オブジェクト (obj heap idx) -> 登録列。
+    /// target は弱参照、holdings は target 生存中のみ強参照 (ephemeron)。
+    finalization_regs: HashMap<u32, Vec<FinalizationEntry>>,
+    /// target が回収された登録の cleanup ジョブ (registry, holdings)。
+    /// GC 中に積まれ、マイクロタスク後にまとめて実行する。
+    finalization_jobs: VecDeque<(Value, Value)>,
     /// Intl インスタンス (obj heap idx) -> 解決済みオプション。
     intl_configs: HashMap<u32, IntlConfig>,
     /// Intl コンストラクタの prototype (instanceof / 継承用)。
@@ -1541,6 +1562,9 @@ impl<H: Host> Vm<H> {
             loading_modules: Vec::new(),
             weakmap_data: HashMap::new(),
             weakset_data: HashMap::new(),
+            weakref_targets: HashMap::new(),
+            finalization_regs: HashMap::new(),
+            finalization_jobs: VecDeque::new(),
             intl_configs: HashMap::new(),
             intl_nf_proto: None,
             intl_dtf_proto: None,
@@ -2440,6 +2464,32 @@ impl<H: Host> Vm<H> {
         ws_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakSetCtor));
         let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
         self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
+
+        // WeakRef / FinalizationRegistry: メソッドは get_member_recv の専用分岐が
+        // receiver 束縛済みの Value::Method として返す (WeakMap/WeakSet と同じ形)。
+        let mut wr_proto_fields = BTreeMap::new();
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            wr_proto_fields.insert("__proto__".to_string(), op);
+        }
+        let wr_proto = self.heap.alloc_obj(wr_proto_fields);
+        self.builtin_protos.insert("WeakRef", wr_proto.clone());
+        let mut wr_ctor_fields = BTreeMap::new();
+        wr_ctor_fields.insert("prototype".to_string(), wr_proto);
+        wr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakRefCtor));
+        let wr_ctor = self.heap.alloc_obj(wr_ctor_fields);
+        self.globals.borrow_mut().bindings.insert("WeakRef".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(wr_ctor), mutable: true });
+
+        let mut fr_proto_fields = BTreeMap::new();
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            fr_proto_fields.insert("__proto__".to_string(), op);
+        }
+        let fr_proto = self.heap.alloc_obj(fr_proto_fields);
+        self.builtin_protos.insert("FinalizationRegistry", fr_proto.clone());
+        let mut fr_ctor_fields = BTreeMap::new();
+        fr_ctor_fields.insert("prototype".to_string(), fr_proto);
+        fr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::FinalizationRegistryCtor));
+        let fr_ctor = self.heap.alloc_obj(fr_ctor_fields);
+        self.globals.borrow_mut().bindings.insert("FinalizationRegistry".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(fr_ctor), mutable: true });
         self.install_intl_builtins();
     }
 
@@ -3609,6 +3659,8 @@ impl<H: Host> Vm<H> {
         self.step_all(1)?;
         // Promise 反応 / async 再開をすべて処理する (マイクロタスク)。
         self.drain_microtasks()?;
+        // GC で回収された target の cleanup をマイクロタスク後に実行する。
+        self.drain_finalization_jobs()?;
         Ok(())
     }
 
@@ -3651,6 +3703,8 @@ impl<H: Host> Vm<H> {
         self.resume_generator(gid)?;
         self.step_all(1)?;
         self.drain_microtasks()?;
+        // GC で回収された target の cleanup をマイクロタスク後に実行する。
+        self.drain_finalization_jobs()?;
         Ok(())
     }
 
@@ -7870,6 +7924,22 @@ let name = match key {
                         return Ok(Value::Method(b, Box::new(obj.clone())));
                     }
                 }
+                if self.weakref_targets.contains_key(&heap_idx(obj)) {
+                    if name.as_str() == "deref" {
+                        return Ok(Value::Method(Builtin::WeakRefDeref, Box::new(obj.clone())));
+                    }
+                }
+                if self.finalization_regs.contains_key(&heap_idx(obj)) {
+                    let b = match name.as_str() {
+                        "register" => Some(Builtin::FinalizationRegister),
+                        "unregister" => Some(Builtin::FinalizationUnregister),
+                        "cleanupSome" => Some(Builtin::FinalizationCleanupSome),
+                        _ => None,
+                    };
+                    if let Some(b) = b {
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
+                    }
+                }
                 if let Some(v) = fields.get(&name) {
                     return Ok(v.clone());
                 }
@@ -9300,7 +9370,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
 
     /// `WeakMap(...)` / `new WeakMap(...)` / `WeakSet(...)` / `new WeakSet(...)`。
     /// 第 1 引数の iterable は未対応 (無視する)。生成した object を返す。
-    fn weak_collection_builtin(&mut self, b: Builtin, _args: &[Value]) -> Result<Option<Value>, String> {
+    fn weak_collection_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         match b {
             Builtin::WeakMapCtor | Builtin::WeakSetCtor => {
                 let is_map = b == Builtin::WeakMapCtor;
@@ -9322,8 +9392,78 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
                 Ok(Some(obj))
             }
+            // `new WeakRef(target)`: target は object のみ。弱参照として保持する。
+            Builtin::WeakRefCtor => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                if !matches!(target, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)) {
+                    self.throw_error("TypeError", "WeakRef target must be an object")?;
+                    return Ok(None);
+                }
+                let tidx = heap_idx(&target);
+                let mut fields = BTreeMap::new();
+                if let Some(proto) = self.builtin_protos.get("WeakRef").cloned() {
+                    fields.insert("__proto__".to_string(), proto);
+                }
+                let obj = self.heap.alloc_obj(fields);
+                if let Value::Obj(i) = obj {
+                    self.weakref_targets.insert(i, Some(tidx));
+                }
+                Ok(Some(obj))
+            }
+            // `new FinalizationRegistry(cleanup)`: cleanup は callable 必須。
+            Builtin::FinalizationRegistryCtor => {
+                let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                if !self.is_callable_value(&cb) {
+                    self.throw_error("TypeError", "FinalizationRegistry cleanup must be callable")?;
+                    return Ok(None);
+                }
+                let mut fields = BTreeMap::new();
+                if let Some(proto) = self.builtin_protos.get("FinalizationRegistry").cloned() {
+                    fields.insert("__proto__".to_string(), proto);
+                }
+                // cleanup は通常の object field に置く。registry が到達可能なら
+                // mark_value が自動的に callback も生かす。
+                fields.insert("__cleanup".to_string(), cb);
+                let obj = self.heap.alloc_obj(fields);
+                if let Value::Obj(i) = obj {
+                    self.finalization_regs.insert(i, Vec::new());
+                }
+                Ok(Some(obj))
+            }
             _ => Ok(None),
         }
+    }
+
+    /// target が回収された FinalizationRegistry 登録の cleanup を実行する。
+    /// GC 内では呼ばず、プログラム完了後 (マイクロタスク後) に呼ぶ。
+    fn drain_finalization_jobs(&mut self) -> Result<(), String> {
+        // cleanup が新しい登録や GC を呼んでも無限ループしないよう上限を設ける。
+        let mut budget = 10_000usize;
+        while budget > 0 {
+            budget -= 1;
+            let (registry, holdings) = match self.finalization_jobs.pop_front() {
+                Some(job) => job,
+                None => break,
+            };
+            let cb = self
+                .heap
+                .get_obj(&registry)
+                .and_then(|m| m.get("__cleanup").cloned())
+                .unwrap_or(Value::Undefined);
+            if self.is_callable_value(&cb) {
+                let _ = self.sync_call_value(cb, Value::Undefined, vec![holdings]);
+                // sync_call_value は例外を self.exception / last_uncaught に残す。
+                // cleanup の例外は呼出し元に伝播させず無視する (仕様の cleanup に近い)。
+                self.exception = None;
+                self.last_uncaught = None;
+            }
+        }
+        Ok(())
+    }
+
+    /// 明示的に cleanup キューを処理する (テスト / 埋込ホスト用)。
+    pub fn drain_finalization(&mut self) -> Result<(), String> {
+        self.drain_finalization_jobs()
     }
 
     /// Builtin 呼出の振り分け。Math/fs/process/assert はRust内で処理し、
@@ -12665,9 +12805,14 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 // (HTML の structured clone でも DataCloneError になる)。
                 if self.weakmap_data.contains_key(i)
                     || self.weakset_data.contains_key(i)
-                    || matches!(proto_name.as_deref(), Some("WeakMap") | Some("WeakSet"))
+                    || self.weakref_targets.contains_key(i)
+                    || self.finalization_regs.contains_key(i)
+                    || matches!(
+                        proto_name.as_deref(),
+                        Some("WeakMap") | Some("WeakSet") | Some("WeakRef") | Some("FinalizationRegistry")
+                    )
                 {
-                    return Err("WeakMap/WeakSet objects could not be cloned".into());
+                    return Err("weak reference objects could not be cloned".into());
                 }
                 // Error / RegExp / Map / Set 以外の組み込みプロトタイプを持つ
                 // インスタンスは素のオブジェクトへ変換されてしまうため、複製不可として拒む。
@@ -14184,6 +14329,54 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     _ => false,
                 };
                 Ok(Value::Bool(removed))
+            }
+            // ---- WeakRef / FinalizationRegistry ----
+            Builtin::WeakRefDeref => {
+                let owner = heap_idx(&recv);
+                Ok(self
+                    .weakref_targets
+                    .get(&owner)
+                    .copied()
+                    .flatten()
+                    .and_then(|t| if self.heap.is_live_idx(t) { self.heap.value_at_idx(t) } else { None })
+                    .unwrap_or(Value::Undefined))
+            }
+            Builtin::FinalizationRegister => {
+                let owner = heap_idx(&recv);
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                let tidx = match weak_key_idx(&target) {
+                    Some(i) => i,
+                    None => {
+                        self.throw_error("TypeError", "FinalizationRegistry target must be an object")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                let holdings = args.get(1).cloned().unwrap_or(Value::Undefined);
+                // unregister token も弱参照 (object のみ)。回収時に None に落とす。
+                let token = args.get(2).and_then(weak_key_idx);
+                if let Some(entries) = self.finalization_regs.get_mut(&owner) {
+                    entries.push(FinalizationEntry { target: tidx, holdings, token });
+                }
+                Ok(Value::Undefined)
+            }
+            Builtin::FinalizationUnregister => {
+                let owner = heap_idx(&recv);
+                let removed = match args.first().and_then(weak_key_idx) {
+                    Some(tok) => match self.finalization_regs.get_mut(&owner) {
+                        Some(entries) => {
+                            let before = entries.len();
+                            entries.retain(|e| e.token != Some(tok));
+                            before != entries.len()
+                        }
+                        None => false,
+                    },
+                    None => false,
+                };
+                Ok(Value::Bool(removed))
+            }
+            Builtin::FinalizationCleanupSome => {
+                self.drain_finalization_jobs()?;
+                Ok(Value::Undefined)
             }
             // `Error("msg")` / `new TypeError("msg")`。
             Builtin::ErrorCtor => {
@@ -17488,13 +17681,129 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for (_, items, _) in self.iter_store.values() {
             roots.extend(items.iter().cloned());
         }
-        // WeakMap の value はキー生存中に参照され得るため強く保持する。
-        // (疑似 ephemeron: キー自体はルートに加えず、弱参照のままにする)
-        for m in self.weakmap_data.values() {
-            roots.extend(m.values().cloned());
+        // ---- 追加ルート: VM 内部テーブルが保持する値 / 環境 ----
+        // 以前はこれらがルートに含まれず、side table 経由でしか参照されない値が
+        // 回収されていた (dangling idx → idx 再利用時の誤参照に繋がる)。
+        if let Some(e) = &self.exception {
+            roots.push(e.clone());
         }
+        roots.extend(self.caught_stack.iter().cloned());
+        if let Some(e) = &self.last_uncaught {
+            roots.push(e.clone());
+        }
+        for mt in &self.microtasks {
+            match mt {
+                Microtask::Then { handler, value, .. } => {
+                    if let Some(h) = handler { roots.push(h.clone()); }
+                    roots.push(value.clone());
+                }
+                Microtask::Resume { value, .. }
+                | Microtask::Bridge { value, .. }
+                | Microtask::Thenable { value, .. } => roots.push(value.clone()),
+                Microtask::Finally { callback, value, .. } => {
+                    roots.push(callback.clone());
+                    roots.push(value.clone());
+                }
+                Microtask::FinallyPropagate { original, value, .. } => {
+                    roots.push(original.clone());
+                    roots.push(value.clone());
+                }
+            }
+        }
+        for st in self.promises.values() {
+            match &st.status {
+                PromiseStatus::Fulfilled(v) | PromiseStatus::Rejected(v) => roots.push(v.clone()),
+                PromiseStatus::Pending => {}
+            }
+            roots.push(st.obj.clone());
+            for r in &st.reactions {
+                match r {
+                    Reaction::Then { on_fulfilled, on_rejected, .. } => {
+                        if let Some(f) = on_fulfilled { roots.push(f.clone()); }
+                        if let Some(f) = on_rejected { roots.push(f.clone()); }
+                    }
+                    Reaction::Finally { callback, .. } => roots.push(callback.clone()),
+                    Reaction::FinallyPropagate { original, .. } => roots.push(original.clone()),
+                    Reaction::Resume { .. } | Reaction::Bridge { .. } => {}
+                }
+            }
+        }
+        roots.extend(self.template_objects.values().cloned());
+        roots.extend(self.template_raw.values().cloned());
+        roots.extend(self.module_namespaces.values().cloned());
+        roots.extend(self.reg_exp_indices_groups.values().cloned());
+        roots.extend(self.func_super.values().cloned());
+        roots.extend(self.func_home.values().cloned());
+        roots.extend(self.func_props.values().flat_map(|m| m.values().cloned()));
+        roots.extend(
+            self.func_accessors.values().flat_map(|m| {
+                m.values().flat_map(|a| a.get.iter().chain(a.set.iter()).cloned())
+            }),
+        );
+        roots.extend(
+            self.func_instance_fields.values().flat_map(|l| l.iter().map(|(_, f)| f.clone())),
+        );
+        for elems in self.func_private_elements.values() {
+            roots.extend(elems.values().flat_map(|e| match e {
+                PrivateElement::Field(v) | PrivateElement::Method(v) => vec![v.clone()],
+                PrivateElement::Accessor { get, set } => {
+                    get.iter().chain(set.iter()).cloned().collect()
+                }
+            }));
+        }
+        for (_, h) in &self.finalization_jobs {
+            roots.push(h.clone());
+        }
+        // ES module の live binding が参照する環境もルート。
+        for exports in self.module_exports.values() {
+            for (env, _) in exports.values() {
+                crate::gc::mark_env(&mut self.heap, env);
+            }
+        }
+        // 通常ルートをマークする。WeakMap / FinalizationRegistry の value/holdings は
+        // ここでは意図的にマークしない (キー自体を生かしてしまうため)。
         for v in roots {
             self.heap.mark_value(&v);
+        }
+        // ephemeron 固定点: キー/target が到達可能になったエントリの value/holdings を
+        // マークし、それによって新たに到達可能になったキー/target があれば再度処理する。
+        // (value → key の循環があってもキーだけが生かされることはない)
+        loop {
+            let mut candidates: Vec<Value> = Vec::new();
+            for m in self.weakmap_data.values() {
+                for (k, v) in m {
+                    if self.heap.is_marked(*k) {
+                        candidates.push(v.clone());
+                    }
+                }
+            }
+            for entries in self.finalization_regs.values() {
+                for e in entries {
+                    // holdings は登録中は強参照 (cleanup へ渡すため)。
+                    // target は弱参照のままなので、holdings が target を指して
+                    // いなければ target は回収され、cleanup が走る。
+                    candidates.push(e.holdings.clone());
+                }
+            }
+            if candidates.is_empty() {
+                break;
+            }
+            let mut progress = false;
+            for v in candidates {
+                let fresh = match &v {
+                    Value::Str(i) | Value::Obj(i) | Value::Arr(i) | Value::Func(i) | Value::Proxy(i) => {
+                        !self.heap.is_marked(*i)
+                    }
+                    _ => false,
+                };
+                if fresh {
+                    progress = true;
+                }
+                self.heap.mark_value(&v);
+            }
+            if !progress {
+                break;
+            }
         }
         self.heap.sweep();
         // WeakMap / WeakSet のキーは弱参照。回収済みスロットのエントリと、
@@ -17522,6 +17831,105 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         for s in self.weakset_data.values_mut() {
             s.retain(|k| self.heap.is_live_idx(*k));
+        }
+        // WeakRef: owner が回収されたらエントリを捨てる。target が回収された
+        // 場合は None に落とす (WeakRef 自体は生き続け、deref() が undefined を返す)。
+        // idx は再利用されるため、生きている target idx を残すと誤参照になる。
+        let dead_refs: Vec<u32> = self
+            .weakref_targets
+            .keys()
+            .copied()
+            .filter(|i| !self.heap.is_live_idx(*i))
+            .collect();
+        for i in dead_refs {
+            self.weakref_targets.remove(&i);
+        }
+        for target in self.weakref_targets.values_mut() {
+            if target.map_or(false, |t| !self.heap.is_live_idx(t)) {
+                *target = None;
+            }
+        }
+        // FinalizationRegistry: registry 本体が死んだら登録を全部捨て、
+        // target が死んだ登録は cleanup ジョブへ移す。token も弱参照なので
+        // 回収済みなら落とす。
+        let dead_regs: Vec<u32> = self
+            .finalization_regs
+            .keys()
+            .copied()
+            .filter(|i| !self.heap.is_live_idx(*i))
+            .collect();
+        for i in dead_regs {
+            self.finalization_regs.remove(&i);
+        }
+        let mut jobs: Vec<(Value, Value)> = Vec::new();
+        for (rid, entries) in self.finalization_regs.iter_mut() {
+            let registry = match self.heap.value_at_idx(*rid) {
+                Some(v) => v,
+                None => continue,
+            };
+            entries.retain(|e| {
+                if self.heap.is_live_idx(e.target) {
+                    true
+                } else {
+                    jobs.push((registry.clone(), e.holdings.clone()));
+                    false
+                }
+            });
+            for e in entries.iter_mut() {
+                if e.token.map_or(false, |t| !self.heap.is_live_idx(t)) {
+                    e.token = None;
+                }
+            }
+        }
+        for job in jobs {
+            self.finalization_jobs.push_back(job);
+        }
+        // 完了済み generator が保持する FuncData / 環境 / 値を解放する。
+        // generators 自体は `__gen` id から参照されるため削除せず、中身だけ捨てる。
+        for st in self.generators.values_mut() {
+            if st.done {
+                st.body = GenBody::Items { items: Vec::new(), next: 0 };
+                st.args.clear();
+                st.stack_seg.clear();
+                st.this = Value::Undefined;
+                st.home = None;
+                st.frame = None;
+                st.pending_return = None;
+                st.pending_marker = None;
+                st.pending_throw = None;
+                st.sent = None;
+            }
+        }
+        // 回収済み idx をキーに持つ side table も捨てる (idx 再利用対策)。
+        let dead_aux_funcs: Vec<u32> = self
+            .fn_protos
+            .keys()
+            .chain(self.func_super.keys())
+            .chain(self.func_home.keys())
+            .chain(self.func_props.keys())
+            .chain(self.func_accessors.keys())
+            .chain(self.func_instance_fields.keys())
+            .chain(self.func_private_elements.keys())
+            .filter(|i| !self.heap.is_live_func(**i))
+            .copied()
+            .collect();
+        for i in dead_aux_funcs {
+            self.fn_protos.remove(&i);
+            self.func_super.remove(&i);
+            self.func_home.remove(&i);
+            self.func_props.remove(&i);
+            self.func_accessors.remove(&i);
+            self.func_instance_fields.remove(&i);
+            self.func_private_elements.remove(&i);
+        }
+        let dead_templates: Vec<u32> = self
+            .template_raw
+            .keys()
+            .filter(|i| !self.heap.is_live_idx(**i))
+            .copied()
+            .collect();
+        for i in dead_templates {
+            self.template_raw.remove(&i);
         }
         // 回収された instance / ctor の private 情報は捨てる。
         // (heap idx は再利用されるため、残すと別オブジェクトに brand が漏れる)
