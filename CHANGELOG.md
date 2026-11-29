@@ -767,3 +767,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/29/35: [amane](agents/list/amane.md)(v1) crash31-09 の run_file build 開始を記録。binary 完成後に targeted/Test262 を実行。
 - 2026/11/30/(utc+9)/07/30/05: [amane](agents/list/amane.md)(v1) crash31-19 の deferred version check 完了を記録 (cargo/rustc 1.100.0)。最終 focused 7/7、full lib 431/431 green。
 - 2026/11/30/(utc+9)/07/31/17: [amane](agents/list/amane.md)(v1) crash31-17 の tuple Builtin pattern 修正を記録 (04b49541)。2回目 full Cargo は slot で実行中。
+- 2026/11/30/(utc+9)/07/31/56: [amane](agents/list/amane.md)(v1) crash31-06 の build 待機と crash31-14 の gc_stress 17/17 を記録。crash31-14 は Date/unit 確認中。

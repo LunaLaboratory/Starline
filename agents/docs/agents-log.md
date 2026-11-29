@@ -3495,3 +3495,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-17 の初回 full run は DateMethod/DataViewMethod/TypedArrayMethod/TypedArrayCtor を unit pattern として生成した11件の E0532 で失敗。generator を (_) 出力へ修正し base source から再生成、報告・commit 04b49541。
 - 2回目 full cargo test --no-fail-fast は共有 cargo slot で実行中。結果後に最終集計予定。
+
+## 2026/11/30/(utc+9)/07/31/56 [amane](agents/list/amane.md) crash31-06 build 待機 / crash31-14 gc_stress 通過
+
+- crash31-06 は run_file rebuild が共有 cargo slot で待機中。build log は BUILD START のみで binary 未生成。新規 code 変更なし。
+- crash31-14 は gc_stress 17/17 green。新規 unit test と canonical Date suite を2回目の slot job で確認中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
