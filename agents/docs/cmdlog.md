@@ -1577,3 +1577,15 @@
 - [2026/11/30/(utc+9)/06/31/38] [amane](agents/list/amane.md) crash30-12 完了: Object prototype fallback 01b11b7d、focused 9/9、full 919 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/32/29] [amane](agents/list/amane.md) crash30-21 post-fix full Cargo: vm_property_split 8/9、Proxy invariant descriptor/delete が no のため失敗、baseline+v1 の6 targets failed -> 元 subagent に修正/再検証を指示予定
 - [2026/11/30/(utc+9)/06/33/59] [amane](agents/list/amane.md) crash30-13 完了: collection prototype exposure 5e29c619、focused 14/14、full crate は Date 8件のみ失敗と報告 -> 統合候補 (canonical 他失敗は統合時再確認)
+| 2026/11/30/(utc+9)/06/41/41 | crash31-15 | identity setup: write agents/list/crash31-15.md + agentslist.md registration | ok |
+| 2026/11/30/(utc+9)/07/01/00 | crash31-15 | write agents/list/crash31-15.md (identity) + agentslist.md registration | ok |
+| 2026/11/30/(utc+9)/07/02/00 | crash31-15 | tools memory crash31-15 write (dedicated memory) | ok |
+| 2026/11/30/(utc+9)/07/03/00 | crash31-15 | edit dev/bang-runtime/crates/starail-engine/src/vm.rs: add iter_get_method/iter_get_iterator/iter_next_result/iter_step/iter_close/iter_check_result helpers | ok |
+| 2026/11/30/(utc+9)/07/04/00 | crash31-15 | edit vm.rs: ForOfInit/ForOfClose/for_of_iter_next/destr_next_value/destr_collect_rest/make_destr_iter/close_destr_iter/AsyncForOfNext/AsyncForOfResult/make_iter_state use shared protocol helpers | ok |
+| 2026/11/30/(utc+9)/07/05/00 | crash31-15 | edit compiler.rs: empty array destructuring pattern now performs DestrArrayInit+DestrArrayEnd (GetIterator+IteratorClose) | ok |
+| 2026/11/30/(utc+9)/07/06/00 | crash31-15 | edit crates/starail-engine/tests/iterator_conformance.rs: add 6 ES2022 iterator protocol regression tests | ok |
+| 2026/11/30/(utc+9)/07/07/00 | crash31-15 | write dev/bang-runtime/docs/iterator-protocol-residual.md | ok |
+| 2026/11/30/(utc+9)/07/08/00 | crash31-15 | run cargo test --test iterator_conformance via crash30_cargo_slot.sh (queued on flock) | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | cargo test -j 1 --test iterator_conformance via crash30_cargo_slot.sh: 17 passed / 0 failed (33 warning は既存) | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | direct run of prebuilt test binaries (generator_async/array/symbol/promise_error/map_set): all green | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | append CHANGELOG.md + agents-log.md progress entry | ok |

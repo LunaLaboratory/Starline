@@ -3293,3 +3293,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+
+## 2026/11/30/(utc+9)/07/26/01 [crash31-15](agents/list/crash31-15.md) iterator protocol residual 完了
+- worktree crash31-15-iterator-protocol / branch crash31/15-iterator-protocol (base fa1d97c3) で実装。
+- vm.rs: iter_get_method / iter_get_iterator / iter_next_result / iter_step / iter_close / iter_check_result を追加し、ForOfInit / ForOfClose / for_of_iter_next / destr_next_value / destr_collect_rest / make_destr_iter / close_destr_iter / AsyncForOfNext / AsyncForOfResult / make_iter_state を接続。
+- compiler.rs: 空配列代入パターン `[ ]` が GetIterator + IteratorClose を実行するように修正 (next は呼ばない)。
+- 回帰6件追加。cargo test -j 1 --test iterator_conformance: 17 passed / 0 failed。関連 verified: generator_async 8/8、array 9/9、symbol 17/17、promise_error 10/10、map_set 9/9 (直接バイナリ実行)。full suite は既知の Date 8件のみ失敗 (base と同一)。push せず。
