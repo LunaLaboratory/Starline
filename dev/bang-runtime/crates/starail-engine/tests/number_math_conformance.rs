@@ -224,3 +224,124 @@ fn math_random_is_unit_interval() {
     );
     assert_eq!(out, vec!["true"]);
 }
+
+// ---- Test262 Number/Math regressions (crash31-12) ----
+
+#[test]
+fn to_precision_uses_significant_digits_and_thresholds() {
+    let out = run(
+        "console.log((123.45).toPrecision(3)); \
+         console.log((7).toPrecision(1)); \
+         console.log((7).toPrecision(2)); \
+         console.log((1e-7).toPrecision(2)); \
+         console.log((9.999).toPrecision(2)); \
+         console.log((0.0012345).toPrecision(2)); \
+         console.log((100).toPrecision(7)); \
+         console.log((1).toPrecision(undefined)); \
+         console.log(NaN.toPrecision(undefined));",
+    );
+    assert_eq!(
+        out,
+        vec!["123", "7", "7.0", "1.0e-7", "10", "0.0012", "100.0000", "1", "NaN"]
+    );
+}
+
+#[test]
+fn to_exponential_rounding_and_argument_validation() {
+    let out = run(
+        "console.log((25).toExponential(0)); \
+         console.log((123.456).toExponential(3)); \
+         console.log((0.9999).toExponential(2)); \
+         console.log((1.2345).toExponential()); \
+         console.log((123.456).toExponential(undefined)); \
+         console.log((1).toExponential(undefined)); \
+         console.log((function(){ try { (3).toExponential(-1); return 'no'; } catch (e) { return e.name; } })());",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "3e+1", "1.235e+2", "1.00e+0", "1.2345e+0", "1.23456e+2", "1e+0", "RangeError"
+        ]
+    );
+}
+
+#[test]
+fn math_round_edge_cases() {
+    let out = run(
+        "console.log(Object.is(Math.round(-0.5), -0)); \
+         console.log(Object.is(Math.round(-0.25), -0)); \
+         console.log(1 / Math.round(0.5 - Number.EPSILON / 4) === Infinity); \
+         console.log(Math.round(-1.5)); \
+         console.log(Math.round(2.5)); \
+         console.log(Math.round(9007199254740991) === 9007199254740991);",
+    );
+    assert_eq!(out, vec!["true", "true", "true", "-1", "3", "true"]);
+}
+
+#[test]
+fn string_to_number_rejects_signed_radix_prefixes() {
+    let out = run(
+        "console.log(Number.isNaN(Number('+0x10'))); \
+         console.log(Number.isNaN(Number('-0b10'))); \
+         console.log(Number('0x10') === 16); \
+         console.log(parseInt('+0x10') === 16);",
+    );
+    assert_eq!(out, vec!["true", "true", "true", "true"]);
+}
+
+#[test]
+fn min_value_subnormal_and_pow_unit_bases() {
+    let out = run(
+        "console.log(Number.MIN_VALUE === 5e-324); \
+         console.log(Number.MIN_VALUE / 2 === 0); \
+         console.log(Number.isNaN(Math.pow(-1, Infinity))); \
+         console.log(Number.isNaN(Math.pow(-1, -Infinity)));",
+    );
+    assert_eq!(out, vec!["true", "true", "true", "true"]);
+}
+
+#[test]
+fn number_prototype_is_number_object_and_builtin_descriptors() {
+    let out = run(
+        "console.log(Number.prototype.toFixed(2)); \
+         console.log((123).toString(16)); \
+         console.log(Math.abs.length === 1); \
+         console.log(Math.max.length === 2); \
+         console.log(Math.random.length === 0); \
+         console.log(Number.parseInt.length === 2); \
+         console.log(Object.getOwnPropertyDescriptor(Math.abs, 'name').value); \
+         console.log(Object.getOwnPropertyDescriptor(Math.PI, 'configurable'));",
+    );
+    assert_eq!(
+        out,
+        vec!["0.00", "7b", "true", "true", "true", "true", "abs", "undefined"]
+    );
+}
+
+#[test]
+fn global_numeric_helpers_are_available() {
+    let out = run(
+        "console.log(parseInt('42') === 42); \
+         console.log(parseFloat('3.5') === 3.5); \
+         console.log(isFinite('1') === true); \
+         console.log(isFinite('x') === false); \
+         console.log(isNaN('x') === true); \
+         console.log(isNaN(1) === false);",
+    );
+    assert_eq!(out, vec!["true"; 6]);
+}
+
+#[test]
+fn math_min_max_coerce_all_arguments() {
+    let out = run(
+        "let calls = 0; \
+         const obj = { valueOf: function() { calls++; return 5; } }; \
+         console.log(Math.min(NaN, obj)); \
+         console.log(calls); \
+         calls = 0; \
+         console.log(Math.max(NaN, obj)); \
+         console.log(calls);",
+    );
+    assert_eq!(out, vec!["NaN", "1", "NaN", "1"]);
+}
+

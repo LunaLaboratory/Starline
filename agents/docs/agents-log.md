@@ -14428,3 +14428,19 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - ES2022 Number/Math conformance 完了。-worktree `E:/starail/worktrees/number-math-conformance`、branch `number-math-conformance`、起点 `integration-round2` @ `a3720572`。
 - Math 全関数 + 定数、Number 定数/静的/prototype メソッド、ToNumber coercion、±0/NaN/Infinity、整数変換、ディスクリプタ公開、`new Number()` ラッパーを実装。新規 tests 13/13 green。
 - 全体回帰の失敗 (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) は起点 a3720572 でも同一で新規回帰なし (stash A/B で確認、他セッションの stash は未変更)。
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)
+
+- Session setup complete (identity, memory, agentslist, cmdlog). Worktree
+  `crash31-12-number-math-t262`, branch `crash31/12-number-math-t262`, base
+  `crash30/05-number-math` @ f2b807e5. All cargo via `crash30_cargo_slot.sh`,
+  unique target `/mnt/e/starail-target-crash31-12-number-math-t262`.
+- Test262 Number/Math baseline (corpus 4e4505c3): 398 pass / 214 fail / 55 skip.
+  Failure classes documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+- Implemented builtin name/length descriptors, non-configurable delete,
+  Number.prototype [[NumberData]], global numeric helpers, coercion/rounding/
+  formatting fixes, Number.MIN_VALUE, Math.pow/Math.round/Math.min/max edges.
+  Added 8 regressions in `tests/number_math_conformance.rs`.
+- Verification (cargo test + Test262 re-run) queued on the shared cargo slot;
+  will append the result when the slot returns.

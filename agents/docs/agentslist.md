@@ -361,3 +361,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 
 
 - [yayoi](agents/list/yayoi.md)(v1): Starail runtime ES2022 Number/Math builtins + coercion/descriptor conformance 担当 (subagent)。worktree `E:/starail/worktrees/number-math-conformance`、branch `number-math-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-12](agents/list/crash31-12.md) v1 new
+
+- [crash31-12](agents/list/crash31-12.md)(v1): ES2022 Number/Math Test262 conformance subagent; worktree `crash31-12-number-math-t262`; branch `crash31/12-number-math-t262`; base `crash30/05-number-math` @ f2b807e5; target `/mnt/e/starail-target-crash31-12-number-math-t262`; all cargo via `crash30_cargo_slot.sh`; no push.

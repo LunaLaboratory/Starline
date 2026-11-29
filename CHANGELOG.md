@@ -660,3 +660,21 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/number_math_conformance.rs` 新規追加 (13 tests、全 green)。全体回帰はベース既存の失敗のみ (date / gc_stress / object_reflect / test262_harness / typedarray)。
 - 2026/11/30/(utc+9)/05/20/36: [crash30-05](agents/list/crash30-05.md)(v1) number-math merge の対象テスト 13/13 green を記録。全体 cargo (--no-fail-fast) を slot 経由で実行中。
 - 2026/11/30/(utc+9)/05/25/17: [crash30-05](agents/list/crash30-05.md)(v1) number-math-conformance merge preview 完了。BigInt/Number ヘルパー併存を確認、4つの append-only ログ競合を両側保持で解消。対象 13/13 green、全体 923 passed / 13 failed (既存ベースラインと同一、新規失敗なし)。commit bea04c4f / 2a9ac5b6。
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)(v1) - Number/Math Test262
+
+- Add `dev/bang-runtime/scripts/test262-number-math.sh` and
+  `reports/test262-number-math.md` baseline: 398 pass / 214 fail / 55 skip on
+  `built-ins/Number` + `built-ins/Math` (corpus 4e4505c3).
+- `gc.rs`: add `GlobalIsFinite` / `GlobalIsNaN` builtins for the ES2022 global
+  numeric helpers; `name` / `operation` mappings updated.
+- `vm.rs`: synthesise own `name` / `length` descriptors for builtin functions
+  (`builtin_length` table), fix non-configurable `delete`, initialise
+  `Number.prototype.[[NumberData]]` to +0, bind global `parseInt` / `parseFloat`
+  / `isFinite` / `isNaN`, fix `Number.MIN_VALUE` (2^-1074), `Number("+0x..")`,
+  `Math.pow(±1, ±∞)`, `Math.round` edge cases, all-argument coercion in
+  `Math.min` / `Math.max`, and exact significant-digit rounding plus argument
+  validation in `toExponential` / `toPrecision`.
+- `tests/number_math_conformance.rs`: add 8 Test262-derived regression tests.
+- `reports/test262-number-math-classification.md`: baseline failure classes and
+  out-of-scope ES2023+/runner-gap classification.

@@ -125,6 +125,10 @@ pub enum Builtin {
     /// `process.on(event, listener)` (unhandledRejection / rejectionHandled)。
     ProcessOn,
     Eval,
+    /// Global isFinite(number): ToNumber して有限か判定する。
+    GlobalIsFinite,
+    /// Global isNaN(number): ToNumber して NaN か判定する。
+    GlobalIsNaN,
     /// generator の `.next()`。
     GeneratorNext,
     /// generator の `.return()`。
@@ -726,6 +730,7 @@ impl Builtin {
             Builtin::ProcessExit => "process",
             Builtin::GeneratorNext | Builtin::GeneratorReturn | Builtin::GeneratorThrow => "generator",
             Builtin::Eval => "eval",
+            Builtin::GlobalIsFinite | Builtin::GlobalIsNaN => "global",
             Builtin::AssertCall
             | Builtin::AssertSameValue
             | Builtin::AssertStrictEqual
@@ -946,6 +951,8 @@ impl Builtin {
             Builtin::GeneratorReturn => "return",
             Builtin::GeneratorThrow => "throw",
             Builtin::Eval => "eval",
+            Builtin::GlobalIsFinite => "isFinite",
+            Builtin::GlobalIsNaN => "isNaN",
             Builtin::AssertCall => "__call",
             Builtin::AssertSameValue => "sameValue",
             Builtin::AssertStrictEqual => "strictEqual",

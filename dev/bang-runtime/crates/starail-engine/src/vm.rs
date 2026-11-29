@@ -1161,6 +1161,60 @@ fn to_uint32(n: f64) -> u32 {
     to_int32(n) as u32
 }
 
+/// ES2022 `length` of Number / Math built-in functions. Builtin values have no
+/// own property storage, so `get_member` and getOwnPropertyDescriptor synthesise
+/// `name` / `length` from this table.
+fn builtin_length(b: Builtin) -> f64 {
+    match b {
+        Builtin::MathMin
+        | Builtin::MathMax
+        | Builtin::MathPow
+        | Builtin::MathAtan2
+        | Builtin::MathHypot
+        | Builtin::MathImul
+        | Builtin::NumberParseInt => 2.0,
+        Builtin::MathAbs
+        | Builtin::MathAcos
+        | Builtin::MathAcosh
+        | Builtin::MathAsin
+        | Builtin::MathAsinh
+        | Builtin::MathAtan
+        | Builtin::MathAtanh
+        | Builtin::MathCbrt
+        | Builtin::MathCeil
+        | Builtin::MathClz32
+        | Builtin::MathCos
+        | Builtin::MathCosh
+        | Builtin::MathExp
+        | Builtin::MathExpm1
+        | Builtin::MathFloor
+        | Builtin::MathFround
+        | Builtin::MathLog
+        | Builtin::MathLog1p
+        | Builtin::MathLog2
+        | Builtin::MathLog10
+        | Builtin::MathRound
+        | Builtin::MathSign
+        | Builtin::MathSin
+        | Builtin::MathSinh
+        | Builtin::MathSqrt
+        | Builtin::MathTan
+        | Builtin::MathTanh
+        | Builtin::MathTrunc
+        | Builtin::NumberIsFinite
+        | Builtin::NumberIsInteger
+        | Builtin::NumberIsNaN
+        | Builtin::NumberIsSafeInteger
+        | Builtin::NumberParseFloat
+        | Builtin::NumberToString
+        | Builtin::NumberToFixed
+        | Builtin::NumberToExponential
+        | Builtin::NumberToPrecision
+        | Builtin::NumberCtor => 1.0,
+        _ => 0.0,
+    }
+}
+
 /// StringNumericLiteral を f64 に変換する。不正な文字列は NaN。
 /// Number("0x10") === 16 / Number("Infinity") === Infinity を扱う。
 fn parse_js_numeric_string(s: &str) -> f64 {
@@ -1182,12 +1236,19 @@ fn parse_js_numeric_string(s: &str) -> f64 {
     if body.is_empty() {
         return f64::NAN;
     }
-    let (radix, digits) = if let Some(d) = body.strip_prefix("0x").or_else(|| body.strip_prefix("0X")) {
-        (16, d)
-    } else if let Some(d) = body.strip_prefix("0b").or_else(|| body.strip_prefix("0B")) {
-        (2, d)
-    } else if let Some(d) = body.strip_prefix("0o").or_else(|| body.strip_prefix("0O")) {
-        (8, d)
+    // StringNumericLiteral grammar: HexIntegerLiteral / BinaryIntegerLiteral /
+    // OctalIntegerLiteral have no sign production. Number("+0x10") is NaN.
+    let signed = neg || matches!(t.as_bytes().first(), Some(b'+'));
+    let (radix, digits) = if !signed {
+        if let Some(d) = body.strip_prefix("0x").or_else(|| body.strip_prefix("0X")) {
+            (16, d)
+        } else if let Some(d) = body.strip_prefix("0b").or_else(|| body.strip_prefix("0B")) {
+            (2, d)
+        } else if let Some(d) = body.strip_prefix("0o").or_else(|| body.strip_prefix("0O")) {
+            (8, d)
+        } else {
+            (10, body)
+        }
     } else {
         (10, body)
     };
@@ -1315,11 +1376,10 @@ fn js_pow(base: f64, exp: f64) -> f64 {
             f64::INFINITY
         };
     }
-    if base == 1.0 && exp.is_infinite() {
+    // Number::exponentiate: |base| == 1 and exponent is +/-Infinity -> NaN
+    // (this is why Math.pow(-1, Infinity) is NaN in ES2022, not 1).
+    if base.abs() == 1.0 && exp.is_infinite() {
         return f64::NAN;
-    }
-    if base == -1.0 && exp.is_infinite() {
-        return 1.0;
     }
     if base < 0.0 && exp.is_finite() && exp.fract() != 0.0 {
         return f64::NAN;
@@ -1378,6 +1438,65 @@ fn decimal_exponent(x: f64) -> i32 {
     s.split_once('e')
         .and_then(|(_, e)| e.parse::<i32>().ok())
         .unwrap_or(0)
+}
+
+/// Round |x| to `sig` significant decimal digits (half away from zero) using
+/// the exact binary value. Returns (digits, decimal exponent). This is the
+/// basis for ES2022 Number::toExponential / toPrecision, mirroring the exact
+/// rounding that `fixed_digits` applies to toFixed.
+fn significant_digits(x: f64, sig: usize) -> (String, i32) {
+    if x == 0.0 {
+        return ("0".repeat(sig), 0);
+    }
+    let exact = format!("{:.1074}", x.abs());
+    let dot = exact.find('.').unwrap_or(exact.len());
+    let all: Vec<u8> = exact.bytes().filter(|&c| c != b'.').collect();
+    let first = all.iter().position(|&c| c != b'0').unwrap_or(0);
+    let mut e = dot as i32 - 1 - first as i32;
+    let mut kept = all[first..(first + sig).min(all.len())].to_vec();
+    while kept.len() < sig {
+        kept.push(b'0');
+    }
+    if all.get(first + sig).copied().unwrap_or(b'0') >= b'5' {
+        let mut carry = true;
+        for d in kept.iter_mut().rev() {
+            if carry {
+                if *d == b'9' {
+                    *d = b'0';
+                } else {
+                    *d += 1;
+                    carry = false;
+                }
+            }
+        }
+        if carry {
+            kept.insert(0, b'1');
+        }
+    }
+    if kept.len() > sig {
+        kept.truncate(sig);
+        e += 1;
+    }
+    (String::from_utf8(kept).unwrap(), e)
+}
+
+/// Build an exponential-format string from significant digits and exponent.
+fn exponential_string(sign: &str, digits: &str, e: i32) -> String {
+    let mut it = digits.chars();
+    let first = it.next().unwrap_or('0');
+    let rest: String = it.collect();
+    if rest.is_empty() {
+        format!("{}{}e{}{}", sign, first, if e >= 0 { "+" } else { "-" }, e.abs())
+    } else {
+        format!(
+            "{}{}.{}e{}{}",
+            sign,
+            first,
+            rest,
+            if e >= 0 { "+" } else { "-" },
+            e.abs()
+        )
+    }
 }
 
 /// radix 進表記 (2..=36) の文字列。整数部は正確に、小数部は最大64桁。
@@ -2318,6 +2437,24 @@ impl<H: Host> Vm<H> {
             .borrow_mut()
             .bindings.insert("eval".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::Eval)), mutable: true });
 
+        // ES2022 global numeric helpers. Number.parseInt / Number.parseFloat are
+        // the same functions as their global counterparts.
+        for (name, b) in [
+            ("parseInt", Builtin::NumberParseInt),
+            ("parseFloat", Builtin::NumberParseFloat),
+            ("isFinite", Builtin::GlobalIsFinite),
+            ("isNaN", Builtin::GlobalIsNaN),
+        ] {
+            self.globals.borrow_mut().bindings.insert(
+                name.to_string(),
+                Binding {
+                    kind: BindingKind::Var,
+                    state: BindingState::Initialized(Value::Builtin(b)),
+                    mutable: true,
+                },
+            );
+        }
+
         // fs: 同一プロセス内の std::fs で実装する (Host ABI 経由の最小形)。
         // 将来 Go Host / IPC へ差し替える際は Host trait の呼び先だけを変える。
         let mut fs = BTreeMap::new();
@@ -3016,6 +3153,21 @@ impl<H: Host> Vm<H> {
                 self.set_proto_field(&proto, p);
             }
             self.builtin_protos.insert(name, proto.clone());
+            if name == "Number" {
+                // Number.prototype is itself a Number object with [[NumberData]] +0.
+                // ES2022 thisNumberValue unwraps it, so `Number.prototype.toFixed(2)`
+                // must produce "0.00" instead of throwing a receiver TypeError.
+                if let Value::Obj(i) = &proto {
+                    if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                        cell.insert("__number".to_string(), Value::Number(0.0));
+                    }
+                }
+                self.set_prop_flags(
+                    &proto,
+                    &Value::StrHost("__number".to_string()),
+                    DataFlags { writable: false, enumerable: false, configurable: false },
+                );
+            }
             if name == "String" {
                 self.expose_proto_methods(
                     &proto,
@@ -3098,7 +3250,9 @@ impl<H: Host> Vm<H> {
             ];
             let constants: [(&str, f64); 7] = [
                 ("MAX_VALUE", f64::MAX),
-                ("MIN_VALUE", f64::MIN_POSITIVE),
+                // ES2022 Number.MIN_VALUE is the smallest positive *subnormal*
+                // value (2^-1074 = 5e-324), not f64::MIN_POSITIVE (2^-1022).
+                ("MIN_VALUE", f64::from_bits(1)),
                 ("MAX_SAFE_INTEGER", 9007199254740991.0),
                 ("MIN_SAFE_INTEGER", -9007199254740991.0),
                 ("NaN", f64::NAN),
@@ -9787,7 +9941,7 @@ let name = match key {
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
                 "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
+                "length" => Ok(Value::Number(builtin_length(b))),
                 "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
                 _ => Ok(Value::Undefined),
             },
@@ -11345,6 +11499,20 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 return Ok(false);
             }
             self.stack.push(v);
+            return Ok(true);
+        }
+        if matches!(b, Builtin::GlobalIsFinite | Builtin::GlobalIsNaN) {
+            // Global isFinite / isNaN coerce via ToNumber (unlike Number.isFinite / isNaN).
+            let n = match args.first() {
+                Some(v) => self.to_number_full(v)?,
+                None => f64::NAN,
+            };
+            let out = if matches!(b, Builtin::GlobalIsFinite) {
+                Value::Bool(n.is_finite())
+            } else {
+                Value::Bool(n.is_nan())
+            };
+            self.stack.push(out);
             return Ok(true);
         }
         if let Some(v) = self.date_builtin(b, &args)? {
@@ -15676,6 +15844,26 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
+                // Builtin function objects expose synthetic own `name` / `length`
+                // data properties with { writable: false, enumerable: false,
+                // configurable: true } (ES2022 18.2).
+                if let Value::Builtin(b) = target {
+                    let key_str = self.to_js_string(key)?;
+                    let value = match key_str.as_str() {
+                        "name" => Some(Value::StrHost(b.operation().to_string())),
+                        "length" => Some(Value::Number(builtin_length(b))),
+                        _ => None,
+                    };
+                    if let Some(value) = value {
+                        let mut m = std::collections::BTreeMap::new();
+                        m.insert("value".to_string(), value);
+                        m.insert("writable".to_string(), Value::Bool(false));
+                        m.insert("enumerable".to_string(), Value::Bool(false));
+                        m.insert("configurable".to_string(), Value::Bool(true));
+                        return Ok(Some(self.heap.alloc_obj(m)));
+                    }
+                    return Ok(Some(Value::Undefined));
+                }
                 let is_ta_storage = matches!(target, Value::Obj(_))
                     && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
                 if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
@@ -15908,24 +16096,34 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::MathAbs => n!(0).abs(),
             Builtin::MathFloor => n!(0).floor(),
             Builtin::MathCeil => n!(0).ceil(),
-            // ES2022 の round は「0 方向への .5 丸め」: Math.round(-0.5) = -0。
+            // ES2022 Math.round: floor(x + 0.5), except that [-0.5, -0) maps to -0.
+            // The naive floor(x+0.5) is wrong for x in [0.5-EPSILON/4, 0.5)
+            // (x+0.5 rounds to 1) and for large integer-valued doubles (+0.5 is lost).
             Builtin::MathRound => {
                 let x = n!(0);
                 if x.is_nan() || x.is_infinite() || x == 0.0 {
                     x
                 } else if x < 0.0 && x >= -0.5 {
                     -0.0
+                } else if x > 0.0 && x < 0.5 {
+                    0.0
+                } else if x.fract() == 0.0 {
+                    x
                 } else {
                     (x + 0.5).floor()
                 }
             }
             Builtin::MathSqrt => n!(0).sqrt(),
             Builtin::MathMin => {
+                // Every argument is coerced (and its abrupt completion observed)
+                // before a NaN result is returned.
                 let mut m = f64::INFINITY;
+                let mut saw_nan = false;
                 for a in args {
                     let x = self.to_number_full(a)?;
                     if x.is_nan() {
-                        return Ok(Some(Value::Number(f64::NAN)));
+                        saw_nan = true;
+                        continue;
                     }
                     if x < m
                         || (x == 0.0
@@ -15936,14 +16134,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         m = x;
                     }
                 }
-                m
+                if saw_nan { f64::NAN } else { m }
             }
             Builtin::MathMax => {
                 let mut m = f64::NEG_INFINITY;
+                let mut saw_nan = false;
                 for a in args {
                     let x = self.to_number_full(a)?;
                     if x.is_nan() {
-                        return Ok(Some(Value::Number(f64::NAN)));
+                        saw_nan = true;
+                        continue;
                     }
                     if x > m
                         || (x == 0.0
@@ -15954,7 +16154,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         m = x;
                     }
                 }
-                m
+                if saw_nan { f64::NAN } else { m }
             }
             Builtin::MathPow => js_pow(n!(0), n!(1)),
             Builtin::MathAcos => n!(0).acos(),
@@ -17266,87 +17466,81 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::NumberToExponential => {
                 let n = number_this!(&recv);
-                if !n.is_finite() {
-                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
-                }
-                let d = match args.first() {
-                    None => None,
-                    Some(v) => {
-                        let f = self.to_number_full(v)?;
-                        if f.is_nan() {
-                            Some(0usize)
-                        } else if f.is_infinite() {
-                            self.throw_error("RangeError", "toExponential() digits out of range")?;
-                            return Ok(Value::Undefined);
-                        } else {
-                            Some(f.trunc() as usize)
-                        }
-                    }
+                // ToInteger(fractionDigits) is observed even when x is not finite.
+                let raw = match args.first() {
+                    None | Some(Value::Undefined) => None,
+                    Some(v) => Some(self.to_number_full(v)?),
                 };
-                if let Some(d) = d {
-                    if d > 100 {
+                let d = match raw {
+                    None => None,
+                    Some(f) if f.is_nan() => Some(0usize),
+                    Some(f) if !f.is_finite() || f < 0.0 || f > 100.0 => {
                         self.throw_error("RangeError", "toExponential() digits out of range")?;
                         return Ok(Value::Undefined);
                     }
-                }
-                let s = match d {
-                    Some(d) => format!("{:.*e}", d, n.abs()),
-                    None => format!("{:e}", n.abs()),
+                    Some(f) => Some(f.trunc() as usize),
                 };
-                let (mant, exp) = s.split_once('e').unwrap_or((&s, "0"));
-                let exp: i32 = exp.parse().unwrap_or(0);
-                let sign = if n < 0.0 { "-" } else { "" };
-                Ok(Value::StrHost(format!(
-                    "{}{}e{}{}",
-                    sign,
-                    mant,
-                    if exp >= 0 { "+" } else { "-" },
-                    exp.abs()
-                )))
-            }
-            Builtin::NumberToPrecision => {
-                let n = number_this!(&recv);
                 if !n.is_finite() {
                     return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
                 }
-                let p = match args.first() {
-                    None => return Ok(Value::StrHost(crate::gc::number_to_js_string(n))),
-                    Some(v) => {
-                        let f = self.to_number_full(v)?;
-                        if f.is_nan() {
-                            0
-                        } else if f.is_infinite() {
-                            self.throw_error("RangeError", "toPrecision() precision out of range")?;
-                            return Ok(Value::Undefined);
-                        } else {
-                            f.trunc() as i64
-                        }
+                let sign = if n < 0.0 { "-" } else { "" };
+                match d {
+                    Some(d) => {
+                        let (digits, e) = significant_digits(n, d + 1);
+                        Ok(Value::StrHost(exponential_string(sign, &digits, e)))
                     }
-                };
+                    None => {
+                        let s = format!("{:e}", n.abs());
+                        let (mant, exp) = s.split_once('e').unwrap_or((&s, "0"));
+                        let exp: i32 = exp.parse().unwrap_or(0);
+                        Ok(Value::StrHost(format!(
+                            "{}{}e{}{}",
+                            sign,
+                            mant,
+                            if exp >= 0 { "+" } else { "-" },
+                            exp.abs()
+                        )))
+                    }
+                }
+            }
+            Builtin::NumberToPrecision => {
+                let n = number_this!(&recv);
+                if args.first().is_none() || matches!(args.first(), Some(Value::Undefined)) {
+                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
+                }
+                let f = self.to_number_full(&args[0])?;
+                // NaN precision becomes 0 and triggers RangeError after the
+                // NaN-this check, per ES2022 Number::toPrecision.
+                let p = if f.is_nan() { 0 } else { f.trunc() as i64 };
                 if !(1..=100).contains(&p) {
                     self.throw_error("RangeError", "toPrecision() precision out of range")?;
                     return Ok(Value::Undefined);
                 }
-                let e = decimal_exponent(n) as i64;
-                if p <= e + 1 {
-                    let s = format!("{:.*e}", (p - 1) as usize, n.abs());
-                    let (mant, exp) = s.split_once('e').unwrap_or((&s, "0"));
-                    let exp: i32 = exp.parse().unwrap_or(0);
-                    let sign = if n < 0.0 { "-" } else { "" };
-                    Ok(Value::StrHost(format!(
-                        "{}{}e{}{}",
-                        sign,
-                        mant,
-                        if exp >= 0 { "+" } else { "-" },
-                        exp.abs()
-                    )))
-                } else {
-                    let body = fixed_digits(n, (p - e - 1) as usize);
-                    if n < 0.0 {
-                        Ok(Value::StrHost(format!("-{body}")))
+                if !n.is_finite() {
+                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
+                }
+                let sign = if n < 0.0 { "-" } else { "" };
+                let (digits, e) = significant_digits(n, p as usize);
+                // ES2022 step: use exponential form when e < -6 or e >= p.
+                if e < -6 || e >= p {
+                    Ok(Value::StrHost(exponential_string(sign, &digits, e)))
+                } else if e >= 0 {
+                    let (ei, ef) = (e as usize, p as usize);
+                    let int_part = &digits[..ei + 1];
+                    let frac_part = &digits[ei + 1..];
+                    let body = if ef > ei + 1 {
+                        format!("{}.{}{}", int_part, frac_part, "0".repeat(ef - ei - 1))
                     } else {
-                        Ok(Value::StrHost(body))
-                    }
+                        int_part.to_string()
+                    };
+                    Ok(Value::StrHost(format!("{sign}{body}")))
+                } else {
+                    let body = format!(
+                        "0.{}{}",
+                        "0".repeat((-e - 1) as usize),
+                        digits
+                    );
+                    Ok(Value::StrHost(format!("{sign}{body}")))
                 }
             }
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
@@ -20238,7 +20432,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // data property
                 let exists = self.heap.get_obj(obj).map(|m| m.contains_key(&name)).unwrap_or(false);
                 if exists {
-                    if self.nonconfigurable_props.contains(&(*i, name.clone())) {
+                    // Non-configurable properties cannot be deleted (ES2022 10.1.10).
+                    // Use the authoritative stored flags, not only the auxiliary set.
+                    if self
+                        .stored_flags(obj, key)
+                        .map(|f| !f.configurable)
+                        .unwrap_or(false)
+                        || self.nonconfigurable_props.contains(&(*i, name.clone()))
+                    {
                         if strict {
                             return Err("TypeError: Cannot delete property".into());
                         }
