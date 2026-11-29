@@ -1422,3 +1422,4 @@
 2026/11/30/(utc+9)/03:24:00 kotonoha git commit -> 0714ede5 (generator-async-conformance, 9 files) OK
 - [2026/11/30/(utc+9)/03:20:00] [amane](agents/list/amane.md) git merge --no-ff generator-async-conformance -> vm.rs/compiler.rs 自動マージ、共有ログのみ CONFLICT
 - [2026/11/30/(utc+9)/03:20:30] [amane](agents/list/amane.md) Generator async 統合ログを両側保持で解消 -> OK
+- [2026/11/30/(utc+9)/03:22:00] [amane](agents/list/amane.md) MISSTEP 報告: strict-eval-with が既存 mizuho と同名登録・profile/memory 上書き -> 作業停止、agents-log に記録

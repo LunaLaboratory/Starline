@@ -22855,3 +22855,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03:20:30 [amane](agents/list/amane.md) Generator async 統合
 
 - generator-async-conformance を統合。yield* 委譲、ForeignIter、async generator Promise プロトコルを既存 Symbol/Iterator 実装と自動マージ。共有ログは両側保持。
+
+## 2026/11/30/(utc+9)/03:22:00 [amane](agents/list/amane.md) MISSTEP 報告
+
+- strict-eval-with ブランチが、既存の Test262 hotfix 担当 mizuho(v1) と同名で agents/list/mizuho.md と .agents/memory/mizuho.md を上書きしていた。既存担当の profile/memory は integration-round2 に保持されている。
+- strict/eval/with のソース統合はまだ行っていない。Generator async の統合後テストは実行中で、ソースは 5b520dae にコミット済み。
+- 規則10に従い、ここで作業を停止する。再開指示後に strict 側を別名で登録し直してからマージする。
