@@ -3557,3 +3557,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/47/26 [amane](agents/list/amane.md) crash31-08 corrected build 待機
 
 - crash31-08 の修正後 build は共有 cargo slot で待機中。結果は自動通知される。
+
+## 2026/11/30/(utc+9)/07/50/15 [amane](agents/list/amane.md) crash31-13 full retry / crash31-20 gcc workaround
+
+- crash31-13 は Date 修正 commit 044d44ee を作成し、full suite retry を実行中。shared Zig cache の linker error に備え isolated cache fallback も準備済み。
+- crash31-20 は WSL $HOME が read-only になり shared Zig cc wrapper が link 時に失敗する環境問題を報告。system gcc を PATH に置く workaround で同じ cargo slot に再キューイング済み。manifest generation は成功 build/test 後。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

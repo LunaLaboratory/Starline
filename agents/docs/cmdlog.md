@@ -1669,3 +1669,6 @@
 - [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) crash31-05 interim: verification は cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/47/26] [amane](agents/list/amane.md) crash31-08 interim: 修正後 build は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/07/50/15] [amane](agents/list/amane.md) crash31-13 interim: Date 修正 044d44ee、full suite retry 実行中 -> OK
+- [2026/11/30/(utc+9)/07/50/15] [amane](agents/list/amane.md) crash31-20 interim: WSL HOME read-only による Zig wrapper link 失敗、system gcc workaround で slot 再キュー -> OK
+- [2026/11/30/(utc+9)/07/50/15] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
