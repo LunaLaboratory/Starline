@@ -2950,3 +2950,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 機械的分割ではなく domain 別の深い module を推奨。gc.rs は Builtin metadata と Heap を分離、vm.rs は property/object/array/string-regexp/numeric/collections/promise/generator/typedarray/date-intl/modules/json へ分割する構成を記載。
 - 30体なら分割込み35-60営業日。6体なら全面分割は達成を遅らせるため非推奨。公開 interface 不変、full cargo 0 failed、既存 Test262 回帰なしを完了条件とする。
+
+## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
+
+- 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
