@@ -11446,3 +11446,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+
+## 2026/11/30/(utc)/03/45/00 [kotori](agents/list/kotori.md)(v1) ES2022 class private elements
+
+- worktree `E:/starail/worktrees/class-private-elements` / branch `class-private-elements` / base `integration-round2` @ `a3720572`。低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / cargo -j 1 / 専用 target) で実施。`strict-eval-with` は未変更、push なし、他 worktree 未接触。
+- 起点には instance/static private field・method・accessor、brand 検査 (`#x in obj`)、private-in、重複/delete/宣言外の前方エラー、継承と super 後の初期化が既に存在。本次は欠落していた 2 点を修正:
+  - `vm.rs`: public/private field を別々に初期化していたため `#v = 7; f = this.#v;` が TypeError になっていた。`InstanceFieldInit` で宣言順の単一リストに統合し、public/private をソース順に評価 (private method/accessor の brand は従来どおり先付け)。
+  - `compiler.rs`: strict なメソッド内の入れ子 class が private name 保持変数 (`%pnN$#x`) を `DeclareVar` せず ReferenceError になっていた。class 評価時に `DeclareVar` を追加。
+- 検証: `tests/class_private_elements.rs` 20 tests green。full `cargo test -j 1 --no-fail-fast` の失敗 (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) は起点 a3720572 でも同一 (stash で確認) で、新規回帰なし。
+- 残件 (本次スコープ外): field initializer 内で投げられた例外が catch で Error ではなく instance になる一般問題、`['a'] in obj` の配列リテラルキーが未対応。`docs/class-private-elements.md` に記録。
