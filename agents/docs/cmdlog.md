@@ -1461,3 +1461,10 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/05/01/45] [crash30-16](agents/list/crash30-16.md) session setup: register identity, create self-intro, prepare dedicated memory -> OK
+- [2026/11/30/(utc+9)/05/13/05] [crash30-16](agents/list/crash30-16.md) wsl slot cargo test --test zz_crash30_16_probe -- --nocapture -> running (first build, background)
+- [2026/11/30/(utc+9)/05/18/38] [crash30-16](agents/list/crash30-16.md) edit gc.rs Builtin::arity -> OK (self-caught placeholder variant typo in first draft, corrected to ArrSplice/ArrCopyWithin before any build)
+- [2026/11/30/(utc+9)/05/21/04] [crash30-16](agents/list/crash30-16.md) probe test failed to compile (borrow lifetime in probe only); replaced with tests/string_utf16_residual.rs -> OK
+- [2026/11/30/(utc+9)/05/32/27] [crash30-16](agents/list/crash30-16.md) wsl slot cargo test -j 1 --test string_utf16_residual -- --nocapture -> queued (build slot contention; first build had warmed cache)
+- [2026/11/30/(utc+9)/05/59/48] [crash30-16](agents/list/crash30-16.md) first focused run: 6/8 pass; fixed Object.getOwnPropertyDescriptor Builtin/Method routing + test constant 0xDAAA=55978; re-run queued
+- [2026/11/30/(utc+9)/06/17/29] [crash30-16](agents/list/crash30-16.md) wsl slot full cargo test -j 1 --no-fail-fast -> 5 targets failed, exactly baseline 13 failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1); focused 8/8 green, no new regressions

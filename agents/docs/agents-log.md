@@ -2954,3 +2954,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/05/59/57 [crash30-16](agents/list/crash30-16.md) string-utf16 residual: implementation done, verification in progress
+
+- [crash30-16](agents/list/crash30-16.md)(v1): codePointAt/charAt/charCodeAt receiver ToString + ToIntegerOrInfinity coercion (Symbol/BigInt TypeError, arrays/objects ToPrimitive), lone-surrogate paths preserved; Builtin::arity() + name/length own descriptors for Value::Builtin/Value::Method (incl. bound methods); Object.getOwnPropertyDescriptor now routes Builtin/Method through builtin_own_data. New tests/string_utf16_residual.rs (8 tests). First run 6/8 (test constant 0xDAAA miscalc + descriptor routing bug, both fixed). Re-running under cargo slot. ES2024 isWellFormed/toWellFormed untouched. No push.

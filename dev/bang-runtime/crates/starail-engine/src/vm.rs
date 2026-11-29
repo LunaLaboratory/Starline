@@ -7052,6 +7052,13 @@ impl<H: Host> Vm<H> {
                 }
                 _ => None,
             },
+            // 組込み関数値 (prototype から取り出したメソッド / 静的メソッド / bound method)。
+            // ES2022 の name / length は {writable: false, enumerable: false, configurable: true}。
+            Value::Builtin(b) | Value::Method(b, _) => match k.as_str() {
+                "length" => Some((Value::Number(b.arity() as f64), false, false, true)),
+                "name" => Some((Value::StrHost(b.operation().to_string()), false, false, true)),
+                _ => None,
+            },
             Value::Arr(_) => {
                 if k == "length" {
                     Some((
@@ -8538,6 +8545,10 @@ impl<H: Host> Vm<H> {
                 keys.push(Value::StrHost("length".into()));
                 keys
             }
+            // 組込み関数値の own keys は length / name (共に非列挙)。
+            Value::Builtin(_) | Value::Method(_, _) => {
+                vec![Value::StrHost("length".into()), Value::StrHost("name".into())]
+            }
             _ => Vec::new(),
         }
     }
@@ -9395,15 +9406,16 @@ let name = match key {
                     Ok(Value::Undefined)
                 }
             }
-            // プロトタイプから取り出した組込み関数 (`Array.prototype.map` 等) の
-            // プロパティアクセス。Function.prototype 由来の call/apply/bind を
-            // 提供し、未知の名前は例外ではなく undefined を返す。
-            Value::Builtin(b) => match name.as_str() {
+            // プロトタイプから取り出した組込み関数 (`Array.prototype.map` 等) と
+            // インスタンスから取り出した束縛メソッド (`"".charAt` 等) のプロパティアクセス。
+            // Function.prototype 由来の call/apply/bind と name/length を提供し、
+            // 未知の名前は例外ではなく undefined を返す。
+            Value::Builtin(b) | Value::Method(b, _) => match name.as_str() {
                 "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
                 "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
+                "length" => Ok(Value::Number(b.arity() as f64)),
                 "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
                 _ => Ok(Value::Undefined),
             },
@@ -10194,6 +10206,36 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => Ok("function".into()),
             Value::Symbol(_) => Err("Symbol は暗黙的に文字列化できません".into()),
             Value::PrivateName(_) => Err("private name は文字列化できません".into()),
+        }
+    }
+
+    /// String.prototype 系メソッドの receiver を ToString して UTF-16 コードユニット列にする。
+    /// RequireObjectCoercible (null/undefined) と ToString(Symbol) は TypeError。
+    /// オブジェクトは `to_primitive(..., "string")` を通すため独自 toString も尊重する。
+    fn string_recv_units(&mut self, recv: &Value) -> Result<Vec<u16>, String> {
+        match recv {
+            Value::Null | Value::Undefined | Value::Hole => {
+                self.throw_error(
+                    "TypeError",
+                    "String.prototype method called on null or undefined",
+                )?;
+                Ok(Vec::new())
+            }
+            Value::Symbol(_) => {
+                self.throw_error("TypeError", "Cannot convert a Symbol value to a string")?;
+                Ok(Vec::new())
+            }
+            _ => {
+                let prim = self.to_primitive(recv.clone(), "string")?;
+                if self.exception.is_some() {
+                    return Ok(Vec::new());
+                }
+                if matches!(prim, Value::Symbol(_)) {
+                    self.throw_error("TypeError", "Cannot convert a Symbol value to a string")?;
+                    return Ok(Vec::new());
+                }
+                self.to_js_string_units(&prim)
+            }
         }
     }
 
@@ -15145,7 +15187,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::StringFromCharCode => {
                 let mut units = Vec::with_capacity(args.len());
                 for v in args {
-                    let n = self.to_number(v)?;
+                    let n = self.js_to_number(v)?;
                     let u = if n.is_finite() {
                         (n.trunc() as i128).rem_euclid(65_536) as u16
                     } else {
@@ -15158,7 +15200,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::StringFromCodePoint => {
                 let mut units = Vec::new();
                 for v in args {
-                    let n = self.to_number(v)?;
+                    let n = self.js_to_number(v)?;
                     let cp = if n.is_nan() {
                         0i64
                     } else if n.is_infinite() || n > 0x10FFFF as f64 {
@@ -15269,7 +15311,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let is_ta_storage = matches!(target, Value::Obj(_))
                     && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
-                if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
+                if matches!(
+                    target,
+                    Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) | Value::Arr(_)
+                ) || is_ta_storage
+                {
                     return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
@@ -16800,12 +16846,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrCharAt => {
                 // STR-1: UTF-16 コードユニットを1つ返す (範囲外は空文字列、引数は ToIntegerOrInfinity、省略/NaN→0)。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let i = match args.first() {
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                     None => 0i64,
                 };
                 let unit = if i < 0 { None } else { s.get(i as usize).copied() };
@@ -16824,12 +16867,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrCharCodeAt => {
                 // STR-1: UTF-16 コードユニット値 (0-65535)、範囲外は NaN。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let i = match args.first() {
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                     None => 0i64,
                 };
                 let unit = if i < 0 { None } else { s.get(i as usize).copied() };
@@ -16840,13 +16880,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::StrCodePointAt => {
                 // STR-1: Unicode コードポイント値、範囲外は undefined。
-                // 上位サロゲートの次が下位サロゲートなら結合して返す。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                // RequireObjectCoercible / ToString(this) / ToIntegerOrInfinity(pos) を
+                // 経由し、孤立サロゲートはコードユニット値をそのまま返す。
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let i = match args.first() {
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                     None => 0i64,
                 };
                 if i < 0 || i as usize >= s.len() {
@@ -18957,6 +18995,39 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let na = self.to_number(&a)?;
         let nb = self.to_number(&b)?;
         Ok(Value::Number(na + nb))
+    }
+
+    /// 引数の ToNumber。Symbol / BigInt は TypeError、オブジェクトは ToPrimitive(number) を通す。
+    fn js_to_number(&mut self, v: &Value) -> Result<f64, String> {
+        match v {
+            Value::Symbol(_) => {
+                self.throw_error("TypeError", "Cannot convert a Symbol value to a number")?;
+                Ok(f64::NAN)
+            }
+            Value::BigInt(_) => {
+                self.throw_error("TypeError", "Cannot convert a BigInt value to a number")?;
+                Ok(f64::NAN)
+            }
+            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) | Value::Func(_)
+            | Value::Builtin(_) | Value::Method(_, _) => {
+                let prim = self.to_primitive(v.clone(), "number")?;
+                if self.exception.is_some() {
+                    return Ok(f64::NAN);
+                }
+                if matches!(prim, Value::Symbol(_) | Value::BigInt(_)) {
+                    self.throw_error("TypeError", "Cannot convert a Symbol/BigInt value to a number")?;
+                    return Ok(f64::NAN);
+                }
+                self.to_number(&prim)
+            }
+            _ => self.to_number(v),
+        }
+    }
+
+    /// ToIntegerOrInfinity 相当 (NaN -> 0、±∞ / 巨大値は saturate)。
+    fn to_integer_or_infinity_arg(&mut self, v: &Value) -> Result<i64, String> {
+        let n = self.js_to_number(v)?;
+        Ok(Self::ta_to_int(n))
     }
 
     /// 算術演算用の数値化 (真偽値・null・undefined も数値になる)。

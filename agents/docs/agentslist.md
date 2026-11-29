@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/05/01/57 [crash30-16](agents/list/crash30-16.md) new
+
+- [crash30-16](agents/list/crash30-16.md)(v1): Starail runtime String UTF-16 coercion / builtin name-length descriptor residual fix (subagent). worktree E:/starail/worktrees/crash30-16-string-utf16, branch crash30/16-string-utf16, base 986fe23. ES2024 isWellFormed/toWellFormed excluded. All cargo via crash30 slot script. Use this name for subsequent logs.

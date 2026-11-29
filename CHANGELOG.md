@@ -648,3 +648,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/37/01: [amane](agents/list/amane.md)(v1) 並列数30の見積もりを追記: 現実的30-50営業日、高競合時60日超、非推奨。
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
+
+## 2026/11/30/(utc+9)/06/17/36 [crash30-16](agents/list/crash30-16.md) - crash30/16-string-utf16 (base f986fe23)
+
+- String UTF-16 residual: String.prototype charAt/charCodeAt/codePointAt now coerce receiver via RequireObjectCoercible+ToString (custom toString respected) and position via ToNumber/ToIntegerOrInfinity (Symbol/BigInt TypeError, arrays/objects ToPrimitive); lone-surrogate code-unit paths preserved; fromCharCode/fromCodePoint argument coercion aligned. No ES2024 isWellFormed/toWellFormed.
+- Builtin name/length: added Builtin::arity(); Value::Builtin/Value::Method expose name/length as non-writable, non-enumerable, configurable own data properties (incl. bound methods and Object.getOwnPropertyNames); Object.getOwnPropertyDescriptor routes these values through builtin_own_data.
+- Tests: dev/bang-runtime/crates/starail-engine/tests/string_utf16_residual.rs (8 tests) all green. Full cargo test -j 1 --no-fail-fast: 13 failures in the same 5 baseline targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) - no new regressions.
+- Docs: dev/bang-runtime/docs/string-utf16-residual.md. All cargo via crash30 slot script with unique target /mnt/e/starail-target-crash30-16-string-utf16. No push.
