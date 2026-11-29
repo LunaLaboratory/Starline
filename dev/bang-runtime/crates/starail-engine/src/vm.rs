@@ -10256,6 +10256,22 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.throw_error("TypeError", "Cannot convert a Symbol value to a string")?;
             return Ok(Vec::new());
         }
+        // オブジェクト引数は ToPrimitive(hint string) を通し、独自 toString を尊重する。
+        if matches!(
+            v,
+            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) | Value::Func(_)
+                | Value::Builtin(_) | Value::Method(_, _)
+        ) {
+            let prim = self.to_primitive(v.clone(), "string")?;
+            if self.exception.is_some() {
+                return Ok(Vec::new());
+            }
+            if matches!(prim, Value::Symbol(_)) {
+                self.throw_error("TypeError", "Cannot convert a Symbol value to a string")?;
+                return Ok(Vec::new());
+            }
+            return self.to_js_string_units(&prim);
+        }
         self.to_js_string_units(v)
     }
 

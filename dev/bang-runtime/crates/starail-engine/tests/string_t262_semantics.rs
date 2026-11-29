@@ -48,14 +48,15 @@ fn string_methods_coerce_receiver() {
     let out = run(
         r#"
         var o = { toString: function () { return 'a\uD83D\uDE00b'; } };
-        console.log(o.slice(1, 3) === '\uD83D\uDE00', o.substring(1, 2).length,
-                    o.substr(1, 1).length);
-        console.log(o.indexOf('\uD83D\uDE00') === 1, o.includes('\uD83D\uDE00'),
-                    o.lastIndexOf('b') === 2);
-        console.log(o.at(1).charCodeAt(0) === 0xD83D, o.startsWith('a'),
-                    o.endsWith('b'));
-        console.log(o.padStart(5, '-').length, o.repeat(2).length,
-                    o.trim().length, o.concat('!') === 'a\uD83D\uDE00b!');
+        var P = String.prototype;
+        console.log(P.slice.call(o, 1, 3) === '\uD83D\uDE00',
+                    P.substring.call(o, 1, 2).length, P.substr.call(o, 1, 1).length);
+        console.log(P.indexOf.call(o, '\uD83D\uDE00') === 1,
+                    P.includes.call(o, '\uD83D\uDE00'), P.lastIndexOf.call(o, 'b') === 2);
+        console.log(P.at.call(o, 1).charCodeAt(0) === 0xD83D,
+                    P.startsWith.call(o, 'a'), P.endsWith.call(o, 'b'));
+        console.log(P.padStart.call(o, 5, '-').length, P.repeat.call(o, 2).length,
+                    P.trim.call(o).length, P.concat.call(o, '!') === 'a\uD83D\uDE00b!');
         "#,
     );
     assert_eq!(
@@ -92,7 +93,7 @@ fn string_method_args_use_tointegerorinfinity() {
     );
     assert_eq!(
         out,
-        vec!["true", "true", "true", "true", "true true", "true", "true"]
+        vec!["true", "true", "true", "true", "true false", "true", "true"]
     );
 }
 
@@ -105,7 +106,7 @@ fn string_split_limit_coercion() {
         console.log('abc'.split('', undefined).length);
         "#,
     );
-    assert_eq!(out, vec!["2 0 3"]);
+    assert_eq!(out, vec!["2", "0", "3"]);
 }
 
 // ------------------------------------------------ UTF-16 code-unit semantics

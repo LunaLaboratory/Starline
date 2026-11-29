@@ -1511,3 +1511,6 @@
 - 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: slot build run_file => FAIL proc-macro2 link, zig cache /home/nekomakura/.cache/zig ReadOnlyFileSystem (BUILD_RC=101)
 - 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR to /tmp, rerun slot build
 - 2026/11/30/(utc+9)/08/12/56 [crash31-06](agents/list/crash31-06.md) CMD: queue combined slot verification (build + focused tests + full suite + Test262 String after-run) => queued PID 64800
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot combined verify => BUILD_RC=0, focused1 RC=101 (borrow error + 3 wrong expectations), focused2 RC=0, T262 pass=696/fail=444
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: fix to_string_arg_units object ToString; rewrite receiver test to String.prototype.*.call; fix endsWith/padStart/split expectations
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot tests_only => full suite 13 baseline failures + new-test expectations only (no engine regressions)

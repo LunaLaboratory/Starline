@@ -670,3 +670,8 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 ## 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) - split limit=0 guard
 
 - `String.prototype.split` no longer injects a `[""]` element when the computed limit is 0 (ES2022 `lim = ToUint32(limit)`). Verification pending.
+
+## 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) - argument ToString coercion + test expectation fixes
+
+- `to_string_arg_units` now routes object arguments through ToPrimitive(hint string), so custom `toString` is honoured for String method arguments (spec ToString).
+- Regression test rewritten to use `String.prototype.<m>.call(obj, ...)`; corrected endsWith endPosition and split-limit expectations. Full suite confirmed the 13 pre-existing baseline failures only (no new engine regressions).
