@@ -3319,3 +3319,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-18 は Op::AwaitAsyncGen、yield/yield* auto-await、async generator 内 Symbol.asyncIterator 優先、throw の pending_throw 注入を実装 (e893b80e)。
 - async_generator_autoawait 5/5、generator_async_conformance 8/8、lib 424/424。full suite の失敗13件は canonical baseline と完全一致。既知制限として throw 後の return で finally が走らない経路を文書化。統合候補。
+
+## 2026/11/30/(utc+9)/06/50/22 [amane](agents/list/amane.md) crash31-03 TypedArray Test262 follow-up 実装中
+
+- crash31-03 は ta_index の ToIntegerOrInfinity truncation、DataView requestIndex の ta_index 経由化、ArrayBuffer/SharedArrayBuffer/DataView/TypedArray の NewTarget prototype selection を実装 (2556c206)。ES2024+ resizable/transfer/Float16 は KPI から分類。
+- 初回 log 追記で agents-log.md を LF->CRLF 化するミスを発生させたが、misslog へ報告し元 bytes を復元、LF で追記し直して amend。現在 build/Test262 は約20 agent の cargo slot で待機中。
