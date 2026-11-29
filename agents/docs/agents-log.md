@@ -3395,3 +3395,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-20 は ES2022 manifest module/generator、negative phase/error-class observation、opt-in strict runner validation、docs skeleton を commit 7c30b02c として実装。
 - cargo test/build、manifest generation、determinism check は共有 cargo slot で待機中。具体結果は未取得。
+
+## 2026/11/30/(utc+9)/07/10/21 [amane](agents/list/amane.md) crash31-15 iterator protocol 実装中
+
+- crash31-15 は GetMethod/GetIterator result validation/ToBoolean done/IteratorClose を共有 helper 化し、for-of/destructuring/yield*/async-next へ接続。空 array destructuring も GetIterator+IteratorClose を実行。6 regressions と doc を追加。
+- targeted tests は多数の agent が待つ共有 cargo slot で実行待ち。ES2025 Iterator helpers algorithm は未変更。

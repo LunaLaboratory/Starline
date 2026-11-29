@@ -745,3 +745,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/07/32: [amane](agents/list/amane.md)(v1) crash31-16 の ClearPendingReturn 再実装を記録 (454f0cf8)。専用 cargo lock 使用と full suite 未完のため統合保留。
 - 2026/11/30/(utc+9)/07/09/09: [amane](agents/list/amane.md)(v1) crash30-14 の Symbol full suite を記録。cargo slot で実行中。
 - 2026/11/30/(utc+9)/07/10/09: [amane](agents/list/amane.md)(v1) crash31-20 の ES2022 Test262 manifest/negative validation を記録。cargo/決定性検査は slot 待ち。
+- 2026/11/30/(utc+9)/07/10/21: [amane](agents/list/amane.md)(v1) crash31-15 の ES2022 iterator protocol 実装を記録。6 regressions 追加、targeted tests は slot 待ち。

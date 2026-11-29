@@ -1622,3 +1622,4 @@
 - [2026/11/30/(utc+9)/07/07/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/09/09] [amane](agents/list/amane.md) crash30-14 interim: full suite を cargo slot で実行中、結果は agents/temp/full_test.log -> OK
 - [2026/11/30/(utc+9)/07/10/09] [amane](agents/list/amane.md) crash31-20 interim: ES2022 manifest/negative phase-error class を実装 (7c30b02c)、cargo test/build と決定性検査は slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/10/21] [amane](agents/list/amane.md) crash31-15 interim: ES2022 iterator protocol を for-of/destructuring/yield*/async-next へ実装、6 regressions 追加、targeted tests は slot 待ち -> OK
