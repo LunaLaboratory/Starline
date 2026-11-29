@@ -2954,3 +2954,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/04/46/13 [amane](agents/list/amane.md) crash30 worktree 作成完了
+
+- f986fe23 から crash30/01..30 の30 branch/worktree を作成。各 target は /mnt/e/starail-target-crash30-NN-suffix。cargo は共通 flock slot で直列化する。

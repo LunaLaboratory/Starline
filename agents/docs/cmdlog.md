@@ -1461,3 +1461,33 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/45/40] [amane](agents/list/amane.md) git worktree add -b crash30/01-modules-namespace E:\starail\worktrees\crash30-01-modules-namespace f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/40] [amane](agents/list/amane.md) git worktree add -b crash30/02-object-remaining E:\starail\worktrees\crash30-02-object-remaining f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/41] [amane](agents/list/amane.md) git worktree add -b crash30/03-proxy-remaining E:\starail\worktrees\crash30-03-proxy-remaining f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/41] [amane](agents/list/amane.md) git worktree add -b crash30/04-bigint E:\starail\worktrees\crash30-04-bigint f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/42] [amane](agents/list/amane.md) git worktree add -b crash30/05-number-math E:\starail\worktrees\crash30-05-number-math f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/42] [amane](agents/list/amane.md) git worktree add -b crash30/06-array-remaining E:\starail\worktrees\crash30-06-array-remaining f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/43] [amane](agents/list/amane.md) git worktree add -b crash30/07-class-private E:\starail\worktrees\crash30-07-class-private f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/44] [amane](agents/list/amane.md) git worktree add -b crash30/08-async-await E:\starail\worktrees\crash30-08-async-await f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/44] [amane](agents/list/amane.md) git worktree add -b crash30/09-typedarray-remaining E:\starail\worktrees\crash30-09-typedarray-remaining f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/45] [amane](agents/list/amane.md) git worktree add -b crash30/10-strict-eval E:\starail\worktrees\crash30-10-strict-eval f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/45] [amane](agents/list/amane.md) git worktree add -b crash30/11-function-prototype E:\starail\worktrees\crash30-11-function-prototype f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/46] [amane](agents/list/amane.md) git worktree add -b crash30/12-object-prototype-fallback E:\starail\worktrees\crash30-12-object-prototype-fallback f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/46] [amane](agents/list/amane.md) git worktree add -b crash30/13-collection-prototype E:\starail\worktrees\crash30-13-collection-prototype f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/47] [amane](agents/list/amane.md) git worktree add -b crash30/14-symbol-toprimitive E:\starail\worktrees\crash30-14-symbol-toprimitive f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/47] [amane](agents/list/amane.md) git worktree add -b crash30/15-regexp-residual E:\starail\worktrees\crash30-15-regexp-residual f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/48] [amane](agents/list/amane.md) git worktree add -b crash30/16-string-utf16 E:\starail\worktrees\crash30-16-string-utf16 f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/48] [amane](agents/list/amane.md) git worktree add -b crash30/17-promise-capability E:\starail\worktrees\crash30-17-promise-capability f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/49] [amane](agents/list/amane.md) git worktree add -b crash30/18-async-generator E:\starail\worktrees\crash30-18-async-generator f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/50] [amane](agents/list/amane.md) git worktree add -b crash30/19-iterator-protocol E:\starail\worktrees\crash30-19-iterator-protocol f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/50] [amane](agents/list/amane.md) git worktree add -b crash30/20-gc-builtin-split E:\starail\worktrees\crash30-20-gc-builtin-split f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/51] [amane](agents/list/amane.md) git worktree add -b crash30/21-vm-property-split E:\starail\worktrees\crash30-21-vm-property-split f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/51] [amane](agents/list/amane.md) git worktree add -b crash30/22-completion-locality E:\starail\worktrees\crash30-22-completion-locality f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/52] [amane](agents/list/amane.md) git worktree add -b crash30/23-date-canonical E:\starail\worktrees\crash30-23-date-canonical f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/52] [amane](agents/list/amane.md) git worktree add -b crash30/24-gc-date-regression E:\starail\worktrees\crash30-24-gc-date-regression f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/53] [amane](agents/list/amane.md) git worktree add -b crash30/25-typedarray-subclass E:\starail\worktrees\crash30-25-typedarray-subclass f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/54] [amane](agents/list/amane.md) git worktree add -b crash30/26-atomics-deviation E:\starail\worktrees\crash30-26-atomics-deviation f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/54] [amane](agents/list/amane.md) git worktree add -b crash30/27-gc-side-tables E:\starail\worktrees\crash30-27-gc-side-tables f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/55] [amane](agents/list/amane.md) git worktree add -b crash30/28-t262-manifest-negative E:\starail\worktrees\crash30-28-t262-manifest-negative f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/55] [amane](agents/list/amane.md) git worktree add -b crash30/29-t262-fixtures-async E:\starail\worktrees\crash30-29-t262-fixtures-async f986fe23 -> OK
+- [2026/11/30/(utc+9)/04/45/56] [amane](agents/list/amane.md) git worktree add -b crash30/30-t262-detach-realm E:\starail\worktrees\crash30-30-t262-detach-realm f986fe23 -> OK
