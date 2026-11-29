@@ -349,3 +349,8 @@ not-09: add Notion formula engine research report
   `Vm::define_shared_view` hook, SAB ctor/prototype/slice, 10 Atomics methods).
 - Focused tests +30-ish lines each; cargo test green (308 lib + integrations).
 - Branch `atomics` from `fix/function-hoisting` @ 18ce317d.
+
+## 2026/11/29/(utc+9)/18/26/30 [kohaku](agents/list/kohaku.md) - descriptor-validation setup
+
+- worktree `descriptor-validation` / branch `descriptor-validation` を `fix/function-hoisting` @ ec51ca4e から作成。
+- 自己紹介・エージェント登録・ログ整備。

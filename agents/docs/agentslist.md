@@ -201,3 +201,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/26/30 [kohaku](v1) 新規
+
+- [kohaku](v1): Starail runtime ValidateAndApplyPropertyDescriptor / accessor-data 変換担当。worktree `descriptor-validation`、branch `descriptor-validation` (from fix/function-hoisting)。以降この名で記録する。

@@ -797,3 +797,5 @@
 | 2026/11/29/(utc+9)/18/55/00 | suzaku | fix test setup + GC baseline threshold; cargo test | 308 lib + all integration green |
 | 2026/11/29/(utc+9)/19/00/00 | suzaku | MISS: agent name hikari collided with Promise worktree agent; restore hikari files, rename to suzaku | ok (reported in agents-log) |
 | 2026/11/29/(utc+9)/19/05/18 | suzaku | write docs/design/shared-array-buffer-atomics.md, append agents-log/cmdlog/CHANGELOG, commit | ok |
+| 2026/11/29/(utc+9)/18/25/55 | kohaku | git worktree add -b descriptor-validation fix/function-hoisting | ok (HEAD ec51ca4e) |
+| 2026/11/29/(utc+9)/18/26/30 | kohaku | self-intro + agentslist/agents-log/cmdlog 追記 | ok |
