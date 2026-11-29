@@ -37,6 +37,9 @@ pub enum Stmt {
         source: Expr,
     },
     Block { body: Vec<Stmt>, scoped: bool },
+    /// `with (obj) body` (sloppy のみ。strict では early error)。
+    /// 本体はオブジェクト環境レコードをともなう環境で評価する。
+    With { object: Expr, body: Vec<Stmt> },
     If {
         test: Expr,
         cons: Vec<Stmt>,

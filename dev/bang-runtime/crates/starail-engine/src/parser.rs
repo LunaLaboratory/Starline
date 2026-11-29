@@ -460,6 +460,16 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
         }
         Statement::VariableDeclaration(vd) => convert_var_decl(vd),
         Statement::BlockStatement(b) => Ok(Stmt::Block { body: convert_body(&b.body)?, scoped: true }),
+        Statement::WithStatement(w) => {
+            let object = convert_expr(&w.object)?;
+            // `with (o) <stmt>` の本体は常にブロックで包み、レキシカル
+            // スコープを with 環境の内側に置く (var は関数スコープへ巻き上げられる)。
+            let inner = match &w.body {
+                Statement::BlockStatement(b) => convert_body(&b.body)?,
+                other => vec![convert_stmt(other)?],
+            };
+            Ok(Stmt::With { object, body: vec![Stmt::Block { body: inner, scoped: true }] })
+        }
         // 空文 `;` は何もしない (ブロックで表現)。
         Statement::EmptyStatement(_) => Ok(Stmt::Block { body: Vec::new(), scoped: true }),
         Statement::IfStatement(i) => {

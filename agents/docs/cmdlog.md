@@ -1469,3 +1469,22 @@
 - [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) cat crash30_cargo_slot.sh (WSL): OK — flock + 低メモリ環境変数を確認
 - [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git diff --stat 2cdf30ab strict-eval-with: OK — tests/strict_eval_with.rs を含む 12 files
 - [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) identity setup (crash30-10.md / agentslist.md / memory): OK
+
+| 2026/11/30/(utc+9)/02/40/00 | mizuho | create worktree \E:/starail/worktrees/strict-eval-with\ (branch strict-eval-with from 2cdf30ab), sparse-checkout + hooksPath disabled (low memory); tools memory mizuho setup | ok |
+| 2026/11/30/(utc+9)/02/46/00 | mizuho | REPORT MISTAKE: edited main worktree src files instead of own worktree; moving changes to strict-eval-with and restoring main to HEAD | reported |
+| 2026/11/30/(utc+9)/02/50/00 | mizuho | probe baseline behaviors via run_file (probe_sew.js) | ok: confirmed strict callee undefined, eval nonstr false, strict eval delete not strict, with unsupported |
+| 2026/11/30/(utc+9)/02/55/00 | mizuho | implement With AST/parser/compiler + WithEnter/WithLeave VM ops + with-object env resolution | ok |
+| 2026/11/30/(utc+9)/03/00/00 | mizuho | implement strict early errors (with/delete ident), strict inheritance in compiler, arguments.callee poison-pill, eval strict/nonstring/catchable errors | ok |
+| 2026/11/30/(utc+9)/03/05/00 | mizuho | cargo build -j 1 (low memory) + probe_sew.js / probe_expect.js / probe_eval_strict.js | ok: all target behaviors verified |
+| 2026/11/30/(utc+9)/03/10/00 | mizuho | add tests/strict_eval_with.rs (23 tests); cargo test -j 1 --test strict_eval_with | ok: 23 passed / 0 failed |
+| 2026/11/30/(utc+9)/03/15/00 | mizuho | full cargo test -j 1 --no-fail-fast; verify baseline failures in clean base worktree | ok: only 3 pre-existing failures (array/intl/test262), confirmed at 2cdf30ab |
+| 2026/11/30/(utc+9)/03/20/00 | mizuho | write dev/bang-runtime/docs/strict-eval-with.md; UTF-8 encoding check on changed files | ok |
+| 2026/11/30/(utc+9)/03/25/00 | mizuho | git add (12 files, own area only) + git commit -> 78855384 | ok |
+- [2026/11/30/(utc+9)/04/21/44] [shizuru](agents/list/shizuru.md) identity 訂正: mizuho -> shizuru。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git merge --no-ff --no-commit strict-eval-with (7c7c98f2): merge preview -> OK (source auto-merged; 4 log conflicts)
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git status / git diff --name-only --diff-filter=U: OK — conflicts: CHANGELOG.md, agents-log.md, agentslist.md, cmdlog.md
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) extract stage2/stage3 of 4 logs + analyze line endings/headers: OK — agents-log CRLF vs LF whole-file conflict; BOM in theirs CHANGELOG
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) resolve conflicts (agents/temp/crash30_10_resolve.py): OK — keep ours intact, append 2+4+2 sections and 12 cmdlog lines from theirs
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) verify no conflict markers + git diff HEAD on src: OK — HEAD Symbol/Iterator/Object.create/Generator changes retained; strict-eval-with delta applied
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git add 4 logs + whitespace fix; git diff --cached --check: OK

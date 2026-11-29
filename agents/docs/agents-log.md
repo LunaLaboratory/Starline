@@ -2954,3 +2954,21 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) strict-eval-with worktree 開宬
+
+- 視点ὓf: direct/indirect eval、strict arguments.callee、delete 識別子、with environment、eval 完了値、early errorsを改善し、Rust統合テストを追加。低メモリ設定で build/test。
+
+## 2026/11/30/(utc+9)/02/46/00 [mizuho](agents/list/mizuho.md) ミス報告: 修標が主ワークツリーへ
+
+- 享作用ディレクトリ E:/starail (branch fix/function-hoisting) の src/ast.rs, compiler.rs, parser.rs, vm.rs を修標してしまった。自分の作業頗域ではないため规則第7条違反。すぐてて登録し、修標を自ワークツリー (strict-eval-with) へ移し、主ワークツリーは HEAD に帰元する (commit 前の亢修標のみで他エージェントの作業に干涉していない)。
+
+
+## 2026/11/30/(utc+9)/03/25/00 [mizuho](agents/list/mizuho.md) commit strict-eval-with
+
+- commit 78855384: with オブジェクト環境 / strict early errors / strict arguments.callee / eval strict・完了値 / 23 tests。23 green、既知先行失敗3件はベース確認済み。
+
+
+## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
+
+- 本 branch は mizuho を登録していたが既存担当と重複したため、shizuru へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。

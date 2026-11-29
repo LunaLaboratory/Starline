@@ -649,3 +649,17 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/58/50: [crash30-10](agents/list/crash30-10.md)(v1) identity 登録 (agentslist/cmdlog/memory) と初期セットアップ。
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) - strict/eval/with worktree init
+
+- 新規 worktree \strict-eval-with\ (base 2cdf30ab)。strict/eval/with 信義完善への準備。
+
+
+## 2026/11/30/(utc+9)/03/20/00 [mizuho](agents/list/mizuho.md) - strict/eval/with semantics
+
+- src/ast.rs / src/parser.rs: Stmt::With 追加、oxc WithStatement 変換。
+- src/compiler.rs: with の early error (strict) と WithEnter/WithLeave 生成、delete <識別子> の strict early error、strict 継承 (compile_with_strict / compile_function_body)。
+- src/vm.rs: オブジェクト環境レコード (with_obj) による Load/Store/Delete 解決、strict rguments.callee poison-pill、直接/間接 eval の strict 継承・非文字列 Identity・捕捉可能 SyntaxError。
+- 	ests/strict_eval_with.rs 追加 (23 tests, 23 green)。docs/strict-eval-with.md 追加。
+- 2026/11/30/(utc+9)/04/21/44: [shizuru](agents/list/shizuru.md)(v1) identity 訂正 (mizuho -> shizuru)。strict/eval/with conformance の既存同名登録と衝突したため、本 branch の identity を変更。
+- 2026/11/30/(utc+9)/05/00/53: [crash30-10](agents/list/crash30-10.md)(v1) merge-preview `strict-eval-with` (shizuru / 7c7c98f2) onto `f986fe23`: resolve append-only log conflicts by keeping current base and appending theirs-only sections (Symbol/Iterator/Object.create/Generator retained); add `tests/strict_eval_with.rs`.

@@ -163,7 +163,7 @@ fn compile_method_function(
                 is_generator: *is_generator,
                 is_async: *is_async,
                 is_arrow: *is_arrow,
-                is_strict: *is_strict,
+                is_strict: *is_strict || ENCLOSING_STRICT.get(),
             });
         }
         other => compile_expr(other, ops, loop_ctx)?,
@@ -275,6 +275,9 @@ fn contains_closure_or_eval_stmt(s: &Stmt) -> bool {
         Stmt::Expression(e) | Stmt::VarDecl { init: Some(e), .. } => contains_closure_or_eval_expr(e),
         Stmt::VarDecl { .. } => false,
         Stmt::Block { body, .. } => contains_closure_or_eval_stmts(body),
+        Stmt::With { object, body } => {
+            contains_closure_or_eval_expr(object) || contains_closure_or_eval_stmts(body)
+        }
         Stmt::If { test, cons, alt } => {
             contains_closure_or_eval_expr(test)
                 || contains_closure_or_eval_stmts(cons)
@@ -457,6 +460,9 @@ fn collect_module_binding_names(
         Stmt::Block { body, .. } => {
             for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
         }
+        Stmt::With { body, .. } => {
+            for s2 in body { collect_module_binding_names(s2, exports, imports)?; }
+        }
         Stmt::If { cons, alt, .. } => {
             for s2 in cons { collect_module_binding_names(s2, exports, imports)?; }
             for s2 in alt { collect_module_binding_names(s2, exports, imports)?; }
@@ -508,8 +514,16 @@ fn module_top_level_declarations(stmts: &[Stmt], out: &mut HashSet<String>) {
 }
 
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
+    compile_with_strict(stmts, crate::parser::detect_strict_program(stmts))
+}
+
+/// 呼出元が strict かどうかを明示してコンパイルする (直接 eval 用)。
+/// strict プログラム自身のディレクティブも strict として扱う。
+pub fn compile_with_strict(stmts: &[Stmt], strict: bool) -> Result<Vec<Op>, String> {
     let prev = ENCLOSING_STRICT.get();
-    ENCLOSING_STRICT.set(false);
+    // strict プログラム (directive / module) や strict 呼出元の eval は
+    // with / delete 識別子 などの early error 判定に効かせる。
+    ENCLOSING_STRICT.set(strict);
     let result = compile_inner(stmts);
     ENCLOSING_STRICT.set(prev);
     result
@@ -540,7 +554,7 @@ fn compile_inner(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
                 is_generator: *is_generator,
                 is_async: *is_async,
                 is_arrow: *is_arrow,
-                is_strict: *is_strict,
+                is_strict: *is_strict || ENCLOSING_STRICT.get(),
             });
             ops.push(Op::DeclareVar { name: name.clone() });
             ops.push(Op::StoreVar(name.clone()));
@@ -611,6 +625,7 @@ fn collect_var_decl_names(s: &Stmt, names: &mut HashSet<String>) {
             }
         }
         Stmt::Block { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
+        Stmt::With { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
         Stmt::If { cons, alt, .. } => { for s2 in cons { collect_var_decl_names(s2, names); } for s2 in alt { collect_var_decl_names(s2, names); } }
         Stmt::While { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
         Stmt::DoWhile { body, .. } => { for s2 in body { collect_var_decl_names(s2, names); } }
@@ -629,6 +644,7 @@ fn collect_all_lexical_names(s: &Stmt, out: &mut HashSet<String>) {
     for n in lexical_decl_names(s) { out.insert(n); }
     match s {
         Stmt::Block { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
+        Stmt::With { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
         Stmt::If { cons, alt, .. } => { for s2 in cons { collect_all_lexical_names(s2, out); } for s2 in alt { collect_all_lexical_names(s2, out); } }
         Stmt::While { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
         Stmt::DoWhile { body, .. } => { for s2 in body { collect_all_lexical_names(s2, out); } }
@@ -895,6 +911,17 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_destructure(pattern, ops, loop_ctx, true)?;
             ops.push(Op::Pop);
         }
+        Stmt::With { object, body } => {
+            if ENCLOSING_STRICT.get() {
+                return Err("SyntaxError: 'with' in strict mode code".into());
+            }
+            compile_expr(object, ops, loop_ctx)?;
+            ops.push(Op::WithEnter);
+            for s2 in body {
+                compile_stmt(s2, ops, loop_ctx)?;
+            }
+            ops.push(Op::WithLeave);
+        }
         Stmt::Block { body, scoped } => {
             // 同一スコープ内での let/const/class の重複宣言を検出 (SyntaxError 相当)。
             {
@@ -920,7 +947,7 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             is_generator: *is_generator,
                             is_async: *is_async,
                             is_arrow: *is_arrow,
-                            is_strict: *is_strict,
+                            is_strict: *is_strict || ENCLOSING_STRICT.get(),
                         });
                         if ENCLOSING_STRICT.get() {
                             // strict mode: block-scoped only
@@ -1370,7 +1397,7 @@ Stmt::ForIn {
                 is_generator: *is_generator,
                 is_async: *is_async,
                 is_arrow: *is_arrow,
-                is_strict: *is_strict,
+                is_strict: *is_strict || ENCLOSING_STRICT.get(),
             });
             // トップレベル/ブロックの function 宣言は呼び出し側で hoist 済み。
             // ここは export ラッパ (scoped:false) 等で hoist を通らない場合の保険。
@@ -1626,7 +1653,9 @@ fn compile_case_body(
 /// 関数本体を独立した命令列にコンパイルする (末尾に Return を置く)。
 fn compile_function_body(body: &[Stmt], is_strict: bool) -> Result<Vec<Op>, String> {
     let prev = ENCLOSING_STRICT.get();
-    ENCLOSING_STRICT.set(is_strict);
+    // strict は継承する: strict プログラム / strict eval / strict 外側関数
+    // の中で宣言された関数は、自前の directive が無くても strict。
+    ENCLOSING_STRICT.set(is_strict || prev);
     let result = compile_function_body_inner(body);
     ENCLOSING_STRICT.set(prev);
     result
@@ -1645,7 +1674,7 @@ fn compile_function_body_inner(body: &[Stmt]) -> Result<Vec<Op>, String> {
                 is_generator: *is_generator,
                 is_async: *is_async,
                 is_arrow: *is_arrow,
-                is_strict: *is_strict,
+                is_strict: *is_strict || ENCLOSING_STRICT.get(),
             });
             fops.push(Op::DeclareVar { name: name.clone() });
             fops.push(Op::StoreVar(name.clone()));
@@ -2069,6 +2098,9 @@ fn compile_delete(
             ops.push(Op::DeleteProp);
         }
         Expr::Identifier(name) => {
+            if ENCLOSING_STRICT.get() {
+                return Err("SyntaxError: Delete of unqualified identifier in strict mode".into());
+            }
             ops.push(Op::DeleteVar(name.clone()));
         }
         Expr::PrivateMember { .. } => {
@@ -2698,7 +2730,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 is_generator: *is_generator,
                 is_async: *is_async,
                 is_arrow: *is_arrow,
-                is_strict: *is_strict,
+                is_strict: *is_strict || ENCLOSING_STRICT.get(),
             });
         }
         Expr::Arrow { params, body, is_async } => {

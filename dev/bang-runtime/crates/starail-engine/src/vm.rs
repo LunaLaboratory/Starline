@@ -125,6 +125,9 @@ pub struct Environment {
     pub bindings: HashMap<String, Binding>,
     pub is_block: bool,
     pub params: Vec<String>,
+    /// `with (obj)` が導入するオブジェクト環境レコード。Some のとき、
+    /// 宣言束縛が無い識別子はこのオブジェクトのプロパティとして解決する。
+    pub with_obj: Option<Value>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -159,7 +162,7 @@ pub struct Binding {
 }
 
 fn new_env() -> Env {
-    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false, params: Vec::new() }))
+    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false, params: Vec::new(), with_obj: None }))
 }
 
 // ---- Typed Arrays / ArrayBuffer / DataView (foundation) ----
@@ -626,6 +629,11 @@ pub enum Op {
     DeleteProp,
     EvalDirectHint,
     DeleteVar(String),
+    /// `with (obj)` 開始: [obj] を pop し、オブジェクト環境レコードを
+    /// 現在のレキシカル環境の内側にpushする。
+    WithEnter,
+    /// `with (obj)` 終了: オブジェクト環境レコードを pop する。
+    WithLeave,
     /// 配列の末尾に値を足す: [arr, v] → arr。
     ArrayAppend,
     /// 配列へ反復可能な値を展開して足す: [arr, v] → arr。
@@ -1561,6 +1569,9 @@ pub struct Vm<H: Host> {
     /// `arguments` オブジェクト (配列) の heap idx → `callee` となる関数。
     /// strict 関数では登録しないため `arguments.callee` は undefined になる。
     arguments_callee: HashMap<u32, Value>,
+    /// strict 関数の `arguments` オブジェクト heap idx。`callee` 読取りは
+    /// %ThrowTypeError% 相当の poison-pill として TypeError を投げる。
+    strict_arguments: HashSet<u32>,
     /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
     func_super: HashMap<u32, Value>,
     /// 関数の [[HomeObject]] (func heap idx -> home object)。
@@ -1732,6 +1743,7 @@ impl<H: Host> Vm<H> {
             last_uncaught: None,
             fn_protos: HashMap::new(),
             arguments_callee: HashMap::new(),
+            strict_arguments: HashSet::new(),
             func_super: HashMap::new(),
             func_home: HashMap::new(),
             func_derived: HashSet::new(),
@@ -4623,6 +4635,12 @@ impl<H: Host> Vm<H> {
                 Op::ConstUndefined => self.stack.push(Value::Undefined),
                 Op::ConstHole => self.stack.push(Value::Hole),
                 Op::LoadVar(name) => {
+                    if let Some(obj) = self.with_object_for(&name) {
+                        let key = Value::StrHost(name.clone());
+                        let v = self.get_member(&obj, &key)?;
+                        self.stack.push(v);
+                        continue;
+                    }
                     match self.get_binding_value(&name) {
                         Ok(v) => self.stack.push(v),
                         Err(e) => {
@@ -4643,6 +4661,11 @@ impl<H: Host> Vm<H> {
                                 }
                             }
                         }
+                    }
+                    if let Some(obj) = self.with_object_for(&name) {
+                        let key = Value::StrHost(name.clone());
+                        self.set_member(obj, key, v)?;
+                        continue;
                     }
                     if let Err(e) = self.set_mutable_binding(&name, v, strict) {
                         if e.starts_with("TypeError:") {
@@ -4758,12 +4781,37 @@ impl<H: Host> Vm<H> {
                 }
                 Op::EnterBlock => {
                     let cur = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
-                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true, params: Vec::new() }));
+                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true, params: Vec::new(), with_obj: None }));
                     if let Some(fr) = self.frames.last_mut() {
                         fr.env = new_env;
                     }
                 }
                 Op::ExitBlock => {
+                    let parent = self.frames.last().and_then(|fr| fr.env.borrow().parent.clone());
+                    if let (Some(fr), Some(p)) = (self.frames.last_mut(), parent) {
+                        fr.env = p;
+                    }
+                }
+                Op::WithEnter => {
+                    // with は ToObject を行う。null / undefined は TypeError。
+                    let obj = self.stack.pop().ok_or("スタック不足")?;
+                    if matches!(obj, Value::Null | Value::Undefined) {
+                        self.throw_error("TypeError", "Cannot convert undefined or null to object")?;
+                        continue;
+                    }
+                    let cur = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
+                    let new_env = Rc::new(RefCell::new(Environment {
+                        parent: Some(cur),
+                        bindings: HashMap::new(),
+                        is_block: false,
+                        params: Vec::new(),
+                        with_obj: Some(obj),
+                    }));
+                    if let Some(fr) = self.frames.last_mut() {
+                        fr.env = new_env;
+                    }
+                }
+                Op::WithLeave => {
                     let parent = self.frames.last().and_then(|fr| fr.env.borrow().parent.clone());
                     if let (Some(fr), Some(p)) = (self.frames.last_mut(), parent) {
                         fr.env = p;
@@ -4817,6 +4865,7 @@ impl<H: Host> Vm<H> {
                         bindings: new_bindings,
                         is_block: true,
                         params: Vec::new(),
+                        with_obj: None,
                     }));
                     if let Some(fr) = self.frames.last_mut() {
                         fr.env = new_env;
@@ -5737,6 +5786,13 @@ impl<H: Host> Vm<H> {
                     self.direct_eval_pending = true;
                 }
                 Op::DeleteVar(name) => {
+                    if let Some(obj) = self.with_object_for(&name) {
+                        let key = Value::StrHost(name.clone());
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        let res = self.delete_member(&obj, &key, strict)?;
+                        self.stack.push(Value::Bool(res));
+                        continue;
+                    }
                     let exists = self.resolve_binding(&name).is_some();
                     if exists {
                         let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
@@ -8991,6 +9047,15 @@ let name = match key {
                     "callee" => {
                         // sloppy 関数の `arguments` だけに callee を登録している。
                         if let Value::Arr(i) = obj {
+                            if self.strict_arguments.contains(i) {
+                                // strict 関数では poison-pill アクセサ:
+                                // 読み取りも代入も TypeError (@ThrowTypeError).
+                                self.throw_error(
+                                    "TypeError",
+                                    "'callee', and 'arguments' properties may not be accessed on strict mode functions",
+                                )?;
+                                return Ok(Value::Undefined);
+                            }
                             if let Some(f) = self.arguments_callee.get(i).cloned() {
                                 return Ok(f);
                             }
@@ -10530,6 +10595,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     if let Value::Arr(i) = &arguments {
                         self.arguments_callee.insert(*i, callee.clone());
                     }
+                } else if let Value::Arr(i) = &arguments {
+                    self.strict_arguments.insert(*i);
                 }
                 let env = Self::bind_params(&data.params, &args, arguments);
                 let this_val = if data.is_strict {
@@ -10758,6 +10825,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         if let Value::Arr(i) = &arguments {
                             self.arguments_callee.insert(*i, callee.clone());
                         }
+                    } else if let Value::Arr(i) = &arguments {
+                        self.strict_arguments.insert(*i);
                     }
                     let env = Self::bind_params(&data.params, &args, arguments);
                     env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_val), mutable: true });
@@ -10964,7 +11033,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.stack.push(v);
             return Ok(true);
         }
-        if b == Builtin::Eval || b == Builtin::T262EvalScript {
+        if b == Builtin::Eval {
+            // `eval.call(...)` / `Reflect.apply(eval, ...)` は間接 eval。
+            return self.eval_indirect(args).map(|_| true);
+        }
+        if b == Builtin::T262EvalScript {
             return self.eval_builtin(args);
         }
         if let Some(v) = self.t262_builtin(b, &args)? {
@@ -11658,17 +11731,42 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         self.heap.alloc_obj(fields)
     }
 
+    /// eval の parse / compile エラーは捕捉可能な SyntaxError 例外に変換する。
+    fn throw_eval_syntax_error(&mut self, msg: String) {
+        let clean = msg.strip_prefix("SyntaxError:").unwrap_or(&msg).trim().to_string();
+        let _ = self.throw_error("SyntaxError", &clean);
+    }
+
     fn eval_builtin(&mut self, args: Vec<Value>) -> Result<bool, String> {
-        let code = match args.first() {
-            Some(v) => self.to_js_string(v)?,
-            None => return Err("eval の引数不足".into()),
+        let raw = args.first().cloned().unwrap_or(Value::Undefined);
+        // 第一引数が文字列でなければ変換せずそのまま返す (Identity 演算)。
+        if !matches!(raw, Value::Str(_) | Value::StrHost(_)) {
+            self.stack.push(raw);
+            return Ok(true);
+        }
+        let code = self.to_js_string(&raw)?;
+        let ast = match crate::parser::parse(&code) {
+            Ok(a) => a,
+            Err(e) => {
+                self.throw_eval_syntax_error(e);
+                return Ok(false);
+            }
         };
-        let ast = crate::parser::parse(&code)?;
+        // 直接 eval は呼出元の strict を継承する。コード自身の "use strict"
+        // ディレクティブも strict として扱う。
+        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false)
+            || crate::parser::detect_strict_program(&ast);
         // 完了値をリセットしてから本体を実行する。`ClearCompletion` 命令を
         // 先頭に挿入すると、後続する分岐先が1つずつずれて壊れるため、
         // ここで直接リセットする (実行位置はまさに eval の開始点)。
         self.completion = None;
-        let mut ops = crate::compiler::compile(&ast)?;
+        let mut ops = match crate::compiler::compile_with_strict(&ast, strict) {
+            Ok(o) => o,
+            Err(e) => {
+                self.throw_eval_syntax_error(e);
+                return Ok(false);
+            }
+        };
         // 現在のフレームの続きとして実行するので halt してはいけない。
         if matches!(ops.last(), Some(Op::Halt)) {
             ops.pop();
@@ -11712,13 +11810,27 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     fn eval_indirect(&mut self, args: Vec<Value>) -> Result<(), String> {
-        let code = match args.first() {
-            Some(v) => self.to_js_string(v)?,
-            None => return Ok(()),
+        let raw = args.first().cloned().unwrap_or(Value::Undefined);
+        if !matches!(raw, Value::Str(_) | Value::StrHost(_)) {
+            self.stack.push(raw);
+            return Ok(());
+        }
+        let code = self.to_js_string(&raw)?;
+        let ast = match crate::parser::parse(&code) {
+            Ok(a) => a,
+            Err(e) => {
+                self.throw_eval_syntax_error(e);
+                return Ok(());
+            }
         };
-        let ast = crate::parser::parse(&code)?;
         let strict = crate::parser::detect_strict_program(&ast);
-        let mut ops = crate::compiler::compile(&ast)?;
+        let mut ops = match crate::compiler::compile(&ast) {
+            Ok(o) => o,
+            Err(e) => {
+                self.throw_eval_syntax_error(e);
+                return Ok(());
+            }
+        };
         if matches!(ops.last(), Some(Op::Halt)) {
             ops.pop();
         }
@@ -11840,6 +11952,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         if let Value::Arr(i) = &arguments {
                             self.arguments_callee.insert(*i, callee.clone());
                         }
+                    } else if let Value::Arr(i) = &arguments {
+                        self.strict_arguments.insert(*i);
                     }
                     let env = Self::bind_params(&data.params, &args, arguments);
                     let home = self.func_home.get(&ci).cloned();
@@ -11873,6 +11987,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     if let Value::Arr(i) = &arguments {
                         self.arguments_callee.insert(*i, callee.clone());
                     }
+                } else if let Value::Arr(i) = &arguments {
+                    self.strict_arguments.insert(*i);
                 }
                 let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut()
@@ -18652,6 +18768,51 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             cur = self.get_prototype_of(&cur)?;
         }
         Ok(None)
+    }
+
+    /// `with` のオブジェクト環境レコードをたどり、識別子が
+    /// プロパティとして見つかる場合はそのオブジェクトを返す。
+    /// 宣言束縛が先に見つかった場合は None (通常の解決へ委ねる)。
+    fn with_object_for(&mut self, name: &str) -> Option<Value> {
+        // resolve_binding と同じ順序: 現在フレームの env → parents → globals。
+        let mut lists: Vec<Vec<Env>> = Vec::new();
+        if let Some(f) = self.frames.last() {
+            let mut list = Vec::new();
+            for env in std::iter::once(&f.env).chain(f.parents.iter().rev()) {
+                let mut cur = Some(env.clone());
+                while let Some(e) = cur {
+                    list.push(e.clone());
+                    cur = e.borrow().parent.clone();
+                }
+            }
+            lists.push(list);
+        }
+        let mut list = Vec::new();
+        let mut cur = Some(self.globals.clone());
+        while let Some(e) = cur {
+            list.push(e.clone());
+            cur = e.borrow().parent.clone();
+        }
+        lists.push(list);
+
+        for list in lists {
+            for env in list {
+                let (has_binding, with_obj) = {
+                    let e = env.borrow();
+                    (e.bindings.contains_key(name), e.with_obj.clone())
+                };
+                if has_binding {
+                    return None;
+                }
+                if let Some(obj) = with_obj {
+                    let key = Value::StrHost(name.to_string());
+                    if self.has_property(&obj, &key).unwrap_or(false) {
+                        return Some(obj);
+                    }
+                }
+            }
+        }
+        None
     }
 
     /// resolve binding location (env containing it).
