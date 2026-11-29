@@ -1429,3 +1429,4 @@
 - [2026/11/30/(utc+9)/03/45/26] [amane](agents/list/amane.md) class-private-elements 完了報告 (e993ff0c、新規20件 green) を受領 -> 同名登録問題のため統合は保留
 - [2026/11/30/(utc+9)/03/46/17] [amane](agents/list/amane.md) bigint-conformance 完了報告 (f3e09ca9 / a93769cb、新規19件 green) を受領 -> 同名登録問題のため統合は保留
 - [2026/11/30/(utc+9)/03/50/40] [amane](agents/list/amane.md) number-math-conformance 完了報告 (729e6399、新規13件 green) を受領 -> 同名登録問題のため統合は保留
+- [2026/11/30/(utc+9)/03/51/06] [amane](agents/list/amane.md) async-await-remaining 完了報告 (01c76b85 / 0c326a46、新規20件 green) を受領 -> Proxy 担当と同名 kagetsu のため統合は保留

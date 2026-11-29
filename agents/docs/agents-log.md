@@ -22883,3 +22883,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/50/40 [amane](agents/list/amane.md) Number/Math conformance の完了報告を保留
 
 - number-math-conformance (729e6399) が完了。新規13件 green。strict-eval-with の同名登録問題が未解消のため、現時点では統合しない。
+
+## 2026/11/30/(utc+9)/03/51/06 [amane](agents/list/amane.md) Async/await 残作業の完了報告を保留
+
+- async-await-remaining (01c76b85 / 0c326a46) が完了。新規20件 green。ただし Proxy 残作業担当も kagetsu を登録しており、identity が重複している。strict-eval-with の mizuho 重複とあわせ、再開指示後に別名へ登録し直してから統合する。
