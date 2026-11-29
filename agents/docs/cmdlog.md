@@ -797,3 +797,4 @@
 | 2026/11/29/(utc+9)/18/35/00 | tsumugi | cargo test --test structured_clone_collections: 4 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/40/00 | tsumugi | full cargo test: link.exe LNK1140/LNK1180 (disk full, env) | blocked |
 | 2026/11/29/(utc+9)/18/47/04 | tsumugi | record progress in agents-log/CHANGELOG, git add + commit own files | ok |
+| 2026/11/29/(utc+9)/18/57/27 | tsumugi | full cargo test on C: target (CARGO_TARGET_DIR, RUSTFLAGS=-C debuginfo=0): EXIT=0, 483 passed / 0 failed | ok |

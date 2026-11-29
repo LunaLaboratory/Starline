@@ -349,3 +349,7 @@ not-09: add Notion formula engine research report
 - WeakMap/WeakSet は弱参照キーで列挙不能なため DataCloneError として拒否。
 - `tests/structured_clone_collections.rs` 4 test 追加 (4/4 pass)。`ES2022.md` の structuredClone 記述を更新。
 - フル `cargo test` は環境のディスク枯渇による link 失敗 (LNK1140/LNK1180)。コードエラーではないため、ディスク回復後の再検証が必要。
+
+## 2026/11/29/(utc+9)/18/57/27 [tsumugi](agents/list/tsumugi.md) - 追記 (全テスト green)
+- ディスク回復後、C: の一時 target + `RUSTFLAGS=-C debuginfo=0` で full `cargo test` 完了: 483 passed / 0 failed。
+- 先の「link 失敗」は環境要因 (disk full / corrupt PDB) であり、コード由来ではないことを確認。
