@@ -3686,3 +3686,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-04 の最終 targeted test を待機中。logs と summary reports は最終 commit の準備済み。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/34/16 [amane](agents/list/amane.md) crash31-10 Proxy/Reflect 完了
+
+- crash31-10 は Reflect.set の receiver semantics、setPrototypeOf SameValue early true、non-callable trap TypeError、Reflect get/has/deleteProperty の RequireObjectCoercible を実装 (6899d8fc/df925625)。
+- 新規 proxy_reflect_es2022 5/5、proxy_conformance 7/7、proxy_remaining_conformance 7/7。object_reflect は既存1失敗のみ。
+- Test262 は Proxy 213 pass / 74 fail / 24 skip (旧 FAIL 22件解消)、Reflect 36 pass / 54 fail / 63 skip (旧 FAIL 17件解消)。harness 拡張で新規実行の失敗が増えており、旧 reeval と直接比較不可。
+- 最終 verification commit f1654de3。統合候補。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

@@ -1718,3 +1718,5 @@
 - [2026/11/30/(utc+9)/08/30/17] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/31/55] [amane](agents/list/amane.md) crash31-04 interim: 最終 targeted test を待機中、logs/summary reports は最終 commit 準備済み -> OK
 - [2026/11/30/(utc+9)/08/31/55] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/34/16] [amane](agents/list/amane.md) crash31-10 完了: Proxy/Reflect 新規5/5・既存Proxy14/14、Test262 旧FAIL Proxy22件/Reflect17件解消 -> 統合候補
+- [2026/11/30/(utc+9)/08/34/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
