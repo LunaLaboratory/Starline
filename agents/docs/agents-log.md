@@ -3725,3 +3725,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-18 の debug run は共有 cargo slot で待機中。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/46/46 [amane](agents/list/amane.md) crash31-09 Test262 delta / namespace 追加修正
+
+- crash31-09 の Test262 module pass は50から484へ改善。namespace descriptor の builtin bypass と [[Delete]] の2件の exotic gap も修正済み。
+- targeted test の完了後に最終 rebuild を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
