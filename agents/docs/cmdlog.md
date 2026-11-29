@@ -1710,3 +1710,5 @@
 - [2026/11/30/(utc+9)/08/24/22] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/26/42] [amane](agents/list/amane.md) crash31-06 interim: String Test262 521/619 -> 696/444 (+175/-175)、borrow 修正 8198d49e、focused/full Rust suite は slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/26/42] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/27/16] [amane](agents/list/amane.md) crash31-07 interim: verification を worktree-local log 付きで cargo slot に再キュー -> OK
+- [2026/11/30/(utc+9)/08/27/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
