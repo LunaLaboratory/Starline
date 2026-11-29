@@ -1,5 +1,3 @@
-# kagami (v1)
-
 RegExp.prototype.compile agent for the Starail (Bang!) runtime.
 
 - worktree: D:/Workspace/worktree/regexp-compile

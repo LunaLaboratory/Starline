@@ -1069,6 +1069,17 @@ pub struct Vm<H: Host> {
     host: H,
 }
 
+/// `[start, end]` のインデックスペア (未参加キャプチャは undefined) を作る。
+fn regexp_index_pair(heap: &mut Heap, range: Option<&std::ops::Range<usize>>) -> Value {
+    match range {
+        Some(r) => heap.alloc_arr(vec![
+            Value::Number(r.start as f64),
+            Value::Number(r.end as f64),
+        ]),
+        None => Value::Undefined,
+    }
+}
+
 impl<H: Host> Vm<H> {
     pub fn new(host: H) -> Self {
         let mut vm = Self {
@@ -1615,6 +1626,124 @@ impl<H: Host> Vm<H> {
                 c.insert("__proto__".to_string(), proto);
             }
         }
+    }
+
+    /// RegExp フラグを検証し、仕様の正規順 (`dgimsuvy`) に正規化する。
+    /// 重複・不正フラグ・`u` と `v` の併用はエラーを返す (呼び出し側が SyntaxError にする)。
+    fn regexp_normalize_flags(flags: &str) -> Result<String, String> {
+        let mut seen = HashSet::new();
+        for c in flags.chars() {
+            if !"dgimsuvy".contains(c) {
+                return Err(format!("Invalid flag '{}'", c));
+            }
+            if !seen.insert(c) {
+                return Err(format!("Duplicate flag '{}'", c));
+            }
+        }
+        if flags.contains('u') && flags.contains('v') {
+            return Err("Cannot use both u and v flags".to_string());
+        }
+        Ok("dgimsuvy".chars().filter(|c| flags.contains(*c)).collect())
+    }
+
+    /// `lastIndex` を ToIntegerOrInfinity して [0, len] に丸める。
+    fn regexp_start_index(&self, obj: &Value, len: usize) -> usize {
+        let n = self
+            .heap
+            .get_obj(obj)
+            .and_then(|m| m.get("lastIndex"))
+            .and_then(|v| match v {
+                Value::Number(n) => Some(*n),
+                _ => None,
+            })
+            .unwrap_or(0.0);
+        if !n.is_finite() {
+            return if n > 0.0 { len } else { 0 };
+        }
+        let i = n.trunc();
+        if i <= 0.0 {
+            0
+        } else if i >= len as f64 {
+            len
+        } else {
+            i as usize
+        }
+    }
+
+    /// `start` 以降の最初のマッチ。sticky (`y`) は開始位置一致のみを有効とする。
+    fn regexp_find<'a>(
+        &self,
+        re: &'a regress::Regex,
+        utf16: &[u16],
+        start: usize,
+        sticky: bool,
+    ) -> Option<regress::Match> {
+        let mat = re.find_from_utf16(utf16, start).next()?;
+        if sticky && mat.range().start != start {
+            return None;
+        }
+        Some(mat)
+    }
+
+    /// exec / Symbol.match / matchAll が返すマッチオブジェクトを組み立てる。
+    /// `d` フラグのとき `indices` (名前付きグループは `indices.groups`) も付与する。
+    fn regexp_make_match_object(
+        &mut self,
+        mat: &regress::Match,
+        utf16: &[u16],
+        input: &str,
+        flags: &str,
+    ) -> Value {
+        let slice = |r: &std::ops::Range<usize>| String::from_utf16_lossy(&utf16[r.start..r.end]);
+        let named: Vec<(String, Option<std::ops::Range<usize>>)> = mat
+            .named_groups()
+            .map(|(name, range)| (name.to_string(), range))
+            .collect();
+        let mut fields = BTreeMap::new();
+        fields.insert("0".to_string(), Value::StrHost(slice(&mat.range())));
+        for gi in 1..=mat.captures.len() {
+            let key = gi.to_string();
+            let val = match mat.group(gi) {
+                Some(r) => Value::StrHost(slice(&r)),
+                None => Value::Undefined,
+            };
+            fields.insert(key, val);
+        }
+        if !named.is_empty() {
+            let mut gfields = BTreeMap::new();
+            for (name, range) in &named {
+                let val = match range {
+                    Some(r) => Value::StrHost(slice(r)),
+                    None => Value::Undefined,
+                };
+                gfields.insert(name.clone(), val);
+            }
+            fields.insert("groups".to_string(), self.heap.alloc_obj(gfields));
+        } else {
+            fields.insert("groups".to_string(), Value::Undefined);
+        }
+        fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
+        fields.insert("input".to_string(), Value::StrHost(input.to_string()));
+        if flags.contains('d') {
+            let mut pairs: Vec<Value> = Vec::with_capacity(mat.captures.len() + 1);
+            pairs.push(regexp_index_pair(&mut self.heap, Some(&mat.range())));
+            for range in &mat.captures {
+                pairs.push(regexp_index_pair(&mut self.heap, range.as_ref()));
+            }
+            let indices_arr = self.heap.alloc_arr(pairs);
+            if !named.is_empty() {
+                let mut gfields = BTreeMap::new();
+                for (name, range) in &named {
+                    gfields.insert(name.clone(), regexp_index_pair(&mut self.heap, range.as_ref()));
+                }
+                let gobj = self.heap.alloc_obj(gfields);
+                if let Value::Arr(ai) = &indices_arr {
+                    self.reg_exp_indices_groups.insert(*ai, gobj);
+                }
+            }
+            fields.insert("indices".to_string(), indices_arr);
+        }
+        self.heap.alloc_obj(fields)
     }
 
     /// `Error` 系コンストラクタ (Error/TypeError/.../URIError) を導入する。
@@ -2377,6 +2506,8 @@ impl<H: Host> Vm<H> {
                     }
                 }
                 Op::NewRegExp { pattern, flags } => {
+                    // リテラルのフラグはoxcが検証済みだが、getter の正規順を揃える。
+                    let flags = Self::regexp_normalize_flags(&flags).unwrap_or_else(|_| flags.clone());
                     let regex = regress::Regex::with_flags(pattern.as_str(), flags.as_str()).ok();
                     let mut fields = BTreeMap::new();
                     fields.insert("lastIndex".to_string(), Value::Number(0.0));
@@ -5403,6 +5534,7 @@ let name = match key {
                 match name.as_str() {
                     "test" => return Ok(Value::Method(Builtin::RegExpTest, Box::new(obj.clone()))),
                     "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
+                    "compile" => return Ok(Value::Method(Builtin::RegExpCompile, Box::new(obj.clone()))),
                     "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
                     "compile" => return Ok(Value::Method(Builtin::RegExpCompile, Box::new(obj.clone()))),
                     "global" => {
@@ -5428,7 +5560,12 @@ let name = match key {
                     "unicode" => {
                         let idx = match obj { Value::Obj(i) => *i, _ => 0 };
                         let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                        return Ok(Value::Bool(flags.contains('u') || flags.contains('v')));
+                        return Ok(Value::Bool(flags.contains('u')));
+                    }
+                    "unicodeSets" => {
+                        let idx = match obj { Value::Obj(i) => *i, _ => 0 };
+                        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+                        return Ok(Value::Bool(flags.contains('v')));
                     }
                     "sticky" => {
                         let idx = match obj { Value::Obj(i) => *i, _ => 0 };
@@ -7285,25 +7422,25 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     let f = flags_arg.map(|v| self.to_js_string(&v).unwrap_or_default()).unwrap_or_default();
                     (p, f)
                 };
-                // Validate flags
-                let mut seen = std::collections::HashSet::new();
-                for c in flags_str.chars() {
-                    if "dgimsuvy".contains(c) {
-                        if !seen.insert(c) {
-                            self.throw_error("SyntaxError", "Duplicate flag")?;
-                            return Ok(None);
-                        }
-                    } else {
-                        self.throw_error("SyntaxError", &format!("Invalid flag '{}'", c))?;
+                // フラグを検証し仕様順 (dgimsuvy) に正規化する。
+                let flags_str = match Self::regexp_normalize_flags(&flags_str) {
+                    Ok(f) => f,
+                    Err(msg) => {
+                        self.throw_error("SyntaxError", &msg)?;
                         return Ok(None);
                     }
-                }
-                if flags_str.contains('u') && flags_str.contains('v') {
-                    self.throw_error("SyntaxError", "Cannot use both u and v flags")?;
-                    return Ok(None);
-                }
-                // Compile regex
-                let regex = regress::Regex::with_flags(&pattern_str, flags_str.as_str()).ok();
+                };
+                // 不正なパターンは SyntaxError (無言で非マッチにしない)。
+                let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
+                    Ok(re) => Some(re),
+                    Err(e) => {
+                        self.throw_error(
+                            "SyntaxError",
+                            &format!("Invalid regular expression: {e}"),
+                        )?;
+                        return Ok(None);
+                    }
+                };
                 // Create RegExp object
                 let mut fields = BTreeMap::new();
                 fields.insert("source".to_string(), Value::StrHost(pattern_str.clone()));
@@ -11402,12 +11539,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if sep_arg == Value::Undefined {
                     result.push(Value::StrHost(input.clone()));
                 } else if is_regexp {
+                    let re_flags = if let Value::Obj(i) = &sep_arg {
+                        self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default()
+                    } else { String::new() };
+                    let sticky = re_flags.contains('y');
                     if let Value::Obj(idx) = &sep_arg {
                         if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     }
                     // check if first match is empty
                     let first_empty = if let Value::Obj(i) = &sep_arg {
-                        self.reg_exp_data.get(i).and_then(|re| re.find_from_utf16(&utf16, 0).next()).map(|m| m.range().start == m.range().end).unwrap_or(false)
+                        self.reg_exp_data.get(i)
+                            .and_then(|re| self.regexp_find(re, &utf16, 0, sticky))
+                            .map(|m| m.range().start == m.range().end).unwrap_or(false)
                     } else { false };
 
                     if first_empty {
@@ -11422,11 +11565,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         loop {
                             if result.len() >= limit.unwrap_or(usize::MAX) { break; }
                             let regex = if let Value::Obj(i) = &sep_arg { self.reg_exp_data.get(i).cloned() } else { None };
-                            let last_index = if let Value::Obj(_) = &sep_arg {
-                                self.heap.get_obj(&sep_arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n), _ => None }).unwrap_or(0.0) as usize
-                            } else { 0 };
-                            let start_search = last_index.max(pos);
-                            let mat_opt = regex.as_ref().and_then(|re| re.find_from_utf16(&utf16, start_search).next());
+                            let start_search = self.regexp_start_index(&sep_arg, utf16.len()).max(pos);
+                            let mat_opt = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, start_search, sticky));
                             match mat_opt {
                                 Some(mat) => {
                                     let s = mat.range().start;
@@ -11966,6 +12106,77 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 println!("{}", parts.join(" "));
                 Ok(Value::Undefined)
             }
+            // RegExp.prototype.compile (Annex B): 既存インスタンスを再初期化し this を返す。
+            Builtin::RegExpCompile => {
+                let idx = match &recv {
+                    Value::Obj(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "compile requires a RegExp")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                if !self.reg_exp_meta.contains_key(&idx) {
+                    self.throw_error("TypeError", "compile requires a RegExp")?;
+                    return Ok(Value::Undefined);
+                }
+                let pattern_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let flags_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let (pattern_str, flags_str) = match &pattern_arg {
+                    Value::Obj(pidx)
+                        if self.reg_exp_meta.contains_key(pidx)
+                            || self.reg_exp_data.contains_key(pidx) =>
+                    {
+                        if !matches!(flags_arg, Value::Undefined) {
+                            self.throw_error(
+                                "TypeError",
+                                "Cannot supply flags when constructing one RegExp from another",
+                            )?;
+                            return Ok(Value::Undefined);
+                        }
+                        let meta = self.reg_exp_meta.get(pidx);
+                        let src = meta.map(|m| m.0.clone()).unwrap_or_default();
+                        let fl = meta.map(|m| m.1.clone()).unwrap_or_default();
+                        (src, fl)
+                    }
+                    _ => {
+                        let p = if matches!(pattern_arg, Value::Undefined) {
+                            String::new()
+                        } else {
+                            self.to_js_string(&pattern_arg)?
+                        };
+                        let f = if matches!(flags_arg, Value::Undefined) {
+                            String::new()
+                        } else {
+                            self.to_js_string(&flags_arg)?
+                        };
+                        (p, f)
+                    }
+                };
+                let flags_str = match Self::regexp_normalize_flags(&flags_str) {
+                    Ok(f) => f,
+                    Err(msg) => {
+                        self.throw_error("SyntaxError", &msg)?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
+                    Ok(re) => re,
+                    Err(e) => {
+                        let msg = format!("Invalid regular expression: {e}");
+                        self.throw_error("SyntaxError", &msg)?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                self.reg_exp_data.insert(idx, regex);
+                self.reg_exp_meta
+                    .insert(idx, (pattern_str.clone(), flags_str.clone()));
+                if let Some(cell) = self.heap.cell_mut_obj(idx) {
+                    cell.insert("source".to_string(), Value::StrHost(pattern_str));
+                    cell.insert("flags".to_string(), Value::StrHost(flags_str));
+                    cell.insert("lastIndex".to_string(), Value::Number(0.0));
+                }
+                Ok(recv)
+            }
             // Math系は do_call で処理されるため、ここには来ない。
             Builtin::RegExpTest => {
                 let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
@@ -11974,11 +12185,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let last_index = self.heap.get_obj(&recv).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0);
-                let start = if is_global || is_sticky { last_index } else { 0 };
+                let start = if is_global || is_sticky {
+                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                } else {
+                    0
+                };
                 let utf16: Vec<u16> = s.encode_utf16().collect();
                 let result = if let Some(re) = &regex {
-                    match re.find_from_utf16(&utf16, start).next() {
+                    match self.regexp_find(re, &utf16, start, is_sticky) {
                         Some(mat) => {
                             let end = mat.range().end;
                             if is_global || is_sticky {
@@ -12003,95 +12217,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let last_index = self.heap.get_obj(&recv).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0);
-                let start = if is_global || is_sticky { last_index } else { 0 };
+                let start = if is_global || is_sticky {
+                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                } else {
+                    0
+                };
                 let utf16: Vec<u16> = s.encode_utf16().collect();
                 if let Some(re) = &regex {
-                    if let Some(mat) = re.find_from_utf16(&utf16, start).next() {
+                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
                         let end = mat.range().end;
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
                         }
-                        let mut res_fields = BTreeMap::new();
-                        res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[mat.range().start..mat.range().end])));
-                        // Numbered captures
-                        let n_groups = mat.captures.len();
-                        for gi in 1..=n_groups {
-                            let key = gi.to_string();
-                            match mat.group(gi) {
-                                Some(range) => {
-                                    let val = String::from_utf16_lossy(&utf16[range.start..range.end]);
-                                    res_fields.insert(key, Value::StrHost(val));
-                                }
-                                None => {
-                                    res_fields.insert(key, Value::Undefined);
-                                }
-                            }
-                        }
-                        // Named groups
-                        let named: Vec<(String, Option<_>)> = mat.named_groups().map(|(name, range)| (name.to_string(), range)).collect();
-                        if !named.is_empty() {
-                            let mut groups_fields = BTreeMap::new();
-                            for (name, range) in &named {
-                                match range {
-                                    Some(r) => {
-                                        let val = String::from_utf16_lossy(&utf16[r.start..r.end]);
-                                        groups_fields.insert(name.clone(), Value::StrHost(val));
-                                    }
-                                    None => {
-                                        groups_fields.insert(name.clone(), Value::Undefined);
-                                    }
-                                }
-                            }
-                            let groups_obj = self.heap.alloc_obj(groups_fields);
-                            res_fields.insert("groups".to_string(), groups_obj);
-                        } else {
-                            res_fields.insert("groups".to_string(), Value::Undefined);
-                        }
-                        res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-                        res_fields.insert("input".to_string(), Value::StrHost(s.clone()));
-                        // Match indices (if /d flag)
-                        let has_indices = flags.contains('d');
-                        if has_indices {
-                            // Build indices as an array (for numeric access) plus groups.
-                            // Since arrays can't hold extra props, store groups in side table.
-                            let mut idx_arr = Vec::new();
-                            let pair = self.heap.alloc_arr(vec![Value::Number(mat.range().start as f64), Value::Number(mat.range().end as f64)]);
-                            idx_arr.push(pair);
-                            for gi in 1..=mat.captures.len() {
-                                match mat.group(gi) {
-                                    Some(range) => {
-                                        let pair = self.heap.alloc_arr(vec![Value::Number(range.start as f64), Value::Number(range.end as f64)]);
-                                        idx_arr.push(pair);
-                                    }
-                                    None => {
-                                        idx_arr.push(Value::Undefined);
-                                    }
-                                }
-                            }
-                            let indices_arr = self.heap.alloc_arr(idx_arr);
-                            // Store groups in side table keyed by indices array index
-                            if !named.is_empty() {
-                                let mut gfields = BTreeMap::new();
-                                for (name, range) in &named {
-                                    match range {
-                                        Some(r) => {
-                                            let pair = self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)]);
-                                            gfields.insert(name.clone(), pair);
-                                        }
-                                        None => {
-                                            gfields.insert(name.clone(), Value::Undefined);
-                                        }
-                                    }
-                                }
-                                let gobj = self.heap.alloc_obj(gfields);
-                                if let Value::Arr(ai) = &indices_arr {
-                                    self.reg_exp_indices_groups.insert(*ai, gobj);
-                                }
-                            }
-                            res_fields.insert("indices".to_string(), indices_arr);
-                        }
-Ok(self.heap.alloc_obj(res_fields))
+                        Ok(self.regexp_make_match_object(&mat, &utf16, &s, &flags))
                     } else {
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
@@ -12172,11 +12310,14 @@ Ok(self.heap.alloc_obj(res_fields))
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let last_index = self.heap.get_obj(&recv).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0);
-                let start = if is_global || is_sticky { last_index } else { 0 };
+                let start = if is_global || is_sticky {
+                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                } else {
+                    0
+                };
                 let utf16: Vec<u16> = s.encode_utf16().collect();
                 let result = if let Some(re) = &regex {
-                    match re.find_from_utf16(&utf16, start).next() {
+                    match self.regexp_find(re, &utf16, start, is_sticky) {
                         Some(mat) => {
                             let end = mat.range().end;
                             if is_global || is_sticky {
@@ -12201,11 +12342,14 @@ Ok(self.heap.alloc_obj(res_fields))
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let last_index = self.heap.get_obj(&recv).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0);
-                let start = if is_global || is_sticky { last_index } else { 0 };
+                let start = if is_global || is_sticky {
+                    self.regexp_start_index(&recv, s.encode_utf16().count())
+                } else {
+                    0
+                };
                 let utf16: Vec<u16> = s.encode_utf16().collect();
                 if let Some(re) = &regex {
-                    if let Some(mat) = re.find_from_utf16(&utf16, start).next() {
+                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
                         let end = mat.range().end;
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
@@ -12258,10 +12402,10 @@ Ok(self.heap.alloc_obj(res_fields))
                         loop {
                             let m = if let Value::Obj(idx) = &arg {
                                 let regex = self.reg_exp_data.get(idx).cloned();
-                                let last_index = self.heap.get_obj(&arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0);
                                 let utf16: Vec<u16> = input.encode_utf16().collect();
+                                let start = self.regexp_start_index(&arg, utf16.len());
                                 if let Some(re) = &regex {
-                                    match re.find_from_utf16(&utf16, last_index).next() {
+                                    match self.regexp_find(re, &utf16, start, flags.contains('y')) {
                                         Some(mat) => {
                                             let end = mat.range().end;
                                             if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(end as f64)); }
@@ -12290,12 +12434,8 @@ Ok(self.heap.alloc_obj(res_fields))
                             let regex = self.reg_exp_data.get(idx).cloned();
                             let utf16: Vec<u16> = input.encode_utf16().collect();
                             if let Some(re) = &regex {
-                                if let Some(mat) = re.find_from_utf16(&utf16, 0).next() {
-                                    let mut res_fields = BTreeMap::new();
-                                    res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[mat.range().start..mat.range().end])));
-                                    res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-                                    res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                                    Some(self.heap.alloc_obj(res_fields))
+                                if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
+                                    Some(self.regexp_make_match_object(&mat, &utf16, &input, &flags))
                                 } else { None }
                             } else { None }
                         } else { None };
@@ -12331,9 +12471,11 @@ Ok(self.heap.alloc_obj(res_fields))
                 if is_regexp {
                     let m = if let Value::Obj(idx) = &arg {
                         let regex = self.reg_exp_data.get(idx).cloned();
+                        let flags = self.reg_exp_meta.get(idx).map(|m| m.1.clone()).unwrap_or_default();
                         let utf16: Vec<u16> = input.encode_utf16().collect();
                         if let Some(re) = &regex {
-                            re.find_from_utf16(&utf16, 0).next().map(|mat| mat.range().start as f64)
+                            self.regexp_find(re, &utf16, 0, flags.contains('y'))
+                                .map(|mat| mat.range().start as f64)
                         } else { None }
                     } else { None };
                     // reset lastIndex
@@ -12451,12 +12593,9 @@ Ok(self.heap.alloc_obj(res_fields))
                         let mut pos = 0usize;
                         loop {
                             let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
-                            let last_index = if let Value::Obj(_) = &search_arg {
-                                self.heap.get_obj(&search_arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0)
-                            } else { 0 };
-                            let start_search = last_index.max(pos);
+                            let start_search = self.regexp_start_index(&search_arg, utf16.len()).max(pos);
                             if let Some(re) = &regex {
-                                if let Some(mat) = re.find_from_utf16(&utf16, start_search).next() {
+                                if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
                                     let s = mat.range().start;
                                     let e = mat.range().end;
                                     if s == e && pos > 0 && pos >= utf16.len() { break; }
@@ -12479,7 +12618,7 @@ Ok(self.heap.alloc_obj(res_fields))
                     } else {
                         let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
                         if let Some(re) = &regex {
-                            if let Some(mat) = re.find_from_utf16(&utf16, 0).next() {
+                            if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
                                 let matched = String::from_utf16_lossy(&utf16[s..e]);
@@ -12566,22 +12705,11 @@ Ok(self.heap.alloc_obj(res_fields))
                     } else { 0 };
                     let start_search = last_index.max(pos);
                     if let Some(re) = &regex {
-                        match re.find_from_utf16(&utf16, start_search).next() {
+                        match self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
                             Some(mat) => {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
-                                let mut res_fields = BTreeMap::new();
-                                res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-                                let n_groups = mat.captures.len();
-                                for gi in 1..=n_groups {
-                                    match mat.group(gi) {
-                                        Some(r) => res_fields.insert(gi.to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
-                                        None => res_fields.insert(gi.to_string(), Value::Undefined),
-                                    };
-                                }
-                                res_fields.insert("index".to_string(), Value::Number(s as f64));
-                                res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                                results.push(self.heap.alloc_obj(res_fields));
+                                results.push(self.regexp_make_match_object(&mat, &utf16, &input, &flags));
                                 if let Value::Obj(i) = &arg {
                                     if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
                                 }
@@ -12660,10 +12788,9 @@ Ok(self.heap.alloc_obj(res_fields))
                     let mut results = Vec::new();
                     let mut pos = 0usize;
                     loop {
-                        let last_index = if let Some(cell) = self.heap.get_obj(&recv) { cell.get("lastIndex").and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0) } else { 0 };
-                        let start_search = last_index.max(pos);
+                        let start_search = self.regexp_start_index(&recv, utf16.len()).max(pos);
                         if let Some(re) = &regex {
-                            if let Some(mat) = re.find_from_utf16(&utf16, start_search).next() {
+                            if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
                                 if s == e && pos > 0 && pos >= utf16.len() { break; }
@@ -12680,15 +12807,8 @@ Ok(self.heap.alloc_obj(res_fields))
                     if results.is_empty() { Ok(Value::Null) } else { Ok(self.heap.alloc_arr(results)) }
                 } else {
                     if let Some(re) = &regex {
-                        if let Some(mat) = re.find_from_utf16(&utf16, 0).next() {
-                            let s = mat.range().start;
-                            let e = mat.range().end;
-                            let mut res_fields = BTreeMap::new();
-                            res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-                            res_fields.insert("index".to_string(), Value::Number(s as f64));
-                            res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                            let obj = self.heap.alloc_obj(res_fields);
-                            Ok(obj)
+                        if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
+                            Ok(self.regexp_make_match_object(&mat, &utf16, &input, &flags))
                         } else {
                             Ok(Value::Null)
                         }
@@ -12700,10 +12820,13 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::RegExpSymbolSearch => {
                 let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
+                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let utf16: Vec<u16> = input.encode_utf16().collect();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let result = if let Some(re) = &regex {
-                    re.find_from_utf16(&utf16, 0).next().map(|mat| mat.range().start as f64).unwrap_or(-1.0)
+                    self.regexp_find(re, &utf16, 0, flags.contains('y'))
+                        .map(|mat| mat.range().start as f64)
+                        .unwrap_or(-1.0)
                 } else { -1.0 };
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
                 Ok(Value::Number(result))
@@ -12722,7 +12845,7 @@ Ok(self.heap.alloc_obj(res_fields))
                     let mut pos = 0usize;
                     loop {
                         if let Some(re) = &regex {
-                            if let Some(mat) = re.find_from_utf16(&utf16, pos).next() {
+                            if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
                                 result.push_str(&String::from_utf16_lossy(&utf16[last_end..s]));
@@ -12737,7 +12860,7 @@ Ok(self.heap.alloc_obj(res_fields))
                     }
                 } else {
                     if let Some(re) = &regex {
-                        if let Some(mat) = re.find_from_utf16(&utf16, 0).next() {
+                        if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
                             let s = mat.range().start;
                             let e = mat.range().end;
                             result.push_str(&String::from_utf16_lossy(&utf16[last_end..s]));
@@ -12753,6 +12876,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::RegExpSymbolSplit => {
                 let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
+                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let utf16: Vec<u16> = input.encode_utf16().collect();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let mut result = Vec::new();
@@ -12761,7 +12885,7 @@ Ok(self.heap.alloc_obj(res_fields))
                 loop {
                     if result.len() >= 1000 { break; }
                     if let Some(re) = &regex {
-                        if let Some(mat) = re.find_from_utf16(&utf16, pos).next() {
+                        if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
                             let s = mat.range().start;
                             let e = mat.range().end;
                             result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..s])));
@@ -12793,14 +12917,10 @@ Ok(self.heap.alloc_obj(res_fields))
                 let mut pos = 0usize;
                 loop {
                     if let Some(re) = &regex {
-                        if let Some(mat) = re.find_from_utf16(&utf16, pos).next() {
+                        if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
                             let s = mat.range().start;
                             let e = mat.range().end;
-                            let mut res_fields = BTreeMap::new();
-                            res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-                            res_fields.insert("index".to_string(), Value::Number(s as f64));
-                            res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                            results.push(self.heap.alloc_obj(res_fields));
+                            results.push(self.regexp_make_match_object(&mat, &utf16, &input, &flags));
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(e as f64)); }
                             if e == s { if pos >= utf16.len() { break; } pos = s + 1; } else { pos = e; }
                             if pos >= utf16.len() { break; }

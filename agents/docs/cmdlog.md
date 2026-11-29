@@ -864,3 +864,17 @@
 | 2026/11/29/(utc+9)/19/10/16 | suzuka | vm.rs: resolve_binding walks parents innermost-first; EnterThisEnv links parent; handlers restore env on unwind | ok |
 | 2026/11/29/(utc+9)/19/10/16 | suzuka | add class_body_local_shadows_class_name test; cargo test 337 unit + integration green | ok (EXIT=0) |
 | 2026/11/29/(utc+9)/19/10/16 | suzuka | update class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/18/24/30 | kagayaki | git worktree add -b regexp-conformance from fix/function-hoisting @ 0ff2a43c | ok (post-checkout hook fork error、worktree は利用可) |
+| 2026/11/29/(utc+9)/18/25/00 | kagayaki | write agents/list/kagayaki.md + agentslist.md append | ok |
+| 2026/11/29/(utc+9)/18/26/00 | kagayaki | tools memory kagayaki write (専用記憶作成) | ok |
+| 2026/11/29/(utc+9)/18/30/00 | kagayaki | cargo test baseline (dev/bang-runtime/crates/starail-engine) | ok 479 passed / 0 failed |
+| 2026/11/29/(utc+9)/18/35/00 | kagayaki | run_file で RegExp 現状probe (compile 欠落・sticky 緩い・matchAll indices 欠落を確認) | ok |
+| 2026/11/29/(utc+9)/18/50/00 | kagayaki | gc.rs: Builtin::RegExpCompile 追加 + 名称マッピング | ok |
+| 2026/11/29/(utc+9)/18/55/00 | kagayaki | vm.rs: RegExp 共通 helper (flags 正規化 / lastIndex 丸め / sticky find / match object) 追加 | ok |
+| 2026/11/29/(utc+9)/19/00/00 | kagayaki | vm.rs: compile メソッド実装 (this 返却・RegExp コピー・SyntaxError/TypeError) | ok |
+| 2026/11/29/(utc+9)/19/05/00 | kagayaki | vm.rs: RegExpCtor のフラグ正規化 + 不正パターン SyntaxError、NewRegExp 正規化 | ok |
+| 2026/11/29/(utc+9)/19/10/00 | kagayaki | vm.rs: match indices を exec/Symbol.match/matchAll へ伝播、unicode/unicodeSets getter 分離 | ok |
+| 2026/11/29/(utc+9)/19/15/00 | kagayaki | vm.rs: sticky 判定を test/exec/match/matchAll/search/replace/split へ適用 | ok |
+| 2026/11/29/(utc+9)/19/25/00 | kagayaki | write tests/regexp_conformance.rs (12 tests) | ok |
+| 2026/11/29/(utc+9)/19/30/00 | kagayaki | cargo test 全 green (491 passed / 0 failed)、probes は Node 参照と一致 | ok |
+| 2026/11/29/(utc+9)/19/32/00 | kagayaki | ログ追記を CRLF binary append に修正 (LF 化による巨大 diff を解消) | ok |

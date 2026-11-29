@@ -219,3 +219,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/39/04 [suzuka](agents/list/suzuka.md) 新規
 
 - [suzuka](v1): Starail runtime class static blocks / private static 監査・補完担当。worktree class-static-blocks、branch class-static-blocks (起点 fix/function-hoisting)。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/24/30 [kagayaki](agents/list/kagayaki.md) 新規
+
+- [kagayaki](agents/list/kagayaki.md)(v1): Starail runtime RegExp ES2022 conformance 実装担当 (compile / Unicode sets+property escapes / match indices / lastIndex)。worktree regexp-conformance、branch regexp-conformance (起点 fix/function-hoisting @ 0ff2a43c)。以降この名で記録する。

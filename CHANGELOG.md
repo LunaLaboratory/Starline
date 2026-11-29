@@ -387,3 +387,4 @@ not-09: add Notion formula engine research report
 - `resolve_binding` は parents を内側から探索するよう修正。`EnterThisEnv` が親 env を連結するよう修正。
 - 例外ハンドラが unwind 時に env/parents を復元し、static block 失敗後の TDZ を維持。
 - 回帰テスト追加 (ローカル shadow)。cargo test 337 unit + integration 全緑。
+- 2026/11/29: [kagayaki](agents/list/kagayaki.md)(v1) Starail runtime RegExp ES2022 conformance: RegExp.prototype.compile (in-place 再初期化 / this 返却 / catch 可能な TypeError+SyntaxError)、flags 正規化 (`dgimsy`) と unicode/unicodeSets getter 分離、match indices (`d`) を exec/String.match/matchAll へ伝播、lastIndex クランプと sticky (`y`) 開始位置一致。property escape / v-mode set 演算は regress で動作確認。新規 tests/regexp_conformance.rs (12 tests)。cargo test 491 passed / 0 failed。branch regexp-conformance。
