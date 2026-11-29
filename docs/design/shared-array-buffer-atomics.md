@@ -109,8 +109,8 @@ functions plus `ElementKind`, not changing Atomics dispatch.
 
 `cargo test` in `dev/bang-runtime/crates/starail-engine`:
 
-- 308 lib tests pass (was 298 before this branch; +7 integration/behaviour tests
-  in `vm.rs` and +3 unit tests in `shared_memory.rs`).
+- 308 lib tests pass (was 299 before this branch; +6 behaviour tests in `vm.rs`
+  and +3 unit tests in `shared_memory.rs`).
 - All integration test binaries pass (9 / 3 / 1 / 5 / 33 / 18 / 30 / 10 / 0).
 - Note: because the D: volume was nearly full, builds used
   `CARGO_TARGET_DIR=C:\Users\neko-\AppData\Local\Temp\opencode\starail-target`.
