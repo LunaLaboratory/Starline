@@ -1387,3 +1387,29 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+
+## 2026/11/30/(utc+9)/03/25/55 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/25/55] git worktree add -b number-math-conformance E:/starail/worktrees/number-math-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/55] agents/list/yayoi.md self-intro created -> OK
+- [2026/11/30/(utc+9)/03/25/55] agentslist.md append yayoi(v1) registration -> OK
+- [2026/11/30/(utc+9)/03/25/55] tools memory yayoi write setup -> OK
+
+## 2026/11/30/(utc+9)/03/48/29 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/48/29] inspect gc.rs/vm.rs Number+Math builtin dispatch and prototype setup -> OK
+- [2026/11/30/(utc+9)/03/48/29] gc.rs: add ES2022 Math/Number Builtin variants + name()/is_proto_method -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: add numeric coercion helpers (parse_js_numeric_string, parseInt/float, js_pow, fixed_digits, radix) -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: rewrite math_builtin with ToNumber coercion + full ES2022 functions; fix min/max -0 sign rule -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: add number_static_builtin + dispatch; Number constants/method descriptors; Math constants + @@toStringTag -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: Value::Number method dispatch, Number.prototype methods, new Number wrapper -> OK
+- [2026/11/30/(utc+9)/03/48/29] tests/number_math_conformance.rs added (13 tests) -> OK
+- [2026/11/30/(utc+9)/03/48/29] cargo check -j 1 -> OK
+- [2026/11/30/(utc+9)/03/48/29] cargo test --test number_math_conformance -> 13/13 pass
+- [2026/11/30/(utc+9)/03/48/29] full suite: 8 date + 1 gc_stress + 1 object_reflect + 2 test262_harness + 1 typedarray failures verified pre-existing at base a3720572 via stash A/B -> OK
+- [2026/11/30/(utc+9)/03/48/29] stash@{0} restored; pre-existing stash from other session untouched -> OK
+
+## 2026/11/30/(utc+9)/03/50/06 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/50/06] git commit -> 2ecfdc1b (9 files; ES2022 Number/Math conformance)
+- [2026/11/30/(utc+9)/03/50/06] final: cargo test --test number_math_conformance 13/13 green; full-suite failures identical to base a3720572; no push

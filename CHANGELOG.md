@@ -606,3 +606,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 最終: 上記は amend で hash が変動したため、正しい commit は `git log` の最新エントリを参照する。
 - 2026/11/30/(utc+9)/02/54/00: [hoshikage](agents/list/hoshikage.md)(v1) Starail runtime Object.create / per-instance [[Prototype]] (branch object-create-prototypes from 2cdf30ab): added `Builtin::ObjectCreate` with full descriptor/symbol handling, `Vm::instance_protos` covering Obj/Arr/Func, OrdinarySetPrototypeOf cycle guard, Reflect/Object return contract, proxy trap integration, and GC rooting/cleanup. New `tests/object_create_prototypes.rs` (17 tests, all green). Details: `dev/bang-runtime/docs/object-create-prototypes.md`.
 - 2026/11/30/(utc+9)/03:07:00: [amane](agents/list/amane.md)(v1) integration-round2 統合セッションを再開。Object.create/per-instance prototype 統合と full handler への適応を完了し、対象17件 green。
+
+## 2026/11/30/(utc+9)/03/55/00 [yayoi](agents/list/yayoi.md)(v1) - number-math-conformance
+
+- `gc.rs`: ES2022 の Math 全関数 / Number 静的・prototype メソッドの Builtin 追加、`name()` / `is_proto_method()` 更新。
+- `vm.rs`: ToNumber 文字列解釈 (`Infinity` / `0x` 等) 改善と完全 ToNumber (`to_number_full`)、Math 全関数 (丸め / ±0 / NaN / Infinity / pow / hypot / imul / clz32 / fround / random 等)、Number 定数・静的メソッド・prototype メソッド (toString(radix)/toFixed/toExponential/toPrecision/valueOf)、ディスクリプタ公開、`new Number()` ラッパー、`Math[Symbol.toStringTag]`。
+- `tests/number_math_conformance.rs` 新規追加 (13 tests、全 green)。全体回帰はベース既存の失敗のみ (date / gc_stress / object_reflect / test262_harness / typedarray)。
