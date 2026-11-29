@@ -788,3 +788,10 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | git worktree add -b proxy-remaining D:/Workspace/worktree/proxy-remaining fix/function-hoisting | ok (post-checkout hook fork warning) |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | baseline `cargo test` (CARGO_TARGET_DIR=C:/.../starail-proxy-remaining-target): 479 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | edit gc.rs: ReflectApply / ReflectConstruct / FuncBind / FuncBoundCall + module/operation mapping | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | edit vm.rs: Reflect.apply/construct, Function.prototype.bind, function/array ownKeys + descriptors, construct invariant, newTarget resolution | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | add 5 focused unit tests (proxy_remaining_*) in vm.rs | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | cargo test full: 335 unit + 149 integration = 484 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/59/54 | suzume | write agents/docs/proxy-remaining.md + CHANGELOG/agents-log/cmdlog/misslog; git add (自領域のみ) + commit | ok |

@@ -153,6 +153,10 @@ pub enum Builtin {
     /// `Object.preventExtensions` / `Reflect.preventExtensions`。
     ObjectPreventExtensions,
     ReflectPreventExtensions,
+    /// `Reflect.apply(target, thisArg, args)` (Proxy の apply trap を経由)。
+    ReflectApply,
+    /// `Reflect.construct(target, args, newTarget)` (Proxy の construct trap を経由)。
+    ReflectConstruct,
     MathAbs,
     MathFloor,
     MathCeil,
@@ -183,6 +187,10 @@ pub enum Builtin {
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
     FuncCall,
     FuncApply,
+    /// `f.bind(thisArg, ...args)`。束縛関数を生成する。
+    FuncBind,
+    /// 束縛関数内部の呼出 (receiver に束縛情報を保持する)。
+    FuncBoundCall,
     /// `Proxy(target, handler)` / `new Proxy(target, handler)`。
     ProxyCtor,
     /// `Proxy.revocable(target, handler)`。
@@ -366,6 +374,8 @@ impl Builtin {
             Builtin::ErrorCtor => "error",
             Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor | Builtin::BigIntCtor | Builtin::StringRaw => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
+            Builtin::FuncBind | Builtin::FuncBoundCall => "function",
+            Builtin::ReflectApply | Builtin::ReflectConstruct => "Reflect",
             Builtin::ThrowTypeError => "function",
             Builtin::RegExpCtor => "RegExp",
             Builtin::SymbolCtor => "Symbol",
@@ -525,6 +535,10 @@ impl Builtin {
             Builtin::ReflectIsExtensible => "isExtensible",
             Builtin::ObjectPreventExtensions => "preventExtensions",
             Builtin::ReflectPreventExtensions => "preventExtensions",
+    Builtin::ReflectApply => "apply",
+    Builtin::ReflectConstruct => "construct",
+    Builtin::FuncBind => "bind",
+    Builtin::FuncBoundCall => "__boundCall",
             Builtin::MathAbs => "abs",
             Builtin::MathFloor => "floor",
             Builtin::MathCeil => "ceil",

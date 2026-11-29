@@ -113,3 +113,11 @@
 - 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (projects/software/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
 - 再発防止: ブリーフに「出力パスは write 前に Test-Path で確認・パスの日本語綴りを一字ずつ確認」を追記
 <!-- MISSLOG-B05-PATHTYPO -->
+## 2026/11/29/(utc+9)/18/59/54 [suzume](agents/list/suzume.md) (fix/function-hoisting 由来 subagent) — edit 失敗による vm.rs 0 バイト化 (自己申告)
+
+- 事実: D: ドライブ空き 0 の状態で `edit` ツールを実行したところ、書込が途中で失敗し `vm.rs` (824,541 バイト) が 0 バイトになった。
+- 影響範囲: 自 worktree (`proxy-remaining`) の `src/vm.rs` のみ。他エージェントの作業・未コミット変更には触れていない。
+- 報告: 発覚直後にユーザーへ申告し、作業を停止してから復旧した。
+- 処置: `git show HEAD:...` で HEAD の内容を取得し Python でバイト単位書き戻し (824,541 バイト復元)。`git diff --stat` で内容差分なしを確認。
+- 再発防止: 巨大ファイルへの `edit` の前に空き容量を確認する。書込は exact-match アサーション付き Python スクリプトで行い、失敗時に途中状態を残さないようにする。D: のビルドキャッシュは C: へ移動 (削除せず保全) して空きを確保した。
+<!-- MISSLOG-SUZUME-VMRS-TRUNCATION -->

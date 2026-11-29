@@ -8802,3 +8802,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+## 2026/11/29/(utc+9)/18/59/54/[suzume](agents/list/suzume.md) Proxy 残作業 完了報告 (subagent)
+
+- 起点: worktree `proxy-remaining` / branch `proxy-remaining` (`fix/function-hoisting` @ `0ff2a43c`)。
+- 実装: function/array target の ownKeys + descriptor + builtin 不変条件 (length/name/prototype/indices)、construct trap の prototype SameValue 不変条件、newTarget 伝播 (proxy / 束縛関数)、Reflect.apply / Reflect.construct / Function.prototype.bind。
+- 検証: `cargo test` 484 passed / 0 failed (baseline 479 + focused 5)。
+- 詳細は [proxy-remaining](agents/docs/proxy-remaining.md) を参照。
+- ミス申告: 上記の通り `vm.rs` が一時 0 バイト化したが、HEAD から復元済み。misslog に記録した。
