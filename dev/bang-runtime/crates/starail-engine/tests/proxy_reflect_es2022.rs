@@ -31,7 +31,8 @@ fn run(src: &str) -> Vec<String> {
     let mut vm = Vm::new(CaptureHost { lines: lines.clone() });
     vm.run_source(src)
         .unwrap_or_else(|e| panic!("実行エラー: {e}\n--- source ---\n{src}"));
-    lines.borrow().clone()
+    let out = lines.borrow().clone();
+    out
 }
 
 /// Reflect.set は第4引数 receiver へ値を定義し、target は変更しない。

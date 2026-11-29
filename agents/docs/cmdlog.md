@@ -1541,3 +1541,7 @@
 | 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | edit vm.rs reflect_set step 4.d fall-through to receiver-descriptor checks | done |
 | 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | git commit (6899d8fc) Proxy/Reflect fixes + regressions + docs | exit=0 |
 | 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | queue via crash30_cargo_slot.sh: run_file build + targeted cargo test | queued (flock contention) |
+| 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | slot run_file build RC=0; targeted cargo test compile error (Rc borrow) in new test | exit=101 |
+| 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | Test262 Proxy/Reflect via runner with fresh binary: Proxy 213/74/24, Reflect 36/54/63; reports in reports/crash31-10 | OK |
+| 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | diff reeval-vs-new failure sets: Proxy 22 fixed, Reflect 17 fixed; added failures are mostly newly-enabled assert.throws tests | OK |
+| 2026/11/30/(utc+9)/07/55/00 | [crash31-10](agents/list/crash31-10.md) | fix Rc borrow in test helper; retry cargo test via slot | queued |

@@ -44,14 +44,23 @@ Proxy 側は trap の呼出可能性 (callability) と revocation を重点対�
 
 ## 検証ステータス
 
-- **ビルド / テスト実行: 共有 cargo スロットのキュー待ち (未完了)**。
-  `crash30_cargo_slot.sh` は flock で直列化されており、同時起動した多数のエージェント
-  (full cargo test 等) の後方に並んでいる。スロット取得後に
-  `cargo test -j 1 --test proxy_reflect_es2022 --test object_reflect_conformance --test proxy_conformance --test proxy_remaining_conformance`
-  および Test262 Proxy/Reflect ランナー (`T262_NO_BUILD=1`) を実行する。
-- Test262 delta の比較元は `reports/reeval-20261130/` (commit 済み)。ランナーの
-  harness 方針 (`assert.throws` 対応) が reeval 時と異なるため、件数の絶対値ではなく
-  失敗パターンの変化で評価する。
+- ビルド: `cargo build -j 1 --example run_file` → **BUILD_RC=0** (共有スロット経由、
+  固有 target `/mnt/e/starail-target-crash31-10-proxy-reflect-t262`)。
+- Test262 (現行ランナー / `assert.throws` 有効、レポートは `reports/crash31-10/`):
+
+| カテゴリ | pass | fail | skip | 備考 |
+|----------|-----:|-----:|-----:|------|
+| Proxy | 213 | 74 | 24 | reeval 比 22 件の旧 FAIL が解消 |
+| Reflect | 36 | 54 | 63 | reeval 比 17 件の旧 FAIL が解消 |
+
+- 旧 reeval レポート (`pass 80/fail 47/skip 184`、`pass 16/fail 25/skip 112`) は
+  `assert.throws` を skip していたため件数は直接比較できない。差分集合を見ると
+  Proxy は旧 47 FAIL のうち 22 件が解消、新規 49 件はほぼ `return-is-abrupt` /
+  `target-is-*-proxy` など旧政策では skip だったテスト。Reflect は旧 25 FAIL のうち
+  17 件が解消 (全 Reflect.set receiver 群 + setPrototypeOf 戻り値群を含む)、新規 46 件は
+  ほぼ `target-is-not-object-throws` / `return-abrupt-*` と harness 由来。
+- 残課題 (範囲外): `$262` cross-realm、`with` 文、Function 組み込み公開、
+  組み込み関数の property order、一部 Proxy 不変条件の詳細 (`trap-is-*-target-is-proxy`)。
 
 ## 既知の未対応 (スコープ外)
 
