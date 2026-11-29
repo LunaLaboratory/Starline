@@ -665,3 +665,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/11/56: [amane](agents/list/amane.md)(v1) crash30-10 の strict-eval merge-preview が完了 (c311a534)。targeted test は cargo slot で実行中。
 - 2026/11/30/(utc+9)/05/12/39: [amane](agents/list/amane.md)(v1) crash30-07 の class-private merge-preview が完了 (66339123)。targeted test は cargo slot で実行中。
 - 2026/11/30/(utc+9)/05/13/07: [amane](agents/list/amane.md)(v1) crash30-13 の collection prototype exposure 実装と4 tests を記録。cargo slot の結果待ち。
+- 2026/11/30/(utc+9)/05/14/07: [amane](agents/list/amane.md)(v1) crash30-06 の Array merge-preview が完了 (5860f00d)。targeted test は cargo slot 待ち。

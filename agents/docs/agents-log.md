@@ -3023,3 +3023,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/13/07 [amane](agents/list/amane.md) crash30-13 collection prototype 実装中
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装。focused tests 4件を追加し、builtin_prototype_exposure を共通 cargo slot で実行中。結果後に commit 予定。
+
+## 2026/11/30/(utc+9)/05/14/07 [amane](agents/list/amane.md) crash30-06 Array merge-preview 完了
+
+- crash30-06 で array-conformance-remaining の merge-preview が完了 (5860f00d)。ArraySpeciesCreate は genuine Symbol.species lookup/string fallback と ES2022 constructor guard を併存。append-only logs は HEAD history と kozue の unique sections を保持。array_conformance_remaining は約30待機 agent の cargo slot で実行待ち。

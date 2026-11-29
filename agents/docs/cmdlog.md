@@ -1507,3 +1507,4 @@
 - [2026/11/30/(utc+9)/05/11/56] [amane](agents/list/amane.md) crash30-10 interim: strict-eval merge-preview c311a534 完了、既存 Symbol/Iterator/Object.create/Generator 保持、targeted test は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/12/39] [amane](agents/list/amane.md) crash30-07 interim: class-private merge-preview 66339123 完了、e993ff0c の宣言順初期化/入れ子 class private name を保持、targeted test は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/13/07] [amane](agents/list/amane.md) crash30-13 interim: Map/Set/Weak* prototype exposure と4 tests を実装、builtin_prototype_exposure は cargo slot で実行中、未 commit -> OK
+- [2026/11/30/(utc+9)/05/14/07] [amane](agents/list/amane.md) crash30-06 interim: Array merge-preview 5860f00d 完了、Symbol.species+constructor guard 保持、targeted test は cargo slot 待ち -> OK
