@@ -586,6 +586,254 @@ fn utf16_find(haystack: &[u16], needle: &[u16], from: usize) -> Option<usize> {
     None
 }
 
+/// `String.prototype.normalize` の形式 (ES2022 の 4 形式)。
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum UnicodeForm {
+    Nfc,
+    Nfd,
+    Nfkc,
+    Nfkd,
+}
+
+/// 正規化の分解表。(文字, 分解列, 互換分解のみか)
+/// canonical なものは常に適用し、compat_only なものは NFKC/NFKD でのみ適用する。
+/// 全 Unicode ではなく、一般的に使われるラテン文字・記号のみを扱う (制限は docs に記録)。
+const UNICODE_DECOMPOSITIONS: &[(char, &str, bool)] = &[
+    ('\u{00C0}', "A\u{0300}", false), ('\u{00C1}', "A\u{0301}", false),
+    ('\u{00C2}', "A\u{0302}", false), ('\u{00C3}', "A\u{0303}", false),
+    ('\u{00C4}', "A\u{0308}", false), ('\u{00C5}', "A\u{030A}", false),
+    ('\u{00E0}', "a\u{0300}", false), ('\u{00E1}', "a\u{0301}", false),
+    ('\u{00E2}', "a\u{0302}", false), ('\u{00E3}', "a\u{0303}", false),
+    ('\u{00E4}', "a\u{0308}", false), ('\u{00E5}', "a\u{030A}", false),
+    ('\u{00C7}', "C\u{0327}", false), ('\u{00E7}', "c\u{0327}", false),
+    ('\u{00C8}', "E\u{0300}", false), ('\u{00C9}', "E\u{0301}", false),
+    ('\u{00CA}', "E\u{0302}", false), ('\u{00CB}', "E\u{0308}", false),
+    ('\u{00E8}', "e\u{0300}", false), ('\u{00E9}', "e\u{0301}", false),
+    ('\u{00EA}', "e\u{0302}", false), ('\u{00EB}', "e\u{0308}", false),
+    ('\u{00CC}', "I\u{0300}", false), ('\u{00CD}', "I\u{0301}", false),
+    ('\u{00CE}', "I\u{0302}", false), ('\u{00CF}', "I\u{0308}", false),
+    ('\u{00EC}', "i\u{0300}", false), ('\u{00ED}', "i\u{0301}", false),
+    ('\u{00EE}', "i\u{0302}", false), ('\u{00EF}', "i\u{0308}", false),
+    ('\u{00D1}', "N\u{0303}", false), ('\u{00F1}', "n\u{0303}", false),
+    ('\u{00D2}', "O\u{0300}", false), ('\u{00D3}', "O\u{0301}", false),
+    ('\u{00D4}', "O\u{0302}", false), ('\u{00D5}', "O\u{0303}", false),
+    ('\u{00D6}', "O\u{0308}", false), ('\u{00F2}', "o\u{0300}", false),
+    ('\u{00F3}', "o\u{0301}", false), ('\u{00F4}', "o\u{0302}", false),
+    ('\u{00F5}', "o\u{0303}", false), ('\u{00F6}', "o\u{0308}", false),
+    ('\u{00D9}', "U\u{0300}", false), ('\u{00DA}', "U\u{0301}", false),
+    ('\u{00DB}', "U\u{0302}", false), ('\u{00DC}', "U\u{0308}", false),
+    ('\u{00F9}', "u\u{0300}", false), ('\u{00FA}', "u\u{0301}", false),
+    ('\u{00FB}', "u\u{0302}", false), ('\u{00FC}', "u\u{0308}", false),
+    ('\u{00DD}', "Y\u{0301}", false), ('\u{00FD}', "y\u{0301}", false),
+    ('\u{00FF}', "y\u{0308}", false), ('\u{212B}', "A\u{030A}", false),
+    // 互換分解のみ
+    ('\u{00A0}', " ", true), ('\u{00B5}', "\u{03BC}", true),
+    ('\u{00B2}', "2", true), ('\u{00B3}', "3", true), ('\u{00B9}', "1", true),
+    ('\u{00AA}', "a", true), ('\u{00BA}', "o", true),
+    ('\u{FB01}', "fi", true), ('\u{FB02}', "fl", true),
+    ('\u{FB03}', "ffi", true), ('\u{FB04}', "ffl", true),
+    ('\u{FB05}', "st", true), ('\u{FB06}', "st", true),
+];
+
+fn unicode_decomp(c: char, compat: bool) -> Option<&'static str> {
+    // 全角 ASCII / IDEOGRAPHIC SPACE は規則的に互換分解できる。
+    let u = c as u32;
+    if compat && (0xFF01..=0xFF5E).contains(&u) {
+        return char::from_u32(u - 0xFEE0).map(|_| {
+            // 静的 lifetime を返すため、1文字列は別途マッチさせる。
+            match u - 0xFEE0 {
+                0x21 => "!", 0x22 => "\"", 0x23 => "#", 0x24 => "$", 0x25 => "%",
+                0x26 => "&", 0x27 => "'", 0x28 => "(", 0x29 => ")", 0x2A => "*",
+                0x2B => "+", 0x2C => ",", 0x2D => "-", 0x2E => ".", 0x2F => "/",
+                x if (0x30..=0x39).contains(&x) => match x {
+                    0x30 => "0", 0x31 => "1", 0x32 => "2", 0x33 => "3", 0x34 => "4",
+                    0x35 => "5", 0x36 => "6", 0x37 => "7", 0x38 => "8", _ => "9",
+                },
+                0x3A => ":", 0x3B => ";", 0x3C => "<", 0x3D => "=", 0x3E => ">",
+                0x3F => "?", 0x40 => "@",
+                x if (0x41..=0x5A).contains(&x) => match x {
+                    0x41 => "A", 0x42 => "B", 0x43 => "C", 0x44 => "D", 0x45 => "E",
+                    0x46 => "F", 0x47 => "G", 0x48 => "H", 0x49 => "I", 0x4A => "J",
+                    0x4B => "K", 0x4C => "L", 0x4D => "M", 0x4E => "N", 0x4F => "O",
+                    0x50 => "P", 0x51 => "Q", 0x52 => "R", 0x53 => "S", 0x54 => "T",
+                    0x55 => "U", 0x56 => "V", 0x57 => "W", 0x58 => "X", 0x59 => "Y",
+                    _ => "Z",
+                },
+                0x5B => "[", 0x5C => "\\", 0x5D => "]", 0x5E => "^", 0x5F => "_",
+                0x60 => "`",
+                x if (0x61..=0x7A).contains(&x) => match x {
+                    0x61 => "a", 0x62 => "b", 0x63 => "c", 0x64 => "d", 0x65 => "e",
+                    0x66 => "f", 0x67 => "g", 0x68 => "h", 0x69 => "i", 0x6A => "j",
+                    0x6B => "k", 0x6C => "l", 0x6D => "m", 0x6E => "n", 0x6F => "o",
+                    0x70 => "p", 0x71 => "q", 0x72 => "r", 0x73 => "s", 0x74 => "t",
+                    0x75 => "u", 0x76 => "v", 0x77 => "w", 0x78 => "x", 0x79 => "y",
+                    _ => "z",
+                },
+                0x7B => "{", 0x7C => "|", 0x7D => "}", 0x7E => "~",
+                _ => "",
+            }
+        });
+    }
+    if compat && u == 0x3000 {
+        return Some(" ");
+    }
+    UNICODE_DECOMPOSITIONS
+        .iter()
+        .find(|(ch, _, compat_only)| *ch == c && (!*compat_only || compat))
+        .map(|(_, d, _)| *d)
+}
+
+/// ハングル音節の規則的分解 (U+AC00..U+D7A3)。
+fn hangul_decomp(c: char, out: &mut Vec<char>) -> bool {
+    const S_BASE: u32 = 0xAC00;
+    const L_BASE: u32 = 0x1100;
+    const V_BASE: u32 = 0x1161;
+    const T_BASE: u32 = 0x11A7;
+    const L_COUNT: u32 = 19;
+    const V_COUNT: u32 = 21;
+    const T_COUNT: u32 = 28;
+    const N_COUNT: u32 = V_COUNT * T_COUNT;
+    const S_COUNT: u32 = L_COUNT * N_COUNT;
+    let u = c as u32;
+    if !(S_BASE..S_BASE + S_COUNT).contains(&u) {
+        return false;
+    }
+    let si = u - S_BASE;
+    let l = si / N_COUNT;
+    let v = (si % N_COUNT) / T_COUNT;
+    let t = si % T_COUNT;
+    out.push(char::from_u32(L_BASE + l).unwrap_or(c));
+    out.push(char::from_u32(V_BASE + v).unwrap_or(c));
+    if t > 0 {
+        out.push(char::from_u32(T_BASE + t).unwrap_or(c));
+    }
+    true
+}
+
+/// ハングルの L+V / LV+T 合成。
+fn hangul_compose(a: char, b: char) -> Option<char> {
+    const S_BASE: u32 = 0xAC00;
+    const L_BASE: u32 = 0x1100;
+    const V_BASE: u32 = 0x1161;
+    const T_BASE: u32 = 0x11A7;
+    const L_COUNT: u32 = 19;
+    const V_COUNT: u32 = 21;
+    const T_COUNT: u32 = 28;
+    const N_COUNT: u32 = V_COUNT * T_COUNT;
+    const S_COUNT: u32 = L_COUNT * N_COUNT;
+    let a = a as u32;
+    let b = b as u32;
+    if (L_BASE..L_BASE + L_COUNT).contains(&a) && (V_BASE..V_BASE + V_COUNT).contains(&b) {
+        let li = a - L_BASE;
+        let vi = b - V_BASE;
+        return char::from_u32(S_BASE + (li * V_COUNT + vi) * T_COUNT);
+    }
+    if (S_BASE..S_BASE + S_COUNT).contains(&a)
+        && (a - S_BASE) % T_COUNT == 0
+        && (T_BASE + 1..T_BASE + T_COUNT).contains(&b)
+    {
+        return char::from_u32(a + (b - T_BASE));
+    }
+    None
+}
+
+/// 代表的な結合クラス (正規順序付け用の近似)。
+fn combining_class(c: char) -> u8 {
+    let u = c as u32;
+    if u == 0x0327 || u == 0x0328 { 202 }
+    else if u == 0x0338 { 1 }
+    else if (0x0300..=0x030F).contains(&u) || (0x0311..=0x0322).contains(&u)
+        || (0x032D..=0x0331).contains(&u) { 230 }
+    else { 0 }
+}
+
+fn canonical_order(chars: &mut [char]) {
+    let mut i = 0;
+    while i < chars.len() {
+        if combining_class(chars[i]) == 0 {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < chars.len() && combining_class(chars[i]) != 0 {
+            i += 1;
+        }
+        for j in start + 1..i {
+            let mut k = j;
+            while k > start && combining_class(chars[k]) < combining_class(chars[k - 1]) {
+                chars.swap(k, k - 1);
+                k -= 1;
+            }
+        }
+    }
+}
+
+/// 正規合成 (ブロック規則を含む単純な greedy 合成)。
+fn compose_chars(chars: Vec<char>) -> String {
+    let mut out: Vec<char> = Vec::new();
+    for c in chars {
+        if let Some(&last) = out.last() {
+            if let Some(composed) = hangul_compose(last, c) {
+                *out.last_mut().unwrap() = composed;
+                continue;
+            }
+        }
+        let cc = combining_class(c);
+        if cc != 0 {
+            if let Some(si) = out.iter().rposition(|&x| combining_class(x) == 0) {
+                let last_cc = out.last().map(|&x| combining_class(x)).unwrap_or(0);
+                if last_cc < cc {
+                    let starter = out[si];
+                    let composed = UNICODE_DECOMPOSITIONS.iter().find_map(|(ch, d, compat_only)| {
+                        if *compat_only { return None; }
+                        let mut dc = d.chars();
+                        let base = dc.next()?;
+                        let mark = dc.next()?;
+                        if dc.next().is_none() && base == starter && mark == c { Some(*ch) } else { None }
+                    });
+                    if let Some(ch) = composed {
+                        out[si] = ch;
+                        out.truncate(si + 1);
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push(c);
+    }
+    out.into_iter().collect()
+}
+
+fn normalize_unicode(s: &str, form: UnicodeForm) -> String {
+    let compat = matches!(form, UnicodeForm::Nfkc | UnicodeForm::Nfkd);
+    let compose = matches!(form, UnicodeForm::Nfc | UnicodeForm::Nfkc);
+    let mut decomposed: Vec<char> = Vec::new();
+    for c in s.chars() {
+        if hangul_decomp(c, &mut decomposed) {
+            continue;
+        }
+        if let Some(d) = unicode_decomp(c, compat) {
+            for x in d.chars() {
+                if !hangul_decomp(x, &mut decomposed) {
+                    if let Some(dd) = unicode_decomp(x, compat) {
+                        decomposed.extend(dd.chars());
+                    } else {
+                        decomposed.push(x);
+                    }
+                }
+            }
+        } else {
+            decomposed.push(c);
+        }
+    }
+    canonical_order(&mut decomposed);
+    if compose {
+        compose_chars(decomposed)
+    } else {
+        decomposed.into_iter().collect()
+    }
+}
+
 fn values_identical(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Obj(x), Value::Obj(y))
@@ -5497,6 +5745,10 @@ let name = match key {
                     "at" => Ok(Value::Method(Builtin::StrAt, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::StrIncludes, Box::new(obj.clone()))),
                     "trim" => Ok(Value::Method(Builtin::StrTrim, Box::new(obj.clone()))),
+                    "trimEnd" | "trimRight" => Ok(Value::Method(Builtin::StrTrimEnd, Box::new(obj.clone()))),
+                    "lastIndexOf" => Ok(Value::Method(Builtin::StrLastIndexOf, Box::new(obj.clone()))),
+                    "normalize" => Ok(Value::Method(Builtin::StrNormalize, Box::new(obj.clone()))),
+                    "localeCompare" => Ok(Value::Method(Builtin::StrLocaleCompare, Box::new(obj.clone()))),
                     "split" => Ok(Value::Method(Builtin::StrSplit, Box::new(obj.clone()))),
                     "match" => Ok(Value::Method(Builtin::StrMatch, Box::new(obj.clone()))),
                     "matchAll" => Ok(Value::Method(Builtin::StrMatchAll, Box::new(obj.clone()))),
@@ -10113,6 +10365,103 @@ Builtin::ObjectValues => {
     }
 
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
+    /// RegExp.matchAll の本体。仕様どおり `lastIndex` は読むだけで変更せず、
+    /// キャプチャ / 名前付きグループ / 空一致の前進 / sticky /d フラグを扱う。
+    /// 返り値は現状の VM 惰性に合わせて一致オブジェクトの配列 (for-of 可能)。
+    fn match_all_impl(&mut self, idx: u32, input: &str) -> Result<Value, String> {
+        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+        if !flags.contains('g') {
+            self.throw_error("TypeError", "matchAll requires a global regular expression")?;
+            return Ok(Value::Undefined);
+        }
+        let sticky = flags.contains('y');
+        let has_indices = flags.contains('d');
+        let utf16: Vec<u16> = input.encode_utf16().collect();
+        let last_index = self
+            .heap
+            .get_obj(&Value::Obj(idx))
+            .and_then(|m| m.get("lastIndex"))
+            .and_then(|v| match v { Value::Number(n) => Some(*n), _ => None })
+            .unwrap_or(0.0);
+        let mut pos = if last_index.is_nan() || last_index <= 0.0 {
+            0usize
+        } else {
+            (last_index.trunc() as usize).min(utf16.len())
+        };
+        let regex = self.reg_exp_data.get(&idx).cloned();
+        let mut results = Vec::new();
+        // 空一致による無限ループを防ぐガード。
+        for _ in 0..10000 {
+            let mat = match &regex {
+                Some(re) => re.find_from_utf16(&utf16, pos).next(),
+                None => None,
+            };
+            let mat = match mat {
+                Some(m) if !sticky || m.range().start == pos => m,
+                _ => break,
+            };
+            let s = mat.range().start;
+            let e = mat.range().end;
+            let mut res_fields = BTreeMap::new();
+            res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
+            for gi in 1..=mat.captures.len() {
+                match mat.group(gi) {
+                    Some(r) => res_fields.insert(gi.to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
+                    None => res_fields.insert(gi.to_string(), Value::Undefined),
+                };
+            }
+            let named: Vec<(String, _)> = mat.named_groups().map(|(name, range)| (name.to_string(), range)).collect();
+            if named.is_empty() {
+                res_fields.insert("groups".to_string(), Value::Undefined);
+            } else {
+                let mut groups_fields = BTreeMap::new();
+                for (name, range) in &named {
+                    match range {
+                        Some(r) => groups_fields.insert(name.clone(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
+                        None => groups_fields.insert(name.clone(), Value::Undefined),
+                    };
+                }
+                res_fields.insert("groups".to_string(), self.heap.alloc_obj(groups_fields));
+            }
+            res_fields.insert("index".to_string(), Value::Number(s as f64));
+            res_fields.insert("input".to_string(), Value::StrHost(input.to_string()));
+            if has_indices {
+                let mut idx_arr = Vec::new();
+                idx_arr.push(self.heap.alloc_arr(vec![Value::Number(s as f64), Value::Number(e as f64)]));
+                for gi in 1..=mat.captures.len() {
+                    match mat.group(gi) {
+                        Some(r) => idx_arr.push(self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)])),
+                        None => idx_arr.push(Value::Undefined),
+                    }
+                }
+                let indices_arr = self.heap.alloc_arr(idx_arr);
+                if !named.is_empty() {
+                    let mut gfields = BTreeMap::new();
+                    for (name, range) in &named {
+                        match range {
+                            Some(r) => gfields.insert(name.clone(), self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)])),
+                            None => gfields.insert(name.clone(), Value::Undefined),
+                        };
+                    }
+                    let gobj = self.heap.alloc_obj(gfields);
+                    if let Value::Arr(ai) = &indices_arr {
+                        self.reg_exp_indices_groups.insert(*ai, gobj);
+                    }
+                }
+                res_fields.insert("indices".to_string(), indices_arr);
+            }
+            results.push(self.heap.alloc_obj(res_fields));
+            if e == s {
+                if s >= utf16.len() { break; }
+                pos = s + 1;
+            } else {
+                pos = e;
+            }
+            if pos > utf16.len() { pos = utf16.len(); }
+        }
+        Ok(self.heap.alloc_arr(results))
+    }
+
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         if let Some(v) = self.typed_array_method(b, &recv, args)? {
             return Ok(v);
@@ -10704,8 +11053,84 @@ Builtin::ObjectValues => {
                 Ok(Value::StrHost(String::from_utf16_lossy(&s[start..end])))
             }
             Builtin::StrTrim => {
-                let s = self.heap.get_str(&recv).unwrap_or("").trim().to_string();
+                let s = self.string_of(&recv).trim().to_string();
                 Ok(Value::StrHost(s))
+            }
+            Builtin::StrTrimEnd => {
+                // trimEnd / trimRight: 末尾の空白 (Unicode White_Space) のみ除去。
+                let s = self.string_of(&recv).trim_end().to_string();
+                Ok(Value::StrHost(s))
+            }
+            Builtin::StrLastIndexOf => {
+                // STR-1: UTF-16 コードユニット列を後方検索し UTF-16 インデックスを返す。
+                let s = self.string_of(&recv);
+                let units: Vec<u16> = s.encode_utf16().collect();
+                let needle_str = match args.first() {
+                    Some(Value::Undefined) | None => "undefined".to_string(),
+                    Some(a) => self.to_js_string(a)?,
+                };
+                let needle: Vec<u16> = needle_str.encode_utf16().collect();
+                let len = units.len();
+                let from = match args.get(1) {
+                    None | Some(Value::Undefined) => len,
+                    Some(v) => {
+                        let n = self.to_number(v)?;
+                        if n.is_nan() || n <= 0.0 {
+                            0usize
+                        } else {
+                            (n.trunc() as usize).min(len)
+                        }
+                    }
+                };
+                if needle.is_empty() {
+                    return Ok(Value::Number(from as f64));
+                }
+                if needle.len() > len {
+                    return Ok(Value::Number(-1.0));
+                }
+                let limit = from.saturating_sub(needle.len());
+                let mut found = None;
+                for i in (0..=limit).rev() {
+                    if &units[i..i + needle.len()] == needle.as_slice() {
+                        found = Some(i);
+                        break;
+                    }
+                }
+                Ok(Value::Number(found.map(|i| i as f64).unwrap_or(-1.0)))
+            }
+            Builtin::StrNormalize => {
+                let s = self.string_of(&recv);
+                let form = match args.first() {
+                    None | Some(Value::Undefined) => UnicodeForm::Nfc,
+                    Some(v) => match self.to_js_string(v)?.as_str() {
+                        "NFC" => UnicodeForm::Nfc,
+                        "NFD" => UnicodeForm::Nfd,
+                        "NFKC" => UnicodeForm::Nfkc,
+                        "NFKD" => UnicodeForm::Nfkd,
+                        _ => {
+                            self.throw_error("RangeError", "Invalid normalization form")?;
+                            return Ok(Value::Undefined);
+                        }
+                    },
+                };
+                Ok(Value::StrHost(normalize_unicode(&s, form)))
+            }
+            Builtin::StrLocaleCompare => {
+                let a = self.string_of(&recv);
+                let b = match args.first() {
+                    None | Some(Value::Undefined) => "undefined".to_string(),
+                    Some(v) => self.to_js_string(v)?,
+                };
+                // ロケール引数は未対応。符号 (負/0/正) のみ仕様どおり保証する。
+                let ord = a.cmp(&b);
+                let n = if ord == std::cmp::Ordering::Less {
+                    -1.0
+                } else if ord == std::cmp::Ordering::Greater {
+                    1.0
+                } else {
+                    0.0
+                };
+                Ok(Value::Number(n))
             }
                                     Builtin::StrSplit => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
@@ -11817,7 +12242,7 @@ Ok(self.heap.alloc_obj(res_fields))
             Builtin::StrMatchAll => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                // Symbol.matchAll dispatch
+                // Symbol.matchAll dispatch (native symbol fields + string emulation first)
                 if let Value::Obj(idx) = &arg {
                     let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&5).cloned())
                         .or_else(|| self.heap.get_obj(&arg).and_then(|m| m.get("Symbol(Symbol.matchAll)").cloned()));
@@ -11827,62 +12252,14 @@ Ok(self.heap.alloc_obj(res_fields))
                         }
                     }
                 }
-                let is_regexp = if let Value::Obj(idx) = &arg { self.reg_exp_data.contains_key(idx) } else { false };
-                if !is_regexp {
-                    return Err("matchAll requires a RegExp with global flag".into());
-                }
-                let flags = if let Value::Obj(i) = &arg { self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default() } else { String::new() };
-                if !flags.contains('g') {
-                    return Err("matchAll requires global flag".into());
-                }
-                if let Value::Obj(idx) = &arg {
-                    if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                }
-                let utf16: Vec<u16> = input.encode_utf16().collect();
-                let mut results = Vec::new();
-                let mut pos = 0usize;
-                loop {
-                    let regex = if let Value::Obj(i) = &arg { self.reg_exp_data.get(i).cloned() } else { None };
-                    let last_index = if let Value::Obj(_) = &arg {
-                        self.heap.get_obj(&arg).and_then(|m| m.get("lastIndex")).and_then(|v| match v { Value::Number(n) => Some(*n as usize), _ => None }).unwrap_or(0)
-                    } else { 0 };
-                    let start_search = last_index.max(pos);
-                    if let Some(re) = &regex {
-                        match re.find_from_utf16(&utf16, start_search).next() {
-                            Some(mat) => {
-                                let s = mat.range().start;
-                                let e = mat.range().end;
-                                let mut res_fields = BTreeMap::new();
-                                res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-                                let n_groups = mat.captures.len();
-                                for gi in 1..=n_groups {
-                                    match mat.group(gi) {
-                                        Some(r) => res_fields.insert(gi.to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
-                                        None => res_fields.insert(gi.to_string(), Value::Undefined),
-                                    };
-                                }
-                                res_fields.insert("index".to_string(), Value::Number(s as f64));
-                                res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                                results.push(self.heap.alloc_obj(res_fields));
-                                if let Value::Obj(i) = &arg {
-                                    if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
-                                }
-                                if e == s {
-                                    if pos >= utf16.len() { break; }
-                                    pos = s + 1;
-                                } else {
-                                    pos = e;
-                                }
-                                if pos > utf16.len() { break; }
-                            }
-                            None => break,
-                        }
-                    } else { break; }
-                }
-                if let Value::Obj(idx) = &arg {
-                    if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                }
-                Ok(self.heap.alloc_arr(results))
+                let idx = match &arg {
+                    Value::Obj(i) if self.reg_exp_data.contains_key(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "String.prototype.matchAll requires a global RegExp")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                return self.match_all_impl(idx, &input);
             }
 
             Builtin::RegExpGetSource => {
@@ -12063,36 +12440,14 @@ Ok(self.heap.alloc_obj(res_fields))
             }
             Builtin::RegExpSymbolMatchAll => {
                 let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
-                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                if !flags.contains('g') {
-                    return Err("matchAll requires global flag".into());
-                }
-                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                let utf16: Vec<u16> = input.encode_utf16().collect();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let mut results = Vec::new();
-                let mut pos = 0usize;
-                loop {
-                    if let Some(re) = &regex {
-                        if let Some(mat) = re.find_from_utf16(&utf16, pos).next() {
-                            let s = mat.range().start;
-                            let e = mat.range().end;
-                            let mut res_fields = BTreeMap::new();
-                            res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-                            res_fields.insert("index".to_string(), Value::Number(s as f64));
-                            res_fields.insert("input".to_string(), Value::StrHost(input.clone()));
-                            results.push(self.heap.alloc_obj(res_fields));
-                            if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(e as f64)); }
-                            if e == s { if pos >= utf16.len() { break; } pos = s + 1; } else { pos = e; }
-                            if pos >= utf16.len() { break; }
-                            continue;
-                        }
+                let idx = match &recv {
+                    Value::Obj(i) if self.reg_exp_data.contains_key(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "RegExp.prototype[Symbol.matchAll] requires a RegExp")?;
+                        return Ok(Value::Undefined);
                     }
-                    break;
-                }
-                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                Ok(self.heap.alloc_arr(results))
+                };
+                return self.match_all_impl(idx, &input);
             }
 
             // ES module namespace の getter: 参照先の束縛を毎回読み直す。

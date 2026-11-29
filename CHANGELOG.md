@@ -343,3 +343,10 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/59/24 [tsubame](agents/list/tsubame.md) - String 残メソッド + matchAll edges (string-methods)
+- `trimEnd`/`trimRight`, `lastIndexOf` (UTF-16 後方検索), `normalize` (NFC/NFD/NFKC/NFKD), `localeCompare` (符号のみ) を追加。
+- `normalize` はラテン 1・Angstrom・全角 ASCII・合字・上付き数字・NBSP・ハングルを処理。不正形式は `RangeError` (catch 可)。
+- `matchAll` を共通 helper に集約: キャプチャ/名前付き groups/indices、末尾の空一致、`lastIndex` 非破壊、`y`/`g` 判定、`Symbol.matchAll` オーバーライド、catch 可能な `TypeError`。
+- 新規 `tests/string_methods.rs` 13 test。`cargo test` 330 unit + 159 integration = 489 passed / 0 failed。
+- 制限の詳細は `agents/docs/string-methods-limits.md`、チェックリストは `dev/bang-runtime/ES2022.md` を更新。

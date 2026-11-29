@@ -198,3 +198,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/24/13 [tsubame](agents/list/tsubame.md) 新規
+
+- [tsubame](agents/list/tsubame.md)(v1): Starail runtime String.prototype 残メソッド (trimEnd/normalize/localeCompare/lastIndexOf/matchAll edges) 実装担当。worktree `C:/Users/neko-/AppData/Local/Temp/opencode/string-methods` / branch `string-methods`、起点 `fix/function-hoisting` @ `0ff2a43c`。D: 容量枯渇で C: に再作成。以降この名で記録する。

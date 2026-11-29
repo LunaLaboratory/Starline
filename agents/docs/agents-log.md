@@ -8802,3 +8802,24 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/37/01 [tsubame](agents/list/tsubame.md) - 不具合報告 (vm.rs 0 バイト化 / D: 容量枯渇)
+
+- 事実: string-methods worktree (D:) で gc.rs 変更は成功。vm.rs に正規化ヘルパー追記後、call_builtin 腕追加の edit が失敗し、vm.rs が 0 バイト (18318 行削除) になった。
+- 原因: D: の空容量が 499,712 bytes (約 0.47MB) に枯渇。書込ツールが失敗したため。
+- 影響: string-methods の未commit変更のみ。他ブランチ・他エージェントへ影響なし。親セッションに報告・指示を仰いだ。
+
+## 2026/11/29/(utc+9)/18/41/00 [tsubame](agents/list/tsubame.md) - 復旧 (option B)
+
+- 親セッションの選択で B を実施。D: worktree は git switch --detach でブランチを解放し残置 (削除せず)。
+- C:/Users/neko-/AppData/Local/Temp/opencode/string-methods に branch string-methods を再作成し session を移動。vm.rs は HEAD から健常 (842858 bytes) で checkout。
+- 変更は Python(UTF-8) の str.replace + assert で再適用 (8/8 成功、vm.rs 857301 bytes)。以降 vm.rs への追記は Python 経由で行う。
+
+## 2026/11/29/(utc+9)/18/59/24 [tsubame](agents/list/tsubame.md) - String 残メソッド実装完了
+
+- worktree `C:/Users/neko-/AppData/Local/Temp/opencode/string-methods` / branch `string-methods` で実装。
+- `trimEnd`/`trimRight`・`lastIndexOf`・`normalize` (4形式)・`localeCompare` を Builtin/Property/dispatch に追加。
+- `matchAll` は共通 helper 化し、キャプチャ・名前付き groups・/d indices・末尾空一致・`lastIndex` 非破壊・sticky・catch 可能な TypeError を処理。
+- `tests/string_methods.rs` 13 test 追加。cargo test 489 passed / 0 failed。
+- 制限: `agents/docs/string-methods-limits.md` (正規化は一部文字、localeCompare は符号のみ、matchAll は配列返し)。
+- このターンで commit 実施。D: の旧 worktree は detach して残置 (削除せず)。
