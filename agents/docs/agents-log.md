@@ -3157,3 +3157,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-10 で strict-eval-with (7c7c98f2) の2-parent merge-preview が完了 (c311a534)。source は自動マージ、4 log conflict は current base を保持して incoming unique sections を追記。Symbol/Iterator/Object.create/Generator の source/test は保持。
 - strict_eval_with は23/23 pass。full suite は933 passed / 13 failed / 44 targets で、失敗13件は canonical baseline と完全一致。新規回帰なし。wrapper の exit code は0だったが cargo summary の5 target failed を正しく反映。統合候補。
+
+## 2026/11/30/(utc+9)/05/44/33 [amane](agents/list/amane.md) crash30-02 full suite 確認中
+
+- crash30-02 の対象7スイートは97/97 green。full suite で Date 8件が確認されているが、conformance branch の記録どおり a3720572 baseline の既存失敗。--no-fail-fast の完了後に全失敗集合を確認して最終化する。

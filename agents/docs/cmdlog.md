@@ -1542,3 +1542,4 @@
 - [2026/11/30/(utc+9)/05/41/09] [amane](agents/list/amane.md) crash30-17 現状 compile blocker: E0308 3件 (promise_builtin this x2 / make_iter_state input x1) -> 凍結継続、指示待ち
 - [2026/11/30/(utc+9)/05/41/09] [amane](agents/list/amane.md) crash30-03 interim: vm.rs は staged merge result と一致、両 descriptor check 保持、--no-fail-fast targeted rerun 待ち -> OK
 - [2026/11/30/(utc+9)/05/41/32] [amane](agents/list/amane.md) crash30-10 完了: strict-eval merge-preview c311a534、strict 23/23、full 933 passed / 13 failed (canonical と同じ13) -> 統合候補
+- [2026/11/30/(utc+9)/05/44/33] [amane](agents/list/amane.md) crash30-02 interim: targeted 97/97 green、full suite は Date 8件を含む既存 baseline 失敗、--no-fail-fast で全失敗集合を確認中 -> OK
