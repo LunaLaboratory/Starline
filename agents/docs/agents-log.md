@@ -3263,3 +3263,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/20/14 [amane](agents/list/amane.md) crash30-11 test harness 修正
 
 - crash30-11 の test harness を修正し、function_prototype focused test を共通 cargo slot で再実行中。結果待ち。
+
+## 2026/11/30/(utc+9)/06/20/30 [amane](agents/list/amane.md) crash30-18 revised implementation 検証待ち
+
+- crash30-18 は revised implementation を async_generator_autoawait と generator_async_conformance で検証するためキューイング済み。共通 cargo slot の結果待ち。

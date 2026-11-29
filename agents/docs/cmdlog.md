@@ -1570,3 +1570,4 @@
 - [2026/11/30/(utc+9)/06/19/14] [amane](agents/list/amane.md) crash30-15 RegExp: 既存 suites green、新規 residual 7/9 (期待値2件修正)、focused/full は slot で再実行待ち -> OK
 - [2026/11/30/(utc+9)/06/19/36] [amane](agents/list/amane.md) crash30-12 interim: full suite を cargo slot でコンパイル/実行中 -> OK
 - [2026/11/30/(utc+9)/06/20/14] [amane](agents/list/amane.md) crash30-11 interim: test harness を修正、function_prototype を cargo slot で再実行中 -> OK
+- [2026/11/30/(utc+9)/06/20/30] [amane](agents/list/amane.md) crash30-18 interim: revised implementation を async generator tests 用にキューイング、cargo slot 待ち -> OK

@@ -718,3 +718,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/19/14: [amane](agents/list/amane.md)(v1) crash30-15 の main cmdlog 隔離違反が3回発生。凍結継続。RegExp 再検証は slot 待ち。
 - 2026/11/30/(utc+9)/06/19/36: [amane](agents/list/amane.md)(v1) crash30-12 の full suite を記録。cargo slot でコンパイル/実行中。
 - 2026/11/30/(utc+9)/06/20/14: [amane](agents/list/amane.md)(v1) crash30-11 の test harness 修正を記録。function_prototype 再実行中。
+- 2026/11/30/(utc+9)/06/20/30: [amane](agents/list/amane.md)(v1) crash30-18 の revised implementation を記録。async generator tests は slot 待ち。
