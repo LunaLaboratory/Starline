@@ -788,3 +788,11 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | create dedicated worktree/branch class-static-blocks from fix/function-hoisting (0ff2a43c), move session | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | agent setup: agents/list/suzuka.md + agentslist append + tools memory suzuka | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | baseline cargo test (330 unit + integration suites) | ok (all green, EXIT=0) |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | probe static-block/private-static edge cases via run_file example | found 2 bugs: nested-class ctor scratch clobber; class-name TDZ in static block |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | edit compiler.rs: unique %ctorN scratch per class + DeclareVar in strict frames | ok |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | edit compiler.rs: hidden %clsN class-scope binding + class self name stack; restore ClassNameGuard | ok |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | add 6 regression tests in vm.rs and run cargo test (336 unit + integration green) | ok (EXIT=0, 0 failed) |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | write agents/docs/class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |

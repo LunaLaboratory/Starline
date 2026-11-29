@@ -343,3 +343,10 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/59/20 [suzuka](agents/list/suzuka.md) - class static blocks / private static semantics (class-static-blocks)
+- worktree/branch `class-static-blocks` を `fix/function-hoisting` (@0ff2a43c) から作成。
+- compiler.rs: class ごとに一意な ctor scratch (`%ctorN`) を割り当て、static block 内の入れ子 class が外側の ctor を上書きするバグを修正。
+- compiler.rs: クラス名を class スコープの内部変数 (`%clsN`) に保持し、static field/block から参照可能に。外側の宣言束縛は末尾初期化のまま (失敗時 TDZ 維持)。入れ子 class では外側名も解決可能。
+- ClassNameGuard の復元漏れを修正。vm.rs に回帰テスト 6 件追加。cargo test 336 unit + integration 全緑。
+- 監査結果・既知制限は `agents/docs/class-static-blocks-audit.md`。

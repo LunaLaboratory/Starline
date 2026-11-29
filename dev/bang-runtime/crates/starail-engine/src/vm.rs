@@ -16561,6 +16561,74 @@ mod tests {
         assert_eq!(vm.host.lines, vec!["true false"]);
     }
 
+    #[test]
+    fn class_static_block_nested_class_keeps_outer_ctor() {
+        // 入れ子 class の ctor 退避スロットが外側を上書きしないこと。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Outer {",
+            "  static {",
+            "    class Inner { #y = 2; get() { return this.#y; } }",
+            "    this.innerVal = new Inner().get();",
+            "    this.self = Outer;",
+            "  }",
+            "}",
+            "console.log(Outer.innerVal, Outer.self === Outer);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["2 true"]);
+    }
+
+    #[test]
+    fn class_static_block_can_reference_class_name() {
+        // クラス名束縛は static elements の前に初期化される (仕様準拠)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static { this.self = C; this.n = C.name; } }",
+            "console.log(C.self === C, C.n);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true C"]);
+    }
+
+    #[test]
+    fn class_expression_name_visible_in_static_block() {
+        // 名前付き class 式の名前は class スコープ内 (static block 含む) で見える。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const X = class C { static { this.self = C; } };",
+            "console.log(X.self === X);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_static_field_can_reference_class_name() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static self = C; static { this.self2 = C; } }",
+            "console.log(C.self === C, C.self2 === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true"]);
+    }
+
+    #[test]
+    fn derived_class_static_elements_can_reference_class_name() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { static tag = 'base'; }",
+            "class D extends Base {",
+            "  static self = D;",
+            "  static { this.self2 = D; this.viaSuper = super.tag; }",
+            "}",
+            "console.log(D.self === D, D.self2 === D, D.viaSuper);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true base"]);
+    }
+
     // ---- Phase 6F1: super property access ----
 
     #[test]
@@ -17516,6 +17584,25 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["3 2"]);
+    }
+
+    #[test]
+    fn static_block_nested_class_private_name_shadowing() {
+        // 内側 class の #x が外側の static #x を隠す。C は内側の brand を持たない
+        // ので TypeError (Node と同じ意味論)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static #x = 1;",
+            "  static {",
+            "    class Inner { #x = 2; read() { return [C.#x, this.#x]; } }",
+            "    try { this.v = new Inner().read(); } catch (e) { this.err = e.name; }",
+            "  }",
+            "}",
+            "console.log(C.err);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError"]);
     }
 
     // ---- Phase 7E: super in field initializers / static blocks ----

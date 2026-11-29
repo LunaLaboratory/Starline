@@ -198,3 +198,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/39/04 [suzuka](agents/list/suzuka.md) 新規
+
+- [suzuka](v1): Starail runtime class static blocks / private static 監査・補完担当。worktree class-static-blocks、branch class-static-blocks (起点 fix/function-hoisting)。以降この名で記録する。
