@@ -1495,3 +1495,4 @@
 - [2026/11/30/(utc+9)/04/52/36] [amane](agents/list/amane.md) crash30 を provider 上限5に合わせ hy4-flash-free で5件ずつ再起動 -> OK (01-05 から開始、partial 状態は保持)
 - [2026/11/30/(utc+9)/04/53/14] [amane](agents/list/amane.md) hy4-flash-free で crash30-01..05 を再起動 -> OK (5件)
 - [2026/11/30/(utc+9)/04/54/19] [amane](agents/list/amane.md) crash30-23 受領: agentslist.md 既存 kotonoha 行を誤変更し自己報告、未 commit/未 test -> 復元指示待ち
+- [2026/11/30/(utc+9)/04/55/34] [amane](agents/list/amane.md) crash30-23 復元完了 (branch commit 8ef161f3)、Date 修正は空きスロットで再開予定 -> OK

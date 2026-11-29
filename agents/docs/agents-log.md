@@ -2974,3 +2974,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/54/19 [amane](agents/list/amane.md) crash30-23 誤変更報告
 
 - crash30-23 が agentslist.md 追記時に既存 kotonoha 行を誤変更。本人が agents-log/cmdlog に報告し、commit/test を行わず停止。規則10により親は復元しない。ユーザーの復元許可後に続行する。
+
+## 2026/11/30/(utc+9)/04/55/34 [amane](agents/list/amane.md) crash30-23 復元完了
+
+- ユーザー許可に基づき既存 kotonoha 行を復元。crash30-23 の identity/log は保持し、branch commit 8ef161f3 を作成。Date 修正タスクは provider の空きスロットで再開する。
