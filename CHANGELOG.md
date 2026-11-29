@@ -649,3 +649,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/05/22/00: [crash30-18](agents/list/crash30-18.md)(v1) commit `45bd234a` — async generator の yield 値 auto-await と yield* over async iterables を実装 (AwaitAsyncGen / LoadAsyncResult / MakeIter asyncIterator 優先)、テスト5件と設計メモを追加。検証は cargo slot 待ちで継続。
+- 2026/11/30/(utc+9)/06/30/00: [crash30-18](agents/list/crash30-18.md)(v1) commit `e893b80e` — AwaitAsyncGen を自己完結型へ改訂 (fulfilled は同期解決、pending のみ中断)、async iterator は ForeignIter で包まず保持、async generator の .throw() は pending_throw 注入方式へ。検証: cargo check 0 error、full cargo test で新規 5/5・lib 424/424・generator_async_conformance 8/8 pass、既知 13 failures のみ (新規回帰なし)。
