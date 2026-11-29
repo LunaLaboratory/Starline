@@ -331,3 +331,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/18/08 [mizuho](agents/list/mizuho.md)(v1) 新規
 
 - [mizuho](agents/list/mizuho.md)(v1): Starail runtime Test262 `other` 高頻度小规模修正担当 (subagent)。worktree `E:/starail/worktrees/test262-hotfixes`、branch `test262-hotfixes`、起点 `0bc77559`。欣落組み込み (Object.create/is/defineProperties, String.fromCharCode/fromCodePoint, String.prototype.concat, BigInt静的メソッド) を中心に実装。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/16/56 [kirin](agents/list/kirin.md) 新規
+
+- [kirin](agents/list/kirin.md)(v1): Starail runtime builtin prototype 公開担当 (subagent)。worktree `E:/starail/worktrees/builtin-prototype-exposure`、ブランチ `builtin-prototype-exposure`、起点 `0bc77559`。Object/Array/String/RegExp/Promise/Reflect/Error の prototype メソッドとディスクリプタを修正。以降この名で記録する。

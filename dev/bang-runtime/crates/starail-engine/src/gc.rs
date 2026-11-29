@@ -222,6 +222,28 @@ pub enum Builtin {
     /// `BigInt.asIntN(bits, value)` / `BigInt.asUintN(bits, value)`。
     BigIntAsIntN,
     BigIntAsUintN,
+    // ---- Object.prototype (receiver 必須の基本メソッド) ----
+    /// `Object.prototype.hasOwnProperty`。
+    ObjectHasOwnProperty,
+    /// `Object.prototype.isPrototypeOf`。
+    ObjectIsPrototypeOf,
+    /// `Object.prototype.propertyIsEnumerable`。
+    ObjectPropertyIsEnumerable,
+    /// `Object.prototype.toString` (`[object Tag]` を返す)。
+    ObjectToString,
+    /// `Object.prototype.valueOf`。
+    ObjectValueOf,
+    /// `Object.prototype.toLocaleString` (this.toString() へ委譲)。
+    ObjectToLocaleString,
+    // ---- Array / String.prototype の基本メソッド ----
+    /// `Array.prototype.toString` / `Array.prototype.toLocaleString` (join 相当)。
+    ArrayToString,
+    ArrayToLocaleString,
+    /// `String.prototype.toString` / `String.prototype.valueOf`。
+    StringToString,
+    StringValueOf,
+    /// `String.prototype.toLocaleString`。
+    StringToLocaleString,
     /// `Error.prototype.toString`。
     ErrorToString,
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
@@ -460,6 +482,166 @@ impl Builtin {
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
         matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IterSelf | Builtin::ArrayBufferSlice | Builtin::ArrayBufferResize | Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed | Builtin::TypedArrayMethod(_) | Builtin::TypedArrayFrom | Builtin::TypedArrayOf | Builtin::DataViewMethod(_) | Builtin::ArrIterKeys | Builtin::ArrIterValues | Builtin::ArrIterEntries | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare | Builtin::DateMethod(_))
+    }
+
+    /// プロトタイプ上に公開され、`this` を receiver として必要とするメソッドか。
+    ///
+    /// このエンジンはインスタンスのプロパティアクセスで `Value::Method(b, recv)` を
+    /// 返すため、通常の `obj.method()` は `needs_receiver()` に頼らず動く。しかし
+    /// `Array.prototype.map.call(arr, f)` や `Reflect.apply(...)` のように
+    /// プロトタイプから取り出した関数を明示的な `this` で呼ぶ場合、
+    /// `Value::Builtin(b)` を `invoke_method(b, this, args)` へ送る必要がある。
+    /// `needs_receiver()` の対象も包含する (Intl / RegExp / SAB の getter 等)。
+    pub fn is_proto_method(&self) -> bool {
+        use Builtin::*;
+        matches!(
+            self,
+            // Object / Array / String の基本メソッド
+            ObjectHasOwnProperty
+                | ObjectIsPrototypeOf
+                | ObjectPropertyIsEnumerable
+                | ObjectToString
+                | ObjectValueOf
+                | ObjectToLocaleString
+                | ArrayToString
+                | ArrayToLocaleString
+                | StringToString
+                | StringValueOf
+                | StringToLocaleString
+                // Array.prototype
+                | ArrayPush
+                | ArrayPop
+                | ArrayJoin
+                | ArrayIndexOf
+                | ArrayIncludes
+                | ArrayConcat
+                | ArrayAt
+                | ArrAt
+                | ArrFlat
+                | ArrFlatMap
+                | ArrFind
+                | ArrFindLast
+                | ArrFindLastIndex
+                | ArrMap
+                | ArrFilter
+                | ArrForEach
+                | ArrSlice
+                | ArrSome
+                | ArrEvery
+                | ArrReduce
+                | ArrReduceRight
+                | ArrFill
+                | ArrSort
+                | ArrSplice
+                | ArrReverse
+                | ArrCopyWithin
+                | ArrIterValues
+                | ArrIterKeys
+                | ArrIterEntries
+                | ArrIterNext
+                | ArrIterReturn
+                // String.prototype
+                | StrToUpper
+                | StrToLower
+                | StrIndexOf
+                | StrSlice
+                | StrCharAt
+                | StrCharCodeAt
+                | StrCodePointAt
+                | StrSubstring
+                | StrSubstr
+                | StrIncludes
+                | StrTrim
+                | StrTrimEnd
+                | StrTrimStart
+                | StrLastIndexOf
+                | StrNormalize
+                | StrLocaleCompare
+                | StrSplit
+                | StrMatch
+                | StrMatchAll
+                | StrSearch
+                | StrReplace
+                | StrReplaceAll
+                | StrStartsWith
+                | StrEndsWith
+                | StrPadStart
+                | StrPadEnd
+                | StrRepeat
+                // RegExp / Symbol / Error / Promise
+                | RegExpTest
+                | RegExpExec
+                | RegExpToString
+                | RegExpCompile
+                | RegExpGetSource
+                | RegExpGetFlags
+                | RegExpSymbolMatch
+                | RegExpSymbolMatchAll
+                | RegExpSymbolReplace
+                | RegExpSymbolSearch
+                | RegExpSymbolSplit
+                | SymbolToString
+                | SymbolValueOf
+                | SymbolGetDescription
+                | ErrorToString
+                | PromiseThen
+                | PromiseCatch
+                | PromiseFinally
+                // 関数 / iterator / collection
+                | FuncCall
+                | FuncApply
+                | FuncBind
+                | FuncBoundCall
+                | IterNext
+                | IterSelf
+                | GeneratorNext
+                | GeneratorReturn
+                | GeneratorThrow
+                | ModuleNamespaceGet
+                | MapSet
+                | MapGet
+                | MapHas
+                | MapDelete
+                | MapClear
+                | MapKeys
+                | MapValues
+                | MapEntries
+                | MapForEach
+                | SetAdd
+                | SetHas
+                | SetDelete
+                | SetClear
+                | SetKeys
+                | SetValues
+                | SetEntries
+                | SetForEach
+                | WeakMapGet
+                | WeakMapSet
+                | WeakMapHas
+                | WeakMapDelete
+                | WeakSetAdd
+                | WeakSetHas
+                | WeakSetDelete
+                | ProxyRevoke
+                // SharedArrayBuffer / Intl (needs_receiver() 由来)
+                | SharedArrayBufferByteLength
+                | SharedArrayBufferSlice
+                | SharedArrayBufferGrow
+                | SharedArrayBufferGrowable
+                | SharedArrayBufferMaxByteLength
+                | SharedArrayBufferToStringTag
+                | IntlNumberFormatFormat
+                | IntlNumberFormatResolvedOptions
+                | IntlNumberFormatFormatToParts
+                | IntlNumberFormatGetFormat
+                | IntlDateTimeFormatFormat
+                | IntlDateTimeFormatResolvedOptions
+                | IntlDateTimeFormatFormatToParts
+                | IntlDateTimeFormatGetFormat
+                | IntlCollatorCompare
+                | IntlCollatorResolvedOptions
+                | IntlCollatorGetCompare
+        )
     }
 
     pub fn module(&self) -> &'static str {
@@ -879,12 +1061,25 @@ impl Builtin {
             Builtin::IntlCollatorCompare => "compare",
             Builtin::IntlCollatorGetCompare => "get compare",
             Builtin::IntlSupportedLocalesOf => "supportedLocalesOf",
+            Builtin::PromiseThen => "then",
+            Builtin::PromiseCatch => "catch",
+            Builtin::PromiseFinally => "finally",
+            Builtin::ObjectHasOwnProperty => "hasOwnProperty",
+            Builtin::ObjectIsPrototypeOf => "isPrototypeOf",
+            Builtin::ObjectPropertyIsEnumerable => "propertyIsEnumerable",
+            Builtin::ObjectToString => "toString",
+            Builtin::ObjectValueOf => "valueOf",
+            Builtin::ObjectToLocaleString => "toLocaleString",
+            Builtin::ArrayToString => "toString",
+            Builtin::ArrayToLocaleString => "toLocaleString",
+            Builtin::StringToString => "toString",
+            Builtin::StringValueOf => "valueOf",
+            Builtin::StringToLocaleString => "toLocaleString",
             Builtin::DateCtor => "Date",
             Builtin::DateNow => "now",
             Builtin::DateParse => "parse",
             Builtin::DateUTC => "UTC",
             Builtin::DateMethod(_) => "method",
-            _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",
             Builtin::StructuredClone => "structuredClone",
@@ -920,6 +1115,8 @@ impl Builtin {
             Builtin::StrLastIndexOf => "lastIndexOf",
             Builtin::StrNormalize => "normalize",
             Builtin::StrLocaleCompare => "localeCompare",
+            // Promise ファミリ等、個別名を持たない組込みの既定。
+            _ => "Promise",
         }
     }
 }

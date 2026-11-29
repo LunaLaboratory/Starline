@@ -1,0 +1,1529 @@
+# Test262 Report: Object
+
+- date: 2026/11/30/02:47
+- engine: starail-engine (`/home/nekomakura/kirin-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Object
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+| pass | 594 |
+| fail | 1512 |
+| skip | 1305 (throws=388 harness=917 flag=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Object/assign/OnlyOneArgument.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/Override-notstringtarget.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/Override.js`: bang error: assert.sameValue failed: 2 !== 7 (The length should be 7 in the final object.)
+- FAIL `test/built-ins/Object/assign/source-non-enum.js`: bang error: assert failed: Non-enumerable property 'attr' does not get copied to target
+- FAIL `test/built-ins/Object/assign/source-own-prop-desc-missing.js`: bang error: assert.sameValue failed: 0 !== 1 (Proxy trap was invoked exactly once)
+- FAIL `test/built-ins/Object/assign/Source-String.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of result[0] is expected to be "1")
+- FAIL `test/built-ins/Object/assign/target-Array.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/Target-Boolean.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/target-is-frozen-accessor-property-set-succeeds.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/assign/target-is-non-extensible-existing-accessor-property.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/assign/target-is-non-extensible-existing-data-property.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/assign/target-is-sealed-existing-accessor-property.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/assign/target-is-sealed-existing-data-property.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/assign/Target-Number.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/Target-String.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/assign/Target-Symbol.js`: bang error: Object.assign の対象はオブジェクトが必要
+- FAIL `test/built-ins/Object/bigint.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/create/15.2.3.5-0-1.js`: bang error: assert.sameValue failed: undefined !== function (typeof(Object.create))
+- FAIL `test/built-ins/Object/create/15.2.3.5-0-2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'length')
+- FAIL `test/built-ins/Object/create/15.2.3.5-1-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-2-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-2-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-3-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-10.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-102.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-105.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-106.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-11.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-112.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-113.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-114.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(89)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-115.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-116.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-117.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-118.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-119.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-120.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-121.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-122.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-124.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-127.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-133.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-134.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-136.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-137.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-138.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-139.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-140.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-141.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-142.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-143.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-144.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-145.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-146.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-147.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-149.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-15.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-150.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-151.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-152.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-153.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-154.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-155.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-156.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-157.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-158.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-159.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-16.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-160.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-161.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-162.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-163.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-164.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-165.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-166.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-167.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-168.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-169.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(123.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-17.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-170.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-171.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-172.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-173.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-174.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-175.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-177.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-178.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-18.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-180.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-181.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-182.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-183.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-184.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-185.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-186.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-187.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-19.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-191.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-192.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-193.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-194.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-195.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(123.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-196.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-197.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-198.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-199.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-200.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-201.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-203.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-206.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-21.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-212.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-213.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-215.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-216.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-217.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-218.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-219.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-22.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-220.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-221.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-222.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-223.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-224.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-225.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-226.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-228.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-229.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-23.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-230.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-231.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-232.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-233.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-234.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-235.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-236.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-237.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-238.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-239.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-24.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-240.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-241.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-242.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-243.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-244.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-245.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-246.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-247.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-248.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(5.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-249.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-25.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-250.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-251.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-252.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-253.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-254.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-256.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-257.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-263.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-266.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-268.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-269.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-270.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-271.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-272.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-273.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-274.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-275.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-276.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-277.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-278.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-279.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-28.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-280.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-281.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(89)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-282.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-283.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(5.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-284.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-285.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-286.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-287.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-288.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-289.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-29.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-291.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-298.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-30.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(89)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-305.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-306.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-308.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-31.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-310.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-312.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-314.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-316.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-32.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-33.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-34.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-35.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-36.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-37.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-38.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-39.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-46.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-47.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-48.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-49.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-50.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-51.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-52.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-53.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-54.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-55.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-56.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-57.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-58.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-59.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-60.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-61.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(89)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-62.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-63.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-64.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-65.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-66.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-67.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-68.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-69.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-7.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-71.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-72.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-73.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-74.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-75.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-76.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-77.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-78.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-79.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-8.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-80.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-81.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-82.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-83.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-84.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-85.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-86.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-87.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-88.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-89.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-9.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-90.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-91.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-92.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-93.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-94.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-96.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-97.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-98.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-99.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/properties-arg-to-object-bigint.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/create/properties-arg-to-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-0-1.js`: bang error: assert.sameValue failed: undefined !== function (typeof(f))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-0-2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'length')
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-10.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-12.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-15.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-16.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-4.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-6.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-8.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-10.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-11.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-13.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-15.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-16.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-17.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-8.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-9.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-10.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-100.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-101.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-102.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-103.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-104.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-105.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-106.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-107.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-109.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-110.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-111.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-112.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-113.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-114.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-115.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-116.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-117.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-118.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-119.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-120.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-121.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-122.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-123.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-124.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-125.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-126.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-127.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(91)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-128.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-129.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-130.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-131.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-132.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-133.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-134.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-135.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-137.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-145.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-15.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-16.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-166.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-17.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-172.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-173.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-175.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-176.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-177.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-178.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-179.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-18.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-180.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-181.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-182.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-183.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-184.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-185.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-186.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-188.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-189.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-19.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-190.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-191.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-192.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-193.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-194.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-195.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-196.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-197.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-198.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-199.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-200.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-201.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-202.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-203.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-204.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-205.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-206.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(91)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-207.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-208.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-209.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-21.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-210.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-211.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-212.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-213.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-214.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-216.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-217.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-22.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-223.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-226.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-228.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-229.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-23.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-230.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-231.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-232.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-233.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-234.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-235.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-236.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-237.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-238.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-239.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-24.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-240.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-241.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-242.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-243.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-244.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-245.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-246.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-247.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-248.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-249.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-25.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-252.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-258.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-26.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-27.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-28.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-29.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-31.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-32.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-33.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-34.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-35.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-36.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-37.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-38.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-39.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-40.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-41.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-42.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-43.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-44.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-45.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-46.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-47.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-48.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-49.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-50.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-51.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-52.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-53.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-54.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-56.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-57.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-58.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-59.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-61.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-62.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-65.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-66.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-72.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-73.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-74.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-75.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-76.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-9.0)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-77.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-78.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-79.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-80.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-81.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-82.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-84.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-87.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-93.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-94.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-96.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-97.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-98.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-99.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-111.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-122.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-123.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-124.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-125.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-126.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-127.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-128.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-133.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-138.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-139.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-140.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-142.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-143.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-144.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-145.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-147.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-150.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-151.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-155.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-156.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-157.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-159.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-161.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-162.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-167.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-17.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-171.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-174.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-178.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-179.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-180.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-181.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-182.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-183.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-187.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-191.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-196.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-198.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-201.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-26.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-263.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-264.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-265.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-27.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-280.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-29.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-314.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-32.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-34.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-0-2.js`: bang error: assert.sameValue failed: 0 !== 3 (Object.defineProperty.length)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-10.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-15.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-16.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-17-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-17.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-18.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-19.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-21.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-22.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-23.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-24.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-25.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-26.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-27.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-28.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-29.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-30.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-31.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-32.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-33.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-34.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-35.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-36.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-37.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-38.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-39.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-40.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-41.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-42.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-43.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-44.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-45.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-46.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-48.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-101.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-107.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-108.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-110.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-111.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-112.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-113.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-114.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-115.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-116.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-117.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-118.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-119.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-120.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-121.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-123.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-124.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-125.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-127.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-129.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-132.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-133.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-134.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-135.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-136.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-137.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-138.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-139-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-139.js`: bang error: assert.sameValue failed: undefined !== Function (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-140-1.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-140.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-141-1.js`: bang error: assert.sameValue failed: undefined !== String (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-141.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(91)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-142-1.js`: bang error: assert.sameValue failed: undefined !== Boolean (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-142.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-143-1.js`: bang error: assert.sameValue failed: undefined !== Number (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-143.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-144-1.js`: bang error: assert.sameValue failed: undefined !== Math (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-145-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-145.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-146-1.js`: bang error: assert.sameValue failed: undefined !== RegExp (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-147-1.js`: bang error: assert.sameValue failed: undefined !== JSON (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-148-1.js`: bang error: assert.sameValue failed: undefined !== Error (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-149-1.js`: bang error: assert.sameValue failed: undefined !== arguments (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-149.js`: bang error: assert.sameValue failed: undefined !== arguments (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-154.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-155.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-156.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-157.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-158.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-159.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-160.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-161.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-165-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-165.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-166-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-166.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-167-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-167.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(91)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-168-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-168.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-169-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-169.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-170-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-170.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-171.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-172-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-172.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-173-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-173.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-174-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-174.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-175-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-175.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-177.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-180.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-186.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-187.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-189.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-190.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-191.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-192.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-193.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-194.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-195.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-196.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-197.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-198.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-199.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-200.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-202.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-203.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-204.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-206.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-208.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-211.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-212.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-213.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-214.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-215.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-216.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-217.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-218-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-218.js`: bang error: assert.sameValue failed: undefined !== functionGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-219-1.js`: bang error: assert.sameValue failed: undefined !== arrayGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-219.js`: bang error: assert.sameValue failed: undefined !== arrayGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-220-1.js`: bang error: assert.sameValue failed: undefined !== stringGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-220.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-221-1.js`: bang error: assert.sameValue failed: undefined !== booleanGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-221.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-222-1.js`: bang error: assert.sameValue failed: undefined !== numberGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-222.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-223-1.js`: bang error: assert.sameValue failed: undefined !== mathGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-224-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-224.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-225-1.js`: bang error: assert.sameValue failed: undefined !== regExpGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-226-1.js`: bang error: assert.sameValue failed: undefined !== jsonGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-227-1.js`: bang error: assert.sameValue failed: undefined !== errorGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-228-1.js`: bang error: assert.sameValue failed: undefined !== argumentGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-228.js`: bang error: assert.sameValue failed: undefined !== argumentGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-23.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-231.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-232.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-235.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-237.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-238.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-239.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-240.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-241.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-242.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-243.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-244.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-248-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-248.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-249-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-249.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-250-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-250.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-251-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-251.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-252-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-252.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-253-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-253.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-254-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-254.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-255-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-255.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-256-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-256.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-257-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-257.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-258-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-258.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-26.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-260.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-262.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-27.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-28.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-29.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-33-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-33.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-34-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-34.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-35-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-35.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-36-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-36.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-37-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-37.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-38-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-39-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-39.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-40-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-41-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-42-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-43-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-43.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-60.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-61.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-62.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-64.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-72.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-75.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-77.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-78.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-79.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-80.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-81.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-82.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-86-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-86.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-87-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-87.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-88-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-88.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(91)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-89-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-89.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-90-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-90.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(-2.0)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-91-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-91.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-92-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-92.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-93-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-93.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-94-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-94.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-95-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-95.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-96-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-96.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-98.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-111.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-126.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-127.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-128.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-137.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-142.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-143.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-144.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-146.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-147.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-148.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-149.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-151.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-154.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-155.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-159.js`: bang error: assert.sameValue failed: true !== false (arrObj.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-160.js`: bang error: assert.sameValue failed: true !== false (arrObj.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-165.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-166.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-183.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-184.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-185.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-186.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-206.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-23.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-27.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-274.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-275.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-32.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-325-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-325.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-327.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-328.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-329.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-330.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-331.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-332.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-334.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-336.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-341.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-342.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-343.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-344.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-345.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-346.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-348.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-350.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-355.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-356.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-357.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-358.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-359.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-362.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-369.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-370.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-371.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-372.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-373.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-374.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-376.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-392.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-394.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-403.js`: bang error: assert failed: arrObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-404.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-406.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-408.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-411.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-412.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-413.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-414.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-416.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-417.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-418.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-419.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-421.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-422.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-423.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-424.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-425.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-427.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-430.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-431.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-432.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-433.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-440.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-441.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-442.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-443.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-445.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-448.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-449.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-450.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-451.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-458.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-459.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-46.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-460.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-461.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-466.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-467.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-468.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-469.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-476.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-477.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-478.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-479.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-484.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-485.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-486.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-487.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-494.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-495.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-496.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-497.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-502.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-503.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-504.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-505.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-512.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-513.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-514.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-515.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-517.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-520.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-521.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-522.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-523.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-530.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-15.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-16.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-532.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-533.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-539.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-10.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-4.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-541.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-548.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-549.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-550.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-551.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-556.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-557.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-558.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-559.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-566.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-567.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-568.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-569.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-570.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-571.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-572.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-573.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-574.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-575.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-576.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-577.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-579.js`: bang error: assert.sameValue failed: data !== myOwnProperty (arrObj.prop)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-580.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-582.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-584.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-587.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-588.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-589.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-590.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-592.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-593.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-594.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-595.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-597.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-625gs.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/S15.2.3.6_A2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/entries/getter-making-future-key-nonenumerable.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/entries/getter-removing-future-key.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/entries/primitive-numbers.js`: bang error: 捕捉されなかった例外: TypeError: Object.values: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/entries/primitive-strings.js`: bang error: assert.sameValue failed: 0 !== 3 (result has 3 items)
+- FAIL `test/built-ins/Object/entries/tamper-with-global-object.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.freeze.length)
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-d-6.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/freeze/proxy-with-defineProperty-handler.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/fromEntries/empty-iterable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/prototype.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/string-entry-object-succeeds.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/string-entry-string-object-succeeds.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/supports-symbols.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/to-property-key.js`: bang error: オブジェクトキーが不正: Symbol(10)
+- FAIL `test/built-ins/Object/fromEntries/uses-define-semantics.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/fromEntries/uses-keys-not-iterator.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-16.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-17.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-18.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-19.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-20.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-21.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-23.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-24.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-25.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-30.js`: bang error: assert failed: typeof desc !== "undefined" !== true
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-42.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-44.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-3-14.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-10.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-100.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-101.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-102.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-103.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-104.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-105.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-106.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-107.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-108.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-109.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-11.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-110.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-111.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-112.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-113.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-114.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-115.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-116.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-117.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-118.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-120.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-121.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-122.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-123.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-124.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-125.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-126.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-127.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-128.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-129.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-130.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-131.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-132.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-133.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-134.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-135.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-136.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-138.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-139.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-14.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-140.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-141.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-142.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-143.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-144.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-145.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-146.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-147.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-148.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-149.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-15.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-150.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-151.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-152.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-153.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-154.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-156.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-157.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-158.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-159.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-16.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-160.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-161.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-162.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-17.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-176.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-177.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-178.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-179.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-18.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-180.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-182.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-183.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-185.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-186.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-189.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-19.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-190.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-191.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-192.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-193.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-194.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-195.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-196.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-197.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-198.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-199.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-20.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-200.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-201.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-202.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-203.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-204.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-205.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-206.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-207.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-208.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-209.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-21.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-210.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-211.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-212.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-213.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'hasOwnProperty')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-214.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'hasOwnProperty')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-215.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'hasOwnProperty')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-216.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-217.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-218.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-219.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-22.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-220.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-221.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-222.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-23.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-24.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-25.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-26.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-34.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-35.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-36.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-37.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-38.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-48.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-49.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-53.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-61.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-65.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-7.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-8.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-85.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-86.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-89.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-9.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-90.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-91.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-92.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-93.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-94.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-96.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-97.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-98.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-99.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/primitive-string.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/inherited-properties-omitted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/normal-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-booleans.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-numbers.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-strings.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-symbols.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/symbols-included.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/tamper-with-global-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/tamper-with-object-keys.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.getOwnPropertyNames.length)
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js`: bang error: assert failed: result1[expResult[p1]] !== true
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-2.js`: bang error: assert failed: create
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-42.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-43.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-47.js`: bang error: assert failed: Property not found
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-48.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-b-6.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/getOwnPropertyNames/S15.2.3.4_A1_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.getPrototypeOf.length)
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-1-3.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(true))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-1-4.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf("abc"))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-1.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(0))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-10.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-11.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-12.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(EvalError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-13.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(RangeError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-14.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(ReferenceError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-15.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(SyntaxError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-16.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(TypeError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-17.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(URIError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-20.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-21.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(arr))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-22.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(obj))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-23.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(obj))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-24.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(obj))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-25.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-3.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-31.js`: bang error: assert.sameValue failed: [object Object] !== null (Object.getPrototypeOf(Object.prototype))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-4.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-5.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-6.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-7.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-9.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/groupBy/callback-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/emptyList.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/null-prototype.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_exists.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_and_setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_and_setter_configurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_and_setter_configurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_and_setter_nonconfigurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_and_setter_nonconfigurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_configurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_configurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_nonconfigurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_getter_nonconfigurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_nonwritable_configurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_nonwritable_configurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_nonwritable_nonconfigurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_nonwritable_nonconfigurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_setter_configurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_setter_configurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_setter_nonconfigurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_setter_nonconfigurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_writable_configurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_writable_configurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_writable_nonconfigurable_enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_inherited_writable_nonconfigurable_nonenumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_toPrimitive.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_toString.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_valueOf.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-null.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-number.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-string.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-symbol.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-type.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/not-same-value-x-y-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-empty.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-null.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-number.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-string.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-symbol.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/same-value-x-y-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/is/symbol-object-is-same-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.isExtensible.length)
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-1-1.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-1-2.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-1-3.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-1-4.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-1.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-2-13.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-2-14.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-2-19.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isExtensible/15.2.3.13-2-9.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.isFrozen.length)
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-2-a-12.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-3-15.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-3-16.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-3-4.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-3-5.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/isSealed/15.2.3.11-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.isSealed.length)
+- FAIL `test/built-ins/Object/isSealed/15.2.3.11-4-15.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isSealed/15.2.3.11-4-16.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/isSealed/15.2.3.11-4-4.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/isSealed/15.2.3.11-4-5.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/keys/15.2.3.14-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.keys.length)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-11.js`: bang error: プロパティアクセス不可: Number(0.0)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-12.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-13.js`: bang error: プロパティアクセス不可: Number(0.0)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-14.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-15.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-16.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(90)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-a-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-a-2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-a-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-a-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-b-1.js`: bang error: プロパティアクセス不可: Number(0.0)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-6-5.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/keys/proxy-keys.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-0-2.js`: bang error: assert.sameValue failed: 0 !== 1 (Object.preventExtensions.length)
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-22.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-24.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/Object/prototype/constructor/S15.2.4.1_A1_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_10.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_14.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_15.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_16.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_17.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_18.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_19.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_20.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_21.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_22.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_23.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_24.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_25.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_26.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_27.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_28.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_29.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_30.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_31.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_32.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_33.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_34.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_35.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_36.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_37.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_38.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_39.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_40.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_41.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_42.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_43.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_44.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_45.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_46.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_47.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_48.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_49.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T2.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.hasOwnProperty` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof instance.hasOwnProperty` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_own_property.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_toPrimitive.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_toString.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_valueOf.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/builtin.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/this-value-is-in-prototype-chain-of-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof seagull.propertyIsEnumerable` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.propertyIsEnumerable` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_own_property.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_toPrimitive.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_toString.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_valueOf.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/proto.js`: bang error: assert.sameValue failed: [object Object] !== null ()
+- FAIL `test/built-ins/Object/prototype/S15.2.3.1_A2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toLocaleString/primitive_this_value.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/Object/prototype/toLocaleString/primitive_this_value_getter.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toString/direct-invocation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toString/no-prototype-property.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-arguments.js`: bang error: assert.sameValue failed: [object Array] !== [object Arguments] (Object.prototype.toString.call(function() { return arguments; }()) returns [object Arguments])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-bigint.js`: bang error: assert.sameValue failed: [object Object] !== [object BigInt] ()
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-boolean.js`: bang error: assert.sameValue failed: [object Object] !== [object Boolean] (Object.prototype.toString.call(Object(true)) returns [object Boolean])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-date.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-error.js`: bang error: assert.sameValue failed: [object Object] !== [object Error] (Object.prototype.toString.call(Error()) returns [object Error])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-number.js`: bang error: assert.sameValue failed: [object Object] !== [object Number] (Object.prototype.toString.call(Object(9)) returns [object Number])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-string.js`: bang error: assert.sameValue failed: [object Object] !== [object String] (Object.prototype.toString.call(Object("")) returns [object String])
+- FAIL `test/built-ins/Object/prototype/toString/proxy-array.js`: bang error: assert.sameValue failed: [object Object] !== [object Array] (array proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-function-async.js`: bang error: assert.sameValue failed: [object Object] !== [object AsyncFunction] (async function proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-function.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (function proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-revoked-during-get-call.js`: bang error: assert.sameValue failed: [object Object] !== [object Array] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-array-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Array Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-generators-builtin.js`: bang error: assert.sameValue failed: [object Function] !== [object GeneratorFunction] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-map-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Map Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js`: bang error: assert.sameValue failed: [object BigInt] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-builtin.js`: bang error: assert.sameValue failed: [object Symbol] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-proxy-function.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str.js`: bang error: assert.sameValue failed: [object test262] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-bigint.js`: bang error: assert.sameValue failed: [object BigInt] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-instances.js`: bang error: assert.sameValue failed: [object Array] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-primitives.js`: bang error: assert.sameValue failed: [object Boolean] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-promise-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Promise] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-set-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Set Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-string-builtin.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/valueOf/15.2.4.4-1.js`: bang error: assert.sameValue failed: boolean !== object (typeof Object.prototype.valueOf.call(true))
+- FAIL `test/built-ins/Object/prototype/valueOf/15.2.4.4-2.js`: bang error: assert.sameValue failed: boolean !== object (typeof Object.prototype.valueOf.call(false))
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A11.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T1.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T2.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T3.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T4.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T5.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T6.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A1_T7.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof obj.valueOf` is expected to be "function")
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-not-found.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-acsr-w-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-acsr-wo-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-acsr-w-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-acsr-wo-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-not-found.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-acsr-w-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-acsr-wo-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-acsr-w-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-acsr-wo-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__proto__/get-ordinary-obj.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-cycle-shadowed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__proto__/set-invalid-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-ordinary-obj.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/S15.2.1.1_A1_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.1.1_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.1.1_A1_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.1.1_A1_T4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.1.1_A1_T5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Boolean)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T11.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T12.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T13.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Boolean)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T14.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T5.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T6.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T7.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.1.1_A3_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.1.1_A3_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.1.1_A3_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A1_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A1_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A1_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A1_T4.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A1_T5.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A2_T5.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/S15.2.2.1_A2_T7.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of String)
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Boolean)
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Boolean)
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Boolean)
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T4.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A6_T1.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.2.1_A6_T2.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Object)
+- FAIL `test/built-ins/Object/S15.2.2.1_A6_T3.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of obj.constructor is expected to equal the value of Number)
+- FAIL `test/built-ins/Object/S15.2.3_A1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S15.2.3_A2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/S9.9_A3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S9.9_A4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/S9.9_A5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/seal/object-seal-inherited-accessor-properties-are-ignored.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/seal/object-seal-inherited-data-properties-are-ignored.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/seal/object-seal-o-is-a-date-object.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/seal/proxy-with-defineProperty-handler.js`: bang error: オブジェクトキーが不正: Symbol(100)
+- FAIL `test/built-ins/Object/seal/seal-date.js`: bang error: 捕捉されなかった例外: ReferenceError: Date is not defined
+- FAIL `test/built-ins/Object/seal/seal-finalizationregistry.js`: bang error: 捕捉されなかった例外: ReferenceError: FinalizationRegistry is not defined
+- FAIL `test/built-ins/Object/seal/seal-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Object/seal/seal-weakref.js`: bang error: 捕捉されなかった例外: ReferenceError: WeakRef is not defined
+- FAIL `test/built-ins/Object/setPrototypeOf/bigint.js`: bang error: 捕捉されなかった例外: TypeError: Object.setPrototypeOf failed
+- FAIL `test/built-ins/Object/setPrototypeOf/o-not-obj.js`: bang error: 捕捉されなかった例外: TypeError: Object.setPrototypeOf failed
+- FAIL `test/built-ins/Object/subclass-object-arg.js`: bang error: assert.sameValue failed: 1 !== undefined ()
+- FAIL `test/built-ins/Object/values/getter-making-future-key-nonenumerable.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/values/getter-removing-future-key.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/values/primitive-numbers.js`: bang error: 捕捉されなかった例外: TypeError: Object.values: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/values/primitive-strings.js`: bang error: assert.sameValue failed: 0 !== 3 (result has 3 items)
+- FAIL `test/built-ins/Object/values/tamper-with-global-object.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
