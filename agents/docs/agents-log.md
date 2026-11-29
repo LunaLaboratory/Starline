@@ -11304,3 +11304,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 成果物: `shared_memory.rs` / `vm.rs` / `gc.rs` / `docs/atomics-full.md`。
 - 検証: `CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1 --lib` -> 391 passed / 0 failed (起点 381 + 新規 10)。
 - 制約: A〜H を `docs/atomics-full.md` に明記 (同期 wait の無限 timeout、タイマー不在、実並行性なし等)。
+## 2026/11/29/(utc)/16/44/16 [tsukikaze](agents/list/tsukikaze.md)(v1)
+
+- 親セッションから WSL メモリ圧迫の通知を受け、Promise カテゴリ完了時点でランナーを一時停止。以降は `CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0` を全ビルドに適用し、カテゴリを厳密に1つずつ実行する。リソース確認済み (13Gi available) のため残り4カテゴリを再開。
+
+
+## 2026/11/29/(utc)/17/00/58 [tsukikaze](agents/list/tsukikaze.md)(v1)
+
+- Test262 再評価 (全11カテゴリ) 完了。`/mnt/d/test262` @ 2a1ade3、CARGO_TARGET_DIR=/mnt/e/starail-t262-target-reeval20261130、逐次実行・低メモリビルド設定適用。
+- 結果: 1508 pass / 3406 fail / 7136 skip (旧 1432/3482/7136、pass +76 / fail -76 / skip 不変)。改善は Reflect +7 / Proxy +9 / RegExp +13 / String +11 / TypedArray +3 / Object +33、他は不変。
+- 失敗分類: harness 138 / UTF-16 10 / Intl 53 / Atomics 62 / Proxy 50 / Modules 107 / TypedArray 100 / other 2886。other の主因は `undefined is not a function` 1168 件。
+- ランタイム意味論 (`src/`) は未変更。ランナー修正は低メモリビルド既定値と README の env 名修正のみ。
+- 成果物: `dev/bang-runtime/reports/reeval-20261130/` (11カテゴリレポート + run-all.log + summary + classification)、branch `test262-reeval-20261130`。

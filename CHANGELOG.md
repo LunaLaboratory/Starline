@@ -528,3 +528,5 @@ not-09: add Notion formula engine research report
 - BigInt64/BigUint64 の Atomics (load/store/RMW/compareExchange/wait) と SAB 上の TypedArray/DataView/subarray からの直接アクセスを実装。
 - growable SAB (`maxByteLength` / `growable` / `grow`) と `@@toStringTag` / ディスクリプタを追加。
 - `docs/atomics-full.md` に機能・制約 A〜H・検証結果を記録。`cargo test -j 1 --lib`: 391 passed / 0 failed。
+- 2026/11/30/(utc+9)/01/25/49: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 再評価開始 (worktree test262-reeval-20261130)。レポート・ランナー修正専用、ランタイム意味論変更なし。
+- 2026/11/30/(utc+9)/01/00/58: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 全11カテゴリ再評価完了 (branch test262-reeval-20261130)。`/mnt/d/test262` @ 2a1ade3 に対して逐次実行、低メモリビルド設定 (`CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0`) をランナーに設定。結果 1508 pass / 3406 fail / 7136 skip (旧比 +76/-76/±0)。レポートは `dev/bang-runtime/reports/reeval-20261130/`。ランタイム意味論変更なし、ランナー修正とレポートのみ。

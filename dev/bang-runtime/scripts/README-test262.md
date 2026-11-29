@@ -23,7 +23,7 @@
 ```bash
 bash dev/bang-runtime/scripts/test262.sh                 # core
 bash dev/bang-runtime/scripts/test262-symbol.sh          # Symbol カテゴリ
-TEST262_DIR=~/test262 TEST262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-regexp.sh
+TEST262_DIR=~/test262 T262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-regexp.sh
 ```
 
 ### 環境変数
@@ -36,6 +36,15 @@ TEST262_DIR=~/test262 TEST262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-r
 | `T262_ENGINE_DIR` | `<script>/../crates/starail-engine` | ビルド対象 |
 | `T262_RUN` | `<engine>/target/debug/examples/run_file` | 実行バイナリ |
 | `T262_REPORT_DIR` | `<script>/../reports` | レポート出力先 |
+
+WSL のメモリが逼迫している場合は、ビルド時に以下を設定すると並列 rustc とデバッグ情報による消費を抑えられる
+(カテゴリランナーは `T262_NO_BUILD=1` でビルドをスキップできるため、再ビルド時のみ必要):
+
+```bash
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --example run_file
+```
+
+カテゴリは必ず1つずつ順番に実行し、`cargo` / `rustc` を並列で走らせないこと。
 
 ### DrvFS 上のビルドについて
 

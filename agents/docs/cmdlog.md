@@ -1135,3 +1135,27 @@
 - [2026/11/30/(utc+9)/01/58/10] `cargo check -j 1 --lib` (CARGO_BUILD_JOBS=1, PROFILE_DEV_DEBUG=0, INCREMENTAL=0) -> OK: error 0
 - [2026/11/30/(utc+9)/01/58/10] `cargo test -j 1 --lib` -> OK: 391 passed / 0 failed (新規 10 件)
 - [2026/11/30/(utc+9)/01/58/10] write `dev/bang-runtime/docs/atomics-full.md` -> OK: 機能・制約 A〜H・検証結果を記録
+## 2026/11/30/(utc+9)/01/25/49 [tsukikaze](agents/list/tsukikaze.md)(v1)
+
+- [2026/11/30/(utc+9)/01/25/49] 環境確認: WSL Ubuntu-26.04 / `/mnt/d/test262` 存在 / zig=`~/zig-extract/zig-x86_64-linux-0.17.1/zig` / cargo=`~/.cargo/bin/cargo` / E: 空き 278GB (C:10GB, D:5GB) -> OK
+- [2026/11/30/(utc+9)/01/25/49] `git worktree add -b test262-reeval-20261130 E:/starail/worktrees/test262-reeval-20261130 392f7f30` -> worktree 作成成功 (post-checkout hook が Cygwin fork 失敗 warning を出したが HEAD/branch は正常、EXIT=1 は hook 起因)
+- [2026/11/30/(utc+9)/01/25/49] `tools memory tsukikaze write ...` -> OK: `.agents/memory/tsukikaze.md` 作成
+- [2026/11/30/(utc+9)/01/25/49] `agents/list/tsukikaze.md` 自己紹介作成 + agentslist/cmdlog/CHANGELOG 追記 -> OK
+
+
+## 2026/11/30/(utc+9)/01/44/16 [tsukikaze](agents/list/tsukikaze.md)(v1) memory-pressure pause / resume
+
+- [2026/11/30/(utc+9)/01/44/16] ユーザー指示: WSL memory pressure 対応。現在カテゴリ (Promise) 完了後に一時停止 -> OK: Promise 完了直後に driver PID 3426 を停止、RegExp 开始前で停止 (部分レポートなし)
+- [2026/11/30/(utc+9)/01/44/16] `free -h` -> OK: 15Gi total / 13Gi available、cargo/rustc/run_file プロセス残存なし
+- [2026/11/30/(utc+9)/01/44/16] 再開ドライバに `CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0` を設定 -> OK: 残り regexp/string/typedarray/object を厳密逐次実行 (T262_NO_BUILD=1、ビルド並列なし)
+- [2026/11/30/(utc+9)/01/44/16] `scripts/README-test262.md` の env 名誤記 (`TEST262_TIMEOUT` -> `T262_TIMEOUT`) と低メモリビルド設定の追記 -> OK (ランナードキュメントのみ、ランタイム意味論変更なし)
+
+
+## 2026/11/30/(utc+9)/01/00/58 [tsukikaze](agents/list/tsukikaze.md)(v1) run complete
+
+- [2026/11/30/(utc+9)/01/00/58] 全11カテゴリ完了 (Symbol..Object)、`run-all.log` に START/END/PAUSE/RESUME 記録 -> OK: 新規 1508 pass / 3406 fail / 7136 skip (prior 1432/3482/7136、pass +76 / fail -76 / skip ±0)
+- [2026/11/30/(utc+9)/01/00/58] `python agents/temp/tsukikaze_analyze.py` -> OK: `reports/reeval-20261130/test262-summary.md` (旧比) と `test262-classification.md` (harness138/UTF-16 10/Intl 53/Atomics 62/Proxy 50/Modules 107/TypedArray 100/other 2886) を生成
+- [2026/11/30/(utc+9)/01/00/58] 文字化け検査 (全commit対象 UTF-8デコード + U+FFFD 検査) -> OK
+- [2026/11/30/(utc+9)/01/00/58] `git add` 自領域のみ (reports/reeval-20261130, scripts 2件, docs 4件, identity/memory) + commit -> OK
+
+- [2026/11/30/(utc+9)/01/05/00] `agents/temp/tsukikaze_encoding_check.py` -> 22-file UTF-8 check: 型2件のレポートに U+FFFD (engine の lone surrogate 出力) を検出 -> `<U+FFFD>` にサニタイズ + `test262-common.sh` に sanitize を追加 (sed 動作確認済み) 后再検査 -> OK: 残る U+FFFD は `agents-log.md` の 2026/10/10 akatsuki 旧行5件のみ (追記専用規定により過去行は未修正、tsukikaze 追記行は clean)
