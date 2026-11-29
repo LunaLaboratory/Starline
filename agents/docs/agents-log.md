@@ -11244,3 +11244,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/30/(utc+9)/01/50/00 [katsura](agents/list/katsura.md)(v1)
+
+**TypedArray conformance phase 1 (worktree typedarray-conformance)**
+
+- 起点: fix/function-hoisting @ 392f7f30。作業領域 E:/starail/worktrees/typedarray-conformance。
+- 実装: DataView BigInt 4 メソッド、TypedArray findIndex/findLast/findLastIndex/reduceRight/some/every/lastIndexOf、BigInt map/filter/reduce、コンストラクタ iterable 対応。
+- テスト: tests/typedarray_conformance.rs (6 件) 追加。full cargo test 489 passed / 0 failed (single-job, CARGO_PROFILE_DEV_DEBUG=0)。
+- 確認: 複数 spread 式を console.log に渡す既存バグはベースコミットでも再現 (今回の変更範囲外)。次ターンは species/descriptors/prototype own properties、resizable/detached buffer を検討。

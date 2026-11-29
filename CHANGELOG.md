@@ -487,3 +487,12 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+
+## 2026/11/30/(utc+9)/01/50/00 [katsura](agents/list/katsura.md) - TypedArray conformance phase 1
+
+- worktree `typedarray-conformance` / branch `typedarray-conformance` を `fix/function-hoisting` @ `392f7f30` から作成。
+- `src/vm.rs`: DataView に BigInt アクセッサ (`getBigInt64`/`getBigUint64`/`setBigInt64`/`setBigUint64`) を追加 (LE/BE・範囲外 RangeError)。
+- `src/vm.rs`: TypedArray に `findIndex`/`findLast`/`findLastIndex`/`reduceRight`/`some`/`every`/`lastIndexOf` を追加。map/filter/reduce は BigInt 種別で ToBigInt を使うよう改善。
+- `src/vm.rs`: TypedArray コンストラクタが Symbol.iterator を持つ入力 (Map/Set/generator/文字列/TypedArray) を `materialize_iterable` で配列化して処理するよう改善。
+- `tests/typedarray_conformance.rs` を新設 (6 tests)。full `cargo test` は 489 passed / 0 failed (single-job, debuginfo=0)。
+- 既知の非回帰バグ: 複数の spread 式を `console.log` に渡すと配列要素が壊れる (ベースコミットでも再現、今回の変更範囲外)。
