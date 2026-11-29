@@ -80,19 +80,8 @@ t262_run_category() {
 
   local timeout_secs="${T262_TIMEOUT:-10}"
   mkdir -p "$(dirname "$report")"
-  {
-    echo "# Test262 Report: $category"
-    echo
-    echo "- date: $(date '+%Y/%m/%d/%H:%M')"
-    echo "- engine: starail-engine (\`$T262_RUN\`)"
-    echo "- test262: \`$TEST262_DIR\`"
-    echo "- dirs: $dirs"
-    echo "- timeout per file: ${timeout_secs}s"
-    echo "- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async"
-    echo
-    echo "| result | count |"
-    echo "|--------|-------|"
-  } > "$report"
+  local detail
+  detail="$(mktemp)"
 
   local pass=0 fail=0 skip=0 skip_throws=0 skip_harness=0 skip_flag=0 n=0
   local dir f name front includes inc need_skip out rc
@@ -130,28 +119,44 @@ t262_run_category() {
           pass=$((pass+1))
         else
           fail=$((fail+1))
-          echo "- FAIL(negative expected) \`$name\`" >> "$report"
+          echo "- FAIL(negative expected) \`$name\`" >> "$detail"
         fi
       else
         if [ "$rc" -eq 0 ]; then
           pass=$((pass+1))
         else
           fail=$((fail+1))
-          echo "- FAIL \`$name\`: $(echo "$out" | head -1)" >> "$report"
+          echo "- FAIL \`$name\`: $(echo "$out" | head -1)" >> "$detail"
         fi
       fi
     done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)
   done
 
   {
+    echo "# Test262 Report: $category"
+    echo
+    echo "- date: $(date '+%Y/%m/%d/%H:%M')"
+    echo "- engine: starail-engine (\`$T262_RUN\`)"
+    echo "- test262: \`$TEST262_DIR\`"
+    echo "- dirs: $dirs"
+    echo "- timeout per file: ${timeout_secs}s"
+    echo "- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async"
+    echo
+    echo "| result | count |"
+    echo "|--------|-------|"
     echo "| pass | $pass |"
     echo "| fail | $fail |"
     echo "| skip | $skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag) |"
     echo
     echo "## failure detail"
     echo
-    echo "(see FAIL lines above)"
-  } >> "$report"
+    if [ -s "$detail" ]; then
+      cat "$detail"
+    else
+      echo "(none)"
+    fi
+  } > "$report"
+  rm -f "$detail"
 
   echo "[$category] pass=$pass fail=$fail skip=$skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag)"
   echo "report: $report"
