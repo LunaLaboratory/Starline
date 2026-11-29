@@ -2126,6 +2126,12 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::Null => ops.push(Op::ConstNull),
         Expr::Identifier(name) => ops.push(Op::LoadVar(name.clone())),
         Expr::NewTarget => ops.push(Op::LoadNewTarget),
+        Expr::ImportDynamic(spec) => {
+            // 指定子を評価してから Promise を積む (解決はマイクロタスク)。
+            compile_expr(spec, ops, loop_ctx)?;
+            ops.push(Op::DynamicImport);
+        }
+        Expr::ImportMeta => ops.push(Op::ImportMetaValue),
         Expr::Binary { op, left, right } => {
             compile_expr(left, ops, loop_ctx)?;
             compile_expr(right, ops, loop_ctx)?;

@@ -358,6 +358,11 @@ pub enum Op {
     Return(bool),
     Pop,
     Halt,
+    /// `import(spec)`: スタックの指定子から module を読み込み、namespace で
+    /// 解決される Promise をスタックへ積む (同期読み込み、reaction は microtask)。
+    DynamicImport,
+    /// `import.meta`: 現在の module の情報をオブジェクトとして積む。
+    ImportMetaValue,
     /// ES modules: 指定 module を評価し、束縛を現在フレームへ宣言する。
     Import {
         source: String,
@@ -1531,6 +1536,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             self.module_ops.insert(name.to_string(), compiled.clone());
             compiled
         };
+        // module 評価の最初に import.meta を生成し、module 環境へキャッシュする。
+        // これにより module 内で作った関数を外から呼んでも定義元の url が見える。
+        let mut with_meta = vec![Op::ImportMetaValue, Op::Pop];
+        with_meta.extend(ops.iter().cloned());
+        let ops = Rc::new(with_meta);
         let before = self.frames.len();
         let env = new_env();
         self.loading_modules.push(name.to_string());
@@ -3490,6 +3500,69 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         return Ok(false);
                     }
                     self.frames.pop();
+                }
+                Op::DynamicImport => {
+                    // 動的 import は同期読み込みだが、解決の observe は必ず
+                    // マイクロタスク (.then / await) を通す。
+                    let spec = self.stack.pop().ok_or("スタック不足")?;
+                    let (id, promise) = self.new_pending_promise();
+                    // module 内の uncaught 例外は unwind が呼出元フレームまで
+                    // 破棄してしまうため、エラー時には呼出元を復元して rejection に変える。
+                    let saved_frames = self.frames.clone();
+                    let loaded = match self.to_js_string(&spec) {
+                        Ok(src) => self.eval_module_inner(&src).map(|_| src),
+                        Err(e) => Err(e),
+                    };
+                    if loaded.is_err() {
+                        self.frames = saved_frames;
+                    }
+                    match loaded {
+                        Ok(src) => {
+                            let exports = self
+                                .module_exports
+                                .get(&src)
+                                .cloned()
+                                .unwrap_or_default();
+                            let ns = self.namespace_object(&src, &exports);
+                            self.promise_settle(id, PromiseStatus::Fulfilled(ns));
+                        }
+                        Err(e) => {
+                            self.promise_settle(id, PromiseStatus::Rejected(Value::StrHost(e)));
+                        }
+                    }
+                    self.stack.push(promise);
+                }
+                Op::ImportMetaValue => {
+                    // module (または entry) の環境に1つの meta オブジェクトをキャッシュする。
+                    // 定義元 module の関数から参照した場合も同じ object / url になる。
+                    // JS 識別子にできない名前なのでユーザ束縛と衝突しない。
+                    const META_BINDING: &str = "\u{0}starail_import_meta";
+                    let cached = self.get_binding_value(META_BINDING).ok();
+                    let meta = match cached {
+                        Some(v) => v,
+                        None => {
+                            // レジストリ名を url として公開する (実ファイル URL ではない)。
+                            let module = self
+                                .module_stack
+                                .last()
+                                .cloned()
+                                .unwrap_or_else(|| "<entry>".to_string());
+                            let mut fields = BTreeMap::new();
+                            fields.insert("url".to_string(), Value::StrHost(module));
+                            let obj = self.heap.alloc_obj(fields);
+                            let env = self
+                                .frames
+                                .last()
+                                .map(|f| f.env.clone())
+                                .unwrap_or_else(|| self.globals.clone());
+                            self.create_binding(env.clone(), META_BINDING, BindingKind::Const, false);
+                            if let Some(b) = env.borrow_mut().bindings.get_mut(META_BINDING) {
+                                b.state = BindingState::Initialized(obj.clone());
+                            }
+                            obj
+                        }
+                    };
+                    self.stack.push(meta);
                 }
                 Op::Import { source, bindings } => {
                     self.eval_module_inner(&source)?;

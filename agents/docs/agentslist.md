@@ -186,3 +186,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/50/00 [akane](agents/list/akane.md) 新規
 
 - [akane](v1): Starail runtime Proxy invariants 担当 (subagent)。worktree `proxy-invariants`、branch `proxy-invariants` (起点 fix/function-hoisting)。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/49/41 [rinne](agents/list/rinne.md) 新規
+
+- [rinne](v1): Starail runtime dynamic import() / import.meta 実装担当。worktree `D:/Workspace/worktree/dynamic-import`、ブランチ `dynamic-import`。以降この名で記録する。

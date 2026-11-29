@@ -747,3 +747,18 @@
 | 2026/11/29/(utc+9)/18/05/20 | akane | cargo clippy --lib: 既存 warning のみ、新規なし | ok |
 | 2026/11/29/(utc+9)/18/05/21 | akane | write agents/docs/proxy-invariants.md (exact limits) + log entries | ok |
 | 2026/11/29/(utc+9)/18/06/00 | akane | git add (vm.rs + own logs/docs/memory) + commit on branch proxy-invariants | ok |
+| 2026/11/29/(utc+9)/17/49/41 | rinne | git worktree add -b dynamic-import D:/Workspace/worktree/dynamic-import fix/function-hoisting | ok (post-checkout hook fork warning, worktree valid) |
+| 2026/11/29/(utc+9)/17/49/41 | rinne | agent setup: agents/list/rinne.md + agentslist append (name 'rinne', unique) + logs | ok |
+
+| 2026/11/29/(utc+9)/18/00/41 | rinne | edit ast.rs/parser.rs/compiler.rs/vm.rs: Expr::ImportDynamic / Expr::ImportMeta, Op::DynamicImport / Op::ImportMetaValue, caller-frame restore on module error | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | add tests/dynamic_import.rs (11 focused tests) | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test --test dynamic_import (1st run: 9 pass / 2 fail; parse guard + frame restore fixed) | fixed |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test --test dynamic_import = 11 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test full = 299 unit + 9/3/11/1/5/33/18/30/10 integration = 419 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | docs: README.md / ES2022.md update; agents/docs/dynamic-import-limits.md created | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | encoding check: my files OK; agents-log U+FFFD and CHANGELOG BOM/C1 are pre-existing in HEAD | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | git add own files + git commit (dynamic import / import.meta) | ok |
+| 2026/11/29/(utc+9)/18/01/49 | rinne | git commit 5f157b57 (14 files, +267/-2); post-commit hook fork warning benign; record hash | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | edit vm.rs: cache import.meta in module env at eval start; add 2 focused tests | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | cargo test --test dynamic_import = 13 passed; cargo test = 421 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | update agents/docs/dynamic-import-limits.md (exact limits) + logs | ok |

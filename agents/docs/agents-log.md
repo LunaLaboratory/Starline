@@ -2169,7 +2169,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
-
 ## 2026/11/29/(utc+9)/17/55/00 [kumori](agents/list/kumori.md) JSON.stringify replacer/space/toJSON 完了
 
 - 親セッションから subagent として起動。worktree `json-replacer` / branch `json-replacer` を `fix/function-hoisting` (18ce317d) から作成。
@@ -2228,3 +2227,22 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   freeze は no-op、descriptor 検証は主要ケースのみ、ownKeys は配列のみ、Proxy 生成時の callable 検査なし、
   直接呼び出し this は undefined、has_property の Symbol 文字列化は pre-existing。
 - 親セッションへ: branch `proxy-invariants` は merge 可能。worktree `fix-function-hoisting` は未変更。
+## 2026/11/29/(utc+9)/17/49/41 [rinne](agents/list/rinne.md) dynamic import 着手
+
+- 親セッションの指示で `fix/function-hoisting` (`18ce317d`, Promise+modules 統合済み) から専用 worktree/branch `dynamic-import` を作成。
+- 目標: `import()` が Promise を返す実装、`import.meta` は feasible なら実装、focused tests 追加、tests green、commit、limits 報告。
+
+## 2026/11/29/(utc+9)/18/00/41 [rinne](agents/list/rinne.md) dynamic import 完了
+
+- worktree `dynamic-import` / branch `dynamic-import` (起点 `fix/function-hoisting` @ `18ce317d`、Promise+modules 統合済み)。
+- 実装: `Expr::ImportDynamic` / `Expr::ImportMeta` → `Op::DynamicImport` / `Op::ImportMetaValue`。dynamic import は Promise を返し、成功で namespace (live binding 維持)、失敗で文字列理由の reject。
+- バグ回避: module 内 uncaught 例外が unwind で呼出元フレームまで消すため、rejection 時にフレームを復元。
+- 検証: focused 11 tests 追加、cargo test 419 passed / 0 failed。Test262 は未実行。
+- 制限の詳細: `agents/docs/dynamic-import-limits.md`。後続セッションは同ファイルと `tests/dynamic_import.rs` を参照のこと。
+- commit `5f157b57` (14 files, +267/-2)。成果物: branch `dynamic-import`、tests/dynamic_import.rs、agents/docs/dynamic-import-limits.md。
+
+## 2026/11/29/(utc+9)/18/05/42 [rinne](agents/list/rinne.md) import.meta 追補
+- 検証中に `import.meta.url` が module 外から呼んだ関数で `<entry>` になる問題を発見・修正。
+- module 評価の先頭で meta オブジェクトを生成し module 環境へキャッシュ (hidden binding ` starail_import_meta`)。
+- focused 13 tests、cargo test 421 passed / 0 failed。limits ドキュメント更新済み。
+- 2026/11/29/(utc+9)/18/06/43 [rinne](agents/list/rinne.md): fix CRLF churn in agents-log.md (mistake report: whole-file line-ending rewrite in 6d7a9721; content unchanged, restore LF normalization).

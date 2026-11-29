@@ -316,3 +316,13 @@ not-09: add Notion formula engine research report
 - `FuncCall` / `FuncApply` を receiver 束縛に変更し、`p.call` / `p.apply` が Proxy の apply trap を通るように修正。
 - focused test 12 件追加。検証: cargo test 420 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は `agents/docs/proxy-invariants.md`。commit `proxy-invariants` 上。
+## 2026/11/29/(utc+9)/18/00/41 rinne - Starail dynamic import() / import.meta
+- `import(spec)` が module namespace で解決される Promise を返す (既存 Promise + modules 基盤を利用)。module 実行中の throw は rejection に変換し呼出元フレームを復元。
+- `import.meta.url` は登録 specifier (entry は `<entry>`) を返す。完全な MetaProperty ではない。
+- `tests/dynamic_import.rs` 11 test 追加。cargo test 全 green (419 passed / 0 failed)。
+- 正確な制限: `agents/docs/dynamic-import-limits.md`。commit hash は後追記。
+- commit `5f157b57`: 14 files, +267/-2 (worktree `dynamic-import`)
+## 2026/11/29/(utc+9)/18/05/42 rinne - import.meta environment binding follow-up
+- module 評価開始時に `import.meta` を module 環境へキャッシュするよう修正 (外から呼んだ関数でも定義元 url を見る)。
+- focused tests 11 -> 13。cargo test 421 passed / 0 failed。
+- 直前 commit `989f84ba`。
