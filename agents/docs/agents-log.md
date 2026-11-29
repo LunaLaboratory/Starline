@@ -3415,3 +3415,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は BigInt baseline 23 pass / 31 fail / 23 skip を分類。ToBigInt/ToIndex、StringToBigInt grammar、primitive wrappers、Number(bigint)、prototype descriptors/methods、minimal Function global、radix ToPrimitive を修正。tests/bigint_t262.rs に9件を追加し、既存期待値2件を仕様どおり修正。
 - build/targeted/Test262 は共有 cargo slot で待機中。最終 delta/commit は未取得。
+
+## 2026/11/30/(utc+9)/07/12/53 [amane](agents/list/amane.md) crash30-21 Proxy invariant 修正 / crash31-01 Object follow-up
+
+- crash30-21 は raw_has_nonconfigurable が stored_flags を見ず side table のみ参照していた既存バグを修正 (b29c73bf)。target/full の post-fix Cargo は slot 未取得で未実行のため、親が full Cargo を再キューイング。
+- crash31-01 は Object 1567/1760/84、Reflect 41/49/63 を分類し、plain object の Object.prototype fallback、Reflect.set receiver、setPrototypeOf SameValue、Reflect argument/ToPropertyKey、Object.assign ToObject を実装 (768aa36a)。rebuild は約22 job の cargo slot で待機中。

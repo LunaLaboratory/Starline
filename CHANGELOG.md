@@ -749,3 +749,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/11/47: [amane](agents/list/amane.md)(v1) crash31-17 の full verification を記録。次の cargo slot で待機中。
 - 2026/11/30/(utc+9)/07/12/08: [amane](agents/list/amane.md)(v1) crash31-14 の DateMethod prototype dispatch 修正を記録。GC/Date 回帰4件追加、gc_stress は slot 待ち。
 - 2026/11/30/(utc+9)/07/12/18: [amane](agents/list/amane.md)(v1) crash31-11 の BigInt Test262 follow-up を記録。coercion/grammar/prototype 修正、9 regressions 追加、再検証は slot 待ち。
+- 2026/11/30/(utc+9)/07/12/53: [amane](agents/list/amane.md)(v1) crash30-21 の Proxy invariant 修正を記録し post-fix Cargo を再キュー。crash31-01 の Object/Reflect follow-up を記録、rebuild は slot 待ち。
