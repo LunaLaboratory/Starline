@@ -2964,3 +2964,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ASCII 出力で再開。class-private-elements (e993ff0c) の merge preview を `git merge-tree --write-tree` で実施。コンフリクトは追記専用ログ 3 ファイル (CHANGELOG.md / agents-log.md / cmdlog.md) のみで、compiler.rs / vm.rs / class_private_elements.rs / class-private-elements.md は clean にマージ可能。
 - e993ff0c の意味: (1) public/private instance field を宣言順 1 本の `InstanceFieldInit` 列で保持し InitializeInstanceElements がソース順評価、 (2) strict メソッド/static block 内の入れ子 class でも private name var を StoreVar できるよう `Op::DeclareVar` を先用意。
 - 既存の未 commit ログ差分 (前回 MISSTEP 記録) は保持したまま identity 設定と合わせて commit する。
+
+## 2026/11/30/(utc)/03/45/00 [kotori](agents/list/kotori.md)(v1) ES2022 class private elements
+
+- worktree `E:/starail/worktrees/class-private-elements` / branch `class-private-elements` / base `integration-round2` @ `a3720572`。低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / cargo -j 1 / 専用 target) で実施。`strict-eval-with` は未変更、push なし、他 worktree 未接触。
+- 起点には instance/static private field・method・accessor、brand 検査 (`#x in obj`)、private-in、重複/delete/宣言外の前方エラー、継承と super 後の初期化が既に存在。本次は欠落していた 2 点を修正:
+  - `vm.rs`: public/private field を別々に初期化していたため `#v = 7; f = this.#v;` が TypeError になっていた。`InstanceFieldInit` で宣言順の単一リストに統合し、public/private をソース順に評価 (private method/accessor の brand は従来どおり先付け)。
+  - `compiler.rs`: strict なメソッド内の入れ子 class が private name 保持変数 (`%pnN$#x`) を `DeclareVar` せず ReferenceError になっていた。class 評価時に `DeclareVar` を追加。
+- 検証: `tests/class_private_elements.rs` 20 tests green。full `cargo test -j 1 --no-fail-fast` の失敗 (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) は起点 a3720572 でも同一 (stash で確認) で、新規回帰なし。
+- 残件 (本次スコープ外): field initializer 内で投げられた例外が catch で Error ではなく instance になる一般問題、`['a'] in obj` の配列リテラルキーが未対応。`docs/class-private-elements.md` に記録。
+
+## 2026/11/30/(utc+9)/05/27/00 [crash30-07](agents/list/crash30-07.md) merge preview と意味検証
+
+- `class-private-elements` (e993ff0c, base a3720572) を f986fe23 へ 3-way merge。`git merge-tree` の preview どおり conflict は CHANGELOG.md / agents-log.md / cmdlog.md の追記専用ログ 3 ファイルのみで、compiler.rs / vm.rs / tests / docs は auto-merge clean。ログは ours を保持し branch 側の追記行を末尾へ union して解決した (過去行は変更せず)。
+- 意味確認: field init order は `InstanceFieldInit::{Public,Private}` の宣言順リストで public/private をソース順評価 (`#v = 7; f = this.#v;` が成立)。nested class private scope は class 評価時に private name 保持変数へ `Op::DeclareVar` を発行し strict メソッド/static block でも `StoreVar` 可能。
+- 現在の strict/generator コード上での追加検証として 5 tests を追加 (generator 内の宣言順初期化、generator メソッド/static block/strict 関数内の入れ子 class private、generator 内 derived class の super 後初期化)。`cargo test -j 1 --test class_private_elements` 25/25、`--test function_class_conformance` 15/15、`--test generator_async_conformance` 8/8、いずれも green。
+- 全 cargo/rustc/go コマンドは `bash .../crash30_cargo_slot.sh` 経由、target は `/mnt/e/starail-target-crash30-07-class-private`。他 worktree 未接触、push なし。full cargo test は実行中で結果は次コミットで記録する。
