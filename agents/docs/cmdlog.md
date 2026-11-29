@@ -1244,3 +1244,13 @@
 - [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
 - [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
 - [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK
+- [2026/11/30/(utc+9)/02/33/13] [kaguya] `git worktree add --no-checkout E:/starail/worktrees/symbol-protocol-completion -b symbol-protocol-completion 2cdf30ab` -> OK
+- [2026/11/30/(utc+9)/02/34/00] [kaguya] sparse-checkout init/set(dev/bang-runtime agents docs .agents ...) + checkout -> OK
+- [2026/11/30/(utc+9)/02/35/00] [kaguya] baseline `cargo test -j 1` (CARGO_TARGET_DIR=E:/starail-target-symbol-protocol-completion, jobs=1/debug=0/incremental=0) -> 419 unit pass; array_conformance 1 pre-existing fail
+- [2026/11/30/(utc+9)/02/40/00] [kaguya] src/vm.rs: well-known symbol constants + function symbol property maps added -> editing
+- [2026/11/30/(utc+9)/02/45/00] [kaguya] install_symbol_builtins: Symbol ctor/prototype/well-known descriptors fixed; Array @@species getter installed -> OK
+- [2026/11/30/(utc+9)/02/50/00] [kaguya] symbol-key paths for method/accessor/assignment/super/delete/ownKeys + NewObject computed symbol keys implemented -> OK
+- [2026/11/30/(utc+9)/02/52/00] [kaguya] Object.assign/ObjSpread: enumerable-only string+symbol keys via [[Get]] and ownKeys -> OK
+- [2026/11/30/(utc+9)/02/54/00] [kaguya] `cargo test -j 1 --test symbol` -> 17/17 pass (8 new)
+- [2026/11/30/(utc+9)/02/56/00] [kaguya] `cargo test -j 1 --no-fail-fast` -> only 3 pre-existing failures at base (array sort, intl formatToParts, test262 realm); verified via git stash
+- [2026/11/30/(utc+9)/02/57/00] [kaguya] docs/symbol-protocol-completion.md + tests/local/symbol_protocol_completion.js created; UTF-8 checked

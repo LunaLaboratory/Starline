@@ -176,3 +176,168 @@ fn symbol_iterator_property_still_drives_destructuring() {
     );
     assert_eq!(out, vec!["1 2 3"]);
 }
+
+// ---- symbol-protocol-completion: descriptors / prototype / isolation ----
+
+#[test]
+fn symbol_constructor_and_prototype_descriptor_shape() {
+    let out = run(
+        "const d = Object.getOwnPropertyDescriptor(Symbol, 'iterator'); \
+         console.log(d.writable, d.enumerable, d.configurable, d.value === Symbol.iterator); \
+         const p = Object.getOwnPropertyDescriptor(Symbol, 'prototype'); \
+         console.log(p.writable, p.enumerable, p.configurable, p.value === Symbol.prototype); \
+         const f = Object.getOwnPropertyDescriptor(Symbol, 'for'); \
+         console.log(f.writable, f.enumerable, f.configurable, typeof f.value); \
+         const k = Object.getOwnPropertyDescriptor(Symbol, 'keyFor'); \
+         console.log(k.writable, k.enumerable, k.configurable, typeof k.value); \
+         const t = Object.getOwnPropertyDescriptor(Symbol.prototype, Symbol.toStringTag); \
+         console.log(t.value, t.writable, t.enumerable, t.configurable); \
+         console.log(Object.keys(Symbol).join(',')); \
+         console.log(Object.getOwnPropertySymbols(Symbol).length);",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "false false false true",
+            "false false false true",
+            "true false true function",
+            "true false true function",
+            "Symbol false false true",
+            "",
+            "0",
+        ]
+    );
+}
+
+#[test]
+fn registry_identity_and_keyfor_edges() {
+    let out = run(
+        "console.log(Symbol.keyFor(Symbol.iterator)); \
+         const e = Symbol.for(''); \
+         console.log(Symbol.keyFor(e) === '', e.description === '', e === Symbol.for('')); \
+         console.log(Symbol.for('dup') === Symbol.for('dup'), Symbol.keyFor(Symbol.for('dup'))); \
+         console.log(Symbol.keyFor(1), Symbol.keyFor(Symbol('x'))); \
+         console.log(Symbol.keyFor(Symbol.asyncIterator));",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "undefined",
+            "true true true",
+            "true dup",
+            "undefined undefined",
+            "undefined",
+        ]
+    );
+}
+
+#[test]
+fn computed_symbol_method_and_accessor_are_real_symbol_keys() {
+    let out = run(
+        "const m = Symbol('m'); const tag = Symbol.toStringTag; \
+         const o = { [m]() { return 42; }, get [tag]() { return 'Custom'; }, visible: 1 }; \
+         console.log(o[m](), o[tag]); \
+         console.log(Object.keys(o).join(',')); \
+         console.log(Object.getOwnPropertyNames(o).join(',')); \
+         console.log(Object.getOwnPropertySymbols(o).length); \
+         console.log(JSON.stringify(o)); \
+         const d = Object.getOwnPropertyDescriptor(o, m); \
+         console.log(d.writable, d.enumerable, d.configurable, typeof d.value); \
+         const dt = Object.getOwnPropertyDescriptor(o, tag); \
+         console.log(typeof dt.get, dt.enumerable, dt.configurable); \
+         console.log('Symbol(m)' in o, 'Symbol(Symbol.toStringTag)' in o);",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "42 Custom",
+            "visible",
+            "visible",
+            "2",
+            "{\"visible\":1}",
+            "true false true function",
+            "function false true",
+            "false false",
+        ]
+    );
+}
+
+#[test]
+fn symbol_keys_on_function_and_array_species() {
+    let out = run(
+        "const sp = Symbol.species; const Custom = function(n) { this.n = n; this.custom = true; }; \
+         function Maker(n) { this.n = n; } \
+         Maker[sp] = Custom; \
+         const d = Object.getOwnPropertyDescriptor(Maker, sp); \
+         console.log(d.value === Custom, d.writable, d.enumerable, d.configurable); \
+         console.log(Object.getOwnPropertySymbols(Maker).length); \
+         class Sub extends Maker { static get [sp]() { return Custom; } } \
+         console.log(Sub[sp] === Custom, Object.getOwnPropertySymbols(Sub).length); \
+         const sd = Object.getOwnPropertyDescriptor(Sub, sp); \
+         console.log(typeof sd.get, sd.enumerable, sd.configurable);",
+    );
+    assert_eq!(
+        out,
+        vec!["true true true true", "1", "true 1", "function false true"]
+    );
+}
+
+#[test]
+fn super_symbol_getter_and_setter() {
+    let out = run(
+        "const s = Symbol('x'); \
+         class A { get [s]() { return this._hidden; } set [s](v) { this._hidden = 'set:' + v; } } \
+         class B extends A { get [s]() { return super[s]; } set [s](v) { super[s] = v; } } \
+         const b = new B(); b[s] = 'ok'; console.log(b[s]); \
+         console.log(Object.getOwnPropertySymbols(B.prototype).length);",
+    );
+    assert_eq!(out, vec!["set:ok", "1"]);
+}
+
+#[test]
+fn assign_and_spread_use_get_and_skip_non_enumerable() {
+    let out = run(
+        "const s = Symbol('s'); const g = Symbol('g'); const src = {}; \
+         Object.defineProperty(src, 'hidden', {value: 1, enumerable: false}); \
+         Object.defineProperty(src, s, {value: 2, enumerable: false}); \
+         src.visible = 3; \
+         Object.defineProperty(src, g, {get: function() { return 4; }, enumerable: true}); \
+         const a = Object.assign({}, src); const b = {...src}; \
+         console.log(a.hidden, a.visible, a[s], a[g]); \
+         console.log(b.hidden, b.visible, b[s], b[g]); \
+         console.log(Object.getOwnPropertySymbols(a).length, Object.getOwnPropertySymbols(b).length);",
+    );
+    assert_eq!(
+        out,
+        vec!["undefined 3 undefined 4", "undefined 3 undefined 4", "1 1"]
+    );
+}
+
+#[test]
+fn async_iterator_and_dispose_symbols_as_property_keys() {
+    let out = run(
+        "const ai = Symbol.asyncIterator, it = Symbol.iterator; \
+         const o = {}; o[ai] = function() { return [5,6][it](); }; \
+         console.log(typeof o[ai], o[ai] === undefined); \
+         const d = Symbol.dispose, ad = Symbol.asyncDispose; \
+         const r = { [d]() { return 'd'; }, [ad]() { return 'ad'; } }; \
+         console.log(r[d](), r[ad]()); \
+         console.log(Object.getOwnPropertySymbols(r).length, Object.keys(r).length); \
+         console.log(d.description, ad.description);",
+    );
+    assert_eq!(
+        out,
+        vec!["function false", "d ad", "2 0", "Symbol.dispose Symbol.asyncDispose"]
+    );
+}
+
+#[test]
+fn for_await_uses_async_iterator_symbol() {
+    let out = run(
+        "const ai = Symbol.asyncIterator, it = Symbol.iterator; \
+         const o = {}; o[ai] = function() { return [7,8][it](); }; \
+         async function f() { const acc = []; for await (const x of o) acc.push(x); return acc.join(','); } \
+         f().then(function(v) { console.log(v); });",
+    );
+    assert_eq!(out, vec!["7,8"]);
+}

@@ -11381,3 +11381,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - [toki](agents/list/toki.md)(v1): worktree/branch `E:/starail/worktrees/date-time-conformance` / `date-time-conformance` (from `7cc1de63`). Implemented global `Date` (call/construct), `Date.now/parse/UTC`, full getter/setter families, ISO/UTC/Date/Time string conversions, plus `src/date.rs` pure math module. 8 new integration tests + 3 unit tests; full suite green under low-memory settings.
 - Incidental: `typeof` now reports `function` for callable builtin objects (3 old expectations updated); `Vm::gc()` now roots `exception`/`caught_stack`/`last_uncaught` (caught-error GC regression exposed by the new startup allocations).
 - Docs: `dev/bang-runtime/docs/date-time-conformance.md`. Ready for parent review/merge.
+
+## 2026/11/30/(utc+9)/02/58/00 [kaguya](agents/list/kaguya.md) Symbol protocol completion
+
+- worktree/branch `E:/starail/worktrees/symbol-protocol-completion` / `symbol-protocol-completion` (base `2cdf30ab`) を作成。低メモリ設定 (`CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0` / `cargo -j 1`) と専用 `CARGO_TARGET_DIR=E:/starail-target-symbol-protocol-completion` を使用。
+- 実装: 全 well-known symbol の定数化、`Symbol` コンストラクタ/prototype/well-known のディスクリプタ修正、関数オブジェクト用 symbol プロパティマップ、computed symbol キー (object literal / method / accessor / super / assign / delete / ownKeys) の分離、`Symbol.species` の実シンボル参照 (legacy 文字列フォールバック付き)、配列 iterator の `@@iterator`、`@@toPrimitive`、`Object.assign`/スプレッドの列挙と `[[Get]]` 経由のコピー。
+- テスト: `tests/symbol.rs` に 8 件追加 (計 17 件、全 green)。`tests/local/symbol_protocol_completion.js` と制限事項ドキュメント `dev/bang-runtime/docs/symbol-protocol-completion.md` を追加。
+- 検証: `cargo test -j 1 --no-fail-fast` で 3 件の失敗は全てベースコミット既存 (git stash で確認): array sort / intl formatToParts / test262 realm。新規回帰なし。
+- 親セッションへ: ブランチ `symbol-protocol-completion` は merge 可能。

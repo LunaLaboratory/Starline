@@ -584,3 +584,8 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
 - `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。
 - 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.
+## 2026/11/30/(utc+9)/02/59/00 [kaguya](agents/list/kaguya.md) symbol-protocol-completion
+
+- `src/vm.rs`: well-known symbol ids/descriptors, function symbol-key maps, computed symbol keys, species/iterator/toPrimitive protocols, enumerable-only assign/spread.
+- `tests/symbol.rs` +8 tests (17 total), `tests/local/symbol_protocol_completion.js`, `docs/symbol-protocol-completion.md`.
+- Full suite: only 3 pre-existing base failures; all new tests green under low-memory settings.

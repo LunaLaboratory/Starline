@@ -315,3 +315,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/57/00 [toki](agents/list/toki.md) 新規
 
 - [toki](agents/list/toki.md)(v1): Starail runtime Date / time builtins 実装担当 (subagent)。worktree `E:/starail/worktrees/date-time-conformance`、branch `date-time-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/33/13 [kaguya](agents/list/kaguya.md) new
+
+- [kaguya](agents/list/kaguya.md)(v1): Starail runtime Symbol protocol completion subagent. worktree `E:/starail/worktrees/symbol-protocol-completion`, branch `symbol-protocol-completion`, base `2cdf30ab`. Low-memory settings with unique E: cargo target. 以降この名で記録する。
