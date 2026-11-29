@@ -16,7 +16,8 @@
 | `test262-common.sh` | 共通ヘルパ (`t262_run_category`, env セットアップ, frontmatter 解析) |
 | `cc-wrapper.sh` | zig cc ラッパー (cargo の C コンパイラ require を満たす) |
 | `test262.sh` | 旧来の core (statements/expressions) ランナー。レポートは `reports/test262-log.md` |
-| `test262-<cat>.sh` | カテゴリランナー (symbol / regexp / string / object / reflect / iterator / promise / modules / bigint / proxy / typedarray) |
+| `test262-<cat>.sh` | カテゴリランナー (symbol / regexp / string / object / reflect / iterator / promise / modules / bigint / proxy / typedarray / array) |
+| `test262-array.sh` | Array カテゴリ。`Array` + `ArrayIteratorPrototype` を走査し、ES2023+ の toSorted/toReversed/toSpliced/with を `T262_EXCLUDE` で除外 |
 
 ## 使い方
 
