@@ -343,3 +343,11 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/55/32 [aoi](agents/list/aoi.md) - globalThis backed by global bindings (globalthis-writes)
+- worktree `globalthis-writes` / branch `globalthis-writes` を `fix/function-hoisting` @ 0ff2a43c から作成。
+- `globalThis.X = v` がグローバル束縛を作る/更新するよう変更 (共有のため object field も同期)。 `delete globalThis.X` は束縛とフィールドを削除。
+- `Object.getOwnPropertyDescriptor(globalThis, X)` は束縛から値/writable/enumerable/configurable を合成。`Object.keys` / `getOwnPropertyNames` / `for-in` は束縛名を列挙。
+- Symbol キーは従来通りオブジェクト側に保持。vm.rs に 6 tests 追加。
+- cargo test: 479 -> 485 passed / 0 failed (lib 330 -> 336)。
+- 操作中に disk full で vm.rs が 0 byte になったミスを misslog に報告し git blob から復旧済み。

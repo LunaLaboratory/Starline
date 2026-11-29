@@ -788,3 +788,9 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | git worktree add -b globalthis-writes D:/Workspace/worktree/globalthis-writes fix/function-hoisting | ok (created at 0ff2a43c; benign post-checkout fork warnings) |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | opencode session.move -> D:/Workspace/worktree/globalthis-writes | ok |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml (baseline) | ok: 330+9+3+11+13+1+5+9+33+18+30+10+7 = 479 passed, 0 failed |
+| 2026/11/29/(utc+9)/18/36/15 | hikari | MISS: edit call emptied vm.rs; reported before recovery | reported |
+| 2026/11/29/(u午c+9)/18/46/28 | hikari | Remove-Item own moved cargo target cache on C: (disk full, regenerable) | ok |
+| 2026/11/29/(utc+9)/18/55/32 | aoi | rename hikari(v1) -> aoi(v1) after detecting name collision; append-only corrections | ok |

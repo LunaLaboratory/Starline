@@ -8802,3 +8802,25 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/31/44 [hikari](agents/list/hikari.md)(v1)
+
+**globalThis writes/delete/descriptor/enumeration (branch globalthis-writes)**
+
+- Created dedicated worktree/branch `globalthis-writes` from `fix/function-hoisting` (0ff2a43c).
+- Baseline cargo test: 479 passed / 0 failed.
+
+## 2026/11/29/(utc+9)/18/36/15 [hikari](agents/list/hikari.md)(v1)
+
+**MISS REPORT: accidental truncation of vm.rs**
+
+- While adding globalThis for-in enumeration to `dev/bang-runtime/crates/starail-engine/src/vm.rs`, the `edit` tool call failed and left the file at 0 bytes (18317 lines removed in git diff).
+- Cause: edit tool failure; no other file or worktree was affected (this is my own clean worktree).
+- Recovery: `git checkout -- dev/bang-runtime/crates/starail-engine/src/vm.rs` restores the committed baseline (0ff2a43c), then reapply the small edits.
+- Reporting before recovery as required.
+
+## 2026/11/29/(utc+9)/18/55/32 [aoi](agents/list/aoi.md)(v1)
+
+**Name correction: hikari(v1) → aoi(v1)**
+
+- [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。

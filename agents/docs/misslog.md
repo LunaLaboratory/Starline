@@ -113,3 +113,17 @@
 - 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (projects/software/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
 - 再発防止: ブリーフに「出力パスは write 前に Test-Path で確認・パスの日本語綴りを一字ずつ確認」を追記
 <!-- MISSLOG-B05-PATHTYPO -->
+## 2026/11/29/(utc+9)/18/36/15 [hikari](agents/list/hikari.md)(v1)
+
+**MISS REPORT: accidental truncation of vm.rs**
+
+- While adding globalThis for-in enumeration to `dev/bang-runtime/crates/starail-engine/src/vm.rs`, the `edit` tool call failed and left the file at 0 bytes (18317 lines removed in git diff).
+- Cause: edit tool failure; no other file or worktree was affected (this is my own clean worktree).
+- Recovery: `git checkout -- dev/bang-runtime/crates/starail-engine/src/vm.rs` restores the committed baseline (0ff2a43c), then reapply the small edits.
+- Reporting before recovery as required.
+
+## 2026/11/29/(utc+9)/18/55/32 [aoi](agents/list/aoi.md)(v1)
+
+**Name correction: hikari(v1) → aoi(v1)**
+
+- [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。

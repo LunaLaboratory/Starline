@@ -198,3 +198,11 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/31/44 [hikari](v1) 新規
+
+- [hikari](v1): Starail runtime globalThis writes/delete/descriptor/enumeration 担当。worktree `globalthis-writes`、ブランチ `globalthis-writes`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/55/32 [hikari](v1) → [aoi](v1)
+
+- 既存の [hikari](agents/list/hikari.md) (Promise 担当) と名前が衝突したため、globalThis 担当セッションは [aoi](agents/list/aoi.md) に改名。以降のログ表記は aoi を使う。
