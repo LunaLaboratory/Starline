@@ -501,3 +501,4 @@ not-09: add Notion formula engine research report
 - 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
 - `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
 - 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。
+- 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.

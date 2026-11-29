@@ -1070,3 +1070,15 @@
 - [2026/11/30/(utc+9)/00/00/00] `run_file pc2_probe.js / pc2_probe2.js` -> OK: canceled 3 gaps (array descriptor, gOPD coercion, revoked proxy)
 - [2026/11/30/(utc+9)/00/00/00] patch `src/vm.rs` (array data props, gOPD ToPropertyDescriptor, revoked guards, Function.prototype) -> OK
 - [2026/11/30/(utc+9)/00/00/00] add `tests/proxy_conformance.rs` (7 tests) -> OK: 7 passed
+- [2026/11/30/(utc+9)/01/56/07] `git worktree add --no-checkout E:/starail/worktrees/date-time-conformance -b date-time-conformance 7cc1de63` -> OK
+- [2026/11/30/(utc+9)/01/56/30] sparse-checkout init/set (dev/bang-runtime agents docs .agents ...), git checkout -> OK (branch date-time-conformance @ 7cc1de63)
+- [2026/11/30/(utc+9)/01/57/00] `agents/list/toki.md` self-intro created -> OK
+- [2026/11/30/(utc+9)/02/05/00] [toki] date.rs module + Builtin Date variants + VM Date dispatch/install/setters wired -> editing
+- [2026/11/30/(utc+9)/02/08/00] [toki] `cargo check -j 1` (CARGO_BUILD_JOBS=1/PROFILE_DEV_DEBUG=0/INCREMENTAL=0) -> OK (3 errors: range endpoints, setter tuple types, match pattern)
+- [2026/11/30/(utc+9)/02/14/00] [toki] `cargo test -j 1 --lib date::` -> 3 pass
+- [2026/11/30/(utc+9)/02/18/00] [toki] `tests/date.rs` created (8 tests) -> 6 pass / 2 fail (typeof, invalid-date setters)
+- [2026/11/30/(utc+9)/02/24/00] [toki] typeof callable builtins + Date setter-on-invalid fix -> `--test date` 8/8 pass
+- [2026/11/30/(utc+9)/02/28/00] [toki] full `cargo test -j 1` -> 2 fail (3 typeof expectations, GC caught-exception root) -> diagnosed via base worktree + instrumentation
+- [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
+- [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
+- [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK

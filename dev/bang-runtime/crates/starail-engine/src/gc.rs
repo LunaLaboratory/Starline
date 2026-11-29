@@ -380,6 +380,15 @@ pub enum Builtin {
     IntlCollatorResolvedOptions,
     /// `Intl.{NumberFormat,DateTimeFormat,Collator}.supportedLocalesOf(list)`。
     IntlSupportedLocalesOf,
+    // ---- Date / time (Rust 側で完結、ICU / tz DB 非依存) ----
+    /// `Date(...)` (呼出は現在時刻文字列、`new` は Date オブジェクト)。
+    DateCtor,
+    /// `Date.now()` / `Date.parse(s)` / `Date.UTC(...)`。
+    DateNow,
+    DateParse,
+    DateUTC,
+    /// `Date.prototype.*` メソッド。u8 = メソッドコード (`vm::DATE_*`)。
+    DateMethod(u8),
 }
 
 impl Builtin {
@@ -387,7 +396,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::DateMethod(_))
     }
 
     pub fn module(&self) -> &'static str {
@@ -556,6 +565,11 @@ impl Builtin {
             | Builtin::IntlCollatorCompare
             | Builtin::IntlCollatorResolvedOptions
             | Builtin::IntlSupportedLocalesOf => "intl",
+            Builtin::DateCtor
+            | Builtin::DateNow
+            | Builtin::DateParse
+            | Builtin::DateUTC
+            | Builtin::DateMethod(_) => "Date",
             _ => "math",
         }
     }
@@ -747,6 +761,11 @@ impl Builtin {
             Builtin::IntlCollatorCtor => "Collator",
             Builtin::IntlCollatorCompare => "compare",
             Builtin::IntlSupportedLocalesOf => "supportedLocalesOf",
+            Builtin::DateCtor => "Date",
+            Builtin::DateNow => "now",
+            Builtin::DateParse => "parse",
+            Builtin::DateUTC => "UTC",
+            Builtin::DateMethod(_) => "method",
             _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",

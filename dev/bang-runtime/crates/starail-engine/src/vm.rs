@@ -232,6 +232,111 @@ const TA_FIND: u8 = 14;
 const TA_SLICE: u8 = 15;
 const TA_JOIN: u8 = 16;
 
+// `Builtin::DateMethod(u8)` のメソッドコード。
+const DATE_GET_TIME: u8 = 0;
+const DATE_GET_FULL_YEAR: u8 = 1;
+const DATE_GET_MONTH: u8 = 2;
+const DATE_GET_DATE: u8 = 3;
+const DATE_GET_DAY: u8 = 4;
+const DATE_GET_HOURS: u8 = 5;
+const DATE_GET_MINUTES: u8 = 6;
+const DATE_GET_SECONDS: u8 = 7;
+const DATE_GET_MILLISECONDS: u8 = 8;
+const DATE_GET_TIMEZONE_OFFSET: u8 = 9;
+const DATE_GET_UTC_FULL_YEAR: u8 = 10;
+const DATE_GET_UTC_MONTH: u8 = 11;
+const DATE_GET_UTC_DATE: u8 = 12;
+const DATE_GET_UTC_DAY: u8 = 13;
+const DATE_GET_UTC_HOURS: u8 = 14;
+const DATE_GET_UTC_MINUTES: u8 = 15;
+const DATE_GET_UTC_SECONDS: u8 = 16;
+const DATE_GET_UTC_MILLISECONDS: u8 = 17;
+const DATE_SET_TIME: u8 = 18;
+const DATE_SET_FULL_YEAR: u8 = 19;
+const DATE_SET_MONTH: u8 = 20;
+const DATE_SET_DATE: u8 = 21;
+const DATE_SET_HOURS: u8 = 22;
+const DATE_SET_MINUTES: u8 = 23;
+const DATE_SET_SECONDS: u8 = 24;
+const DATE_SET_MILLISECONDS: u8 = 25;
+const DATE_SET_UTC_FULL_YEAR: u8 = 26;
+const DATE_SET_UTC_MONTH: u8 = 27;
+const DATE_SET_UTC_DATE: u8 = 28;
+const DATE_SET_UTC_HOURS: u8 = 29;
+const DATE_SET_UTC_MINUTES: u8 = 30;
+const DATE_SET_UTC_SECONDS: u8 = 31;
+const DATE_SET_UTC_MILLISECONDS: u8 = 32;
+const DATE_TO_ISO_STRING: u8 = 33;
+const DATE_TO_STRING: u8 = 34;
+const DATE_TO_UTC_STRING: u8 = 35;
+const DATE_TO_DATE_STRING: u8 = 36;
+const DATE_TO_TIME_STRING: u8 = 37;
+const DATE_TO_LOCALE_STRING: u8 = 38;
+const DATE_TO_LOCALE_DATE_STRING: u8 = 39;
+const DATE_TO_LOCALE_TIME_STRING: u8 = 40;
+const DATE_TO_JSON: u8 = 41;
+const DATE_VALUE_OF: u8 = 42;
+
+/// `Date.prototype` のメソッド名とメソッドコードの対応。
+const DATE_METHODS: &[(&str, u8)] = &[
+    ("getTime", DATE_GET_TIME),
+    ("getFullYear", DATE_GET_FULL_YEAR),
+    ("getMonth", DATE_GET_MONTH),
+    ("getDate", DATE_GET_DATE),
+    ("getDay", DATE_GET_DAY),
+    ("getHours", DATE_GET_HOURS),
+    ("getMinutes", DATE_GET_MINUTES),
+    ("getSeconds", DATE_GET_SECONDS),
+    ("getMilliseconds", DATE_GET_MILLISECONDS),
+    ("getTimezoneOffset", DATE_GET_TIMEZONE_OFFSET),
+    ("getUTCFullYear", DATE_GET_UTC_FULL_YEAR),
+    ("getUTCMonth", DATE_GET_UTC_MONTH),
+    ("getUTCDate", DATE_GET_UTC_DATE),
+    ("getUTCDay", DATE_GET_UTC_DAY),
+    ("getUTCHours", DATE_GET_UTC_HOURS),
+    ("getUTCMinutes", DATE_GET_UTC_MINUTES),
+    ("getUTCSeconds", DATE_GET_UTC_SECONDS),
+    ("getUTCMilliseconds", DATE_GET_UTC_MILLISECONDS),
+    ("setTime", DATE_SET_TIME),
+    ("setFullYear", DATE_SET_FULL_YEAR),
+    ("setMonth", DATE_SET_MONTH),
+    ("setDate", DATE_SET_DATE),
+    ("setHours", DATE_SET_HOURS),
+    ("setMinutes", DATE_SET_MINUTES),
+    ("setSeconds", DATE_SET_SECONDS),
+    ("setMilliseconds", DATE_SET_MILLISECONDS),
+    ("setUTCFullYear", DATE_SET_UTC_FULL_YEAR),
+    ("setUTCMonth", DATE_SET_UTC_MONTH),
+    ("setUTCDate", DATE_SET_UTC_DATE),
+    ("setUTCHours", DATE_SET_UTC_HOURS),
+    ("setUTCMinutes", DATE_SET_UTC_MINUTES),
+    ("setUTCSeconds", DATE_SET_UTC_SECONDS),
+    ("setUTCMilliseconds", DATE_SET_UTC_MILLISECONDS),
+    ("toISOString", DATE_TO_ISO_STRING),
+    ("toString", DATE_TO_STRING),
+    ("toUTCString", DATE_TO_UTC_STRING),
+    ("toGMTString", DATE_TO_UTC_STRING),
+    ("toDateString", DATE_TO_DATE_STRING),
+    ("toTimeString", DATE_TO_TIME_STRING),
+    ("toLocaleString", DATE_TO_LOCALE_STRING),
+    ("toLocaleDateString", DATE_TO_LOCALE_DATE_STRING),
+    ("toLocaleTimeString", DATE_TO_LOCALE_TIME_STRING),
+    ("toJSON", DATE_TO_JSON),
+    ("valueOf", DATE_VALUE_OF),
+];
+
+fn date_method_code(name: &str) -> Option<u8> {
+    DATE_METHODS.iter().find(|(n, _)| *n == name).map(|(_, code)| *code)
+}
+
+fn date_method_name(code: u8) -> &'static str {
+    DATE_METHODS
+        .iter()
+        .find(|(_, c)| *c == code)
+        .map(|(n, _)| *n)
+        .unwrap_or("Date method")
+}
+
 // `Builtin::DataViewMethod(u8)` のメソッドコード。
 const DV_GET_INT8: u8 = 0;
 const DV_GET_UINT8: u8 = 1;
@@ -1390,6 +1495,8 @@ pub struct Vm<H: Host> {
     weakset_data: HashMap<u32, HashSet<u32>>,
     /// Intl インスタンス (obj heap idx) -> 解決済みオプション。
     intl_configs: HashMap<u32, IntlConfig>,
+    /// Date インスタンス (obj heap idx) -> 内部 [[DateValue]] (epoch ms、NaN = Invalid Date)。
+    date_values: HashMap<u32, f64>,
     host: H,
 }
 
@@ -1497,6 +1604,7 @@ impl<H: Host> Vm<H> {
             weakmap_data: HashMap::new(),
             weakset_data: HashMap::new(),
             intl_configs: HashMap::new(),
+            date_values: HashMap::new(),
             host,
         };
         vm.install_builtins();
@@ -2310,6 +2418,303 @@ impl<H: Host> Vm<H> {
         let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
         self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
         self.install_intl_builtins();
+        self.install_date_builtins();
+    }
+
+    /// グローバル `Date` コンストラクタ / 静的メソッド / prototype を導入する。
+    /// メソッド本体は `Builtin::DateMethod(code)` で、`needs_receiver()` により
+    /// メソッド呼出時に呼出元オブジェクトが receiver として渡される。
+    fn install_date_builtins(&mut self) {
+        let mut proto_fields = BTreeMap::new();
+        for (name, code) in DATE_METHODS {
+            proto_fields.insert((*name).to_string(), Value::Builtin(Builtin::DateMethod(*code)));
+        }
+        let date_proto = self.heap.alloc_obj(proto_fields);
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            self.set_proto_field(&date_proto, op);
+        }
+        self.builtin_protos.insert("Date", date_proto.clone());
+
+        let mut ctor_fields = BTreeMap::new();
+        ctor_fields.insert("prototype".to_string(), date_proto.clone());
+        ctor_fields.insert("name".to_string(), Value::StrHost("Date".into()));
+        ctor_fields.insert("length".to_string(), Value::Number(7.0));
+        ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::DateCtor));
+        ctor_fields.insert("now".to_string(), Value::Builtin(Builtin::DateNow));
+        ctor_fields.insert("parse".to_string(), Value::Builtin(Builtin::DateParse));
+        ctor_fields.insert("UTC".to_string(), Value::Builtin(Builtin::DateUTC));
+        let date_ctor = self.heap.alloc_obj(ctor_fields);
+        if let Value::Obj(pi) = &date_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*pi) {
+                cell.insert("constructor".to_string(), date_ctor.clone());
+            }
+        }
+        self.globals.borrow_mut().bindings.insert(
+            "Date".into(),
+            Binding { kind: BindingKind::Var, state: BindingState::Initialized(date_ctor), mutable: true },
+        );
+    }
+
+    /// 現在時刻 (epoch ms)。
+    fn now_ms() -> f64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as f64)
+            .unwrap_or(0.0)
+    }
+
+    /// Date インスタンスの内部 [[DateValue]] を取り出す。
+    fn date_value_of(&self, v: &Value) -> Option<f64> {
+        match v {
+            Value::Obj(i) => self.date_values.get(i).copied(),
+            _ => None,
+        }
+    }
+
+    /// `new Date(...)` 用のオブジェクトを生成する。
+    fn construct_date(&mut self, args: &[Value], new_target: &Value) -> Value {
+        let ms = if args.is_empty() {
+            Self::now_ms()
+        } else if args.len() == 1 {
+            match &args[0] {
+                // `new Date(dateObj)` は内部値をコピーする。
+                v if self.date_value_of(v).is_some() => self.date_value_of(v).unwrap(),
+                Value::Str(_) | Value::StrHost(_) => {
+                    let s = self.to_js_string(&args[0]).unwrap_or_default();
+                    crate::date::parse(&s)
+                }
+                v => {
+                    let n = self.to_number(v).unwrap_or(f64::NAN);
+                    crate::date::clip(n)
+                }
+            }
+        } else {
+            let mut nums = [0.0f64; 7];
+            for (i, slot) in nums.iter_mut().enumerate() {
+                if let Some(v) = args.get(i) {
+                    *slot = self.to_number(v).unwrap_or(f64::NAN);
+                }
+            }
+            crate::date::make_time(&nums)
+        };
+        let mut fields = BTreeMap::new();
+        let proto = self
+            .fn_protos
+            .get(&heap_idx(new_target))
+            .cloned()
+            .or_else(|| self.builtin_protos.get("Date").cloned());
+        if let Some(p) = proto {
+            fields.insert("__proto__".to_string(), p);
+        }
+        let obj = self.heap.alloc_obj(fields);
+        if let Value::Obj(i) = &obj {
+            self.date_values.insert(*i, ms);
+        }
+        obj
+    }
+
+    /// `Date()` 呼出と静的メソッド (`now` / `parse` / `UTC`) のディスパッチ。
+    fn date_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::DateNow => Ok(Some(Value::Number(Self::now_ms()))),
+            Builtin::DateParse => {
+                let s = match args.first() {
+                    None | Some(Value::Undefined) => String::new(),
+                    Some(Value::Symbol(_)) => {
+                        self.throw_error(
+                            "TypeError",
+                            "Cannot convert a Symbol value to a string",
+                        )?;
+                        return Ok(None);
+                    }
+                    Some(v) => self.to_js_string(v)?,
+                };
+                Ok(Some(Value::Number(crate::date::parse(&s))))
+            }
+            Builtin::DateUTC => {
+                let mut nums = [0.0f64; 7];
+                for (i, slot) in nums.iter_mut().enumerate() {
+                    if let Some(v) = args.get(i) {
+                        *slot = self.to_number(v)?;
+                    }
+                }
+                Ok(Some(Value::Number(crate::date::make_time(&nums))))
+            }
+            // 関数として呼ばれた `Date(...)` は現在時刻の文字列を返す。
+            Builtin::DateCtor => Ok(Some(Value::StrHost(crate::date::to_string(Self::now_ms())))),
+            _ => Ok(None),
+        }
+    }
+
+    /// `Date.prototype.*` メソッドの実体。
+    fn date_method(&mut self, code: u8, recv: Value, args: &[Value]) -> Result<Value, String> {
+        let idx = match &recv {
+            Value::Obj(i) => *i,
+            _ => {
+                self.throw_error(
+                    "TypeError",
+                    &format!(
+                        "Date.prototype.{} called on incompatible receiver",
+                        date_method_name(code)
+                    ),
+                )?;
+                return Ok(Value::Undefined);
+            }
+        };
+        let ms = match self.date_values.get(&idx).copied() {
+            Some(v) => v,
+            None => {
+                self.throw_error(
+                    "TypeError",
+                    &format!(
+                        "Date.prototype.{} called on incompatible receiver",
+                        date_method_name(code)
+                    ),
+                )?;
+                return Ok(Value::Undefined);
+            }
+        };
+
+        // 引数を ToNumber しておく (Setters は欠損引数を現在の成分で埋める)。
+        let mut nums = [None; 4];
+        for (i, slot) in nums.iter_mut().enumerate() {
+            if let Some(v) = args.get(i) {
+                *slot = Some(self.to_number(v)?);
+            }
+        }
+        let as_i64 = |v: Option<f64>, default: i64| -> Result<i64, ()> {
+            match v {
+                None => Ok(default),
+                Some(n) if n.is_finite() => Ok(n.trunc() as i64),
+                Some(_) => Err(()),
+            }
+        };
+
+        // ---- Getters / string conversions ----
+        match code {
+            DATE_GET_TIME | DATE_VALUE_OF => return Ok(Value::Number(ms)),
+            DATE_GET_TIMEZONE_OFFSET => {
+                return Ok(Value::Number(if ms.is_finite() { 0.0 } else { f64::NAN }));
+            }
+            DATE_TO_ISO_STRING => return Ok(Value::StrHost(crate::date::to_iso_string(ms))),
+            DATE_TO_STRING => return Ok(Value::StrHost(crate::date::to_string(ms))),
+            DATE_TO_UTC_STRING => return Ok(Value::StrHost(crate::date::to_utc_string(ms))),
+            DATE_TO_DATE_STRING => return Ok(Value::StrHost(crate::date::to_date_string(ms))),
+            DATE_TO_TIME_STRING => return Ok(Value::StrHost(crate::date::to_time_string(ms))),
+            DATE_TO_LOCALE_STRING => return Ok(Value::StrHost(crate::date::to_string(ms))),
+            DATE_TO_LOCALE_DATE_STRING => return Ok(Value::StrHost(crate::date::to_date_string(ms))),
+            DATE_TO_LOCALE_TIME_STRING => return Ok(Value::StrHost(crate::date::to_time_string(ms))),
+            DATE_TO_JSON => {
+                return Ok(if ms.is_finite() {
+                    Value::StrHost(crate::date::to_iso_string(ms))
+                } else {
+                    Value::Null
+                });
+            }
+            _ => {}
+        }
+        let components = crate::date::components_from_ms(ms);
+        if let Some(c) = components {
+            match code {
+                DATE_GET_FULL_YEAR | DATE_GET_UTC_FULL_YEAR => return Ok(Value::Number(c.year as f64)),
+                DATE_GET_MONTH | DATE_GET_UTC_MONTH => return Ok(Value::Number((c.month - 1) as f64)),
+                DATE_GET_DATE | DATE_GET_UTC_DATE => return Ok(Value::Number(c.day as f64)),
+                DATE_GET_DAY | DATE_GET_UTC_DAY => return Ok(Value::Number(c.weekday as f64)),
+                DATE_GET_HOURS | DATE_GET_UTC_HOURS => return Ok(Value::Number(c.hour as f64)),
+                DATE_GET_MINUTES | DATE_GET_UTC_MINUTES => return Ok(Value::Number(c.minute as f64)),
+                DATE_GET_SECONDS | DATE_GET_UTC_SECONDS => return Ok(Value::Number(c.second as f64)),
+                DATE_GET_MILLISECONDS | DATE_GET_UTC_MILLISECONDS => {
+                    return Ok(Value::Number(c.millisecond as f64));
+                }
+                _ => {}
+            }
+        }
+
+        // ---- Setters ----
+        // Getter は不正な Date に対して NaN を返す (Setter は再構築するので続行する)。
+        if components.is_none() {
+            match code {
+                DATE_SET_TIME
+                | DATE_SET_FULL_YEAR
+                | DATE_SET_MONTH
+                | DATE_SET_DATE
+                | DATE_SET_HOURS
+                | DATE_SET_MINUTES
+                | DATE_SET_SECONDS
+                | DATE_SET_MILLISECONDS
+                | DATE_SET_UTC_FULL_YEAR
+                | DATE_SET_UTC_MONTH
+                | DATE_SET_UTC_DATE
+                | DATE_SET_UTC_HOURS
+                | DATE_SET_UTC_MINUTES
+                | DATE_SET_UTC_SECONDS
+                | DATE_SET_UTC_MILLISECONDS => {}
+                _ => return Ok(Value::Number(f64::NAN)),
+            }
+        }
+        // 不正な Date を Setter で更新すると、1970-01-01 を基準に再構築される。
+        let base = components.unwrap_or_else(|| crate::date::components_from_ms(0.0).unwrap());
+        let by = base.year;
+        let bm = base.month as i64 - 1;
+        let bd = base.day as i64;
+        let bh = base.hour as i64;
+        let bmi = base.minute as i64;
+        let bs = base.second as i64;
+        let bms = base.millisecond as i64;
+        let (year, month, day, hour, minute, second, milli) = match code {
+            DATE_SET_TIME => {
+                let n = nums[0].unwrap_or(f64::NAN);
+                return Ok(Value::Number(self.store_date(idx, crate::date::clip(n))));
+            }
+            DATE_SET_FULL_YEAR | DATE_SET_UTC_FULL_YEAR => match (as_i64(nums[0], by), as_i64(nums[1], bm), as_i64(nums[2], bd)) {
+                (Ok(y), Ok(m), Ok(d)) => (y, m, d, bh, bmi, bs, bms),
+                _ => return self.invalidate_date(idx),
+            },
+            DATE_SET_MONTH | DATE_SET_UTC_MONTH => match (as_i64(nums[0], bm), as_i64(nums[1], bd)) {
+                (Ok(m), Ok(d)) => (by, m, d, bh, bmi, bs, bms),
+                _ => return self.invalidate_date(idx),
+            },
+            DATE_SET_DATE | DATE_SET_UTC_DATE => match as_i64(nums[0], bd) {
+                Ok(d) => (by, bm, d, bh, bmi, bs, bms),
+                Err(()) => return self.invalidate_date(idx),
+            },
+            DATE_SET_HOURS | DATE_SET_UTC_HOURS => match (
+                as_i64(nums[0], bh),
+                as_i64(nums[1], bmi),
+                as_i64(nums[2], bs),
+                as_i64(nums[3], bms),
+            ) {
+                (Ok(h), Ok(m), Ok(s), Ok(ms)) => (by, bm, bd, h, m, s, ms),
+                _ => return self.invalidate_date(idx),
+            },
+            DATE_SET_MINUTES | DATE_SET_UTC_MINUTES => match (as_i64(nums[0], bmi), as_i64(nums[1], bs), as_i64(nums[2], bms)) {
+                (Ok(m), Ok(s), Ok(ms)) => (by, bm, bd, bh, m, s, ms),
+                _ => return self.invalidate_date(idx),
+            },
+            DATE_SET_SECONDS | DATE_SET_UTC_SECONDS => match (as_i64(nums[0], bs), as_i64(nums[1], bms)) {
+                (Ok(s), Ok(ms)) => (by, bm, bd, bh, bmi, s, ms),
+                _ => return self.invalidate_date(idx),
+            },
+            DATE_SET_MILLISECONDS | DATE_SET_UTC_MILLISECONDS => match as_i64(nums[0], bms) {
+                Ok(ms) => (by, bm, bd, bh, bmi, bs, ms),
+                Err(()) => return self.invalidate_date(idx),
+            },
+            _ => return Ok(Value::Undefined),
+        };
+        let new_ms = crate::date::normalize_time(year, month, day, hour, minute, second, milli);
+        Ok(Value::Number(self.store_date(idx, new_ms)))
+    }
+
+    /// 内部 [[DateValue]] を更新して返す。
+    fn store_date(&mut self, idx: u32, ms: f64) -> f64 {
+        self.date_values.insert(idx, ms);
+        ms
+    }
+
+    /// Setter に NaN が渡されたときの共通処理 (Invalid Date にして NaN を返す)。
+    fn invalidate_date(&mut self, idx: u32) -> Result<Value, String> {
+        self.date_values.insert(idx, f64::NAN);
+        Ok(Value::Number(f64::NAN))
     }
 
     /// Intl サブセット (NumberFormat / DateTimeFormat / Collator) を導入する。
@@ -3301,6 +3706,11 @@ impl<H: Host> Vm<H> {
                                 Value::Str(_) | Value::StrHost(_) => "string".to_string(),
                                 Value::Func(_) | Value::Builtin(_) => "function".to_string(),
                                 Value::Symbol(_) => "symbol".to_string(),
+                                Value::Obj(_)
+                                    if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
+                                {
+                                    "function".to_string()
+                                }
                                 Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object".to_string(),
                                 Value::Method(_, _) => "function".to_string(),
                                 Value::PrivateName(_) => "private".to_string(),
@@ -4190,6 +4600,12 @@ impl<H: Host> Vm<H> {
                         Value::BigInt(_) => "bigint",
                         Value::Str(_) | Value::StrHost(_) => "string",
                         Value::Func(_) | Value::Builtin(_) => "function",
+                        // 呼出可能オブジェクト (`__call` を持つ組込みコンストラクタ) は function。
+                        Value::Obj(_)
+                            if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
+                        {
+                            "function"
+                        }
                         Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
                         Value::Method(_, _) => "function",
                         Value::Symbol(_) => "symbol",
@@ -8053,6 +8469,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 if self.sab_id(v).is_some() {
                     return Ok("[object SharedArrayBuffer]".into());
                 }
+                if let Some(ms) = self.date_value_of(v) {
+                    return Ok(crate::date::to_string(ms));
+                }
                 // Error 系オブジェクトは `Name: message` として文字列化する
                 // (捕捉されなかった例外のメッセージにも使う)。
                 if let Some(fields) = self.heap.get_obj(v) {
@@ -8692,6 +9111,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(true);
         }
         if let Some(v) = self.math_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
+        }
+        if let Some(v) = self.date_builtin(b, &args)? {
             self.stack.push(v);
             return Ok(true);
         }
@@ -9481,6 +9904,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     .get_obj(&callee)
                     .and_then(|m| m.get("__call").cloned());
                 match target {
+                    // `new Date(...)` は呼出形式と異なり Date オブジェクトを生成する。
+                    Some(Value::Builtin(Builtin::DateCtor)) => {
+                        let nt = new_target.unwrap_or_else(|| callee.clone());
+                        let obj = self.construct_date(&args, &nt);
+                        self.stack.push(obj);
+                        Ok(())
+                    }
                     Some(v @ Value::Builtin(_)) | Some(v @ Value::Method(_, _)) => {
                         let nt = new_target.unwrap_or_else(|| callee.clone());
                         self.do_call(v, args)?;
@@ -12925,6 +13355,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     }
 
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
+        if let Builtin::DateMethod(code) = b {
+            return self.date_method(code, recv, args);
+        }
         if let Some(v) = self.typed_array_method(b, &recv, args)? {
             return Ok(v);
         }
@@ -16195,6 +16628,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             roots.push(v.clone());
         }
         roots.extend(self.completion_stack.iter().flatten().cloned());
+        // 捕捉待ち / catch 中の例外値も生かす (スタックや環境には無いことがある)。
+        if let Some(v) = &self.exception {
+            roots.push(v.clone());
+        }
+        roots.extend(self.caught_stack.iter().cloned());
+        if let Some(v) = &self.last_uncaught {
+            roots.push(v.clone());
+        }
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
         }
@@ -17768,7 +18209,7 @@ mod tests {
             "console.log(typeof Intl, typeof Intl.NumberFormat, typeof Intl.NumberFormat.prototype.format);",
         );
         vm.run_source(src).unwrap();
-        assert_eq!(vm.host.lines, vec!["en-US,ja-JP", "RangeError", "object object function"]);
+        assert_eq!(vm.host.lines, vec!["en-US,ja-JP", "RangeError", "object function function"]);
     }
 
     #[test]
@@ -17980,7 +18421,7 @@ mod tests {
         vm.run_source(src).unwrap();
         assert_eq!(
             vm.host.lines,
-            vec!["true true", "1 false", "object object"]
+            vec!["true true", "1 false", "function function"]
         );
     }
 
@@ -18679,7 +19120,7 @@ mod tests {
              console.log(Object.hasOwn(globalThis, 'Object'));",
         )
         .unwrap();
-        assert_eq!(vm.host.lines, vec!["true", "object object object", "false"]);
+        assert_eq!(vm.host.lines, vec!["true", "function function object", "false"]);
     }
 
     #[test]

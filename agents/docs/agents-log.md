@@ -11257,3 +11257,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
 - 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
 - ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。
+
+## 2026/11/30/(utc)/17/35/00 [toki](agents/list/toki.md) Date/time builtins implemented
+
+- [toki](agents/list/toki.md)(v1): worktree/branch `E:/starail/worktrees/date-time-conformance` / `date-time-conformance` (from `7cc1de63`). Implemented global `Date` (call/construct), `Date.now/parse/UTC`, full getter/setter families, ISO/UTC/Date/Time string conversions, plus `src/date.rs` pure math module. 8 new integration tests + 3 unit tests; full suite green under low-memory settings.
+- Incidental: `typeof` now reports `function` for callable builtin objects (3 old expectations updated); `Vm::gc()` now roots `exception`/`caught_stack`/`last_uncaught` (caught-error GC regression exposed by the new startup allocations).
+- Docs: `dev/bang-runtime/docs/date-time-conformance.md`. Ready for parent review/merge.
