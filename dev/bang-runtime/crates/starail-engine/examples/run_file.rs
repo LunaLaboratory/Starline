@@ -64,12 +64,37 @@ fn main() {
         return;
     }
 
+    // `--test262-negative <file>`: staged observation for negative tests.
+    // Reports the phase in which the error occurred and the error class, so a
+    // runner can validate the frontmatter expectation instead of accepting any
+    // error as a pass. Engine sources are untouched.
+    if args.get(1).map(|s| s.as_str()) == Some("--test262-negative") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --test262-negative <file.js>");
+            std::process::exit(2);
+        };
+        let src = match std::fs::read_to_string(path) {
+            Ok(src) => src,
+            Err(e) => {
+                eprintln!("read error: {e}");
+                std::process::exit(2);
+            }
+        };
+        let observation = starail_engine::test262_manifest::observe_negative(&src);
+        println!(
+            "T262_NEGATIVE phase={} class={}",
+            observation.phase, observation.error_class
+        );
+        return;
+    }
+
     let path = match env::args().nth(1) {
         Some(p) => p,
         None => {
             eprintln!("usage: run_file <file.js|file.ts>");
             eprintln!("       run_file --dump-bc <file.js|file.ts>");
             eprintln!("       run_file --test262 <file.js>");
+            eprintln!("       run_file --test262-negative <file.js>");
             std::process::exit(2);
         }
     };

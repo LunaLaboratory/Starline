@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/43/51 [crash31-20](agents/list/crash31-20.md) new identity
+
+- [crash31-20](agents/list/crash31-20.md)(v1): Starail ES2022 Test262 manifest / negative phase-error-class validation subagent. worktree `E:/starail/worktrees/crash31-20-t262-manifest-negative`, branch `crash31/20-t262-manifest-negative`, base `fa1d97c3`. Unique target `/mnt/e/starail-target-crash31-20-t262-manifest-negative`, all cargo via `crash30_cargo_slot.sh`. No engine semantics changes, no push. 以降この名で記録する。

@@ -3293,3 +3293,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+
+## 2026/11/30/(utc+9)/06/43/51 [crash31-20](agents/list/crash31-20.md) session start (crash31 task 20 / crash30 task 28)
+
+- Task: ES2022 Test262 manifest generation from `features:` frontmatter / feature config; negative `phase` + error-class validation; publish manifest hash and skip reasons. Engine semantics untouched, no push.
+- Base `fa1d97c3`, worktree `E:/starail/worktrees/crash31-20-t262-manifest-negative`, unique target `/mnt/e/starail-target-crash31-20-t262-manifest-negative`, all cargo via `crash30_cargo_slot.sh`.
+- Prior `crash30/28-t262-manifest-negative` branch has no implementation commits (tip f986fe23 = plan only); this is fresh work, not a duplicate.
+- Plan: Rust module `test262_manifest.rs` (frontmatter parsing, ES2022 scope, negative validation, SHA-256 manifest hash, skip reasons) + example binary `t262_manifest.rs` + unit tests + generated manifest/report artifacts. Runner/shell classification updated only if needed, no engine source semantics.
+
+## 2026/11/30/(utc+9)/06/50/00 [crash31-20](agents/list/crash31-20.md) implementation complete (pending verification)
+
+- Added `dev/bang-runtime/crates/starail-engine/src/test262_manifest.rs`: parses the Test262 frontmatter subset used by the plan (`features:`, `flags:`, `includes:`, `negative: {phase,type}`, `esid:`), loads feature config from `test/config/features.json` or `features.txt`, classifies ES2022 scope (proposal / post-ES2022 standard / Intl separate gate are excluded with per-test reason codes), validates negative phase and error class, and publishes a deterministic canonical-JSON manifest with SHA-256 hash and skip reasons.
+- Added staged `observe_negative(src)` which calls the unmodified parser, compiler and VM in sequence to report the failing phase (`parse` / `early` / `runtime`) and error class. Engine sources are untouched.
+- Added `examples/t262_manifest.rs` generator and `run_file --test262-negative` observation mode.
+- `scripts/test262-common.sh`: opt-in `T262_STRICT_NEGATIVE=1` compares observed phase/error class with frontmatter expectation; default "error = pass" policy is unchanged so existing baselines remain comparable. `README-test262.md` updated. `bash -n` OK.
+- Verification is queued on the shared `crash30_cargo_slot.sh` lock (many agents ahead). No engine semantics changes, no push.
