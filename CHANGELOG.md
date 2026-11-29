@@ -356,3 +356,10 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/scripts/test262.sh` を starail-engine パス / LF / zig cc ラッパー対応に修正し、判定ロジックを `test262-common.sh` へ集約。
 - カテゴリランナー 11 本 (symbol / regexp / string / object / reflect / iterator / promise / modules / bigint / proxy / typedarray) と `README-test262.md` を追加。
 - ランタイム意味論 (`src/`) は変更せず、テスト実行とレポート生成のみ。
+
+## 2026/11/29/(utc+9)/19/06/23 [suzume](agents/list/suzume.md) - Test262 reports complete (test262-runner)
+
+- 11 カテゴリ (Symbol / Reflect / BigInt / Proxy / Modules / Iterator / Promise / RegExp / String / TypedArray / Object) の Test262 実行が完了。合計 1432 pass / 3482 fail / 7136 skip (pass rate 29.1%)。
+- `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
+- 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
+- ランタイム意味論の変更なし (ランナーとレポートのみ)。
