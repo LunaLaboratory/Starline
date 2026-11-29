@@ -1585,3 +1585,5 @@
 - [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc.rs の is_proto_method() に DateMethod(_) を追加 -> OK
 - [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc_stress.rs に決定論的回帰 test 2件、vm.rs に date_values stale idx 直接検証 unit test 1件を追加 -> OK
 - [2026/11/30/(utc+9)/07/10/00] [crash31-14](agents/list/crash31-14.md) unit test を強化 (live Date の保持と参照切除後の消去を検証)、gc_stress に GC 跨ぎの Date 値回帰 test を追加 -> OK
+- [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) slot 取得後 cargo test --test gc_stress: 17 passed / 0 failed (旧 regression 含む全 Date 回帰 green) -> OK
+- [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) 追加検証 (unit test + date suite) を slot へキューイング -> RUNNING
