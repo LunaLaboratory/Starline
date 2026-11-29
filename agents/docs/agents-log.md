@@ -11244,3 +11244,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/30/(utc+9)/01/58/01 [yozora](agents/list/yozora.md)(v1) str1b-utf16-storage progress
+
+- UTF-16 storage implemented and debugged. cargo test -j 1 all green (383 lib + 8 utf16_storage + all integration). Commits 60ce2eae, 89416700.
+- Handoff note: source-literal \\u escapes are decoded by oxc into Rust String (U+FFFD for lone surrogates) before reaching the heap; parser-side work (str1a) is still needed for literal escapes. JSON.parse, concat, indexing, slice, RegExp match objects are covered here.
