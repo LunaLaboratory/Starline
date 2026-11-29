@@ -1527,3 +1527,5 @@
 - [2026/11/30/(utc+9)/05/26/48] [amane](agents/list/amane.md) crash30-17 collision 再確認: 両 session 停止、未 commit、worktree 凍結継続 -> 指示待ち
 - [2026/11/30/(utc+9)/05/27/08] [amane](agents/list/amane.md) crash30-06 interim: test-result log af25b5fe コミット済み、既存 Array suite/full Cargo は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/28/14] [amane](agents/list/amane.md) crash30-13 interim: 失敗 descriptor test を修正、builtin_prototype_exposure を cargo slot で再実行中 -> OK
+- [2026/11/30/(utc+9)/05/29/58] [amane](agents/list/amane.md) crash30-17 expanded run: E0308 3件 (promise_builtin receiver x2 / make_iter_state input x1)、collision のため未修正・凍結継続 -> OK
+- [2026/11/30/(utc+9)/05/29/58] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、正しく記録し直し

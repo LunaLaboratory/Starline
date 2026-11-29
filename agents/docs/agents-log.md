@@ -3099,3 +3099,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/28/14 [amane](agents/list/amane.md) crash30-13 descriptor test 修正
 
 - crash30-13 は for-of destructuring と computed globalThis[name] を使っていた失敗 descriptor test を plain indexed arrays へ修正。builtin_prototype_exposure は共通 cargo slot で再実行中。
+
+## 2026/11/30/(utc+9)/05/29/58 [amane](agents/list/amane.md) crash30-17 expanded run 型不一致
+
+- crash30-17 の expanded run は E0308 3件で compile failed。promise_builtin receiver を &Value にする2経路と、make_iter_state input を &input にする1経路。二重 session collision のため source 修正/commit/rollback は行わず、worktree は凍結継続。
+- 親の記録コマンドは引用符ミスで1回実行失敗したが、ファイル変更はなかった。

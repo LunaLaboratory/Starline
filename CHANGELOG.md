@@ -683,3 +683,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/26/48: [amane](agents/list/amane.md)(v1) crash30-17 の両 session が停止し、未コミット worktree を凍結。owner 決定と検証指示待ち。
 - 2026/11/30/(utc+9)/05/27/08: [amane](agents/list/amane.md)(v1) crash30-06 の test-result log を記録 (af25b5fe)。既存 Array/full Cargo は slot 待ち。
 - 2026/11/30/(utc+9)/05/28/14: [amane](agents/list/amane.md)(v1) crash30-13 の descriptor test 修正を記録。builtin_prototype_exposure 再実行中。
+- 2026/11/30/(utc+9)/05/29/58: [amane](agents/list/amane.md)(v1) crash30-17 expanded run の E0308 3件を記録。collision のため未修正・凍結継続。
