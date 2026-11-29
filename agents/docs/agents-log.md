@@ -22904,3 +22904,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - test262-reeval-round2 (72401912 / 1ff1d44a) が完了。11カテゴリで 3282 pass / 4805 fail / 3963 skip (40.6%)。runtime semantics は変更していない。
 - 旧 reeval / kirin は assert.throws を skip する旧方針で、round2 は generated harness prelude を実行するため like-for-like 比較ではない。identity 重複問題とあわせ、再開指示後にレポートを統合する。
+
+## 2026/11/30/(utc+9)/04/04/31 [amane](agents/list/amane.md) ES2022 達成状況
+
+- 判定: 未達成。主要機能は実装済み/部分実装が多いが、完全準拠の検証が未完。
+- Test262 round2 (a3720572): 3282 pass / 4805 fail / 3963 skip、実行 pass 率 40.6%。旧 reeval の 30.7% とは harness 方針が異なり直接比較不可。
+- 追加10ブランチは完了したが identity 重複により未統合。strict-eval-with も未統合。現行 integration-round2 HEAD 0b27f9a6 で full cargo test と Test262 再実行が必要。
