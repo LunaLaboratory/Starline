@@ -1387,3 +1387,23 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+
+## 2026/11/30/(utc+9)/03/25/04 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/25/04] git worktree add -b array-conformance-remaining E:/starail/worktrees/array-conformance-remaining a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/04] agents/list/kozue.md 自己紹介 + agentslist.md 追記 -> OK
+
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/52/33] tools memory kozue write (専用記憶作成) -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: 汎用 array_length / array_index_has/get/set/delete / array_set_length を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: コールバック系 (find/map/filter/reduce/indexOf 等) を live HasProperty/Get と汎用 length へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: fill/sort/reverse/copyWithin/splice/slice/at を汎用 array-like 対応へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: species を @@species (id 9) 優先 + 旧文字列キー fallback、CreateDataProperty 相当で書き込み -> OK
+- [2026/11/30/(utc+9)/03/52/33] gc.rs + vm.rs: Builtin::ArrayFrom / ArrayFromAsync / ArrayFromAsyncStep / ArrayFromAsyncReject を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] Array.from / Array.fromAsync (async iterator, async mapfn, Promise reaction 連鎖) 実装 -> OK
+- [2026/11/30/(utc+9)/03/52/33] cargo check -j 1 (低メモリ設定) -> OK (新規 error / dead_code / unreachable なし)
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance -> 9/9 pass
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance_remaining (新規 8 tests) -> 8/8 pass
+- [2026/11/30/(utc+9)/03/52/33] 一時 baseline worktree (afa-baseline-check) で既存 5 目標の失敗が起点 a3720572 でも再現することを確認し worktree 削除 -> OK
+- [2026/11/30/(utc+9)/03/52/33] agents/docs/array-conformance-remaining.md (範囲と限界) 追加 -> OK

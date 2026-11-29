@@ -11446,3 +11446,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md) 進捗
+
+- ES2022 Array 残余適合を実装: Array.from / fromAsync、@@species、汎用 length 強制、穴と反復中の変更、sort 比較子、copyWithin/fill/reverse。
+- 新規回帰テスト `tests/array_conformance_remaining.rs` 8 tests すべて green。既存 `array_conformance` 9 tests も green。
+- 全 suite の既存失敗 5 目標は起点 a3720572 と同一 (date / gc-stress / object-reflect / test262-harness / typedarray-conformance)。新規回帰なし。
+- Iterator helpers は他ブランチ所有のため未変更。push なし。

@@ -606,3 +606,11 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 最終: 上記は amend で hash が変動したため、正しい commit は `git log` の最新エントリを参照する。
 - 2026/11/30/(utc+9)/02/54/00: [hoshikage](agents/list/hoshikage.md)(v1) Starail runtime Object.create / per-instance [[Prototype]] (branch object-create-prototypes from 2cdf30ab): added `Builtin::ObjectCreate` with full descriptor/symbol handling, `Vm::instance_protos` covering Obj/Arr/Func, OrdinarySetPrototypeOf cycle guard, Reflect/Object return contract, proxy trap integration, and GC rooting/cleanup. New `tests/object_create_prototypes.rs` (17 tests, all green). Details: `dev/bang-runtime/docs/object-create-prototypes.md`.
 - 2026/11/30/(utc+9)/03:07:00: [amane](agents/list/amane.md)(v1) integration-round2 統合セッションを再開。Object.create/per-instance prototype 統合と full handler への適応を完了し、対象17件 green。
+
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md) - array-conformance-remaining
+
+- Starail runtime: `Array.from` / `Array.fromAsync` (async iterator + async mapfn + Promise reaction ステートマシン) を追加。
+- Starail runtime: species を真の `Symbol.species` 優先へ改善、array-like 汎用 length 強制、live hole/iteration セマンティクス、sort/copyWithin/fill/reverse の端数処理を改善。
+- `tests/array_conformance_remaining.rs` (8 tests) と `agents/docs/array-conformance-remaining.md` を追加。
+- 検証: array_conformance 9/9 + array_conformance_remaining 8/8。全 suite の既存 5 目標失敗は起点と同一。
+- commit hash は `git log` の最新エントリを参照 (通常どおり追記専用)。
