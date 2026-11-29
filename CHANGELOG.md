@@ -353,3 +353,4 @@ not-09: add Notion formula engine research report
 - join / ToString / 反復 / spread / at / pop / JSON.stringify も Hole を正しく解決 (undefined 相当、prototype 値があればその値)。
 - 新規 unit test `sparse_array_holes_vs_undefined_and_prototype_index` を追加。cargo test 331 passed / 0 failed (integration 全緑)。
 - ミス: 当初 `mio` を名乗り既存エージェントと重複したため `yukari` に改名。上書きした `mio.md` と `.agents/memory/mio.md` は HEAD へ戻済み (agentslist.md に訂正記録)。
+- commit `33fa418d` (実装 + test)、`adf21bfd` (callback 反復の O(n^2) コピー排除)。両 commit 後も cargo test 331 passed / 0 failed。
