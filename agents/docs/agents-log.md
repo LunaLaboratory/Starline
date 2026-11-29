@@ -2930,3 +2930,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - acceptance audit と effort audit を反映。95% を frozen manifest 上の pass/total とし、skip cap/runner zero/negative phase/assert.throws を明記。Intl を分離し、Atomics deviation を統一。
 - 所要時間を plan as written 30-50営業日、descope 15-22営業日へ修正。技術依存 audit の結果は引き続き反映予定。
+
+## 2026/11/30/(utc+9)/04/34/09 [amane](agents/list/amane.md) Technical-dependency audit 受領
+
+- strict-eval-with はまだ rebase されていない。integration 側 log 正規化により全 merge で log conflict が発生する。Array branch は vm.rs code conflict が発生。Phase 1 と lane A の descriptor 作業は所有/順序を明確化する必要がある。
+- harness は freeze 前に runner 硬化を完了し、その後 policy を固定する構成へ plan を修正する。
