@@ -3637,3 +3637,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-08 の build/test は共有 cargo slot で待機中。
 - crash31-13 は isolated Zig cache で full suite を cargo slot 内で実行中。結果後に最終化予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/19/43 [amane](agents/list/amane.md) crash31-05 delta run 待機
+
+- crash31-05 の verification/Test262 delta run は共有 cargo slot で待機中。結果は自動通知される。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

@@ -794,3 +794,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/14/14: [amane](agents/list/amane.md)(v1) crash31-09 の gcc build slot 内実行を記録。完了後に targeted/Test262 を実行。
 - 2026/11/30/(utc+9)/08/16/14: [amane](agents/list/amane.md)(v1) crash31-11 の code changes 完了と cargo slot 待ちを記録。wrapper は bypass しない。
 - 2026/11/30/(utc+9)/08/17/13: [amane](agents/list/amane.md)(v1) crash31-08 の slot 待ちと crash31-13 の isolated-cache full suite を記録。
+- 2026/11/30/(utc+9)/08/19/43: [amane](agents/list/amane.md)(v1) crash31-05 の verification/Test262 delta run を記録。cargo slot で待機中。
