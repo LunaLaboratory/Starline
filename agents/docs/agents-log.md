@@ -3476,3 +3476,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-04 は build と strict early errors/completion/per-iteration env の manual probes が green。combined test + post-fix Test262 は共有 cargo slot で長い timeout 待ち。
 - crash31-12 は Number/Math baseline 398 pass / 214 fail / 55 skip (corpus 4e4505c3) を分類し、descriptor/coercion/formatting/edge semantics を修正、8 regressions を commit fdc57bfb。cargo test は約17分の slot 待ち。
+
+## 2026/11/30/(utc+9)/07/27/32 [amane](agents/list/amane.md) crash31-15 iterator 完了 / crash31-20 manifest 修正
+
+- crash31-15 は GetMethod/GetIterator/result validation/IteratorClose を for-of/destructuring/yield*/async-next へ接続し、空 array pattern の close を実装 (fb55074f)。iterator_conformance 17/17、generator_async 8/8、array 9/9、symbol 17/17、promise_error 10/10、map_set 9/9。full suite は既知 Date 8件のみ。統合候補。
+- crash31-20 は初回 unit 14 pass / 2 fail を post-ES2022 denylist gating と uncaught-error format の2原因に特定し修正。combined re-test/build は共有 cargo slot で実行中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

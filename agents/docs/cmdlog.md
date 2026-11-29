@@ -1643,3 +1643,6 @@
 - [2026/11/30/(utc+9)/07/26/24] [amane](agents/list/amane.md) crash31-19 完了: Atomics deviation manifest/7 tests 87481025、focused7/7・full lib431/431 -> 統合候補
 - [2026/11/30/(utc+9)/07/26/44] [amane](agents/list/amane.md) crash31-04 interim: build/manual probes green、combined test/Test262 は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/26/44] [amane](agents/list/amane.md) crash31-12 interim: Number/Math baseline 398/214/55 を分類、修正+8 regressions を fdc57bfb としてコミット、verification は slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/27/32] [amane](agents/list/amane.md) crash31-15 完了: iterator protocol fb55074f、iterator_conformance 17/17、関連 suite 全通過 -> 統合候補
+- [2026/11/30/(utc+9)/07/27/32] [amane](agents/list/amane.md) crash31-20 interim: manifest unit 14/2 の2失敗を修正、combined re-test/build は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/07/27/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
