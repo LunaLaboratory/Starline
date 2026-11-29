@@ -1526,3 +1526,4 @@
 - [2026/11/30/(utc+9)/05/26/13] [amane](agents/list/amane.md) crash30-01 interim: modules namespace 14/14、modules 60/60、dynamic import 13/13 pass、full suite は slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/26/48] [amane](agents/list/amane.md) crash30-17 collision 再確認: 両 session 停止、未 commit、worktree 凍結継続 -> 指示待ち
 - [2026/11/30/(utc+9)/05/27/08] [amane](agents/list/amane.md) crash30-06 interim: test-result log af25b5fe コミット済み、既存 Array suite/full Cargo は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/28/14] [amane](agents/list/amane.md) crash30-13 interim: 失敗 descriptor test を修正、builtin_prototype_exposure を cargo slot で再実行中 -> OK

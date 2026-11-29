@@ -3095,3 +3095,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/27/08 [amane](agents/list/amane.md) crash30-06 verification 続行
 
 - crash30-06 は Array 残作業の test-result log を af25b5fe としてコミット。既存 array_conformance と full no-fail-fast は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/05/28/14 [amane](agents/list/amane.md) crash30-13 descriptor test 修正
+
+- crash30-13 は for-of destructuring と computed globalThis[name] を使っていた失敗 descriptor test を plain indexed arrays へ修正。builtin_prototype_exposure は共通 cargo slot で再実行中。
