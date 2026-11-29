@@ -1006,3 +1006,40 @@
 | 2026/11/29/(utc+9)/18/40/00 | tsumugi | full cargo test: link.exe LNK1140/LNK1180 (disk full, env) | blocked |
 | 2026/11/29/(utc+9)/18/47/04 | tsumugi | record progress in agents-log/CHANGELOG, git add + commit own files | ok |
 | 2026/11/29/(utc+9)/18/57/27 | tsumugi | full cargo test on C: target (CARGO_TARGET_DIR, RUSTFLAGS=-C debuginfo=0): EXIT=0, 483 passed / 0 failed | ok |
+## 2026/11/29/(utc+9)/18/28/35 [suzune](agents/list/suzune.md)(v1)
+
+- [2026/11/29/(utc+9)/18/28/35] `git status --short --branch; git branch -a` -> OK: worktree=fix-function-hoisting, branch=tagged-templates (他エージェントの未commit変更多数)
+- [2026/11/29/(utc+9)/18/28/35] `git log --oneline -15` -> OK: head 4e2f7b33
+- [2026/11/29/(utc+9)/18/28/35] `git worktree list` -> OK: test262-runner 未作成を確認
+- [2026/11/29/(utc+9)/18/28/35] `git log --oneline -8 fix/function-hoisting` -> OK: 0ff2a43c (後で ec51ca4e に進展)
+- [2026/11/29/(utc+9)/18/28/35] `type/get-content agentslist.md (PowerShell)` -> FAIL: cp932 モジバケ + || 構文エラー。Python UTF-8 で再読取
+- [2026/11/29/(utc+9)/18/28/35] `Get-Content test262.sh / test262_lf.sh / cc_wrapper.sh` -> OK: CRLF 検出、bang-engine パス検出、zig cc ラッパー確認
+- [2026/11/29/(utc+9)/18/28/35] `python UTF-8 read agentslist.md / agents-log.md` -> OK: 同名回避で suzune を採番
+- [2026/11/29/(utc+9)/18/28/35] `python byte check test262.sh` -> OK: CRLF=101 / LF=101 (CRLF 改行)
+- [2026/11/29/(utc+9)/18/28/35] `wsl probe (PATH/HOME/cc/zig)` -> OK: cc なし、zig あり、~/test262 なし、/tmp/bin なし
+- [2026/11/29/(utc+9)/18/28/35] `git worktree add -b test262-runner D:/Workspace/worktree/test262-runner fix/function-hoisting` -> OK: head ec51ca4e、post-checkout hook fork warning のみ
+- [2026/11/29/(utc+9)/18/28/35] `wsl git clone --depth 1 tc39/test262 ~/test262` -> OK: 57273 files, CLONE_OK
+
+## 2026/11/29/(utc+9)/18/50/39 [suzune](agents/list/suzune.md)(v1)
+
+- [2026/11/29/(utc+9)/18/50/39] `python agents/temp/suzune_setup.py` -> OK: suzune 身份/agentslist/agents-log/cmdlog/memory 初期化
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/cc-wrapper.sh` -> OK: zig cc ラッパー (LF) 作成
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/test262-common.sh` -> OK: 共通ヘルパ (LF, T262_* override 対応) 作成
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/test262.sh` -> OK: starail-engine パス + LF + common 利用に修正
+- [2026/11/29/(utc+9)/18/50/39] `python agents/temp/suzune_gen_runners.py` -> OK: カテゴリランナー 11 本生成 (LF 確認: CRLF=0)
+- [2026/11/29/(utc+9)/18/50/39] `wsl test262-symbol.sh (初期)` -> FAIL: cargo build on /mnt/d: Input/output error (os error 5)
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzune_wsl_setup.sh` -> OK: WSL native copy に cp -a、cc=zig clang 22.1.8、cargo build 成功 (55.72s)
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzune_run_one.sh symbol` -> OK: Symbol: 10 pass / 32 fail / 56 skip
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzune_run_all.sh (background)` -> RUNNING: 11 カテゴリを順次実行、reports/ へ出力
+
+## 2026/11/29/(utc+9)/19/06/23 [suzune](agents/list/suzune.md)(v1)
+
+- [2026/11/29/(utc+9)/19/06/23] `wsl suzune_run_all.sh (resume, timeout 1h)` -> OK: 11 カテゴリすべて完了 19:03:51 (ALL CATEGORIES DONE)
+- [2026/11/29/(utc+9)/19/06/23] `python agents/temp/suzune_fix_reports.py` -> OK: 全 11 レポートの FAIL 行を failure detail 節へ移動 (表を正常化)
+- [2026/11/29/(utc+9)/19/06/23] `python agents/temp/suzune_reports_finalize.py` -> OK: summary/analysis を正しい skip 内訳で再生成。total 1432/3482/7136
+- [2026/11/29/(utc+9)/19/06/23] `git commit -m "Test262 reports: all 11 categories..."` -> OK: 9c5d2ce3
+
+## 2026/11/29/(utc+9)/19/07/05 [suzune](agents/list/suzune.md)(v1)
+
+- [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
+- [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認

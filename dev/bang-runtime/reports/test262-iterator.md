@@ -1,0 +1,261 @@
+# Test262 Report: Iterator
+
+- date: 2026/11/29/18:53
+- engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/built-ins/Iterator
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+| pass | 0 |
+| fail | 244 |
+| skip | 440 (throws=271 harness=169 flag=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Iterator/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/subclassable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/results-object-from-array.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-start-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-start-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/result-objects-are-fresh.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zipKeyed/results-object-has-no-undefined-iterables-properties.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/result-proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/return-method-returns-iterator-result.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/from/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/constructor.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Iterator` is "function")
+- FAIL `test/built-ins/Iterator/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/Iterator/zip/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zip/suspended-start-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zip/suspended-start-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/zip/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/toArray/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/toArray/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/toArray/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/join/contents-nullish.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/separator-tostring.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/results-nonempty-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/contents-tostring.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/results-empty-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/does-not-close-on-iterator-exhaustion.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/join/next-lookup-after-separator-tostring.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/join/results-no-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-tonumber.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/return-is-forwarded.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-less-than-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-greater-than-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-equals-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/undersized-default.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/windows/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/yields-distinct-arrays.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-falsey-then-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/result-is-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/constructor/prop-desc.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/return-is-forwarded.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-filters.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/take/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/return-is-forwarded.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/take/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/take/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/samevaluezero-zeroes.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-default.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/infinite-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/object-identity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/closes-on-match.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/basic-match-and-miss.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-max-safe-integer.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-positive-integral.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-positive-infinity.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/symbol-identity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/samevaluezero-nan.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-zero-and-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-falsey-then-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/Symbol.toStringTag/prop-desc.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/return-val.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/is-function.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/invokes-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/return-val.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/is-function.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/map/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-truthy-then-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/this-plain-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-returns-closed-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/return-is-forwarded-to-mapper-result.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-yields-once-no-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-memo-can-be-any-type.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-args-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/reduce/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-yields-once-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-args-no-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/callable.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-already-exhausted-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/concat/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/zero-arguments.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/single-argument.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/iterator-has-no-return.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/get-value-after-done.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/return-is-forwarded.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/is-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/return-method-called-with-zero-arguments.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/next-method-returns-throwing-value-done.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/fresh-iterator-result.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/return-is-not-forwarded-before-initial-start.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/return-result-is-fresh-iterator-result.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/next-method-called-with-zero-arguments.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/result-is-iterator.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined
+- FAIL `test/built-ins/Iterator/concat/return-is-not-forwarded-after-exhaustion.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Iterator/concat/result-is-iterator-helper.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/concat/iterable-primitive-wrapper-objects.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Iterator/concat/many-arguments.js`: bang error: 捕捉されなかった例外: ReferenceError: Iterator is not defined

@@ -1,0 +1,60 @@
+# Test262 ランナー (Starail / suzume)
+
+`dev/bang-runtime/scripts/` 配下の Test262 ランナー群。
+
+## 修正点 (2026/11/29)
+
+1. **starail-engine パス**: 旧 `crates/bang-engine` を `crates/starail-engine` に修正。CLI も `starail` (`run_file`) に統一。
+2. **LF 改行**: 全スクリプトを LF のみに統一 (CRLF だと WSL の bash が `^M` を読み取り失敗する)。
+3. **cc ラッパー**: WSL には system `cc` が無いため、`cc-wrapper.sh` が `zig cc` を呼ぶ。ランナーが `/tmp/starail-t262-bin/cc` に配置し PATH 先頭に追加する。`ZIG`  env で zig の場所を上書き可。
+4. **共通化**: `test262-common.sh` に判定ロジックを集約。カテゴリランナーは薄いラッパー。
+
+## ファイル
+
+| ファイル | 役割 |
+|----------|------|
+| `test262-common.sh` | 共通ヘルパ (`t262_run_category`, env セットアップ, frontmatter 解析) |
+| `cc-wrapper.sh` | zig cc ラッパー (cargo の C コンパイラ require を満たす) |
+| `test262.sh` | 旧来の core (statements/expressions) ランナー。レポートは `reports/test262-log.md` |
+| `test262-<cat>.sh` | カテゴリランナー (symbol / regexp / string / object / reflect / iterator / promise / modules / bigint / proxy / typedarray) |
+
+## 使い方
+
+```bash
+bash dev/bang-runtime/scripts/test262.sh                 # core
+bash dev/bang-runtime/scripts/test262-symbol.sh          # Symbol カテゴリ
+TEST262_DIR=~/test262 TEST262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-regexp.sh
+```
+
+### 環境変数
+
+| 変数 | 既定 | 説明 |
+|------|------|------|
+| `TEST262_DIR` | `$HOME/test262` | test262 チェックアウト |
+| `T262_TIMEOUT` | `10` | 1ファイルのタイムアウト秒 |
+| `T262_NO_BUILD` | `0` | `1` で cargo build をスキップ |
+| `T262_ENGINE_DIR` | `<script>/../crates/starail-engine` | ビルド対象 |
+| `T262_RUN` | `<engine>/target/debug/examples/run_file` | 実行バイナリ |
+| `T262_REPORT_DIR` | `<script>/../reports` | レポート出力先 |
+
+### DrvFS 上のビルドについて
+
+`/mnt/d` (Windows マウント) 上で `cargo build` すると `Input/output error (os error 5)` が出ることがある。
+その場合は WSL ネイティブ領域にコピーを作り、`T262_ENGINE_DIR` / `T262_RUN` をそちらへ、
+`T262_REPORT_DIR` をリポジトリ側 `reports/` へ指定して実行する:
+
+```bash
+cp -a dev/bang-runtime ~/starail-t262/bang-runtime
+cd ~/starail-t262/bang-runtime/crates/starail-engine && cargo build --example run_file
+T262_ENGINE_DIR=~/starail-t262/bang-runtime/crates/starail-engine \
+T262_RUN=~/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file \
+T262_REPORT_DIR=/mnt/d/Workspace/worktree/test262-runner/dev/bang-runtime/reports \
+T262_NO_BUILD=1 bash ~/starail-t262/bang-runtime/scripts/test262-symbol.sh
+```
+
+## 判定方針 (意味論変更なし)
+
+- frontmatter (`/*--- ... ---*/`) を解析し、`negative:` は「エラーなら pass」(phase 近似)。
+- harness は `assert.js` / `sta.js` のみ Rust 組込みで代替。他 harness が必要なテストは skip。
+- `assert.throws` 使用・`flags: module|async` は skip。
+- ランナーはテスト実行とレポート生成のみを行い、ランタイムソース (`src/`) は変更しない。

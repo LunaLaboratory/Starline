@@ -11226,3 +11226,21 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `CARGO_TARGET_DIR=C:\Users\neko-\AppData\Local\Temp\opencode\tsumugi-target` + `RUSTFLAGS=-C debuginfo=0` で PDB を生成せず全ビルドと full `cargo test` を実行: **EXIT=0、483 passed / 0 failed / 0 ignored** (新規 4 test 含む)。
 - 知見: 並列エージェントが多数いる時は D: の target/PDB がディスク枯渇し LNK1140 / LNK1180 / LNK1285 が出る。C: の一時 target に切り替え debuginfo を切ると回避できる。破壊的な削除は不要 (linker が要求した corrupt PDB 1 個のみ削除)。
 - 結論: `clone-map-set` は green。commit `d6b8993f`。親セッションへ merge 可能。
+## 2026/11/29/(utc+9)/18/28/35 [suzune](agents/list/suzune.md)(v1)
+
+**Test262 ランナー整備タスク開始**
+
+- 親セッションから `test262-runner` worktree/branch を割り当てられ、fix/function-hoisting @ ec51ca4e から作成。
+- スコープ: ランナー側のみ (starail-engine パス / LF / cc ラッパー / カテゴリ別ランナー / レポート)。ランタイム意味論は変更しない。
+
+## 2026/11/29/(utc+9)/19/06/23 [suzune](agents/list/suzune.md)(v1)
+
+**Test262 ランナー整備 完了報告 (親セッションへ)**
+
+- worktree/branch: `D:/Workspace/worktree/test262-runner` / `test262-runner` (起点 fix/function-hoisting @ ec51ca4e)。
+- 修正: `test262.sh` の `crates/bang-engine` -> `crates/starail-engine`、全スクリプト LF 化 (`.gitattributes` で `eol=lf`)、`cc-wrapper.sh` (zig cc) を PATH に配置。
+- 追加: `test262-common.sh` + 11 カテゴリランナー + `README-test262.md`。
+- 実行: WSL ネイティブ (`~/starail-t262/bang-runtime`) でビルド (DrvFS は I/O error のため回避)、test262 は `~/test262` (clone 済み)。10s/file タイムアウト。
+- 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
+- レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
+- ランタイム意味論 (`src/`) は未変更。
