@@ -60,3 +60,46 @@ CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1
 ```
 
 Result: 384 unit + all integration tests passed.
+
+## Canonical baseline regression (`crash31-13`)
+
+The canonical suite (`910 passed / 13 failed`, 2026-11-30) reported all eight
+`tests/date.rs` tests as failures. The failure outputs had the same shape:
+setter calls logged their own arguments, getters/logged results were `undefined`
+or empty strings, and `Date()`/`Date.parse` results were unaffected. Root cause
+was **receiver binding**, not the date arithmetic: `install_date_builtins`
+stores each prototype method as a bare `Builtin::DateMethod(code)` value, while
+the merged VM resolves receiver-bound methods explicitly in
+`Vm::get_member_recv` (there is no generic `needs_receiver()` hook). Unbound
+`Value::Builtin` values fall through to the Host ABI (`host.call`), so
+`d.getTime()` etc. called the host with the method arguments and returned
+`undefined`.
+
+Fix: `get_member_recv` now wraps `Builtin::DateMethod` found in the prototype
+chain in `Value::Method(code, receiver)` before returning it, so dispatch goes
+through `invoke_method` -> `call_method` -> `date_method`. This keeps the
+original receiver across prototype-chain lookups and mirrors how Array, Map,
+Set, TypedArray, Intl, etc. methods are bound.
+
+Deterministic ES2022 behaviour remains unchanged in `src/date.rs`: integer
+`MakeDay`/`MakeTime` normalisation, `TimeClip` at ±8.64e15 ms, the 0..99 year
+remap, NaN for invalid dates, and UTC-as-host (offset 0, local == UTC).
+
+### Additional tests
+
+`tests/date.rs` gains:
+
+- `date_methods_keep_their_receiver` — detached `getTime`/`toISOString`/
+  `getUTCDate` still read the original `[[DateValue]]` (regression guard for
+  the canonical failure).
+- `es2022_deterministic_edges` — `TimeClip` bounds, leap-day and day-zero
+  normalisation, negative extended years, `Date.UTC` month overflow and the
+  UTC host invariant.
+
+Run (via `crash30_cargo_slot.sh`, unique target):
+
+```
+CARGO_TARGET_DIR=/mnt/e/starail-target-crash31-13-date-canonical \
+  cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml -j 1 --test date
+```
+

@@ -264,3 +264,64 @@ fn constructor_normalisation_and_copies() {
         ]
     );
 }
+
+/// Date.prototype methods are stored as bare `Builtin::DateMethod` values in
+/// the prototype. A regression in `get_member_recv` returned them unbound, so
+/// calls escaped to the host ABI and produced `undefined`/empty output instead
+/// of reaching `date_method`. Detaching a method must keep its receiver.
+#[test]
+fn date_methods_keep_their_receiver() {
+    let out = run(
+        r#"
+        const d = new Date(1234567890123);
+        const getTime = d.getTime;
+        const toISOString = d.toISOString;
+        console.log(getTime(), toISOString());
+        const e = new Date(Date.UTC(2024, 0, 2, 3, 4, 5, 6));
+        const getUTCDate = e.getUTCDate;
+        console.log(getUTCDate(), e.getUTCMonth(), e.getUTCFullYear());
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "1234567890123 2009-02-13T23:31:30.123Z",
+            "2 0 2024",
+        ]
+    );
+}
+
+/// Deterministic ES2022 time values: `TimeClip` bounds, `MakeDay` field
+/// normalisation (including leap days and day zero), the 0..99 year remap and
+/// the UTC host (local accessors mirror UTC ones).
+#[test]
+fn es2022_deterministic_edges() {
+    let out = run(
+        r#"
+        console.log(new Date(8.64e15).getTime());
+        console.log(new Date(8.64e15 + 1).getTime());
+        console.log(new Date(-8.64e15).getTime());
+        console.log(new Date(-8.64e15 - 1).getTime());
+        console.log(new Date(2024, 1, 29).toISOString());
+        console.log(new Date(2023, 1, 29).toISOString());
+        console.log(Date.UTC(2020, 12, 0));
+        console.log(new Date(-1, 0, 1).toISOString());
+        const h = new Date(0);
+        console.log(h.getTimezoneOffset(), h.getFullYear() === h.getUTCFullYear());
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "8640000000000000",
+            "NaN",
+            "-8640000000000000",
+            "NaN",
+            "2024-02-29T00:00:00.000Z",
+            "2023-03-01T00:00:00.000Z",
+            "1609372800000",
+            "-000001-01-01T00:00:00.000Z",
+            "0 true",
+        ]
+    );
+}

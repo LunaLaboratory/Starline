@@ -3293,3 +3293,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+- [2026/11/30/(utc+9)/06/55/35] [crash31-13](agents/list/crash31-13.md) crash31-13 (subagent, branch crash31/13-date-canonical, base fa1d97c3): canonical date 8 failures diagnosed as missing DateMethod receiver binding in Vm::get_member_recv prototype-chain lookup; fix + 2 tests + doc section applied; focused date rerun via crash30_cargo_slot.sh in unique target -> RUNNING. No push.
+- [2026/11/30/(utc+9)/07/20/18] [crash31-13](agents/list/crash31-13.md) crash31-13: receiver-binding fix verified, focused date suite 10/10 pass (canonical 8 green); full crate regression suite queued via cargo slot.
