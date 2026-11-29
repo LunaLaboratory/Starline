@@ -11446,3 +11446,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03:12:00 [amane](agents/list/amane.md) 追加10件起動
+
+- integration-round2 @ a3720572 を起点に、Array/Object/Number-Math/BigInt/Proxy/Class private/Modules/Async-await/TypedArray/Test262 report-only の10件を独立 worktree/target で起動。既存 Generator async と非重複。
