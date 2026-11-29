@@ -198,3 +198,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/25/00 [hoshizora](agents/list/hoshizora.md)(v1) 新規登録
+
+- [hoshizora](agents/list/hoshizora.md): Starail runtime ES module early errors (duplicate export/import, ambiguous export *, cyclic TDZ) 実装担当。worktree D:/Workspace/worktree/modules-early-errors、branch modules-early-errors、起点 fix/function-hoisting @ 0ff2a43c。以降この名で記録する。

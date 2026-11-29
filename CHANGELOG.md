@@ -343,3 +343,11 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/52/44 [hoshizora](agents/list/hoshizora.md) - modules-early-errors (SE-EARLY)
+- worktree/branch `modules-early-errors` を `fix/function-hoisting` @ 0ff2a43c から作成。
+- compiler.rs: `validate_module_early_errors` 追加。重複 export 名 (default 含む) / 重複 import ローカル束縛 / import とトップレベル宣言の衝突を compile 時に SyntaxError 化。
+- vm.rs: `BindingState::Deferred(module, export)` 追加。循環 import/再 export の未初期化参照を Undefined プレースホルダではなく TDZ (ReferenceError) として扱い、公開後に解決して live binding になるようにした。
+- vm.rs: `module_star_sources` + `finalize_star_exports` 追加。`export *` の曖昧名 (異なる束縛が同名を提供) を公開表から除外。明示 export 優先、同一束縛は非曖昧、default は転送しない。
+- tests/modules.rs: 12 test 追加 (early errors 5 / ambiguous export * 4 / cyclic TDZ 3)。
+- verify: cargo test 330 lib + 45 modules + 18 + 30 + 10 + 7 = 440 passed / 0 failed (専用 CARGO_TARGET_DIR で他 worktree とのビルド衝突を回避)。

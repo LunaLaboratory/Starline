@@ -788,3 +788,19 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshizora | git worktree add -b modules-early-errors D:/Workspace/worktree/modules-early-errors fix/function-hoisting | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshizora | session.move to modules-early-errors worktree | ok |
+| 2026/11/29/(utc+9)/18/25/00 | hoshizora | create agents/list/hoshizora.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | git worktree add -b modules-early-errors D:/Workspace/worktree/modules-early-errors fix/function-hoisting | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | session.move to modules-early-errors worktree | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | create agents/list/hoshizora.md + agentslist append | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | tools memory hoshizora write | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | read module-conformance.md / vm.rs / compiler.rs / tests/modules.rs | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | edit vm.rs: BindingState::Deferred + deferred_export_ref + TDZ handling | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | edit vm.rs: module_star_sources + finalize_star_exports + ExportAll record | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | edit compiler.rs: validate_module_early_errors + call in compile_inner | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | cargo check (CARGO_TARGET_DIR=temp/hoshizora-se-early-target) | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | edit tests/modules.rs: add 12 tests | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | cargo test --test modules: 45 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | cargo test full (dedicated target dir): 440 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/52/44 | hoshizora | append CHANGELOG.md / agents-log.md / cmdlog.md | ok |
