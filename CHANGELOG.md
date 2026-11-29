@@ -540,3 +540,5 @@ not-09: add Notion formula engine research report
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
+
+- 2026/11/30/(utc+9)/02/43/00: [kagutsuchi](agents/list/kagutsuchi.md)(v1) RegExp regress wrapper 意味論改善: lastIndex の ToIntegerOrInfinity 正規化、u/v 空一致のコードポイント進行、matchAll/match/replace/split の UTF-16 保持と末尾空要素、[Symbol.matchAll] のフラグ検証層分離、indices.groups の GC root 化。新規 tests/regexp_engine_deep.rs 12 tests、cargo test -j 1 全件 green。branch regexp-engine-deep。

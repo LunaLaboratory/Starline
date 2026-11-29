@@ -11321,3 +11321,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+
+## 2026/11/30/(utc+9)/02/15/06 [kagutsuchi](agents/list/kagutsuchi.md)
+
+- [kagutsuchi](agents/list/kagutsuchi.md)(v1): RegExp エンジン regress wrapper 意味論改善着手。worktree `E:/starail/worktrees/regexp-engine-deep`、branch `regexp-engine-deep`、起点 `0bc77559`。低メモリビルド設定 (jobs=1 / debug=0 / incremental=0 / 専用 target)。
+
+## 2026/11/30/(utc+9)/02/43/00 [kagutsuchi](agents/list/kagutsuchi.md)
+
+- [kagutsuchi](agents/list/kagutsuchi.md)(v1): RegExp regress wrapper 深掘り完了。worktree `E:/starail/worktrees/regexp-engine-deep`、branch `regexp-engine-deep`、起点 `0bc77559`。
+- 実装: lastIndex の ToPrimitive+ToIntegerOrInfinity 正規化、AdvanceStringIndex (u/v はコードポイント)、matchAll / match / replace / split の空一致進行と UTF-16 保持、末尾空要素、[Symbol.matchAll] と String.matchAll の検証層分離、indices.groups の GC root 化。
+- 検証: 新規 tests/regexp_engine_deep.rs 12 tests green、cargo test -j 1 全件 green (401 lib + integration 全件、string_regexp_edge 17/17)。期待値は Node 24 と突合。
+- 詳細は dev/bang-runtime/docs/regexp-engine-deep.md。残課題 (regress の完全 case folding / backtracking budget) は同_doc に記載。

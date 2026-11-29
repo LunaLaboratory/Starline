@@ -296,3 +296,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md) 新規登録
 
 - [sayo](agents/list/sayo.md)(v1): Starail runtime Promise/async/Error conformance 改善 (subagent)。worktree promise-error-conformance、branch promise-error-conformance、起点 392f7f30。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/15/06 [kagutsuchi](agents/list/kagutsuchi.md) v1 新規登録
+
+- [kagutsuchi](agents/list/kagutsuchi.md)(v1): Starail runtime RegExp エンジン regress wrapper 意味論改善担当 (subagent)。worktree `E:/starail/worktrees/regexp-engine-deep`、branch `regexp-engine-deep`、起点 `0bc77559`。以降この名で記録する。

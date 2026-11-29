@@ -2125,17 +2125,17 @@ impl<H: Host> Vm<H> {
         Ok("dgimsuvy".chars().filter(|c| flags.contains(*c)).collect())
     }
 
-    /// `lastIndex` を ToIntegerOrInfinity して [0, len] に丸める。
-    fn regexp_start_index(&self, obj: &Value, len: usize) -> usize {
-        let n = self
+    /// `lastIndex` を ToPrimitive(number) -> ToIntegerOrInfinity して [0, len] に丸める。
+    /// 文字列 / boolean / valueOf を持つオブジェクトも仕様どおり数値化する。
+    fn regexp_start_index(&mut self, obj: &Value, len: usize) -> usize {
+        let raw = self
             .heap
             .get_obj(obj)
             .and_then(|m| m.get("lastIndex"))
-            .and_then(|v| match v {
-                Value::Number(n) => Some(*n),
-                _ => None,
-            })
-            .unwrap_or(0.0);
+            .cloned()
+            .unwrap_or(Value::Number(0.0));
+        let prim = self.to_primitive(raw, "number").unwrap_or(Value::Number(0.0));
+        let n = self.to_number(&prim).unwrap_or(f64::NAN);
         if !n.is_finite() {
             return if n > 0.0 { len } else { 0 };
         }
@@ -2146,6 +2146,23 @@ impl<H: Host> Vm<H> {
             len
         } else {
             i as usize
+        }
+    }
+
+    /// AdvanceStringIndex: 空一致の次位置。u/v フラグのときは UTF-16 コードポイント
+    /// (サロゲートペアは 2 コードユニット) 単位で進める。
+    fn regexp_advance_index(utf16: &[u16], index: usize, unicode: bool) -> usize {
+        if !unicode || index >= utf16.len() {
+            return index + 1;
+        }
+        let unit = utf16[index];
+        if (0xD800..=0xDBFF).contains(&unit)
+            && index + 1 < utf16.len()
+            && (0xDC00..=0xDFFF).contains(&utf16[index + 1])
+        {
+            index + 2
+        } else {
+            index + 1
         }
     }
 
@@ -13660,23 +13677,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     /// 返り値は現状の VM 惰性に合わせて一致オブジェクトの配列 (for-of 可能)。
     fn match_all_impl(&mut self, idx: u32, input: &str) -> Result<Value, String> {
         let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-        if !flags.contains('g') {
-            self.throw_error("TypeError", "matchAll requires a global regular expression")?;
-            return Ok(Value::Undefined);
-        }
+        // [Symbol.matchAll] 自体はフラグを検証しない (検証は String.prototype.matchAll 側)。
+        // 非グローバルなら exec と同じ 1 回だけマッチを yield する。
+        let is_global = flags.contains('g');
         let sticky = flags.contains('y');
-        let has_indices = flags.contains('d');
+        let unicode = flags.contains('u') || flags.contains('v');
         let utf16: Vec<u16> = input.encode_utf16().collect();
-        let last_index = self
-            .heap
-            .get_obj(&Value::Obj(idx))
-            .and_then(|m| m.get("lastIndex"))
-            .and_then(|v| match v { Value::Number(n) => Some(*n), _ => None })
-            .unwrap_or(0.0);
-        let mut pos = if last_index.is_nan() || last_index <= 0.0 {
-            0usize
+        // matchAll は lastIndex を読み取ってスナップショットするだけ (自身は変更しない)。
+        let mut pos = if is_global || sticky {
+            self.regexp_start_index(&Value::Obj(idx), utf16.len())
         } else {
-            (last_index.trunc() as usize).min(utf16.len())
+            0
         };
         let regex = self.reg_exp_data.get(&idx).cloned();
         let mut results = Vec::new();
@@ -13692,62 +13703,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             };
             let s = mat.range().start;
             let e = mat.range().end;
-            let mut res_fields = BTreeMap::new();
-            res_fields.insert("0".to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[s..e])));
-            for gi in 1..=mat.captures.len() {
-                match mat.group(gi) {
-                    Some(r) => res_fields.insert(gi.to_string(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
-                    None => res_fields.insert(gi.to_string(), Value::Undefined),
-                };
-            }
-            let named: Vec<(String, _)> = mat.named_groups().map(|(name, range)| (name.to_string(), range)).collect();
-            if named.is_empty() {
-                res_fields.insert("groups".to_string(), Value::Undefined);
-            } else {
-                let mut groups_fields = BTreeMap::new();
-                for (name, range) in &named {
-                    match range {
-                        Some(r) => groups_fields.insert(name.clone(), Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
-                        None => groups_fields.insert(name.clone(), Value::Undefined),
-                    };
-                }
-                res_fields.insert("groups".to_string(), self.heap.alloc_obj(groups_fields));
-            }
-            res_fields.insert("index".to_string(), Value::Number(s as f64));
-            res_fields.insert("input".to_string(), Value::StrHost(input.to_string()));
-            if has_indices {
-                let mut idx_arr = Vec::new();
-                idx_arr.push(self.heap.alloc_arr(vec![Value::Number(s as f64), Value::Number(e as f64)]));
-                for gi in 1..=mat.captures.len() {
-                    match mat.group(gi) {
-                        Some(r) => idx_arr.push(self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)])),
-                        None => idx_arr.push(Value::Undefined),
-                    }
-                }
-                let indices_arr = self.heap.alloc_arr(idx_arr);
-                if !named.is_empty() {
-                    let mut gfields = BTreeMap::new();
-                    for (name, range) in &named {
-                        match range {
-                            Some(r) => gfields.insert(name.clone(), self.heap.alloc_arr(vec![Value::Number(r.start as f64), Value::Number(r.end as f64)])),
-                            None => gfields.insert(name.clone(), Value::Undefined),
-                        };
-                    }
-                    let gobj = self.heap.alloc_obj(gfields);
-                    if let Value::Arr(ai) = &indices_arr {
-                        self.reg_exp_indices_groups.insert(*ai, gobj);
-                    }
-                }
-                res_fields.insert("indices".to_string(), indices_arr);
-            }
-            results.push(self.heap.alloc_obj(res_fields));
+            // exec と同一のマッチオブジェクト生成に統一 (孤立サロゲート / indices も正確)。
+            results.push(self.regexp_make_match_object(&mat, &utf16, &flags));
+            if !is_global { break; }
             if e == s {
-                if s >= utf16.len() { break; }
-                pos = s + 1;
+                pos = Self::regexp_advance_index(&utf16, s, unicode);
+                if pos > utf16.len() { break; }
             } else {
                 pos = e;
             }
-            if pos > utf16.len() { pos = utf16.len(); }
         }
         // 仕様どおり matchAll は配列ではなく iterator を返す。
         // `new_collection_iter` のオブジェクトは `.next()` と
@@ -13772,6 +13736,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if is_regexp {
             let idx = match search { Value::Obj(i) => *i, _ => return out };
             let regex = match self.reg_exp_data.get(&idx).cloned() { Some(r) => r, None => return out };
+            let unicode = self
+                .reg_exp_meta
+                .get(&idx)
+                .map(|m| m.1.contains('u') || m.1.contains('v'))
+                .unwrap_or(false);
             let slice = |r: &std::ops::Range<usize>| String::from_utf16_lossy(&utf16[r.start..r.end]);
             let mut pos = 0usize;
             for _ in 0..10000 {
@@ -13791,8 +13760,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 out.push(ReplaceMatch { start: s, end: e, matched: slice(&mat.range()), caps, named });
                 if !global && !all { break; }
                 if e == s {
-                    if s >= utf16.len() { break; }
-                    pos = s + 1;
+                    pos = Self::regexp_advance_index(&utf16, s, unicode);
+                    if pos > utf16.len() { break; }
                 } else {
                     pos = e;
                 }
@@ -13844,10 +13813,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let utf16: Vec<u16> = input.encode_utf16().collect();
         let is_func = matches!(replace, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
         let replace_str = if is_func { String::new() } else { self.to_js_string(replace).unwrap_or_default() };
-        let mut result = String::new();
+        // 置換結果は UTF-16 コードユニット列で組み立て、孤立サロゲートを保持する。
+        let mut result: Vec<u16> = Vec::new();
         let mut last_end = 0usize;
         for m in &matches {
-            result.push_str(&String::from_utf16_lossy(&utf16[last_end..m.start]));
+            result.extend_from_slice(&utf16[last_end..m.start]);
             let substitution = if is_func {
                 let mut args = Vec::with_capacity(m.caps.len() + 3);
                 args.push(Value::StrHost(m.matched.clone()));
@@ -13868,7 +13838,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let r = self.sync_call_value(replace.clone(), Value::Undefined, args)?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
-                self.to_js_string(&r).unwrap_or_default()
+                self.to_js_string_units(&r).unwrap_or_default()
             } else {
                 let before = String::from_utf16_lossy(&utf16[..m.start]);
                 let after = String::from_utf16_lossy(&utf16[m.end..]);
@@ -13883,12 +13853,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     )
                 };
                 apply_substitution(&m.matched, input, m.start, &m.caps, &named, &replace_str, &before, &after)
+                    .encode_utf16()
+                    .collect()
             };
-            result.push_str(&substitution);
+            result.extend_from_slice(&substitution);
             last_end = m.end;
         }
-        result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
-        Ok(Value::StrHost(result))
+        result.extend_from_slice(&utf16[last_end..]);
+        Ok(self.heap.alloc_jsstring(JsString::from_slice(&result)))
     }
 
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
@@ -14605,6 +14577,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default()
                     } else { String::new() };
                     let sticky = re_flags.contains('y');
+                    let unicode = re_flags.contains('u') || re_flags.contains('v');
                     if let Value::Obj(idx) = &sep_arg {
                         if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     }
@@ -14616,11 +14589,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     } else { false };
 
                     if first_empty {
-                        for c in input.chars() {
+                        // 空区切り: u/v ならコードポイント、それ以外は UTF-16 コードユニット単位。
+                        let mut i = 0usize;
+                        while i < utf16.len() {
                             if result.len() >= limit.unwrap_or(usize::MAX) { break; }
-                            result.push(Value::StrHost(c.to_string()));
+                            let next = Self::regexp_advance_index(&utf16, i, unicode);
+                            result.push(self.heap.alloc_str_units(&utf16[i..next]));
+                            i = next;
                         }
-                        if result.is_empty() { result.push(Value::StrHost(input.clone())); }
                     } else {
                         let mut pos = 0usize;
                         let mut last_end = 0usize;
@@ -14634,13 +14610,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                                     let s = mat.range().start;
                                     let e = mat.range().end;
                                     if result.len() < limit.unwrap_or(usize::MAX) {
-                                        result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..s])));
+                                        result.push(self.heap.alloc_str_units(&utf16[last_end..s]));
                                     }
                                     let n_groups = mat.captures.len();
                                     for gi in 1..=n_groups {
                                         if result.len() >= limit.unwrap_or(usize::MAX) { break; }
                                         match mat.group(gi) {
-                                            Some(r) => result.push(Value::StrHost(String::from_utf16_lossy(&utf16[r.start..r.end]))),
+                                            Some(r) => result.push(self.heap.alloc_str_units(&utf16[r.start..r.end])),
                                             None => result.push(Value::Undefined),
                                         }
                                     }
@@ -14649,8 +14625,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                                         if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
                                     }
                                     if e == s {
-                                        if pos >= utf16.len() { break; }
-                                        pos = s + 1;
+                                        pos = Self::regexp_advance_index(&utf16, s, unicode);
+                                        if pos > utf16.len() { break; }
                                     } else {
                                         pos = e;
                                     }
@@ -14658,13 +14634,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                                         break;
                                     }
                                 }
-                                None => {
-                                    if result.len() < limit.unwrap_or(usize::MAX) {
-                                        result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..])));
-                                    }
-                                    break;
-                                }
+                                None => break,
                             }
+                        }
+                        // 末尾が区切りで終わるときの空要素を残す (例: "a1".split(/(\d)/) の末尾)。
+                        if result.len() < limit.unwrap_or(usize::MAX) {
+                            result.push(self.heap.alloc_str_units(&utf16[last_end..]));
                         }
                     }
                     if let Value::Obj(idx) = &sep_arg {
@@ -14673,9 +14648,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 } else {
                     let sep = self.to_js_string(&sep_arg).unwrap_or_default();
                     if sep.is_empty() {
-                        for c in input.chars() {
+                        // String 区切りは u フラグ無効: UTF-16 コードユニット単位で分割する。
+                        for unit in &utf16 {
                             if result.len() >= limit.unwrap_or(usize::MAX) { break; }
-                            result.push(Value::StrHost(c.to_string()));
+                            result.push(self.heap.alloc_str_units(&[*unit]));
                         }
                     } else {
                         let mut start = 0usize;
@@ -15429,30 +15405,38 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     }
                     if is_global {
+                        let unicode = flags.contains('u') || flags.contains('v');
+                        let utf16: Vec<u16> = input.encode_utf16().collect();
+                        let mut pos = self.regexp_start_index(&arg, utf16.len());
+                        let regex = if let Value::Obj(i) = &arg { self.reg_exp_data.get(i).cloned() } else { None };
                         let mut results = Vec::new();
                         loop {
-                            let m = if let Value::Obj(idx) = &arg {
-                                let regex = self.reg_exp_data.get(idx).cloned();
-                                let utf16: Vec<u16> = input.encode_utf16().collect();
-                                let start = self.regexp_start_index(&arg, utf16.len());
-                                if let Some(re) = &regex {
-                                    match self.regexp_find(re, &utf16, start, flags.contains('y')) {
-                                        Some(mat) => {
-                                            let end = mat.range().end;
-                                            if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(end as f64)); }
-                                            let matched = Value::StrHost(String::from_utf16_lossy(&utf16[mat.range().start..mat.range().end]));
-                                            Some(matched)
-                                        }
-                                        None => {
-                                            if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                                            None
+                            let mat = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, pos, flags.contains('y')));
+                            match mat {
+                                Some(mat) => {
+                                    let s = mat.range().start;
+                                    let e = mat.range().end;
+                                    results.push(self.heap.alloc_str_units(&utf16[s..e]));
+                                    if let Value::Obj(idx) = &arg {
+                                        if let Some(c) = self.heap.cell_mut_obj(*idx) {
+                                            c.insert("lastIndex".to_string(), Value::Number(e as f64));
                                         }
                                     }
-                                } else { None }
-                            } else { None };
-                            match m {
-                                Some(v) => results.push(v),
-                                None => break,
+                                    if e == s {
+                                        pos = Self::regexp_advance_index(&utf16, s, unicode);
+                                        if pos > utf16.len() { break; }
+                                    } else {
+                                        pos = e;
+                                    }
+                                }
+                                None => {
+                                    if let Value::Obj(idx) = &arg {
+                                        if let Some(c) = self.heap.cell_mut_obj(*idx) {
+                                            c.insert("lastIndex".to_string(), Value::Number(0.0));
+                                        }
+                                    }
+                                    break;
+                                }
                             }
                         }
                         if results.is_empty() {
@@ -15671,6 +15655,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::StrMatchAll => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                // String.prototype.matchAll 側でのみ g フラグを検証する。
+                if let Value::Obj(idx) = &arg {
+                    if self.reg_exp_data.contains_key(idx) {
+                        let fl = self.reg_exp_meta.get(idx).map(|m| m.1.clone()).unwrap_or_default();
+                        if !fl.contains('g') {
+                            self.throw_error("TypeError", "String.prototype.matchAll requires a global RegExp")?;
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                }
                 // Symbol.matchAll dispatch (native symbol fields + string emulation first)
                 if let Value::Obj(idx) = &arg {
                     let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&5).cloned())
@@ -15743,6 +15737,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // reset lastIndex
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
                 let utf16: Vec<u16> = input.encode_utf16().collect();
+                let unicode = flags.contains('u') || flags.contains('v');
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 if is_global {
                     let mut results = Vec::new();
@@ -15753,12 +15748,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
-                                if s == e && pos > 0 && pos >= utf16.len() { break; }
-                                let matched = Value::StrHost(String::from_utf16_lossy(&utf16[s..e]));
+                                let matched = self.heap.alloc_str_units(&utf16[s..e]);
                                 results.push(matched);
                                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(e as f64)); }
-                                if e == s { pos = s + 1; } else { pos = e; }
-                                if e >= utf16.len() && s == e { break; }
+                                if e == s {
+                                    pos = Self::regexp_advance_index(&utf16, s, unicode);
+                                    if pos > utf16.len() { break; }
+                                } else {
+                                    pos = e;
+                                }
                                 continue;
                             } else { break; }
                         } else { break; }
@@ -15811,6 +15809,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let utf16: Vec<u16> = input.encode_utf16().collect();
+                let unicode = flags.contains('u') || flags.contains('v');
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let mut result = Vec::new();
                 let mut last_end = 0usize;
@@ -15821,9 +15820,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
                             let s = mat.range().start;
                             let e = mat.range().end;
-                            result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..s])));
+                            result.push(self.heap.alloc_str_units(&utf16[last_end..s]));
                             last_end = e;
-                            if e == s { if pos >= utf16.len() { break; } pos = s + 1; } else { pos = e; }
+                            if e == s {
+                                pos = Self::regexp_advance_index(&utf16, s, unicode);
+                                if pos > utf16.len() { break; }
+                            } else {
+                                pos = e;
+                            }
                             if pos >= utf16.len() && last_end >= utf16.len() { break; }
                             continue;
                         }
@@ -15831,7 +15835,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     break;
                 }
                 if result.len() < 1000 {
-                    result.push(Value::StrHost(String::from_utf16_lossy(&utf16[last_end..])));
+                    result.push(self.heap.alloc_str_units(&utf16[last_end..]));
                 }
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
                 Ok(self.heap.alloc_arr(result))
@@ -17487,6 +17491,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         for (_, items, _) in self.iter_store.values() {
             roots.extend(items.iter().cloned());
+        }
+        // RegExp `d` フラグの indices.groups はサイドテーブルにのみ保持されるため、
+        // GC ルートに含めないと回収済みインデックスが再利用されたときに壊れる。
+        for g in self.reg_exp_indices_groups.values() {
+            roots.push(g.clone());
         }
         // WeakMap の value はキー生存中に参照され得るため強く保持する。
         // (疑似 ephemeron: キー自体はルートに加えず、弱参照のままにする)
