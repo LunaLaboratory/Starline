@@ -1387,3 +1387,15 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+| 2026/11/30/(utc+9)/03/27/38 | kuzunoha | git worktree add -b bigint-conformance E:/starail/worktrees/bigint-conformance a3720572 | ok (branch created at a3720572) |
+| 2026/11/30/(utc+9)/03/28/00 | kuzunoha | create agents/list/kuzunoha.md + memory, append agentslist/cmdlog/agents-log/CHANGELOG | ok |
+| 2026/11/30/(utc+9)/03/30/00 | kuzunoha | read base BigInt sources/reports (vm.rs, bigint.rs, test262-bigint.md) | ok: gaps identified |
+| 2026/11/30/(utc+9)/03/33/00 | kuzunoha | cargo test --test bigint -j 1 (baseline) | ok: 9 passed |
+| 2026/11/30/(utc+9)/03/36/00 | kuzunoha | edit ast.rs/parser.rs/compiler.rs: add BinOp::Pow and ** / **= parsing/compilation | ok |
+| 2026/11/30/(utc+9)/03/38/00 | kuzunoha | edit vm.rs: strict StringToBigInt, bigint_pow, bigint_cmp_number, ToBigInt via ToPrimitive, ToIndex for asIntN/asUintN, BigInt prototype builtins, get_member BigInt/Method, relop/loose_eq | ok |
+| 2026/11/30/(utc+9)/03/39/00 | kuzunoha | edit gc.rs: add BigIntToString/ToLocaleString/ValueOf Builtin variants + is_proto_method/operation | ok |
+| 2026/11/30/(utc+9)/03/41/00 | kuzunoha | write tests/bigint_conformance.rs (19 tests); fix compile errors (as_str instability, borrow, Ok(Some)) | ok: 19 passed |
+| 2026/11/30/(utc+9)/03/43/00 | kuzunoha | cargo test -j 1 --no-fail-fast (full suite) | 424 unit + all new integrations green; 5 targets fail (date, gc_stress, object_reflect_conformance, test262_harness, typedarray_conformance) |
+| 2026/11/30/(utc+9)/03/44/00 | kuzunoha | git worktree add --detach E:/starail-bigint-baseline-check a3720572; rerun the 5 failing targets | ok: identical failures at base => no regression |
+| 2026/11/30/(utc+9)/03/44/30 | kuzunoha | git worktree remove E:/starail-bigint-baseline-check | ok |
+| 2026/11/30/(utc+9)/03/45/00 | kuzunoha | write dev/bang-runtime/docs/bigint-conformance.md; append cmdlog/agents-log/CHANGELOG | ok |

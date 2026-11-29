@@ -2314,6 +2314,8 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 BinOp::StrictEq => Op::StrictEq,
                 BinOp::StrictNe => Op::StrictNe,
                 BinOp::Remainder => Op::Rem,
+                // べき乗は専用 Op を増やさず Op::Bin 経由で apply_bin に渡す。
+                BinOp::Pow => Op::Bin(BinOp::Pow),
                 BinOp::BitAnd => Op::BitAnd,
                 BinOp::BitOr => Op::BitOr,
                 BinOp::BitXor => Op::BitXor,

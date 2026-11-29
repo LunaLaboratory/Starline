@@ -11446,3 +11446,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/28/00 [kuzunoha](agents/list/kuzunoha.md) 開始
+
+- [kuzunoha](agents/list/kuzunoha.md)(v1): BigInt 適合性タスクを開始。worktree `E:/starail/worktrees/bigint-conformance`、branch `bigint-conformance`、起点 `integration-round2` @ `a3720572`。既存の `bigint` worktree には触れない。push しない。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/45/00 [kuzunoha](agents/list/kuzunoha.md) 実装完了
+
+- [kuzunoha](agents/list/kuzunoha.md)(v1): ES2022 BigInt 適合性を実装。厳格 StringToBigInt (区切り/二重符号拒否)、
+  ToBigInt の ToPrimitive 対応、BigInt 除算/剰余符号・ゼロ規則の回帰確認、`**`/`**=` と BigInt べき乗
+  (負指数 RangeError)、BigInt↔Number の正確な関係演算/緩い等価、asIntN/asUintN の ToIndex と巨大 bits
+  ショートカット、BigInt.prototype.toString/valueOf/toLocaleString と descriptor 公開、TypedArray/DataView
+  連携のテストを追加。新規 tests/bigint_conformance.rs 19 件すべて green。
+- 全テストスイートで 5 ターゲット (date / gc_stress / object_reflect_conformance / test262_harness /
+  typedarray_conformance) が失敗するが、起点 a3720572 の detached worktree でも同一失敗を確認 => 回帰なし。
+- 詳細: dev/bang-runtime/docs/bigint-conformance.md。以降この名で記録する。
