@@ -2907,3 +2907,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - strict-eval-with は shizuru、async-await-remaining は sazanka へ identity を訂正。branch 最終差分は agents-log.md 4行/20行の追記のみに縮小。
 - integration 側 agents-log.md の10 snapshot 連結を整理し、291 unique sections を保持。CHANGELOG.md の BOM を除去。
+
+## 2026/11/30/(utc+9)/04/28/47 [amane](agents/list/amane.md) ES2022 並列実装計画 v1
+
+- 5 survey を統合し、Phase 0-3、lane A-F、達成条件、subagent 数/所要時間を記載。推奨は同時6実装+監査2、10-15営業日。次に read-only audit subagent で検証する。

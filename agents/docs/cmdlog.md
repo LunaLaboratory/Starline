@@ -1450,3 +1450,4 @@
 - [2026/11/30/(utc+9)/04/23/50] [amane](agents/list/amane.md) canonical cargo test --no-fail-fast -j 1 完了 -> 910 passed / 13 failed / 43 targets。失敗: date 8、gc_stress 1、object_reflect_conformance 1、test262_harness 2、typedarray_conformance 1
 - [2026/11/30/(utc+9)/04/27/41] [amane](agents/list/amane.md) agents-log.md 10 snapshot 連結を整理 -> 2043 sections から 291 unique を保持、1753 duplicates 除去、LF/末尾空白正規化、backup は agents/temp
 - [2026/11/30/(utc+9)/04/27/41] [amane](agents/list/amane.md) CHANGELOG.md の既存 UTF-8 BOM を除去 -> OK
+- [2026/11/30/(utc+9)/04/28/47] [amane](agents/list/amane.md) dev/bang-runtime/docs/es2022-parallel-plan.md を作成 -> OK (同時6実装+監査2、10-15営業日、strict 12-18営業日)
