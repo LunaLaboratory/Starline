@@ -802,3 +802,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/27/16: [amane](agents/list/amane.md)(v1) crash31-07 の verification 再キューを記録。worktree-local log、cargo slot 待ち。
 - 2026/11/30/(utc+9)/08/29/17: [amane](agents/list/amane.md)(v1) crash31-09 の build green と targeted/Test262 module 実行を記録。
 - 2026/11/30/(utc+9)/08/30/17: [amane](agents/list/amane.md)(v1) crash31-13 の Date receiver-binding 修正が完了 (044d44ee)。Date 10/10、full 921 passed / 4 failed、canonical Date 8件を解消。
+- 2026/11/30/(utc+9)/08/31/55: [amane](agents/list/amane.md)(v1) crash31-04 の最終 targeted test 待機を記録。logs/summary は準備済み。

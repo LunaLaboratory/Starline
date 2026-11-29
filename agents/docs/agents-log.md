@@ -3681,3 +3681,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Date focused は10/10 pass。full crate は921 passed / 4 failed / 43 targets で、canonical の Date 8件を解消。残り4件は object_reflect 1、test262_harness 2、typedarray 1 の既存失敗。
 - isolated Zig cache で transient shared-cache link error を回避。統合候補。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/31/55 [amane](agents/list/amane.md) crash31-04 final targeted test 待機
+
+- crash31-04 の最終 targeted test を待機中。logs と summary reports は最終 commit の準備済み。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
