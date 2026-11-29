@@ -1447,3 +1447,4 @@
 - [2026/11/30/(utc+9)/04/20/03] [amane](agents/list/amane.md) 引用符ミス修正: agents/temp/run_canonical.sh を作成 -> OK
 - [2026/11/30/(utc+9)/04/20/03] [amane](agents/list/amane.md) canonical cargo test を bash スクリプト経由で再実行開始 -> RUNNING
 - [2026/11/30/(utc+9)/04/22/17] [amane](agents/list/amane.md) MISSTEP 報告: identity 改名時に agents-log.md が CRLF->LF 正規化され巨大差分 (6172d351 / 4a945c9b) -> 作業停止
+- [2026/11/30/(utc+9)/04/23/50] [amane](agents/list/amane.md) canonical cargo test --no-fail-fast -j 1 完了 -> 910 passed / 13 failed / 43 targets。失敗: date 8、gc_stress 1、object_reflect_conformance 1、test262_harness 2、typedarray_conformance 1

@@ -22944,3 +22944,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - strict-eval-with を shizuru へ、async-await-remaining を sazanka へ identity 改名する際、Python の read_text/write_text で agents-log.md の CRLF が LF に正規化された。各 branch のコミット (6172d351 / 4a945c9b) に約1万行の改行差分が含まれる。runtime ソースの意味変更はない。
 - CHANGELOG.md の既存 BOM と agents-log.md の既存 trailing whitespace も検出された。規則10に従い作業を停止し、再開指示後に改行コードを元に戻して差分を縮小する。
+
+## 2026/11/30/(utc+9)/04/23/50 [amane](agents/list/amane.md) Canonical baseline 取得
+
+- 現行 integration-round2 で cargo test --no-fail-fast -j 1 を実行。43 targets 合計 910 passed / 13 failed。失敗は date 8、gc_stress 1、object_reflect_conformance 1、test262_harness 2、typedarray_conformance 1。
+- identity 改名時の改行差分修正が未完了のため、停止状態は継続。
