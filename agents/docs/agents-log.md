@@ -2945,3 +2945,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/37/01 [amane](agents/list/amane.md) 並列数30の見積もり
 
 - 30体でも vm.rs/gc.rs の統合、rebase/log conflict、低メモリ cargo、Test262 逐次実行が critical path。理論値7-12営業日ではなく、現実的30-50営業日、高競合時60日超。非推奨。
+
+## 2026/11/30/(utc+9)/04/40/42 [amane](agents/list/amane.md) vm.rs/gc.rs 分割評価
+
+- 機械的分割ではなく domain 別の深い module を推奨。gc.rs は Builtin metadata と Heap を分離、vm.rs は property/object/array/string-regexp/numeric/collections/promise/generator/typedarray/date-intl/modules/json へ分割する構成を記載。
+- 30体なら分割込み35-60営業日。6体なら全面分割は達成を遅らせるため非推奨。公開 interface 不変、full cargo 0 failed、既存 Test262 回帰なしを完了条件とする。

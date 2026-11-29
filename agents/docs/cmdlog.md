@@ -1458,3 +1458,5 @@
 - [2026/11/30/(utc+9)/04/34/09] [amane](agents/list/amane.md) technical-dependency audit 受領: strict-eval 未 rebase、全 merge log conflict、harness policy 変更、Array vm.rs conflict、Phase1/laneA 重複 -> OK
 - [2026/11/30/(utc+9)/04/35/34] [amane](agents/list/amane.md) technical-dependency audit を plan に反映: strict-eval rebase、log conflict 手順、harness freeze 前 runner 硬化、Array vm.rs conflict、Phase1/laneA 順序、35-60営業日へ更新 -> OK
 - [2026/11/30/(utc+9)/04/37/01] [amane](agents/list/amane.md) 並列数30の見積もりを plan に追記: 単純比例7-12日は非現実的、現実的30-50営業日、高競合時60日超 -> OK
+- [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
+- [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK

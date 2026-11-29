@@ -157,13 +157,16 @@ Phase 1 は6 lane 用の実装 agent のうち1体を再利用し、Phase 1 を�
 |---|---|---:|
 | Descope | 10 branch 統合 + lane 実装、canonical 改善、残 deviation 文書化 | **18–28営業日** |
 | **ES2022 達成（6体・推奨）** | full cargo 0 failed + frozen manifest pass/total 95% + skip cap + runner zero + 監査 | **35–60営業日** |
-| 30体 | 細分化された実装/test/runner/docs を並列化。ただし vm.rs/gc.rs 統合と verification は直列 | **30–50営業日（高競合時は60日超、非推奨）** |
+| 30体・分割なし | 細分化された実装/test/runner/docs を並列化。ただし vm.rs/gc.rs 統合と verification は直列 | **30–50営業日（高競合時は60日超、非推奨）** |
+| 30体・vm/gc 分割あり | behavior-preserving な domain module 分割を10–20営業日で実施後、domain lane を並列化 | **35–60営業日（競合は減るが verification は直列）** |
 | Best realistic | 共通基盤が早期に効き、rebase/log conflict/再評価が短縮 | **30–45営業日** |
 
 **推奨回答: 同時6実装＋監査2で、ES2022 達成までは35–60営業日（約7–12週間）。**
 95% KPI と full cargo 0 failed を descope する場合は18–28営業日。
 
-並列数30の場合は、理論上の単純比例では7–12営業日になるが、`vm.rs` / `gc.rs` の共有編集、rebase/log conflict、低メモリ cargo、Test262 逐次実行が critical path のため、現実的には **30–50営業日**。競合が悪化すると60営業日を超え得る。30体は非推奨で、6体を超えても verification がボトルネックになる。
+並列数30の場合は、理論上の単純比例では7–12営業日になるが、`vm.rs` / `gc.rs` の共有編集、rebase/log conflict、低メモリ cargo、Test262 逐次実行が critical path のため、現実的には **30–50営業日**。競合が悪化すると60営業日を超え得る。
+
+`vm.rs` / `gc.rs` を domain 別 module に分割する場合は、behavior-preserving な再構成に10–20営業日を要し、分割込みで **35–60営業日**。公開 interface を維持し、full cargo 0 failed と既存 Test262 の回帰なしを完了条件とする。6体で進める場合は全面分割が達成を遅らせるため非推奨。詳細は `vm-gc-modularization.md` を参照。
 
 ## 7. 見積もりの前提
 
