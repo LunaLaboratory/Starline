@@ -2169,3 +2169,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+## 2026/11/29/(utc+9)/17/55/00 [kumori](agents/list/kumori.md) JSON.stringify replacer/space/toJSON 完了
+
+- 親セッションから subagent として起動。worktree `json-replacer` / branch `json-replacer` を `fix/function-hoisting` (18ce317d) から作成。
+- `dev/bang-runtime/crates/starail-engine/src/vm.rs` の JSON.stringify を拡張: 関数 replacer (`this` = holder、第1引数 key、ルート key `""`)、配列 replacer (Object のプロパティリスト、配列自体は非フィルタ)、space (数値 0..10 / 文字列先頭10文字)、toJSON (Obj/Arr/BigInt、replacer より前に呼出)。
+- focused test 4 件を追加 (replacer_function / replacer_array / space_indentation / to_json)。cargo test 412 passed / 0 failed (EXIT=0)。
+- 正確な制限は `agents/docs/json-stringify-limits.md` に記録。
+- 親セッションへ: branch `json-replacer` は merge 可能。worktree `fix-function-hoisting` は未変更。

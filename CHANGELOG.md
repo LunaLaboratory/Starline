@@ -296,3 +296,4 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+- 2026/11/29/(utc+9)/17/55/00 [kumori](agents/list/kumori.md): Starail `JSON.stringify` に関数/配列 replacer・space 整形・toJSON を実装。`vm.rs` に focused test 4 件追加。cargo test 412 passed / 0 failed。commit=<後で追記>。
