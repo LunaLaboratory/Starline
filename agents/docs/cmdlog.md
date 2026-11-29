@@ -1461,3 +1461,19 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+| 2026/11/30/(u午c+9)/04/47/52 | [crash30-03](agents/list/crash30-03.md) | git status --short --branch | exit=0 |
+| 2026/11/30/(u午c+9)/04/48/13 | [crash30-03](agents/list/crash30-03.md) | git log -1 --format=%H%n%P%n%s HEAD | exit=0 |
+| 2026/11/30/(u午c+9)/04/50/10 | [crash30-03](agents/list/crash30-03.md) | append agentslist registration | ok |
+| 2026/11/30/(utc+9)/04/55/21 | [crash30-03](agents/list/crash30-03.md) | inspect worktree git status/branch/log via explicit --git-dir/--work-tree (broken .git Windows path) | exit=0 |
+| 2026/11/30/(utc+9)/04/55/21 | [crash30-03](agents/list/crash30-03.md) | inspect identity file agents/list/crash30-03.md and memory/log files | exit=0 |
+| 2026/11/30/(utc+9)/04/55/21 | [crash30-03](agents/list/crash30-03.md) | list branches; locate proxy-remaining-conformance source branch | exit=0 |
+| 2026/11/30/(utc+9)/04/55/21 | [crash30-03](agents/list/crash30-03.md) | git merge-base f986fe23 proxy-remaining-conformance = a3720572; diff --stat of source | exit=0 |
+| 2026/11/30/(utc+9)/04/55/21 | [crash30-03](agents/list/crash30-03.md) | analyze vm.rs descriptor checks on base/source/HEAD and line endings/time | exit=0 |
+| 2026/11/30/(utc+9)/04/55/33 | [crash30-03](agents/list/crash30-03.md) | check tools command and prepare dedicated memory file crash30-03 | ok |
+| 2026/11/30/(utc+9)/04/55/49 | [crash30-03](agents/list/crash30-03.md) | first git commit attempt failed: no git user.name/email configured (no global change made) | exit=128 |
+| 2026/11/30/(utc+9)/04/55/52 | [crash30-03](agents/list/crash30-03.md) | git commit retry with -c user.name/-c user.email (local to command) | exit=0 |
+| 2026/11/30/(utc+9)/04/56/07 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance (merge preview) | running |
+| 2026/11/30/(utc+9)/04/56/14 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance | see merge-output.txt / conflicts |
+| 2026/11/30/(utc+9)/04/56/24 | [crash30-03](agents/list/crash30-03.md) | first git merge --no-commit attempt failed: committer identity missing (no global config change) | exit=128 |
+| 2026/11/30/(utc+9)/04/56/38 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance (retry with -c identity) | see merge-output2.txt |
+| 2026/11/30/(utc+9)/04/56/48 | [crash30-03](agents/list/crash30-03.md) | git merge --no-commit --no-ff proxy-remaining-conformance (attempt 3, clean tree) | running |
