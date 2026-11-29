@@ -5248,10 +5248,16 @@ impl<H: Host> Vm<H> {
                     if arrow {
                         None
                     } else {
-                        Some((
-                            self.fn_protos.get(i).cloned().unwrap_or(Value::Undefined),
-                            true, false, false,
-                        ))
+                        // 代入済みの func_props を優先 ( Reflect.construct の newTarget.prototype
+                        // や Proxy 不変条件が現在の値を見るようにする)。
+                        let v = self
+                            .func_props
+                            .get(i)
+                            .and_then(|m| m.get("prototype"))
+                            .cloned()
+                            .or_else(|| self.fn_protos.get(i).cloned())
+                            .unwrap_or(Value::Undefined);
+                        Some((v, true, false, false))
                     }
                 }
                 _ => None,
@@ -5597,6 +5603,7 @@ impl<H: Host> Vm<H> {
     fn get_prototype_of(&mut self, obj: &Value) -> Result<Value, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(Value::Undefined); }
             if let Some(res) = self.proxy_trap(obj, "getPrototypeOf", vec![target.clone()])? {
                 if !matches!(res, Value::Null) && !Self::is_object_value(&res) {
                     self.throw_error(
@@ -5629,6 +5636,7 @@ impl<H: Host> Vm<H> {
         }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             if let Some(res) = self.proxy_trap(
                 obj,
                 "setPrototypeOf",
@@ -5665,6 +5673,7 @@ impl<H: Host> Vm<H> {
     fn is_extensible(&mut self, obj: &Value) -> Result<bool, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             if let Some(res) = self.proxy_trap(obj, "isExtensible", vec![target.clone()])? {
                 let ext = self.truthy(&res);
                 if ext != self.raw_is_extensible(&target) {
@@ -5682,6 +5691,7 @@ impl<H: Host> Vm<H> {
     fn prevent_extensions(&mut self, obj: &Value) -> Result<bool, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             if let Some(res) = self.proxy_trap(obj, "preventExtensions", vec![target.clone()])? {
                 let ok = self.truthy(&res);
                 if ok && self.raw_is_extensible(&target) {
@@ -5800,6 +5810,7 @@ impl<H: Host> Vm<H> {
     ) -> Result<Value, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(Value::Undefined); }
             let res = match self.proxy_trap(
                 obj,
                 "getOwnPropertyDescriptor",
@@ -5834,19 +5845,33 @@ impl<H: Host> Vm<H> {
                 )?;
                 return Ok(Value::Undefined);
             }
-            let desc_cfg = self
-                .heap
-                .get_obj(&res)
-                .and_then(|m| m.get("configurable").cloned());
-            let desc_writable = self
-                .heap
-                .get_obj(&res)
-                .and_then(|m| m.get("writable").cloned());
-            let desc_value = self.heap.get_obj(&res).and_then(|m| m.get("value").cloned());
-            let desc_get = self.heap.get_obj(&res).and_then(|m| m.get("get").cloned());
-            let desc_set = self.heap.get_obj(&res).and_then(|m| m.get("set").cloned());
+            // ToPropertyDescriptor 相当: HasProperty + Get でフィールドを読み、
+            // 真偽値フィールドは ToBoolean で正規化する。データ用とアクセサ用の
+            // フィールドが同時に存在すれば無効なディスクリプタとして TypeError。
+            let mut dfields: std::collections::BTreeMap<String, Value> =
+                std::collections::BTreeMap::new();
+            for name in ["value", "writable", "get", "set", "enumerable", "configurable"] {
+                let k = Value::StrHost(name.to_string());
+                if self.has_property(&res, &k)? {
+                    dfields.insert(name.to_string(), self.get_member(&res, &k)?);
+                }
+            }
+            if (dfields.contains_key("value") || dfields.contains_key("writable"))
+                && (dfields.contains_key("get") || dfields.contains_key("set"))
+            {
+                self.throw_error(
+                    "TypeError",
+                    "Proxy getOwnPropertyDescriptor trap returned an invalid descriptor",
+                )?;
+                return Ok(Value::Undefined);
+            }
+            let desc_cfg = dfields.get("configurable").map(|v| self.truthy(v));
+            let desc_writable = dfields.get("writable").map(|v| self.truthy(v));
+            let desc_value = dfields.get("value").cloned();
+            let desc_get = dfields.get("get").cloned();
+            let desc_set = dfields.get("set").cloned();
             if nonconfigurable {
-                if matches!(desc_cfg, Some(Value::Bool(true))) {
+                if desc_cfg == Some(true) {
                     self.throw_error(
                         "TypeError",
                         "Proxy getOwnPropertyDescriptor trap cannot report a non-configurable property as configurable",
@@ -5868,7 +5893,7 @@ impl<H: Host> Vm<H> {
                         return Ok(Value::Undefined);
                     }
                 } else if self.raw_is_nonwritable(&target, key) {
-                    if matches!(desc_writable, Some(Value::Bool(true))) {
+                    if desc_writable == Some(true) {
                         self.throw_error(
                             "TypeError",
                             "Proxy getOwnPropertyDescriptor trap cannot report a non-writable property as writable",
@@ -5979,6 +6004,30 @@ impl<H: Host> Vm<H> {
                     Value::Func(i) => {
                         self.func_accessors.entry(*i).or_default().remove(&k);
                         self.func_props.entry(*i).or_default().insert(k, value);
+                    }
+                    Value::Arr(_) => {
+                        // 配列の index / length は Cell::Arr に保持する。
+                        // ここでフラグも記録し、Proxy の不変条件チェックから参照できるようにする。
+                        if k == "length" {
+                            let len = match value {
+                                Value::Number(n)
+                                    if n >= 0.0 && n.fract() == 0.0 && n <= 1_000_000.0 =>
+                                {
+                                    n as usize
+                                }
+                                _ => return Ok(false),
+                            };
+                            let mut items = self.heap.as_array(obj).unwrap_or_default();
+                            items.resize(len, Value::Undefined);
+                            self.replace_array(obj, items)?;
+                        } else if let Ok(idx) = k.parse::<usize>() {
+                            if !self.heap.arr_set(obj, idx, value) {
+                                return Ok(false);
+                            }
+                        } else {
+                            // 配列の独自文字列プロパティは現在の表現では保持できない。
+                            return Ok(false);
+                        }
                     }
                     _ => return Ok(false),
                 }
@@ -6210,6 +6259,7 @@ impl<H: Host> Vm<H> {
     fn define_property(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             let res = match self.proxy_trap(
                 obj,
                 "defineProperty",
@@ -6344,6 +6394,7 @@ impl<H: Host> Vm<H> {
     fn own_keys(&mut self, obj: &Value) -> Result<Vec<Value>, String> {
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(Vec::new()); }
             let keys = match self.proxy_trap(obj, "ownKeys", vec![target.clone()])? {
                 Some(res) => match self.heap.as_array(&res) {
                     Some(a) => a,
@@ -6561,6 +6612,7 @@ impl<H: Host> Vm<H> {
         // Proxy: get trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(Value::Undefined); }
             if let Some(v) =
                 self.proxy_trap(obj, "get", vec![target.clone(), key.clone(), receiver.clone()])?
             {
@@ -7140,11 +7192,21 @@ let name = match key {
                     "length" => Ok(Value::Number(
                         self.heap.get_func(obj).map(|f| f.params.len()).unwrap_or(0) as f64,
                     )),
-                    "prototype" => Ok(self
-                        .fn_protos
-                        .get(&heap_idx(obj))
-                        .cloned()
-                        .unwrap_or(Value::Undefined)),
+                    "prototype" => {
+                        if let Some(v) = self
+                            .func_props
+                            .get(&heap_idx(obj))
+                            .and_then(|m| m.get("prototype"))
+                            .cloned()
+                        {
+                            return Ok(v);
+                        }
+                        Ok(self
+                            .fn_protos
+                            .get(&heap_idx(obj))
+                            .cloned()
+                            .unwrap_or(Value::Undefined))
+                    }
                     "__proto__" => Ok(self
                         .func_super
                         .get(&heap_idx(obj))
@@ -7339,6 +7401,7 @@ let name = match key {
         // Proxy: set trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = &obj {
             let target = self.proxy_target(&obj)?;
+            if self.exception.is_some() { return Ok(()); }
             if let Some(res) = self.proxy_trap(
                 &obj,
                 "set",
@@ -8094,6 +8157,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             // Proxy: apply trap (無ければ target へ委譲)。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
+                if self.exception.is_some() { return Ok(()); }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -8381,6 +8445,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             // `p.call(...)` / `p.apply(...)` も apply trap を通す。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
+                if self.exception.is_some() { return Ok(()); }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -9121,6 +9186,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             // Proxy: construct trap (無ければ target へ委譲)。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
+                if self.exception.is_some() { return Ok(()); }
                 let nt = new_target.unwrap_or_else(|| callee.clone());
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
@@ -15363,6 +15429,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // Proxy: deleteProperty trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             if let Some(res) =
                 self.proxy_trap(obj, "deleteProperty", vec![target.clone(), key.clone()])?
             {
@@ -15486,6 +15553,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // Proxy: has trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
+            if self.exception.is_some() { return Ok(false); }
             if let Some(res) = self.proxy_trap(obj, "has", vec![target.clone(), key.clone()])? {
                 let found = self.truthy(&res);
                 if !found

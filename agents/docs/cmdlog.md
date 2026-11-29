@@ -1043,3 +1043,11 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+
+## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md)(v1)
+
+- [2026/11/30/(utc+9)/00/00/00] `git worktree add -b proxy-conformance2 E:/starail/worktrees/proxy-conformance2 392f7f30` -> OK
+- [2026/11/30/(utc+9)/00/00/00] `cargo test --lib proxy` (baseline) -> OK: 26 passed
+- [2026/11/30/(utc+9)/00/00/00] `run_file pc2_probe.js / pc2_probe2.js` -> OK: canceled 3 gaps (array descriptor, gOPD coercion, revoked proxy)
+- [2026/11/30/(utc+9)/00/00/00] patch `src/vm.rs` (array data props, gOPD ToPropertyDescriptor, revoked guards, Function.prototype) -> OK
+- [2026/11/30/(utc+9)/00/00/00] add `tests/proxy_conformance.rs` (7 tests) -> OK: 7 passed

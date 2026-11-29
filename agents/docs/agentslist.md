@@ -266,3 +266,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/28/35 [suzune](agents/list/suzune.md)(v1) 新規
 
 - [suzune](agents/list/suzune.md)(v1): Starail Test262 ランナー整備担当 (subagent)。worktree `test262-runner` / branch `test262-runner` (起点 fix/function-hoisting @ ec51ca4e)。ランナーの starail-engine パス / LF / cc ラッパー対応とカテゴリランナー整備。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md) 新規
+
+- [yozora](agents/list/yozora.md)(v1): Starail runtime Proxy conformance 担当 (subagent)。worktree `E:/starail/worktrees/proxy-conformance2`、branch `proxy-conformance2`、起点 `392f7f30`。以降この名で記録する。
