@@ -1078,3 +1078,4 @@
 - [2026/11/30/(utc+9)/02/10/00] [shiranui](agents/list/shiranui.md) write dev/bang-runtime/docs/gc-weakrefs.md + agents-log progress -> OK
 - [2026/11/30/(utc+9)/02/14/00] [shiranui](agents/list/shiranui.md) ミス訂正: agents-log 追記時に PowerShell がバッククォートを解釈し `\7` が制御文字化 -> 自追記行を UTF-8 で修正、cmdlog に報告済み -> OK
 - [2026/11/30/(utc+9)/02/15/00] [shiranui](agents/list/shiranui.md) `cargo test -j 1` 全件 green (lib 382 + 新規 8 + 既存 integration 全件)、`git diff --check` は agents-log の CRLF のみ -> OK
+- [2026/11/30/(utc+9)/02/18/00] [shiranui](agents/list/shiranui.md) `git add` (自領域 10 files + 共有ログ追記) + `git commit` -> OK (4cb30a2b)、push は親セッション判断のため未実施
