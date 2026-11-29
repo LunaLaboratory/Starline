@@ -22887,3 +22887,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/51/06 [amane](agents/list/amane.md) Async/await 残作業の完了報告を保留
 
 - async-await-remaining (01c76b85 / 0c326a46) が完了。新規20件 green。ただし Proxy 残作業担当も kagetsu を登録しており、identity が重複している。strict-eval-with の mizuho 重複とあわせ、再開指示後に別名へ登録し直してから統合する。
+
+## 2026/11/30/(utc+9)/03/54/09 [amane](agents/list/amane.md) Array 残作業の完了報告を保留
+
+- array-conformance-remaining (001aba79) が完了。新規8件と既存 Array 9件、計17件 green。strict-eval-with の mizuho 重複と async/Proxy の kagetsu 重複が未解消のため、現時点では統合しない。
