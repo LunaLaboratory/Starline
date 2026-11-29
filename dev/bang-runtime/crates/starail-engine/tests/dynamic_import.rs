@@ -112,3 +112,26 @@ fn import_meta_url_in_entry_is_a_sentinel() {
     let lines = run("console.log(import.meta.url);", &[]);
     assert_eq!(lines, vec!["<entry>"]);
 }
+
+#[test]
+fn import_meta_is_bound_to_the_defining_module() {
+    let lines = run(
+        "import { url, same } from 'm'; console.log(url(), same());",
+        &[(
+            "m",
+            "export function url() { return import.meta.url; }\n\
+             export function same() { return import.meta === import.meta; }",
+        )],
+    );
+    // entry から呼び出しても定義元 module の url と同一オブジェクトが見える。
+    assert_eq!(lines, vec!["m true"]);
+}
+
+#[test]
+fn import_meta_is_stable_across_async_callbacks() {
+    let lines = run(
+        "async function f() { await null; console.log(import.meta.url); } f();",
+        &[],
+    );
+    assert_eq!(lines, vec!["<entry>"]);
+}

@@ -1442,6 +1442,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             self.module_ops.insert(name.to_string(), compiled.clone());
             compiled
         };
+        // module 評価の最初に import.meta を生成し、module 環境へキャッシュする。
+        // これにより module 内で作った関数を外から呼んでも定義元の url が見える。
+        let mut with_meta = vec![Op::ImportMetaValue, Op::Pop];
+        with_meta.extend(ops.iter().cloned());
+        let ops = Rc::new(with_meta);
         let before = self.frames.len();
         let env = new_env();
         self.loading_modules.push(name.to_string());
@@ -3420,15 +3425,36 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     self.stack.push(promise);
                 }
                 Op::ImportMetaValue => {
-                    // レジストリ名を url として公開する (実ファイル URL ではない)。
-                    let module = self
-                        .module_stack
-                        .last()
-                        .cloned()
-                        .unwrap_or_else(|| "<entry>".to_string());
-                    let mut fields = BTreeMap::new();
-                    fields.insert("url".to_string(), Value::StrHost(module));
-                    self.stack.push(self.heap.alloc_obj(fields));
+                    // module (または entry) の環境に1つの meta オブジェクトをキャッシュする。
+                    // 定義元 module の関数から参照した場合も同じ object / url になる。
+                    // JS 識別子にできない名前なのでユーザ束縛と衝突しない。
+                    const META_BINDING: &str = "\u{0}starail_import_meta";
+                    let cached = self.get_binding_value(META_BINDING).ok();
+                    let meta = match cached {
+                        Some(v) => v,
+                        None => {
+                            // レジストリ名を url として公開する (実ファイル URL ではない)。
+                            let module = self
+                                .module_stack
+                                .last()
+                                .cloned()
+                                .unwrap_or_else(|| "<entry>".to_string());
+                            let mut fields = BTreeMap::new();
+                            fields.insert("url".to_string(), Value::StrHost(module));
+                            let obj = self.heap.alloc_obj(fields);
+                            let env = self
+                                .frames
+                                .last()
+                                .map(|f| f.env.clone())
+                                .unwrap_or_else(|| self.globals.clone());
+                            self.create_binding(env.clone(), META_BINDING, BindingKind::Const, false);
+                            if let Some(b) = env.borrow_mut().bindings.get_mut(META_BINDING) {
+                                b.state = BindingState::Initialized(obj.clone());
+                            }
+                            obj
+                        }
+                    };
+                    self.stack.push(meta);
                 }
                 Op::Import { source, bindings } => {
                     self.eval_module_inner(&source)?;

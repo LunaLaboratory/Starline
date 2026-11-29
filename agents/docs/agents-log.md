@@ -2182,3 +2182,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: focused 11 tests 追加、cargo test 419 passed / 0 failed。Test262 は未実行。
 - 制限の詳細: `agents/docs/dynamic-import-limits.md`。後続セッションは同ファイルと `tests/dynamic_import.rs` を参照のこと。
 - commit `5f157b57` (14 files, +267/-2)。成果物: branch `dynamic-import`、tests/dynamic_import.rs、agents/docs/dynamic-import-limits.md。
+
+## 2026/11/29/(utc+9)/18/05/42 [rinne](agents/list/rinne.md) import.meta 追補
+- 検証中に `import.meta.url` が module 外から呼んだ関数で `<entry>` になる問題を発見・修正。
+- module 評価の先頭で meta オブジェクトを生成し module 環境へキャッシュ (hidden binding ` starail_import_meta`)。
+- focused 13 tests、cargo test 421 passed / 0 failed。limits ドキュメント更新済み。

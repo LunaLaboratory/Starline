@@ -10,7 +10,8 @@
   - 失敗: 文字列の理由で reject (例 `Module not found: missing`)。module 実行中の throw は rejection に変換し、呼出元フレームを復元する。
 - Promise 反応は既存のマイクロタスクキューに載るため `.then` / `.catch` / `await` が機能する。
 - `import.meta` を `Expr::ImportMeta` → `Op::ImportMetaValue` に落とし、現module名を `url` に持つオブジェクトを返す。
-- `tests/dynamic_import.rs` に 11 test を追加。`cargo test` 全 green (299 unit + integration、計 419 passed / 0 failed)。
+- `tests/dynamic_import.rs` に 13 test を追加。`cargo test` 全 green (299 unit + integration、計 421 passed / 0 failed)。
+- `import.meta` は module 評価開始時にその module の環境へ1度だけ生成・キャッシュする。module 内で作った関数を外から呼んでも定義元の `url` と同一オブジェクトが見える。
 
 ## 正確な制限 (未対応 / 仕様と異なる点)
 
@@ -30,12 +31,12 @@
 
 1. 公開プロパティは **`url` のみ**。`resolve()` / `main` / host から渡す任意メタデータは無い。
 2. `url` の値は **登録 specifier そのもの** (例 `"m"`)。`run_source` の entry では `"<entry>"`。実ファイル URL (`file:///...`) ではない。
-3. 評価のたびに新しいプレーンオブジェクトを生成する (仕様の module ごとの固定 MetaProperty オブジェクトではない)。同一性 (`===`) に依存するコードは非互換。
+3. module / entry の環境に 1 つだけキャッシュするため `import.meta === import.meta` は真 (同一性は仕様どおり)。ただしキャッシュは隠し束縛 `\0starail_import_meta` で実装しており、環境を共有しない別フレーム (例: 動的 `eval` で作った独立スコープ) からは異なるオブジェクトが見える可能性がある。
 4. script / entry でも `import.meta` が使えてしまう (仕様では SyntaxError)。
 5. `import.meta` を直接 `console.log` した場合の表示は通常オブジェクト (`[object Object]` 系) で、仕様の host 依存表示とは異なる。
 
 ### 検証
 
-- `cargo test --test dynamic_import`: 11 passed / 0 failed。
-- `cargo test`: 全 suite green (計 419 passed / 0 failed / 0 ignored)。
+- `cargo test --test dynamic_import`: 13 passed / 0 failed。
+- `cargo test`: 全 suite green (計 421 passed / 0 failed / 0 ignored)。
 - 今 turn では **Test262 は未実行** (cargo test のみ)。Cargo の成果物は D: の空き枯渇を避け C: の temp (`CARGO_TARGET_DIR`) に出力した。

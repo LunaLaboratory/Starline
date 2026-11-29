@@ -714,3 +714,6 @@
 | 2026/11/29/(utc+9)/18/00/41 | rinne | encoding check: my files OK; agents-log U+FFFD and CHANGELOG BOM/C1 are pre-existing in HEAD | ok |
 | 2026/11/29/(utc+9)/18/00/41 | rinne | git add own files + git commit (dynamic import / import.meta) | ok |
 | 2026/11/29/(utc+9)/18/01/49 | rinne | git commit 5f157b57 (14 files, +267/-2); post-commit hook fork warning benign; record hash | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | edit vm.rs: cache import.meta in module env at eval start; add 2 focused tests | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | cargo test --test dynamic_import = 13 passed; cargo test = 421 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/05/42 | rinne | update agents/docs/dynamic-import-limits.md (exact limits) + logs | ok |
