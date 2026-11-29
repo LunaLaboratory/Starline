@@ -1514,3 +1514,4 @@
 - 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot combined verify => BUILD_RC=0, focused1 RC=101 (borrow error + 3 wrong expectations), focused2 RC=0, T262 pass=696/fail=444
 - 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: fix to_string_arg_units object ToString; rewrite receiver test to String.prototype.*.call; fix endsWith/padStart/split expectations
 - 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot tests_only => full suite 13 baseline failures + new-test expectations only (no engine regressions)
+- 2026/11/30/(utc+9)/08/52/53 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined slot verification after argument-ToString fix (build + focused + full + Test262 after) => PID 38208
