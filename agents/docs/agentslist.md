@@ -296,3 +296,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md) 新規登録
 
 - [sayo](agents/list/sayo.md)(v1): Starail runtime Promise/async/Error conformance 改善 (subagent)。worktree promise-error-conformance、branch promise-error-conformance、起点 392f7f30。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/18/19 [kotone](agents/list/kotone.md) new
+
+- [kotone](agents/list/kotone.md)(v1): Starail runtime oxc parser-side UTF-16 code-unit preservation (str1a) subagent. worktree `E:/starail/worktrees/str1a-parser-surrogates`, branch `str1a-parser-surrogates`, base `fix/function-hoisting` @ `0bc77559`. Use this name for subsequent logs.

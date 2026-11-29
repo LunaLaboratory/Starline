@@ -540,3 +540,10 @@ not-09: add Notion formula engine research report
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
+
+## 2026/11/30/(utc+9)/02/52/00 [kotone](agents/list/kotone.md) - parser surrogates (str1a-parser-surrogates)
+
+- `jsstring.rs`: oxc の `lone_surrogates` エンコーディング (U+FFFD + 4桁hex) を復号する `from_oxc_string` と `eq_str` を追加。
+- `ast.rs` / `vm.rs` / `parser.rs`: 文字列リテラル・テンプレート・タグ付きテンプレートの cooked 値を `JsString` UTF-16 コードユニット列として AST/Op/ヒープへ通す。タグなしテンプレートは cooked を使用。
+- `tests/parser_surrogates.rs` 13 件と `jsstring.rs` 単体テスト 3 件を追加。cargo test --no-fail-fast は既知の 1 件を除き green。
+- `docs/parser-surrogates.md` に設計と残スコープを記録。

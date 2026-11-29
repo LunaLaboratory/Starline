@@ -11321,3 +11321,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+
+## 2026/11/30/(utc)/17/52/00 [kotone](agents/list/kotone.md)(v1) str1a progress
+
+- worktree `E:/starail/worktrees/str1a-parser-surrogates` / branch `str1a-parser-surrogates` / base `fix/function-hoisting` @ `0bc77559`。
+- oxc 0.153 が `lone_surrogates` フラグと U+FFFD+4hex 表現で孤立サロゲートを保持していることを調査で確認。自前のソース再パースは不要。
+- `jsstring::from_oxc_string` で復号し、`Expr::String` / `TemplatePart::Str` / `TaggedTemplate.cooked` と `Op::ConstString` を `JsString` 化。タグなしテンプレートは raw ではなく cooked を使用。
+- 検証: 新規 13 件を含む全テスト green (`--no-fail-fast`)。`string_regexp_edge::named_groups_and_indices_in_exec_and_match_all` は起点 0bc77559 でも失敗する既知不具合で本件の回帰ではない。
+- 低メモリ設定: CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / CARGO_TARGET_DIR を C: 一時領域へ。
+- 残スコープ: オブジェクトプロパティキーと正規表現リテラルの UTF-16 化は未対応 (`docs/parser-surrogates.md` に記載)。

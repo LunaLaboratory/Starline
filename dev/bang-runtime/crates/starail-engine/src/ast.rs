@@ -1,5 +1,7 @@
 //! Bang内部AST。oxc等の外部ASTから変換してVMが扱いやすい形に正規化する。
 
+use crate::jsstring::JsString;
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stmt {
     Expression(Expr),
@@ -256,7 +258,8 @@ pub enum Expr {
     Number(f64),
     /// BigInt リテラル (`123n`)。oxc が十進文字列に正規化した値を保持する。
     BigInt(String),
-    String(String),
+    /// JS 文字列リテラル。UTF-16 コードユニット列として保持し孤立サロゲートを落とさない。
+    String(JsString),
     /// RegExp literal `/pattern/flags`
     RegExp { pattern: String, flags: String },
     Bool(bool),
@@ -324,7 +327,7 @@ pub enum Expr {
     /// `raw` は生文字列、`substs` は `${...}` の式。
     TaggedTemplate {
         tag: Box<Expr>,
-        cooked: Vec<Option<String>>,
+        cooked: Vec<Option<JsString>>,
         raw: Vec<String>,
         substs: Vec<Expr>,
     },
@@ -496,7 +499,7 @@ pub enum ObjectProp {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TemplatePart {
-    Str(String),
+    Str(JsString),
             /// `${expr}`
     Expr(Expr),
 }

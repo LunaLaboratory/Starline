@@ -8,7 +8,7 @@ fn parse_hello_call() {
     match &ast[0] {
         Stmt::Expression(Expr::Call { callee, args }) => {
             assert!(matches!(**callee, Expr::Member { .. }));
-            assert_eq!(args, &vec![Expr::String("hello".to_string())]);
+            assert_eq!(args, &vec![Expr::String("hello".into())]);
         }
         other => panic!("unexpected: {other:?}"),
     }
