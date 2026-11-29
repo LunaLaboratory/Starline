@@ -7740,8 +7740,30 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
-    /// structuredClone の最小実装: プリミティブ / 配列 / 素のオブジェクトを
-    /// 循環参照を含めてディープコピーする。関数・Symbol 等は複製できない。
+    /// オブジェクトが直接継承する組み込みプロトタイプの登録名。
+    fn builtin_proto_name(&self, v: &Value) -> Option<String> {
+        let proto = self.heap.get_obj(v)?.get("__proto__")?;
+        self.builtin_protos.iter().find_map(|(name, p)| {
+            if matches!((p, proto), (Value::Obj(a), Value::Obj(b)) if a == b) {
+                Some(name.to_string())
+            } else {
+                None
+            }
+        })
+    }
+
+    /// structuredClone で複製可能な Error 系プロトタイプか。
+    fn is_cloneable_error_proto(name: &str) -> bool {
+        matches!(
+            name,
+            "Error" | "AggregateError" | "TypeError" | "RangeError" | "ReferenceError"
+                | "SyntaxError" | "EvalError" | "URIError"
+        )
+    }
+
+    /// structuredClone の実装: プリミティブ / 配列 / 素のオブジェクトに加えて
+    /// Error 系と RegExp を循環参照・共有参照を保ってディープコピーする。
+    /// 関数・Symbol・Proxy・その他の組み込みインスタンスは複製できない。
     fn structured_clone_value(
         &mut self,
         v: &Value,
@@ -7758,26 +7780,37 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 if self.heap.get_obj(v).and_then(|m| m.get("__gen")).is_some() {
                     return Err("generator objects could not be cloned".into());
                 }
-                // 組み込みプロトタイプを持つインスタンス (Error / RegExp 等) は
-                // 素のオブジェクトへ変換されてしまうため、複製不可として明示的に拒む。
-                let builtin_instance = self
-                    .heap
-                    .get_obj(v)
-                    .and_then(|m| m.get("__proto__").cloned())
-                    .map(|proto| {
-                        self.builtin_protos
-                            .values()
-                            .any(|p| matches!((p, &proto), (Value::Obj(a), Value::Obj(b)) if a == b))
-                    })
+                let proto_name = self.builtin_proto_name(v);
+                let is_regexp = self.reg_exp_data.contains_key(i)
+                    || proto_name.as_deref() == Some("RegExp");
+                let is_error = proto_name
+                    .as_deref()
+                    .map(Self::is_cloneable_error_proto)
                     .unwrap_or(false);
-                if builtin_instance {
+                // Error / RegExp 以外の組み込みプロトタイプを持つインスタンスは
+                // 素のオブジェクトへ変換されてしまうため、複製不可として拒む。
+                if proto_name.is_some() && !is_regexp && !is_error {
                     return Err("built-in objects could not be cloned".into());
                 }
                 let fresh = self.heap.alloc_obj(BTreeMap::new());
                 seen.insert((false, *i), fresh.clone());
-                let raw: Vec<String> = self.heap.get_obj(v).map(|m| m.keys().cloned().collect()).unwrap_or_default();
+                // 種別を保つため Error / RegExp はプロトタイプも引き継ぐ。
+                if is_regexp || is_error {
+                    if let Some(proto) =
+                        self.heap.get_obj(v).and_then(|m| m.get("__proto__").cloned())
+                    {
+                        self.set_proto_field(&fresh, proto);
+                    }
+                }
+                let raw: Vec<String> = self
+                    .heap
+                    .get_obj(v)
+                    .map(|m| m.keys().cloned().collect())
+                    .unwrap_or_default();
                 for name in raw {
-                    if name.starts_with("__") { continue; }
+                    if name.starts_with("__") {
+                        continue;
+                    }
                     let val = match self.heap.get_obj(v).and_then(|m| m.get(&name).cloned()) {
                         Some(x) => x,
                         None => continue,
@@ -7786,6 +7819,17 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     if let Value::Obj(fi) = &fresh {
                         if let Some(cell) = self.heap.cell_mut_obj(*fi) {
                             cell.insert(name, cloned);
+                        }
+                    }
+                }
+                if is_regexp {
+                    // 複製側も test / exec / source / flags が動くようにする。
+                    if let Value::Obj(fi) = &fresh {
+                        if let Some(meta) = self.reg_exp_meta.get(i).cloned() {
+                            self.reg_exp_meta.insert(*fi, meta);
+                        }
+                        if let Some(re) = self.reg_exp_data.get(i).cloned() {
+                            self.reg_exp_data.insert(*fi, re);
                         }
                     }
                 }
@@ -11694,14 +11738,71 @@ mod tests {
              var cyc = {}; cyc.self = cyc; var cl = structuredClone(cyc); console.log(cl.self === cl, cl.self === cyc); \
              var arr = [1, {y:2}]; var ca = structuredClone(arr); ca[1].y = 8; console.log(arr[1].y, ca[1].y); \
              try { structuredClone(function(){}); } catch (e) { console.log(e.name); } \
-             try { structuredClone(new TypeError('x')); } catch (e) { console.log(e.name); }",
+             var ce = structuredClone(new TypeError('x')); console.log(ce.name, ce.message, ce instanceof TypeError);",
         )
         .unwrap();
         // the clone keeps its own cycle, independent of the original
         assert_eq!(
             vm.host.lines,
-            vec!["1 2 7 99", "true false", "2 8", "DataCloneError", "DataCloneError"]
+            vec!["1 2 7 99", "true false", "2 8", "DataCloneError", "TypeError x true"]
         );
+    }
+
+    #[test]
+    fn structured_clone_error_keeps_kind_message_and_cycles() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var e = new RangeError('bad'); e.extra = {n: 1}; e.extra.self = e.extra; \
+             var c = structuredClone(e); \
+             console.log(c.name, c.message, c instanceof RangeError, c instanceof Error); \
+             c.extra.n = 9; console.log(e.extra.n, c.extra.n, c.extra.self === c.extra, c.extra.self === e.extra); \
+             console.log(c !== e, c.extra !== e.extra);",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "RangeError bad true true",
+                "1 9 true false",
+                "true true",
+            ]
+        );
+    }
+
+    #[test]
+    fn structured_clone_regexp_keeps_semantics_and_sharing() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var r = /ab+/gi; r.self = r; var o = {a: r, b: r}; var c = structuredClone(o); \
+             console.log(c.a.source, c.a.flags, c.a === c.b, c.a !== r, c.a.self === c.a); \
+             console.log(c.a.test('xxABb'), c.a.lastIndex); \
+             c.a.lastIndex = 0; console.log(r.lastIndex, c.a.lastIndex); \
+             console.log('xxabbb'.replace(c.b, 'Z'));",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "ab+ gi true true true",
+                "true 5",
+                "0 0",
+                "xxZ",
+            ]
+        );
+    }
+
+    #[test]
+    fn structured_clone_preserves_shared_references() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var shared = {v: 1}; var o = {a: shared, b: shared}; var arr = [shared, shared]; \
+             var c = structuredClone(o); var ca = structuredClone(arr); \
+             console.log(c.a === c.b, c.a === shared); \
+             console.log(ca[0] === ca[1], ca[0] === c.a); \
+             c.a.v = 7; console.log(shared.v, c.b.v);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true false", "true false", "1 7"]);
     }
 
     #[test]
