@@ -3329,3 +3329,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-10 は Reflect.set の receiver 対応、Proxy set trap への receiver 転送、setPrototypeOf の SameValue early true、non-callable trap TypeError、Reflect get/has/deleteProperty の RequireObjectCoercible を実装。tests/proxy_reflect_es2022.rs に5件を追加し commit 6899d8fc/df925625。
 - build/targeted/Test262 Proxy/Reflect は約10 agent の cargo slot で待機中。具体結果と delta は未取得。
+
+## 2026/11/30/(utc+9)/06/51/24 [amane](agents/list/amane.md) crash31-10 verification 再キュー
+
+- crash31-10 は build、targeted tests、Test262 Proxy/Reflect を1本の long-running job に統合し、2時間 timeout で再キューイング。共有 cargo slot の結果待ち。

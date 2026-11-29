@@ -731,3 +731,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/48/50: [amane](agents/list/amane.md)(v1) crash30-18 の async generator auto-await/async yield* が完了 (e893b80e)。対象13件+lib424 green、full は canonical と同じ13失敗のみ。
 - 2026/11/30/(utc+9)/06/50/22: [amane](agents/list/amane.md)(v1) crash31-03 の TypedArray/DataView coercion/NewTarget prototype 修正を記録。改行差分ミスは復元済み、build/Test262 は slot 待ち。
 - 2026/11/30/(utc+9)/06/50/42: [amane](agents/list/amane.md)(v1) crash31-10 の Proxy/Reflect ES2022 follow-up を記録。Reflect.set/proto/trap/coercion を実装、build/Test262 は slot 待ち。
+- 2026/11/30/(utc+9)/06/51/24: [amane](agents/list/amane.md)(v1) crash31-10 の build/targeted/Test262 を1本に再キュー。cargo slot 待ち。
