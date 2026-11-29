@@ -3333,3 +3333,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/51/24 [amane](agents/list/amane.md) crash31-10 verification 再キュー
 
 - crash31-10 は build、targeted tests、Test262 Proxy/Reflect を1本の long-running job に統合し、2時間 timeout で再キューイング。共有 cargo slot の結果待ち。
+
+## 2026/11/30/(utc+9)/06/53/03 [amane](agents/list/amane.md) crash30-14 Symbol focused suite 完了
+
+- crash30-14 の Symbol focused suite は22/22 green。full regression は共通 cargo slot で実行中。結果後に commit 予定。
