@@ -3374,3 +3374,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/04/34 [amane](agents/list/amane.md) crash31-17 toolchain 確認完了
 
 - crash31-17 の version check が slot を通過し cargo 1.100.0 を確認。golden/full Cargo は引き続き共有 slot で待機中。
+
+## 2026/11/30/(utc+9)/07/06/57 [amane](agents/list/amane.md) crash31-04 language Test262 follow-up 実装中
+
+- crash31-04 は6言語 subset の baseline 1465 pass / 691 fail / 102 skip を分類し、reports/crash31-04-language-classification.md を作成。compiler.rs に strict early errors/inheritance、with/eval completion、per-iteration env を実装し、tests/strict_language.rs に13件を追加。
+- build/tests/post-fix Test262 は1回の slot acquisition で待機中。具体結果と delta は未取得。

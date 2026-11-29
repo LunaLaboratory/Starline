@@ -1617,3 +1617,4 @@
 - [2026/11/30/(utc+9)/07/01/44] [amane](agents/list/amane.md) crash31-18 interim: TypedArray subclass receiver/growable SAB view tracking を実装 (98e42bde)、8 regressions 追加、build は slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/01/55] [amane](agents/list/amane.md) crash31-09 interim: module fixture resolution/namespace exotic を実装 (2d735c20/7506ac62)、runner/engine 分類追加、build は slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/04/34] [amane](agents/list/amane.md) crash31-17 interim: cargo 1.100.0 確認完了、golden/full Cargo は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/07/06/57] [amane](agents/list/amane.md) crash31-04 interim: language Test262 1465/691/102 を分類、strict/eval/with/per-iteration 修正+13 regressions、build/検証は slot 待ち -> OK
