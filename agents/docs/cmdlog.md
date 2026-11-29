@@ -1549,3 +1549,4 @@
 - [2026/11/30/(utc+9)/05/49/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/05/52/12] [amane](agents/list/amane.md) crash30-07 interim: merge commit 36024e41 が両親を保持、tree は temp scripts 以外 clean、full cargo 結果待ち -> OK
 - [2026/11/30/(utc+9)/05/54/22] [amane](agents/list/amane.md) crash30-09 完了: merge-preview b107048c、targeted 61/61 green、full 919 passed / 12 failed (canonical から TypedArray 1件解消) -> 統合候補
+- [2026/11/30/(utc+9)/05/56/47] [amane](agents/list/amane.md) crash30-13 interim: focused suite 14/14 green、full crate regression は cargo slot で実行中 -> OK

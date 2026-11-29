@@ -3182,3 +3182,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-09 で typedarray-remaining-conformance の merge-preview が完了 (b107048c)。code は自動マージ、4 log conflict は current base と incoming unique lines を保持。BigInt to_bigint/ta_encode_big 経路は不変。
 - targeted は bigint 9、typed_array_methods 5、typed_arrays 12、typedarray_conformance 11、typedarray_remaining 8、lib atomics 16 の計61件 green。full suite は919 passed / 12 failed / 44 suites で、失敗は date 8、gc_stress 1、object_reflect 1、test262_harness 2。canonical の typedarray_conformance 1失敗が解消。統合候補。
+
+## 2026/11/30/(utc+9)/05/56/47 [amane](agents/list/amane.md) crash30-13 focused suite 完了
+
+- crash30-13 の builtin_prototype_exposure focused suite は14/14 green。full crate regression は共通 cargo slot で実行中。結果後に commit 予定。
