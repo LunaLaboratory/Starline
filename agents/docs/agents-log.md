@@ -14417,3 +14417,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 全テストスイートで 5 ターゲット (date / gc_stress / object_reflect_conformance / test262_harness /
   typedarray_conformance) が失敗するが、起点 a3720572 の detached worktree でも同一失敗を確認 => 回帰なし。
 - 詳細: dev/bang-runtime/docs/bigint-conformance.md。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/05/20/00 [crash30-04](agents/list/crash30-04.md) bigint-conformance merge-preview 完了
+- worktree `E:/starail/worktrees/crash30-04-bigint` / branch `crash30/04-bigint` / 起点 `f986fe23`。identity/memory/ログは既存変更を保持して初期化。
+- `git merge --no-commit --no-ff bigint-conformance` (2コミット f3e09ca9/a93769cb) を preview。ソース (vm.rs/ast.rs/parser.rs/compiler.rs/gc.rs) は自動マージ、競合は追記専用ログ4件 (CHANGELOG/agents-log/agentslist/cmdlog) のみ。両側保持で解消。
+- vm.rs 静的検証: bigint_pow / bigint_cmp_number / BigInt builtin / BigInt match arm が各1回、Number/Number と Number 算術の腕も併存 (BigInt/Number 両腕を維持)。
+- テスト (全て flock slot 経由、target `/mnt/e/starail-target-crash30-04-bigint`): bigint 9/9、bigint_conformance 19/19、typed_array_methods 5/5、typed_arrays 12/12 green。typedarray_conformance 10/11 (join 未公開の既知1件)。全体 `cargo test --no-fail-fast -j 1`: lib 424 green、失敗13件は canonical baseline と同一 5 ターゲット (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) で回帰なし。
+- commit: 98d6a570 (identity) / 8c83bdbd (merge commit, 2親) / f4cb89a5 (CHANGELOG記録) / 71c48081 (cmdlog記録)。push なし、他 worktree 未接触。
+- 軽微ミス: cmdlog の batch1/batch2 を誤って二重追記。過去行は削除せず訂正行を追記して対応 (追記専用規約を維持)。
+- 文字化け検査: 残る C1/U+FFFD は両親 blob に同一の既知問題で未修正。merge で生じた agents-log の改行混在は CRLF へ正規化。
