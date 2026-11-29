@@ -1,0 +1,186 @@
+# Test262 Report: TypedArray
+
+- date: 2026/11/29/19:00
+- engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/built-ins/TypedArray test/built-ins/ArrayBuffer test/built-ins/DataView test/built-ins/SharedArrayBuffer test/built-ins/Atomics
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+| pass | 102 |
+| fail | 169 |
+| skip | 2456 (throws=431 harness=2013 flag=12) |
+
+## failure detail
+
+- FAIL `test/built-ins/TypedArray/of/resized-with-out-of-bounds-and-in-bounds-indices.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/TypedArray/from/iterated-array-changed-by-tonumber.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/from/from-typedarray-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/TypedArray/from/from-array-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/TypedArray/prototype/join/separator-tostring-once-after-resized.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/values/make-in-bounds-after-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/values/make-out-of-bounds-after-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/with/index-validated-against-current-length.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/subarray/result-byteOffset-from-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobigint64.js`: bang error: 捕捉されなかった例外: ReferenceError: BigInt64Array is not defined
+- FAIL `test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobiguint64.js`: bang error: 捕捉されなかった例外: ReferenceError: BigUint64Array is not defined
+- FAIL `test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/includes/index-compared-against-initial-length.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/TypedArray/prototype/fill/absent-indices-computed-from-initial-length.js`: bang error: assert.sameValue failed: 1 !== 4 ()
+- FAIL `test/built-ins/ArrayBuffer/newtarget-prototype-is-not-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/ArrayBuffer/options-non-object.js`: bang error: assert.sameValue failed: undefined !== false (null)
+- FAIL `test/built-ins/ArrayBuffer/prototype-from-newtarget.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/options-maxbytelength-undefined.js`: bang error: assert.sameValue failed: undefined !== false ()
+- FAIL `test/built-ins/ArrayBuffer/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/ArrayBuffer/toindex-length.js`: bang error: 捕捉されなかった例外: RangeError: Invalid ArrayBuffer length
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-same-size-zero-explicit.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-shrink-zero-explicit.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-same-size.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-shrink-zero-implicit.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-same-size-zero-implicit.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-grow.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/resize-shrink.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/ArrayBuffer/prototype/resizable/return-resizable.js`: bang error: assert.sameValue failed: undefined !== false ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/start-exceeds-end.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/negative-end.js`: bang error: assert.sameValue failed: 2 !== 0 (slice(2, -10))
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-returns-larger-arraybuffer.js`: bang error: assert.sameValue failed: 8 !== 10 ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/start-exceeds-length.js`: bang error: assert.sameValue failed: 1 !== 0 (slice(0x100000000, 7))
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/number-conversion.js`: bang error: assert.sameValue failed:  !== start-end ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/maxByteLength/return-maxbytelength-non-resizable.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/maxByteLength/return-maxbytelength-resizable.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/DataView/custom-proto-if-not-object-fallbacks-to-default-prototype.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/DataView/toindex-byteoffset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/custom-proto-if-object-is-used-sab.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-valid-by-offset.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/defined-byteoffset.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/defined-byteoffset-undefined-bytelength-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/defined-bytelength-and-byteoffset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/custom-proto-if-not-object-fallbacks-to-default-prototype-sab.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/custom-proto-if-object-is-used.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/proto-from-ctor-realm-sab.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/DataView/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: Invalid byteOffset
+- FAIL `test/built-ins/DataView/return-instance-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/constructor.js`: bang error: assert.sameValue failed: object !== function (`typeof DataView` is `'function'`)
+- FAIL `test/built-ins/DataView/defined-bytelength-and-byteoffset.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/DataView/defined-byteoffset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-invalid-by-offset.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/return-values-custom-offset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/return-value-clean-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/return-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset-wrapped-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/buffer/return-buffer-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/return-values-custom-offset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/return-value-clean-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/return-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset-wrapped-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/set-values-little-endian-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setUint16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setUint8/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setUint32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setFloat32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/prototype/byteOffset/return-byteoffset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/setFloat16/no-value-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/set-values-little-endian-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getUint16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt32/toindex-byteoffset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-values-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getInt32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt32/to-boolean-littleendian-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-value-clean-arraybuffer-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-values-custom-offset-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/getUint32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getFloat32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getFloat64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setInt32/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setFloat64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getUint8/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/byteLength/return-bytelength-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-fixed.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/prototype/getInt8/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setInt16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setInt8/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-values-custom-offset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-value-clean-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-infinity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-nan.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/minus-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/return-instance.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/buffer-reference-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/DataView/toindex-bytelength.js`: bang error: 捕捉されなかった例外: RangeError: Invalid byteLength
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-valid-by-length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/defined-byteoffset-undefined-bytelength.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-invalid-by-length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/DataView/toindex-bytelength-sab.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/SharedArrayBuffer/newtarget-prototype-is-not-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/SharedArrayBuffer/options-non-object.js`: bang error: assert.sameValue failed: undefined !== false (null)
+- FAIL `test/built-ins/SharedArrayBuffer/prototype-from-newtarget.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/SharedArrayBuffer/options-maxbytelength-undefined.js`: bang error: assert.sameValue failed: undefined !== false ()
+- FAIL `test/built-ins/SharedArrayBuffer/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/SharedArrayBuffer/toindex-length.js`: bang error: 捕捉されなかった例外: RangeError: Invalid SharedArrayBuffer length
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species.js`: bang error: assert.sameValue failed: [object SharedArrayBuffer] !== undefined ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/end-default-if-undefined.js`: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-returns-larger-arraybuffer.js`: bang error: assert.sameValue failed: 8 !== 10 ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/number-conversion.js`: bang error: assert.sameValue failed:  !== start-end ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/grow-smaller-size.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/grow-same-size.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/grow-larger-size.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/extensible.js`: bang error: assert failed: 
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/maxByteLength/return-maxbytelength-growable.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/maxByteLength/return-maxbytelength-non-growable.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/growable/return-growable.js`: bang error: assert.sameValue failed: undefined !== false ()
+- FAIL `test/built-ins/SharedArrayBuffer/init-zero.js`: bang error: 捕捉されなかった例外: TypeError: DataView requires an ArrayBuffer
+- FAIL `test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-returns-0.js`: bang error: 捕捉されなかった例外: ReferenceError: BigInt64Array is not defined
+- FAIL `test/built-ins/Atomics/notify/count-boundary-cases.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Atomics/notify/non-shared-bufferdata-returns-0.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Atomics/isLockFree/corner-cases.js`: bang error: assert.sameValue failed: true !== false (Atomics.isLockFree(1) returns Atomics.isLockFree({valueOf: () => 1}))
+- FAIL `test/built-ins/Atomics/exchange/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/waitAsync/null-for-timeout.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Atomics.waitAsync` is "function")
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/null-for-timeout.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Atomics.waitAsync` is "function")
+- FAIL `test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-timed-out.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Atomics.waitAsync` is "function")
+- FAIL `test/built-ins/Atomics/waitAsync/is-function.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Atomics.waitAsync` is "function")
+- FAIL `test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-not-equal.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Atomics.waitAsync` is "function")
+- FAIL `test/built-ins/Atomics/store/expected-return-value-negative-zero.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/store/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/wait/null-for-timeout.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/wait/false-for-timeout.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/wait/bigint/false-for-timeout.js`: bang error: 捕捉されなかった例外: ReferenceError: BigInt64Array is not defined
+- FAIL `test/built-ins/Atomics/wait/bigint/negative-timeout.js`: bang error: 捕捉されなかった例外: ReferenceError: BigInt64Array is not defined
+- FAIL `test/built-ins/Atomics/wait/negative-timeout.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/wait/true-for-timeout.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/wait/object-for-timeout.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/xor/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/compareExchange/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/pause/returns-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Atomics/sub/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/add/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/or/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/load/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
+- FAIL `test/built-ins/Atomics/and/expected-return-value.js`: bang error: 捕捉されなかった例外: RangeError: Invalid length
