@@ -1255,3 +1255,4 @@
 | 2026/11/30/(utc+9)/03/20/00 | mizuho | write dev/bang-runtime/docs/strict-eval-with.md; UTF-8 encoding check on changed files | ok |
 | 2026/11/30/(utc+9)/03/25/00 | mizuho | git add (12 files, own area only) + git commit -> 78855384 | ok |
 - [2026/11/30/(utc+9)/04/21/44] [shizuru](agents/list/shizuru.md) identity 訂正: mizuho -> shizuru。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
