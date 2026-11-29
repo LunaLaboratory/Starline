@@ -3241,3 +3241,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 親側 post-fix full Cargo は library をコンパイル後、tests/vm_property_split.rs:29 の lines.borrow().clone() が E0597 で失敗。一時借用の drop 順を解消するため、結果を local binding に代入して返す必要がある。
 - stored_flags の E0624 は解消済み。元 crash30-21 subagent に test helper 修正と再検証を指示する。
+
+## 2026/11/30/(utc+9)/06/18/07 [amane](agents/list/amane.md) crash30-08 manifest パス修正
+
+- crash30-08 の初回 test script は workspace root を dev/bang-runtime と誤認し、4 queued runs が test 未実行で終了。manifest は dev/bang-runtime/crates/starail-engine/Cargo.toml。誤りを報告・commit c9941654 し、--manifest-path 指定の corrected run を共通 cargo slot で待機中。

@@ -713,3 +713,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/10/44: [amane](agents/list/amane.md)(v1) crash30-03 の targeted verification を記録 (Proxy 14/14、descriptor 24/24、Object 36/37、既存1失敗)。full suite 実行中。
 - 2026/11/30/(utc+9)/06/14/01: [amane](agents/list/amane.md)(v1) crash30-03 の Proxy merge-preview が完了 (eb11825f)。targeted Proxy/descriptor green、full 917 passed / 13 failed (canonical と同じ13失敗)。
 - 2026/11/30/(utc+9)/06/14/29: [amane](agents/list/amane.md)(v1) crash30-21 の stored_flags E0624 は解消し、library はコンパイルOK。新規 test helper の E0597 を元 subagent に修正戻し。
+- 2026/11/30/(utc+9)/06/18/07: [amane](agents/list/amane.md)(v1) crash30-08 の Cargo manifest パス誤りを記録。--manifest-path 指定で再実行待ち。

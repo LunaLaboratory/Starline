@@ -1564,3 +1564,4 @@
 - [2026/11/30/(utc+9)/06/10/44] [amane](agents/list/amane.md) crash30-03 interim: targeted Proxy 14/14・descriptor 24/24・Object 36/37 (1件は既存証明済み)、full suite は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/06/14/01] [amane](agents/list/amane.md) crash30-03 完了: Proxy merge-preview eb11825f、targeted Proxy 14/14・descriptor 24/24・Object 36/37 (既存1)、full 917 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/14/29] [amane](agents/list/amane.md) crash30-21 post-fix: library OK、vm_property_split test が E0597 (lines borrow temporary) -> 元 subagent に修正/再検証を指示予定
+- [2026/11/30/(utc+9)/06/18/07] [amane](agents/list/amane.md) crash30-08 interim: Cargo manifest パス誤りを修正 (c9941654)、--manifest-path 指定で再実行待ち -> OK
