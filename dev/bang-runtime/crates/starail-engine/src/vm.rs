@@ -11962,7 +11962,26 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     }
                     Some(v @ Value::Builtin(_)) | Some(v @ Value::Method(_, _)) => {
                         let nt = new_target.unwrap_or_else(|| callee.clone());
+                        // TypedArray ファミリの ctor は OrdinaryCreateFromConstructor
+                        // 相当で、NewTarget.prototype が object/null ならそれを、
+                        // そうでなければ既定 intrinsic を [[Prototype]] にする。
+                        // `do_call` が v を消費するため、先に既定名だけ取り出しておく。
+                        let ta_default = if let Value::Builtin(bi) = &v {
+                            Self::ta_ctor_default_proto(bi)
+                        } else {
+                            None
+                        };
                         self.do_call(v, args)?;
+                        if let Some(default) = ta_default {
+                            let proto = self.new_target_prototype(&nt, default);
+                            if let Some(Value::Obj(oi)) = self.stack.last() {
+                                let oi = *oi;
+                                if let Some(c) = self.heap.cell_mut_obj(oi) {
+                                    c.insert("__proto__".to_string(), proto);
+                                }
+                            }
+                            return Ok(());
+                        }
                         // `new` の結果は生成オブジェクト (返り値がオブジェクトならそれ)。
                         // 組込みが作ったオブジェクトの prototype は newTarget のものにする
                         // (`class X extends Error {}` の instanceof を成立させる)。
@@ -12935,6 +12954,32 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
         }
         this_obj
+    }
+
+    /// TypedArray ファミリのビルトイン ctor が NewTarget から [[Prototype]] を
+    /// 決めるときの既定 intrinsic 名。
+    fn ta_ctor_default_proto(b: &Builtin) -> Option<&'static str> {
+        Some(match b {
+            Builtin::ArrayBufferCtor => "ArrayBuffer",
+            Builtin::SharedArrayBufferCtor => "SharedArrayBuffer",
+            Builtin::DataViewCtor => "DataView",
+            Builtin::TypedArrayCtor(code) => TaKind::from_code(*code)?.ctor_name(),
+            _ => return None,
+        })
+    }
+
+    /// GetPrototypeFromConstructor: NewTarget.prototype が object/null なら
+    /// それを使い、それ以外なら realm の既定プロトタイプへフォールバックする。
+    fn new_target_prototype(&mut self, new_target: &Value, default_proto: &str) -> Value {
+        if Self::is_object_value(new_target) {
+            match self.get_member(new_target, &Value::StrHost("prototype".to_string())) {
+                Ok(proto) if matches!(proto, Value::Null) || Self::is_object_value(&proto) => {
+                    return proto
+                }
+                _ => {}
+            }
+        }
+        self.builtin_protos.get(default_proto).cloned().unwrap_or(Value::Undefined)
     }
 
     /// instance fields を this に定義する (InitializeInstanceElements 相当)。
@@ -20863,12 +20908,17 @@ impl<H: Host> Vm<H> {
     }
 
     /// ToIndex 相当。不正なら RangeError を投げて None。
+    /// ToIntegerOrInfinity (NaN -> +0, 小数は 0 方向へ切り捨て) を行ってから
+    /// 負値 / 実装上限を検査する。小数をそのまま拒否すると DataView の
+    /// byteOffset / byteLength や ArrayBuffer length の ToIndex 変換が
+    /// 仕様 (0.9 -> 0, -0.9 -> 0) と乖離するため。
     fn ta_index(&mut self, n: f64, what: &str) -> Result<Option<usize>, String> {
-        if !n.is_finite() || n < 0.0 || n.fract() != 0.0 || n > Self::TA_MAX_BYTES as f64 {
+        let integer = if n.is_nan() { 0.0 } else { n.trunc() };
+        if integer < 0.0 || integer.is_infinite() || integer > Self::TA_MAX_BYTES as f64 {
             self.throw_error("RangeError", &format!("Invalid {what}"))?;
             return Ok(None);
         }
-        Ok(Some(n as usize))
+        Ok(Some(integer as usize))
     }
 
     /// start/end 引数の丸め (負は末尾から、範囲外はクランプ)。
@@ -22411,15 +22461,15 @@ impl<H: Host> Vm<H> {
                     code % 8
                 };
                 let kind = TaKind::from_code(kind_code).expect("valid DataView method code");
+                // GetViewValue / SetViewValue の requestIndex は ToIndex で
+                // 変換する (0.9 -> 0, -0.9 -> 0, 負の整数 -> RangeError)。
                 let off_num = match args.first() {
                     Some(v) => self.to_number(v)?,
                     None => 0.0,
                 };
-                if !off_num.is_finite() || off_num.fract() != 0.0 || off_num < 0.0 {
-                    self.throw_error("RangeError", "DataView offset out of bounds")?;
+                let Some(offset) = self.ta_index(off_num, "DataView offset")? else {
                     return Ok(Some(Value::Undefined));
-                }
-                let offset = off_num as usize;
+                };
                 if offset
                     .checked_add(kind.size())
                     .is_none_or(|end| end > meta.length)

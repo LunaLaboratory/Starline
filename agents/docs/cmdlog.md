@@ -1508,3 +1508,18 @@
 - [2026/11/30/(utc+9)/05/26/00] [crash30-09](agents/list/crash30-09.md) slot targeted run cargo test -j 1 --lib atomics (unique target) -> OK: 16/16 atomics unit tests incl. atomics_bigint64_and_biguint64_operations, atomics_with_registered_typed_array_view, typed_arrays_backed_by_sab_and_atomics
 - [2026/11/30/(utc+9)/05/40/00] [crash30-09](agents/list/crash30-09.md) slot full run: cargo test -j 1 --no-fail-fast (unique target) -> CARGO_EXIT=101: 40 suites ok / 4 suites failed, 919 passed / 12 failed (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2) - exactly the documented pre-existing base failures; all typedarray/BigInt/atomics suites green
 - [2026/11/30/(utc+9)/05/41/00] [crash30-09](agents/list/crash30-09.md) wsl grep FAILED + python summary over /tmp/crash30-09-full.log; updated crash30-09-merge-preview.md with final results -> ok
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-03](agents/list/crash31-03.md)
+
+- [2026/11/30/(utc+9)/06/39/33] git status/branch at worktree crash31-03-typedarray-t262 -> branch crash31/03-typedarray-t262 @ 8d68420f, clean
+- [2026/11/30/(utc+9)/06/39/33] inspect plan docs / reports / cargo slot script -> scope TypedArray ES2022 residual, target unique
+- [2026/11/30/(utc+9)/06/39/33] create agents/list/crash31-03.md + agentslist.md registration -> OK
+
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) read vm.rs TypedArray/ArrayBuffer/DataView sections (install, helpers, ctors, methods) + failing Test262 files -> identified ToIndex truncation + NewTarget proto bugs
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) edit vm.rs: ta_index ToIntegerOrInfinity truncation; DataViewMethod requestIndex via ta_index; ta_ctor_default_proto + new_target_prototype + do_new_with patch -> OK
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) add tests/typedarray_es2022_residual.rs (6 regressions) + reports/crash31-03-typedarray-t262.md -> OK
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) queued build via crash30_cargo_slot.sh (target crash31-03), log /tmp/crash31-03-build.log -> still waiting on flock (20+ agents queued)
+
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) build via slot target crash31-03 -> COMPILE FAIL E0382 (borrow of moved value v at vm.rs:11969); root cause: do_call consumes v
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) fix: capture ta_ctor_default_proto(bi) before do_call, then use Copy Option<&str> after call -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) queued combined verify via slot (build + 5 typedarray suites + Test262 category, report reports/crash31-03/test262-typedarray.md) -> pending

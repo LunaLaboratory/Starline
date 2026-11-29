@@ -2983,3 +2983,15 @@ c-list :lang=ja = 81件 /
 - Targeted: bigint 9/9, typed_array_methods 5/5, typed_arrays 12/12, typedarray_conformance 11/11, typedarray_remaining 8/8, --lib atomics 16/16 (all green).
 - Full cargo: 40 suites ok / 4 failed, 919 passed / 12 failed; failures are the 4 documented pre-existing suites (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2). No typedarray/BigInt/atomics regression.
 - Commits: ae74ac70 (identity), b107048c (merge preview), 8c452a51 (targeted results), 00b80297 (report). No push.
+
+## 2026/11/30/(utc+9)/06/52/00 [crash31-03](agents/list/crash31-03.md) analysis + fix pass 1
+
+- Classified inherited Test262 failures: majority are ES2024 (`resizable-arraybuffer`, `transferable-arraybuffer`) / Float16 / runner-harness gaps, excluded from ES2022 gate.
+- Fixed ToIndex truncation for ArrayBuffer length, DataView byteOffset/byteLength and get/set byteOffset.
+- Fixed NewTarget prototype selection for ArrayBuffer/SharedArrayBuffer/DataView/TypedArray builtin constructors (GetPrototypeFromConstructor).
+- Added `tests/typedarray_es2022_residual.rs` (6 regressions) and report doc. Build/test verification queued behind flock contention.
+
+## 2026/11/30/(utc+9)/07/05/00 [crash31-03](agents/list/crash31-03.md) build fix
+
+- First slot build failed E0382 (borrow after move) in the new `do_new_with` NewTarget patch; fixed by capturing the default proto name before `do_call` consumes the builtin value.
+- Combined verification re-queued via slot: build + 5 TypedArray suites + Test262 category with a fresh report under `reports/crash31-03/`.

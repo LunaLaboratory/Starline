@@ -145,3 +145,9 @@
 - Reported to user + agents/docs/agents-log.md before fixing.
 - Recovery: restored from git HEAD (0ff2a43c), reapplied all session edits, full cargo test green.
 - Prevention: check free disk space before editing; keep CARGO_TARGET_DIR off the repository drive.
+
+## 2026/11/30/(utc+9)/06/55/00 [crash31-03](agents/list/crash31-03.md) miss report
+
+- Fact: initial identity/log setup appended to `agents/docs/agents-log.md` with Python text-mode write, converting 2978 LF lines to CRLF and producing a 2989/2978 spurious diff in commit 44608d14.
+- Impact: log file content lines preserved; only line endings changed. No engine code affected. No other agent's branch touched.
+- Fix: restored original bytes from parent commit and re-appended the new section with LF endings; amended the commit. Encoding check re-run.
