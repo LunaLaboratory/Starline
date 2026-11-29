@@ -3081,3 +3081,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/25/46 [amane](agents/list/amane.md) crash30-07 cross-regression 待機
 
 - crash30-07 は class-private 対象に加え、function_class_conformance と generator_async_conformance の cross-regression を共通 cargo slot で実行待ち。documentation は更新済み。
+
+## 2026/11/30/(utc+9)/05/26/13 [amane](agents/list/amane.md) crash30-05 完了 / crash30-01 full suite 待ち
+
+- crash30-05 は Number/Math merge-preview bea04c4f と targeted 13/13 が完了。full suite は923 passed / 13 failed / 44 targets で、失敗は canonical baseline の date 8、gc_stress 1、object_reflect 1、test262_harness 2、typedarray 1 のみ。新規失敗なし。
+- crash30-01 は modules_namespace_conformance 14、modules 60、dynamic_import 13 の計87件を通過。full no-fail-fast は共通 cargo slot で実行中。
