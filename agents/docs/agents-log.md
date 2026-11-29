@@ -2979,3 +2979,13 @@ c-list :lang=ja = 81件 /
 - 新規回帰テスト `tests/array_conformance_remaining.rs` 8 tests すべて green。既存 `array_conformance` 9 tests も green。
 - 全 suite の既存失敗 5 目標は起点 a3720572 と同一 (date / gc-stress / object-reflect / test262-harness / typedarray-conformance)。新規回帰なし。
 - Iterator helpers は他ブランチ所有のため未変更。push なし。
+
+## 2026/11/30/(utc+9)/05/46/49 [crash30-06](agents/list/crash30-06.md) 完了報告
+
+- 担当: `crash30/06-array-remaining` @ base `f986fe23`、worktree `E:/starail/worktrees/crash30-06-array-remaining`。
+- `array-conformance-remaining` (`001aba79` / kozue) を merge-preview。`vm.rs` の `ArraySpeciesCreate` に2箇所 conflict。両側とも真正 `Symbol.species` 読出し + 文字列キー fallback は同等のため統合し、HEAD に欠けていた ES2022 constructor guard (`|| !is_constructor_value(species)`) を保持して手動解消。
+- append-only ログ4本 (CHANGELOG / agents-log / agentslist / cmdlog) は HEAD 側の全履歴を保持し、kozue 側の固有行のみ追記。マージで混入した CRLF を LF へ正規化し巨大差分を回避。
+- commit: `d13e934c` (identity)、`b2dd5c0e` (CHANGELOG)、`5860f00d` (merge + 競合解消)、`af25b5fe` (test log)、最終検証ログ commit。push なし。
+- 検証 (全 command は crash30 cargo flock slot + 固有 target `/mnt/e/starail-target-crash30-06-array-remaining` 経由): `--test array_conformance_remaining` 8/8 pass (species + constructor guard test 含む)、`--test array_conformance` 9/9 pass、unit 424/424 pass。
+- full `cargo test -j 1 --no-fail-fast`: 5 targets / 13 failed (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1) = canonical baseline 13 件と完全一致。新規回帰なし。
+- blocker: build slot は30並列 agent で激しく競合し、各 cargo は flock 待ちに約10分超。推奨統合順の step 6 として親が serial 統合可能。

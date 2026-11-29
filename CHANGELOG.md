@@ -656,3 +656,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 検証: array_conformance 9/9 + array_conformance_remaining 8/8。全 suite の既存 5 目標失敗は起点と同一。
 - commit hash は `git log` の最新エントリを参照 (通常どおり追記専用)。
 - 2026/11/30/(utc+9)/05/13/16: [crash30-06(v1)] merge-preview array-conformance-remaining: resolved vm.rs species conflict (genuine Symbol.species + string-key fallback + constructor guard preserved) and append-only log conflicts (full HEAD history + kozue unique sections, LF restored)
+- 2026/11/30/(utc+9)/05/26/52: [crash30-06(v1)] array_conformance_remaining targeted test 8/8 pass via crash30 build slot; species + constructor guard resolution verified (commit af25b5fe)
+- 2026/11/30/(utc+9)/05/46/32: [crash30-06(v1)] verification via crash30 build slot: array_conformance 9/9 + array_conformance_remaining 8/8 pass; full cargo --no-fail-fast 13 failures exactly matching canonical baseline (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1), no new regressions
