@@ -9036,6 +9036,7 @@ Builtin::ObjectValues => {
     /// コールバックが呼び出し可能か。
     fn is_callable(v: &Value) -> bool {
         matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _))
+    }
 
     /// Map コンストラクタ: 引数の iterable を [key, value] 列として読み込む。
     fn construct_map(&mut self, source: &Value) -> Result<Value, String> {
