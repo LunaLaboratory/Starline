@@ -1,0 +1,124 @@
+# Test262 Report: Modules
+
+- date: 2026/11/29/18:52
+- engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/language/module-code
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+| pass | 50 |
+| fail | 107 |
+| skip | 598 (throws=35 harness=27 flag=536) |
+
+## failure detail
+
+- FAIL `test/language/module-code/eval-gtbndng-indirect-update-as_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-resolve-err-syntax-1_FIXTURE.js`: 
+- FAIL `test/language/module-code/instn-star-props-circular-b_FIXTURE.js`: bang error: Module not found: ./instn-star-props-circular-a_FIXTURE.js
+- FAIL `test/language/module-code/instn-named-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-named-star-cycle-2_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-err-not-found-faulty_FIXTURE.js`: bang error: Module not found: ./instn-star-err-not-found-empty_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-props-dflt-keep-indirect-reexport_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-keep-indirect-def_FIXTURE.js
+- FAIL `test/language/module-code/instn-iee-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-iee-star-cycle-2_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-as-named_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-star-as-named-end_FIXTURE.js
+- FAIL `test/language/module-code/source-phase-import/ensure-linking-error_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
+- FAIL `test/language/module-code/source-phase-import/reexport-source-binding_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL `test/language/module-code/source-phase-import/import-source-binding-name_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
+- FAIL `test/language/module-code/source-phase-import/import-source-binding-name-2_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
+- FAIL `test/language/module-code/source-phase-import/import-source-newlines_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
+- FAIL `test/language/module-code/eval-rqstd-order-6_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/import-attributes/ensure-linking-error_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
+- FAIL `test/language/module-code/eval-gtbndng-indirect-update_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-export-star-as-from-1_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding_import-and-export_FIXTURE.js`: bang error: Module not found: ./import-and-export-propagates-binding_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding_export-from_FIXTURE.js`: bang error: Module not found: ./import-and-export-propagates-binding_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/error-export-from-named_FIXTURE.js`: bang error: Module not found: ./error-export-from-named-1_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-2_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-star-as-and-export-2_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-1_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-star-as-and-export-1_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-export-star-as-from-2_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/omitted-from-namespace_FIXTURE.js`: bang error: Module not found: ./omitted-from-namespace-1_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/error-import-named_FIXTURE.js`: bang error: Module not found: ./error-import-named-1_FIXTURE.js
+- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-reexport_FIXTURE.js`: bang error: Module not found: ./namespace-import-source-and-export-1_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/rejection-order_b_FIXTURE.js`: bang error: Module not found: ./rejection-order_b-sentinel_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/dfs-invariant-direct-1_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-async_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/module-code/top-level-await/fulfillment-order_a_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_a-sentinel_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-a_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/dfs-invariant-direct-2_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-async_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/module-graphs-parent-tla_FIXTURE.js`: bang error: Module not found: ./tla_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_cycle-root_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/fulfillment-order_a-sentinel_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/rejection-order_a-sentinel_FIXTURE.js`: bang error: Module not found: ./rejection-order_setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-root_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/fulfillment-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_import-cycle-leaf_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-e_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/rejection-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/module-code/top-level-await/rejection-order_a_FIXTURE.js`: bang error: Module not found: ./rejection-order_a-sentinel_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/fulfillment-order_b_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_b-sentinel_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/rejection-order_b-sentinel_FIXTURE.js`: bang error: Module not found: ./rejection-order_setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/new-await-script-code.js`: bang error: Cannot use `await` as an identifier in an async context
+- FAIL `test/language/module-code/top-level-await/module-graphs-grandparent-tla_FIXTURE.js`: bang error: Module not found: ./module-graphs-parent-tla_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-b_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/fulfillment-order_b-sentinel_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_setup_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/dfs-invariant-indirect_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-direct-1_FIXTURE.js
+- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-d_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
+- FAIL `test/language/module-code/instn-iee-bndng-gen_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-gen.js
+- FAIL `test/language/module-code/eval-rqstd-order-9_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-dflt-skip-named_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-dflt-skip-named-end_FIXTURE.js
+- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-props-nrml-2_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-props-nrml-3_FIXTURE.js
+- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-props-nrml-1_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-props-nrml-2_FIXTURE.js
+- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-dflt-skip-prod_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-dflt-skip-prod-end_FIXTURE.js
+- FAIL `test/language/module-code/namespace/internals/own-property-keys-binding-types_FIXTURE.js`: bang error: Module not found: ./own-property-keys-binding-types.js
+- FAIL `test/language/module-code/eval-rqstd-abrupt-err-type_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError
+- FAIL `test/language/module-code/instn-iee-err-circular_FIXTURE.js`: bang error: Module not found: ./instn-iee-err-circular.js
+- FAIL `test/language/module-code/instn-star-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-cycle.js
+- FAIL `test/language/module-code/eval-rqstd-order-1_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-star-iee-single-cycle-same-name-b_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-single-cycle-same-name-a_FIXTURE.js
+- FAIL `test/language/module-code/instn-resolve-order-src-reference_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL `test/language/module-code/instn-iee-bndng-cls_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-cls.js
+- FAIL `test/language/module-code/instn-named-err-dflt-thru-star-int_FIXTURE.js`: bang error: Module not found: ./instn-named-err-dflt-thru-star-dflt_FIXTURE.js
+- FAIL `test/language/module-code/instn-named-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-named-star-cycle-indirect-x_FIXTURE.js
+- FAIL `test/language/module-code/eval-rqstd-order-4_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-a_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-b_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-star-star-cycle-2_FIXTURE.js
+- FAIL `test/language/module-code/instn-iee-bndng-var_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-var.js
+- FAIL `test/language/module-code/instn-star-props-circular-a_FIXTURE.js`: bang error: Module not found: ./instn-star-props-circular-b_FIXTURE.js
+- FAIL `test/language/module-code/instn-iee-bndng-const_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-const.js
+- FAIL `test/language/module-code/eval-rqstd-order-7_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/eval-rqstd-order-8_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-iee-bndng-let_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-let.js
+- FAIL `test/language/module-code/instn-star-props-nrml-star_FIXTURE.js`: bang error: Module not found: ./instn-star-props-nrml-indirect_FIXTURE.js
+- FAIL `test/language/module-code/verify-dfs-a_FIXTURE.js`: bang error: Module not found: ./verify-dfs.js
+- FAIL `test/language/module-code/instn-iee-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-iee-star-cycle-indirect-x_FIXTURE.js
+- FAIL `test/language/module-code/instn-resolve-order-depth-reference_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL `test/language/module-code/eval-rqstd-order-3_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/verify-dfs-b_FIXTURE.js`: bang error: Module not found: ./verify-dfs.js
+- FAIL `test/language/module-code/instn-resolve-order-src-syntax_FIXTURE.js`: 
+- FAIL `test/language/module-code/instn-same-global-set_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-resolve-order-depth-syntax_FIXTURE.js`: 
+- FAIL `test/language/module-code/instn-iee-err-dflt-thru-star-int_FIXTURE.js`: bang error: Module not found: ./instn-iee-err-dflt-thru-star-dflt_FIXTURE.js
+- FAIL `test/language/module-code/eval-rqstd-abrupt-err-uri_FIXTURE.js`: bang error: 捕捉されなかった例外: Error
+- FAIL `test/language/module-code/instn-iee-bndng-fun_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-fun.js
+- FAIL `test/language/module-code/instn-star-iee-single-cycle-same-name-a_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-single-cycle-same-name-b_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-star-star-cycle-indirect-x_FIXTURE.js
+- FAIL `test/language/module-code/instn-resolve-order-depth-child_FIXTURE.js`: bang error: Module not found: ./instn-resolve-order-depth-reference_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-as-prod_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-star-as-prod-end_FIXTURE.js
+- FAIL `test/language/module-code/instn-named-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-named-iee-cycle.js
+- FAIL `test/language/module-code/instn-resolve-err-syntax-2_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-prod_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-prod_FIXTURE.js
+- FAIL `test/language/module-code/instn-iee-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-iee-iee-cycle.js
+- FAIL `test/language/module-code/eval-rqstd-order-5_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/eval-rqstd-order-2_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-b_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-a_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-props-nrml-1_FIXTURE.js`: bang error: Module not found: ./instn-star-props-nrml-indirect_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-d_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-a_FIXTURE.js
+- FAIL `test/language/module-code/instn-star-equality-other_FIXTURE.js`: bang error: Module not found: ./instn-star-equality.js
+- FAIL `test/language/module-code/instn-resolve-empty-export_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-named_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-named_FIXTURE.js
+- FAIL `test/language/module-code/eval-rqstd-once_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/language/module-code/instn-resolve-empty-import_FIXTURE.js`: bang error: Cannot assign to this expression

@@ -1,0 +1,204 @@
+# Test262 Report: RegExp
+
+- date: 2026/11/29/18:57
+- engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/built-ins/RegExp
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T2.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T3.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T17.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T18.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T26.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T2.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T3.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T30.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T3.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T6.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T14.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T11.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T7.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T11.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T3.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T4.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T4.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T9.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T29.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T9.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.5_A2_T2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T13.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T2.js`: bang error: assert.sameValue failed: undefined !== 7 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T7.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.10_A2.1_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T2.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T19.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T4.js`: bang error: assert.sameValue failed: undefined !== 6 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T15.js`: bang error: assert.sameValue failed: undefined !== 5 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T11.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/from-regexp-like-short-circuit.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T12.js`: bang error: assert.sameValue failed: undefined !== 7 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T16.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T13.js`: bang error: assert.sameValue failed: undefined !== 7 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/dotall/without-dotall-unicode.js`: bang error: assert failed: 
+- FAIL `test/built-ins/RegExp/dotall/without-dotall.js`: bang error: assert failed: Supplementary plane matched by a single .
+- FAIL `test/built-ins/RegExp/dotall/with-dotall.js`: bang error: assert failed: Supplementary plane not matched by a single .
+- FAIL `test/built-ins/RegExp/dotall/with-dotall-unicode.js`: bang error: assert failed: 
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag '['
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T7.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A5_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T7.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T2.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T1.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A2_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T31.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A5_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T9.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T7.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T9.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T2.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A7_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T1.js`: bang error: assert.sameValue failed: undefined !== 4 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T4.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T3.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T11.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T2.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T5.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T9.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag '['
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T6.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/call_with_non_regexp_same_constructor.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (RegExp returns its input argument)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T21.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T5.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T15.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T15.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T12.js`: bang error: assert.sameValue failed: undefined !== 4 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T20.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A3_T2.js`: bang error: assert.sameValue failed:  !== [a-c]* (The value of __instance.source is expected to be "[a-c]*")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T3.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/escape/escaped-control-characters.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/not-escaped.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-utf16encodecodepoint.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-syntax-characters-simple.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-otherpunctuators.js`: bang error: プロパティアクセス不可: Number(44.0)
+- FAIL `test/built-ins/RegExp/escape/is-function.js`: bang error: assert.sameValue failed: undefined !== function (RegExp.escape is a function)
+- FAIL `test/built-ins/RegExp/escape/escaped-lineterminator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/cross-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/RegExp/escape/not-escaped-underscore.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-solidus-character-mixed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-whitespace.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-surrogates.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/initial-char-escape.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-syntax-characters-mixed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-solidus-character-simple.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T14.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T14.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T13.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T11.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T32.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T7.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T3.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T7.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T5.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T8.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T17.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T10.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T9.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __instance.indicator is expected to be 1)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T28.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-w.js`: bang error: assert failed: \w should match ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/remove-ignoreCase-affects-backreferences.js`: bang error: assert failed: a matches a, so \1 should not match A (preserves case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/nesting-remove-dotAll-within-add-dotAll.js`: bang error: assert failed: Supplementary plane not matched by a single .
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-p.js`: bang error: assert failed: \P{Lu} should match A (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-backreferences.js`: bang error: assert failed: a matches a, so \1 should match A (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/changing-multiline-flag-does-not-affect-multiline-modifier.js`: bang error: assert failed: $ still should not match newline in modified group
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-b.js`: bang error: assert failed: \b should match after ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-p.js`: bang error: assert failed: \p{Lu} should match a (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/changing-dotAll-flag-does-not-affect-dotAll-modifier.js`: bang error: assert failed: Supplementary plane still not matched by a single .
+- FAIL `test/built-ins/RegExp/regexp-modifiers/changing-ignoreCase-flag-does-not-affect-ignoreCase-modifier.js`: bang error: assert failed: still should preserve case in modified group
+- FAIL `test/built-ins/RegExp/regexp-modifiers/nesting-add-dotAll-within-remove-dotAll.js`: bang error: assert failed: Supplementary plane not matched by a single .
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-b.js`: bang error: assert failed: \B should match between Z and ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/remove-dotAll.js`: bang error: assert failed: Supplementary plane not matched by a single .
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-w.js`: bang error: assert failed: \W should not match ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-dotAll.js`: bang error: assert failed: Supplementary plane not matched by a single .
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T5.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T3.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T27.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T1.js`: bang error: assert.sameValue failed: undefined !== 4 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T3.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T5.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A5_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T3.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T2.js`: bang error: assert.sameValue failed: undefined !== 4 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T12.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T13.js`: bang error: assert.sameValue failed: undefined !== 3 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/character-class-escape-non-whitespace.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A6_T1.js`: bang error: assert.sameValue failed: // !== [object RegExp] (__re.toString() must return "[object "+"RegExp"+"]")
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T4.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __executed.length is expected to equal the value of __expected.length)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T17.js`: bang error: assert.sameValue failed: undefined !== 2 (The value of __executed.length is expected to equal the value of __expected.length)
