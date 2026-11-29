@@ -1510,3 +1510,4 @@
 - [2026/11/30/(utc+9)/05/14/07] [amane](agents/list/amane.md) crash30-06 interim: Array merge-preview 5860f00d 完了、Symbol.species+constructor guard 保持、targeted test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/14/17] [amane](agents/list/amane.md) crash30-08 interim: async_await_remaining targeted test 開始、unique target で実行中 -> OK
 - [2026/11/30/(utc+9)/05/14/27] [amane](agents/list/amane.md) crash30-11 interim: Function global/prototype、builtin name/length、7 tests を実装、初回 build/test は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/05/15/01] [amane](agents/list/amane.md) crash30-10 interim: log 統合の unique content 欠落なしを確認、full cargo suite は cargo slot で実行中 -> OK
