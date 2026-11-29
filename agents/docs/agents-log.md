@@ -11376,3 +11376,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: rest 仮引数を prologue の `CollectRest` へ lowering (arrow は内部 `__bang_call_args` から取得)。`__bang_paramN` / `__bang_argN` の接頭辞から `Function.length` を復元。name/length を `{writable:true, enumerable:false, configurable:true}` に修正。無名関数名を `""` に統一し、オブジェクトメソッド名を推論。sloppy 関数の `arguments.callee` を登録。
 - Strict な class constructor の既定値付き仮引数が ReferenceError になっていた問題を `BindParam` (InitializeBinding) で修正。
 - テスト: `tests/function_class_conformance.rs` 追加 (15 tests)。`proxy_conformance.rs` の length フラグ前提を ES2022 準拠へ更新。`cargo test` 全 green。以降この名で記録する、E
+## 2026/11/30/(utc)/17/35/00 [toki](agents/list/toki.md) Date/time builtins implemented
+
+- [toki](agents/list/toki.md)(v1): worktree/branch `E:/starail/worktrees/date-time-conformance` / `date-time-conformance` (from `7cc1de63`). Implemented global `Date` (call/construct), `Date.now/parse/UTC`, full getter/setter families, ISO/UTC/Date/Time string conversions, plus `src/date.rs` pure math module. 8 new integration tests + 3 unit tests; full suite green under low-memory settings.
+- Incidental: `typeof` now reports `function` for callable builtin objects (3 old expectations updated); `Vm::gc()` now roots `exception`/`caught_stack`/`last_uncaught` (caught-error GC regression exposed by the new startup allocations).
+- Docs: `dev/bang-runtime/docs/date-time-conformance.md`. Ready for parent review/merge.

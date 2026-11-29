@@ -312,3 +312,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/18/00 [touka](agents/list/touka.md) 新規
 
 - [touka](agents/list/touka.md)(v1): Starail runtime function/class 準拠改善 (subagent)。worktree `E:/starail-function-class-conformance`、ブランチ `function-class-conformance`。以降この名で記録する、E
+## 2026/11/30/(utc+9)/01/57/00 [toki](agents/list/toki.md) 新規
+
+- [toki](agents/list/toki.md)(v1): Starail runtime Date / time builtins 実装担当 (subagent)。worktree `E:/starail/worktrees/date-time-conformance`、branch `date-time-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。以降この名で記録する。

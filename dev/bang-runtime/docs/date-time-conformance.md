@@ -1,0 +1,62 @@
+# Date / time conformance (branch `date-time-conformance`)
+
+## Scope
+
+Implements the global `Date` builtin in Rust (no host ABI, no ICU/tz database):
+
+- `Date(...)` call form returns the current time as a string; `new Date(...)`,
+  `Reflect.construct(Date, ...)` and subclass `super()` produce a Date object
+  with an internal `[[DateValue]]` (`Vm::date_values`, epoch ms as `f64`; NaN =
+  Invalid Date).
+- Constructor overloads: no args (now), one number (time clip), one string
+  (`Date.parse`), one Date (copy), and 2..=7 numeric components
+  (`Date.UTC`-style MakeDay/MakeTime with the 0..99 -> 1900 year remap).
+- Statics: `Date.now()`, `Date.parse(s)`, `Date.UTC(y, m, ...)`.
+- Prototype: `get*/getUTC*` (FullYear/Month/Date/Day/Hours/Minutes/Seconds/
+  Milliseconds), `getTimezoneOffset`, `set*/setUTC*`, `getTime`, `valueOf`,
+  `toISOString`, `toString`, `toUTCString`/`toGMTString`, `toDateString`,
+  `toTimeString`, `toLocale*String`, `toJSON`, `constructor`.
+
+## Design
+
+- `src/date.rs` (new) owns all pure date math: Hinnant civil-from-days and its
+  inverse, `TimeClip`, ISO-8601 parsing (with timezone offsets) plus a few
+  legacy forms, and the four string formats. Component arithmetic normalises
+  out-of-range fields like the spec's `MakeDay`/`MakeTime`.
+- `Builtin::{DateCtor, DateNow, DateParse, DateUTC, DateMethod(u8)}` in `gc.rs`.
+  `DateMethod` is in `needs_receiver()`, so a method call supplies the receiver
+  through `invoke_method` -> `call_method` -> `date_method`.
+- `do_new_with` special-cases the Date constructor so `new Date` returns an
+  object while `Date()` returns a string. `newTarget.prototype` is honoured for
+  `instanceof` with subclasses.
+- `to_js_string` renders Date objects with `Date.prototype.toString`, so
+  `String(d)` and template interpolation match the spec.
+
+## Host timezone
+
+The runtime has no tz data, so the host is treated as UTC: `getTimezoneOffset()`
+is always `0` and the `get*` / `getUTC*` (and `set*` / `setUTC*`) families agree.
+String output uses `GMT+0000 (Coordinated Universal Time)`.
+
+## Incidental fixes required to keep the suite green
+
+- `typeof` now reports `"function"` for callable builtin objects (those with an
+  internal `__call`), covering `Date`, `Number`, `Array`, `Object`, `WeakMap`,
+  `Intl.NumberFormat`, etc. Three existing expectations were updated.
+- `Vm::gc()` now marks `exception`, `caught_stack` and `last_uncaught` as roots.
+  Without this, an extra two allocations at startup shifted the automatic GC
+  trigger into a `try/catch` and the caught error object was collected while
+  still reachable (`es2022_array_reduce_methods` regression).
+
+## Tests
+
+`tests/date.rs` — 8 integration tests (constructor call/construct, string
+conversions, local+UTC getters, local setters, UTC setters, `parse`/`UTC`,
+invalid dates and prototype shape, normalisation and copies). `src/date.rs`
+also has 3 unit tests. Full suite green with low-memory settings:
+
+```
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1
+```
+
+Result: 384 unit + all integration tests passed.

@@ -583,3 +583,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `src/ast.rs` / `src/parser.rs` / `src/compiler.rs` / `src/vm.rs`: default/rest 仮引数、arguments.callee、Function.name/length ディスクリプタ、無名/メソッド名の推論、strict constructor の既定値付き仮引数を ES2022 準拠へ改善。
 - `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
 - `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。
+- 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.
