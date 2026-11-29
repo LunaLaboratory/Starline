@@ -3223,3 +3223,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/06/34 [amane](agents/list/amane.md) crash30-11 encoding 検証完了
 
 - crash30-11 の変更ファイルは UTF-8/BOM 検査を通過。agents-log の既存 NG は過去セッション由来で、今回の追記は clean。function_prototype focused test は共通 cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/06/10/03 [amane](agents/list/amane.md) crash30-14 型修正
+
+- crash30-14 は symbol wrapper side table の型を HashMap<u32,u32> へ修正。symbol focused test は共通 cargo slot で再実行中。

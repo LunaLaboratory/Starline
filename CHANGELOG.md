@@ -709,3 +709,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/04/46: [amane](agents/list/amane.md)(v1) crash30-07 の class-private merge-preview が完了 (36024e41)。対象48件 green、full 935 passed / 13 failed (canonical と同じ13失敗)。
 - 2026/11/30/(utc+9)/06/05/00: [amane](agents/list/amane.md)(v1) crash30-12 の修正後 focused test を記録。cargo slot で再実行待ち。
 - 2026/11/30/(utc+9)/06/06/34: [amane](agents/list/amane.md)(v1) crash30-11 の変更ファイル encoding 検査を記録。function_prototype test は slot 待ち。
+- 2026/11/30/(utc+9)/06/10/03: [amane](agents/list/amane.md)(v1) crash30-14 の HashMap<u32,u32> 型修正を記録。symbol test 再実行中。
