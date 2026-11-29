@@ -11294,3 +11294,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   - 副作用修正: GC が exception/last_uncaught をルート化、明示的な配列/関数 return を `new` が尊重。
 - テスト: `tests/array_conformance.rs` に 9 件追加。全テスト green (381 lib + 9 new + 他 integration)。
 - 既知制約: 配列インスタンスごとの `[[Prototype]]` 変更は未対応 (Array.prototype 連鎖のみ)、関数への Symbol キー prop は内部文字列表現で設定する必要あり。
+## 2026/11/30/(utc+9)/01/58/01 [shirakumo](agents/list/shirakumo.md)(v1) str1b-utf16-storage progress
+
+- UTF-16 storage implemented and debugged. cargo test -j 1 all green (383 lib + 8 utf16_storage + all integration). Commits 60ce2eae, 89416700.
+- Handoff note: source-literal \\u escapes are decoded by oxc into Rust String (U+FFFD for lone surrogates) before reaching the heap; parser-side work (str1a) is still needed for literal escapes. JSON.parse, concat, indexing, slice, RegExp match objects are covered here.

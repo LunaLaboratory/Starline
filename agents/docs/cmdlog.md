@@ -1109,3 +1109,19 @@
 - 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): fix vm.rs gc(): root exception/last_uncaught; fix Return for explicit array/function constructor returns
 - 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): cargo test -j 1 (full suite) -> 381 lib + 9 new + all integration tests green
 - 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): agent memory: tools memory suigetsu write (limitations + decisions)
+## 2026/11/30/(utc+9)/01/26/11 [shirakumo](agents/list/shirakumo.md)(v1)
+
+- [2026/11/30/(utc+9)/01/26/11] `git worktree add -b str1b-utf16-storage E:/starail/worktrees/str1b-utf16-storage 392f7f30` -> OK (head 392f7f30)
+- [2026/11/30/(utc+9)/01/26/11] agent setup (shirakumo self-intro / agentslist / cmdlog) -> OK
+
+## 2026/11/30/(utc+9)/01/51/37 [shirakumo](agents/list/shirakumo.md)(v1)
+
+- [2026/11/30/(utc+9)/01/51/37] python shirakumo_setup.py -> OK: agent 登録 / cmdlog / 専用記憶
+- [2026/11/30/(utc+9)/01/51/37] edit src/jsstring.rs + src/gc.rs -> OK: UTF-16 wrapper + Cell::Str 変更
+- [2026/11/30/(utc+9)/01/51/37] python shirakumo_core_edit.py / shirakumo_eq_edit.py / shirakumo_regexp_edit.py -> OK: code-unit based ops
+- [2026/11/30/(utc+9)/01/51/37] cargo check --all-targets (target-str1b) -> OK: errors 0
+- [2026/11/30/(utc+9)/01/51/37] cargo test -j 1 (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0) -> OK: all green
+
+## 2026/11/30/(utc+9)/01/57/05 [shirakumo](agents/list/shirakumo.md)(v1)
+
+- [2026/11/30/(utc+9)/01/57/05] cargo test -j 1 -> OK: all green (383 lib + 8 utf16_storage)

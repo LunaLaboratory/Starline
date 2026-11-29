@@ -510,3 +510,14 @@ not-09: add Notion formula engine research report
 - sparse arrays / prototype index Get-Has-Set / callback methods / species / sort stability+coercion / splice-reverse-fill / iterator closing を改善 (`vm.rs`)。
 - GC ルート (exception) と `new` の明示オブジェクト return も修正。
 - `tests/array_conformance.rs` を追加 (9 tests)。全テスト green。
+## 2026/11/30/(utc+9)/01/51/37 [shirakumo](agents/list/shirakumo.md)(v1) - UTF-16 文字列ストレージ (str1b-utf16-storage)
+
+- `Cell::Str` を `JsString` (UTF-16 `Vec<u16>`) に変更。孤立サロゲートを保持し、length / index / charAt / charCodeAt / codePointAt / slice / substring / substr / at / indexOf / includes / lastIndexOf をコードユニット基準に統一。
+- JSON.parse の `\uXXXX` をコードユニット列として保持し、JSON.stringify は well-formed サロゲートエスケープを出力。RegExp マッチオブジェクトも UTF-16 コードユニットで保持。
+- Host ABI 境界 (`to_host_value` / `string_of`) では UTF-8 へ落とす変換を維持。
+- `tests/utf16_storage.rs` (7 tests) 追加。cargo test 383 lib + 各 integration 全 green。
+
+## 2026/11/30/(utc+9)/01/57/05 [shirakumo](agents/list/shirakumo.md)(v1) - concat UTF-16 follow-up
+
+- + / template literal 連結も UTF-16 コードユニット列で行い、孤立サロゲートを保持。
+- 	ests/utf16_storage.rs に concat 回帰テスト追加 (8 tests)。cargo test 全 green。
