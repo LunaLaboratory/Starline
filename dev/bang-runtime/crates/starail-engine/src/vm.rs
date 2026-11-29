@@ -6896,6 +6896,12 @@ impl<H: Host> Vm<H> {
         if matches!(trap, Value::Undefined | Value::Null) {
             return Ok(None);
         }
+        // ES2022: trap は callable でなければならない。undefined / null 以外の
+        // 非 callable 値は "undefined is not a function" ではなく TypeError にする。
+        if !self.is_callable_value(&trap) {
+            self.throw_error("TypeError", &format!("Proxy {name} trap is not callable"))?;
+            return Ok(Some(Value::Undefined));
+        }
         Ok(Some(self.sync_call_value(trap, handler, args)?))
     }
 
@@ -7536,6 +7542,12 @@ impl<H: Host> Vm<H> {
                 return Ok(ok);
             }
             return self.set_prototype_of(&target, proto);
+        }
+        // ES2022 9.1.2 [[SetPrototypeOf]] step 4: SameValue(V, current) は
+        // 拡張性に関わらず true を返す (Reflect.setPrototypeOf の
+        // return-true-if-proto-is-current を満たす)。
+        if values_identical(proto, &self.raw_proto(obj)) {
+            return Ok(true);
         }
         if !self.raw_is_extensible(obj) {
             return Ok(false);
@@ -14904,6 +14916,128 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(true)
     }
 
+    /// ES2022 Reflect.set(target, key, value, receiver) = target.[[Set]](key, value, receiver)。
+    /// receiver を無視する旧 `set_member` 経路を置き換える。depth は prot chain の暴走ガード。
+    fn reflect_set(
+        &mut self,
+        target: Value,
+        key: Value,
+        value: Value,
+        receiver: Value,
+        depth: usize,
+    ) -> Result<bool, String> {
+        if depth > 100 {
+            return Ok(false);
+        }
+        if matches!(target, Value::Null | Value::Undefined) {
+            self.throw_error("TypeError", "Reflect.set: Cannot convert undefined or null to object")?;
+            return Ok(false);
+        }
+        if let Value::Proxy(_) = &target {
+            let t = self.proxy_target(&target)?;
+            if self.exception.is_some() {
+                return Ok(false);
+            }
+            if let Some(res) = self.proxy_trap(
+                &target,
+                "set",
+                vec![t.clone(), key.clone(), value.clone(), receiver.clone()],
+            )? {
+                if self.exception.is_some() {
+                    return Ok(false);
+                }
+                let ok = self.truthy(&res);
+                if ok {
+                    if self.raw_has_nonconfigurable(&t, &key) && self.raw_is_nonwritable(&t, &key) {
+                        if let Some(actual) = self.raw_data_value(&t, &key) {
+                            if !self.same_value(&value, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy set trap violates non-configurable/non-writable invariant",
+                                )?;
+                                return Ok(false);
+                            }
+                        }
+                    }
+                    if let Some((_, setter, configurable)) = self.raw_accessor(&t, &key) {
+                        if !configurable && setter.is_none() {
+                            self.throw_error("TypeError", "Proxy set trap violates accessor invariant")?;
+                            return Ok(false);
+                        }
+                    }
+                }
+                return Ok(ok);
+            }
+            return self.reflect_set(t, key, value, receiver, depth + 1);
+        }
+        // OrdinarySetWithOwnDescriptor (ES2022 9.1.9)
+        let own_desc = self.get_own_property_descriptor_raw(&target, &key)?;
+        if self.exception.is_some() {
+            return Ok(false);
+        }
+        if matches!(own_desc, Value::Undefined) {
+            let parent = self.get_prototype_of(&target)?;
+            if self.exception.is_some() {
+                return Ok(false);
+            }
+            if matches!(parent, Value::Null) {
+                return self.reflect_create_data_property(&receiver, &key, &value);
+            }
+            return self.reflect_set(parent, key, value, receiver, depth + 1);
+        }
+        let desc = self.heap.get_obj(&own_desc).cloned().unwrap_or_default();
+        if desc.contains_key("value") {
+            // IsDataDescriptor: writable でなければ false (sloppy/strict に関わらず)。
+            if !matches!(desc.get("writable"), Some(Value::Bool(true))) {
+                return Ok(false);
+            }
+            if !Self::is_object_value(&receiver) {
+                return Ok(false);
+            }
+            let recv_desc = self.get_own_property_descriptor(&receiver, &key)?;
+            if matches!(recv_desc, Value::Undefined) {
+                return self.reflect_create_data_property(&receiver, &key, &value);
+            }
+            let rd = self.heap.get_obj(&recv_desc).cloned().unwrap_or_default();
+            if rd.contains_key("get") || rd.contains_key("set") {
+                return Ok(false);
+            }
+            if !matches!(rd.get("writable"), Some(Value::Bool(true))) {
+                return Ok(false);
+            }
+            let mut d = std::collections::BTreeMap::new();
+            d.insert("value".to_string(), value);
+            let desc_obj = self.heap.alloc_obj(d);
+            return Ok(self.define_property(&receiver, &key, &desc_obj)?);
+        }
+        // IsAccessorDescriptor: setter が無ければ false、あれば receiver を this で呼ぶ。
+        let setter = desc.get("set").cloned().unwrap_or(Value::Undefined);
+        if matches!(setter, Value::Undefined | Value::Null) {
+            return Ok(false);
+        }
+        self.sync_call_value(setter, receiver, vec![value])?;
+        Ok(self.exception.is_none())
+    }
+
+    /// CreateDataProperty(receiver, key, value)
+    fn reflect_create_data_property(
+        &mut self,
+        receiver: &Value,
+        key: &Value,
+        value: &Value,
+    ) -> Result<bool, String> {
+        if !Self::is_object_value(receiver) {
+            return Ok(false);
+        }
+        let mut d = std::collections::BTreeMap::new();
+        d.insert("value".to_string(), value.clone());
+        d.insert("writable".to_string(), Value::Bool(true));
+        d.insert("enumerable".to_string(), Value::Bool(true));
+        d.insert("configurable".to_string(), Value::Bool(true));
+        let desc = self.heap.alloc_obj(d);
+        Ok(self.define_property(receiver, key, &desc)?)
+    }
+
     fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
             Builtin::ProxyRevocable => {
@@ -14971,6 +15105,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
             }
             Builtin::ReflectGet => {
                 let target = args.first().cloned().ok_or("Reflect.get requires target")?;
+                if !self.require_object_coercible(&target, "Reflect.get")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let key = args.get(1).cloned().ok_or("Reflect.get requires key")?;
                 let recv = args.get(2).cloned().unwrap_or(target.clone());
                 self.get_member_recv(&target, &key, &recv).unwrap_or(Value::Undefined)
@@ -14979,15 +15116,22 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 let target = args.first().cloned().ok_or("Reflect.set requires target")?;
                 let key = args.get(1).cloned().ok_or("Reflect.set requires key")?;
                 let val = args.get(2).cloned().unwrap_or(Value::Undefined);
-                if self.set_member(target.clone(), key.clone(), val).is_ok() { Value::Bool(true) } else { Value::Bool(false) }
+                let receiver = args.get(3).cloned().unwrap_or_else(|| target.clone());
+                Value::Bool(self.reflect_set(target, key, val, receiver, 0)?)
             }
             Builtin::ReflectDeleteProperty => {
                 let target = args.first().cloned().ok_or("Reflect.deleteProperty requires target")?;
+                if !self.require_object_coercible(&target, "Reflect.deleteProperty")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let key = args.get(1).cloned().ok_or("Reflect.deleteProperty requires key")?;
                 Value::Bool(matches!(self.delete_member(&target, &key, false), Ok(true)))
             }
             Builtin::ReflectHas => {
                 let target = args.first().cloned().ok_or("Reflect.has requires target")?;
+                if !self.require_object_coercible(&target, "Reflect.has")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let key = args.get(1).cloned().ok_or("Reflect.has requires key")?;
                 // Proxy の has trap もここで発火する (in 演算子と同じ経路)。
                 Value::Bool(self.has_property(&target, &key)?)

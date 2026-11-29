@@ -1527,3 +1527,14 @@
 | 2026/11/30/(utc+9)/06/13/07 | [crash30-03](agents/list/crash30-03.md) | python count of full test output: targets=44 passed=917 failed=13 ignored=0 | exit=0 |
 | 2026/11/30/(utc+9)/06/13/15 | [crash30-03](agents/list/crash30-03.md) | git add resolved merge files + git commit (merge preview with both descriptor checks) | exit=0 |
 | 2026/11/30/(utc+9)/06/13/30 | [crash30-03](agents/list/crash30-03.md) | final cleanup: fold last cmdlog line into merge commit via --amend --no-edit | exit=0 |
+| 2026/11/30/(utc+9)/06/39/33 | [crash31-10](agents/list/crash31-10.md) | identity register (agentslist/intro) + dedicated memory setup | init |
+| 2026/11/30/(utc+9)/06/39/33 | [crash31-10](agents/list/crash31-10.md) | inspect worktree/branch/test262 runner/reports; WSL ok, /mnt/d/test262 present, target absent | OK |
+| 2026/11/30/(utc+9)/06/39/33 | [crash31-10](agents/list/crash31-10.md) | verify crash30_cargo_slot.sh + cc_wrapper.sh exist in WSL | OK |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | python setup script: identity register (agentslist/intro), log init, memory write | OK |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | WSL env check: test262=/mnt/d/test262, cargo slot+cc_wrapper present, unique target absent | OK |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | crash30_cargo_slot.sh via WSL: cargo build --example run_file (unique target) | queued (flock) |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | read reeval proxy/reflect/classification reports + vm.rs proxy/reflect sources | OK |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | edit vm.rs: reflect_set + reflect_create_data_property, ReflectSet dispatch | done |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | edit vm.rs: set_prototype_of SameValue step4, proxy_trap callable, Reflect get/has/delete coercion | done |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | add tests/proxy_reflect_es2022.rs (5 tests) + handoff doc | done |
+| 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | rustfmt --check attempt | not installed (no source change) |
