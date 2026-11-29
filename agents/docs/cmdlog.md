@@ -1461,3 +1461,8 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/48/02] [crash30-02](agents/list/crash30-02.md) `Get-Date -Format "yyyy/MM/dd/(utc+9)/HH/mm/ss"` -> OK
+- [2026/11/30/(utc+9)/04/48/20] [crash30-02](agents/list/crash30-02.md) `Get-Content agents/docs/cmdlog.md -Tail 25` -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) worktree 状態確認 (branch=crash30/02-object-remaining, HEAD=f986fe23, cmdlog 部分変更 2 行を確認・保持) -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) git merge-tree preview: object-remaining-conformance を preview。競合は CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md の 4 ログのみ、vm.rs 等コードは自動マージ -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) identity crash30-02 セットアップ (agents/list/crash30-02.md 作成, agentslist.md 追記, 専用 memory 準備) -> OK
