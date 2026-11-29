@@ -3631,3 +3631,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は code changes を完了済み。共有 cargo slot が重度に混雑し、trivial slot command でも5分以上待機。wrapper を bypass せず lock 取得を待ち、final verification は未実行。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/17/13 [amane](agents/list/amane.md) crash31-08 slot 待ち / crash31-13 isolated cache full suite
+
+- crash31-08 の build/test は共有 cargo slot で待機中。
+- crash31-13 は isolated Zig cache で full suite を cargo slot 内で実行中。結果後に最終化予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
