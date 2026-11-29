@@ -1476,3 +1476,31 @@
 - [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `Get-Command bash,wsl,python` -> OK (bash.exe 利用可)
 - [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write ...` -> OK (専用記憶作成)
 - [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) identity/agentslist/CHANGELOG/cmdlog 追記 -> OK (既存部分 identity は保持、改行種別 CRLF/LF を維持)
+
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git status/branch/log/rev-parse a3720572 確認 (worktree 作成前調査) | ok (target a3720572 存在確認) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git worktree add -b async-await-remaining E:/starail/worktrees/async-await-remaining a3720572 | ok (HEAD a3720572) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | 自己紹介/専用記憶/agentslist 登録 + cmdlog/agents-log 追記 | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | read vm.rs / gc.rs / tests + PROMISE-GAPS.md (Promise/async base survey) | ok (5 areas gap identified) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs probe harness (12 cases) | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining -- --nocapture (baseline probe) | ok (thenable/executor/species gaps confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: current_builtin_this field + GC root + do_call_with_this builtin branch | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: Op::Await thenable assimilation + handled marking | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: PromiseCtor executor exception + handler barrier + callable check | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs/gc.rs: PromiseCapabilityExecutor builtin + species helpers + species getter | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: async function non-constructible + is_constructor_value async exclusion | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining (probe iteration x4) | ok (all target behaviors confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs: 20 assertion tests | ok (20/20 green) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 (full suite, low-memory env) | 424 unit + integrations green except pre-existing failures |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | git worktree add --detach E:/starail-async-await-base-check a3720572 + base test + remove | ok (12 failures identical at base: no regression) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | UTF-8/BOM/U+FFFD check on all changed files | ok (pre-existing BOM in CHANGELOG.md and 5 U+FFFD in agents-log.md; none in new lines) |
+| 2026/11/30/(utc+9)/03/52/00 | [kagetsu](agents/list/kagetsu.md) | git add (10 files) + git commit -m 'Starail ES2022 async/await remaining semantics + tests (kagetsu)' | ok (01c76b85, no push) |
+- [2026/11/30/(utc+9)/04/21/44] [sazanka](agents/list/sazanka.md) identity 訂正: kagetsu -> sazanka。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
+
+## 2026/11/30/(utc+9)/05/05/00 [crash30-08](agents/list/crash30-08.md) merge-preview
+
+- [2026/11/30/(utc+9)/05/02/00] [crash30-08](agents/list/crash30-08.md) `git merge --no-ff --no-commit async-await-remaining` -> 競合4件 (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md)。vm.rs / gc.rs / 新規 test / doc は自動マージ -> OK
+- [2026/11/30/(utc+9)/05/03/00] [crash30-08](agents/list/crash30-08.md) `git diff --name-only --diff-filter=U` -> 競合は共有ログ4文件的みと確認、vm.rs は競合なし -> OK
+- [2026/11/30/(utc+9)/05/04/00] [crash30-08](agents/list/crash30-08.md) `agents/temp/crash30_08_resolve_logs.py` で ours 全行 + theirs 未出現行を追記 (BOM/CRLF チャーン除外) -> OK (追加 2/4/19/12 行、両側保持)
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) generator-async 資産残存確認 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `git diff --check` + UTF-8/BOM 検査 -> OK (エラーなし、BOM なし)

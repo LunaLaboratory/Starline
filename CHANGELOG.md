@@ -649,3 +649,6 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/04/59/00: [crash30-08](agents/list/crash30-08.md)(v1) セッション初期セットアップ。既存の部分 identity を保持したまま登録、専用記憶を作成、merge-preview 対象と制約を記録。
+
+- 2026/11/30/(utc+9)/03/49/07: [kagetsu](agents/list/kagetsu.md) Starail runtime ES2022 async/await 残意味論実装 (branch async-await-remaining、起点 integration-round2 @ a3720572)。thenable assimilation in await、executor 例外の Promise reject 化 (外側 try への漏洩防止)、ネスト await、async function の非 constructible 化、Promise サブクラス species / `this` 対応を実装。tests/async_await_remaining.rs 20 件 green、424 unit ほか integration 全件 (既知失敗 12 件は起点と同一)。詳細は dev/bang-runtime/docs/async-await-remaining.md。
+- 2026/11/30/(utc+9)/04/21/44: [sazanka](agents/list/sazanka.md)(v1) identity 訂正 (kagetsu -> sazanka)。async/await remaining conformance の既存同名登録と衝突したため、本 branch の identity を変更。

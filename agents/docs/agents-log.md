@@ -2954,3 +2954,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md) 開始
+- async-await-remaining worktree (branch async-await-remaining, 起点 integration-round2 @ a3720572) で ES2022 async/await 残意味論の実装を開始。generator-async-conformance の担当範囲 (generator 由来の async) とは重複しない範囲を担当。
+- 連絡はこのログ追記のみ。必要なら coordinator/amane 宛に記載する。
+## 2026/11/30/(utc)/03/49/07 [kagetsu](agents/list/kagetsu.md) 進捗
+- async-await-remaining (起点 a3720572) で 5 領域の実装完了: thenable 同化 (await)、executor 例外/非 callable、ネスト await 回帰確認、async 関数の非 constructible 化、Promise サブクラス species / this 対応。
+- 新規テスト 20 件 green。全スイートの既知失敗 12 件は pristine a3720572 でも同一 (回帰なし)。次は文字化け検査・commit・CHANGELOG 記録。
+## 2026/11/30/(utc)/03/52/00 [kagetsu](agents/list/kagetsu.md) 完了報告
+- commit `01c76b85` (branch async-await-remaining、起点 a3720572)。push なし。
+- 成果: thenable assimilation / executor 例外 / ネスト await / async 非 constructible / Promise species + this 対応。tests/async_await_remaining.rs 20 件 green。
+- 全スイート既知失敗 12 件は pristine a3720572 と同一 (回帰なし)。coordinator (amane) が統合する際は generator-async-conformance との重複に注意。
+## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
+- 本 branch は kagetsu を登録していたが既存担当と重複したため、sazanka へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
