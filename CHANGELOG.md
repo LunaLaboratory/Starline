@@ -635,3 +635,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/14/31: [amane](agents/list/amane.md)(v1) language/module survey を受領。strict-eval の再登録/再base、completion-control-flow の starail-engine 再実装、analysis/gen-throw の superseded 判定を記録。
 - 2026/11/30/(utc+9)/04/15/45: [amane](agents/list/amane.md)(v1) pending-branch integration survey を受領。M1-M11 の直列 integration spine、identity 再登録、agents-log 10重複リスクを記録。
 - 2026/11/30/(utc+9)/04/16/29: [amane](agents/list/amane.md)(v1) Test262 gap triage survey を受領。ES2022/ES2023+/runner の分類と WP0-WP8、WP1 prototype/global lookup の優先度を記録。
+- 2026/11/30/(utc+9)/04/22/17: [amane](agents/list/amane.md)(v1) identity 改名時の agents-log.md 改行正規化ミスを報告。runtime 意味変更なし、再開指示後に改行差分を修正。

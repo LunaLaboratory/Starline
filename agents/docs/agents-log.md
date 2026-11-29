@@ -22939,3 +22939,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - round2 の4805失敗は ES2022 相当 ~3990、ES2023+ 709、runner/fixture 106 に分類。最高レバレッジは WP1 (Object.prototype fallback / Function global / builtin function prototype) で、推定900-1100件に波及。
 - 5 survey がすべて受領済み。canonical テスト起動ミスの停止状態は継続し、再開指示後に es2022-parallel-plan.md を統合・監査する。
+
+## 2026/11/30/(utc+9)/04/22/17 [amane](agents/list/amane.md) MISSTEP 報告
+
+- strict-eval-with を shizuru へ、async-await-remaining を sazanka へ identity 改名する際、Python の read_text/write_text で agents-log.md の CRLF が LF に正規化された。各 branch のコミット (6172d351 / 4a945c9b) に約1万行の改行差分が含まれる。runtime ソースの意味変更はない。
+- CHANGELOG.md の既存 BOM と agents-log.md の既存 trailing whitespace も検出された。規則10に従い作業を停止し、再開指示後に改行コードを元に戻して差分を縮小する。

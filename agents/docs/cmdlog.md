@@ -1444,3 +1444,6 @@
 - [2026/11/30/(utc+9)/04/14/31] [amane](agents/list/amane.md) language/module survey 受領 (strict-eval 再登録/再base、completion-control-flow は starail-engine で再実装、analysis/gen-throw は superseded) -> 停止状態のため記録のみ
 - [2026/11/30/(utc+9)/04/15/45] [amane](agents/list/amane.md) pending-branch integration survey 受領 (M1-M11 統合順、kagetsu/mizuho identity、gc.rs/vm.rs 競合、agents-log 10重複リスク) -> 停止状態のため記録のみ
 - [2026/11/30/(utc+9)/04/16/29] [amane](agents/list/amane.md) Test262 gap triage survey 受領 (ES2022 scope ~3990、ES2023+ 709、runner 106、WP0-WP8、WP1 prototype/global lookup が最高レバレッジ) -> 停止状態のため記録のみ
+- [2026/11/30/(utc+9)/04/20/03] [amane](agents/list/amane.md) 引用符ミス修正: agents/temp/run_canonical.sh を作成 -> OK
+- [2026/11/30/(utc+9)/04/20/03] [amane](agents/list/amane.md) canonical cargo test を bash スクリプト経由で再実行開始 -> RUNNING
+- [2026/11/30/(utc+9)/04/22/17] [amane](agents/list/amane.md) MISSTEP 報告: identity 改名時に agents-log.md が CRLF->LF 正規化され巨大差分 (6172d351 / 4a945c9b) -> 作業停止
