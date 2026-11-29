@@ -1517,3 +1517,5 @@
 - [2026/11/30/(utc+9)/05/21/01] [amane](agents/list/amane.md) crash30-14 interim: Symbol @@toPrimitive/symbol key isolation を実装、5 tests 追加、symbol test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/21/19] [amane](agents/list/amane.md) crash30-05 interim: Number/Math merge-preview bea04c4f 完了、BigInt/Number helpers 併存、number_math_conformance 13/13 pass、full suite は slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/21/30] [amane](agents/list/amane.md) crash30-04 interim: BigInt merge-preview 完了、targeted bigint 9/9・conformance 19/19・TA methods 5/5・TA 12/12 pass、TA conformance 10/11 (既存 join 欠落)、full suite 実行中 -> OK
+- [2026/11/30/(utc+9)/05/22/03] [amane](agents/list/amane.md) crash30-21 post-split full cargo を親側で再実行開始 (slot 経由) -> RUNNING
+- [2026/11/30/(utc+9)/05/22/03] [amane](agents/list/amane.md) crash30-03 interim: targeted run は最初の failing binary で停止、baseline 確認後に --no-fail-fast で Proxy suites 再実行予定 -> OK

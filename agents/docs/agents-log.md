@@ -3063,3 +3063,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/21/30 [amane](agents/list/amane.md) crash30-04 BigInt merge-preview 完了
 
 - crash30-04 で bigint-conformance の source auto-merge と4 log conflict の両側保持が完了。bigint_pow/bigint_cmp_number/BigInt builtin と Number 系 arm の重複/欠落を確認。targeted tests は bigint 9、bigint_conformance 19、typed_array_methods 5、typed_arrays 12 が green。typedarray_conformance の1失敗は canonical baseline 既存の TypedArray.prototype.join 欠落。full no-fail-fast 実行中。
+
+## 2026/11/30/(utc+9)/05/22/03 [amane](agents/list/amane.md) crash30-21 verification 再実行 / crash30-03 baseline
+
+- crash30-21 は property module 抽出 commit d92ceb8a 済みだが post-change Cargo 結果がなかったため、親が共通 cargo slot 経由で full no-fail-fast を再実行。
+- crash30-03 は targeted run が最初の failing binary で停止したため、baseline 確認後に --no-fail-fast で Proxy suites を実行する。
