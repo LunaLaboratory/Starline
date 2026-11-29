@@ -2954,3 +2954,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/29/(utc)/21/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- crash30/15-regexp-residual (base f986fe23): ES2022 RegExp residual fixes complete. dotAll non-u now uses UTF-16 code units (UCS-2 input); patterns with supplementary literals keep UTF-16 input to avoid regressions. RegExp call form returns the same RegExp-like object when constructor matches; new RegExp(re) always allocates fresh. RegExp.prototype accessor descriptors + generic flags getter; lastIndex data descriptor. exec returns a real Array via GC-aware match_array_fields side table, Get-once/Set-only-for-gy lastIndex semantics.
+- Verification: focused residual 9/9; existing regexp + utf16 suites green; full cargo unchanged at 13 pre-existing failures. No push; work confined to assigned worktree.

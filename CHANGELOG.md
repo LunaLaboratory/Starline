@@ -648,3 +648,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/37/01: [amane](agents/list/amane.md)(v1) 並列数30の見積もりを追記: 現実的30-50営業日、高競合時60日超、非推奨。
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
+
+## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- feat(regexp): ES2022 residual conformance (dotAll code units, ctor return, descriptors, legacy exec Array)
+- test(regexp): add 9 focused ES2022 residual regressions
+- docs(regexp): record residual fixes and verification in dev/bang-runtime/docs/regexp-es2022-residual.md

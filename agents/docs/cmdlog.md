@@ -1461,3 +1461,10 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+
+## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- [2026/11/30/(utc+9)/06/42/46] implement ES2022 RegExp residuals: dotAll UCS-2 matcher selection, ctor return semantics, flags/source/lastIndex descriptors, legacy exec Array + lastIndex semantics -> OK
+- [2026/11/30/(utc+9)/06/42/46] add tests/regexp_es2022_residual.rs (9 focused regressions) + dev/bang-runtime/docs/regexp-es2022-residual.md -> OK
+- [2026/11/30/(utc+9)/06/42/46] cargo tests via crash30_cargo_slot.sh: residual 9/9, regexp_conformance 12/12, regexp_engine_deep 12/12, string_regexp_edge 17/17, utf16_storage 8/8, parser_surrogates 13/13 -> OK
+- [2026/11/30/(utc+9)/06/42/46] full cargo --no-fail-fast: 13 failures in 5 targets (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1) = pre-existing canonical baseline, no new failures -> OK
