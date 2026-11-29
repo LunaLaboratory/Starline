@@ -728,3 +728,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/38/33: [amane](agents/list/amane.md)(v1) crash31 20件を hy4-flash-free で起動。crash30-11 の Function prototype 実装が完了し、full 917 passed / 13 failed (canonical と同じ13失敗)。
 - 2026/11/30/(utc+9)/06/44/17: [amane](agents/list/amane.md)(v1) crash30-15 の RegExp residual が完了 (fa75a2e8)。focused/既存 suites green、full は canonical と同じ13失敗のみ。
 - 2026/11/30/(utc+9)/06/46/03: [amane](agents/list/amane.md)(v1) crash31-19 の Atomics deviation manifest と7 tests を記録。cargo --lib は slot 待ち。
+- 2026/11/30/(utc+9)/06/48/50: [amane](agents/list/amane.md)(v1) crash30-18 の async generator auto-await/async yield* が完了 (e893b80e)。対象13件+lib424 green、full は canonical と同じ13失敗のみ。
