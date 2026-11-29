@@ -3390,3 +3390,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/09/09 [amane](agents/list/amane.md) crash30-14 full suite 実行中
 
 - crash30-14 の Symbol full suite は共有 cargo slot で実行中。結果は worktree の agents/temp/full_test.log に記録される。
+
+## 2026/11/30/(utc+9)/07/10/09 [amane](agents/list/amane.md) crash31-20 Test262 manifest 実装中
+
+- crash31-20 は ES2022 manifest module/generator、negative phase/error-class observation、opt-in strict runner validation、docs skeleton を commit 7c30b02c として実装。
+- cargo test/build、manifest generation、determinism check は共有 cargo slot で待機中。具体結果は未取得。
