@@ -8802,3 +8802,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/39/39 [kagami](agents/list/kagami.md)
+
+- regexp-compile ブランチ (起点 fix/function-hoisting @ 0ff2a43c) で RegExp.prototype.compile を実装した。
+- 動作: pattern/flags 検証 (重複 flag・不正文字・u/v 同時指定・不正 pattern は SyntaxError)、lastIndex=0 リセット、source/flags と内部メタデータ・コンパイル済み regex の更新。引数省略時は現在の source/flags を引き継ぐ。戻り値は undefined。
+- 配置: Builtin::RegExpCompile (gc.rs) + RegExp.prototype 登録 + メソッド呼出の receiver 束縛 + call_method ハンドラ (vm.rs)。
+- tests/regexp_compile.rs を新規追加 (6 test)。cargo test 485 passed / 0 failed、EXIT=0。
+- このターンで commit 済み。次セッションは git log と本ログから復帰すること。

@@ -788,3 +788,11 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/24/41 | kagami | git worktree add -b regexp-compile D:/Workspace/worktree/regexp-compile fix/function-hoisting (post-checkout hook fork error, worktree OK) | ok |
+| 2026/11/29/(utc+9)/18/24/41 | kagami | agent setup: agents/list/kagami.md + agentslist append + tools memory kagami | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | gc.rs: add Builtin::RegExpCompile variant, needs_receiver + module/operation name maps | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | vm.rs: register compile on RegExp.prototype, bind receiver in get_member_recv, add call_method handler (flags/pattern validation + lastIndex reset + source/flags/meta update) | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | write tests/regexp_compile.rs with 6 focused tests | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | CARGO_TARGET_DIR=.../regexp-compile-target cargo test --test regexp_compile: 6 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | cargo test full: 330 unit + 155 integration = 485 passed / 0 failed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/39/39 | kagami | agents/docs/cmdlog.md + agents-log.md + CHANGELOG.md append; tools memory kagami write | ok |

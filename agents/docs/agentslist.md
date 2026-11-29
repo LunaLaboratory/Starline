@@ -198,3 +198,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/24/41 [kagami](agents/list/kagami.md) 新登録
+- [kagami](agents/list/kagami.md)(v1): Starail runtime RegExp.prototype.compile 実装担当 (subagent)。worktree `regexp-compile`、branch `regexp-compile`、起点 `fix/function-hoisting` @ 0ff2a43c。以降この名で記録する。

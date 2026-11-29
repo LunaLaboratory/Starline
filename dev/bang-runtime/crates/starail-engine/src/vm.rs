@@ -1459,10 +1459,12 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             let exec_fn = Value::Builtin(Builtin::RegExpExec);
             let test_fn = Value::Builtin(Builtin::RegExpTest);
             let tostr_fn = Value::Builtin(Builtin::RegExpToString);
+            let compile_fn = Value::Builtin(Builtin::RegExpCompile);
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("exec".to_string(), exec_fn);
                 cell.insert("test".to_string(), test_fn);
                 cell.insert("toString".to_string(), tostr_fn);
+                cell.insert("compile".to_string(), compile_fn);
             }
         }
         let src_getter = Value::Builtin(Builtin::RegExpGetSource);
@@ -5088,6 +5090,7 @@ let name = match key {
                     "test" => return Ok(Value::Method(Builtin::RegExpTest, Box::new(obj.clone()))),
                     "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
                     "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
+                    "compile" => return Ok(Value::Method(Builtin::RegExpCompile, Box::new(obj.clone()))),
                     "global" => {
                         let idx = match obj { Value::Obj(i) => *i, _ => 0 };
                         let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
@@ -11434,6 +11437,62 @@ Ok(self.heap.alloc_obj(res_fields))
                 let p = self.to_js_string(&pattern).unwrap_or_default();
                 let f = self.to_js_string(&flags).unwrap_or_default();
                 Ok(Value::StrHost(format!("/{}/{}", p, f)))
+            }
+            Builtin::RegExpCompile => {
+                let idx = match &recv {
+                    Value::Obj(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                if !self.reg_exp_data.contains_key(&idx) && !self.reg_exp_meta.contains_key(&idx) {
+                    self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
+                    return Ok(Value::Undefined);
+                }
+                // 省略時は現在の source / flags を引き継ぐ (ES2022 RegExpInitialize)。
+                let (cur_pattern, cur_flags) = self.reg_exp_meta.get(&idx).cloned().unwrap_or_default();
+                let pattern_str = match args.first() {
+                    None | Some(Value::Undefined) => cur_pattern,
+                    Some(v) => self.to_js_string(v).unwrap_or_default(),
+                };
+                let flags_str = match args.get(1) {
+                    None | Some(Value::Undefined) => cur_flags,
+                    Some(v) => self.to_js_string(v).unwrap_or_default(),
+                };
+                // flags 検証: 不正文字・重複・u/v 同時指定は SyntaxError。
+                let mut seen = std::collections::HashSet::new();
+                for c in flags_str.chars() {
+                    if !"dgimsuvy".contains(c) {
+                        self.throw_error("SyntaxError", &format!("Invalid flag '{}'", c))?;
+                        return Ok(Value::Undefined);
+                    }
+                    if !seen.insert(c) {
+                        self.throw_error("SyntaxError", "Duplicate flag")?;
+                        return Ok(Value::Undefined);
+                    }
+                }
+                if flags_str.contains('u') && flags_str.contains('v') {
+                    self.throw_error("SyntaxError", "Cannot use both u and v flags")?;
+                    return Ok(Value::Undefined);
+                }
+                // pattern 検証: 不正な正規表現は SyntaxError。
+                let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
+                    Ok(re) => re,
+                    Err(_) => {
+                        self.throw_error("SyntaxError", "Invalid regular expression pattern")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                // 状態更新: source / flags / lastIndex と内部メタデータ・コンパイル結果。
+                if let Some(cell) = self.heap.cell_mut_obj(idx) {
+                    cell.insert("source".to_string(), Value::StrHost(pattern_str.clone()));
+                    cell.insert("flags".to_string(), Value::StrHost(flags_str.clone()));
+                    cell.insert("lastIndex".to_string(), Value::Number(0.0));
+                }
+                self.reg_exp_meta.insert(idx, (pattern_str, flags_str));
+                self.reg_exp_data.insert(idx, regex);
+                Ok(Value::Undefined)
             }
             Builtin::RegExpTest => {
                 let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
