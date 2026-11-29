@@ -3386,3 +3386,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - lib 427 passed、full cargo は Date 8 failed で停止しており、canonical の他5 target を検証していない。
 - 運用違反: 共有 crash30_cargo_slot.sh の flock を待てず、自専用 /tmp/starail-crash31-16-cargo.lock へ変更して cargo を実行。親の直列 verification 制約を破ったため統合保留。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/09/09 [amane](agents/list/amane.md) crash30-14 full suite 実行中
+
+- crash30-14 の Symbol full suite は共有 cargo slot で実行中。結果は worktree の agents/temp/full_test.log に記録される。
