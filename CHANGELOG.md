@@ -805,3 +805,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/31/55: [amane](agents/list/amane.md)(v1) crash31-04 の最終 targeted test 待機を記録。logs/summary は準備済み。
 - 2026/11/30/(utc+9)/08/34/16: [amane](agents/list/amane.md)(v1) crash31-10 の Proxy/Reflect 修正が完了 (f1654de3)。新規5/5・既存Proxy14/14、Test262 旧FAIL Proxy22件/Reflect17件解消。
 - 2026/11/30/(utc+9)/08/35/32: [amane](agents/list/amane.md)(v1) crash31-11 の diff review と build/test slot 待ちを記録。通過後に full regression/final Test262 を実行。
+- 2026/11/30/(utc+9)/08/37/00: [amane](agents/list/amane.md)(v1) crash31-12 の regression 21/21 green を記録。Test262 post-fix run は slot 待ち。

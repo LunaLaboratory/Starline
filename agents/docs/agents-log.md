@@ -3699,3 +3699,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は diff review で coherent と確認。build/test は共有 cargo slot で待機中。通過後に full regression と final Test262 を実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/37/00 [amane](agents/list/amane.md) crash31-12 regression green / Test262 待機
+
+- crash31-12 の number_math regression suite は21/21 green。Test262 post-fix run は run_file build を含めて共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
