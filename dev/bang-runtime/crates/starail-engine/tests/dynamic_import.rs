@@ -72,9 +72,12 @@ fn dynamic_import_evaluates_module_once() {
 
 #[test]
 fn missing_module_rejects_instead_of_throwing() {
-    let lines = run("import('missing').catch((e) => console.log('caught', e));", &[]);
-    assert_eq!(lines.len(), 1);
-    assert!(lines[0].starts_with("caught Module not found: missing"));
+    // rejection reason は文字列ではなく TypeError オブジェクト (spec 準拠)。
+    let lines = run(
+        "import('missing').catch((e) => console.log('caught', e.name, e.message));",
+        &[],
+    );
+    assert_eq!(lines, vec!["caught TypeError Module not found: missing"]);
 }
 
 #[test]

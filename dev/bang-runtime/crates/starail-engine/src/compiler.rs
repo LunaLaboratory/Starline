@@ -561,9 +561,29 @@ fn compile_inner(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     for s in stmts {
         collect_lexical_decls(s, &mut ops);
     }
+    // ES module の依存評価は本文より前 (ModuleEvaluation: 再帰的に prerequisite を
+    // 先に評価する)。import / export-from はソース中の位置に関わらず先頭へ寄せる。
+    // 宣言 (Function/Var/Lexical) の前段はそのまま残すことで循環参照から
+    // 関数束縛が参照できるようにする。
+    let decl_prefix_len = ops.len();
     for s in stmts {
         if matches!(s, Stmt::Function { .. }) { continue; }
         compile_stmt(s, &mut ops, &mut LoopCtx::none())?;
+    }
+    {
+        let body = ops.split_off(decl_prefix_len);
+        let mut hoisted = Vec::new();
+        let mut rest = Vec::new();
+        for op in body {
+            match &op {
+                Op::Import { .. }
+                | Op::ExportNamed { source: Some(_), .. }
+                | Op::ExportAll { .. } => hoisted.push(op),
+                _ => rest.push(op),
+            }
+        }
+        hoisted.extend(rest);
+        ops.extend(hoisted);
     }
     ops.push(Op::Halt);
     Ok(ops)

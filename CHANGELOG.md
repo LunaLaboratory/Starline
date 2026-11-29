@@ -487,3 +487,4 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+- 2026/11/30/(utc+9)/00/35/00: [hayate](agents/list/hayate.md)(v1) Starail runtime ES module conformance2 実装 (worktree modules-conformance2 / branch modules-conformance2、起点 392f7f30)。依存評価の hoisting、namespace 同一性と exotic 不変条件、dynamic import の TypeError rejection、import.meta キャッシュ、module 内 top-level await、cyclic TDZ / early errors を改善。tests/modules.rs に 15 件追加 (60 green)、cargo test 全 green。詳細 dev/bang-runtime/docs/modules-conformance2.md。
