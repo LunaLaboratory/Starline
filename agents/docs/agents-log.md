@@ -2179,3 +2179,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 親セッションへ: branch `json-replacer` は merge 可能。worktree `fix-function-hoisting` は未変更。
 
 - commit `e9c37fd1` (8 files, +377/-34)。merge 可能。
+## 2026/11/29/(utc+9)/17/59/00 [homura](v1) - array-methods 完了 (subagent)
+
+- [homura](agents/list/homura.md)(v1): 親セッションの依頼で `fix/function-hoisting` (18ce317d) から worktree `D:/Workspace/worktree/array-methods` / branch `array-methods` を作成 (他エージェントの未commit変更には触れていない)。
+- 実装: reduce/reduceRight/fill/sort/splice/reverse/findLastIndex/copyWithin + Array iterator (values/keys/entries/Symbol.iterator, next/return)。`Op::ArraySpread` を iterable 対応に拡張。
+- 検証: cargo test 412 passed / 0 failed (ベースライン 408 + 新規 4)。D ドライブ枯渇のためビルド先は C の一時領域に変更、成果物は削除していない。
+- commit 済み。正確な限界は agents/docs/array-methods-limits.md に記録。親セッションへ報告済み。

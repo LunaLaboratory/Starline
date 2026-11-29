@@ -178,3 +178,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/54/00 [kumori](v1) 新規
 
 - [kumori](agents/list/kumori.md)(v1): Starail runtime JSON.stringify replacer/space/toJSON 実装担当。worktree `json-replacer`、branch `json-replacer`。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/58/45 [homura](v1) 新登録
+
+- [homura](v1): Bang!/Starail runtime Array メソッド (reduce/reduceRight/fill/sort/splice/reverse/findLastIndex/copyWithin + Array iterator) 実装・テスト担当 (subagent)。worktree `D:/Workspace/worktree/array-methods`、branch `array-methods`、起点 `fix/function-hoisting` @ `18ce317d`。以降この名で記録する。

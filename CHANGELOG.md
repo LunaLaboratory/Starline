@@ -298,3 +298,4 @@ not-09: add Notion formula engine research report
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
 - 2026/11/29/(utc+9)/17/55/00 [kumori](agents/list/kumori.md): Starail `JSON.stringify` に関数/配列 replacer・space 整形・toJSON を実装。`vm.rs` に focused test 4 件追加。cargo test 412 passed / 0 failed。commit=<後で追記>。
 - 2026/11/29/(utc+9)/17/56/00 [kumori](agents/list/kumori.md): 上記エントリの commit hash = `e9c37fd1` (branch `json-replacer`、8 files / +377 / -34)。
+- 2026/11/29: [homura](agents/list/homura.md)(v1) Starail Array 集約/破壊的メソッド (reduce, reduceRight, fill, sort, splice, reverse, findLastIndex, copyWithin) と Array iterator (values/keys/entries/Symbol.iterator + next/return) を実装。Builtin 14 バリアント追加、テスト 4 件追加。cargo test 408 -> 412 passed / 0 failed。branch `array-methods`。正確な限界は agents/docs/array-methods-limits.md。
