@@ -1387,3 +1387,20 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+| 2026/11/30/(utc+9)/03/24/00 | [yukina](agents/list/yukina.md) | git worktree add -b typedarray-remaining-conformance a3720572 | ok (E:/starail/worktrees/typedarray-remaining-conformance) |
+| 2026/11/30/(utc+9)/03/28/00 | [yukina](agents/list/yukina.md) | agents/list/yukina.md 作成 + agentslist.md 登録 | ok |
+| 2026/11/30/(utc+9)/03/29/00 | [yukina](agents/list/yukina.md) | tools memory yukina write | ok |
+| 2026/11/30/(utc+9)/03/30/00 | [yukina](agents/list/yukina.md) | cmdlog/agents-log 初期セットアップ追記 | ok |
+| 2026/11/30/(utc+9)/03/31/00 | [yukina](agents/list/yukina.md) | git branch/log/diff で起点 a3720572 と既存 typedarray-conformance を確認 | ok |
+| 2026/11/30/(utc+9)/03/34/00 | [yukina](agents/list/yukina.md) | vm.rs の TypedArray/DataView/ArrayBuffer 実装と descriptor 経路を読む | ok |
+| 2026/11/30/(utc+9)/03/38/00 | [yukina](agents/list/yukina.md) | gc.rs に Builtin::TaViewGetter(u8) と proto-method 登録を追加 | ok |
+| 2026/11/30/(utc+9)/03/40/00 | [yukina](agents/list/yukina.md) | vm.rs に ta_apply_resize / ta_species_create / ta_view_getter を追加 | ok |
+| 2026/11/30/(utc+9)/03/42/00 | [yukina](agents/list/yukina.md) | vm.rs の prototype accessor / BYTES_PER_ELEMENT / constructor を設定 | ok |
+| 2026/11/30/(utc+9)/03/44/00 | [yukina](agents/list/yukina.md) | vm.rs の detached チェック・resize 追従・[[Delete]]・in を修正 | ok |
+| 2026/11/30/(utc+9)/03/46/00 | [yukina](agents/list/yukina.md) | cargo check -j 1 (低メモリ設定) | ok (error 0, warning 26) |
+| 2026/11/30/(utc+9)/03/48/00 | [yukina](agents/list/yukina.md) | tests/typedarray_remaining.rs を新規作成 (7 tests) | ok |
+| 2026/11/30/(utc+9)/03/50/00 | [yukina](agents/list/yukina.md) | cargo test -j 1 --test typedarray_remaining (デバッグ反復) | ok (7/7 green) |
+| 2026/11/30/(utc+9)/03/51/00 | [yukina](agents/list/yukina.md) | cargo test -j 1 --no-fail-fast + 基点 detached worktree で失敗比較 | ok (typedarray 全 green、他失敗は基点既知) |
+| 2026/11/30/(utc+9)/03/52/00 | [yukina](agents/list/yukina.md) | ArrayBuffer.slice species 追加 + テスト追加 | ok (9/9 green) |
+| 2026/11/30/(utc+9)/03/53/00 | [yukina](agents/list/yukina.md) | dev/bang-runtime/docs/typedarray-remaining-conformance.md 作成 | ok |
+| 2026/11/30/(utc+9)/03/54/00 | [yukina](agents/list/yukina.md) | cmdlog / agents-log / CHANGELOG 追記 | ok |

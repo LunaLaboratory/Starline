@@ -11446,3 +11446,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/30/00 [yukina](agents/list/yukina.md) セッション開始
+
+- `integration-round2` @ `a3720572` から worktree `E:/starail/worktrees/typedarray-remaining-conformance` / branch `typedarray-remaining-conformance` を作成。
+- 担当: ES2022 TypedArray/DataView の残り準拠 (detached/resizable、integer-index exotic、descriptors、species、要素変換、DataView offsets)。既存の [katsura](agents/list/katsura.md) の conformance を拡張する。
+- 低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / cargo -j 1) で進める。他 worktree には触れない。push しない。
+
+## 2026/11/30/(utc+9)/03/54/00 [yukina](agents/list/yukina.md) 実装完了・検証済み
+
+- TypedArray/DataView 残り準拠を実装: detached/resizable、integer-index exotic、
+  descriptor、species、要素変換、DataView offsets。
+- `tests/typedarray_remaining.rs` 9 tests 追加、全 green。既存 typedarray 3 スイート
+  (`typed_arrays` / `typed_array_methods` / `typedarray_conformance`) も green。
+- `date` / `gc_stress` / `object_reflect_conformance` / `test262_harness` の失敗は
+  基点 `a3720572` の detached worktree でも再現 = 既知の事前失敗。
+- 詳細: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`。
