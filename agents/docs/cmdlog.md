@@ -1465,3 +1465,20 @@
 - [2026/11/30/(utc+9)/04/54/00 [crash30-01] identity setup: agents/list/crash30-01.md + agentslist.md append + tools memory crash30-01 write -> OK]
 - [2026/11/30/(utc+9)/04/55/00 [crash30-01] git merge-base / log HEAD..modules-namespace-conformance -> base a3720572, 2 source commits (f22b1bb5,84515421), HEAD +38]
 - [2026/11/30/(utc+9)/04/55/30 [crash30-01] git show f22b1bb5 vm.rs diff inspect -> star-exports reorder + @@toStringTag flags]
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) git log/worktree list/branch -a (E:/starail) -> OK (a3720572 は integration-round2 の祖先)
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) git worktree add -b modules-namespace-conformance E:/starail/worktrees/modules-namespace-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) 各式ファイル inspect (agentslist/CHANGELOG/cmdlog/AGENTS/vm.rs/modules.rs/dynamic_import.rs/parser.rs) -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) agents/list/tsukimori.md 作成 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) .agents/memory/tsukimori.md 作成 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) agents/docs/agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/03/29/00] [tsukimori](agents/list/tsukimori.md) tests/modules_namespace_conformance.rs 新規作成 (14 tests) -> OK
+- [2026/11/30/(utc+9)/03/31/00] [tsukimori](agents/list/tsukimori.md) cargo test --test modules_namespace_conformance (低メモリ) -> 3 FAILED (toStringTag flags / cyclic star namespace / 自身のテストの hasOwnProperty)
+- [2026/11/30/(utc+9)/03/33/00] [tsukimori](agents/list/tsukimori.md) vm.rs 修正: finalize_star_exports と refresh_namespace の順序入替 + namespace @@toStringTag フラグ設定 -> OK
+- [2026/11/30/(utc+9)/03/33/30] [tsukimori](agents/list/tsukimori.md) テスト期待値修正 (Object.prototype.hasOwnProperty.call) -> OK
+- [2026/11/30/(utc+9)/03/34/00] [tsukimori](agents/list/tsukimori.md) cargo test --test modules_namespace_conformance (低メモリ) -> 14/14 green
+- [2026/11/30/(utc+9)/03/35/00] [tsukimori](agents/list/tsukimori.md) cargo test -j 1 --no-fail-fast (全群) -> lib 424 green / 既存失敗 5 バイナリを検出
+- [2026/11/30/(utc+9)/03/35/20] [tsukimori](agents/list/tsukimori.md) git stash push vm.rs -> HEAD 状態で既存失敗 5 バイナリ再現 -> 本変更非起因と確認、stash pop で復元 -> OK
+- [2026/11/30/(utc+9)/03/35/51] [tsukimori](agents/list/tsukimori.md) docs/modules-namespace-conformance.md 作成 -> OK
+- [2026/11/30/(utc+9)/03/37/00] [tsukimori](agents/list/tsukimori.md) git add (自領域のみ) + git commit f22b1bb5 -> OK (push なし)
+- [2026/11/30/(utc+9)/04/56/00] [crash30-01] git merge --no-ff --no-commit modules-namespace-conformance -> CONFLICT (agents-log.md / agentslist.md / cmdlog.md only); vm.rs auto-merged, new test/doc added
+- [2026/11/30/(utc+9)/04/58/00] [crash30-01] resolve 3 append-only log conflicts preserving BOTH sides (HEAD + tsukimori) -> markers 0, encoding UTF-8

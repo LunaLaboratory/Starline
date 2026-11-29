@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/54/00 [crash30-01](agents/list/crash30-01.md) new
 
 - [crash30-01](agents/list/crash30-01.md)(v1): Starail runtime modules-namespace pending branch (modules-namespace-conformance) を crash30/01-modules-namespace へ merge preview。worktree E:/starail/worktrees/crash30-01-modules-namespace、base f986fe23。低メモリ build slot 経由で検証、push 禁止。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/26/29 [tsukimori](agents/list/tsukimori.md) 新規
+
+- [tsukimori](agents/list/tsukimori.md)(v1): Starail runtime ES2022 module conformance 拡張担当 (subagent)。worktree `E:/starail/worktrees/modules-namespace-conformance`、ブランチ `modules-namespace-conformance`、起点 `integration-round2` @ `a3720572`。namespace exotic object / live bindings / export * 曖昧解決 / default / cyclic TDZ / dynamic import / TLA と Promise 連携。以降この名で記録する。
