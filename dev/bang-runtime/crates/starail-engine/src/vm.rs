@@ -10641,26 +10641,55 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     /// JSON.stringify の文字列クォート (JSON エスケープ)。
+    /// ES2019 の well-formed JSON.stringify に従い、孤立サロゲートは
+    /// `\uXXXX` にエスケープする。Rust の String は UTF-8 なので
+    /// 孤立サロゲートは通常現れないが、仕様どおりの処理を保持する。
     fn json_quote(s: &str, out: &mut String) {
         out.push('"');
-        for c in s.chars() {
-            match c {
-                '"' => out.push_str("\\\""),
-                '\\' => out.push_str("\\\\"),
-                '\u{0008}' => out.push_str("\\b"),
-                '\u{000C}' => out.push_str("\\f"),
-                '\n' => out.push_str("\\n"),
-                '\r' => out.push_str("\\r"),
-                '\t' => out.push_str("\\t"),
-                c if c < '\u{0020}' => out.push_str(&format!("\\u{:04x}", c as u32)),
-                c => out.push(c),
+        let units: Vec<u16> = s.encode_utf16().collect();
+        let mut i = 0;
+        while i < units.len() {
+            let u = units[i];
+            match u {
+                0x0022 => out.push_str("\\\""),
+                0x005C => out.push_str("\\\\"),
+                0x0008 => out.push_str("\\b"),
+                0x000C => out.push_str("\\f"),
+                0x000A => out.push_str("\\n"),
+                0x000D => out.push_str("\\r"),
+                0x0009 => out.push_str("\\t"),
+                0x0000..=0x001F => out.push_str(&format!("\\u{:04x}", u)),
+                0xD800..=0xDBFF => {
+                    // 高位サロゲート。直後に下位サロゲートがあれば 1 コードポイントとして
+                    // 出力し、孤立していれば well-formed JSON のためエスケープする。
+                    if i + 1 < units.len() && (0xDC00..=0xDFFF).contains(&units[i + 1]) {
+                        let cp = 0x10000
+                            + (((u as u32) - 0xD800) << 10)
+                            + ((units[i + 1] as u32) - 0xDC00);
+                        if let Some(c) = char::from_u32(cp) {
+                            out.push(c);
+                        } else {
+                            out.push_str(&format!("\\u{:04x}\\u{:04x}", u, units[i + 1]));
+                        }
+                        i += 1;
+                    } else {
+                        out.push_str(&format!("\\u{:04x}", u));
+                    }
+                }
+                0xDC00..=0xDFFF => out.push_str(&format!("\\u{:04x}", u)),
+                _ => {
+                    if let Some(c) = char::from_u32(u as u32) {
+                        out.push(c);
+                    }
+                }
             }
+            i += 1;
         }
         out.push('"');
     }
 
     /// space 引数からインデント単位を決める。
-    /// 数値は 0..=10 に丸め、文字列は先頭 10 文字 (char 単位) を使う。
+    /// 数値は 0..=10 に丸め、文字列は先頭 10 UTF-16 code unit を使う。
     fn json_space_indent(&self, space: &Value) -> String {
         match space {
             Value::Number(n) => {
@@ -10674,14 +10703,23 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 " ".repeat(count)
             }
             Value::Str(_) | Value::StrHost(_) => {
-                self.to_js_string(space).unwrap_or_default().chars().take(10).collect()
+                // 仕様は文字列長を UTF-16 code unit 数で測る。Rust の `chars()` は
+                // Unicode scalar value 単位なので、BMP 外文字で截断位置がずれる。
+                let s = self.to_js_string(space).unwrap_or_default();
+                let units: Vec<u16> = s.encode_utf16().take(10).collect();
+                String::from_utf16_lossy(&units)
             }
             _ => String::new(),
         }
     }
 
     /// replacer / space 引数を実行コンテキストへ正規化する。
-    fn json_stringify_ctx(&mut self, replacer: &Value, space: &Value) -> JsonStringifyCtx {
+    /// 配列 replacer に BigInt が含まれる場合は TypeError を投げる。
+    fn json_stringify_ctx(
+        &mut self,
+        replacer: &Value,
+        space: &Value,
+    ) -> Result<JsonStringifyCtx, String> {
         let mut replacer_fn = None;
         let mut property_list = None;
         match replacer {
@@ -10697,7 +10735,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                             self.to_js_string(item).unwrap_or_default()
                         }
                         Value::Number(n) => crate::gc::number_to_js_string(*n),
-                        // BigInt / オブジェクト / 関数 / Symbol はプロパティリストへ入れない (近似)。
+                        // 配列 replacer の BigInt は TypeError (SerializeJSONProperty)。
+                        Value::BigInt(_) => {
+                            self.throw_error(
+                                "TypeError",
+                                "Do not know how to serialize a BigInt",
+                            )?;
+                            return Err("__json_callback_exception__".into());
+                        }
+                        // オブジェクト / 関数 / Symbol はプロパティリストへ入れない。
                         _ => continue,
                     };
                     if !keys.contains(&key) {
@@ -10708,7 +10754,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             _ => {}
         }
-        JsonStringifyCtx { replacer_fn, property_list, indent: self.json_space_indent(space) }
+        Ok(JsonStringifyCtx { replacer_fn, property_list, indent: self.json_space_indent(space) })
     }
 
     /// toJSON と関数 replacer を適用して、実際にシリアライズする値を返す。
@@ -10921,7 +10967,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 let value = args.first().cloned().unwrap_or(Value::Undefined);
                 let replacer = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let space = args.get(2).cloned().unwrap_or(Value::Undefined);
-                let ctx = self.json_stringify_ctx(&replacer, &space);
+                let ctx = match self.json_stringify_ctx(&replacer, &space) {
+                    Ok(c) => c,
+                    Err(msg) => {
+                        if self.exception.is_none() {
+                            self.throw_error("TypeError", &msg)?;
+                        }
+                        return Ok(None);
+                    }
+                };
                 // ルートは `{"": value}` を holder とする (SerializeJSONProperty の呼出形式)。
                 let mut holder_fields = BTreeMap::new();
                 holder_fields.insert(String::new(), value.clone());
@@ -16572,16 +16626,23 @@ impl JsonParser {
                                 && self.peek() == Some('\\')
                                 && self.chars.get(self.pos + 1) == Some(&'u')
                             {
+                                // 下位サロゲートかどうかを先に確認し、妥当な場合だけ消費する。
+                                // 孤立高位サロゲートの直後に別の \uXXXX が続いても、
+                                // そのエスケープを飲み込んではならない。
+                                let save = self.pos;
                                 self.pos += 2;
                                 let lo = self.hex4()?;
                                 if (0xDC00..=0xDFFF).contains(&lo) {
                                     0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
                                 } else {
+                                    self.pos = save;
                                     0xFFFD
                                 }
                             } else {
                                 hi
                             };
+                            // Rust の String は UTF-8 なので孤立サロゲートは
+                            // U+FFFD に置き換わる (char::from_u32 が None)。
                             out.push(char::from_u32(cp).unwrap_or('\u{FFFD}'));
                         }
                         _ => return Err(()),
@@ -17473,6 +17534,84 @@ mod tests {
                 "undefined",
                 "{\n \"a\": {\n  \"b\": 11,\n  \"c\": 12\n }\n}",
             ]
+        );
+    }
+
+    #[test]
+    fn json_stringify_replacer_array_bigint_throws() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            try { JSON.stringify({a:1}, [1n]); } catch (e) { console.log(e.name); }
+            try { JSON.stringify({a:1}, ['a', 2n, 'b']); } catch (e) { console.log(e.name); }
+            console.log(JSON.stringify({a:1}, ['a']));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError", r#"{"a":1}"#]);
+    }
+
+    #[test]
+    fn json_stringify_space_utf16_truncation() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify({a:1}, null, "😀😀😀😀😀😀"));
+            console.log(JSON.stringify({a:1}, null, "a😀b😀c😀d😀e"));
+            console.log(JSON.stringify({a:1}, null, "abcdefghijk"));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "{\n😀😀😀😀😀\"a\": 1\n}",
+                "{\na😀b😀c😀d\"a\": 1\n}",
+                "{\nabcdefghij\"a\": 1\n}",
+            ]
+        );
+    }
+
+    #[test]
+    fn json_parse_surrogate_escapes() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            var s = JSON.parse('"\\uD83D\\uDE00"');
+            console.log(s.length === 2, s.charCodeAt(0) === 55357, s.charCodeAt(1) === 56832);
+            var t = JSON.parse('"\\uD83D\\u0041"');
+            console.log(t.length === 2, t.charCodeAt(0) === 65533, t.charCodeAt(1) === 65);
+            var u = JSON.parse('"\\uD83D\\uD83D\\uDE00"');
+            console.log(u.length === 3, u.charCodeAt(0) === 65533, u.charCodeAt(1) === 55357, u.charCodeAt(2) === 56832);
+            console.log(JSON.stringify(s));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "true true true",
+                "true true true",
+                "true true true true",
+                "\"😀\"",
+            ]
+        );
+    }
+
+    #[test]
+    fn json_stringify_wellformed_and_surrogate_pairs() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify('\u0000\u001f"\\'));
+            console.log(JSON.stringify('😀'));
+            console.log(JSON.stringify(JSON.parse('"\\uD83D\\uDE00"')));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![r#""\u0000\u001f\"\\""#, "\"😀\"", "\"😀\""]
         );
     }
 

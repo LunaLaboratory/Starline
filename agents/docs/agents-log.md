@@ -11158,3 +11158,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - ToUint8Clamp の偶数判定をビット演算に変更 (clippy `manual_is_multiple_of` 解消)。新規 clippy warning なし。
 - 再検証: cargo test 484 passed / 0 failed、typed_arrays 12/12。
+## 2026/11/29/(utc+9)/18/54/09 [narumi](agents/list/narumi.md)
+
+- worktree `json-edge-cases` / branch `json-edge-cases` を `fix/function-hoisting` @ 0ff2a43c から作成。
+- JSON.stringify / JSON.parse のエッジケース4件を修正 (dev/bang-runtime/crates/starail-engine/src/vm.rs):
+  1. 配列 replacer に BigInt が含まれる場合に TypeError を投げるよう `json_stringify_ctx` を `Result` 化。
+  2. `space` 文字列の截断を `chars().take(10)` (Unicode scalar) から `encode_utf16().take(10)` (UTF-16 code unit) に修正。
+  3. `json_quote` を UTF-16 code unit 走査へ変更し、孤立サロゲートを `\uXXXX` にエスケープ (well-formed JSON.stringify)。
+  4. `JsonParser::string` で下位サロゲートでない2番目の `\uXXXX` を消費せず巻き戻す (孤立高位サロゲート + 後続エスケープの取りこぼし修正)。
+- 回帰テスト4件追加 (bigint replacer / UTF-16 space / surrogate escapes / wellformed+pairs)。
+- 検証: `cargo test` 483 passed / 0 failed、EXIT=0。D: が容量不足のため CARGO_TARGET_DIR を C: の一時領域へ退避。
+- 注意: Node v24.19.0 と Test262 (`replacer-array-wrong-type.js`) は配列 replacer の BigInt を黙って無視する。
+  本リポジトリの `json-stringify-limits.md` の仕様解釈 (BigInt は TypeError) に従った実装となっている。要確認。

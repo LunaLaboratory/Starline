@@ -244,3 +244,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/26/00 [asagi](agents/list/asagi.md)(v1) 新規
 
 - [asagi](agents/list/asagi.md)(v1): Starail runtime TypedArray 拡充担当 (Uint8ClampedArray / BigInt64Array / BigUint64Array)。worktree `D:/Workspace/worktree/typedarray-kinds`、ブランチ `typedarray-kinds`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/40/00 [narumi](v1) 新規
+
+- [narumi](v1): Starail runtime JSON.stringify/parse edge cases 実装担当。worktree `json-edge-cases`、branch `json-edge-cases` (`fix/function-hoisting` 由来)。以降この名で記録する。

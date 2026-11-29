@@ -441,3 +441,4 @@ not-09: add Notion formula engine research report
 
 - ToUint8Clamp の ties-to-even 判定を `% 2` から parity bit に変更 (clippy 新規 warning 0)。
 - 再検証: cargo test 484 passed / 0 failed。
+- 2026/11/29/(utc+9)/18/55/00 [narumi] json-edge-cases: JSON.stringify/parse edge cases (replacer BigInt TypeError, UTF-16 space truncation, well-formed JSON stringify, surrogate rewind in parse) + 4 tests, cargo test 483 green.
