@@ -360,3 +360,7 @@ not-09: add Notion formula engine research report
 - Starail VM の `define_property_raw` を ES2022 6.2.4.5 準拠に拡張。
   - 部分ディスクリプタ、非 configurable / 非 writable の検証、accessor <-> data 変換、既定 flag の修正。
 - `tests/descriptor_validation.rs` (12 tests) を追加。cargo test / clippy green。
+
+## 2026/11/29/(utc+9)/18/55/32 [kohaku](agents/list/kohaku.md) - ToBoolean refinement
+
+- descriptor flag フィールドに ToBoolean 変換を適用。テスト 1 件追加 (計 13 件)。cargo test green。

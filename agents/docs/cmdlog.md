@@ -805,3 +805,5 @@
 | 2026/11/29/(utc+9)/18/48/00 | kohaku | write tests/descriptor_validation.rs (12 tests); fix run() borrow error; fix wrong enumerable expectation | ok (11/12 -> 12/12) |
 | 2026/11/29/(utc+9)/18/50/00 | kohaku | MISS: C: disk full during link; removed own regenerable CARGO_TARGET_DIR cache, rebuilt with CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 | ok (reported) |
 | 2026/11/29/(utc+9)/18/51/00 | kohaku | cargo test full: 339 lib + integrations green (12 new tests) / cargo clippy --all-targets EXIT=0 (no new warnings) | ok |
+| 2026/11/29/(utc+9)/18/54/00 | kohaku | refine: bool_field -> ToBoolean (self.truthy) + 1 coercion test | ok |
+| 2026/11/29/(utc+9)/18/55/00 | kohaku | cargo test full green: 339 lib + integrations (13 new tests, 501 total) | ok |

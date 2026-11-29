@@ -11008,3 +11008,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `tests/descriptor_validation.rs` 12 件を追加 (既定値・拒否規則・双方向変換・部分ディスクリプタ・Symbol・関数 static・拡張不可)。
 - 検証: cargo test 339 lib + integrations green、clippy --all-targets EXIT=0 (新規 warning なし)。
 - 共有ファイルは追記のみ。MISS (C: disk full) は cmdlog に記録済み。
+
+## 2026/11/29/(utc+9)/18/55/32 [kohaku](agents/list/kohaku.md)(v1) ToBoolean 追補
+
+- `bool_field` を `self.truthy` による ToBoolean 変換に変更 (ToPropertyDescriptor 準拠)。
+- `descriptor_flags_are_to_boolean_coerced` テストを追加 (13 件目)。
+- 再検証: cargo test 339 lib + integrations green (全 501 test)、clippy 新規 warning なし。

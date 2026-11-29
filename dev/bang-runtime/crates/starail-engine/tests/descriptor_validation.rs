@@ -181,6 +181,17 @@ fn nonextensible_target_can_redefine_existing_property() {
 }
 
 #[test]
+fn descriptor_flags_are_to_boolean_coerced() {
+    let out = run(
+        "const o = {}; \
+         Object.defineProperty(o, 'x', {value: 1, writable: 1, enumerable: 0, configurable: 1}); \
+         const d = Object.getOwnPropertyDescriptor(o, 'x'); \
+         console.log(d.writable, d.enumerable, d.configurable);",
+    );
+    assert_eq!(out, vec!["true false true"]);
+}
+
+#[test]
 fn function_static_property_follows_the_same_rules() {
     let out = run(
         "function F() {} \

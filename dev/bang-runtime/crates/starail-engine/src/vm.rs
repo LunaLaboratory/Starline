@@ -4811,10 +4811,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         CurrentProp::None
     }
 
-    fn bool_field(fields: &BTreeMap<String, Value>, name: &str, default: bool) -> bool {
+    /// ToPropertyDescriptor の ToBoolean 変換。フィールド未指定時は default。
+    fn bool_field(&self, fields: &BTreeMap<String, Value>, name: &str, default: bool) -> bool {
         match fields.get(name) {
-            Some(Value::Bool(b)) => *b,
-            _ => default,
+            Some(v) => self.truthy(v),
+            None => default,
         }
     }
 
@@ -4972,15 +4973,15 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 let acc = crate::gc::Accessor {
                     get: Self::accessor_slot(dm.get("get")),
                     set: Self::accessor_slot(dm.get("set")),
-                    enumerable: Self::bool_field(&dm, "enumerable", false),
-                    configurable: Self::bool_field(&dm, "configurable", false),
+                    enumerable: self.bool_field(&dm, "enumerable", false),
+                    configurable: self.bool_field(&dm, "configurable", false),
                 };
                 return self.write_accessor_prop(obj, key, acc);
             }
             let flags = DataFlags {
-                writable: Self::bool_field(&dm, "writable", false),
-                enumerable: Self::bool_field(&dm, "enumerable", false),
-                configurable: Self::bool_field(&dm, "configurable", false),
+                writable: self.bool_field(&dm, "writable", false),
+                enumerable: self.bool_field(&dm, "enumerable", false),
+                configurable: self.bool_field(&dm, "configurable", false),
             };
             let value = dm.get("value").cloned().unwrap_or(Value::Undefined);
             return self.write_data_prop(obj, key, value, flags);
@@ -4993,8 +4994,8 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
 
         let cur_enumerable = current.enumerable();
         let cur_configurable = current.configurable();
-        let new_enumerable = Self::bool_field(&dm, "enumerable", cur_enumerable);
-        let new_configurable = Self::bool_field(&dm, "configurable", cur_configurable);
+        let new_enumerable = self.bool_field(&dm, "enumerable", cur_enumerable);
+        let new_configurable = self.bool_field(&dm, "configurable", cur_configurable);
 
         // 変更不可プロパティの検証 (ValidateAndApplyPropertyDescriptor step 5)。
         if !cur_configurable {
@@ -5011,7 +5012,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         return Ok(false);
                     }
                     if is_data_desc {
-                        if has_writable && Self::bool_field(&dm, "writable", false) && !flags.writable {
+                        if has_writable && self.bool_field(&dm, "writable", false) && !flags.writable {
                             return Ok(false);
                         }
                         if has_value && !flags.writable {
@@ -5086,7 +5087,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         };
         // accessor -> data への変換では省略時の writable が false になる点に注意。
         let writable = if has_writable {
-            Self::bool_field(&dm, "writable", false)
+            self.bool_field(&dm, "writable", false)
         } else {
             !from_accessor && old_flags.writable
         };
