@@ -11321,3 +11321,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+
+## 2026/11/30/(utc+9)/02/42/00 [mizuho](agents/list/mizuho.md)(v1)
+
+- [mizuho](agents/list/mizuho.md)(v1): Test262 再評価 `other` 高頻度小規模修正に着手。worktree `test262-hotfixes` / branch `test262-hotfixes` / 起点 `0bc77559`。
+- 修正: Object.create / Object.is / Object.defineProperties / String.fromCharCode / String.fromCodePoint / String.prototype.concat / BigInt.asIntN+asUintN の新設、Object.assign の文字列ソース index コピー。
+- 検証: 新規 regression 8/8 pass、全 suite green (既知の事前失敗 1件は skip)、対象8ディレクトリ FAIL 591→413 (-178)。
+- 成果物: `dev/bang-runtime/docs/test262-hotfixes-20261130.md`。ランナー方針は据え置き、src/ のみ変更。

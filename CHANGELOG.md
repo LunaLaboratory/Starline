@@ -540,3 +540,12 @@ not-09: add Notion formula engine research report
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
+
+## 2026/11/30/(utc+9)/02/42/00 [mizuho](agents/list/mizuho.md) - test262-hotfixes
+
+- Starail runtime: Object.create / Object.is / Object.defineProperties を追加。
+- Starail runtime: String.fromCharCode / String.fromCodePoint / String.prototype.concat を追加。
+- Starail runtime: BigInt.asIntN / asUintN を追加、Object.assign が文字列ソースをコピー。
+- tests/test262_hotfixes.rs (8 tests) と docs/test262-hotfixes-20261130.md を追加。
+- commit `95530207`: 10 files changed, 412 insertions(+), 4 deletions(-).
+- 訂正: 上記 commit hash は amend により `9965f852` に変更 (2026/11/30/(utc+9)/02/52/18)。

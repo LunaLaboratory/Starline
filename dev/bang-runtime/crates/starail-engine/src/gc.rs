@@ -201,6 +201,21 @@ pub enum Builtin {
     StrAt,
     /// `Object.hasOwn`。
     ObjectHasOwn,
+    /// `Object.create(O, properties)` (O を [[Prototype]] に持つ新規オブジェクト)。
+    ObjectCreate,
+    /// `Object.is(a, b)` (SameValue 比較)。
+    ObjectIs,
+    /// `Object.defineProperties(O, descriptors)`。
+    ObjectDefineProperties,
+    /// `String.fromCharCode(...codes)` (各引数を ToUint16)。
+    StringFromCharCode,
+    /// `String.fromCodePoint(...cps)` (各引数を Unicode コードポイント)。
+    StringFromCodePoint,
+    /// `String.prototype.concat(...pieces)`。
+    StrConcat,
+    /// `BigInt.asIntN(bits, value)` / `BigInt.asUintN(bits, value)`。
+    BigIntAsIntN,
+    BigIntAsUintN,
     /// `Error.prototype.toString`。
     ErrorToString,
     /// `f.call(thisArg, ...)` / `f.apply(thisArg, argsArray)`。
@@ -459,9 +474,20 @@ impl Builtin {
             | Builtin::ObjectGetOwnPropertyNames
             | Builtin::ObjectDefineProperty
             | Builtin::ObjectGetOwnPropertyDescriptor
-            | Builtin::ObjectHasOwn => "object",
+            | Builtin::ObjectHasOwn
+            | Builtin::ObjectCreate
+            | Builtin::ObjectIs
+            | Builtin::ObjectDefineProperties => "object",
             Builtin::ErrorCtor => "error",
-            Builtin::NumberCtor | Builtin::StringCtor | Builtin::BooleanCtor | Builtin::BigIntCtor | Builtin::StringRaw => "global",
+            Builtin::NumberCtor
+            | Builtin::StringCtor
+            | Builtin::BooleanCtor
+            | Builtin::BigIntCtor
+            | Builtin::StringRaw
+            | Builtin::StringFromCharCode
+            | Builtin::StringFromCodePoint
+            | Builtin::BigIntAsIntN
+            | Builtin::BigIntAsUintN => "global",
             Builtin::FuncCall | Builtin::FuncApply => "function",
             Builtin::FuncBind | Builtin::FuncBoundCall => "function",
             Builtin::ReflectApply | Builtin::ReflectConstruct => "Reflect",
@@ -511,7 +537,8 @@ impl Builtin {
             | Builtin::StrPadStart
             | Builtin::StrPadEnd
             | Builtin::StrRepeat
-            | Builtin::StrTrimStart => "string",
+            | Builtin::StrTrimStart
+            | Builtin::StrConcat => "string",
             Builtin::MapCtor
             | Builtin::MapSet
             | Builtin::MapGet

@@ -1165,3 +1165,15 @@
 - [2026/11/30/(utc+9)/01/30/00] cargo test baseline -> OK (381 unit + all integration green)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 --test promise_error_conformance -> OK (10/10 after fixes)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 (full, CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0) -> EXIT=0, 381 unit + all integration suites green
+| 2026/11/30/(utc+9)/02/18/08 | mizuho | git worktree add -b test262-hotfixes E:/starail/worktrees/test262-hotfixes 0bc77559 -> OK (branch=test262-hotfixes, HEAD=0bc77559) | ok |
+| 2026/11/30/(utc+9)/02/18/08 | mizuho | 自屋介紹作成・agentslist記録・専用記憶初期化 (mizuho) | ok |
+| 2026/11/30/(utc+9)/02/18/08 | mizuho | reports/reeval-20261130 読込・`other` 高頻度認断 (undefined is not a function / Cannot read properties of undefined / assert.sameValue) を分析。欣落組み込みが主因と識別 | ok |
+| 2026/11/30/(utc+9)/02/27/00 | mizuho | WSL cargo build (低メモリ設定) 初回 -> 失敗 (cc なし)。zig cc ラッパーを $HOME/starail-hotfix-bin/cc に配置 -> OK | ok |
+| 2026/11/30/(utc+9)/02/31/00 | mizuho | Builtin 8種別追加 (gc.rs) + vm.rs ディスパッチ/導入実装 -> cargo build 成功 (警告56件は既存) | ok |
+| 2026/11/30/(utc+9)/02/33/00 | mizuho | Object.create(null) の __proto__ 未格納バグを自己発見・修正。probe2.js 全項目 OK | ok |
+| 2026/11/30/(utc+9)/02/36/00 | mizuho | tests/test262_hotfixes.rs 8件追加 -> cargo test --test test262_hotfixes 8/8 pass | ok |
+| 2026/11/30/(utc+9)/02/38/00 | mizuho | 全 cargo test -j 1 -> 1件失敗 (string_regexp_edge::named_groups...)。起点 0bc77559 のソースを stash して再現確認 -> 事前既知の失敗と判定、stash pop で復旧 | ok |
+| 2026/11/30/(utc+9)/02/40/00 | mizuho | cargo test -j 1 -- --skip named_groups_and_indices_in_exec_and_match_all -> 全 suite green | ok |
+| 2026/11/30/(utc+9)/02/42/00 | mizuho | 対象8ディレクトリを test262-common.sh の runner で再実行 -> FAIL 合計 591→413 (-178)。文字化け検査 (commit対象) -> OK | ok |
+| 2026/11/30/(utc+9)/02/45/00 | mizuho | git add (自領域10 files) + commit 95530207 'Test262 other hotfixes' -> OK | ok |
+| 2026/11/30/(utc+9)/02/53/00 | mizuho | 訂正: amend により commit hash が 95530207 -> 9965f852 に変更、CHANGELOG に追記 | ok |
