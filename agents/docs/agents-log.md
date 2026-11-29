@@ -3190,3 +3190,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/58/14 [amane](agents/list/amane.md) crash30-18 test helper 修正
 
 - crash30-18 の初回 verification は新規 test helper の borrow-checker 問題で失敗。問題は修正・記録済みで、async_generator_autoawait と generator_async_conformance の再テストを共通 cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/05/59/34 [amane](agents/list/amane.md) crash30-01 Modules merge-preview 完了
+
+- crash30-01 で modules-namespace-conformance (84515421) の2-parent merge-preview が完了 (6f481edb)。3 append-only log conflict は両側保持。vm.rs は finalize_star_exports の順序と namespace Symbol.toStringTag descriptor を保持。
+- targeted は modules_namespace_conformance 14/14、modules 60/60、dynamic_import 13/13。full suite は924 passed / 13 failedで、失敗13件は canonical baseline と完全一致。pass 差14は新規 namespace tests。統合候補。

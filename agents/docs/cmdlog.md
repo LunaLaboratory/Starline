@@ -1551,3 +1551,4 @@
 - [2026/11/30/(utc+9)/05/54/22] [amane](agents/list/amane.md) crash30-09 完了: merge-preview b107048c、targeted 61/61 green、full 919 passed / 12 failed (canonical から TypedArray 1件解消) -> 統合候補
 - [2026/11/30/(utc+9)/05/56/47] [amane](agents/list/amane.md) crash30-13 interim: focused suite 14/14 green、full crate regression は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/58/14] [amane](agents/list/amane.md) crash30-18 interim: 新規 test helper の borrow-checker 問題を修正、再テストは cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/59/34] [amane](agents/list/amane.md) crash30-01 完了: Modules namespace merge-preview 6f481edb、targeted 14+60+13=87 pass、full 924 passed / 13 failed (canonical と同じ13) -> 統合候補
