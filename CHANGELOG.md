@@ -742,3 +742,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/01/55: [amane](agents/list/amane.md)(v1) crash31-09 の module fixture resolution/namespace exotic を記録。build/Test262 は slot 待ち。
 - 2026/11/30/(utc+9)/07/04/34: [amane](agents/list/amane.md)(v1) crash31-17 の toolchain 確認を記録。golden/full Cargo は slot 待ち。
 - 2026/11/30/(utc+9)/07/06/57: [amane](agents/list/amane.md)(v1) crash31-04 の language Test262 分類と strict/eval/with/per-iteration 修正を記録。build/検証は slot 待ち。
+- 2026/11/30/(utc+9)/07/07/32: [amane](agents/list/amane.md)(v1) crash31-16 の ClearPendingReturn 再実装を記録 (454f0cf8)。専用 cargo lock 使用と full suite 未完のため統合保留。

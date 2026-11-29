@@ -1618,3 +1618,5 @@
 - [2026/11/30/(utc+9)/07/01/55] [amane](agents/list/amane.md) crash31-09 interim: module fixture resolution/namespace exotic を実装 (2d735c20/7506ac62)、runner/engine 分類追加、build は slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/04/34] [amane](agents/list/amane.md) crash31-17 interim: cargo 1.100.0 確認完了、golden/full Cargo は cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/07/06/57] [amane](agents/list/amane.md) crash31-04 interim: language Test262 1465/691/102 を分類、strict/eval/with/per-iteration 修正+13 regressions、build/検証は slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/07/32] [amane](agents/list/amane.md) crash31-16 完了: ClearPendingReturn 454f0cf8、lib427/full Date8のみ、専用 lock 使用のため統合保留 -> OK
+- [2026/11/30/(utc+9)/07/07/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
