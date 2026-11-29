@@ -2994,3 +2994,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/59/26 [amane](agents/list/amane.md) crash30 14-18 起動完了
 
 - hy4-flash-free で crash30-14..18 の5件すべて起動成功。現在 crash30-01..18 が稼働中。crash30-17 の partial identity/log は保持。
+
+## 2026/11/30/(utc+9)/05/03/05 [amane](agents/list/amane.md) crash30-17 interim
+
+- crash30-17 は既存 Promise 56件を通過。executor-error 回帰テストの red run が共通 cargo slot で待機中。implementation source は未変更。
