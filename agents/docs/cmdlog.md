@@ -1630,3 +1630,4 @@
 - [2026/11/30/(utc+9)/07/12/53] [amane](agents/list/amane.md) crash30-21 Proxy invariant 修正 b29c73bf 受領、post-fix Cargo 未実行のため親側 full Cargo を再キューイング -> RUNNING
 - [2026/11/30/(utc+9)/07/12/53] [amane](agents/list/amane.md) crash31-01 interim: Object/Reflect Test262 分類と prototype/Reflect 修正 768aa36a、rebuild は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/15/04] [amane](agents/list/amane.md) crash31-18 interim: workdir 誤りを修正、typedarray_subclass_residual を cargo slot で再実行待ち -> OK
+- [2026/11/30/(utc+9)/07/15/51] [amane](agents/list/amane.md) crash31-15 interim: regression test 修正、関連 generator/async/array/symbol/promise-error/map-set は既存バイナリで全通過、iterator_conformance 再ビルドは slot 待ち -> OK

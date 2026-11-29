@@ -3424,3 +3424,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/15/04 [amane](agents/list/amane.md) crash31-18 focused test 再キュー
 
 - crash31-18 の初回 build は workdir 誤りで失敗し、agents-log/cmdlog に報告済み。--manifest-path 指定の corrected command で typedarray_subclass_residual を共有 cargo slot に再キューイング。
+
+## 2026/11/30/(utc+9)/07/15/51 [amane](agents/list/amane.md) crash31-15 regression 修正と関連 suite 通過
+
+- crash31-15 の regression test を修正。generator/async、array、symbol、promise-error、map/set の関連 suite は既存バイナリから直接実行して全通過。cargo test --test iterator_conformance の再ビルドは共有 slot で待機中。
