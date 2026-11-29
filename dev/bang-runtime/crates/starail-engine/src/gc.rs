@@ -278,6 +278,20 @@ pub enum Builtin {
     SetForEach,
     /// Map/Set iterator の `next()` と `Symbol.iterator` (自分を返す)。
     IterNext,
+    // ---- WeakMap / WeakSet (object keys only, no enumeration) ----
+    /// グローバル `WeakMap(...)` / `new WeakMap(...)`。
+    WeakMapCtor,
+    /// `WeakMap.prototype.get/set/has/delete` (Value::Method 経由)。
+    WeakMapGet,
+    WeakMapSet,
+    WeakMapHas,
+    WeakMapDelete,
+    /// グローバル `WeakSet(...)` / `new WeakSet(...)`。
+    WeakSetCtor,
+    /// `WeakSet.prototype.add/has/delete` (Value::Method 経由)。
+    WeakSetAdd,
+    WeakSetHas,
+    WeakSetDelete,
 }
 
 impl Builtin {
@@ -403,6 +417,15 @@ impl Builtin {
             | Builtin::SetEntries
             | Builtin::SetForEach => "set",
             Builtin::IterNext | Builtin::IterSelf => "iterator",
+            Builtin::WeakMapCtor
+            | Builtin::WeakMapGet
+            | Builtin::WeakMapSet
+            | Builtin::WeakMapHas
+            | Builtin::WeakMapDelete
+            | Builtin::WeakSetCtor
+            | Builtin::WeakSetAdd
+            | Builtin::WeakSetHas
+            | Builtin::WeakSetDelete => "WeakCollection",
             _ => "math",
         }
     }
@@ -543,6 +566,16 @@ impl Builtin {
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
             Builtin::ModuleNamespaceGet => "get",
+            // WeakMap / WeakSet はすべて Rust 側で完結する (Host へ渡さない)。
+            Builtin::WeakMapCtor => "WeakMap",
+            Builtin::WeakMapGet => "get",
+            Builtin::WeakMapSet => "set",
+            Builtin::WeakMapHas => "has",
+            Builtin::WeakMapDelete => "delete",
+            Builtin::WeakSetCtor => "WeakSet",
+            Builtin::WeakSetAdd => "add",
+            Builtin::WeakSetHas => "has",
+            Builtin::WeakSetDelete => "delete",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
             _ => "Promise",
             Builtin::JsonParse => "parse",
@@ -1106,6 +1139,12 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
                 ..
             }))
         )
+    }
+
+    /// 指定 idx のセルが現在も生きているか (種別を問わない)。
+    /// WeakMap / WeakSet のキー後始末に使う (キーは GC ルートに含めない)。
+    pub fn is_live_idx(&self, idx: u32) -> bool {
+        self.cells.get(idx as usize).map_or(false, |c| c.is_some())
     }
 }
 

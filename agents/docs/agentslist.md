@@ -192,3 +192,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [kasumi](agents/list/kasumi.md) 新規
 
 - [kasumi](agents/list/kasumi.md)(v1): Starail runtime ディスクリプタフラグ (writable/enumerable/configurable) 追跡担当。worktree `D:/Workspace/worktree/descriptor-flags`、ブランチ `descriptor-flags`。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/52/00 [tsuyu](v1) 新規
+
+- [tsuyu](agents/list/tsuyu.md): Bang! runtime WeakMap / WeakSet 実装担当 (subagent)。worktree `weak-collections` / branch `weak-collections` (起点 fix/function-hoisting @ 18ce317d)。以降この名で記録する。
