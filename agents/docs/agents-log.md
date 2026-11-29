@@ -2169,3 +2169,23 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+## 2026/11/29/(utc+9)/17/50/00 [akane](agents/list/akane.md) Proxy invariants 開始
+
+- subagent として `fix/function-hoisting` (18ce317d) から worktree/branch `proxy-invariants` を作成。
+- 既存 Proxy 実装 (proxy / proxy-gaps の統合済み) を調査中。未実装の不変条件 (get/set/has/delete/ownKeys/descriptor) を完成させ、focused test を追加予定。
+- 進捗・制限は最終レポートで親セッションへ共有する。
+
+## 2026/11/29/(utc+9)/18/05/00 [akane](agents/list/akane.md) Proxy invariants 完了
+
+- subagent として `fix/function-hoisting` (18ce317d) から worktree/branch `proxy-invariants` を作成し作業完了。
+- commit は `proxy-invariants` 上 (ハッシュは最終レポートで共有)。
+- 実装: get/set/has/deleteProperty/ownKeys/getOwnPropertyDescriptor/defineProperty の不変条件。
+  non-configurable / non-writable / ownKeys 重複 / Symbol key / accessor をカバー。
+  `nonwritable_props` `nonconfigurable_syms` `nonwritable_syms` を追加し、通常 [[Set]] でも非 writable を尊重。
+  `p.call` / `p.apply` は receiver 束縛に修正し apply trap を経由させる。
+- 検証: cargo test 420 passed / 0 failed (unit 311 + integration 109、baseline 408 から +12 tests)、clippy 新規 warning なし。
+- 正確な制限は `agents/docs/proxy-invariants.md` に記載 (12 項目)。要点: 属性追跡は Obj のみ、
+  freeze は no-op、descriptor 検証は主要ケースのみ、ownKeys は配列のみ、Proxy 生成時の callable 検査なし、
+  直接呼び出し this は undefined、has_property の Symbol 文字列化は pre-existing。
+- 親セッションへ: branch `proxy-invariants` は merge 可能。worktree `fix-function-hoisting` は未変更。

@@ -828,6 +828,12 @@ pub struct Vm<H: Host> {
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
     /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
     nonconfigurable_props: HashSet<(u32, String)>,
+    /// データプロパティの writable=false を追跡 (obj heap idx, key)。
+    /// Proxy の [[Get]] / [[Set]] 不変条件チェックに使う。
+    nonwritable_props: HashSet<(u32, String)>,
+    /// Symbol キーのデータプロパティ属性 (obj heap idx, symbol id)。
+    nonconfigurable_syms: HashSet<(u32, u32)>,
+    nonwritable_syms: HashSet<(u32, u32)>,
     /// 拡張不可になったオブジェクトの heap idx (Object.preventExtensions / freeze 相当)。
     nonextensible: HashSet<u32>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
@@ -898,6 +904,9 @@ impl<H: Host> Vm<H> {
             func_props: HashMap::new(),
             func_accessors: HashMap::new(),
             nonconfigurable_props: HashSet::new(),
+            nonwritable_props: HashSet::new(),
+            nonconfigurable_syms: HashSet::new(),
+            nonwritable_syms: HashSet::new(),
             nonextensible: HashSet::new(),
             builtin_protos: HashMap::new(),
             completion: None,
@@ -3674,7 +3683,14 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
     fn raw_has_own(&self, target: &Value, key: &Value) -> bool {
         match key {
             Value::Symbol(s) => match target {
-                Value::Obj(i) => self.heap.get_symbol_fields(*i).map(|m| m.contains_key(s)).unwrap_or(false),
+                Value::Obj(i) => {
+                    self.heap.get_symbol_fields(*i).map(|m| m.contains_key(s)).unwrap_or(false)
+                        || self
+                            .heap
+                            .get_symbol_accessors(*i)
+                            .map(|m| m.contains_key(s))
+                            .unwrap_or(false)
+                }
                 _ => false,
             },
             _ => {
@@ -3698,19 +3714,119 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         }
     }
 
+    /// 不変条件チェック用の属性判定 (文字キー / Symbol キー、データ / アクセッサ両対応)。
     fn raw_has_nonconfigurable(&self, target: &Value, key: &Value) -> bool {
         let i = match self.obj_idx(target) {
             Some(i) => i,
             None => return false,
         };
-        if matches!(key, Value::Symbol(_)) {
-            return false;
+        match key {
+            Value::Symbol(s) => {
+                if self.nonconfigurable_syms.contains(&(i, *s)) {
+                    return true;
+                }
+                self.heap
+                    .get_symbol_accessors(i)
+                    .and_then(|m| m.get(s))
+                    .map(|a| !a.configurable)
+                    .unwrap_or(false)
+            }
+            _ => {
+                let k = match self.to_js_string(key) {
+                    Ok(k) => k,
+                    Err(_) => return false,
+                };
+                if self.nonconfigurable_props.contains(&(i, k.clone())) {
+                    return true;
+                }
+                let acc = match target {
+                    Value::Obj(_) => self.heap.get_accessors(target).and_then(|m| m.get(&k)),
+                    Value::Func(fi) => self.func_accessors.get(fi).and_then(|m| m.get(&k)),
+                    _ => None,
+                };
+                acc.map(|a| !a.configurable).unwrap_or(false)
+            }
         }
-        let k = match self.to_js_string(key) {
-            Ok(k) => k,
-            Err(_) => return false,
+    }
+
+    fn raw_is_nonwritable(&self, target: &Value, key: &Value) -> bool {
+        let i = match self.obj_idx(target) {
+            Some(i) => i,
+            None => return false,
         };
-        self.nonconfigurable_props.contains(&(i, k))
+        match key {
+            Value::Symbol(s) => self.nonwritable_syms.contains(&(i, *s)),
+            _ => match self.to_js_string(key) {
+                Ok(k) => self.nonwritable_props.contains(&(i, k)),
+                Err(_) => false,
+            },
+        }
+    }
+
+    /// データプロパティの実際の値。アクセッサなら None。
+    fn raw_data_value(&self, target: &Value, key: &Value) -> Option<Value> {
+        match key {
+            Value::Symbol(s) => match target {
+                Value::Obj(i) => {
+                    if self
+                        .heap
+                        .get_symbol_accessors(*i)
+                        .map(|m| m.contains_key(s))
+                        .unwrap_or(false)
+                    {
+                        return None;
+                    }
+                    self.heap.get_symbol_fields(*i).and_then(|m| m.get(s)).cloned()
+                }
+                _ => None,
+            },
+            _ => {
+                let k = self.to_js_string(key).ok()?;
+                match target {
+                    Value::Obj(_) => {
+                        if self
+                            .heap
+                            .get_accessors(target)
+                            .map(|m| m.contains_key(&k))
+                            .unwrap_or(false)
+                        {
+                            return None;
+                        }
+                        self.heap.get_obj(target).and_then(|m| m.get(&k)).cloned()
+                    }
+                    Value::Func(i) => {
+                        if self.func_accessors.get(i).map(|m| m.contains_key(&k)).unwrap_or(false) {
+                            return None;
+                        }
+                        self.func_props.get(i).and_then(|m| m.get(&k)).cloned()
+                    }
+                    _ => None,
+                }
+            }
+        }
+    }
+
+    /// アクセッサプロパティの (getter, setter, configurable)。
+    fn raw_accessor(&self, target: &Value, key: &Value) -> Option<(Option<Value>, Option<Value>, bool)> {
+        match key {
+            Value::Symbol(s) => match target {
+                Value::Obj(i) => self
+                    .heap
+                    .get_symbol_accessors(*i)
+                    .and_then(|m| m.get(s))
+                    .map(|a| (a.get.clone(), a.set.clone(), a.configurable)),
+                _ => None,
+            },
+            _ => {
+                let k = self.to_js_string(key).ok()?;
+                let acc = match target {
+                    Value::Obj(_) => self.heap.get_accessors(target).and_then(|m| m.get(&k)),
+                    Value::Func(i) => self.func_accessors.get(i).and_then(|m| m.get(&k)),
+                    _ => None,
+                };
+                acc.map(|a| (a.get.clone(), a.set.clone(), a.configurable))
+            }
+        }
     }
 
     /// [[GetPrototypeOf]]。Proxy は getPrototypeOf trap を使う。
@@ -3833,9 +3949,15 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 }
                 if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|f| f.get(sym)) {
                     m.insert("value".to_string(), v.clone());
-                    m.insert("writable".to_string(), Value::Bool(true));
+                    m.insert(
+                        "writable".to_string(),
+                        Value::Bool(!self.nonwritable_syms.contains(&(*i, *sym))),
+                    );
                     m.insert("enumerable".to_string(), Value::Bool(true));
-                    m.insert("configurable".to_string(), Value::Bool(true));
+                    m.insert(
+                        "configurable".to_string(),
+                        Value::Bool(!self.nonconfigurable_syms.contains(&(*i, *sym))),
+                    );
                     return Ok(self.heap.alloc_obj(m));
                 }
             }
@@ -3862,12 +3984,13 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         match val {
             Some(v) => {
                 m.insert("value".to_string(), v);
-                m.insert("writable".to_string(), Value::Bool(true));
+                let idx = self.obj_idx(target);
+                m.insert(
+                    "writable".to_string(),
+                    Value::Bool(idx.map(|i| !self.nonwritable_props.contains(&(i, k.clone()))).unwrap_or(true)),
+                );
                 m.insert("enumerable".to_string(), Value::Bool(true));
-                let cfg = match self.obj_idx(target) {
-                    Some(i) => !self.nonconfigurable_props.contains(&(i, k.clone())),
-                    None => true,
-                };
+                let cfg = idx.map(|i| !self.nonconfigurable_props.contains(&(i, k.clone()))).unwrap_or(true);
                 m.insert("configurable".to_string(), Value::Bool(cfg));
                 Ok(self.heap.alloc_obj(m))
             }
@@ -3898,12 +4021,76 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 )?;
                 return Ok(Value::Undefined);
             }
-            if matches!(res, Value::Undefined) && self.raw_has_nonconfigurable(&target, key) {
+            let nonconfigurable = self.raw_has_nonconfigurable(&target, key);
+            if matches!(res, Value::Undefined) {
+                if nonconfigurable {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getOwnPropertyDescriptor trap violates invariant",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
+                return Ok(res);
+            }
+            // 拡張不可 target に存在しないプロパティを「ある」と報告してはならない。
+            if !self.raw_is_extensible(&target) && !self.raw_has_own(&target, key) {
                 self.throw_error(
                     "TypeError",
-                    "Proxy getOwnPropertyDescriptor trap violates invariant",
+                    "Proxy getOwnPropertyDescriptor trap violates non-extensible invariant",
                 )?;
                 return Ok(Value::Undefined);
+            }
+            let desc_cfg = self
+                .heap
+                .get_obj(&res)
+                .and_then(|m| m.get("configurable").cloned());
+            let desc_writable = self
+                .heap
+                .get_obj(&res)
+                .and_then(|m| m.get("writable").cloned());
+            let desc_value = self.heap.get_obj(&res).and_then(|m| m.get("value").cloned());
+            let desc_get = self.heap.get_obj(&res).and_then(|m| m.get("get").cloned());
+            let desc_set = self.heap.get_obj(&res).and_then(|m| m.get("set").cloned());
+            if nonconfigurable {
+                if matches!(desc_cfg, Some(Value::Bool(true))) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getOwnPropertyDescriptor trap cannot report a non-configurable property as configurable",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
+                if let Some((get, set, _)) = self.raw_accessor(&target, key) {
+                    let reported_get = desc_get.unwrap_or(Value::Undefined);
+                    let reported_set = desc_set.unwrap_or(Value::Undefined);
+                    if (get.is_none() && !matches!(reported_get, Value::Undefined))
+                        || (set.is_none() && !matches!(reported_set, Value::Undefined))
+                        || (get.is_some() && !self.same_value(&get.clone().unwrap(), &reported_get))
+                        || (set.is_some() && !self.same_value(&set.clone().unwrap(), &reported_set))
+                    {
+                        self.throw_error(
+                            "TypeError",
+                            "Proxy getOwnPropertyDescriptor trap violates non-configurable accessor invariant",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                } else if self.raw_is_nonwritable(&target, key) {
+                    if matches!(desc_writable, Some(Value::Bool(true))) {
+                        self.throw_error(
+                            "TypeError",
+                            "Proxy getOwnPropertyDescriptor trap cannot report a non-writable property as writable",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                    if let (Some(actual), Some(reported)) = (self.raw_data_value(&target, key), desc_value) {
+                        if !self.same_value(&reported, &actual) {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy getOwnPropertyDescriptor trap violates non-writable value invariant",
+                            )?;
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                }
             }
             return Ok(res);
         }
@@ -3918,21 +4105,48 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             .and_then(|m| m.get("value").cloned())
             .unwrap_or(Value::Undefined);
         self.set_member(obj.clone(), key.clone(), value)?;
-        let is_configurable = self
+        let cfg_flag = self
             .heap
             .get_obj(desc)
             .and_then(|m| m.get("configurable"))
-            .map(|v| matches!(v, Value::Bool(true)))
-            .unwrap_or(false);
+            .and_then(|v| match v {
+                Value::Bool(b) => Some(*b),
+                _ => None,
+            });
+        let writable_flag = self
+            .heap
+            .get_obj(desc)
+            .and_then(|m| m.get("writable"))
+            .and_then(|v| match v {
+                Value::Bool(b) => Some(*b),
+                _ => None,
+            });
         if let Some(i) = self.obj_idx(obj) {
-            if let Some(k) = match key {
-                Value::Symbol(_) => None,
-                _ => Some(self.to_js_string(key)?),
-            } {
-                if is_configurable {
-                    self.nonconfigurable_props.remove(&(i, k));
-                } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("configurable")), Some(Value::Bool(false))) {
-                    self.nonconfigurable_props.insert((i, k));
+            match key {
+                Value::Symbol(s) => {
+                    if cfg_flag == Some(true) {
+                        self.nonconfigurable_syms.remove(&(i, *s));
+                    } else if cfg_flag == Some(false) {
+                        self.nonconfigurable_syms.insert((i, *s));
+                    }
+                    if writable_flag == Some(true) {
+                        self.nonwritable_syms.remove(&(i, *s));
+                    } else if writable_flag == Some(false) {
+                        self.nonwritable_syms.insert((i, *s));
+                    }
+                }
+                _ => {
+                    let k = self.to_js_string(key)?;
+                    if cfg_flag == Some(true) {
+                        self.nonconfigurable_props.remove(&(i, k.clone()));
+                    } else if cfg_flag == Some(false) {
+                        self.nonconfigurable_props.insert((i, k.clone()));
+                    }
+                    if writable_flag == Some(true) {
+                        self.nonwritable_props.remove(&(i, k.clone()));
+                    } else if writable_flag == Some(false) {
+                        self.nonwritable_props.insert((i, k));
+                    }
                 }
             }
         }
@@ -3966,12 +4180,49 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     .and_then(|m| m.get("configurable"))
                     .map(|v| matches!(v, Value::Bool(true)))
                     .unwrap_or(false);
-                if makes_configurable && self.raw_has_nonconfigurable(&target, key) {
-                    self.throw_error(
-                        "TypeError",
-                        "Proxy defineProperty trap violates non-configurable invariant",
-                    )?;
-                    return Ok(false);
+                if self.raw_has_nonconfigurable(&target, key) {
+                    if makes_configurable {
+                        self.throw_error(
+                            "TypeError",
+                            "Proxy defineProperty trap violates non-configurable invariant",
+                        )?;
+                        return Ok(false);
+                    }
+                    let desc_writable = self
+                        .heap
+                        .get_obj(desc)
+                        .and_then(|m| m.get("writable"))
+                        .cloned();
+                    let desc_value = self.heap.get_obj(desc).and_then(|m| m.get("value")).cloned();
+                    let desc_set = self.heap.get_obj(desc).and_then(|m| m.get("set")).cloned();
+                    if let Some((_, setter, _)) = self.raw_accessor(&target, key) {
+                        if setter.is_none() && !matches!(desc_set, None | Some(Value::Undefined)) {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy defineProperty trap violates non-configurable accessor invariant",
+                            )?;
+                            return Ok(false);
+                        }
+                    } else if self.raw_is_nonwritable(&target, key) {
+                        if matches!(desc_writable, Some(Value::Bool(true))) {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy defineProperty trap cannot make a non-writable property writable",
+                            )?;
+                            return Ok(false);
+                        }
+                        if let (Some(actual), Some(reported)) =
+                            (self.raw_data_value(&target, key), desc_value)
+                        {
+                            if !self.same_value(&reported, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy defineProperty trap violates non-writable value invariant",
+                                )?;
+                                return Ok(false);
+                            }
+                        }
+                    }
                 }
             }
             return Ok(ok);
@@ -3993,13 +4244,35 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 },
                 None => self.own_keys(&target)?,
             };
+            // 結果はすべて String / Symbol でなければならず、重複してはならない。
+            for k in &keys {
+                if !matches!(k, Value::Str(_) | Value::StrHost(_) | Value::Symbol(_)) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy ownKeys trap must return only string or symbol keys",
+                    )?;
+                    return Ok(Vec::new());
+                }
+            }
+            for i in 0..keys.len() {
+                if keys[i + 1..]
+                    .iter()
+                    .any(|k| self.same_value(k, &keys[i]))
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy ownKeys trap violates duplicate-key invariant",
+                    )?;
+                    return Ok(Vec::new());
+                }
+            }
             // 基本 invariant:
             //  - 非 configurable な own property は必ず結果に含まれること。
             //  - 拡張不可 target では結果が target の own keys と一致すること。
             let target_keys = self.own_keys(&target)?;
             for k in &target_keys {
                 if self.raw_has_nonconfigurable(&target, k)
-                    && !keys.iter().any(|x| values_identical(x, k))
+                    && !keys.iter().any(|x| self.same_value(x, k))
                 {
                     self.throw_error(
                         "TypeError",
@@ -4012,7 +4285,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 && (keys.len() != target_keys.len()
                     || !keys
                         .iter()
-                        .all(|k| target_keys.iter().any(|t| values_identical(k, t))))
+                        .all(|k| target_keys.iter().any(|t| self.same_value(k, t))))
             {
                 self.throw_error(
                     "TypeError",
@@ -4020,20 +4293,24 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 )?;
                 return Ok(Vec::new());
             }
-            return Ok(keys
-                .into_iter()
-                .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_) | Value::Symbol(_)))
-                .collect());
+            return Ok(keys);
         }
         let idx = match obj {
             Value::Obj(i) => *i,
             _ => return Ok(Vec::new()),
         };
-        let raw: Vec<String> = self
+        let mut raw: Vec<String> = self
             .heap
             .get_obj(obj)
             .map(|m| m.keys().cloned().collect())
             .unwrap_or_default();
+        if let Some(accs) = self.heap.get_accessors(obj) {
+            for k in accs.keys() {
+                if !raw.contains(k) {
+                    raw.push(k.clone());
+                }
+            }
+        }
         let order = self.heap.cell_order(idx).cloned().unwrap_or_default();
         let mut keys: Vec<Value> = Self::ordered_string_keys(&raw, &order)
             .into_iter()
@@ -4042,6 +4319,13 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         if let Some(sf) = self.heap.get_symbol_fields(idx) {
             for k in sf.keys() {
                 keys.push(Value::Symbol(*k));
+            }
+        }
+        if let Some(sa) = self.heap.get_symbol_accessors(idx) {
+            for k in sa.keys() {
+                if !keys.iter().any(|x| matches!(x, Value::Symbol(s) if s == k)) {
+                    keys.push(Value::Symbol(*k));
+                }
             }
         }
         Ok(keys)
@@ -4095,6 +4379,30 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             if let Some(v) =
                 self.proxy_trap(obj, "get", vec![target.clone(), key.clone(), receiver.clone()])?
             {
+                // 非 configurable かつ非 writable なデータプロパティは同じ値を返さなければならない。
+                if self.raw_has_nonconfigurable(&target, key)
+                    && self.raw_is_nonwritable(&target, key)
+                {
+                    if let Some(actual) = self.raw_data_value(&target, key) {
+                        if !self.same_value(&v, &actual) {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy get trap violates non-configurable/non-writable invariant",
+                            )?;
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                }
+                // getter を持たない非 configurable アクセッサは undefined を返すほかない。
+                if let Some((getter, _, configurable)) = self.raw_accessor(&target, key) {
+                    if !configurable && getter.is_none() && !matches!(v, Value::Undefined) {
+                        self.throw_error(
+                            "TypeError",
+                            "Proxy get trap violates accessor invariant",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                }
                 return Ok(v);
             }
             return self.get_member_recv(&target, key, receiver);
@@ -4441,8 +4749,10 @@ let name = match key {
                         .get(&heap_idx(obj))
                         .cloned()
                         .unwrap_or(Value::Undefined)),
-                    "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
-                    "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
+                    // `f.call` / `f.apply` はthis (受け取り側) に束縛する。
+                    // Proxy 経由 (`p.call(...)`) のときは proxy 自身を渡し、apply trap を通す。
+                    "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(receiver.clone()))),
+                    "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(receiver.clone()))),
                     other => {
                         // アクセサプロパティがあれば getter を呼び出す。
                         let hi = heap_idx(obj);
@@ -4632,15 +4942,54 @@ let name = match key {
                 "set",
                 vec![target.clone(), key.clone(), value.clone(), obj.clone()],
             )? {
-                if matches!(res, Value::Bool(false)) {
-                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
-                    if strict {
-                        self.throw_error("TypeError", "Proxy set trap returned false")?;
+                let ok = self.truthy(&res);
+                if ok {
+                    if self.raw_has_nonconfigurable(&target, &key)
+                        && self.raw_is_nonwritable(&target, &key)
+                    {
+                        if let Some(actual) = self.raw_data_value(&target, &key) {
+                            if !self.same_value(&value, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy set trap violates non-configurable/non-writable invariant",
+                                )?;
+                                return Ok(());
+                            }
+                        }
                     }
+                    if let Some((_, setter, configurable)) = self.raw_accessor(&target, &key) {
+                        if !configurable && setter.is_none() {
+                            self.throw_error(
+                                "TypeError",
+                                "Proxy set trap violates accessor invariant",
+                            )?;
+                            return Ok(());
+                        }
+                    }
+                }
+                if !ok && self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                    self.throw_error("TypeError", "Proxy set trap returned false")?;
                 }
                 return Ok(());
             }
             return self.set_member(target, key, value);
+        }
+        // 非 writable なデータプロパティへの [[Set]] は失敗する (sloppy では無視)。
+        // Proxy 不変条件が実際の値を比較するときにズレないよう、通常代入でも守る。
+        if let Some(i) = self.obj_idx(&obj) {
+            let is_nonwritable = match &key {
+                Value::Symbol(s) => self.nonwritable_syms.contains(&(i, *s)),
+                _ => match self.to_js_string(&key) {
+                    Ok(k) => self.nonwritable_props.contains(&(i, k)),
+                    Err(_) => false,
+                },
+            };
+            if is_nonwritable && self.raw_has_own(&obj, &key) {
+                if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                    self.throw_error("TypeError", "Cannot assign to read only property")?;
+                }
+                return Ok(());
+            }
         }
         // Symbol key handling
         if let Value::Symbol(sym_id) = &key {
@@ -7991,10 +8340,20 @@ Builtin::ObjectValues => {
                     // Data descriptor
                     let val = self.heap.get_obj(desc).and_then(|m| m.get("value").cloned()).unwrap_or(Value::Undefined);
                     let writable = self.heap.get_obj(desc).and_then(|m| m.get("writable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
-                    let enumerable = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
+                    let _enumerable = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
                     let configurable = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
                     if let Some(cell) = self.heap.cell_mut_symbol_fields(obj_idx) {
                         cell.insert(*sym_id, val);
+                    }
+                    if configurable {
+                        self.nonconfigurable_syms.remove(&(obj_idx, *sym_id));
+                    } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("configurable")), Some(Value::Bool(false))) {
+                        self.nonconfigurable_syms.insert((obj_idx, *sym_id));
+                    }
+                    if writable {
+                        self.nonwritable_syms.remove(&(obj_idx, *sym_id));
+                    } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("writable")), Some(Value::Bool(false))) {
+                        self.nonwritable_syms.insert((obj_idx, *sym_id));
                     }
                     return Ok(Some(target.clone()));
                 }
@@ -8066,6 +8425,16 @@ Builtin::ObjectValues => {
                     }
                     Some(Value::Bool(false)) => {
                         self.nonconfigurable_props.insert((obj_idx, key_str.clone()));
+                    }
+                    _ => {}
+                }
+                let wf = self.heap.get_obj(desc).and_then(|m| m.get("writable").cloned());
+                match wf {
+                    Some(Value::Bool(true)) => {
+                        self.nonwritable_props.remove(&(obj_idx, key_str.clone()));
+                    }
+                    Some(Value::Bool(false)) => {
+                        self.nonwritable_props.insert((obj_idx, key_str.clone()));
                     }
                     _ => {}
                 }
@@ -10682,6 +11051,13 @@ Ok(self.heap.alloc_obj(res_fields))
                 self.proxy_trap(obj, "deleteProperty", vec![target.clone(), key.clone()])?
             {
                 let ok = self.truthy(&res);
+                if ok && self.raw_has_nonconfigurable(&target, key) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy deleteProperty trap violates non-configurable invariant",
+                    )?;
+                    return Ok(false);
+                }
                 if !ok && strict {
                     self.throw_error("TypeError", "Proxy deleteProperty trap returned false")?;
                 }
@@ -10692,12 +11068,30 @@ Ok(self.heap.alloc_obj(res_fields))
         // Symbol key handling
         if let Value::Symbol(sym_id) = key {
             if let Value::Obj(i) = obj {
+                let nonconfigurable = self.nonconfigurable_syms.contains(&(*i, *sym_id))
+                    || self
+                        .heap
+                        .get_symbol_accessors(*i)
+                        .and_then(|m| m.get(sym_id))
+                        .map(|a| !a.configurable)
+                        .unwrap_or(false);
+                if nonconfigurable {
+                    if strict {
+                        return Err("TypeError: Cannot delete property".into());
+                    }
+                    return Ok(false);
+                }
                 if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                     cell.remove(sym_id);
+                }
+                if let Some(accs) = self.heap.cell_mut_symbol_accessors(*i) {
+                    accs.remove(sym_id);
                 }
                 if let Some(order) = self.heap.cell_mut_order(*i) {
                     order.retain(|k| !matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id));
                 }
+                self.nonconfigurable_syms.remove(&(*i, *sym_id));
+                self.nonwritable_syms.remove(&(*i, *sym_id));
             }
             return Ok(true);
         }
@@ -10748,6 +11142,7 @@ Ok(self.heap.alloc_obj(res_fields))
                         order.retain(|k| !matches!(k, crate::gc::ObjKey::Str(x) if *x == name));
                     }
                     self.nonconfigurable_props.remove(&(*i, name.clone()));
+                    self.nonwritable_props.remove(&(*i, name.clone()));
                     return Ok(true);
                 }
                 Ok(true)
@@ -10769,7 +11164,18 @@ Ok(self.heap.alloc_obj(res_fields))
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
             if let Some(res) = self.proxy_trap(obj, "has", vec![target.clone(), key.clone()])? {
-                return Ok(self.truthy(&res));
+                let found = self.truthy(&res);
+                if !found
+                    && (self.raw_has_nonconfigurable(&target, key)
+                        || (!self.raw_is_extensible(&target) && self.raw_has_own(&target, key)))
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy has trap violates invariant",
+                    )?;
+                    return Ok(false);
+                }
+                return Ok(found);
             }
             return self.has_property(&target, key);
         }
@@ -14784,6 +15190,200 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["TypeError", "TypeError"]);
+    }
+
+    // ---- Proxy invariants (akane / proxy-invariants) ----
+
+    #[test]
+    fn proxy_get_invariant_nonconfigurable_nonwritable() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, writable: false, configurable: false });",
+            "const bad = new Proxy(t, { get() { return 2; } });",
+            "try { bad.x; console.log('no'); } catch (e) { console.log(e.name); }",
+            "const good = new Proxy(t, { get() { return 1; } });",
+            "console.log(good.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "1"]);
+    }
+
+    #[test]
+    fn proxy_set_invariant_nonconfigurable_nonwritable() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, writable: false, configurable: false });",
+            "const bad = new Proxy(t, { set() { return true; } });",
+            "try { bad.x = 9; console.log('no'); } catch (e) { console.log(e.name); }",
+            "const same = new Proxy(t, { set() { return true; } });",
+            "same.x = 1; console.log('same-ok');",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "same-ok"]);
+    }
+
+    #[test]
+    fn proxy_nonwritable_assignment_does_not_desync_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, writable: false, configurable: false });",
+            "t.x = 9; console.log(t.x);",
+            "const p = new Proxy(t, { get() { return 1; } });",
+            "console.log(p.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1", "1"]);
+    }
+
+    #[test]
+    fn proxy_has_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, configurable: false });",
+            "const p = new Proxy(t, { has() { return false; } });",
+            "try { console.log('x' in p); } catch (e) { console.log(e.name); }",
+            "console.log('y' in p);",
+            "const t2 = { a: 1 }; Object.preventExtensions(t2);",
+            "const p2 = new Proxy(t2, { has() { return false; } });",
+            "try { console.log('a' in p2); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "false", "TypeError"]);
+    }
+
+    #[test]
+    fn proxy_delete_property_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, configurable: false });",
+            "const p = new Proxy(t, { deleteProperty() { return true; } });",
+            "try { console.log(delete p.x); } catch (e) { console.log(e.name); }",
+            "const y = new Proxy(t, { deleteProperty() { return false; } });",
+            "console.log(delete y.x);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "false"]);
+    }
+
+    #[test]
+    fn proxy_own_keys_duplicates_and_symbol_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const d = new Proxy({}, { ownKeys() { return ['a', 'a']; } });",
+            "try { Reflect.ownKeys(d); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const n = new Proxy({}, { ownKeys() { return [1]; } });",
+            "try { Reflect.ownKeys(n); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const s = Symbol('s'); const t = {};",
+            "Object.defineProperty(t, s, { value: 1, configurable: false });",
+            "const k = new Proxy(t, { ownKeys() { return []; } });",
+            "try { Reflect.ownKeys(k); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError", "TypeError"]);
+    }
+
+    #[test]
+    fn proxy_own_keys_nonconfigurable_accessor_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function get1() { return 1; }",
+            "const t = {};",
+            "Object.defineProperty(t, 'a', { get: get1, configurable: false });",
+            "const p = new Proxy(t, { ownKeys() { return []; } });",
+            "try { Reflect.ownKeys(p); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError"]);
+    }
+
+    #[test]
+    fn proxy_descriptor_invariants() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, writable: false, configurable: false });",
+            "const p = new Proxy(t, { getOwnPropertyDescriptor() {",
+            "  return { value: 2, writable: false, enumerable: true, configurable: false };",
+            "} });",
+            "try { Object.getOwnPropertyDescriptor(p, 'x'); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const p2 = new Proxy(t, { getOwnPropertyDescriptor() { return undefined; } });",
+            "try { Object.getOwnPropertyDescriptor(p2, 'x'); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const p3 = new Proxy(t, { getOwnPropertyDescriptor() {",
+            "  return { value: 1, writable: true, enumerable: true, configurable: false };",
+            "} });",
+            "try { Object.getOwnPropertyDescriptor(p3, 'x'); console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError", "TypeError"]);
+    }
+
+    #[test]
+    fn proxy_accessor_get_set_invariants() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function noop(v) {} function get1() { return 1; }",
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { set: noop, configurable: false });",
+            "Object.defineProperty(t, 'y', { get: get1, configurable: false });",
+            "const p = new Proxy(t, { get() { return 5; } });",
+            "try { p.x; console.log('no'); } catch (e) { console.log(e.name); }",
+            "const p2 = new Proxy(t, { set() { return true; } });",
+            "try { p2.y = 1; console.log('no'); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError"]);
+    }
+
+    #[test]
+    fn proxy_symbol_get_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const s = Symbol('s'); const t = {};",
+            "Object.defineProperty(t, s, { value: 7, writable: false, configurable: false });",
+            "const bad = new Proxy(t, { get() { return 8; } });",
+            "try { bad[s]; console.log('no'); } catch (e) { console.log(e.name); }",
+            "const good = new Proxy(t, { get() { return 7; } });",
+            "console.log(good[s]);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "7"]);
+    }
+
+    #[test]
+    fn proxy_define_property_invariant() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const t = {};",
+            "Object.defineProperty(t, 'x', { value: 1, writable: false, configurable: false });",
+            "const p = new Proxy(t, { defineProperty() { return true; } });",
+            "try { Object.defineProperty(p, 'x', { value: 9 }); console.log('no'); } catch (e) { console.log(e.name); }",
+            "const ok = new Proxy(t, { defineProperty() { return true; } });",
+            "Object.defineProperty(ok, 'x', { value: 1 }); console.log('same-ok');",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "same-ok"]);
+    }
+
+    #[test]
+    fn proxy_call_and_apply_route_through_apply_trap() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "function f(a, b) { return a + b; }",
+            "const p = new Proxy(f, {",
+            "  apply(t, thisArg, args) { return args[0] + ':' + args[1] + ':' + (thisArg === o); },",
+            "});",
+            "const o = { tag: 'O' };",
+            "console.log(p.call(o, 1, 2));",
+            "console.log(p.apply(o, [3, 4]));",
+            "console.log(p(5, 6));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["1:2:true", "3:4:true", "5:6:false"]);
     }
 
 }

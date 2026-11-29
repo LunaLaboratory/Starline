@@ -702,3 +702,13 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/49/00 | akane | git worktree add -b proxy-invariants D:/Workspace/worktree/proxy-invariants fix/function-hoisting | ok (post-checkout hook fork error のみ、worktree 作成成功) |
+| 2026/11/29/(utc+9)/17/49/28 | akane | Get-Date (JST 時刻確認) | ok |
+| 2026/11/29/(utc+9)/17/49/30 | akane | cargo --version / rustc --version (1.98.1) + Cargo.toml 確認 | ok |
+| 2026/11/29/(utc+9)/17/50/00 | akane | agent setup: agents/list/akane.md + agentslist append + tools memory akane | ok |
+| 2026/11/29/(utc+9)/18/05/17 | akane | implement Proxy invariants in vm.rs (get/set/has/delete/ownKeys/descriptors + symbol/nonwritable tracking + p.call/p.apply receiver binding) | ok |
+| 2026/11/29/(utc+9)/18/05/18 | akane | cargo build (CARGO_TARGET_DIR=C:/.../starail-proxy-invariants-target; D: disk full回避) | ok |
+| 2026/11/29/(utc+9)/18/05/19 | akane | cargo test: 420 passed / 0 failed (baseline 408, +12 focused tests) | ok |
+| 2026/11/29/(utc+9)/18/05/20 | akane | cargo clippy --lib: 既存 warning のみ、新規なし | ok |
+| 2026/11/29/(utc+9)/18/05/21 | akane | write agents/docs/proxy-invariants.md (exact limits) + log entries | ok |
+| 2026/11/29/(utc+9)/18/06/00 | akane | git add (vm.rs + own logs/docs/memory) + commit on branch proxy-invariants | ok |

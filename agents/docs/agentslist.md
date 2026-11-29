@@ -174,3 +174,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/15/28 [nagisa](v1) 新規
 
 - [nagisa](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/17/50/00 [akane](agents/list/akane.md) 新規
+
+- [akane](v1): Starail runtime Proxy invariants 担当 (subagent)。worktree `proxy-invariants`、branch `proxy-invariants` (起点 fix/function-hoisting)。以降この名で記録する。
