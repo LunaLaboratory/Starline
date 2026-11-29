@@ -2935,3 +2935,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - strict-eval-with はまだ rebase されていない。integration 側 log 正規化により全 merge で log conflict が発生する。Array branch は vm.rs code conflict が発生。Phase 1 と lane A の descriptor 作業は所有/順序を明確化する必要がある。
 - harness は freeze 前に runner 硬化を完了し、その後 policy を固定する構成へ plan を修正する。
+
+## 2026/11/30/(utc+9)/04/35/34 [amane](agents/list/amane.md) ES2022 plan 最終改訂
+
+- 3 audit を反映。Phase 0 を5-8営業日へ拡大し、runner 硬化後に harness を固定。strict-eval は現行 spine へ rebase してから merge。Array は vm.rs code conflict を手動解消。全 merge の log conflict 手順を明記。
+- Phase 1 agent は6 lane の1体を再利用。Date/gc_stress を含む13 canonical failures の owner を lane D/E に明記。
+- 推奨は同時6実装+監査2、ES2022 達成まで35-60営業日、descope なら18-28営業日。

@@ -1,7 +1,7 @@
 # Starail ES2022 並列実装計画（改訂版）
 
 - 作成: 2026/11/30 [amane](agents/list/amane.md)(v1)
-- 基準: `integration-round2` @ `df52fd6`（runtime の最終意味統合は `5b520dae`）
+- 基準: runtime の最終意味統合は `5b520dae`。`df52fd6` 以降は plan/bookkeeping のみ。
 - canonical cargo: **910 passed / 13 failed / 43 targets**
 - Test262 round2: **3282 pass / 4805 fail / 3963 skip**
   - これは `a3720572` の engine snapshot を測った歴史的値で、現行 HEAD の再評価ではない。
@@ -13,7 +13,7 @@
 
 - canonical テストの PowerShell/WSL 引用符ミスを `agents/temp/run_canonical.sh` で解消。
 - identity 重複を branch 側で訂正:
-  - `strict-eval-with`: `mizuho` → `shizuru`（tip `7c7c98f2`）
+  - `strict-eval-with`: `mizuho` → `shizuru`（identity 修正 tip `7c7c98f2`、rebase 前）
   - `async-await-remaining`: `kagetsu` → `sazanka`（tip `12a7f4c6`）
   - `proxy-remaining-conformance`: `kagetsu(v1)` を保持
 - identity 改名時の `agents-log.md` CRLF→LF 巨大差分を復元。
@@ -59,13 +59,14 @@ Phase 0 で以下を固定する。
 
 ## 4. フェーズ計画
 
-### Phase 0: baseline と統合基盤（3–5営業日）
+### Phase 0: baseline、runner 硬化、統合基盤（5–8営業日）
 
 | 項目 | 担当 | 完了条件 |
 |---|---|---|
 | 現行 HEAD で canonical cargo と Test262 を再取得 | 統合/verification | 正確な pass/fail/skip と failing test 一覧 |
-| ES2022 manifest / corpus / harness policy を固定 | runner | manifest hash と skip 一覧を公開 |
+| fixture/include/negative/detach/realm を修正し、その後 ES2022 manifest / corpus / harness policy を固定 | runner | manifest hash と skip 一覧を公開。freeze 後の harness policy 変更は禁止 |
 | 未統合10 semantics branch を順次統合 | 統合 | 各 merge 後に対象テスト、最後に full cargo |
+| 各 merge の append-only log conflict を解消 | 統合 | 両側のユニークな `##` section を保持。既存行の上書き/削除なし |
 | identity 再登録の最終確認 | 統合 | `shizuru` / `sazanka` / `kagetsu` が一意 |
 | canonical 13 failures を担当 lane へ割当 | 統合 | Date/gc_stress/object_reflect/test262_harness/typedarray の owner を明記 |
 
@@ -76,12 +77,14 @@ Phase 0 で以下を固定する。
 3. `proxy-remaining-conformance`
 4. `bigint-conformance`
 5. `number-math-conformance`
-6. `array-conformance-remaining`
+6. `array-conformance-remaining`（`vm.rs` の code conflict を手動解消し、full cargo 後に次へ）
 7. `class-private-elements`
 8. `async-await-remaining`（`sazanka`）
 9. `typedarray-remaining-conformance`
-10. rebased `strict-eval-with`（`shizuru`）
+10. `strict-eval-with` を現行 spine へ rebase → conflict 解消 → 対象テスト/full cargo → merge（`shizuru`、tip は rebase で変化）
 11. `test262-reeval-round2`（report-only、最後）
+
+各 merge の log conflict は、両側の `##` section を抽出してユニークなものだけを保持する。既存行の上書き・削除はせず、conflict 解消自体を1コミットとして記録する。`agents-log.md` / `cmdlog.md` / `CHANGELOG.md` / `agentslist.md` は全 merge で競合する前提で時間を確保する。
 
 ### Phase 1: 共通 object-model 基盤（2–3営業日、1体）
 
@@ -94,6 +97,8 @@ Phase 0 で以下を固定する。
 
 注意: Map/Set/BigInt の実装自体は既存 branch に存在するため、ここでは「未実装の実装」ではなく「prototype/descriptor の共通基盤」を対象とする。失敗削減数は現行 baseline 再測定後に確定する。
 
+Phase 1 は6 lane 用の実装 agent のうち1体を再利用し、Phase 1 を完了・統合してから lane A を開始する。lane A は Phase 1 の `ToPropertyDescriptor` / descriptor helper を利用し、重複実装しない。
+
 ### Phase 2: 残実装（8–15営業日、同時6体）
 
 | lane | 担当範囲 | 主な files | 目標 |
@@ -102,8 +107,8 @@ Phase 0 で以下を固定する。
 | B | strict/eval/with、early errors、per-iteration env、completion locality | `parser.rs`, `compiler.rs`, `vm.rs` | ES2022 language semantics と early error を完了 |
 | C | RegExp/String/UTF-16 | `vm.rs`, `jsstring.rs` | ES2022 RegExp/String を manifest 範囲で完了 |
 | D | TypedArray/ArrayBuffer/DataView/Atomics/Date、typedarray canonical failure | `vm.rs`, `gc.rs`, `shared_memory.rs`, `date.rs` | ES2022 scope と canonical failure を解消 |
-| E | Promise/async/generator/GC、gc_stress canonical failure | `vm.rs`, `gc.rs` | thenable/species/async generator/GC を完了 |
-| F | Test262 runner/harness、test262_harness canonical failure | `scripts/`, `test262_harness.rs`, `run_file.rs` | fixture/include/negative/detach/realm を修正 |
+| E | Promise/async/generator/GC、gc_stress の date 回帰を含む GC failure | `vm.rs`, `gc.rs` | thenable/species/async generator/GC を完了 |
+| F | freeze 後の Test262 runner 保守、test262_harness canonical failure | `scripts/`, `test262_harness.rs`, `run_file.rs` | policy を変えずに harness 不具合と報告分類を修正 |
 
 補足:
 
@@ -143,19 +148,19 @@ Phase 0 で以下を固定する。
 - **同時6体の実装 subagent**（lane A–F）
 - **監査2体**（Phase 1 から並行）
 - 統合/verification は親セッション1名
-- 延べ **8体**、ピーク **6体**
+- 延べ **8体**、ピーク **6体**（Phase 1 の1体は lane A–F の1体を再利用）
 - verification の実効並列度は **1–2**
 
 ### 見積もり
 
 | 範囲 | 達成内容 | 所要時間 |
 |---|---|---:|
-| Descope | 10 branch 統合 + lane 実装、canonical 改善、残 deviation 文書化 | **15–22営業日** |
-| **ES2022 達成（計画どおり）** | full cargo 0 failed + frozen manifest pass/total 95% + skip cap + runner zero + 監査 | **30–50営業日** |
-| Best realistic | 共通基盤が早期に効き、再評価/修正が短縮 | **25–35営業日** |
+| Descope | 10 branch 統合 + lane 実装、canonical 改善、残 deviation 文書化 | **18–28営業日** |
+| **ES2022 達成（計画どおり）** | full cargo 0 failed + frozen manifest pass/total 95% + skip cap + runner zero + 監査 | **35–60営業日** |
+| Best realistic | 共通基盤が早期に効き、rebase/log conflict/再評価が短縮 | **30–45営業日** |
 
-**推奨回答: 同時6実装＋監査2で、ES2022 達成までは30–50営業日（約6–10週間）。**
-95% KPI と full cargo 0 failed を descope する場合は15–22営業日。8体以上では verification 直列のため大幅な短縮は見込めない。
+**推奨回答: 同時6実装＋監査2で、ES2022 達成までは35–60営業日（約7–12週間）。**
+95% KPI と full cargo 0 failed を descope する場合は18–28営業日。8体以上では verification 直列のため大幅な短縮は見込めない。
 
 ## 7. 見積もりの前提
 

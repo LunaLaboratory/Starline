@@ -1456,3 +1456,4 @@
 - [2026/11/30/(utc+9)/04/32/28] [amane](agents/list/amane.md) effort-estimate audit 受領: 6体/10-15日は lane 完了まで、plan as written は 30-50営業日、descope なら 15-22日 -> OK
 - [2026/11/30/(utc+9)/04/33/24] [amane](agents/list/amane.md) es2022-parallel-plan.md を acceptance/effort audit 反映で改訂 -> OK (frozen manifest、pass/total、skip cap、30-50営業日)
 - [2026/11/30/(utc+9)/04/34/09] [amane](agents/list/amane.md) technical-dependency audit 受領: strict-eval 未 rebase、全 merge log conflict、harness policy 変更、Array vm.rs conflict、Phase1/laneA 重複 -> OK
+- [2026/11/30/(utc+9)/04/35/34] [amane](agents/list/amane.md) technical-dependency audit を plan に反映: strict-eval rebase、log conflict 手順、harness freeze 前 runner 硬化、Array vm.rs conflict、Phase1/laneA 順序、35-60営業日へ更新 -> OK
