@@ -343,4 +343,31 @@ mod tests {
         assert_eq!(q.cancel(7).unwrap().promise, Some(3));
         assert_eq!(q.pending(loc), 0);
     }
+
+    // ---- 許容逸脱マニフェスト (docs/atomics-deviations.md) の回帰テスト ----
+
+    #[test]
+    fn deviation_d_shared_bytes_alias_single_vm() {
+        // 複数エージェントの代わりに、同一 VM 内で Rc をクローンして共有する。
+        let bytes: SharedBytes = Rc::new(RefCell::new(vec![0u8; 8]));
+        let alias = bytes.clone();
+        {
+            let mut b = bytes.borrow_mut();
+            write_bits(&mut b[..], 0, ElementKind::Int32, 0x0102_0304);
+        }
+        assert_eq!(read_bits(&alias.borrow()[..], 0, ElementKind::Int32), 0x0102_0304);
+    }
+
+    #[test]
+    fn deviation_e_seqcst_fence_approximation() {
+        // fence はバイト列を変更せず、単一スレッドでは観測差を生まない。
+        let mut bytes = vec![0u8; 8];
+        atomic_fence();
+        write_bits(&mut bytes, 0, ElementKind::Int32, 0x1122_3344);
+        atomic_fence();
+        assert_eq!(read_bits(&bytes, 0, ElementKind::Int32), 0x1122_3344);
+        let before = bytes.clone();
+        atomic_fence();
+        assert_eq!(bytes, before);
+    }
 }

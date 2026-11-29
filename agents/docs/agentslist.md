@@ -351,3 +351,8 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-19](agents/list/crash31-19.md) 新規
+
+- [crash31-19](agents/list/crash31-19.md)(v1): Starail runtime Atomics ドキュメント統合・単一スレッド逸脱マニフェスト作成担当 (subagent)。worktree `E:/starail/worktrees/crash31-19-atomics-deviation`、ブランチ `crash31/19-atomics-deviation`、起点 `fa1d97c3`。以降この名で記録する。

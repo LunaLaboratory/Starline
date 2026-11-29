@@ -1,4 +1,9 @@
-# Atomics.wait / notify / waitAsync — シングルスレッド VM での意味論
+> **SUPERSEDED (廃止) — 2026/11/30**: 本文は旧 `atomics-wait` 期の意味論
+> (`Atomics.notify` が常に `0` / `waitAsync` が常に同期結果) を記述したもので、**現行コードと一致しません**。
+> 正本は [atomics-deviations.md](atomics-deviations.md) (単一スレッド VM の許容逸脱マニフェスト)、
+> 設計記録は [atomics-full.md](atomics-full.md) を参照してください。以下は履歴参照用に残します。
+
+# Atomics.wait / notify / waitAsync — シングルスレッド VM での意味論 (旧)
 
 対象: `projects/software/bang-runtime` (Starail) の `starail-engine`。
 実装: `src/vm.rs` の `shared_builtin` / `atomics_timeout` / `atomics_same_value` /

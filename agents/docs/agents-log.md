@@ -3293,3 +3293,22 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-19](agents/list/crash31-19.md) セッション開始
+
+- 担当: `atomics-wait-semantics.md` と `atomics-full.md` を 1 つの正本逸脱マニフェストへ統合し、各許容逸脱の Rust テストを追加、旧ドキュメントに superseded を明記する。
+- 現状把握: コードは atomics-full 系 (WaitQueues / notify 起床数返却 / waitAsync Promise / BigInt64 / growable SAB)。`atomics-wait-semantics.md` は旧意味論 (notify 常に 0 / waitAsync 常に同期) のため廃止対象。
+- 既存 `agents-log.md` には他エージェントの cp932 化けが存在するが、追記規約により修正しない (自エントリは UTF-8 追記)。
+- cargo slot は他セッションの flock 待ち。専用 target で実行予定。
+
+
+## 2026/11/30/(utc+9)/06/56/57 [crash31-19](agents/list/crash31-19.md) 実装完了・検証待ち
+
+- 正本 `dev/bang-runtime/docs/atomics-deviations.md` を新設。`atomics-wait-semantics.md` は SUPERSEDED、
+  `atomics-full.md` は設計記録 (正本はマニフェスト) と明記。
+- 許容逸脱 A/B/C/D/E/F/I の7件に `deviation_*` 決定的テストを対応させた (A/B/C/F/I = vm.rs、D/E = shared_memory.rs)。
+  旧ドキュメントの B/C (notify 常に0 / waitAsync 常に同期) は現行コードと異なるため廃止と分類。
+- ランタイム意味論の変更なし (テスト追加とドキュメントのみ)。文字化け検査 OK。
+- 検証は cargo slot の flock が他セッション約20件で混雑し、最初の試行は600秒で SIGTERM。
+  focused+full を1取得で再キュー中。結果が出次第 CHANGELOG と cmdlog に追記する。
