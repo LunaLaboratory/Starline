@@ -12144,20 +12144,31 @@ Ok(self.heap.alloc_obj(res_fields))
         Err("配列の更新に失敗".into())
     }
 
+    /// 配列の穴をプロトタイプ連鎖 (Array.prototype → Object.prototype) で解決する。
+    fn array_proto_get_index(&mut self, idx: usize, receiver: &Value) -> Result<Value, String> {
+        if let Some(proto) = self.builtin_protos.get("Array").cloned() {
+            let v = self.get_member_recv(&proto, &Value::Number(idx as f64), receiver)?;
+            if !matches!(v, Value::Undefined | Value::Hole) {
+                return Ok(v);
+            }
+        }
+        Ok(Value::Undefined)
+    }
+
+    /// プロトタイプに配列添字のプロパティがあるか。
+    fn array_proto_has_index(&mut self, idx: usize) -> Result<bool, String> {
+        if let Some(proto) = self.builtin_protos.get("Array").cloned() {
+            return self.has_property(&proto, &Value::Number(idx as f64));
+        }
+        Ok(false)
+    }
+
     /// 配列添字の Get。内部センチネル `Hole` は決してユーザーへ見せず、
-    /// プロトタイプ連鎖 (Array.prototype → Object.prototype) を辿って解決する。
+    /// プロトタイプ連鎖を辿って解決する。
     fn array_get_index(&mut self, arr: &Value, idx: usize) -> Result<Value, String> {
         let items = self.heap.as_array(arr).unwrap_or_default();
         match items.get(idx) {
-            Some(Value::Hole) | None => {
-                if let Some(proto) = self.builtin_protos.get("Array").cloned() {
-                    let v = self.get_member_recv(&proto, &Value::Number(idx as f64), arr)?;
-                    if !matches!(v, Value::Undefined | Value::Hole) {
-                        return Ok(v);
-                    }
-                }
-                Ok(Value::Undefined)
-            }
+            Some(Value::Hole) | None => self.array_proto_get_index(idx, arr),
             Some(v) => Ok(v.clone()),
         }
     }
@@ -12171,10 +12182,7 @@ Ok(self.heap.alloc_obj(res_fields))
                 return Ok(true);
             }
         }
-        if let Some(proto) = self.builtin_protos.get("Array").cloned() {
-            return self.has_property(&proto, &Value::Number(idx as f64));
-        }
-        Ok(false)
+        self.array_proto_has_index(idx)
     }
 
     /// コールバック系メソッドが巡回する (index, Get 値) 列。
@@ -12185,6 +12193,8 @@ Ok(self.heap.alloc_obj(res_fields))
         len: usize,
         forward: bool,
     ) -> Result<Vec<(usize, Value)>, String> {
+        // 配列のスナップショットは1度だけ取る (添字ごとの O(n) コピーを避ける)。
+        let items = self.heap.as_array(arr).unwrap_or_default();
         let indexes: Vec<usize> = if forward {
             (0..len).collect()
         } else {
@@ -12192,10 +12202,15 @@ Ok(self.heap.alloc_obj(res_fields))
         };
         let mut out = Vec::with_capacity(indexes.len());
         for i in indexes {
-            if !self.array_has_index(arr, i)? {
-                continue;
-            }
-            let value = self.array_get_index(arr, i)?;
+            let own = items.get(i).cloned().unwrap_or(Value::Hole);
+            let value = if matches!(own, Value::Hole) {
+                if !self.array_proto_has_index(i)? {
+                    continue;
+                }
+                self.array_proto_get_index(i, arr)?
+            } else {
+                own
+            };
             if matches!(value, Value::Hole) {
                 continue;
             }

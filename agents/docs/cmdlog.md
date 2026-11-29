@@ -795,3 +795,4 @@
 | 2026/11/29/(utc+9)/18/40/00 | yukari | implement Value::Hole + Op::ConstHole, array Get/HasProperty prototype lookup, callback HasProperty/Get semantics, hole-preserving map/spread/JSON + new unit test | ok |
 | 2026/11/29/(utc+9)/18/50/00 | yukari | cargo test full: 331 unit + integrations all green, 0 failed | ok |
 | 2026/11/29/(utc+9)/18/55/00 | yukari | append cmdlog/CHANGELOG/agents-log then git commit on array-sparse | ok |
+| 2026/11/29/(utc+9)/19/02/00 | yukari | optimize array_callback_entries (single snapshot, O(n) instead of O(n^2)) + cargo test full 331 passed / 0 failed | ok |
