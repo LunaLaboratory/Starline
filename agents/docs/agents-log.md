@@ -11441,3 +11441,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc)/03:07:00 [amane](agents/list/amane.md) 統合再開
 
 - integration-round2 @ 67c851aa から Symbol / strict-eval-with / generator-async-conformance の統合を再開。Object.create の object_builtin 適応は 17/17 green を確認済み。
+
+## 2026/11/30/(utc+9)/03:09:00 [amane](agents/list/amane.md) MISSTEP 報告
+
+- symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
+- 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
