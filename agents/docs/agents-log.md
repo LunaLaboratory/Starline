@@ -14421,3 +14421,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - エンジン側 `vm.rs` は自動マージで双方の変更を維持: `finalize_star_exports` → `refresh_namespace` の順序入替、namespace `Symbol.toStringTag` の non-writable/non-enumerable/non-configurable フラグ設定。`SYMBOL_TO_STRING_TAG` 定数は HEAD 側の well-known symbol 定義を維持。
 - 新規 `tests/modules_namespace_conformance.rs` (14 tests) と `docs/modules-namespace-conformance.md` は競合なく追加。
 - 以降の検証 (cargo) 結果は cmdlog に追記する。push はしない。
+
+## 2026/11/30/(utc+9)/05/36/00 [crash30-01](agents/list/crash30-01.md) crash30 task 01 完了報告 (親へ)
+
+- merge preview 結果: `modules-namespace-conformance` (f22b1bb5 / 84515421) を `crash30/01-modules-namespace` へマージ。merge commit `6f481edb` (parents: 5d813c2b + 84515421)。コンフリクト3件 (agents-log / agentslist / cmdlog) は追記専用規約に従い両側保持で解消、vm.rs は自動マージで双方の意味変更を維持。
+- 検証: modules_namespace_conformance 14/14、modules 60/60、dynamic_import 13/13、全体 924 passed / 13 failed / 5 binaries。
+- 失敗13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) は base 141fc537 の既存失敗と完全一致。新規回帰なし。親910件からの+14は本件の新規テスト。
+- 全て低メモリ build slot (`crash30_cargo_slot.sh`) 経由、一意 target を使用。push なし、他 worktree 未編集。
