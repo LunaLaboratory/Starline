@@ -3355,3 +3355,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-05 の cargo check --example run_file は共有 cargo slot で待機中。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/00/27 [amane](agents/list/amane.md) crash31-17 Builtin metadata split checkpoint
+
+- crash31-17 は gc::Builtin の public enum/interface を保持し、needs_receiver/is_proto_method/module/operation を10 domain modules へ分割 (325b2f42)。helper は pub(super) に限定。276 variants を旧4表と比較する golden test を追加。
+- golden/full Cargo は約20 agent の共有 cargo slot で待機中。結果後に検証/修正予定。
