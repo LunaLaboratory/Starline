@@ -1573,3 +1573,4 @@
 - [2026/11/30/(utc+9)/06/20/30] [amane](agents/list/amane.md) crash30-18 interim: revised implementation を async generator tests 用にキューイング、cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/06/23/05] [amane](agents/list/amane.md) crash30-21 borrow 修正 5c6061f7 受領、subagent tests は slot 未取得、親側 full Cargo を再キューイング -> RUNNING
 - [2026/11/30/(utc+9)/06/23/05] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/06/30/51] [amane](agents/list/amane.md) crash30-08 完了: async-await merge-preview a006e291、targeted 84/84 + unit 424 green、full は canonical と同じ13失敗のみ -> 統合候補

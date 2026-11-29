@@ -3272,3 +3272,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-21 は tests/vm_property_split.rs の tail expression を local binding 経由へ修正し commit 5c6061f7。subagent の targeted/full tests は共有 cargo slot を取得できず未実行。
 - 親は post-fix full Cargo を再キューイング済み。初回の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/06/30/51 [amane](agents/list/amane.md) crash30-08 async/await merge-preview 完了
+
+- crash30-08 で async-await-remaining (12a7f4c6) の2-parent merge-preview が完了 (a006e291)。4 append-only log conflict は ours + incoming unique lines で解消。generator-async の source/test/doc と identity を保持。
+- targeted は async_await_remaining 20、promise 30、promise_error 10、promise_rejections 16、generator_async 8 の計84件 green、unit 424 green。full suite の失敗13件は canonical baseline と完全一致。統合候補。
