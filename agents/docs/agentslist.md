@@ -198,3 +198,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/26/25 [tsumugi](v1) 新規
+
+- [tsumugi](v1): Starail runtime structuredClone の Map/Set/Weak 対応担当 (subagent)。worktree `D:/Workspace/worktree/clone-map-set`、branch `clone-map-set`、起点 `fix/function-hoisting` @ 0ff2a43c。以降この名で記録する。

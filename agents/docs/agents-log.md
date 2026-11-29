@@ -8802,3 +8802,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc+9)/18/47/04 [tsumugi](agents/list/tsumugi.md)
+
+- worktree `clone-map-set` / branch `clone-map-set` (起点 `fix/function-hoisting` @ 0ff2a43c) で structuredClone を Map / Set に対応。
+- Map/Set は `new_map_obj` / `new_set_obj` で型と prototype を保ち、内部ストアを `seen` 経由で再帰複製するため循環参照・共有参照を保持。独自プロパティも複製。WeakMap / WeakSet はキーが弱参照で列挙不能なため DataCloneError として拒否 (HTML 仕様準拠)。
+- `tests/structured_clone_collections.rs` に 4 test 追加。`cargo test --test structured_clone_collections` = 4 passed / 0 failed。lib のコンパイルも成功 (既存 warning のみ)。
+- フル `cargo test` は実行環境のディスク枯渇 (D: 0 byte、link.exe LNK1140 / LNK1180、cargo os error 112/3) により link 失敗。コード由来の失敗ではない。ディスク回復後に全スイート再実行が必要 (未デバッグのまま完了報告はしない旨の制約に従い、この制約を明示する)。

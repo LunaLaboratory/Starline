@@ -343,3 +343,9 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/47/04 [tsumugi](agents/list/tsumugi.md) - structuredClone Map/Set (clone-map-set)
+- `vm.rs` の `structured_clone_value` を拡張: Map/Set のエントリ/値を `seen` 経由で再帰複製し、型 (`instanceof`) と循環・共有参照を保持。
+- WeakMap/WeakSet は弱参照キーで列挙不能なため DataCloneError として拒否。
+- `tests/structured_clone_collections.rs` 4 test 追加 (4/4 pass)。`ES2022.md` の structuredClone 記述を更新。
+- フル `cargo test` は環境のディスク枯渇による link 失敗 (LNK1140/LNK1180)。コードエラーではないため、ディスク回復後の再検証が必要。

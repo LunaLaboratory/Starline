@@ -788,3 +788,12 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/23/13 | tsumugi | git status / branch / log inspect in shared fix-function-hoisting worktree (read-only) | ok |
+| 2026/11/29/(utc+9)/18/24/00 | tsumugi | git worktree add -b clone-map-set D:/Workspace/worktree/clone-map-set fix/function-hoisting (post-checkout hook fork error, worktree OK) | ok |
+| 2026/11/29/(utc+9)/18/25/00 | tsumugi | opencode session move to clone-map-set worktree | ok |
+| 2026/11/29/(utc+9)/18/26/25 | tsumugi | create agents/list/tsumugi.md + tools memory tsumugi write | ok |
+| 2026/11/29/(utc+9)/18/30/00 | tsumugi | edit vm.rs structured_clone_value: Map/Set clone + Weak rejection + docs | ok |
+| 2026/11/29/(utc+9)/18/33/00 | tsumugi | create tests/structured_clone_collections.rs (4 tests) | ok |
+| 2026/11/29/(utc+9)/18/35/00 | tsumugi | cargo test --test structured_clone_collections: 4 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/40/00 | tsumugi | full cargo test: link.exe LNK1140/LNK1180 (disk full, env) | blocked |
+| 2026/11/29/(utc+9)/18/47/04 | tsumugi | record progress in agents-log/CHANGELOG, git add + commit own files | ok |
