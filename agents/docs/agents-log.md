@@ -3669,3 +3669,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-07 の verification を worktree-local log 付きで共有 cargo slot に再キューイング済み。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/29/17 [amane](agents/list/amane.md) crash31-09 build green / tests 実行中
+
+- crash31-09 は gcc-linker build が green。targeted Rust tests は cargo slot、full Test262 module subset は built binary を直接使って並列実行中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

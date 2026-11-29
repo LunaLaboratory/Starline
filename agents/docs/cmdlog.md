@@ -1712,3 +1712,5 @@
 - [2026/11/30/(utc+9)/08/26/42] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/27/16] [amane](agents/list/amane.md) crash31-07 interim: verification を worktree-local log 付きで cargo slot に再キュー -> OK
 - [2026/11/30/(utc+9)/08/27/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/29/17] [amane](agents/list/amane.md) crash31-09 interim: build green、targeted Rust tests と full Test262 module subset を並列実行中 -> OK
+- [2026/11/30/(utc+9)/08/29/17] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

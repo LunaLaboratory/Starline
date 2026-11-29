@@ -800,3 +800,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/24/22: [amane](agents/list/amane.md)(v1) crash31-12 の toPrecision/MIN_VALUE bug 修正を記録。regression suite は slot で再実行中。
 - 2026/11/30/(utc+9)/08/26/42: [amane](agents/list/amane.md)(v1) crash31-06 の String Test262 +175 pass/-175 fail を記録。borrow 修正済み、Rust suites は slot 待ち。
 - 2026/11/30/(utc+9)/08/27/16: [amane](agents/list/amane.md)(v1) crash31-07 の verification 再キューを記録。worktree-local log、cargo slot 待ち。
+- 2026/11/30/(utc+9)/08/29/17: [amane](agents/list/amane.md)(v1) crash31-09 の build green と targeted/Test262 module 実行を記録。
