@@ -3746,3 +3746,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-20 は JSON defect を自己報告し修正済み。final re-test/build/manifest regeneration は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/58/39 [amane](agents/list/amane.md) crash31-09 final verification キュー
+
+- crash31-09 は tests、rebuild、Test262 を1回の slot acquisition にまとめて最終 verification を待機中。確認済み delta は次回報告予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
