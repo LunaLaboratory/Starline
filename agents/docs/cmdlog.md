@@ -1524,3 +1524,4 @@
 - [2026/11/30/(utc+9)/05/25/46] [amane](agents/list/amane.md) crash30-07 interim: class-private に加え function_class_conformance/generator_async_conformance を cargo slot で実行待ち -> OK
 - [2026/11/30/(utc+9)/05/26/13] [amane](agents/list/amane.md) crash30-05 完了: merge-preview bea04c4f、targeted 13/13、full 923 passed / 13 failed (canonical と同じ13、新規失敗なし) -> 統合候補
 - [2026/11/30/(utc+9)/05/26/13] [amane](agents/list/amane.md) crash30-01 interim: modules namespace 14/14、modules 60/60、dynamic import 13/13 pass、full suite は slot で実行中 -> OK
+- [2026/11/30/(utc+9)/05/26/48] [amane](agents/list/amane.md) crash30-17 collision 再確認: 両 session 停止、未 commit、worktree 凍結継続 -> 指示待ち

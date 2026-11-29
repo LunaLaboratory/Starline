@@ -3086,3 +3086,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-05 は Number/Math merge-preview bea04c4f と targeted 13/13 が完了。full suite は923 passed / 13 failed / 44 targets で、失敗は canonical baseline の date 8、gc_stress 1、object_reflect 1、test262_harness 2、typedarray 1 のみ。新規失敗なし。
 - crash30-01 は modules_namespace_conformance 14、modules 60、dynamic_import 13 の計87件を通過。full no-fail-fast は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/26/48 [amane](agents/list/amane.md) crash30-17 collision 再確認
+
+- hy4-flash-free 側 crash30-17 も同一 worktree の別 session と並行書き込みを検出し停止。両 session とも commit/reset/rollback なし。HEAD は f986fe23 のまま、包括的な Promise capability 実装と双方の test 追加が未コミットで残存。
+- 親は worktree/source に触れず凍結を継続。ユーザーから owner 決定と検証/commit の指示があるまで統合しない。

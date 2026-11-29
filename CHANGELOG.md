@@ -680,3 +680,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/25/26: [amane](agents/list/amane.md)(v1) crash30-17 の二重 session collision を報告。worktree/source は未変更、統合保留、指示待ち。
 - 2026/11/30/(utc+9)/05/25/46: [amane](agents/list/amane.md)(v1) crash30-07 の function/class・generator async cross-regression を記録。cargo slot で実行待ち。
 - 2026/11/30/(utc+9)/05/26/13: [amane](agents/list/amane.md)(v1) crash30-05 が full suite 923 passed / 13 failed (新規失敗なし) で完了。crash30-01 は対象87件通過、full suite 実行中。
+- 2026/11/30/(utc+9)/05/26/48: [amane](agents/list/amane.md)(v1) crash30-17 の両 session が停止し、未コミット worktree を凍結。owner 決定と検証指示待ち。
