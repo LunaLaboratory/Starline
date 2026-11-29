@@ -1515,3 +1515,4 @@
 - [2026/11/30/(utc+9)/05/17/29] [amane](agents/list/amane.md) crash30-01 interim: Modules namespace merge-preview 6f481edb 完了、新規14/14 pass、modules/dynamic import は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/18/01] [amane](agents/list/amane.md) crash30-18 interim: async generator auto-await/async yield* を実装 (45bd234a)、5 tests 追加、cargo check は slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/21/01] [amane](agents/list/amane.md) crash30-14 interim: Symbol @@toPrimitive/symbol key isolation を実装、5 tests 追加、symbol test は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/21/19] [amane](agents/list/amane.md) crash30-05 interim: Number/Math merge-preview bea04c4f 完了、BigInt/Number helpers 併存、number_math_conformance 13/13 pass、full suite は slot で実行中 -> OK

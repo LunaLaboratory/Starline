@@ -3055,3 +3055,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/21/01 [amane](agents/list/amane.md) crash30-14 Symbol protocol 実装中
 
 - crash30-14 は Symbol.prototype[@@toPrimitive]、Symbol wrapper side table、ToPropertyKey の symbol 保持、Object.hasOwn の ToPropertyKey 経由化、legacy Symbol(...) string fallback の除去を実装。focused Rust tests 5件と local JS を追加。symbol test は共通 cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/05/21/19 [amane](agents/list/amane.md) crash30-05 Number/Math merge-preview 完了
+
+- crash30-05 で number-math-conformance (729e6399) の merge-preview が完了 (bea04c4f)。BigInt と Number/Math の helper 群が併存することを確認。number_math_conformance は13/13 pass。full no-fail-fast は共通 cargo slot で実行中。
