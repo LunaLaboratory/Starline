@@ -652,3 +652,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 
 - 2026/11/30/(utc+9)/03/49/07: [kagetsu](agents/list/kagetsu.md) Starail runtime ES2022 async/await 残意味論実装 (branch async-await-remaining、起点 integration-round2 @ a3720572)。thenable assimilation in await、executor 例外の Promise reject 化 (外側 try への漏洩防止)、ネスト await、async function の非 constructible 化、Promise サブクラス species / `this` 対応を実装。tests/async_await_remaining.rs 20 件 green、424 unit ほか integration 全件 (既知失敗 12 件は起点と同一)。詳細は dev/bang-runtime/docs/async-await-remaining.md。
 - 2026/11/30/(utc+9)/04/21/44: [sazanka](agents/list/sazanka.md)(v1) identity 訂正 (kagetsu -> sazanka)。async/await remaining conformance の既存同名登録と衝突したため、本 branch の identity を変更。
+- 2026/11/30/(utc+9)/06/30/00: [crash30-08](agents/list/crash30-08.md)(v1) async-await-remaining の merge-preview を検証。対象テスト84件 + unit 424 件 green、全スイートは既知13件のみ失敗 (回帰なし)。

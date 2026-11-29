@@ -2977,3 +2977,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - テストスクリプトの作業ディレクトリを `dev/bang-runtime` と誤認。実際の manifest は `dev/bang-runtime/crates/starail-engine/Cargo.toml`。
 - slot 待ちの後、4実行すべてが exit 101 (Cargo.toml 不在) で失敗。テスト未実行、コード回帰ではない。ユーザー・misslog に報告済み、`--manifest-path` 指定で再実行する。
+## 2026/11/30/(utc+9)/06/30/00 [crash30-08](agents/list/crash30-08.md) テスト完了報告
+
+- merge-preview `a006e291` を cargo で検証。対象: async_await_remaining 20/20、promise 30/30 + promise_error_conformance 10/10 + promise_rejections 16/16、generator_async_conformance 8/8 = 計84件すべて green。unit 424 green。
+- 全スイートは既知13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) のみ失敗。amane の canonical baseline と同一内訳で、async/await マージによる回帰なし。
+- 初回スクリプトの manifest パス誤認は misslog に報告済み (c9941654)。`--manifest-path` 指定で再実行し解消。
+- ログ: `agents/temp/crash30_08_test_result2.txt` (agents/temp は未commit・再生成可)。

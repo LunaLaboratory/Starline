@@ -1512,3 +1512,9 @@
 - [2026/11/30/(utc+9)/05/11/00] [crash30-08](agents/list/crash30-08.md) `install_species_getter` が ctor 引数汎用であることを静的確認 (Array/Promise 共存) -> OK
 - [2026/11/30/(utc+9)/05/12/00] [crash30-08](agents/list/crash30-08.md) `bash agents/temp/crash30_08_run_tests.sh` を background 起動 -> RUNNING (4段: async_await_remaining / promise* / generator_async_conformance / full --no-fail-fast、全て wrapper 経由、結果は agents/temp/crash30_08_test_result.txt)
 - [2026/11/30/(utc+9)/06/20/00] [crash30-08](agents/list/crash30-08.md) MISSTEP 報告: テストスクリプトの Cargo.toml パス誤認 (dev/bang-runtime に manifest なし) -> 4実行 exit 101、ユーザー/misslog/agents-log に報告、--manifest-path で再実行予定
+## 2026/11/30/(utc+9)/06/30/00 [crash30-08](agents/list/crash30-08.md) test results
+
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) `bash .../crash30_08_run_tests2.sh` -> OK: 全 cargo を wrapper 経由 (manifest `dev/bang-runtime/crates/starail-engine/Cargo.toml`、unique target `/mnt/e/starail-target-crash30-08-async-await`) で実行
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) unit 424 passed / 0 failed、async_await_remaining 20/20、promise 30/30、promise_error_conformance 10/10、promise_rejections 16/16、generator_async_conformance 8/8 -> 対象計 84 件すべて green
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 全スイート -> 5 targets failed / 13 tests (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1)。amane の canonical baseline と同一内訳で merge による回帰なし
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 初回スクリプトの manifest パス誤認は misslog 報告・修正済み (c9941654)、再実行で全対象 green を確認
