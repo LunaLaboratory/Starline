@@ -2169,3 +2169,20 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+## 2026/11/29/(utc+9)/17/52/00 [tsuyu](agents/list/tsuyu.md) WeakMap/WeakSet 実装開始
+
+- subagent として `fix/function-hoisting` (@18ce317d) から worktree/branch `weak-collections` を作成。
+- 実装方針: object key のみ (Obj/Arr/Func)、identity は heap idx、WeakMap=get/set/has/delete、WeakSet=add/has/delete、列挙 API なし。
+- 完了後に親セッションへ「exact limits」を報告する。
+
+## 2026/11/29/(utc+9)/18/05/08 [tsuyu](agents/list/tsuyu.md) WeakMap/WeakSet 実装完了
+
+- subagent として `weak-collections` (起点 `fix/function-hoisting` @18ce317d) を完成。
+- object key (Obj/Arr/Func/Proxy)、WeakMap=get/set/has/delete、WeakSet=add/has/delete、
+  列挙 API なし。キーは GC ルート外、sweep 後にデッドキーを除去。
+- focused test 8 件追加、cargo test 307 unit + 109 integration = 416 passed / 0 failed。
+- exact limits は `agents/docs/weak-collections.md` に記録。要点:
+  非 object key は例外なく無視 / ctor iterable は無視 / size,forEach,keys,values,entries,iterator なし /
+  value は強参照 (疑似 ephemeron) / Builtin,Method 値は key に不可 / heap idx 世代追跡なし。
+- 親セッションへ: branch `weak-collections` は merge 可能。worktree `fix-function-hoisting` は未変更。

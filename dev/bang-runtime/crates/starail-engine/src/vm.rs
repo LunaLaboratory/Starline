@@ -430,6 +430,15 @@ fn heap_idx(v: &Value) -> u32 {
     }
 }
 
+/// WeakMap / WeakSet のキーとして使える object の heap idx。
+/// プリミティブ (Str/Number/Bool/Undefined/Null/Symbol/Builtin/...) は None。
+fn weak_key_idx(v: &Value) -> Option<u32> {
+    match v {
+        Value::Obj(i) | Value::Arr(i) | Value::Func(i) | Value::Proxy(i) => Some(*i),
+        _ => None,
+    }
+}
+
 /// JS の SameValueZero に近い同一性判定 (オブジェクトは添字で比較)。
 /// UTF-16 コードユニット列 `haystack` の中から `needle` を `from` 以降で探し、
 /// 見つかったら開始インデックス (UTF-16 単位) を返す。空 needle は `from` を返す。
@@ -852,6 +861,11 @@ pub struct Vm<H: Host> {
     module_stack: Vec<String>,
     /// 循環参照検出用 (評価中 module の列表)。
     loading_modules: Vec<String>,
+    /// WeakMap (obj heap idx -> (key obj heap idx -> value))。
+    /// GC ルートには含めない: キーは弱参照、回収後にエントリを捨てる。
+    weakmap_data: HashMap<u32, HashMap<u32, Value>>,
+    /// WeakSet (obj heap idx -> key obj heap idx 集合)。WeakMap 同様に弱参照。
+    weakset_data: HashMap<u32, HashSet<u32>>,
     host: H,
 }
 
@@ -910,6 +924,8 @@ impl<H: Host> Vm<H> {
             module_errors: HashMap::new(),
             module_stack: Vec::new(),
             loading_modules: Vec::new(),
+            weakmap_data: HashMap::new(),
+            weakset_data: HashMap::new(),
             host,
         };
         vm.install_builtins();
@@ -1332,6 +1348,33 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         let promise_proto = self.heap.alloc_obj(proto_fields);
         self.builtin_protos.insert("Promise", promise_proto);
         self.globals.borrow_mut().bindings.insert("Promise".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(promise_ctor), mutable: true });
+
+        // WeakMap / WeakSet: object-key only, 列挙 API なし。
+        // メソッドは `get_member_recv` の専用分岐が receiver 束縛済みの
+        // `Value::Method` として返す (prototype には置かない)。
+        let mut wm_proto_fields = BTreeMap::new();
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            wm_proto_fields.insert("__proto__".to_string(), op);
+        }
+        let wm_proto = self.heap.alloc_obj(wm_proto_fields);
+        self.builtin_protos.insert("WeakMap", wm_proto.clone());
+        let mut wm_ctor_fields = BTreeMap::new();
+        wm_ctor_fields.insert("prototype".to_string(), wm_proto);
+        wm_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakMapCtor));
+        let wm_ctor = self.heap.alloc_obj(wm_ctor_fields);
+        self.globals.borrow_mut().bindings.insert("WeakMap".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(wm_ctor), mutable: true });
+
+        let mut ws_proto_fields = BTreeMap::new();
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            ws_proto_fields.insert("__proto__".to_string(), op);
+        }
+        let ws_proto = self.heap.alloc_obj(ws_proto_fields);
+        self.builtin_protos.insert("WeakSet", ws_proto.clone());
+        let mut ws_ctor_fields = BTreeMap::new();
+        ws_ctor_fields.insert("prototype".to_string(), ws_proto);
+        ws_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakSetCtor));
+        let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
+        self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
     }
 
     /// `process.argv` を上書きする (Go CLI / run_file が起動時に呼ぶ)。
@@ -4309,6 +4352,31 @@ let name = match key {
                         return Ok(Value::Method(b, Box::new(obj.clone())));
                     }
                 }
+                // WeakMap / WeakSet: メソッドをインスタンスへ束縛して返す。
+                // size / forEach / keys / values / entries / iterator は定義しない。
+                if self.weakmap_data.contains_key(&heap_idx(obj)) {
+                    let b = match name.as_str() {
+                        "get" => Some(Builtin::WeakMapGet),
+                        "set" => Some(Builtin::WeakMapSet),
+                        "has" => Some(Builtin::WeakMapHas),
+                        "delete" => Some(Builtin::WeakMapDelete),
+                        _ => None,
+                    };
+                    if let Some(b) = b {
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
+                    }
+                }
+                if self.weakset_data.contains_key(&heap_idx(obj)) {
+                    let b = match name.as_str() {
+                        "add" => Some(Builtin::WeakSetAdd),
+                        "has" => Some(Builtin::WeakSetHas),
+                        "delete" => Some(Builtin::WeakSetDelete),
+                        _ => None,
+                    };
+                    if let Some(b) = b {
+                        return Ok(Value::Method(b, Box::new(obj.clone())));
+                    }
+                }
                 if let Some(v) = fields.get(&name) {
                     return Ok(v.clone());
                 }
@@ -5432,6 +5500,34 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    /// `WeakMap(...)` / `new WeakMap(...)` / `WeakSet(...)` / `new WeakSet(...)`。
+    /// 第 1 引数の iterable は未対応 (無視する)。生成した object を返す。
+    fn weak_collection_builtin(&mut self, b: Builtin, _args: &[Value]) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::WeakMapCtor | Builtin::WeakSetCtor => {
+                let is_map = b == Builtin::WeakMapCtor;
+                let mut fields = BTreeMap::new();
+                if let Some(proto) = self
+                    .builtin_protos
+                    .get(if is_map { "WeakMap" } else { "WeakSet" })
+                    .cloned()
+                {
+                    fields.insert("__proto__".to_string(), proto);
+                }
+                let obj = self.heap.alloc_obj(fields);
+                if let Value::Obj(i) = obj {
+                    if is_map {
+                        self.weakmap_data.insert(i, HashMap::new());
+                    } else {
+                        self.weakset_data.insert(i, HashSet::new());
+                    }
+                }
+                Ok(Some(obj))
+            }
+            _ => Ok(None),
+        }
+    }
+
     /// Builtin 呼出の振り分け。Math/fs/process/assert はRust内で処理し、
     /// それ以外 (console.log 等) は Host ABI (`host.call`) へ渡す。
     /// 戻り値: 呼出結果の値を積んだか。
@@ -5441,6 +5537,10 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         if b == Builtin::ThrowTypeError {
             self.throw_error("TypeError", "ThrowTypeError")?;
             return Ok(false);
+        }
+        if let Some(v) = self.weak_collection_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
         }
         if let Some(v) = self.math_builtin(b, &args)? {
             self.stack.push(v);
@@ -8526,6 +8626,74 @@ Builtin::ObjectValues => {
     /// 配列/文字列の組み込みメソッド (レシーバ付き)。
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
         match b {
+            // ---- WeakMap / WeakSet: object key のみ、列挙 API なし ----
+            Builtin::WeakMapGet => {
+                let recv_idx = heap_idx(&recv);
+                let key = args.first().and_then(weak_key_idx);
+                match (key, self.weakmap_data.get(&recv_idx)) {
+                    (Some(k), Some(m)) => Ok(m.get(&k).cloned().unwrap_or(Value::Undefined)),
+                    _ => Ok(Value::Undefined),
+                }
+            }
+            Builtin::WeakMapSet => {
+                let recv_idx = heap_idx(&recv);
+                let value = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if let (Some(k), Some(m)) =
+                    (args.first().and_then(weak_key_idx), self.weakmap_data.get_mut(&recv_idx))
+                {
+                    m.insert(k, value);
+                }
+                Ok(recv)
+            }
+            Builtin::WeakMapHas => {
+                let recv_idx = heap_idx(&recv);
+                let found = args
+                    .first()
+                    .and_then(weak_key_idx)
+                    .and_then(|k| self.weakmap_data.get(&recv_idx).and_then(|m| m.get(&k)))
+                    .is_some();
+                Ok(Value::Bool(found))
+            }
+            Builtin::WeakMapDelete => {
+                let recv_idx = heap_idx(&recv);
+                let removed = match (
+                    args.first().and_then(weak_key_idx),
+                    self.weakmap_data.get_mut(&recv_idx),
+                ) {
+                    (Some(k), Some(m)) => m.remove(&k).is_some(),
+                    _ => false,
+                };
+                Ok(Value::Bool(removed))
+            }
+            Builtin::WeakSetAdd => {
+                let recv_idx = heap_idx(&recv);
+                if let (Some(k), Some(s)) =
+                    (args.first().and_then(weak_key_idx), self.weakset_data.get_mut(&recv_idx))
+                {
+                    s.insert(k);
+                }
+                Ok(recv)
+            }
+            Builtin::WeakSetHas => {
+                let recv_idx = heap_idx(&recv);
+                let found = args
+                    .first()
+                    .and_then(weak_key_idx)
+                    .map(|k| self.weakset_data.get(&recv_idx).map_or(false, |s| s.contains(&k)))
+                    .unwrap_or(false);
+                Ok(Value::Bool(found))
+            }
+            Builtin::WeakSetDelete => {
+                let recv_idx = heap_idx(&recv);
+                let removed = match (
+                    args.first().and_then(weak_key_idx),
+                    self.weakset_data.get_mut(&recv_idx),
+                ) {
+                    (Some(k), Some(s)) => s.remove(&k),
+                    _ => false,
+                };
+                Ok(Value::Bool(removed))
+            }
             // `Error("msg")` / `new TypeError("msg")`。
             Builtin::ErrorCtor => {
                 let name = match &recv {
@@ -11063,10 +11231,41 @@ Ok(self.heap.alloc_obj(res_fields))
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
         }
+        // WeakMap の value はキー生存中に参照され得るため強く保持する。
+        // (疑似 ephemeron: キー自体はルートに加えず、弱参照のままにする)
+        for m in self.weakmap_data.values() {
+            roots.extend(m.values().cloned());
+        }
         for v in roots {
             self.heap.mark_value(&v);
         }
         self.heap.sweep();
+        // WeakMap / WeakSet のキーは弱参照。回収済みスロットのエントリと、
+        // 回収済みのコレクション本体を捨てる (heap idx は再利用されるため)。
+        let dead_wm: Vec<u32> = self
+            .weakmap_data
+            .keys()
+            .copied()
+            .filter(|i| !self.heap.is_live_idx(*i))
+            .collect();
+        for i in dead_wm {
+            self.weakmap_data.remove(&i);
+        }
+        let dead_ws: Vec<u32> = self
+            .weakset_data
+            .keys()
+            .copied()
+            .filter(|i| !self.heap.is_live_idx(*i))
+            .collect();
+        for i in dead_ws {
+            self.weakset_data.remove(&i);
+        }
+        for m in self.weakmap_data.values_mut() {
+            m.retain(|k, _| self.heap.is_live_idx(*k));
+        }
+        for s in self.weakset_data.values_mut() {
+            s.retain(|k| self.heap.is_live_idx(*k));
+        }
         // 回収された instance / ctor の private 情報は捨てる。
         // (heap idx は再利用されるため、残すと別オブジェクトに brand が漏れる)
         let dead_objs: Vec<u32> = self
@@ -11377,6 +11576,185 @@ mod tests {
             vm.host.lines,
             vec!["0", "3 undefined", "1-2", "x 1", "1", "2", "boom object", "TypeError: t"]
         );
+    }
+
+    // ---- WeakMap / WeakSet (object keys only) ----
+
+    #[test]
+    fn weakmap_basic_get_set_has_delete() {
+        // get/set/has/delete が object identity で動くこと。set は自身を返す。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const wm = new WeakMap(); const k1 = {}, k2 = {};",
+            "console.log(wm.has(k1), wm.get(k1));",
+            "console.log(wm.set(k1, 10) === wm, wm.get(k1), wm.has(k1));",
+            "console.log(wm.has(k2));",
+            "wm.set(k1, 20); console.log(wm.get(k1));",
+            "console.log(wm.delete(k1), wm.delete(k1));",
+            "console.log(wm.has(k1), wm.get(k1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "false undefined",
+                "true 10 true",
+                "false",
+                "20",
+                "true false",
+                "false undefined",
+            ]
+        );
+    }
+
+    #[test]
+    fn weakmap_ignores_non_object_keys() {
+        // プリミティブ key は例外にせず無視する (仕様の NonObject -> return に近い挙動)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const wm = new WeakMap();",
+            "wm.set('str', 1); wm.set(1, 2); wm.set(true, 3);",
+            "wm.set(null, 4); wm.set(undefined, 5); wm.set(Symbol('s'), 6);",
+            "console.log(wm.get('str'), wm.get(1), wm.get(true));",
+            "console.log(wm.get(null), wm.get(undefined));",
+            "console.log(wm.has('str'), wm.delete(1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "undefined undefined undefined",
+                "undefined undefined",
+                "false false",
+            ]
+        );
+    }
+
+    #[test]
+    fn weakmap_object_identity_and_any_value() {
+        // 別 object は別 key。Array/Function も key にでき、値は任意の型で良い。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const wm = new WeakMap(); const a = {}, b = {};",
+            "wm.set(a, a); wm.set(b, { v: 7 });",
+            "console.log(wm.get(a) === a, wm.get(b).v, wm.has(a), wm.has(b));",
+            "const arr = [1, 2]; const f = function () {};",
+            "wm.set(arr, 'arr'); wm.set(f, 'fn');",
+            "console.log(wm.get(arr), wm.get(f));",
+            "wm.set(a, 99); console.log(wm.get(a));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true 7 true true", "arr fn", "99"]
+        );
+    }
+
+    #[test]
+    fn weakset_basic_add_has_delete() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const ws = new WeakSet(); const a = {}, b = {};",
+            "console.log(ws.has(a));",
+            "console.log(ws.add(a) === ws, ws.has(a), ws.has(b));",
+            "ws.add(a); console.log(ws.has(a));",
+            "console.log(ws.delete(a), ws.delete(a));",
+            "console.log(ws.has(a));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["false", "true true false", "true", "true false", "false"]
+        );
+    }
+
+    #[test]
+    fn weakset_ignores_non_object_keys() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const ws = new WeakSet();",
+            "ws.add('x'); ws.add(1); ws.add(null); ws.add(undefined); ws.add(Symbol());",
+            "console.log(ws.has('x'), ws.has(1), ws.has(null), ws.has(undefined));",
+            "console.log(ws.delete(1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["false false false false", "false"]
+        );
+    }
+
+    #[test]
+    fn weak_collections_have_no_enumeration_api() {
+        // size / forEach / keys / values / entries / Symbol.iterator は存在しない。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const wm = new WeakMap(); const ws = new WeakSet();",
+            "console.log(wm.size, ws.size);",
+            "console.log(typeof wm.get, typeof wm.set, typeof wm.has, typeof wm.delete);",
+            "console.log(typeof ws.add, typeof ws.has, typeof ws.delete);",
+            "console.log(typeof wm.forEach, typeof ws.forEach);",
+            "console.log(typeof wm.keys, typeof wm.values, typeof wm.entries);",
+            "console.log(wm[Symbol.iterator] === undefined, ws[Symbol.iterator] === undefined);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "undefined undefined",
+                "function function function function",
+                "function function function",
+                "undefined undefined",
+                "undefined undefined undefined",
+                "true true",
+            ]
+        );
+    }
+
+    #[test]
+    fn weak_collections_constructor_and_instanceof() {
+        // new/call ともに生成objectを返し、instanceof が成立する。
+        // 第1引数の iterable は未対応のため無視される (仕様との差分)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const wm = new WeakMap([[1, 2]]); const ws = new WeakSet([1, 2]);",
+            "console.log(wm instanceof WeakMap, ws instanceof WeakSet);",
+            "const k = {}; wm.set(k, 1); console.log(wm.get(k), ws.has(1));",
+            "console.log(typeof WeakMap, typeof WeakSet);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true true", "1 false", "object object"]
+        );
+    }
+
+    #[test]
+    fn weak_collections_do_not_root_keys() {
+        // キーは GC ルートではない: 参照を切って gc() するとエントリが消える。
+        // トップレベル束縛はフレーム-local なので globalThis 経由で保持する。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(concat!(
+            "globalThis.wm = new WeakMap(); globalThis.ws = new WeakSet(); globalThis.k = {};",
+            "globalThis.wm.set(globalThis.k, 1); globalThis.ws.add(globalThis.k);",
+        ))
+        .unwrap();
+        let (wm_idx, ws_idx, key_idx) = {
+            let g = vm.globals.borrow();
+            let gthis = match g.bindings.get("globalThis") {
+                Some(Binding { state: BindingState::Initialized(v), .. }) => v.clone(),
+                _ => panic!("globalThis missing"),
+            };
+            let fields = vm.heap.get_obj(&gthis).unwrap();
+            let get = |name: &str| -> Value { fields.get(name).cloned().unwrap_or_else(|| panic!("{name} missing")) };
+            (heap_idx(&get("wm")), heap_idx(&get("ws")), heap_idx(&get("k")))
+        };
+        assert!(vm.weakmap_data.get(&wm_idx).unwrap().contains_key(&key_idx));
+        assert!(vm.weakset_data.get(&ws_idx).unwrap().contains(&key_idx));
+        vm.run_source("globalThis.k = undefined;").unwrap();
+        vm.gc();
+        assert!(vm.weakmap_data.get(&wm_idx).unwrap().is_empty());
+        assert!(vm.weakset_data.get(&ws_idx).unwrap().is_empty());
     }
 
     #[test]
@@ -12794,9 +13172,10 @@ mod tests {
         let live = vm.heap_live();
         // 400個作ったオブジェクトが回収され、生き残りは組込み
         // (prototype 表・Error 系コンストラクタ等) を含めて少数のはず。
-        // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。         // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
+        // BigInt / Promise の ctor+prototype に加え、WeakMap / WeakSet の
+        // ctor+prototype (計4個) も組込みとして常駐する。
         // (prototype 表・Error 系コンストラクタ・JSON 等) を含めて少数のはず。
-        assert!(live < 130, "too many live objects: {live}");
+        assert!(live < 150, "too many live objects: {live}");
     }
 
     #[test]

@@ -296,3 +296,12 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+
+## 2026/11/29 (tsuyu) - WeakMap / WeakSet (weak-collections)
+- worktree `weak-collections` / branch `weak-collections` を `fix/function-hoisting` (@18ce317d) から作成。
+- `gc.rs` に WeakMap/WeakSet の Builtin と `is_live_idx` を追加。
+- `vm.rs` に object-key ストア (`weakmap_data` / `weakset_data`)、コンストラクタ、
+  receiver 束縛メソッド (get/set/has/delete, add/has/delete)、GC 後のデッドキー除去を実装。
+- 列挙 API (size/forEach/keys/values/entries/Symbol.iterator) は意図的に未実装。
+- 新規 focused test 8 件追加。cargo test 307 unit + 109 integration = 416 passed / 0 failed。
+- 制限の詳細は `agents/docs/weak-collections.md` に記録。

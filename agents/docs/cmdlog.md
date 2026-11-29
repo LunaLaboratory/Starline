@@ -702,3 +702,14 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/50/06 | tsuyu | git worktree add -b weak-collections D:/Workspace/worktree/weak-collections fix/function-hoisting (@18ce317d) | ok (post-checkout hook fork warnings, worktree clean) |
+| 2026/11/29/(utc+9)/17/52/00 | tsuyu | agent setup: agents/list/tsuyu.md + agentslist append + tools memory tsuyu write | ok |
+| 2026/11/29/(utc+9)/17/56/00 | tsuyu | baseline cargo test with CARGO_TARGET_DIR on C: (D: full): 299 unit + 109 integration green | ok |
+| 2026/11/29/(utc+9)/18/00/00 | tsuyu | edit gc.rs: WeakMap/WeakSet Builtins, module/operation, is_live_idx | ok |
+| 2026/11/29/(utc+9)/18/01/00 | tsuyu | edit vm.rs: VM fields, ctor, get_member binding, call_method arms, gc prune | ok |
+| 2026/11/29/(utc+9)/18/02/00 | tsuyu | add 8 focused weak-collection tests in vm.rs tests module | ok (8/8 green) |
+| 2026/11/29/(utc+9)/18/03/00 | tsuyu | adjust gc_auto_triggers live-object threshold 130 -> 150 for 4 new builtins | ok |
+| 2026/11/29/(utc+9)/18/04/00 | tsuyu | full cargo test: 307 unit + 9/3/1/5/33/18/30/10 integration = 416 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/05/08 | tsuyu | write agents/docs/weak-collections.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/18/06/00 | tsuyu | git add (9 own files) + git commit 071204bf (post-commit hook fork warnings, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/06/37 | tsuyu | git status clean; verify branch weak-collections / HEAD 071204bf | ok |
