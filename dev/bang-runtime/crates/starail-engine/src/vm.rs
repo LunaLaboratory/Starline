@@ -13905,58 +13905,73 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let idx = match &recv {
                     Value::Obj(i) => *i,
                     _ => {
-                        self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
+                        self.throw_error("TypeError", "compile requires a RegExp")?;
                         return Ok(Value::Undefined);
                     }
                 };
-                if !self.reg_exp_data.contains_key(&idx) && !self.reg_exp_meta.contains_key(&idx) {
-                    self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
+                if !self.reg_exp_meta.contains_key(&idx) {
+                    self.throw_error("TypeError", "compile requires a RegExp")?;
                     return Ok(Value::Undefined);
                 }
-                // 省略時は現在の source / flags を引き継ぐ (ES2022 RegExpInitialize)。
-                let (cur_pattern, cur_flags) = self.reg_exp_meta.get(&idx).cloned().unwrap_or_default();
-                let pattern_str = match args.first() {
-                    None | Some(Value::Undefined) => cur_pattern,
-                    Some(v) => self.to_js_string(v).unwrap_or_default(),
+                let pattern_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let flags_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let (pattern_str, flags_str) = match &pattern_arg {
+                    Value::Obj(pidx)
+                        if self.reg_exp_meta.contains_key(pidx)
+                            || self.reg_exp_data.contains_key(pidx) =>
+                    {
+                        if !matches!(flags_arg, Value::Undefined) {
+                            self.throw_error(
+                                "TypeError",
+                                "Cannot supply flags when constructing one RegExp from another",
+                            )?;
+                            return Ok(Value::Undefined);
+                        }
+                        let meta = self.reg_exp_meta.get(pidx);
+                        let src = meta.map(|m| m.0.clone()).unwrap_or_default();
+                        let fl = meta.map(|m| m.1.clone()).unwrap_or_default();
+                        (src, fl)
+                    }
+                    _ => {
+                        let p = if matches!(pattern_arg, Value::Undefined) {
+                            String::new()
+                        } else {
+                            self.to_js_string(&pattern_arg)?
+                        };
+                        let f = if matches!(flags_arg, Value::Undefined) {
+                            String::new()
+                        } else {
+                            self.to_js_string(&flags_arg)?
+                        };
+                        (p, f)
+                    }
                 };
-                let flags_str = match args.get(1) {
-                    None | Some(Value::Undefined) => cur_flags,
-                    Some(v) => self.to_js_string(v).unwrap_or_default(),
-                };
-                // flags 検証: 不正文字・重複・u/v 同時指定は SyntaxError。
-                let mut seen = std::collections::HashSet::new();
-                for c in flags_str.chars() {
-                    if !"dgimsuvy".contains(c) {
-                        self.throw_error("SyntaxError", &format!("Invalid flag '{}'", c))?;
+                let flags_str = match Self::regexp_normalize_flags(&flags_str) {
+                    Ok(f) => f,
+                    Err(msg) => {
+                        self.throw_error("SyntaxError", &msg)?;
                         return Ok(Value::Undefined);
                     }
-                    if !seen.insert(c) {
-                        self.throw_error("SyntaxError", "Duplicate flag")?;
-                        return Ok(Value::Undefined);
-                    }
-                }
-                if flags_str.contains('u') && flags_str.contains('v') {
-                    self.throw_error("SyntaxError", "Cannot use both u and v flags")?;
-                    return Ok(Value::Undefined);
-                }
-                // pattern 検証: 不正な正規表現は SyntaxError。
+                };
                 let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
                     Ok(re) => re,
-                    Err(_) => {
-                        self.throw_error("SyntaxError", "Invalid regular expression pattern")?;
+                    Err(e) => {
+                        let msg = format!("Invalid regular expression: {e}");
+                        self.throw_error("SyntaxError", &msg)?;
                         return Ok(Value::Undefined);
                     }
                 };
-                // 状態更新: source / flags / lastIndex と内部メタデータ・コンパイル結果。
+                self.reg_exp_data.insert(idx, regex);
+                self.reg_exp_meta
+                    .insert(idx, (pattern_str.clone(), flags_str.clone()));
                 if let Some(cell) = self.heap.cell_mut_obj(idx) {
-                    cell.insert("source".to_string(), Value::StrHost(pattern_str.clone()));
-                    cell.insert("flags".to_string(), Value::StrHost(flags_str.clone()));
+                    cell.insert("source".to_string(), Value::StrHost(pattern_str));
+                    cell.insert("flags".to_string(), Value::StrHost(flags_str));
                     cell.insert("lastIndex".to_string(), Value::Number(0.0));
                 }
-                self.reg_exp_meta.insert(idx, (pattern_str, flags_str));
-                self.reg_exp_data.insert(idx, regex);
-                Ok(Value::Undefined)
+                Ok(recv)
             }
+            // Math系は do_call で処理されるため、ここには来ない。
             Builtin::RegExpTest => {
                 let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
