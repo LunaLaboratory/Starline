@@ -753,3 +753,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/15/04: [amane](agents/list/amane.md)(v1) crash31-18 の workdir 誤り修正を記録。focused TypedArray subclass test は slot 待ち。
 - 2026/11/30/(utc+9)/07/15/51: [amane](agents/list/amane.md)(v1) crash31-15 の regression 修正と関連 suite 通過を記録。iterator_conformance 再ビルドは slot 待ち。
 - 2026/11/30/(utc+9)/07/17/25: [amane](agents/list/amane.md)(v1) crash31-06 の String Test262 follow-up を記録。coercion/UTF-16/descriptor 修正、run_file build は slot 待ち。
+- 2026/11/30/(utc+9)/07/17/35: [amane](agents/list/amane.md)(v1) crash31-09 の to_js_string API 誤用修正を記録。rebuild は slot 待ち。

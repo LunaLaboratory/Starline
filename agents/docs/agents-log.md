@@ -3433,3 +3433,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-06 は String baseline 521 pass / 619 fail / 83 skip を docs/string-t262.md に分類。receiver coercion、UTF-16 code units、ToIntegerOrInfinity/ToUint32、ES2022 length descriptors を修正し7 regressions を追加 (12c6325a)。
 - run_file build は共有 cargo slot で待機中。focused/Test262 delta は未取得。
+
+## 2026/11/30/(utc+9)/07/17/35 [amane](agents/list/amane.md) crash31-09 compile 修正
+
+- crash31-09 の compile error は to_js_string が既に String を返す API を二重に扱っていたこと。修正後、run_file rebuild を共有 cargo slot に再キューイング済み。
