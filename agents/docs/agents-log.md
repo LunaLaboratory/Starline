@@ -11381,3 +11381,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - [toki](agents/list/toki.md)(v1): worktree/branch `E:/starail/worktrees/date-time-conformance` / `date-time-conformance` (from `7cc1de63`). Implemented global `Date` (call/construct), `Date.now/parse/UTC`, full getter/setter families, ISO/UTC/Date/Time string conversions, plus `src/date.rs` pure math module. 8 new integration tests + 3 unit tests; full suite green under low-memory settings.
 - Incidental: `typeof` now reports `function` for callable builtin objects (3 old expectations updated); `Vm::gc()` now roots `exception`/`caught_stack`/`last_uncaught` (caught-error GC regression exposed by the new startup allocations).
 - Docs: `dev/bang-runtime/docs/date-time-conformance.md`. Ready for parent review/merge.
+## 2026/11/30/(utc)/17/52/00 [kotone](agents/list/kotone.md)(v1) str1a progress
+
+- worktree `E:/starail/worktrees/str1a-parser-surrogates` / branch `str1a-parser-surrogates` / base `fix/function-hoisting` @ `0bc77559`。
+- oxc 0.153 が `lone_surrogates` フラグと U+FFFD+4hex 表現で孤立サロゲートを保持していることを調査で確認。自前のソース再パースは不要。
+- `jsstring::from_oxc_string` で復号し、`Expr::String` / `TemplatePart::Str` / `TaggedTemplate.cooked` と `Op::ConstString` を `JsString` 化。タグなしテンプレートは raw ではなく cooked を使用。
+- 検証: 新規 13 件を含む全テスト green (`--no-fail-fast`)。`string_regexp_edge::named_groups_and_indices_in_exec_and_match_all` は起点 0bc77559 でも失敗する既知不具合で本件の回帰ではない。
+- 低メモリ設定: CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / CARGO_TARGET_DIR を C: 一時領域へ。
+- 残スコープ: オブジェクトプロパティキーと正規表現リテラルの UTF-16 化は未対応 (`docs/parser-surrogates.md` に記載)。

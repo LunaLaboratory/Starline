@@ -403,7 +403,7 @@ pub enum Op {
     ConstNumber(f64),
     /// BigInt リテラル (十進文字列)。
     ConstBigInt(String),
-    ConstString(String),
+    ConstString(JsString),
     NewRegExp { pattern: String, flags: String },
     ConstBool(bool),
     ConstNull,
@@ -569,7 +569,7 @@ pub enum Op {
     /// `.raw` はテンプレート生文字列の配列 (別途保持)。
     TaggedTemplate {
         site_id: usize,
-        cooked: Vec<Option<String>>,
+        cooked: Vec<Option<JsString>>,
         raw: Vec<String>,
     },
     Not,
@@ -4243,7 +4243,7 @@ impl<H: Host> Vm<H> {
                     self.stack.push(Value::BigInt(Rc::new(n)));
                 }
                 Op::ConstString(s) => {
-                    let v = self.heap.alloc_str(&s);
+                    let v = self.heap.alloc_jsstring(s);
                     self.stack.push(v);
                 }
                 Op::ConstBool(b) => self.stack.push(Value::Bool(b)),
@@ -5235,13 +5235,13 @@ impl<H: Host> Vm<H> {
                             let cooked_vals: Vec<Value> = cooked
                                 .into_iter()
                                 .map(|s| match s {
-                                    Some(s) => self.heap.alloc_str(&s),
+                                    Some(s) => self.heap.alloc_jsstring(s),
                                     None => Value::Undefined,
                                 })
                                 .collect();
                             let raw_vals: Vec<Value> = raw
                                 .into_iter()
-                                .map(|s| self.heap.alloc_str(&s))
+                                .map(|s| self.heap.alloc_jsstring(JsString::from_str(&s)))
                                 .collect();
                             let arr = self.heap.alloc_arr(cooked_vals);
                             let raw_arr = self.heap.alloc_arr(raw_vals);

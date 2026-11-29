@@ -315,3 +315,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/57/00 [toki](agents/list/toki.md) 新規
 
 - [toki](agents/list/toki.md)(v1): Starail runtime Date / time builtins 実装担当 (subagent)。worktree `E:/starail/worktrees/date-time-conformance`、branch `date-time-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。以降この名で記録する。
+## 2026/11/30/(utc+9)/02/18/19 [kotone](agents/list/kotone.md) new
+
+- [kotone](agents/list/kotone.md)(v1): Starail runtime oxc parser-side UTF-16 code-unit preservation (str1a) subagent. worktree `E:/starail/worktrees/str1a-parser-surrogates`, branch `str1a-parser-surrogates`, base `fix/function-hoisting` @ `0bc77559`. Use this name for subsequent logs.

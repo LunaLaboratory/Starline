@@ -54,6 +54,11 @@ impl JsString {
         self.units.is_empty()
     }
 
+    /// Rust の `&str` との等価比較 (コードユニット列で比較する)。
+    pub fn eq_str(&self, s: &str) -> bool {
+        self.units == s.encode_utf16().collect::<Vec<u16>>()
+    }
+
     /// Host ABI 境界向けの UTF-8 文字列 (孤立サロゲートは U+FFFD になる)。
     pub fn to_lossy_string(&self) -> String {
         String::from_utf16_lossy(&self.units)
@@ -66,6 +71,50 @@ impl JsString {
     pub fn extend_from_slice(&mut self, units: &[u16]) {
         self.units.extend_from_slice(units);
     }
+}
+
+/// oxc が `StringLiteral` / `TemplateElement` に埋め込む孤立サロゲート符号を復号する。
+///
+/// oxc は Rust の `String` に孤立サロゲートを直接保持できないため、
+/// `lone_surrogates` フラグを立てたうえで値を次のように符号化する:
+///
+/// - 孤立サロゲート `XXXX` (16bit) → `U+FFFD` + 4桁の16進数
+/// - 元々の `U+FFFD` → `U+FFFD` + `fffd`
+///
+/// ここではその印 (`U+FFFD` + 4桁の16進数) を走査して UTF-16 コードユニットへ戻す。
+/// oxc 自身の ESTree デシリアライザ (`value.replace(/\\uFFFD(.{4})/g, ...)`) と同一の規則。
+pub fn from_oxc_string(value: &str, lone_surrogates: bool) -> JsString {
+    if !lone_surrogates {
+        return JsString::from_str(value);
+    }
+
+    let mut units = Vec::with_capacity(value.len());
+    let mut chars = value.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\u{FFFD}' {
+            // 4文字先までを先読みし、16進数4桁なら孤立サロゲートの印として消費する。
+            let mut hex = String::with_capacity(4);
+            let mut lookahead = chars.clone();
+            for _ in 0..4 {
+                match lookahead.next() {
+                    Some(c) if c.is_ascii_hexdigit() => hex.push(c),
+                    _ => break,
+                }
+            }
+            if hex.len() == 4 {
+                for _ in 0..4 {
+                    chars.next();
+                }
+                // oxc の符号化は 16bit のコードユニットなので u16 に収まる。
+                let unit = u16::from_str_radix(&hex, 16).unwrap_or(0xFFFD);
+                units.push(unit);
+                continue;
+            }
+        }
+        let mut buf = [0u16; 2];
+        units.extend(ch.encode_utf16(&mut buf).iter().copied());
+    }
+    JsString::from_units(units)
 }
 
 impl From<&str> for JsString {
@@ -108,6 +157,32 @@ mod tests {
     fn from_str_counts_code_units_not_scalars() {
         let s = JsString::from_str("😀A");
         assert_eq!(s.len(), 3);
+        assert_eq!(s.units(), &[0xD83D, 0xDE00, 0x0041]);
+    }
+
+    #[test]
+    fn decode_oxc_lone_surrogate_marker() {
+        // oxc の `"\uD800"` は U+FFFD + "d800" として保持される。
+        let s = from_oxc_string("\u{FFFD}d800", true);
+        assert_eq!(s.units(), &[0xD800]);
+
+        let s = from_oxc_string("\u{FFFD}d800A\u{FFFD}dc00", true);
+        assert_eq!(s.units(), &[0xD800, 0x0041, 0xDC00]);
+
+        let s = from_oxc_string("\u{FFFD}d83d\u{FFFD}de00", true);
+        assert_eq!(s.units(), &[0xD83D, 0xDE00]);
+    }
+
+    #[test]
+    fn decode_oxc_escaped_replacement_char() {
+        // 実在の U+FFFD は U+FFFD + "fffd" と符号化されるため 1 文字へ戻る。
+        let s = from_oxc_string("\u{FFFD}fffd\u{FFFD}d800", true);
+        assert_eq!(s.units(), &[0xFFFD, 0xD800]);
+    }
+
+    #[test]
+    fn decode_oxc_without_flag_is_lossless_utf16() {
+        let s = from_oxc_string("😀A", false);
         assert_eq!(s.units(), &[0xD83D, 0xDE00, 0x0041]);
     }
 }

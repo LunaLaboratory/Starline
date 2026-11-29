@@ -5,6 +5,8 @@ use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
 use std::cell::Cell;
 
+use crate::jsstring::{from_oxc_string, JsString};
+
 thread_local! {
     static IN_FUNCTION: Cell<bool> = const { Cell::new(false) };
     static STRICT: Cell<bool> = const { Cell::new(false) };
@@ -15,6 +17,12 @@ use crate::ast::{
     LogicOp, ObjectBindMember, ObjectProp, StaticElement, Stmt, SwitchCase, TemplatePart, UnaryOp,
     VarKind,
 };
+
+/// oxc の `StringLiteral` を Bang の `Expr::String` へ変換する。
+/// 孤立サロゲートは oxc の `U+FFFD` + 4桁hex 印を復号して UTF-16 コードユニットへ戻す。
+fn string_literal_expr(s: &oxc_ast::ast::StringLiteral<'_>) -> Expr {
+    Expr::String(from_oxc_string(s.value.as_str(), s.lone_surrogates))
+}
 
 /// TypeScript ソースをパースし、型を剥がして Bang内部AST へ変換する。
 /// JS と同じ構文解析 (oxc) を使い、TS固有構文の消去は自前で行う。
@@ -67,7 +75,7 @@ fn convert_ts_enum(decl: &oxc_ast::ast::TSEnumDeclaration) -> Result<Stmt, Strin
             Some(oxc_ast::ast::Expression::StringLiteral(s)) => {
                 props.push(ObjectProp::KeyValue(
                     name.clone(),
-                    Expr::String(s.value.to_string()),
+                    string_literal_expr(s),
                 ));
             }
             None => {
@@ -79,7 +87,7 @@ fn convert_ts_enum(decl: &oxc_ast::ast::TSEnumDeclaration) -> Result<Stmt, Strin
         next_value += 1.0;
     }
     for (value, name) in reverse {
-        props.push(ObjectProp::KeyValue(value, Expr::String(name)));
+        props.push(ObjectProp::KeyValue(value, Expr::String(JsString::from_str(&name))));
     }
     Ok(Stmt::Enum {
         name: decl.id.name.to_string(),
@@ -427,7 +435,7 @@ pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
     let prev = STRICT.with(|c| { let p = c.get(); c.set(strict); p });
     let mut out = Vec::new();
     for d in &parsed.program.directives {
-        out.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+        out.push(Stmt::Expression(string_literal_expr(&d.expression)));
     }
     for stmt in &parsed.program.body {
         out.push(convert_stmt(stmt)?);
@@ -498,7 +506,7 @@ fn convert_stmt(s: &oxc_ast::ast::Statement) -> Result<Stmt, String> {
                 Some(b) => {
                     let mut v = Vec::new();
                     for d in &b.directives {
-                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                        v.push(Stmt::Expression(string_literal_expr(&d.expression)));
                     }
                     v.extend(convert_body(&b.statements)?);
                     v
@@ -855,7 +863,7 @@ fn convert_function_expr(f: &oxc_ast::ast::Function) -> Result<Expr, String> {
         Some(b) => {
             let mut v = Vec::new();
             for d in &b.directives {
-                v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                v.push(Stmt::Expression(string_literal_expr(&d.expression)));
             }
             v.extend(convert_body(&b.statements)?);
             v
@@ -914,7 +922,7 @@ fn convert_class(c: &oxc_ast::ast::Class<'_>) -> Result<Expr, String> {
                         IN_FUNCTION.with(|c| c.set(true));
                         let mut v = Vec::new();
                         for d in &b.directives {
-                            v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                            v.push(Stmt::Expression(string_literal_expr(&d.expression)));
                         }
                         v.extend(convert_body(&b.statements)?);
                         IN_FUNCTION.with(|c| c.set(false));
@@ -1296,7 +1304,9 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
     match e {
         Expression::NumericLiteral(n) => Ok(Expr::Number(n.value)),
         Expression::BigIntLiteral(n) => Ok(Expr::BigInt(n.value.to_string())),
-        Expression::StringLiteral(s) => Ok(Expr::String(s.value.to_string())),
+        // oxc の cooked 値は孤立サロゲートを U+FFFD+4桁hex で保持している。
+        // その印を復号して UTF-16 コードユニット列へ戻す (U+FFFD に潰さない)。
+        Expression::StringLiteral(s) => Ok(string_literal_expr(s)),
         Expression::BooleanLiteral(b) => Ok(Expr::Bool(b.value)),
         Expression::NullLiteral(_) => Ok(Expr::Null),
         Expression::Identifier(id) => Ok(Expr::Identifier(id.name.to_string())),
@@ -1454,7 +1464,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 Some(b) => {
                     let mut v = Vec::new();
                     for d in &b.directives {
-                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                        v.push(Stmt::Expression(string_literal_expr(&d.expression)));
                     }
                     v.extend(convert_body(&b.statements)?);
                     v
@@ -1482,7 +1492,7 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 oxc_ast::ast::ArrowFunctionBody::FunctionBody(b) => {
                     let mut v = Vec::new();
                     for d in &b.directives {
-                        v.push(Stmt::Expression(Expr::String(d.expression.value.to_string())));
+                        v.push(Stmt::Expression(string_literal_expr(&d.expression)));
                     }
                     v.extend(convert_body(&b.statements)?);
                     v
@@ -1601,15 +1611,25 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
         Expression::ClassExpression(c) => convert_class(c),
         Expression::TemplateLiteral(t) => {
             // quasis[i] が 式[i] の前、quasis[i+1] が式[i] の後に来る。
+            // タグなしテンプレートは cooked 値を使う (raw はエスケープ文字列のままなので
+            // 孤立サロゲートが VM へ届かない)。oxc の孤立サロゲート印もここで復号する。
+            let cooked = |q: &oxc_ast::ast::TemplateElement| -> JsString {
+                match q.value.cooked.as_ref() {
+                    Some(s) => from_oxc_string(s.as_str(), q.lone_surrogates),
+                    // 不正エスケープは oxc の diagnostics で既に弾かれているはず。
+                    // 念のため raw へフォールバックする。
+                    None => JsString::from_str(&q.value.raw),
+                }
+            };
             let mut parts = Vec::new();
             for (i, e) in t.expressions.iter().enumerate() {
                 if let Some(q) = t.quasis.get(i) {
-                    parts.push(TemplatePart::Str(q.value.raw.to_string()));
+                    parts.push(TemplatePart::Str(cooked(q)));
                 }
                 parts.push(TemplatePart::Expr(convert_expr(e)?));
             }
             if let Some(q) = t.quasis.last() {
-                parts.push(TemplatePart::Str(q.value.raw.to_string()));
+                parts.push(TemplatePart::Str(cooked(q)));
             }
             Ok(Expr::Template(parts))
         }
@@ -1619,7 +1639,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
                 .quasi
                 .quasis
                 .iter()
-                .map(|q| q.value.cooked.as_ref().map(|s| s.to_string()))
+                .map(|q| {
+                    q.value
+                        .cooked
+                        .as_ref()
+                        .map(|s| from_oxc_string(s.as_str(), q.lone_surrogates))
+                })
                 .collect();
             let raw = t
                 .quasi
@@ -1665,7 +1690,7 @@ pub fn detect_strict_program(stmts: &[Stmt]) -> bool {
     let mut found = false;
     for s in stmts {
         match s {
-            Stmt::Expression(Expr::String(v)) if v == "use strict" => { found = true; }
+            Stmt::Expression(Expr::String(v)) if v.eq_str("use strict") => { found = true; }
             _ => break,
         }
     }
@@ -1675,7 +1700,7 @@ fn detect_strict(body: &[Stmt]) -> bool {
     let mut found = false;
     for s in body {
         match s {
-            Stmt::Expression(Expr::String(v)) if v == "use strict" => { found = true; }
+            Stmt::Expression(Expr::String(v)) if v.eq_str("use strict") => { found = true; }
             _ => break,
         }
     }

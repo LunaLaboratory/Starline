@@ -1244,3 +1244,66 @@
 - [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
 - [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
 - [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK
+## 2026/11/30/(utc+9)/02/18/19 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/18/19] git worktree add -b str1a-parser-surrogates E:/starail/worktrees/str1a-parser-surrogates 0bc77559 -> OK (unique E: target, branch created)
+
+## 2026/11/30/(utc+9)/02/18/19 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/18/19] create agents/list/kotone.md + tools memory kotone write + agentslist append -> OK
+
+## 2026/11/30/(utc+9)/02/22/10 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/22/10] write tests/oxc_probe.rs; cargo test --test oxc_probe (CARGO_BUILD_JOBS=1, CARGO_TARGET_DIR=C:/Users/neko-/AppData/Local/Temp/starail-str1a-target) -> OK: oxc 0.153 StringLiteral/TemplateElement sets lone_surrogates with U+FFFD+4hex encoding
+
+## 2026/11/30/(utc+9)/02/28/30 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/28/30] jsstring.rs: add from_oxc_string decoder + eq_str + 3 unit tests -> OK
+
+## 2026/11/30/(utc+9)/02/30/15 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/30/15] ast.rs: Expr::String / TemplatePart::Str / TaggedTemplate.cooked payloads -> JsString -> OK
+
+## 2026/11/30/(utc+9)/02/32/40 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/32/40] vm.rs: Op::ConstString / TaggedTemplate cooked -> JsString and alloc_jsstring at execution -> OK
+
+## 2026/11/30/(utc+9)/02/35/05 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/35/05] parser.rs: string_literal_expr helper; cooked templates; tagged cooked/raw; directives; enum -> OK
+
+## 2026/11/30/(utc+9)/02/38/20 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/38/20] tests/parse.rs: adapt Expr::String("hello".into()) -> OK
+
+## 2026/11/30/(utc+9)/02/39/10 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/39/10] remove temporary tests/oxc_probe.rs -> OK
+
+## 2026/11/30/(utc+9)/02/42/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/42/00] add tests/parser_surrogates.rs (13 tests: AST units + VM length/charCodeAt/JSON/template/tagged/concat) -> OK
+
+## 2026/11/30/(utc+9)/02/43/30 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/43/30] cargo test --test parser_surrogates -- --nocapture -> OK 13/13 passed
+
+## 2026/11/30/(utc+9)/02/45/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/45/00] cargo test --no-fail-fast -> only string_regexp_edge::named_groups_and_indices_in_exec_and_match_all FAILED
+
+## 2026/11/30/(utc+9)/02/47/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/47/00] baseline check: temp detached worktree at 0bc77559, same test FAILED there too -> pre-existing, not a regression -> OK
+
+## 2026/11/30/(utc+9)/02/48/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/48/00] git worktree remove E:/starail/worktrees/str1a-baseline-check -> OK
+
+## 2026/11/30/(utc+9)/02/50/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/50/00] cargo test --lib --test parse --test parser_surrogates after helper refactor -> OK (404 + 18 + 13)
+
+## 2026/11/30/(utc+9)/02/52/00 [kotone](agents/list/kotone.md)
+
+- [2026/11/30/(utc+9)/02/52/00] add dev/bang-runtime/docs/parser-surrogates.md handoff note -> OK

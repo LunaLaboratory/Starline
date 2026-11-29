@@ -584,3 +584,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
 - `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。
 - 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.
+## 2026/11/30/(utc+9)/02/52/00 [kotone](agents/list/kotone.md) - parser surrogates (str1a-parser-surrogates)
+
+- `jsstring.rs`: oxc の `lone_surrogates` エンコーディング (U+FFFD + 4桁hex) を復号する `from_oxc_string` と `eq_str` を追加。
+- `ast.rs` / `vm.rs` / `parser.rs`: 文字列リテラル・テンプレート・タグ付きテンプレートの cooked 値を `JsString` UTF-16 コードユニット列として AST/Op/ヒープへ通す。タグなしテンプレートは cooked を使用。
+- `tests/parser_surrogates.rs` 13 件と `jsstring.rs` 単体テスト 3 件を追加。cargo test --no-fail-fast は既知の 1 件を除き green。
+- `docs/parser-surrogates.md` に設計と残スコープを記録。
