@@ -3007,3 +3007,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/10/30 [amane](agents/list/amane.md) crash30-03 merge-preview 完了
 
 - crash30-03 は proxy-remaining-conformance の merge-preview を適用し、4つの append-only log conflict を両側保持で解消。vm.rs は object 側と proxy 側の descriptor check を併存。targeted tests は共通 cargo slot でコンパイル中。
+
+## 2026/11/30/(utc+9)/05/10/40 [amane](agents/list/amane.md) crash30-02 Object merge-preview 完了
+
+- crash30-02 で object-remaining-conformance の2-parent merge-preview が完了 (7984edba)。4 log conflict は両側保持で解消。object_es2022_conformance は19/19 pass。object_reflect/descriptor/prototype/Proxy 系は共通 cargo slot で実行待ち。
