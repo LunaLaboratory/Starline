@@ -11324,3 +11324,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/02/10/00 [shiranui](agents/list/shiranui.md)
 
 - [shiranui](agents/list/shiranui.md)(v1): GC ephemeron / WeakRef / FinalizationRegistry 実装中。worktree `E:/starail/worktrees/gc-weakrefs`、branch `gc-weakrefs`、起点 `7cc1de63`。新規テスト 8 件 green、full suite 検証済み。詳細は `dev/bang-runtime/docs/gc-weakrefs.md`。
+## 2026/11/30/(utc+9)/02/13/33 [sakuya](agents/list/sakuya.md)(v1) - JSON.parse/stringify full conformance
+
+- worktree/branch: `E:/starail/worktrees/json-full-conformance` / `json-full-conformance` (起点 `7cc1de63`)。
+- JSON.parse に reviver (bottom-up、this=holder、undefined で削除、ルート復帰値) を実装。
+- replacer 配列の BigInt 等を無視する仕様動作へ修正。Proxy の直接シリアライズ / toJSON trap に対応。循環検出キーへ種別を追加。
+- `number_to_js_string` を ES しきい値に修正 (`1e+21` / `1e-7` / `-0` → `0`)。
+- `JSON.parse` のオブジェクトへソース順 order を設定し整数キー昇順 + 挿入順を実現。
+- テスト: unit JSON 19 件 + `tests/json_full_conformance.rs` 6 件、全テスト green (unit 389 + integration 全件)。
+- 詳細/制限: `agents/docs/json-full-conformance.md`。低メモリ設定で実行 (`CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1`、固有 `CARGO_TARGET_DIR`)。

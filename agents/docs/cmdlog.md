@@ -1174,3 +1174,15 @@
 - [2026/11/30/(utc+9)/02/14/00] [shiranui](agents/list/shiranui.md) ミス訂正: agents-log 追記時に PowerShell がバッククォートを解釈し `\7` が制御文字化 -> 自追記行を UTF-8 で修正、cmdlog に報告済み -> OK
 - [2026/11/30/(utc+9)/02/15/00] [shiranui](agents/list/shiranui.md) `cargo test -j 1` 全件 green (lib 382 + 新規 8 + 既存 integration 全件)、`git diff --check` は agents-log の CRLF のみ -> OK
 - [2026/11/30/(utc+9)/02/18/00] [shiranui](agents/list/shiranui.md) `git add` (自領域 10 files + 共有ログ追記) + `git commit` -> OK (4cb30a2b)、push は親セッション判断のため未実施
+- [2026/11/30/(utc+9)/01/56/00] git worktree add -b json-full-conformance E:/starail/worktrees/json-full-conformance 7cc1de63 -> OK
+- [2026/11/30/(utc+9)/01/56/00] agents/list/sakuya.md 作成 + agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/02/13/33] git worktree add -b json-full-conformance 7cc1de63 -> OK
+- [2026/11/30/(utc+9)/02/13/33] agents/list/sakuya.md 作成 / tools memory sakuya write -> OK
+- [2026/11/30/(utc+9)/02/13/33] vm.rs: JSON.parse reviver, replacer 配列 BigInt 無視, Proxy 直接シリアライズ, 循環 detected key 種別化 -> OK
+- [2026/11/30/(utc+9)/02/13/33] gc.rs: number_to_js_string を ES しきい値 (1e21 / 1e-6) に修正 -> OK
+- [2026/11/30/(utc+9)/02/13/33] vm.rs: json_materialize に JSON ソース順 order を設定 -> OK
+- [2026/11/30/(utc+9)/02/13/33] cargo test -j 1 --lib json_ -> 19 passed / 0 failed
+- [2026/11/30/(utc+9)/02/13/33] cargo test -j 1 (全件) -> unit 389 + integration 全件 green
+- [2026/11/30/(utc+9)/02/13/33] tests/json_full_conformance.rs 追加 -> 6 passed / 0 failed
+- [2026/11/30/(utc+9)/02/13/33] agents/docs/json-full-conformance.md 作成 -> OK
+- [2026/11/30/(utc+9)/02/13/33] git add (自領域のみ) + git commit -> 予定

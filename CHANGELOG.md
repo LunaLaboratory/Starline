@@ -541,3 +541,7 @@ not-09: add Notion formula engine research report
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
+## JSON.parse / JSON.stringify full conformance (sakuya / json-full-conformance)
+
+- Added JSON.parse reviver, spec-correct replacer arrays, direct Proxy serialization, JSON source-order keys, and ES Number::toString formatting.
+- Added `tests/json_full_conformance.rs` (6 tests); full `cargo test` suite green.

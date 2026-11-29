@@ -49,3 +49,8 @@
   (unit 334 + integration 9+3+11+13+1+5+9+33+18+30+10+7)。
   D: ドライブの容量不足のため `CARGO_TARGET_DIR` は C: の一時領域を使用。
 - 期待値は Node.js v24.19.0 で確認 (上記 BigInt replacer を除く)。
+
+## 追記 (json-full-conformance / sakuya)
+
+- 上記「正確な制限」のうち、配列 replacer の BigInt (TypeError → 無視) と Proxy 直接シリアライズ不可は解消済み。JSON.parse の reviver も追加済み。
+- 現状は `agents/docs/json-full-conformance.md` を参照。

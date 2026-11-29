@@ -855,17 +855,31 @@ pub fn number_to_index_key(n: f64) -> String {
     }
 }
 
-/// JS の Number→String 変換 (整数表記になる場合は小数点以下の .0 を落とす)。
+/// JS の Number::toString (ES 仕様の桁数しきい値に従う)。
+/// 10^-6 未満または 10^21 以上は指数表記 (`e+21` / `e-7`) を使う。
 pub fn number_to_js_string(n: f64) -> String {
     if n.is_nan() {
-        "NaN".into()
-    } else if n.is_infinite() {
-        if n > 0.0 { "Infinity".into() } else { "-Infinity".into() }
-    } else if n.fract() == 0.0 && n.abs() < 1e21 {
-        format!("{}", n as i64)
-    } else {
-        format!("{n}")
+        return "NaN".into();
     }
+    if n.is_infinite() {
+        return if n > 0.0 { "Infinity".into() } else { "-Infinity".into() };
+    }
+    if n == 0.0 {
+        return "0".into(); // -0 も "0"
+    }
+    let abs = n.abs();
+    if abs.fract() == 0.0 && abs < 1e21 {
+        return format!("{}", n);
+    }
+    if abs >= 1e21 || abs < 1e-6 {
+        let s = format!("{:e}", n);
+        if let Some((mant, exp)) = s.split_once('e') {
+            let e: i32 = exp.parse().unwrap_or(0);
+            return format!("{}e{}{}", mant, if e >= 0 { "+" } else { "-" }, e.abs());
+        }
+        return s;
+    }
+    format!("{}", n)
 }
 
 /// ユーザー関数。クロージャは生成時のスコープ連鎖 (innermost → globals) を保持する。
