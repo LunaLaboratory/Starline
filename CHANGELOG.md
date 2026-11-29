@@ -591,3 +591,6 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/parser_surrogates.rs` 13 件と `jsstring.rs` 単体テスト 3 件を追加。cargo test --no-fail-fast は既知の 1 件を除き green。
 - `docs/parser-surrogates.md` に設計と残スコープを記録。
 - 2026/11/30/(utc+9)/02/43/00: [kagutsuchi](agents/list/kagutsuchi.md)(v1) RegExp regress wrapper 意味論改善: lastIndex の ToIntegerOrInfinity 正規化、u/v 空一致のコードポイント進行、matchAll/match/replace/split の UTF-16 保持と末尾空要素、[Symbol.matchAll] のフラグ検証層分離、indices.groups の GC root 化。新規 tests/regexp_engine_deep.rs 12 tests、cargo test -j 1 全件 green。branch regexp-engine-deep。
+- Iterator Helpers: `src/iterator_helpers.js` (JS ブートストラップ) を新規追加し、`Iterator.from` / `Iterator.concat` と `%Iterator.prototype%` の map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join を実装。`VM::install_builtins()` 末尾で導入し、導入後に完了値・フレーム・スタックをクリアして既存 Promise 意味論を維持。
+- tests: `tests/iterator_conformance.rs` を新規追加 (11 tests)。for-of break/throw の iterator close、分割代入の部分消費 close、generator return/throw の finally、async iterator protocol をカバー。
+- gc: ブートストラップ常設オブジェクト (~17 個) を見込み、GC 生存数閾値を 230→280 に引き上げ。

@@ -11399,3 +11399,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: lastIndex の ToPrimitive+ToIntegerOrInfinity 正規化、AdvanceStringIndex (u/v はコードポイント)、matchAll / match / replace / split の空一致進行と UTF-16 保持、末尾空要素、[Symbol.matchAll] と String.matchAll の検証層分離、indices.groups の GC root 化。
 - 検証: 新規 tests/regexp_engine_deep.rs 12 tests green、cargo test -j 1 全件 green (401 lib + integration 全件、string_regexp_edge 17/17)。期待値は Node 24 と突合。
 - 詳細は dev/bang-runtime/docs/regexp-engine-deep.md。残課題 (regress の完全 case folding / backtracking budget) は同_doc に記載。
+## 2026/11/30/(utc+9)/02/48/34 [kaguya](agents/list/kaguya.md)
+
+- Iterator Conformance 着手・実装・検証完了。worktree `E:/starail/worktrees/iterator-conformance` / branch `iterator-conformance` / 起点 `0bc77559`。
+- 実装: `src/iterator_helpers.js` に Iterator グローバル (`from` / `concat`) と helpers (map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join) を JS ブートストラップで追加。`VM::install_builtins()` 末尾で実行し、実行後に完了値/フレームをリセットして Promise マイクロタスクへの干渉を防止。
+- 検証: `tests/iterator_conformance.rs` 11 tests 追加 (global/helpers、iterator closing、generator return/throw、分割代入、async iterator)。`cargo test` 全スイート green。GC 常設オブジェクト閾値を 230→280 に調整。

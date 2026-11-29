@@ -1902,6 +1902,9 @@ impl<H: Host> Vm<H> {
             .bindings.insert("process".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(process_obj), mutable: true });
 
         self.install_typed_array_builtins();
+        // ES2025 Iterator Helpers (%Iterator% / %Iterator.prototype%).
+        // Symbol / Object / Array など全ての組み込み導入後にブートストラップを実行する。
+        self.install_iterator_helpers();
     }
 
     /// `Symbol` コンストラクタ / `Symbol.prototype` / well-known symbols を一箇所で導入する。
@@ -2970,6 +2973,20 @@ impl<H: Host> Vm<H> {
     fn invalidate_date(&mut self, idx: u32) -> Result<Value, String> {
         self.date_values.insert(idx, f64::NAN);
         Ok(Value::Number(f64::NAN))
+    }
+
+    /// Iterator Helpers の JS ブートストラップを実行する。
+    /// 組み込みの iterator protocol (next / return / Symbol.iterator) の上に
+    /// `Iterator.from` / `Iterator.concat` と各ヘルパーメソッドを定義する。
+    fn install_iterator_helpers(&mut self) {
+        self.run_source(include_str!("iterator_helpers.js"))
+            .unwrap_or_else(|e| panic!("iterator helpers bootstrap failed: {e}"));
+        // run_source はトップフレームの完了値を残すことがある。ブートストラップは
+        // プログラム本体ではないので、状態をリセットして後続の run_source に影響しないようにする。
+        self.completion = None;
+        self.completion_stack.clear();
+        self.frames.clear();
+        self.stack.clear();
     }
 
     /// Intl サブセット (NumberFormat / DateTimeFormat / Collator) を導入する。
@@ -23690,7 +23707,9 @@ mod tests {
         // BigInt グローバル (ctor + prototype) の2個分を見込んで閾値を上げる。         // Promise コンストラクタ + prototype の 2 個が組込みとして増えた。
         // ArrayBuffer / DataView / 8 種類の TypedArray (各 ctor + prototype) も
         // 常設オブジェクトとして加わったため閾値を引き上げる (一時オブジェクトは回収される)。
-        assert!(live < 230, "too many live objects: {live}");
+        // Iterator Helpers のブートストラップ (%Iterator%, prototype, 各ヘルパー関数) も
+        // 常設として約 17 個加わるため、閾値を 280 へ引き上げる。
+        assert!(live < 280, "too many live objects: {live}");
     }
 
     #[test]
