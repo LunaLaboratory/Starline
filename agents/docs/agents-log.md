@@ -2979,3 +2979,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 競合4件 (CHANGELOG/agents-log/agentslist/cmdlog) は追記専用で解消。現行 base の Symbol/Iterator/Object.create/Generator 変更を保持しつつ、先方の固有 section のみ追記。old-base の重複 snapshot 断片20行は意図的に破棄 (現行 base に正規形あり)。
 - `cargo test -j 1 --test strict_eval_with`: 23 passed / 0 failed。full cargo: 933 passed / 13 failed (既知 baseline 13 件のみ、新規失敗なし)。
 - 全 cargo/rustc は共通 flock slot 経由、target `/mnt/e/starail-target-crash30-10-strict-eval`。push なし、他 worktree 未変更。
+## 2026/11/30/(utc+9)/06/41/00 [crash31-04](agents/list/crash31-04.md) strict-language lane 開始
+
+- 担当: Test262 language/strict・eval-code・with・class・generator subsets の実行と ES2022 失敗分類。early errors / strict 継承 / with・eval 完了値 / per-iteration environment の修正と Rust 回帰テスト追加。
+- 作業領域は自 worktree `E:/starail/worktrees/crash31-04-strict-language-t262` のみ。全 cargo/rustc/go は共通 flock slot (`crash30_cargo_slot.sh`) 経由、固有 target を使用。push なし、他 worktree 未変更。
+- ベース `crash30/10-strict-eval` (e3e2a36b) には strict-eval-with の 23 tests が統合済み。まず現行の Test262 対象 subset を計測し、差分を取る。

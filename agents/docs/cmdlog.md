@@ -1492,3 +1492,9 @@
 - [2026/11/30/(utc+9)/05/13/59] [crash30-10](agents/list/crash30-10.md) cargo test -j 1 --test strict_eval_with -> OK: 23 passed / 0 failed (lib warnings only, no errors)
 - [2026/11/30/(utc+9)/05/14/48] [crash30-10](agents/list/crash30-10.md) verify log conflict resolution: ours/theirs line coverage OK (agents-log 20 dropped lines = old-base truncated snapshot fragments, no unique content lost)
 - [2026/11/30/(utc+9)/05/41/01] [crash30-10](agents/list/crash30-10.md) cargo test --no-fail-fast -j 1 (full, via slot, unique target) -> log shows 5 targets failed / 13 failed tests (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1); total 933 passed / 13 failed = canonical baseline 910/13 + new strict_eval_with 23 passed, no new failures
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) git worktree list / git branch -a: OK — 自 worktree と branch crash31/04-strict-language-t262 を確認
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) git status / git log (自 worktree): OK — HEAD e3e2a36b、クリーン、base crash30-10 を確認
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) read crash30_cargo_slot.sh + README-test262.md + test262-common.sh: OK — flock slot と Test262 ランナ仕様を確認
+- [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) WSL probe: OK — test262 checkout=/home/nekomakura/test262、cargo/rustc あり、go なし
+- [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) read strict-eval-with.md / strict_eval_with.rs / 既存分類ドキュメント: OK — 先行実装と ES2022 失敗分類を把握
+- [2026/11/30/(utc+9)/06/41/00] [crash31-04](agents/list/crash31-04.md) identity setup (agents/list/crash31-04.md, agentslist.md, memory): OK

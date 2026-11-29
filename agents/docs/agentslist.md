@@ -364,3 +364,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
 
 - [mizuho](agents/list/mizuho.md)(v1) → [shizuru](agents/list/shizuru.md)(v1): strict/eval/with conformance。既存の同名登録と衝突したため、本 branch の identity ファイルを shizuru へ改名。過去ログは追記規約により変更しない。
+## 2026/11/30/(utc+9)/06/41/00 [crash31-04](agents/list/crash31-04.md) new
+
+- [crash31-04](agents/list/crash31-04.md)(v1): crash31 並列試験の strict-language lane 担当 (subagent)。worktree `E:/starail/worktrees/crash31-04-strict-language-t262`、branch `crash31/04-strict-language-t262`、base `crash30/10-strict-eval` (`e3e2a36b`)。Test262 language/strict・eval・with・class・generator を走らせ ES2022 失敗を分類し、early errors / strict 継承 / with・eval 完了値 / per-iteration env を修正、回帰テストを追加する。固有 target `/mnt/e/starail-target-crash31-04-strict-language-t262`、cargo 共通 slot 経由。以降この名で記録する。
