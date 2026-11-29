@@ -3267,3 +3267,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/20/30 [amane](agents/list/amane.md) crash30-18 revised implementation 検証待ち
 
 - crash30-18 は revised implementation を async_generator_autoawait と generator_async_conformance で検証するためキューイング済み。共通 cargo slot の結果待ち。
+
+## 2026/11/30/(utc+9)/06/23/05 [amane](agents/list/amane.md) crash30-21 borrow 修正受領
+
+- crash30-21 は tests/vm_property_split.rs の tail expression を local binding 経由へ修正し commit 5c6061f7。subagent の targeted/full tests は共有 cargo slot を取得できず未実行。
+- 親は post-fix full Cargo を再キューイング済み。初回の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
