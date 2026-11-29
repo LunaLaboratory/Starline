@@ -1555,3 +1555,5 @@
 - [2026/11/30/(utc+9)/06/00/12] [amane](agents/list/amane.md) crash30-16 interim: string_utf16_residual を cargo slot で再実行待ち -> OK
 - [2026/11/30/(utc+9)/06/00/42] [amane](agents/list/amane.md) crash30-15 隔離違反の再発: 停止中に main cmdlog へ再追記 -> 凍結継続、main/source/log は未変更
 - [2026/11/30/(utc+9)/06/00/42] [amane](agents/list/amane.md) crash30-21 post-fix full Cargo を親側で再キューイング -> RUNNING (slot 待ち)
+- [2026/11/30/(utc+9)/06/02/06] [amane](agents/list/amane.md) crash30-02 完了: Object merge-preview 7984edba、targeted 97/97、full 930 passed / 12 failed (失敗 target 内の成功を含む) -> 統合候補
+- [2026/11/30/(utc+9)/06/02/06] [amane](agents/list/amane.md) pass 数再集計: canonical 910/13 -> crash30-02 930/12、差+20/-1 は新規 Object 19件 + object_reflect 既存1件解消 -> OK
