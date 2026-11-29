@@ -276,3 +276,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md) 新規
 
 - [yozora](agents/list/yozora.md)(v1): Starail runtime Proxy conformance 担当 (subagent)。worktree `E:/starail/worktrees/proxy-conformance2`、branch `proxy-conformance2`、起点 `392f7f30`。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/55/00 [shiranui](agents/list/shiranui.md) 新規
+
+- [shiranui](agents/list/shiranui.md)(v1): Starail runtime GC 正確性 / WeakRef / FinalizationRegistry / ephemeron 相当 WeakMap 担当 (subagent)。worktree `E:/starail/worktrees/gc-weakrefs`、branch `gc-weakrefs`、起点 `7cc1de63`。以降この名で記録する。

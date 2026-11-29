@@ -1070,3 +1070,11 @@
 - [2026/11/30/(utc+9)/00/00/00] `run_file pc2_probe.js / pc2_probe2.js` -> OK: canceled 3 gaps (array descriptor, gOPD coercion, revoked proxy)
 - [2026/11/30/(utc+9)/00/00/00] patch `src/vm.rs` (array data props, gOPD ToPropertyDescriptor, revoked guards, Function.prototype) -> OK
 - [2026/11/30/(utc+9)/00/00/00] add `tests/proxy_conformance.rs` (7 tests) -> OK: 7 passed
+- [2026/11/30/(utc+9)/01/55/00] [shiranui](agents/list/shiranui.md) `git worktree add -b gc-weakrefs E:/starail/worktrees/gc-weakrefs 7cc1de63` -> OK (post-checkout hook の fork エラーは既知、worktree 作成自体は成功)
+- [2026/11/30/(utc+9)/01/55/00] [shiranui](agents/list/shiranui.md) 自己紹介・専用記憶・agentslist 登録 -> OK
+- [2026/11/30/(utc+9)/02/00/00] [shiranui](agents/list/shiranui.md) baseline cargo test -j 1 --lib gc -> OK: 6 passed
+- [2026/11/30/(utc+9)/02/05/00] [shiranui](agents/list/shiranui.md) patch src/gc.rs + src/vm.rs (ephemeron GC / root tracking / WeakRef / FinalizationRegistry / generator cleanup) -> OK: cargo check green
+- [2026/11/30/(utc+9)/02/08/00] [shiranui](agents/list/shiranui.md) add tests/weakrefs_gc.rs (8 tests) -> OK: 8 passed after 2 fixes (WeakRef identity retention, holdings pinning)
+- [2026/11/30/(utc+9)/02/10/00] [shiranui](agents/list/shiranui.md) write dev/bang-runtime/docs/gc-weakrefs.md + agents-log progress -> OK
+- [2026/11/30/(utc+9)/02/14/00] [shiranui](agents/list/shiranui.md) ミス訂正: agents-log 追記時に PowerShell がバッククォートを解釈し `\7` が制御文字化 -> 自追記行を UTF-8 で修正、cmdlog に報告済み -> OK
+- [2026/11/30/(utc+9)/02/15/00] [shiranui](agents/list/shiranui.md) `cargo test -j 1` 全件 green (lib 382 + 新規 8 + 既存 integration 全件)、`git diff --check` は agents-log の CRLF のみ -> OK

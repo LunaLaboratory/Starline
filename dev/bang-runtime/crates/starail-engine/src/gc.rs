@@ -318,6 +318,19 @@ pub enum Builtin {
     WeakSetAdd,
     WeakSetHas,
     WeakSetDelete,
+    // ---- WeakRef / FinalizationRegistry (ES2021, Rust 側で完結) ----
+    /// `WeakRef(target)` / `new WeakRef(target)`。
+    WeakRefCtor,
+    /// `WeakRef.prototype.deref()` (Value::Method が receiver を保持)。
+    WeakRefDeref,
+    /// `FinalizationRegistry(cleanup)` / `new FinalizationRegistry(cleanup)`。
+    FinalizationRegistryCtor,
+    /// `FinalizationRegistry.prototype.register(target, holdings, token)`。
+    FinalizationRegister,
+    /// `FinalizationRegistry.prototype.unregister(token)`。
+    FinalizationUnregister,
+    /// `FinalizationRegistry.prototype.cleanupSome()`。
+    FinalizationCleanupSome,
     // ---- Typed Arrays / ArrayBuffer / DataView ----
     /// `new ArrayBuffer(length)` / `ArrayBuffer(length)`。
     ArrayBufferCtor,
@@ -522,6 +535,11 @@ impl Builtin {
             | Builtin::WeakSetAdd
             | Builtin::WeakSetHas
             | Builtin::WeakSetDelete => "WeakCollection",
+            Builtin::WeakRefCtor | Builtin::WeakRefDeref => "WeakRef",
+            Builtin::FinalizationRegistryCtor
+            | Builtin::FinalizationRegister
+            | Builtin::FinalizationUnregister
+            | Builtin::FinalizationCleanupSome => "FinalizationRegistry",
             Builtin::ArrayBufferCtor
             | Builtin::ArrayBufferIsView
             | Builtin::ArrayBufferSlice
@@ -714,6 +732,12 @@ impl Builtin {
             Builtin::WeakSetAdd => "add",
             Builtin::WeakSetHas => "has",
             Builtin::WeakSetDelete => "delete",
+            Builtin::WeakRefCtor => "WeakRef",
+            Builtin::WeakRefDeref => "deref",
+            Builtin::FinalizationRegistryCtor => "FinalizationRegistry",
+            Builtin::FinalizationRegister => "register",
+            Builtin::FinalizationUnregister => "unregister",
+            Builtin::FinalizationCleanupSome => "cleanupSome",
             Builtin::ArrayBufferCtor => "ArrayBuffer",
             Builtin::ArrayBufferIsView => "isView",
             Builtin::ArrayBufferSlice => "slice",
@@ -1320,6 +1344,27 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
     pub fn is_live_idx(&self, idx: u32) -> bool {
         self.cells.get(idx as usize).map_or(false, |c| c.is_some())
     }
+
+    /// マークフェーズ中に idx が到達済みか。
+    /// ephemeron (WeakMap / FinalizationRegistry) の固定点計算で使う。
+    pub fn is_marked(&self, idx: u32) -> bool {
+        self.cells
+            .get(idx as usize)
+            .map_or(false, |c| c.as_ref().map_or(false, |c| c.marked))
+    }
+
+    /// idx から元の Value を復元する (WeakRef::deref 用)。
+    /// セルが回収済みなら None。
+    pub fn value_at_idx(&self, idx: u32) -> Option<Value> {
+        let cell = self.cells.get(idx as usize)?.as_ref()?;
+        Some(match &cell.val {
+            Cell::Str(_) => Value::Str(idx),
+            Cell::Obj { .. } => Value::Obj(idx),
+            Cell::Arr(_) => Value::Arr(idx),
+            Cell::Func(_) => Value::Func(idx),
+            Cell::Proxy { .. } => Value::Proxy(idx),
+        })
+    }
 }
 
 #[cfg(test)]
@@ -1370,5 +1415,24 @@ mod tests {
         heap.sweep();
         // a と b は循環経由で到達可能 → 両方残る。
         assert_eq!(heap.live_count(), 2);
+    }
+
+    #[test]
+    fn marked_state_and_value_restore() {
+        let mut heap = Heap::new();
+        let obj = heap.alloc_obj(std::collections::BTreeMap::new());
+        let idx = match obj {
+            Value::Obj(i) => i,
+            _ => unreachable!(),
+        };
+        assert!(!heap.is_marked(idx));
+        heap.mark_value(&obj);
+        assert!(heap.is_marked(idx));
+        assert_eq!(heap.value_at_idx(idx), Some(obj.clone()));
+        heap.sweep();
+        assert!(heap.is_live_idx(idx));
+        assert!(!heap.is_marked(idx));
+        let dead = idx + 1;
+        assert_eq!(heap.value_at_idx(dead), None);
     }
 }

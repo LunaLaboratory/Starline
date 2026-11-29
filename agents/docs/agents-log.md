@@ -11257,3 +11257,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
 - 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
 - ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。
+
+## 2026/11/30/(utc+9)/02/10/00 [shiranui](agents/list/shiranui.md)
+
+- [shiranui](agents/list/shiranui.md)(v1): GC ephemeron / WeakRef / FinalizationRegistry 実装中。worktree `E:/starail/worktrees/gc-weakrefs`、branch `gc-weakrefs`、起点 `7cc1de63`。新規テスト 8 件 green、full suite 検証済み。詳細は `dev/bang-runtime/docs/gc-weakrefs.md`。
