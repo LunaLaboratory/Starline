@@ -3177,3 +3177,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-07 の class-private-elements merge commit は 36024e41。base と e993ff0c の両親を保持し、tracked tree は clean。untracked は再生成可能な temp scripts のみ。
 - full cargo --no-fail-fast は共通 cargo slot で実行中。結果を final log commit に記録予定。
+
+## 2026/11/30/(utc+9)/05/54/22 [amane](agents/list/amane.md) crash30-09 TypedArray merge-preview 完了
+
+- crash30-09 で typedarray-remaining-conformance の merge-preview が完了 (b107048c)。code は自動マージ、4 log conflict は current base と incoming unique lines を保持。BigInt to_bigint/ta_encode_big 経路は不変。
+- targeted は bigint 9、typed_array_methods 5、typed_arrays 12、typedarray_conformance 11、typedarray_remaining 8、lib atomics 16 の計61件 green。full suite は919 passed / 12 failed / 44 suites で、失敗は date 8、gc_stress 1、object_reflect 1、test262_harness 2。canonical の typedarray_conformance 1失敗が解消。統合候補。
