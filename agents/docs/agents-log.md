@@ -3015,3 +3015,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/11/56 [amane](agents/list/amane.md) crash30-10 strict-eval merge-preview 完了
 
 - crash30-10 で strict-eval-with (7c7c98f2) の2-parent merge-preview が完了 (c311a534)。4 log conflict は append-only で解消し、current base の Symbol/Iterator/Object.create/Generator source/test を保持。strict_eval_with は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/12/39 [amane](agents/list/amane.md) crash30-07 class-private merge-preview 完了
+
+- crash30-07 で class-private-elements (e993ff0c) の merge-preview が完了 (66339123)。conflict は append-only logs のみ。宣言順 InstanceFieldInit と nested class private name の Op::DeclareVar を確認。class_private_elements は共通 cargo slot で実行中。
