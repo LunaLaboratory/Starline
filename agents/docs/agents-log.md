@@ -3736,3 +3736,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-05 の verification は共有 cargo slot で待機中。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/53/26 [amane](agents/list/amane.md) crash31-06 final verification キュー
+
+- crash31-06 は最終 verification を commit c399969f として作成済み。build、7 regressions、full suite、Test262 after-run は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
