@@ -1626,3 +1626,4 @@
 - [2026/11/30/(utc+9)/07/11/47] [amane](agents/list/amane.md) crash31-17 interim: redundant golden probe 終了、full verification は次の cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/07/11/47] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/12/08] [amane](agents/list/amane.md) crash31-14 interim: DateMethod の is_proto_method 漏れを修正 (17a82a87)、GC/Date 回帰4件追加、gc_stress は slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/12/18] [amane](agents/list/amane.md) crash31-11 interim: BigInt Test262 31失敗を分類、coercion/grammar/prototype/descriptor 修正+9 regressions、再検証は slot 待ち -> OK

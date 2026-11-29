@@ -3410,3 +3410,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-14 は Builtin::DateMethod が is_proto_method に無く Date.prototype が Host fallback へ落ちる根因を特定し修正 (17a82a87)。gc_stress に3 integration regressions、date_values dead idx prune に1 unit test を追加。
 - gc_stress targeted test は約30 agent の共有 cargo slot で待機中。canonical Date 8件の解消が期待されるが未検証。
+
+## 2026/11/30/(utc+9)/07/12/18 [amane](agents/list/amane.md) crash31-11 BigInt Test262 follow-up 実装中
+
+- crash31-11 は BigInt baseline 23 pass / 31 fail / 23 skip を分類。ToBigInt/ToIndex、StringToBigInt grammar、primitive wrappers、Number(bigint)、prototype descriptors/methods、minimal Function global、radix ToPrimitive を修正。tests/bigint_t262.rs に9件を追加し、既存期待値2件を仕様どおり修正。
+- build/targeted/Test262 は共有 cargo slot で待機中。最終 delta/commit は未取得。
