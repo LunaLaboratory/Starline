@@ -2925,3 +2925,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 6実装+2監査の10-15営業日は達成条件ではなく lane 実装までの楽観値。re-baseline、10 branch 統合、object-model 基盤、6 lane、直列 verification、13 canonical failures、Test262 再実行/監査を含めると critical path は約19-36日、修正後推奨は30-50営業日。
 - 95% KPI と 0 failed を descope した場合は15-22営業日。8体以上は verification 直列のため効果が小さい。
+
+## 2026/11/30/(utc+9)/04/33/24 [amane](agents/list/amane.md) ES2022 plan 改訂
+
+- acceptance audit と effort audit を反映。95% を frozen manifest 上の pass/total とし、skip cap/runner zero/negative phase/assert.throws を明記。Intl を分離し、Atomics deviation を統一。
+- 所要時間を plan as written 30-50営業日、descope 15-22営業日へ修正。技術依存 audit の結果は引き続き反映予定。
