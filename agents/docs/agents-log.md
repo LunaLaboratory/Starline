@@ -3553,3 +3553,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-11 の BigInt Test262 は baseline 23/31/23 から初回修正後 43 pass / 11 fail / 23 skip (+20 pass)。残11件を分類し、Op::NumericOne による BigInt ++/-- と Object.prototype fallback を追加、2 regressions を追加。cargo test 待ち。
 - crash31-05 の verification は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/47/26 [amane](agents/list/amane.md) crash31-08 corrected build 待機
+
+- crash31-08 の修正後 build は共有 cargo slot で待機中。結果は自動通知される。
