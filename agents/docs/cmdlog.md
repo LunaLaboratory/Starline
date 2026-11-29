@@ -1443,3 +1443,4 @@
 - [2026/11/30/(utc+9)/04/13/07] [amane](agents/list/amane.md) builtins/object-model survey 受領 (Function 構築子、builtin name/length、Map/Set prototype、gc.rs/vm.rs 共通ホットスポット、P0-P7 統合順) -> 停止状態のため記録のみ
 - [2026/11/30/(utc+9)/04/14/31] [amane](agents/list/amane.md) language/module survey 受領 (strict-eval 再登録/再base、completion-control-flow は starail-engine で再実装、analysis/gen-throw は superseded) -> 停止状態のため記録のみ
 - [2026/11/30/(utc+9)/04/15/45] [amane](agents/list/amane.md) pending-branch integration survey 受領 (M1-M11 統合順、kagetsu/mizuho identity、gc.rs/vm.rs 競合、agents-log 10重複リスク) -> 停止状態のため記録のみ
+- [2026/11/30/(utc+9)/04/16/29] [amane](agents/list/amane.md) Test262 gap triage survey 受領 (ES2022 scope ~3990、ES2023+ 709、runner 106、WP0-WP8、WP1 prototype/global lookup が最高レバレッジ) -> 停止状態のため記録のみ

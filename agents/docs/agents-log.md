@@ -22934,3 +22934,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 統合順は report → modules → object → proxy → bigint → number/math → array → class private → async/await → TypedArray → rebased strict-eval。identity は proxy の kagetsu を v1 として保持し、async 側と strict 側を別名へ再登録する。
 - agents-log.md が baseline で10重複しているという重大リスクを受領。append-only 規約のため勝手に正規化せず、再開指示時にユーザー判断を求める。canonical テスト起動ミスの停止状態は継続。
+
+## 2026/11/30/(utc+9)/04/16/29 [amane](agents/list/amane.md) Test262 gap triage survey 受領
+
+- round2 の4805失敗は ES2022 相当 ~3990、ES2023+ 709、runner/fixture 106 に分類。最高レバレッジは WP1 (Object.prototype fallback / Function global / builtin function prototype) で、推定900-1100件に波及。
+- 5 survey がすべて受領済み。canonical テスト起動ミスの停止状態は継続し、再開指示後に es2022-parallel-plan.md を統合・監査する。
