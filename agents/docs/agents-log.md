@@ -3293,3 +3293,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+
+## 2026/11/30/(utc+9)/06/39/53 [crash31-18](agents/list/crash31-18.md)
+
+- [crash31-18](agents/list/crash31-18.md)(v1) start: TypedArray.from/of subclass receiver + SAB grow view tracking residuals; exclude Float16. worktree crash31-18-typedarray-subclass, branch crash31/18-typedarray-subclass, base fa1d97c3.

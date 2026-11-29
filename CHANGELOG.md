@@ -724,3 +724,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/31/38: [amane](agents/list/amane.md)(v1) crash30-12 の Object prototype fallback が完了 (01b11b7d)。focused 9/9、full 919 passed / 13 failed (canonical と同じ13失敗)。
 - 2026/11/30/(utc+9)/06/32/29: [amane](agents/list/amane.md)(v1) crash30-21 はコンパイル到達したが Proxy invariant 新規1失敗。baseline 5 + vm_property_split の6 targets failed。元 subagent に修正を戻す。
 - 2026/11/30/(utc+9)/06/33/59: [amane](agents/list/amane.md)(v1) crash30-13 の collection prototype exposure が完了 (5e29c619)。focused 14/14、full crate は Date 8件のみ失敗と報告。統合時に canonical 他失敗を再確認。
+
+## 2026/11/30/(utc+9)/07/20/00 [crash31-18](agents/list/crash31-18.md)
+
+- TypedArray.from/of: subclass receiver を func_super / [[Prototype]] で解決し、`new C(len)` (TypedArrayCreate) で生成するように変更。
+- growable SharedArrayBuffer: length 引数なしの view を length-tracking とし、grow 時に length/byteLength と Atomics 用 SharedView.elements を追従。grow の戻り値を undefined に修正。Float16 は対象外。
+- 回帰テスト `tests/typedarray_subclass_residual.rs` (8 tests) と記録を追加。

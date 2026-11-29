@@ -246,6 +246,9 @@ struct ViewMeta {
     length: usize,
     /// true なら buffer は SharedArrayBuffer (共有バイト列を直接読み書きする)。
     shared: bool,
+    /// growable SAB に対して length 引数なしで作られたビューは
+    /// buffer の grow に合わせて要素数を追従させる (length-tracking view)。
+    track_length: bool,
 }
 
 /// ArrayBuffer の transfer / resize 状態。
@@ -18425,7 +18428,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Some(bytes) = self.shared_buffers.get(&id) {
                     bytes.borrow_mut().resize(new_len, 0);
                 }
-                Ok(Value::Number(new_len as f64))
+                // length-tracking ビューは buffer の grow に合わせて伸びる。
+                self.ta_sync_grow_views(id, new_len);
+                Ok(Value::Undefined)
             }
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
@@ -20580,6 +20585,31 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// `%TypedArray%.from/of` の this から要素種別を引く。
+    /// `class My extends Uint8Array` のような subclass を解決するため、
+    /// クラスの静的継承を表す `func_super` と [[Prototype]] の両方を辿る。
+    fn ta_kind_of_ctor_receiver(&mut self, recv: &Value) -> Option<TaKind> {
+        let mut cur = recv.clone();
+        for _ in 0..64 {
+            if let Some(k) = self.ta_kind_of_ctor(&cur) {
+                return Some(k);
+            }
+            let via_super = match &cur {
+                Value::Func(i) => self.func_super.get(i).cloned(),
+                _ => None,
+            };
+            let next = match via_super {
+                Some(s) => s,
+                None => self.get_prototype_of(&cur).ok()?,
+            };
+            if matches!(next, Value::Null | Value::Undefined) {
+                return None;
+            }
+            cur = next;
+        }
+        None
+    }
+
     /// TypedArray メソッドコード -> プロトタイプ上の名前。
     fn ta_method_name(code: u8) -> Option<&'static str> {
         Some(match code {
@@ -20935,10 +20965,60 @@ impl<H: Host> Vm<H> {
                     byte_offset,
                     length,
                     shared,
+                    track_length: false,
                 },
             );
         }
         obj
+    }
+
+    /// ビューを length-tracking にする (growable SAB に length 引数なしで作った場合)。
+    fn ta_mark_length_tracking(&mut self, v: &Value) {
+        if let Some(vi) = self.view_idx_of(v) {
+            if let Some(meta) = self.typed_views.get_mut(&vi) {
+                meta.track_length = true;
+            }
+        }
+    }
+
+    /// SAB grow 後に length-tracking ビューの要素数を追従させる。
+    /// `SharedView.elements` (Atomics 用) も同じ値へ更新する。
+    fn ta_sync_grow_views(&mut self, id: u32, new_byte_length: usize) {
+        // 不変借用で対象を先に収集し、その后可変借用で更新する。
+        let tracked: Vec<(u32, usize, usize)> = self
+            .typed_views
+            .iter()
+            .filter_map(|(vi, meta)| {
+                if !meta.track_length || self.sab_id(&meta.buffer) != Some(id) {
+                    return None;
+                }
+                let size = match meta.kind {
+                    ViewKind::Typed(k) => k.size(),
+                    ViewKind::DataView => return None,
+                };
+                Some((*vi, meta.byte_offset, size))
+            })
+            .collect();
+        for (vi, off, size) in tracked {
+            let elements = new_byte_length.saturating_sub(off) / size;
+            if let Some(meta) = self.typed_views.get_mut(&vi) {
+                meta.length = elements;
+            }
+            let view = Value::Obj(vi);
+            let sid = self
+                .heap
+                .get_obj(&view)
+                .and_then(|m| m.get(Self::VIEW_SLOT))
+                .and_then(|n| match n {
+                    Value::Number(n) if n.fract() == 0.0 && *n >= 0.0 => Some(*n as u32),
+                    _ => None,
+                });
+            if let Some(sid) = sid {
+                if let Some(sv) = self.shared_views.get_mut(&sid) {
+                    sv.elements = elements;
+                }
+            }
+        }
     }
 
     /// ビューのバイト列長 (ArrayBuffer / SAB 共通)。
@@ -21145,6 +21225,39 @@ impl<H: Host> Vm<H> {
         Ok(Some(view))
     }
 
+    /// `TypedArrayCreate(C, « len »)` 相当。
+    /// 単に同種別の配列を確保するのではなく、レシーバのコンストラクタを
+    /// `new C(len)` で呼び出す (subclass の独自 constructor / prototype を尊重する)。
+    fn ta_create_from_ctor(
+        &mut self,
+        ctor: &Value,
+        kind: TaKind,
+        len: usize,
+    ) -> Result<Option<Value>, String> {
+        let Some(created) =
+            self.sync_new_value(ctor.clone(), vec![Value::Number(len as f64)], ctor.clone())?
+        else {
+            return Ok(None);
+        };
+        let Some(vi) = self.view_idx_of(&created) else {
+            self.throw_error(
+                "TypeError",
+                "TypedArrayCreate: constructor did not return a TypedArray",
+            )?;
+            return Ok(None);
+        };
+        let meta = self.typed_views[&vi].clone();
+        if !matches!(meta.kind, ViewKind::Typed(k) if k == kind) {
+            self.throw_error("TypeError", "TypedArrayCreate: incompatible element kind")?;
+            return Ok(None);
+        }
+        if meta.length < len {
+            self.throw_error("RangeError", "TypedArrayCreate: constructed length is too small")?;
+            return Ok(None);
+        }
+        Ok(Some(created))
+    }
+
     /// TypedArray の要素を 1 つ読む (反復子から利用)。
     fn view_element(&self, v: &Value, i: usize) -> Value {
         let Some(vi) = self.view_idx_of(v) else { return Value::Undefined };
@@ -21311,6 +21424,12 @@ impl<H: Host> Vm<H> {
                         proto,
                         shared,
                     );
+                    // growable SAB に length 引数なしで作ったビューは length-tracking。
+                    let length_omitted =
+                        !args.get(2).is_some_and(|v| !matches!(v, Value::Undefined));
+                    if shared && length_omitted && self.sab_is_growable(&first) {
+                        self.ta_mark_length_tracking(&view);
+                    }
                     if shared && self.define_shared_view(&view, &first, off, len, Self::ta_element_kind(kind)).is_err() {
                         self.throw_error("TypeError", "Failed to register shared typed array view")?;
                         return Ok(Some(Value::Undefined));
@@ -21492,14 +21611,23 @@ impl<H: Host> Vm<H> {
                 Ok(Some(new_buf))
             }
             Builtin::TypedArrayOf => {
-                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                let Some(kind) = self.ta_kind_of_ctor_receiver(&recv) else {
                     self.throw_error("TypeError", "TypedArray.of: incompatible receiver")?;
                     return Ok(Some(Value::Undefined));
                 };
-                self.ta_new_like_values(kind, args)
+                let Some(a) = self.ta_create_from_ctor(&recv, kind, args.len())? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                for (i, v) in args.iter().enumerate() {
+                    self.set_member(a.clone(), Value::Number(i as f64), v.clone())?;
+                    if self.exception.is_some() {
+                        return Ok(Some(Value::Undefined));
+                    }
+                }
+                Ok(Some(a))
             }
             Builtin::TypedArrayFrom => {
-                let Some(kind) = self.ta_kind_of_ctor(recv) else {
+                let Some(kind) = self.ta_kind_of_ctor_receiver(&recv) else {
                     self.throw_error("TypeError", "TypedArray.from: incompatible receiver")?;
                     return Ok(Some(Value::Undefined));
                 };
@@ -21550,7 +21678,16 @@ impl<H: Host> Vm<H> {
                     };
                     vals.push(v);
                 }
-                self.ta_new_like_values(kind, &vals)
+                let Some(a) = self.ta_create_from_ctor(&recv, kind, vals.len())? else {
+                    return Ok(Some(Value::Undefined));
+                };
+                for (i, v) in vals.iter().enumerate() {
+                    self.set_member(a.clone(), Value::Number(i as f64), v.clone())?;
+                    if self.exception.is_some() {
+                        return Ok(Some(Value::Undefined));
+                    }
+                }
+                Ok(Some(a))
             }
             Builtin::TypedArrayMethod(code) => {
                 let Some(vi) = self.view_idx_of(recv) else {
