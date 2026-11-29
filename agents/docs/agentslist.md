@@ -273,3 +273,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1) new
 
 - [aozora](agents/list/aozora.md)(v1): Starail runtime String/RegExp edge cases subagent. worktree `E:/starail/worktrees/string-regexp-conformance2`, branch `string-regexp-conformance2`, base `fix/function-hoisting` @ 392f7f30. Areas: matchAll iterator protocol, replace/replaceAll callable substitutions, Unicode property escapes, lastIndex, named groups/indices, lone surrogates, locale methods. 以降この名で記録する。
+## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md) 新規
+
+- [yozora](agents/list/yozora.md)(v1): Starail runtime Proxy conformance 担当 (subagent)。worktree `E:/starail/worktrees/proxy-conformance2`、branch `proxy-conformance2`、起点 `392f7f30`。以降この名で記録する。

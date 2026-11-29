@@ -492,3 +492,12 @@ not-09: add Notion formula engine research report
 
 - String/RegExp edge cases: matchAll iterator protocol, callable replace/replaceAll substitutions, UTF-16 indices, locale methods, plus VM caught-exception stack fix.
 - Added `tests/string_regexp_edge.rs` (17 tests); full `cargo test` suite green.
+## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md) - Proxy conformance (proxy-conformance2)
+
+- worktree `E:/starail/worktrees/proxy-conformance2` / branch `proxy-conformance2` を `392f7f30` から作成。
+- `dev/bang-runtime/crates/starail-engine/src/vm.rs`: revoked Proxy の全内部メソッドで即座に catchable TypeError を投げるよう修正 (14 箇所)。
+- 同: `getOwnPropertyDescriptor` trap の戻り値へ ToPropertyDescriptor (HasProperty/Get + ToBoolean + data/accessor 混在拒否) を適用。
+- 同: 配列の index / length にデータプロパティを定義できるようにし、配列 target の Proxy 不変条件が機能するよう修正。
+- 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
+- `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
+- 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。

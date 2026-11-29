@@ -1063,3 +1063,10 @@
 - [2026/11/30/(utc+9)/01/46/10] `cargo test --test string_regexp_edge` -> OK after fixes: 17 tests green
 - [2026/11/30/(utc+9)/01/46/10] `cargo test` -> OK: full suite green, CARGO_EXIT=0
 - [2026/11/30/(utc+9)/01/46/10] `python agents/temp/aozora_logs.py` -> OK: worktree logs appended
+## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md)(v1)
+
+- [2026/11/30/(utc+9)/00/00/00] `git worktree add -b proxy-conformance2 E:/starail/worktrees/proxy-conformance2 392f7f30` -> OK
+- [2026/11/30/(utc+9)/00/00/00] `cargo test --lib proxy` (baseline) -> OK: 26 passed
+- [2026/11/30/(utc+9)/00/00/00] `run_file pc2_probe.js / pc2_probe2.js` -> OK: canceled 3 gaps (array descriptor, gOPD coercion, revoked proxy)
+- [2026/11/30/(utc+9)/00/00/00] patch `src/vm.rs` (array data props, gOPD ToPropertyDescriptor, revoked guards, Function.prototype) -> OK
+- [2026/11/30/(utc+9)/00/00/00] add `tests/proxy_conformance.rs` (7 tests) -> OK: 7 passed
