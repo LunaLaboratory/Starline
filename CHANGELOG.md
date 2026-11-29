@@ -761,3 +761,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/22/30: [amane](agents/list/amane.md)(v1) crash31-05 の verification を記録。cargo slot で待機中。
 - 2026/11/30/(utc+9)/07/23/40: [amane](agents/list/amane.md)(v1) crash31-03 の compile 修正を記録。combined verification は slot 待ち。
 - 2026/11/30/(utc+9)/07/25/00: [amane](agents/list/amane.md)(v1) crash31-08 の collection build/test を記録。cargo slot で待機中。
+- 2026/11/30/(utc+9)/07/26/24: [amane](agents/list/amane.md)(v1) crash31-19 の Atomics deviation manifest と7 tests が完了 (87481025)。focused 7/7、full lib 431/431 green。

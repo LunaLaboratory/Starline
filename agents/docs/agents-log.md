@@ -3466,3 +3466,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/25/00 [amane](agents/list/amane.md) crash31-08 collection verification 待機
 
 - crash31-08 の build/test は共有 cargo slot で待機中。結果は自動通知される。
+
+## 2026/11/30/(utc+9)/07/26/24 [amane](agents/list/amane.md) crash31-19 Atomics deviation 完了
+
+- crash31-19 は atomics-deviations.md を正本化し、atomics-wait-semantics.md を superseded、atomics-full.md を設計記録へ変更。A/B/C/D/E/F/I の7 deviation tests を追加し、runtime semantics は変更なし (87481025)。
+- focused deviation_ は7/7、full lib は431/431 pass。28 warnings は既存コード由来。統合候補。
