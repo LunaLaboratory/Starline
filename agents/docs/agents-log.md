@@ -3282,3 +3282,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-12 は effective_proto() で declared prototype/explicit null を優先し、undeclared object literal のみ Object.prototype へ fallback。raw_proto/get_member_recv/has_property を統一し、Value::Builtin/Method から Object.prototype へ到達する経路を追加 (01b11b7d)。
 - object_prototype_fallback は9/9 pass。full suite は919 passed / 13 failedで、失敗13件は canonical baseline と完全一致。pass 差9は新規 tests。統合候補。
+
+## 2026/11/30/(utc+9)/06/32/29 [amane](agents/list/amane.md) crash30-21 Proxy invariant regression
+
+- 親側 post-fix full Cargo は実行到達。vm_property_split は8/9 pass、proxy_invariants_still_throw_for_nonconfigurable_target_property が失敗。descriptor/delete で TypeError を期待したが no が返った。
+- full suite は baseline 5 targets (date/gc_stress/object_reflect/test262_harness/typedarray) + vm_property_split の6 targets failed。property module 抽出による挙動変更、または test expectation 誤りの可能性。
+- 元 crash30-21 subagent に原因確認・修正・再検証を指示する。
