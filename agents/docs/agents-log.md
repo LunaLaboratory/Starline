@@ -2979,3 +2979,7 @@ c-list :lang=ja = 81件 /
 ## 2026/11/30/(utc+9)/05/18/00 [crash30-09](agents/list/crash30-09.md) merge preview
 - merged typedarray-remaining-conformance into crash30/09-typedarray-remaining: commit b107048c. Code (vm.rs/gc.rs/new tests/docs) auto-merged; append-only logs conflicted in 4 files (CHANGELOG, agents-log, agentslist, cmdlog) and resolved by keeping current-base lines + appending incoming unique lines (2/16/2/18).
 - Static check: BigInt conversion path (to_bigint + ta_encode_big in ta_new_like_values) identical before/after merge. Test runs queued in flock slot (17+ competing agents).
+## 2026/11/30/(utc+9)/05/41/00 [crash30-09](agents/list/crash30-09.md) verification complete
+- Targeted: bigint 9/9, typed_array_methods 5/5, typed_arrays 12/12, typedarray_conformance 11/11, typedarray_remaining 8/8, --lib atomics 16/16 (all green).
+- Full cargo: 40 suites ok / 4 failed, 919 passed / 12 failed; failures are the 4 documented pre-existing suites (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2). No typedarray/BigInt/atomics regression.
+- Commits: ae74ac70 (identity), b107048c (merge preview), 8c452a51 (targeted results), 00b80297 (report). No push.

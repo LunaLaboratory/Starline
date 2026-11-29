@@ -33,7 +33,15 @@
 | `--test typedarray_conformance` | 11 passed / 0 failed |
 | `--test typedarray_remaining` (new suite; doc claims 9, file has 8) | 8 passed / 0 failed |
 | `--lib atomics` (16 tests, incl. BigInt64 atomics + SAB-backed typed arrays) | 16 passed / 0 failed |
-| full `cargo test -j 1 --no-fail-fast` | pending |
+| full `cargo test -j 1 --no-fail-fast` | 40 suites ok / 4 suites failed; 919 passed / 12 failed (CARGO_EXIT=101) |
+
+The 4 failing suites are exactly the pre-existing base failures documented by the incoming
+branch doc (none are typedarray / BigInt / atomics):
+
+- `--test date`: 8 failed (all date tests)
+- `--test gc_stress`: 1 failed (`regression_date_value_does_not_leak_across_reused_idx`)
+- `--test object_reflect_conformance`: 1 failed (`proxy_own_keys_trap_drives_keys_values_entries_and_forin`)
+- `--test test262_harness`: 2 failed (`host_262_create_realm_exposes_intrinsics`, `assert_throws_handles_test262_error_string`)
 
 ## Notes / blockers
 
