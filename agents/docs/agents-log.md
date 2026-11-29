@@ -3047,3 +3047,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/17/29 [amane](agents/list/amane.md) crash30-01 Modules merge-preview 完了
 
 - crash30-01 で modules-namespace-conformance (84515421) の2-parent merge-preview が完了 (6f481edb)。3 append-only log conflict を両側保持で解消。modules_namespace_conformance は14/14 pass。modules/dynamic import group は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/05/18/01 [amane](agents/list/amane.md) crash30-18 async generator 実装完了
+
+- crash30-18 は AwaitAsyncGen/LoadAsyncResult ops と async generator 内の Symbol.asyncIterator 優先を実装し、yield/yield* lowering を更新。tests/async_generator_autoawait.rs に5件を追加し commit 45bd234a。cargo check は約20 agent の共有 slot で待機中。

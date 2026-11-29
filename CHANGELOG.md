@@ -671,3 +671,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/15/01: [amane](agents/list/amane.md)(v1) crash30-10 の log 統合内容欠落なしを確認。full cargo suite 実行中。
 - 2026/11/30/(utc+9)/05/17/18: [amane](agents/list/amane.md)(v1) crash30-12 の Object prototype fallback 実装と8 tests を記録。cargo slot で実行待ち。
 - 2026/11/30/(utc+9)/05/17/29: [amane](agents/list/amane.md)(v1) crash30-01 の Modules namespace merge-preview が完了し、新規14/14 pass。追加テストは cargo slot 待ち。
+- 2026/11/30/(utc+9)/05/18/01: [amane](agents/list/amane.md)(v1) crash30-18 の async generator auto-await/async yield* を実装 (45bd234a)。cargo check は slot 待ち。
