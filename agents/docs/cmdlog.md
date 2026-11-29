@@ -1491,3 +1491,4 @@
 - [2026/11/30/(utc+9)/05/01/36] [crash30-06](agents/list/crash30-06.md) append-only logs (CHANGELOG/agents-log/agentslist/cmdlog) resolved preserving full HEAD history plus kozue unique sections -> OK
 - [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance_remaining via crash30 build slot (unique target) -> started, waiting on flock
 - [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) verification: HEAD/branch vm.rs both edited 800+ lines; static dupe check + gc.rs Builtin check found no duplicate definitions -> OK
+- [2026/11/30/(utc+9)/05/16/31] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance_remaining via crash30 build slot (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-06-array-remaining) -> 8 passed / 0 failed (includes species_constructor_is_honored_and_null_falls_back_to_array) -> OK
