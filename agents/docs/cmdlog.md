@@ -1461,3 +1461,12 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | read AGENTS.md, agentslist.md, cmdlog.md; glob identity/memory files | ok (identity/memory absent) |
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | Get-Date timestamp | ok (console mojibake only) |
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | git status --short --branch | exit=0 |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | git diff agents/docs/cmdlog.md (partial change inspected, preserved) | ok (3 pre-existing entries kept) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | read agentslist.md / agents list / memory dir | ok (crash30-05 absent, now created) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | read crash30-plan.md / slot script / git log graph | ok (task 05 = merge preview, nm based on a3720572) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | git diff f986fe23...number-math-conformance (stat + vm.rs helpers + CHANGELOG) | ok (817 vm.rs / 88 gc.rs / 226 tests) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | python --version / memory.py --help / JST timestamp / wsl cargo check | ok (python 3.14.7, cargo 1.100.0) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | create identity / agentslist entry / cmdlog entries / tools memory | ok |
