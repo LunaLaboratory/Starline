@@ -578,3 +578,8 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - src/vm.rs / src/gc.rs: TypedArray.from / TypedArray.of static を全 11 種別に追加。iterable / array-like / mapfn / thisArg / BigInt 変換に対応 (	a_ctors 側面表で ctor -> TaKind を解決)。
 - 	ests/typedarray_conformance.rs に 1 件追加 (合計 11 件)。full cargo test -j 1 494 passed / 0 failed。
 - 既知の残課題: ArrayBuffer.slice / subarray / map / filter の species コンストラクタCall、TypedArray.prototype.with、BigInt 種別の sort 比較。
+## 2026/11/30/(utc+9)/02/18/00 [touka] function-class-conformance (commit 7c608890)
+
+- `src/ast.rs` / `src/parser.rs` / `src/compiler.rs` / `src/vm.rs`: default/rest 仮引数、arguments.callee、Function.name/length ディスクリプタ、無名/メソッド名の推論、strict constructor の既定値付き仮引数を ES2022 準拠へ改善。
+- `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
+- `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。

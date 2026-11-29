@@ -885,6 +885,16 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             compile_assign(target, value, ops, loop_ctx, op, true)?;
             ops.push(Op::SetCompletion);
         }
+        Stmt::CollectRest { pattern, start } => {
+            ops.push(Op::CollectRest(*start));
+            compile_destructure(pattern, ops, loop_ctx, true)?;
+            ops.push(Op::Pop);
+        }
+        Stmt::BindParam { pattern, source } => {
+            compile_expr(source, ops, loop_ctx)?;
+            compile_destructure(pattern, ops, loop_ctx, true)?;
+            ops.push(Op::Pop);
+        }
         Stmt::Block { body, scoped } => {
             // 同一スコープ内での let/const/class の重複宣言を検出 (SyntaxError 相当)。
             {
@@ -2537,7 +2547,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     match p {
                         crate::ast::ObjectProp::KeyValue(k, v) => {
                             ops.push(Op::PushKey(k.clone()));
-                            compile_expr(v, ops, loop_ctx)?;
+                            compile_expr(&infer_function_name(v, k), ops, loop_ctx)?;
                         }
                         crate::ast::ObjectProp::Computed(k, v) => {
                             compile_expr(k, ops, loop_ctx)?;
@@ -2574,7 +2584,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     match p {
                         crate::ast::ObjectProp::KeyValue(k, v) => {
                             ops.push(Op::PushKey(k.clone()));
-                            compile_expr(v, ops, loop_ctx)?;
+                            compile_expr(&infer_function_name(v, k), ops, loop_ctx)?;
                             ops.push(Op::ObjSet);
                         }
                         crate::ast::ObjectProp::Computed(k, v) => {
@@ -2691,7 +2701,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::Arrow { params, body, is_async } => {
             let code = compile_function_body(body, false)?;
             ops.push(Op::MakeFunction {
-                name: "<arrow>".to_string(),
+                // 無名の内部センチネル。<anonymous> に統一すると
+                // 代入による名前推論と name === "" が正しく動く。
+                name: "<anonymous>".to_string(),
                 params: params.clone(),
                 code: std::rc::Rc::new(code),
                 is_generator: false,

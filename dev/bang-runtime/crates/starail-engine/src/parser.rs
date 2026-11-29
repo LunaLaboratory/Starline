@@ -1081,12 +1081,25 @@ fn convert_assign_target(
     }
 }
 
-/// 関数パラメータを変換する。分割代入パターンは一時名 (`__bang_argN`) を割り当て、
+/// 関数パラメータを変換する。分割代入パターンは一時名を割り当て、
 /// 本体先頭で分配する文 (prologue) を返す。
+///
+/// 一時名の接頭辞は関数の `length` を VM が復元できるように使い分ける:
+/// - `__bang_paramN`: 単純な分割代入パターン (引数1個として数える)
+/// - `__bang_argN`  : 既定値 / rest を持つ引数 (ここで length は打ち切られる)
 fn convert_params(
     params: &oxc_ast::ast::FormalParameters,
 ) -> Result<(Vec<String>, Vec<Stmt>), String> {
-    convert_param_items(&params.items)
+    let (mut out, mut prologue) = convert_param_items(&params.items)?;
+    if let Some(rest) = &params.rest {
+        let start = out.len();
+        let pat = convert_bind_pattern(&rest.rest.argument)?;
+        // length は rest の位置で打ち切られるため `__bang_argN` を使う。
+        let tmp = format!("__bang_arg{start}");
+        out.push(tmp);
+        prologue.push(Stmt::CollectRest { pattern: pat, start });
+    }
+    Ok((out, prologue))
 }
 
 /// 仮引数リストの共通処理。識別子はそのまま、パターンは一時名+分配文にする。
@@ -1099,22 +1112,26 @@ fn convert_param_items(
         let pat = convert_bind_pattern(&p.pattern)?;
         // 既定値 (`b = 10`) は oxc では FormalParameter::initializer に入る。
         // パターン側に織り込んで BindPattern::Default にする。
+        let has_default = p.initializer.is_some();
         let pat = match &p.initializer {
             Some(def) => BindPattern::Default(Box::new(pat), Box::new(convert_expr(def)?)),
             None => pat,
         };
         match pat {
             // 識別子で既定値も無ければ、そのまま引数名に使う。
-            BindPattern::Ident(name) => out.push(name),
+            BindPattern::Ident(name) if !has_default => out.push(name),
             // パターン (または既定値付き) は一時名で受け取り、
             // 本体先頭の prologue で分配する。
             pat => {
-                let tmp = format!("__bang_arg{i}");
+                let tmp = if has_default {
+                    format!("__bang_arg{i}")
+                } else {
+                    format!("__bang_param{i}")
+                };
                 out.push(tmp.clone());
-                prologue.push(Stmt::Assign {
-                    target: AssignTarget::Destructure(pat),
-                    op: None,
-                    value: Expr::Identifier(tmp),
+                prologue.push(Stmt::BindParam {
+                    pattern: pat,
+                    source: Expr::Identifier(tmp),
                 });
             }
         }
@@ -1126,7 +1143,7 @@ fn convert_param_items(
 fn arrow_params(
     a: &oxc_ast::ast::ArrowFunctionExpression,
 ) -> Result<(Vec<String>, Vec<Stmt>), String> {
-    convert_param_items(&a.params.items)
+    convert_params(&a.params)
 }
 
 /// `++`/`--` の対象 (SimpleAssignmentTarget) を AssignTarget へ変換する。
