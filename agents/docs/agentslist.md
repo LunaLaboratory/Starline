@@ -225,3 +225,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/24/13 [tsubame](agents/list/tsubame.md) 新規
 
 - [tsubame](agents/list/tsubame.md)(v1): Starail runtime String.prototype 残メソッド (trimEnd/normalize/localeCompare/lastIndexOf/matchAll edges) 実装担当。worktree `C:/Users/neko-/AppData/Local/Temp/opencode/string-methods` / branch `string-methods`、起点 `fix/function-hoisting` @ `0ff2a43c`。D: 容量枯渇で C: に再作成。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/31/23 [yukari](v1) 新規
+
+- [yukari](agents/list/yukari.md)(v1): Starail runtime sparse array holes vs undefined / callback HasProperty・Get 意味論 / prototype index lookup 担当 (subagent)。worktree `array-sparse`、branch `array-sparse`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
+- 訂正: 当初 `mio` を名乗ったが `fix/function-hoisting` (tagged-templates) の [mio](agents/list/mio.md) と重複していたため、`yukari` に改名。上書きした `mio.md` / `.agents/memory/mio.md` は HEAD に戻済み。

@@ -2362,7 +2362,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         ops.push(Op::ArrayAppend);
                     }
                     ArrayElem::Hole => {
-                        ops.push(Op::ConstUndefined);
+                        ops.push(Op::ConstHole);
                         ops.push(Op::ArrayAppend);
                     }
                     ArrayElem::Spread(e) => {

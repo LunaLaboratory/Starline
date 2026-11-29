@@ -11069,3 +11069,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `tests/string_methods.rs` 13 test 追加。cargo test 489 passed / 0 failed。
 - 制限: `agents/docs/string-methods-limits.md` (正規化は一部文字、localeCompare は符号のみ、matchAll は配列返し)。
 - このターンで commit 実施。D: の旧 worktree は detach して残置 (削除せず)。
+## 2026/11/29/(utc+9)/18/55/00 [yukari](agents/list/yukari.md)
+
+- array-sparse ブランチで sparse array の Hole 表現と callback HasProperty/Get + prototype index lookup を実装。
+- 新規 test 1 件追加、cargo test 331 passed / 0 failed (全 suite 緑)。このターンで commit 済み。
+- 親セッションへ: ブランチ `array-sparse` は merge 可能。他 worktree への干渉なし (target は C:/Users/neko-/AppData/Local/Temp/array-sparse-target に隔離)。
+- ミス報告: エージェント名 `mio` が既存と重複していたため `yukari` へ改名・訂正済み (上書き 2 ファイルは復元)。
