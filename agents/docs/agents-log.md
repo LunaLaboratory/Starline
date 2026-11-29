@@ -3458,3 +3458,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/22/30 [amane](agents/list/amane.md) crash31-05 verification 待機
 
 - crash31-05 の build/targeted/Test262 verification は共有 cargo slot で待機中。結果は自動通知される。
+
+## 2026/11/30/(utc+9)/07/23/40 [amane](agents/list/amane.md) crash31-03 compile 修正と verification 再キュー
+
+- crash31-03 の compile error を修正し commit b4b7c917。build、TypedArray 5 suites、fresh Test262 を combined verification として共有 cargo slot に再キューイング済み。

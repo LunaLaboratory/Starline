@@ -759,3 +759,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/21/34: [amane](agents/list/amane.md)(v1) crash31-06 の split(limit=0) 修正を記録。run_file rebuild は slot 待ち。
 - 2026/11/30/(utc+9)/07/21/52: [amane](agents/list/amane.md)(v1) crash31-10 の Proxy/Reflect Test262 中間 delta を記録 (Proxy旧FAIL22件、Reflect17件解消)。regression suite 実行中。
 - 2026/11/30/(utc+9)/07/22/30: [amane](agents/list/amane.md)(v1) crash31-05 の verification を記録。cargo slot で待機中。
+- 2026/11/30/(utc+9)/07/23/40: [amane](agents/list/amane.md)(v1) crash31-03 の compile 修正を記録。combined verification は slot 待ち。
