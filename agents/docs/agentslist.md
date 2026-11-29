@@ -174,3 +174,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/15/28 [nagisa](v1) 新規
 
 - [nagisa](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/17/54/00 [kumori](v1) 新規
+
+- [kumori](agents/list/kumori.md)(v1): Starail runtime JSON.stringify replacer/space/toJSON 実装担当。worktree `json-replacer`、branch `json-replacer`。以降この名で記録する。

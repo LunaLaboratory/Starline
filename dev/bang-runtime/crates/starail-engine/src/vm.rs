@@ -11,6 +11,17 @@ use crate::ast::BinOp;
 use crate::gc::{Builtin, FuncData, Heap, Value};
 use crate::parser;
 
+/// JSON.stringify の replacer / space をまとめた実行コンテキスト。
+#[derive(Clone, Debug)]
+struct JsonStringifyCtx {
+    /// 関数 replacer (key, value) を全プロパティに適用する。
+    replacer_fn: Option<Value>,
+    /// 配列 replacer (許可するプロパティ名のリスト)。配列自体には適用しない。
+    property_list: Option<Vec<String>>,
+    /// space から求めたインデント単位。空文字なら非整形出力。
+    indent: String,
+}
+
 /// スコープ環境。Rc/RefCell にしてクロージャが同一のスコープを参照できるようにする。
 pub type EnvRef = Rc<RefCell<Environment>>;
 pub type Env = EnvRef;
@@ -7622,20 +7633,121 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
         out.push('"');
     }
 
+    /// space 引数からインデント単位を決める。
+    /// 数値は 0..=10 に丸め、文字列は先頭 10 文字 (char 単位) を使う。
+    fn json_space_indent(&self, space: &Value) -> String {
+        match space {
+            Value::Number(n) => {
+                let count = if !n.is_finite() || *n <= 0.0 {
+                    0
+                } else if *n >= 10.0 {
+                    10
+                } else {
+                    n.floor() as usize
+                };
+                " ".repeat(count)
+            }
+            Value::Str(_) | Value::StrHost(_) => {
+                self.to_js_string(space).unwrap_or_default().chars().take(10).collect()
+            }
+            _ => String::new(),
+        }
+    }
+
+    /// replacer / space 引数を実行コンテキストへ正規化する。
+    fn json_stringify_ctx(&mut self, replacer: &Value, space: &Value) -> JsonStringifyCtx {
+        let mut replacer_fn = None;
+        let mut property_list = None;
+        match replacer {
+            Value::Func(_) | Value::Builtin(_) | Value::Method(..) => {
+                replacer_fn = Some(replacer.clone());
+            }
+            Value::Arr(_) => {
+                let items = self.heap.as_array(replacer).unwrap_or_default();
+                let mut keys: Vec<String> = Vec::new();
+                for item in &items {
+                    let key = match item {
+                        Value::Str(_) | Value::StrHost(_) => {
+                            self.to_js_string(item).unwrap_or_default()
+                        }
+                        Value::Number(n) => crate::gc::number_to_js_string(*n),
+                        // BigInt / オブジェクト / 関数 / Symbol はプロパティリストへ入れない (近似)。
+                        _ => continue,
+                    };
+                    if !keys.contains(&key) {
+                        keys.push(key);
+                    }
+                }
+                property_list = Some(keys);
+            }
+            _ => {}
+        }
+        JsonStringifyCtx { replacer_fn, property_list, indent: self.json_space_indent(space) }
+    }
+
+    /// toJSON と関数 replacer を適用して、実際にシリアライズする値を返す。
+    /// ユーザー関数が例外を投げた場合は self.exception を保持したまま哨兵エラーを返す。
+    fn json_apply_replacer(
+        &mut self,
+        key: &str,
+        holder: &Value,
+        value: Value,
+        ctx: &JsonStringifyCtx,
+    ) -> Result<Value, String> {
+        let key_val = Value::StrHost(key.to_string());
+        let mut value = value;
+        if matches!(value, Value::Obj(_) | Value::Arr(_) | Value::BigInt(_)) {
+            let to_json = self
+                .get_member(&value, &Value::StrHost("toJSON".into()))
+                .unwrap_or(Value::Undefined);
+            if self.exception.is_some() {
+                return Err("__json_callback_exception__".into());
+            }
+            if matches!(to_json, Value::Func(_) | Value::Builtin(_) | Value::Method(..)) {
+                value = self.sync_call_value(to_json, value.clone(), vec![key_val.clone()])?;
+                if self.exception.is_some() {
+                    return Err("__json_callback_exception__".into());
+                }
+            }
+        }
+        if let Some(rf) = &ctx.replacer_fn {
+            value = self.sync_call_value(rf.clone(), holder.clone(), vec![key_val, value])?;
+            if self.exception.is_some() {
+                return Err("__json_callback_exception__".into());
+            }
+        }
+        Ok(value)
+    }
+
+    /// インデントを depth 回書き出す。
+    fn json_write_indent(out: &mut String, unit: &str, depth: usize) {
+        for _ in 0..depth {
+            out.push_str(unit);
+        }
+    }
+
     /// 値を JSON テキストへ変換する。戻り値は「出力したか」(false = undefined/関数等で除外)。
     fn json_stringify_value(
         &mut self,
         v: &Value,
         seen: &mut std::collections::HashSet<(bool, u32)>,
         out: &mut String,
+        ctx: &JsonStringifyCtx,
+        depth: usize,
     ) -> Result<bool, String> {
         match v {
             Value::Undefined | Value::Func(_) | Value::Builtin(_) | Value::Method(..)
             | Value::Symbol(_) | Value::PrivateName(_) => Ok(false),
             Value::BigInt(_) => Err("Do not know how to serialize a BigInt".into()),
             Value::Proxy(_) => Err("Proxy values cannot be serialized directly".into()),
-            Value::Null => { out.push_str("null"); Ok(true) }
-            Value::Bool(b) => { out.push_str(if *b { "true" } else { "false" }); Ok(true) }
+            Value::Null => {
+                out.push_str("null");
+                Ok(true)
+            }
+            Value::Bool(b) => {
+                out.push_str(if *b { "true" } else { "false" });
+                Ok(true)
+            }
             Value::Number(n) => {
                 if n.is_finite() {
                     out.push_str(&crate::gc::number_to_js_string(*n));
@@ -7655,16 +7767,36 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     return Err("Converting circular structure to JSON".into());
                 }
                 let items = self.heap.as_array(v).unwrap_or_default();
-                out.push('[');
-                let mut first = true;
-                for item in &items {
-                    if !first { out.push(','); }
-                    first = false;
-                    if !self.json_stringify_value(item, seen, out)? {
-                        out.push_str("null"); // 配列要素の undefined は null
+                let mut parts: Vec<String> = Vec::new();
+                // 配列 replacer は Object のプロパティリストとしてのみ働き、配列要素は絞らない。
+                for (index, item) in items.iter().enumerate() {
+                    let value = self.json_apply_replacer(&index.to_string(), v, item.clone(), ctx)?;
+                    let mut tmp = String::new();
+                    if !self.json_stringify_value(&value, seen, &mut tmp, ctx, depth + 1)? {
+                        tmp.push_str("null"); // 配列要素の undefined は null
                     }
+                    parts.push(tmp);
                 }
-                out.push(']');
+                if parts.is_empty() {
+                    out.push_str("[]");
+                } else if ctx.indent.is_empty() {
+                    out.push('[');
+                    out.push_str(&parts.join(","));
+                    out.push(']');
+                } else {
+                    out.push('[');
+                    out.push('\n');
+                    for (n, part) in parts.iter().enumerate() {
+                        Self::json_write_indent(out, &ctx.indent, depth + 1);
+                        out.push_str(part);
+                        if n + 1 < parts.len() {
+                            out.push(',');
+                        }
+                        out.push('\n');
+                    }
+                    Self::json_write_indent(out, &ctx.indent, depth);
+                    out.push(']');
+                }
                 seen.remove(&key);
                 Ok(true)
             }
@@ -7673,34 +7805,64 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 if !seen.insert(key) {
                     return Err("Converting circular structure to JSON".into());
                 }
-                let raw: Vec<String> = self.heap.get_obj(v).map(|m| m.keys().cloned().collect()).unwrap_or_default();
+                let raw: Vec<String> = self
+                    .heap
+                    .get_obj(v)
+                    .map(|m| m.keys().cloned().collect())
+                    .unwrap_or_default();
                 let order = self.heap.cell_order(*i).cloned().unwrap_or_default();
-                let names = Self::ordered_string_keys(&raw, &order);
-                out.push('{');
-                let mut first = true;
+                let names: Vec<String> = match &ctx.property_list {
+                    Some(list) => list
+                        .iter()
+                        .filter(|k| !k.starts_with("__") && raw.contains(k))
+                        .cloned()
+                        .collect(),
+                    None => Self::ordered_string_keys(&raw, &order),
+                };
+                let mut parts: Vec<(String, String)> = Vec::new();
                 for name in names {
-                    let val = if let Some(acc) = self.heap.get_accessors(v).and_then(|m| m.get(&name).cloned()) {
-                        match acc.get {
-                            Some(g) => self.sync_call_value(g, v.clone(), Vec::new())?,
-                            None => continue,
-                        }
-                    } else {
-                        match self.heap.get_obj(v).and_then(|m| m.get(&name).cloned()) {
-                            Some(x) => x,
-                            None => continue,
-                        }
-                    };
+                    let val = self
+                        .get_member(v, &Value::StrHost(name.clone()))
+                        .unwrap_or(Value::Undefined);
+                    if self.exception.is_some() {
+                        return Err("__json_callback_exception__".into());
+                    }
+                    let value = self.json_apply_replacer(&name, v, val, ctx)?;
                     let mut tmp = String::new();
-                    if !self.json_stringify_value(&val, seen, &mut tmp)? {
+                    if !self.json_stringify_value(&value, seen, &mut tmp, ctx, depth + 1)? {
                         continue;
                     }
-                    if !first { out.push(','); }
-                    first = false;
-                    Self::json_quote(&name, out);
-                    out.push(':');
-                    out.push_str(&tmp);
+                    parts.push((name, tmp));
                 }
-                out.push('}');
+                if parts.is_empty() {
+                    out.push_str("{}");
+                } else if ctx.indent.is_empty() {
+                    out.push('{');
+                    for (n, (name, val)) in parts.iter().enumerate() {
+                        if n > 0 {
+                            out.push(',');
+                        }
+                        Self::json_quote(name, out);
+                        out.push(':');
+                        out.push_str(val);
+                    }
+                    out.push('}');
+                } else {
+                    out.push('{');
+                    out.push('\n');
+                    for (n, (name, val)) in parts.iter().enumerate() {
+                        Self::json_write_indent(out, &ctx.indent, depth + 1);
+                        Self::json_quote(name, out);
+                        out.push_str(": ");
+                        out.push_str(val);
+                        if n + 1 < parts.len() {
+                            out.push(',');
+                        }
+                        out.push('\n');
+                    }
+                    Self::json_write_indent(out, &ctx.indent, depth);
+                    out.push('}');
+                }
                 seen.remove(&key);
                 Ok(true)
             }
@@ -7725,13 +7887,31 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::JsonStringify => {
                 let value = args.first().cloned().unwrap_or(Value::Undefined);
+                let replacer = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let space = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let ctx = self.json_stringify_ctx(&replacer, &space);
+                // ルートは `{"": value}` を holder とする (SerializeJSONProperty の呼出形式)。
+                let mut holder_fields = BTreeMap::new();
+                holder_fields.insert(String::new(), value.clone());
+                let holder = self.heap.alloc_obj(holder_fields);
                 let mut out = String::new();
                 let mut seen = std::collections::HashSet::new();
-                match self.json_stringify_value(&value, &mut seen, &mut out) {
+                let value = match self.json_apply_replacer("", &holder, value, &ctx) {
+                    Ok(v) => v,
+                    Err(msg) => {
+                        if self.exception.is_none() {
+                            self.throw_error("TypeError", &msg)?;
+                        }
+                        return Ok(None);
+                    }
+                };
+                match self.json_stringify_value(&value, &mut seen, &mut out, &ctx, 0) {
                     Ok(true) => Ok(Some(Value::StrHost(out))),
                     Ok(false) => Ok(Some(Value::Undefined)),
                     Err(msg) => {
-                        self.throw_error("TypeError", &msg)?;
+                        if self.exception.is_none() {
+                            self.throw_error("TypeError", &msg)?;
+                        }
                         Ok(None)
                     }
                 }
@@ -11646,6 +11826,101 @@ mod tests {
         vm.run_source("var o = {}; o.self = o; try { JSON.stringify(o); } catch (e) { console.log(e.name); }")
             .unwrap();
         assert_eq!(vm.host.lines, vec!["TypeError"]);
+    }
+
+    #[test]
+    fn json_stringify_replacer_function() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify({a:1,b:2}, function(k,v){ if(k==='') return v; return typeof v==='number' ? v*2 : v; }));
+            console.log(JSON.stringify({a:1,b:2}, function(k,v){ if(k==='') return v; return k==='b' ? undefined : v; }));
+            console.log(JSON.stringify(5, function(k,v){ return k==='' ? v*3 : v; }));
+            console.log(JSON.stringify({a:1}, function(k,v){ if(k==='') return v; return k==='a' && this[k]===v ? 'ok':'bad'; }));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![r#"{"a":2,"b":4}"#, r#"{"a":1}"#, "15", r#"{"a":"ok"}"#]
+        );
+    }
+
+    #[test]
+    fn json_stringify_replacer_array() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify({a:1,b:2,c:3}, ['a','c']));
+            console.log(JSON.stringify({a:1,b:2,c:3}, ['b','a']));
+            console.log(JSON.stringify({a:{b:1,c:2}}, ['a','b'], 1));
+            console.log(JSON.stringify([1,2,3], ['1']));
+            console.log(JSON.stringify({a:1}, ['b']));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                r#"{"a":1,"c":3}"#,
+                r#"{"b":2,"a":1}"#,
+                "{\n \"a\": {\n  \"b\": 1\n }\n}",
+                "[1,2,3]",
+                "{}",
+            ]
+        );
+    }
+
+    #[test]
+    fn json_stringify_space_indentation() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify({a:1,b:[2,3]}, null, 2));
+            console.log(JSON.stringify({a:1}, null, '--'));
+            console.log(JSON.stringify([1], null, 12));
+            console.log(JSON.stringify({a:[],b:{}}, null, 2));
+            console.log(JSON.stringify({a:1}, null, -3));
+            console.log(JSON.stringify({a:1}, null, 3.9));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "{\n  \"a\": 1,\n  \"b\": [\n    2,\n    3\n  ]\n}",
+                "{\n--\"a\": 1\n}",
+                "[\n          1\n]",
+                "{\n  \"a\": [],\n  \"b\": {}\n}",
+                r#"{"a":1}"#,
+                "{\n   \"a\": 1\n}",
+            ]
+        );
+    }
+
+    #[test]
+    fn json_stringify_to_json() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            r#"
+            console.log(JSON.stringify({a:{toJSON:function(){return 42;}}}));
+            console.log(JSON.stringify({a:{toJSON:function(k){return k;}}}));
+            console.log(JSON.stringify([{toJSON:function(){return 9;}}]));
+            console.log(JSON.stringify({toJSON:function(){return undefined;}}));
+            console.log(JSON.stringify({a:{b:1,c:2}}, function(k,v){ if(k==='') return v; return typeof v==='number' ? v+10 : v; }, 1));
+            "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                r#"{"a":42}"#,
+                r#"{"a":"a"}"#,
+                "[9]",
+                "undefined",
+                "{\n \"a\": {\n  \"b\": 11,\n  \"c\": 12\n }\n}",
+            ]
+        );
     }
 
     #[test]

@@ -702,3 +702,11 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/50/00 | kumori | git worktree add -b json-replacer D:/Workspace/worktree/json-replacer fix/function-hoisting | ok (post-checkout hook fork warnings only) |
+| 2026/11/29/(utc+9)/17/50/30 | kumori | git status --short --branch (new worktree clean at 18ce317d) | ok |
+| 2026/11/29/(utc+9)/17/51/00 | kumori | inspect vm.rs JSON impl / gc.rs Value / Node v24.19.0 reference outputs | ok |
+| 2026/11/29/(utc+9)/17/52/00 | kumori | cargo test baseline (408 passed, EXIT=0) | ok |
+| 2026/11/29/(utc+9)/17/53/00 | kumori | edit vm.rs: add JsonStringifyCtx + replacer/space/toJSON helpers, replace serializer + dispatch; add 4 focused tests | ok |
+| 2026/11/29/(utc+9)/17/53/35 | kumori | cargo test full = 303 unit + 9/3/1/5/33/18/30/10 integration (412 passed, EXIT=0) | ok |
+| 2026/11/29/(utc+9)/17/54/00 | kumori | write agents/docs/json-stringify-limits.md + agents list/cmdlog/agents-log/CHANGELOG bookkeeping | ok |
+| 2026/11/29/(utc+9)/17/56/00 | kumori | git commit e9c37fd1 (8 files, +377/-34; post-commit hook fork warning only, commit OK) | ok |
