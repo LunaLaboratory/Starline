@@ -3210,3 +3210,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-02 で object-remaining-conformance (a804411c) の2-parent merge-preview が完了 (7984edba)。code は自動マージ、4 log conflict は両側保持。
 - targeted は object_es2022 19、object_reflect 20、descriptor_validation 13、descriptor_flags 11、object_create 17、builtin_prototype 10、proxy 7 の計97件 green。full suite は成功 target のみ898、失敗 target 内の成功を含め930 passed / 12 failed。canonical 910/13 から+20/-1で、新規19件と object_reflect 既存1失敗の解消。統合候補。
+
+## 2026/11/30/(utc+9)/06/04/46 [amane](agents/list/amane.md) crash30-07 class-private merge-preview 完了
+
+- crash30-07 で class-private-elements (e993ff0c) の2-parent merge-preview が完了 (36024e41)。code/test/doc は自動マージ、3 append-only log conflict は union 解消。宣言順 field 初期化と nested class private name holder の DeclareVar を確認。
+- class_private_elements 25/25、function_class_conformance 15/15、generator_async_conformance 8/8。full suite は935 passed / 13 failedで、失敗13件は canonical baseline と完全一致。pass 差25は新規 tests。統合候補。
