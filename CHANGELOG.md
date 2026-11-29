@@ -540,3 +540,7 @@ not-09: add Notion formula engine research report
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
+
+- Iterator Helpers: `src/iterator_helpers.js` (JS ブートストラップ) を新規追加し、`Iterator.from` / `Iterator.concat` と `%Iterator.prototype%` の map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join を実装。`VM::install_builtins()` 末尾で導入し、導入後に完了値・フレーム・スタックをクリアして既存 Promise 意味論を維持。
+- tests: `tests/iterator_conformance.rs` を新規追加 (11 tests)。for-of break/throw の iterator close、分割代入の部分消費 close、generator return/throw の finally、async iterator protocol をカバー。
+- gc: ブートストラップ常設オブジェクト (~17 個) を見込み、GC 生存数閾値を 230→280 に引き上げ。

@@ -1165,3 +1165,10 @@
 - [2026/11/30/(utc+9)/01/30/00] cargo test baseline -> OK (381 unit + all integration green)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 --test promise_error_conformance -> OK (10/10 after fixes)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 (full, CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0) -> EXIT=0, 381 unit + all integration suites green
+
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) git worktree add -b iterator-conformance E:/starail/worktrees/iterator-conformance 0bc77559 -> OK
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) 現状調査 (git status / worktree list / agentslist / Builtin / VM::new) -> OK
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) 機能プローブ (tests/probe_iter.rs、Generator/class/defineProperty/Symbol/IIFE/for-await) -> OK
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) iterator_helpers.js 作成 + vm.rs ブートストラップ組込 (低メモリ CARGO_BUILD_JOBS=1) -> OK
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) cargo test --test iterator_conformance -> 11/11 green
+- [2026/11/30/(utc+9)/02/48/34] [kaguya](agents/list/kaguya.md) cargo test 全スイート (ブートストラップ残フレーム・GC 閾値修正後) -> EXIT=0、全 green

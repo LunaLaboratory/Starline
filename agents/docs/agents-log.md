@@ -11321,3 +11321,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+
+## 2026/11/30/(utc+9)/02/48/34 [kaguya](agents/list/kaguya.md)
+
+- Iterator Conformance 着手・実装・検証完了。worktree `E:/starail/worktrees/iterator-conformance` / branch `iterator-conformance` / 起点 `0bc77559`。
+- 実装: `src/iterator_helpers.js` に Iterator グローバル (`from` / `concat`) と helpers (map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join) を JS ブートストラップで追加。`VM::install_builtins()` 末尾で実行し、実行後に完了値/フレームをリセットして Promise マイクロタスクへの干渉を防止。
+- 検証: `tests/iterator_conformance.rs` 11 tests 追加 (global/helpers、iterator closing、generator return/throw、分割代入、async iterator)。`cargo test` 全スイート green。GC 常設オブジェクト閾値を 230→280 に調整。
