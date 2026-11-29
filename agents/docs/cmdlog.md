@@ -1468,3 +1468,4 @@
 - [2026/11/30/(utc+9)/05/32/27] [crash30-16](agents/list/crash30-16.md) wsl slot cargo test -j 1 --test string_utf16_residual -- --nocapture -> queued (build slot contention; first build had warmed cache)
 - [2026/11/30/(utc+9)/05/59/48] [crash30-16](agents/list/crash30-16.md) first focused run: 6/8 pass; fixed Object.getOwnPropertyDescriptor Builtin/Method routing + test constant 0xDAAA=55978; re-run queued
 - [2026/11/30/(utc+9)/06/17/29] [crash30-16](agents/list/crash30-16.md) wsl slot full cargo test -j 1 --no-fail-fast -> 5 targets failed, exactly baseline 13 failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1); focused 8/8 green, no new regressions
+- [2026/11/30/(utc+9)/06/18/04] [crash30-16](agents/list/crash30-16.md) git commit 9a3f97f6 on crash30/16-string-utf16 (10 files, no push) -> OK

@@ -2958,3 +2958,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/59/57 [crash30-16](agents/list/crash30-16.md) string-utf16 residual: implementation done, verification in progress
 
 - [crash30-16](agents/list/crash30-16.md)(v1): codePointAt/charAt/charCodeAt receiver ToString + ToIntegerOrInfinity coercion (Symbol/BigInt TypeError, arrays/objects ToPrimitive), lone-surrogate paths preserved; Builtin::arity() + name/length own descriptors for Value::Builtin/Value::Method (incl. bound methods); Object.getOwnPropertyDescriptor now routes Builtin/Method through builtin_own_data. New tests/string_utf16_residual.rs (8 tests). First run 6/8 (test constant 0xDAAA miscalc + descriptor routing bug, both fixed). Re-running under cargo slot. ES2024 isWellFormed/toWellFormed untouched. No push.
+
+## 2026/11/30/(utc+9)/06/18/04 [crash30-16](agents/list/crash30-16.md) completion
+
+- [crash30-16](agents/list/crash30-16.md)(v1): committed 9a3f97f6 on branch crash30/16-string-utf16. Focused tests 8/8 green; full cargo suite has only the 13 baseline failures across 5 targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1). No new regressions. No push; other worktrees untouched.
