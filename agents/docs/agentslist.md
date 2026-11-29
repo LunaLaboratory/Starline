@@ -197,7 +197,8 @@ untime)。以降この名で記録する。
 - [tsuyu](agents/list/tsuyu.md): Bang! runtime WeakMap / WeakSet 実装担当 (subagent)。worktree `weak-collections` / branch `weak-collections` (起点 fix/function-hoisting @ 18ce317d)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
-- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 
+ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
@@ -355,3 +356,15 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/54/36 [crash30-02](v1) 新規
 
 - [crash30-02](v1): task 02 object-remaining。object-remaining-conformance の merge-preview / 競合解消 / object・descriptor テスト担当。以降この名で記録する。
+
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md)(v1) 新規
+
+- [shinonome](agents/list/shinonome.md)(v1): Starail runtime Object ES2022 残セマンティクス (getOwnPropertyDescriptors / fromEntries / Object コンストラクタ強制 / プロトタイプ・ディスクリプタ edge / Proxy ownKeys 不変条件) 担当 (subagent)。worktree `E:/starail/worktrees/object-remaining-conformance`、branch `object-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/51/31 [shinonome](agents/list/shinonome.md)(v1) → [tsukihana](agents/list/tsukihana.md)(v1) 訂正
+
+- 既存の [shinonome](agents/list/shinonome.md)(v1) (OSS3 Supervisor) と重複していたため、
+  Object ES2022 担当セッションは [tsukihana](agents/list/tsukihana.md)(v1) に改名。
+  上書きした `agents/list/shinonome.md` / `.agents/memory/shinonome.md` は HEAD に復旧済み。
+  以降この名で記録する。

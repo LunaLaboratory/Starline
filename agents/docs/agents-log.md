@@ -1468,7 +1468,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   2. 配列リテラルの spread [...x] と穴 [, , 1] (NewArray(0) + ArrayAppend/ArraySpread)。
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
-  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と
@@ -1477,7 +1478,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. JS 意味論エラー (非関数呼出・非コンストラクタ new・nullish のプロパティ参照) を
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
-     .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -2424,7 +2427,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 **SE-EARLY 着手 (branch modules-early-errors)**
 
-- 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を 
+ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
 
 ## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
@@ -2954,3 +2958,33 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス担当として起動
+
+- subagent として起動。worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.create` / per-instance prototype は統合済み (d70bd66b, 67c851aa)。重複せず拡張する方針。
+- Proxy ownKeys/descriptor invariants は他エージェント (yozora/akane/suzu) の担当と重複しないよう、Object 側の呼び出し・不変条件整合に注力する。
+
+## 2026/11/30/(utc+9)/03/50/37 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス実装・検証完了
+
+- worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.getOwnPropertyDescriptors` / `Object.fromEntries` / ObjectCtor 型強制 /
+  descriptor・prototype edge / Proxy ownKeys・descriptor 不変条件を実装。
+- `Object.groupBy` は ES2024、`Array.prototype.toSorted` は ES2023 のため ES2022 対象外でスキップ。
+- 新規テスト 19 件すべて green。全テストはベースライン (a3720572) と同一の失敗のみで新規回帰なし。
+- ベースラインで失敗していた `object_reflect_conformance::proxy_own_keys_trap_drives_keys_values_entries_and_forin` は解消。
+- ES2022 と不一致だった既存テスト期待値 3 箇所を仕様どおりに修正。
+- 詳細: `dev/bang-runtime/docs/object-es2022-conformance.md`。次は commit。
+
+## 2026/11/30/(utc+9)/03/51/31 [tsukihana](agents/list/tsukihana.md) MISSTEP 報告: エージェント名重複
+
+- 事実: 起動時に `agents/docs/agentslist.md` のみを確認して `shinonome` を名乗ったが、
+  既存の `agents/list/shinonome.md` (2026-10-10 の OSS3 Supervisor) が存在した。
+  自己紹介ファイルと専用記憶 `.agents/memory/shinonome.md` を上書きした。
+- 影響: 既存 Supervisor の自己紹介・専用記憶 (HEAD の内容) が一時的に失われた。
+  コード・テストへの影響なし。
+- 対処: 両ファイルを `git checkout --` で HEAD から復旧。新名 `tsukihana` を採番し、
+  以降のログ表記を `tsukihana` に統一。agentslist に `[shinonome](v1) → [tsukihana](v1)` を追記。
+- 再発防止: 名前の確認は agentslist.md だけでなく `agents/list/*.md` と
+  `.agents/memory/*.md` の存在も確認する。
