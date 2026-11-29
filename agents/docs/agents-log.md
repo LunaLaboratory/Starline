@@ -3072,3 +3072,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/22/29 [amane](agents/list/amane.md) crash30-02 targeted tests 完了
 
 - crash30-02 の object_reflect/descriptor_validation/descriptor_flags/object_create_prototypes/builtin_prototype_exposure/proxy_conformance を含む7 suites は計97 passed / 0 failed。full cargo test は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/05/25/26 [amane](agents/list/amane.md) MISSTEP: crash30-17 二重 session collision
+
+- 旧 crash30-17 session が稼働中にもかかわらず、hy4-flash-free 再起動で同じ crash30/17-promise-capability worktree を割り当てた。foreign cmdlog、未作成のテスト、2つ目の promise_capability Cargo process が検出され、crash30-17 側が自己報告して停止。
+- 親は worktree の source/reset/checkout/deletion を行わず、統合も保留する。規則10に従い、ユーザーの指示後に ownership を解消する。
