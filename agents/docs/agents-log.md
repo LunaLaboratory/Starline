@@ -2169,3 +2169,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+## 2026/11/29/(utc+9)/18/11/25 [kumiko](agents/list/kumiko.md)
+
+- typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
+- 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
+- 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。

@@ -702,3 +702,12 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/52/17 | kumiko | git worktree add -b typed-arrays D:/Workspace/worktree/typed-arrays fix/function-hoisting (post-checkout hook fork error; worktree OK) | ok |
+| 2026/11/29/(utc+9)/17/53/00 | kumiko | baseline cargo test: 299 unit + integration all green, EXIT=0, 45 warnings | ok |
+| 2026/11/29/(utc+9)/17/55/00 | kumiko | agent setup: agents/list/kumiko.md + agentslist append + tools memory kumiko | ok |
+| 2026/11/29/(utc+9)/18/02/00 | kumiko | implement ArrayBuffer/DataView/8 TypedArrays in gc.rs + vm.rs (side tables, ctors, property hooks, methods, GC roots/cleanup) | ok |
+| 2026/11/29/(utc+9)/18/05/00 | kumiko | CARGO_TARGET_DIR=C:/.../typed-arrays-target cargo test --test typed_arrays: 7 passed after fixing numeric-length element read bug | ok |
+| 2026/11/29/(utc+9)/18/08/00 | kumiko | cargo test full: 299+9+3+1+5+33+18+30+10+7 = 415 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
+| 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |

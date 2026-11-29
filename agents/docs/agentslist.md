@@ -174,3 +174,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/05/15/28 [nagisa](v1) 新規
 
 - [nagisa](v1): Bang!/Starail runtime ES module conformance 担当 (subagent)。worktree `D:/Workspace/worktree/modules-gaps`、ブランチ `modules-gaps`。kagura(v1) の `modules` (915e6da4) を起点に live bindings / namespace / dynamic import / export edge cases / evaluation errors を改善。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
+
+- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。

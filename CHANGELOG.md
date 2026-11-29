@@ -296,3 +296,10 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+## 2026/11/29/(utc+9)/18/11/25 [kumiko](agents/list/kumiko.md) - TypedArray foundation (typed-arrays)
+- worktree 	yped-arrays / branch 	yped-arrays を ix/function-hoisting @ 18ce317d から作成。
+- ArrayBuffer (byteLength / slice / isView), DataView (8型 get/set + littleEndian), 8 種の数値 TypedArray (Uint8/Int32/Float64 含む) を実装。
+- length / 添字 read-write / get / set / fill / subarray / at / for-of / spread をサポート。型変換は mod 2^N、DataView は BE 既定、TypedArray は LE 固定。
+- side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
+- 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
+- 正確な制限は gents/docs/typed-array-limits.md に記載。

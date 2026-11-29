@@ -232,6 +232,21 @@ pub enum Builtin {
     StrPadEnd,
     StrRepeat,
     StrTrimStart,
+    // ---- Typed Arrays / ArrayBuffer / DataView ----
+    /// `new ArrayBuffer(length)` / `ArrayBuffer(length)`。
+    ArrayBufferCtor,
+    /// `ArrayBuffer.isView(arg)`。
+    ArrayBufferIsView,
+    /// `ArrayBuffer.prototype.slice(start, end)` (receiver = buffer)。
+    ArrayBufferSlice,
+    /// `new DataView(buffer, byteOffset, byteLength)`。
+    DataViewCtor,
+    /// DataView の accessor。receiver = view、u8 = メソッド種別コード。
+    DataViewMethod(u8),
+    /// TypedArray のメソッド。receiver = view、u8 = メソッド種別コード。
+    TypedArrayMethod(u8),
+    /// TypedArray コンストラクタ。u8 = 要素種別コード (TaKind::from_code)。
+    TypedArrayCtor(u8),
 }
 
 impl Builtin {
@@ -320,6 +335,13 @@ impl Builtin {
             | Builtin::StrPadEnd
             | Builtin::StrRepeat
             | Builtin::StrTrimStart => "string",
+            Builtin::ArrayBufferCtor
+            | Builtin::ArrayBufferIsView
+            | Builtin::ArrayBufferSlice
+            | Builtin::DataViewCtor
+            | Builtin::DataViewMethod(_)
+            | Builtin::TypedArrayMethod(_)
+            | Builtin::TypedArrayCtor(_) => "typedarray",
             _ => "math",
         }
     }
@@ -436,6 +458,12 @@ impl Builtin {
             Builtin::SymbolValueOf => "valueOf",
             Builtin::SymbolGetDescription => "get description",
             Builtin::ModuleNamespaceGet => "get",
+            Builtin::ArrayBufferCtor => "ArrayBuffer",
+            Builtin::ArrayBufferIsView => "isView",
+            Builtin::ArrayBufferSlice => "slice",
+            Builtin::DataViewCtor => "DataView",
+            Builtin::DataViewMethod(_) | Builtin::TypedArrayMethod(_) => "method",
+            Builtin::TypedArrayCtor(_) => "TypedArray",
             // Promise 系は Rust 側で完結するため Host の operation 名は使わない。
             _ => "Promise",
             Builtin::JsonParse => "parse",
