@@ -11456,3 +11456,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - async-await-remaining (起点 a3720572) で 5 領域の実装完了: thenable 同化 (await)、executor 例外/非 callable、ネスト await 回帰確認、async 関数の非 constructible 化、Promise サブクラス species / this 対応。
 - 新規テスト 20 件 green。全スイートの既知失敗 12 件は pristine a3720572 でも同一 (回帰なし)。次は文字化け検査・commit・CHANGELOG 記録。
+
+## 2026/11/30/(utc)/03/52/00 [kagetsu](agents/list/kagetsu.md) 完了報告
+
+- commit `01c76b85` (branch async-await-remaining、起点 a3720572)。push なし。
+- 成果: thenable assimilation / executor 例外 / ネスト await / async 非 constructible / Promise species + this 対応。tests/async_await_remaining.rs 20 件 green。
+- 全スイート既知失敗 12 件は pristine a3720572 と同一 (回帰なし)。coordinator (amane) が統合する際は generator-async-conformance との重複に注意。
