@@ -4058,7 +4058,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         }
     }
 
-    /// globalThis から文字列キーの own field/accessor を取り除く (束縛を唯一の実体にするため)。
+    /// globalThis から文字列キーの own field/accessor を取り除く (delete 時に束縛と揃えるため)。
     fn remove_global_string_key(&mut self, obj: &Value, name: &str) {
         if let Value::Obj(i) = obj {
             if let Some(cell) = self.heap.cell_mut_obj(*i) {
