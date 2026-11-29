@@ -1307,3 +1307,7 @@
 ## 2026/11/30/(utc+9)/02/52/00 [kotone](agents/list/kotone.md)
 
 - [2026/11/30/(utc+9)/02/52/00] add dev/bang-runtime/docs/parser-surrogates.md handoff note -> OK
+- [2026/11/30/(utc+9)/02:31:00] [nayuta] git worktree add -b gc-stress-fuzz E:/starail/worktrees/gc-stress-fuzz 2cdf30ab -> OK
+- [2026/11/30/(utc+9)/02:32:00] [nayuta] gents/list/nayuta.md self-intro + agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/02:33:00] [nayuta] 	ools memory nayuta write ... -> OK
+- [2026/11/30/(utc+9)/02:34:00] [nayuta] gc.rs / vm.rs GC root & side-table inspection -> OK (symbol-field marking & multiple stale idx tables identified)

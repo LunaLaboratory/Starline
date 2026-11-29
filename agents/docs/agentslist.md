@@ -318,3 +318,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/18/19 [kotone](agents/list/kotone.md) new
 
 - [kotone](agents/list/kotone.md)(v1): Starail runtime oxc parser-side UTF-16 code-unit preservation (str1a) subagent. worktree `E:/starail/worktrees/str1a-parser-surrogates`, branch `str1a-parser-surrogates`, base `fix/function-hoisting` @ `0bc77559`. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/02:30:00 [nayuta](agents/list/nayuta.md) 新規
+
+- [nayuta](agents/list/nayuta.md)(v1): Starail runtime GC stress/fuzz 担当(subagent)。worktree E:/starail/worktrees/gc-stress-fuzz、branch gc-stress-fuzz、起点 2cdf30ab。低メモリ設定でルート漏れ / side table stale idx 修正・決定論的回帰テスト。以降この名で記録する。
