@@ -10997,3 +10997,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 配置: Builtin::RegExpCompile (gc.rs) + RegExp.prototype 登録 + メソッド呼出の receiver 束縛 + call_method ハンドラ (vm.rs)。
 - tests/regexp_compile.rs を新規追加 (6 test)。cargo test 485 passed / 0 failed、EXIT=0。
 - このターンで commit 済み。次セッションは git log と本ログから復帰すること。
+## 2026/11/29/(utc)/09/40/57 [momiji](agents/list/momiji.md)
+
+- 着手: 親セッションから `typedarray-methods` ブランチでの TypedArray メソッド実装を依頼。作業領域は新規 worktree を作成し、既存の未commit変更には触れていない。
+- 実装完了: 指定の 12 メソッド + iterators。`cargo test` 全緑 (484 passed / 0 failed)。
+- 次: commit して親セッションへ結果を返す。

@@ -144,6 +144,18 @@ const TA_SET: u8 = 1;
 const TA_FILL: u8 = 2;
 const TA_SUBARRAY: u8 = 3;
 const TA_AT: u8 = 4;
+const TA_MAP: u8 = 5;
+const TA_FILTER: u8 = 6;
+const TA_REDUCE: u8 = 7;
+const TA_FOR_EACH: u8 = 8;
+const TA_SORT: u8 = 9;
+const TA_REVERSE: u8 = 10;
+const TA_COPY_WITHIN: u8 = 11;
+const TA_INCLUDES: u8 = 12;
+const TA_INDEX_OF: u8 = 13;
+const TA_FIND: u8 = 14;
+const TA_SLICE: u8 = 15;
+const TA_JOIN: u8 = 16;
 
 // `Builtin::DataViewMethod(u8)` のメソッドコード。
 const DV_GET_INT8: u8 = 0;
@@ -5242,10 +5254,19 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     return Ok(Value::Undefined);
                 }
             }
-            // 配列の Symbol.iterator は values() と同じ反復子を返す。
+            // 配列 / TypedArray の Symbol.iterator は values() と同じ反復子を返す。
             if sym_id == 2 {
                 if let Value::Arr(_) = obj {
                     return Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone())));
+                }
+                if let Some(vi) = self.view_idx_of(obj) {
+                    if self
+                        .typed_views
+                        .get(&vi)
+                        .is_some_and(|m| matches!(m.kind, ViewKind::Typed(_)))
+                    {
+                        return Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone())));
+                    }
                 }
             }
             if let Some(proto) = self.heap.get_obj(obj).and_then(|m| m.get("__proto__").cloned()) {
@@ -5370,12 +5391,33 @@ let name = match key {
                         if let Some(idx) = canonical_index(&name) {
                             return self.ta_read_element(&meta, k, idx);
                         }
+                        // 反復子は Array と同じ組込みを再利用する (要素の読み方だけ両側で対応)。
+                        if matches!(name.as_str(), "keys" | "values" | "entries" | "Symbol(Symbol.iterator)") {
+                            let it = match name.as_str() {
+                                "keys" => Builtin::ArrIterKeys,
+                                "entries" => Builtin::ArrIterEntries,
+                                _ => Builtin::ArrIterValues,
+                            };
+                            return Ok(Value::Method(it, Box::new(obj.clone())));
+                        }
                         let code = match name.as_str() {
                             "get" => Some(TA_GET),
                             "set" => Some(TA_SET),
                             "fill" => Some(TA_FILL),
                             "subarray" => Some(TA_SUBARRAY),
                             "at" => Some(TA_AT),
+                            "map" => Some(TA_MAP),
+                            "filter" => Some(TA_FILTER),
+                            "reduce" => Some(TA_REDUCE),
+                            "forEach" => Some(TA_FOR_EACH),
+                            "sort" => Some(TA_SORT),
+                            "reverse" => Some(TA_REVERSE),
+                            "copyWithin" => Some(TA_COPY_WITHIN),
+                            "includes" => Some(TA_INCLUDES),
+                            "indexOf" => Some(TA_INDEX_OF),
+                            "find" => Some(TA_FIND),
+                            "slice" => Some(TA_SLICE),
+                            "join" => Some(TA_JOIN),
                             _ => None,
                         };
                         if let Some(code) = code {
@@ -11470,6 +11512,12 @@ Builtin::ObjectValues => {
                 fields.insert("__iter_kind".to_string(), Value::Number(kind));
                 fields.insert("__iter_index".to_string(), Value::Number(0.0));
                 fields.insert("__iter_target".to_string(), recv.clone());
+                // TypedArray は生成時の length を固定し、要素はその都度ビューから読む。
+                if let Some(vi) = self.view_idx_of(&recv) {
+                    if let Some(meta) = self.typed_views.get(&vi) {
+                        fields.insert("__iter_len".to_string(), Value::Number(meta.length as f64));
+                    }
+                }
                 let iter = self.heap.alloc_obj(fields);
                 self.define_own_data_prop(
                     &iter,
@@ -11501,14 +11549,23 @@ Builtin::ObjectValues => {
                     _ => 0,
                 };
                 let target = self.get_member(&recv, &Value::StrHost("__iter_target".into()))?;
-                let items = self.heap.as_array(&target).unwrap_or_default();
-                if idx >= items.len() {
+                let cap = match self.get_member(&recv, &Value::StrHost("__iter_len".into())) {
+                    Ok(Value::Number(n)) => Some(n as usize),
+                    _ => None,
+                };
+                let items = self.heap.as_array(&target);
+                let len = cap.unwrap_or_else(|| items.as_ref().map(|a| a.len()).unwrap_or(0));
+                if idx >= len {
                     return self.gen_result_obj(Value::Undefined, true);
                 }
+                let element = match &items {
+                    Some(a) => a[idx].clone(),
+                    None => self.view_element(&target, idx),
+                };
                 let value = match kind {
-                    0 => items[idx].clone(),
+                    0 => element,
                     1 => Value::Number(idx as f64),
-                    _ => self.heap.alloc_arr(vec![Value::Number(idx as f64), items[idx].clone()]),
+                    _ => self.heap.alloc_arr(vec![Value::Number(idx as f64), element]),
                 };
                 self.define_own_data_prop(
                     &recv,
@@ -14032,6 +14089,93 @@ impl<H: Host> Vm<H> {
         Ok(())
     }
 
+    /// ビューの要素を f64 列として取り出す (数値メソッド用スナップショット)。
+    fn ta_elements(&self, meta: &ViewMeta, kind: TaKind) -> Vec<f64> {
+        let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
+            return vec![f64::NAN; meta.length];
+        };
+        let Some(buf) = self.array_buffers.get(&bi) else {
+            return vec![f64::NAN; meta.length];
+        };
+        let size = kind.size();
+        (0..meta.length)
+            .map(|i| {
+                let pos = meta.byte_offset + i * size;
+                if pos + size <= buf.len() {
+                    Self::ta_decode(kind, buf, pos, true)
+                } else {
+                    f64::NAN
+                }
+            })
+            .collect()
+    }
+
+    /// f64 列をビューの要素へ書き込む。
+    fn ta_write_numbers(&mut self, meta: &ViewMeta, kind: TaKind, vals: &[f64]) {
+        let Some(bi) = self.buffer_idx_of(&meta.buffer) else { return };
+        let size = kind.size();
+        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+            for (i, n) in vals.iter().enumerate() {
+                let pos = meta.byte_offset + i * size;
+                if pos + size <= buf.len() {
+                    Self::ta_encode(kind, *n, buf, pos, true);
+                }
+            }
+        }
+    }
+
+    /// 同じ要素種別の新しい TypedArray を作り、値を埋める。
+    fn ta_new_like(&mut self, kind: TaKind, vals: &[f64]) -> Result<Option<Value>, String> {
+        let bytes = vals.len().saturating_mul(kind.size());
+        let Some(buffer) = self.ta_alloc_buffer(bytes)? else { return Ok(None) };
+        let proto = self
+            .builtin_protos
+            .get(kind.ctor_name())
+            .cloned()
+            .unwrap_or(Value::Undefined);
+        let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, vals.len(), proto);
+        let Some(bi) = self.buffer_idx_of(&buffer) else { return Ok(Some(view)) };
+        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+            for (i, n) in vals.iter().enumerate() {
+                Self::ta_encode(kind, *n, buf, i * kind.size(), true);
+            }
+        }
+        Ok(Some(view))
+    }
+
+    /// TypedArray の要素を 1 つ読む (反復子から利用)。
+    fn view_element(&self, v: &Value, i: usize) -> Value {
+        let Some(vi) = self.view_idx_of(v) else { return Value::Undefined };
+        let Some(meta) = self.typed_views.get(&vi).cloned() else { return Value::Undefined };
+        let kind = match meta.kind {
+            ViewKind::Typed(k) => k,
+            ViewKind::DataView => return Value::Undefined,
+        };
+        self.ta_read_element(&meta, kind, i).unwrap_or(Value::Undefined)
+    }
+
+    /// ToIntegerOrInfinity 相当 (NaN -> 0、±∞ / 巨大値は saturate)。
+    fn ta_to_int(n: f64) -> i64 {
+        if n.is_nan() {
+            0
+        } else if n <= i64::MIN as f64 {
+            i64::MIN
+        } else if n >= i64::MAX as f64 {
+            i64::MAX
+        } else {
+            n.trunc() as i64
+        }
+    }
+
+    /// 負の添字を末尾起点として正規化し、[0, len] にクランプする。
+    fn ta_relative_index(n: f64, len: usize) -> usize {
+        let mut i = Self::ta_to_int(n);
+        if i < 0 {
+            i = i.saturating_add(len as i64);
+        }
+        i.clamp(0, len as i64) as usize
+    }
+
     /// 呼出可能な組込み (`ArrayBuffer(...)` 等) の実体。未対応なら None。
     fn typed_array_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         match b {
@@ -14343,6 +14487,221 @@ impl<H: Host> Vm<H> {
                             return Ok(Some(Value::Undefined));
                         }
                         self.ta_read_element(&meta, kind, idx as usize).map(Some)
+                    }
+                    // コールバック系: callback(value, index, array)。
+                    TA_MAP | TA_FILTER | TA_FOR_EACH | TA_FIND => {
+                        let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                        let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
+                        let len = meta.length;
+                        let mut out = Vec::with_capacity(if code == TA_MAP || code == TA_FILTER { len } else { 0 });
+                        for i in 0..len {
+                            let item = self.ta_read_element(&meta, kind, i)?;
+                            let r = self.sync_call_value(
+                                cb.clone(),
+                                this_arg.clone(),
+                                vec![item.clone(), Value::Number(i as f64), recv.clone()],
+                            )?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            match code {
+                                TA_MAP => out.push(self.to_number(&r)?),
+                                TA_FILTER => {
+                                    if self.truthy(&r) {
+                                        out.push(self.to_number(&item)?);
+                                    }
+                                }
+                                TA_FIND => {
+                                    if self.truthy(&r) {
+                                        return Ok(Some(item));
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        match code {
+                            TA_MAP | TA_FILTER => self.ta_new_like(kind, &out),
+                            _ => Ok(Some(Value::Undefined)),
+                        }
+                    }
+                    TA_REDUCE => {
+                        let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                        let len = meta.length;
+                        let has_init = args.len() >= 2;
+                        let mut acc = if has_init {
+                            self.to_number(&args[1])?
+                        } else if len == 0 {
+                            self.throw_error(
+                                "TypeError",
+                                "Reduce of empty TypedArray with no initial value",
+                            )?;
+                            return Ok(Some(Value::Undefined));
+                        } else {
+                            match self.ta_read_element(&meta, kind, 0)? {
+                                Value::Number(n) => n,
+                                other => self.to_number(&other)?,
+                            }
+                        };
+                        let start = if has_init { 0 } else { 1 };
+                        for i in start..len {
+                            let item = self.ta_read_element(&meta, kind, i)?;
+                            let r = self.sync_call_value(
+                                cb.clone(),
+                                Value::Undefined,
+                                vec![Value::Number(acc), item, Value::Number(i as f64), recv.clone()],
+                            )?;
+                            if self.exception.is_some() {
+                                return Ok(Some(Value::Undefined));
+                            }
+                            acc = self.to_number(&r)?;
+                        }
+                        Ok(Some(Value::Number(acc)))
+                    }
+                    TA_SORT => {
+                        let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                        let use_cmp = Self::is_callable(&cb);
+                        let mut vals = self.ta_elements(&meta, kind);
+                        let mut failed = false;
+                        vals.sort_by(|a, b| {
+                            use std::cmp::Ordering;
+                            if failed {
+                                return Ordering::Equal;
+                            }
+                            // 数値ソート (既定): NaN は末尾へ。
+                            if a.is_nan() {
+                                return if b.is_nan() { Ordering::Equal } else { Ordering::Greater };
+                            }
+                            if b.is_nan() {
+                                return Ordering::Less;
+                            }
+                            if use_cmp {
+                                match self.sync_call_value(
+                                    cb.clone(),
+                                    Value::Undefined,
+                                    vec![Value::Number(*a), Value::Number(*b)],
+                                ) {
+                                    Ok(r) => match self.to_number(&r) {
+                                        Ok(n) if n.is_nan() => Ordering::Equal,
+                                        Ok(n) if n > 0.0 => Ordering::Greater,
+                                        Ok(n) if n < 0.0 => Ordering::Less,
+                                        Ok(_) => Ordering::Equal,
+                                        Err(_) => {
+                                            failed = true;
+                                            Ordering::Equal
+                                        }
+                                    },
+                                    Err(_) => {
+                                        failed = true;
+                                        Ordering::Equal
+                                    }
+                                }
+                            } else {
+                                a.partial_cmp(b).unwrap_or(Ordering::Equal)
+                            }
+                        });
+                        if failed || self.exception.is_some() {
+                            return Ok(Some(Value::Undefined));
+                        }
+                        self.ta_write_numbers(&meta, kind, &vals);
+                        Ok(Some(recv.clone()))
+                    }
+                    TA_REVERSE => {
+                        let mut vals = self.ta_elements(&meta, kind);
+                        vals.reverse();
+                        self.ta_write_numbers(&meta, kind, &vals);
+                        Ok(Some(recv.clone()))
+                    }
+                    TA_COPY_WITHIN => {
+                        let len = meta.length;
+                        let target = match args.first() {
+                            Some(v) => self.to_number(v)?,
+                            None => 0.0,
+                        };
+                        let start = match args.get(1) {
+                            Some(v) => self.to_number(v)?,
+                            None => 0.0,
+                        };
+                        let end = match args.get(2) {
+                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            _ => len as f64,
+                        };
+                        let t = Self::ta_relative_index(target, len);
+                        let s = Self::ta_relative_index(start, len);
+                        let e = Self::ta_relative_index(end, len);
+                        let count = e.saturating_sub(s).min(len.saturating_sub(t));
+                        if count > 0 {
+                            let mut vals = self.ta_elements(&meta, kind);
+                            let src = vals[s..s + count].to_vec();
+                            vals[t..t + count].copy_from_slice(&src);
+                            self.ta_write_numbers(&meta, kind, &vals);
+                        }
+                        Ok(Some(recv.clone()))
+                    }
+                    TA_INCLUDES | TA_INDEX_OF => {
+                        let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                        let needle_num = match &needle {
+                            Value::Number(n) => Some(*n),
+                            _ => None,
+                        };
+                        let from = match args.get(1) {
+                            Some(v) => self.to_number(v)?,
+                            None => 0.0,
+                        };
+                        let from = Self::ta_relative_index(from, meta.length);
+                        let mut result = if code == TA_INCLUDES {
+                            Value::Bool(false)
+                        } else {
+                            Value::Number(-1.0)
+                        };
+                        for i in from..meta.length {
+                            let n = match self.ta_read_element(&meta, kind, i)? {
+                                Value::Number(x) => x,
+                                _ => f64::NAN,
+                            };
+                            if let Some(m) = needle_num {
+                                let same = if code == TA_INCLUDES {
+                                    n == m || (n.is_nan() && m.is_nan())
+                                } else {
+                                    n == m
+                                };
+                                if same {
+                                    result = if code == TA_INCLUDES {
+                                        Value::Bool(true)
+                                    } else {
+                                        Value::Number(i as f64)
+                                    };
+                                    break;
+                                }
+                            }
+                        }
+                        Ok(Some(result))
+                    }
+                    TA_SLICE => {
+                        let start = match args.first() {
+                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            _ => 0.0,
+                        };
+                        let end = match args.get(1) {
+                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            _ => meta.length as f64,
+                        };
+                        let a = Self::ta_clamp(start, meta.length);
+                        let b = Self::ta_clamp(end, meta.length);
+                        let (s, e) = (a.min(b), a.max(b));
+                        let vals = self.ta_elements(&meta, kind);
+                        self.ta_new_like(kind, &vals[s..e])
+                    }
+                    TA_JOIN => {
+                        let sep = match args.first() {
+                            Some(Value::Undefined) | None => ",".to_string(),
+                            Some(v) => self.to_js_string(v)?,
+                        };
+                        let mut parts = Vec::with_capacity(meta.length);
+                        for i in 0..meta.length {
+                            let v = self.ta_read_element(&meta, kind, i)?;
+                            parts.push(self.to_js_string(&v)?);
+                        }
+                        Ok(Some(Value::StrHost(parts.join(&sep))))
                     }
                     _ => Ok(Some(Value::Undefined)),
                 }

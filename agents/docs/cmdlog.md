@@ -805,3 +805,11 @@
 | 2026/11/29/(utc+9)/18/39/39 | kagami | CARGO_TARGET_DIR=.../regexp-compile-target cargo test --test regexp_compile: 6 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/39/39 | kagami | cargo test full: 330 unit + 155 integration = 485 passed / 0 failed, EXIT=0 | ok |
 | 2026/11/29/(utc+9)/18/39/39 | kagami | agents/docs/cmdlog.md + agents-log.md + CHANGELOG.md append; tools memory kagami write | ok |
+| 2026/11/29/(utc+9)/18/25/00 | momiji | create worktree/branch typedarray-methods from fix/function-hoisting @ 0ff2a43c | ok |
+| 2026/11/29/(utc+9)/18/27/00 | momiji | inspect vm.rs TaKind/method dispatch + tests/typed_arrays.rs | ok |
+| 2026/11/29/(utc+9)/18/30/00 | momiji | baseline cargo test --test typed_arrays: 7 passed | ok |
+| 2026/11/29/(utc+9)/18/33/00 | momiji | vm.rs: add TA_* method codes, helpers, get_member mapping, Symbol.iterator, method implementations, TypedArray-aware iterators | ok |
+| 2026/11/29/(utc+9)/18/35/00 | momiji | add tests/typed_array_methods.rs (5 tests), fix expectation, all 5 pass | ok |
+| 2026/11/29/(utc+9)/18/38/00 | momiji | D: disk full -> redirect CARGO_TARGET_DIR to C:/Users/neko-/AppData/Local/Temp/opencode/target-ta (no deletion) | ok |
+| 2026/11/29/(utc+9)/18/39/00 | momiji | cargo test full: 484 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/40/57 | momiji | agent setup: agents/list/momiji.md + agentslist/cmdlog/changelog/agents-log append + tools memory momiji | ok |

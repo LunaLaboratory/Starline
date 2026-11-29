@@ -353,3 +353,10 @@ not-09: add Notion formula engine research report
 - worktree `regexp-compile` / branch `regexp-compile` を `fix/function-hoisting` @ 0ff2a43c から作成。
 - `RegExp.prototype.compile` を実装: flags/pattern 検証 (SyntaxError)、lastIndex リセット、source/flags 更新と内部 regex 再コンパイル。既存インスタンス・リテラルの両方で動作。
 - `tests/regexp_compile.rs` 新增 6 test。cargo test 485 passed / 0 failed。
+## 2026/11/29/(utc+9)/18/40/57 [momiji](agents/list/momiji.md) - TypedArray methods (typedarray-methods)
+
+- worktree `typedarray-methods` / branch `typedarray-methods` を `fix/function-hoisting` @ `0ff2a43c` から作成。
+- `vm.rs`: TypedArray に map / filter / reduce / forEach / sort / reverse / copyWithin / includes / indexOf / find / slice / join / iterators (keys/values/entries/Symbol.iterator) を追加。
+- 数値ソートは既定で昇順・NaN 末尾、コールバックは `(value, index, array)` / reduce は `(acc, value, index, array)`。
+- 反復子は Array の組込みを再利用し、TypedArray は生成時 length を固定して要素をビューから都度読む。
+- `tests/typed_array_methods.rs` 5 test 追加。`cargo test` 484 passed / 0 failed (CARGO_TARGET_DIR を C: 一時領域へ変更、D: の容量不足を回避)。
