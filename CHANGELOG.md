@@ -584,3 +584,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
 - `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。
 - 2026/11/30/(utc+9)/02/36/00: [toki](agents/list/toki.md)(v1) Starail runtime Date/time builtins (branch date-time-conformance from 7cc1de63): `Date()` / `new Date()`, `Date.now/parse/UTC`, get*/set*/getUTC*/setUTC*, toISOString/toString/toUTCString/toDateString/toTimeString/toJSON; new `src/date.rs` + `tests/date.rs` (8 tests). Also fixed `typeof` for callable builtins and GC rooting of caught exceptions. Full `cargo test -j 1` green (unit 384 + integrations). Details: `dev/bang-runtime/docs/date-time-conformance.md`.
+
+## 2026/11/30/(utc+9)/03/21/05 [kotonoha](agents/list/kotonoha.md)(v1) - generator/async generator conformance
+
+- worktree/branch `generator-async-conformance` (base `2cdf30ab`). `yield*` now forwards `.next(v)` to the inner iterator, delegates `.throw/.return`, supports custom `Symbol.iterator` iterables and closes them via IteratorClose-like handling. Generator objects expose `[Symbol.iterator]` and `[Symbol.toStringTag]`. `async function*` now returns a lazy async iterator whose `next/return/throw` return Promises, with `[Symbol.asyncIterator]` and `for await...of` support. New `tests/generator_async_conformance.rs` (8 tests). Full low-memory `cargo test -j 1`: all green except 3 failures pre-existing at base. Details: `dev/bang-runtime/docs/generator-async-conformance.md`.

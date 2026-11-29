@@ -1244,3 +1244,19 @@
 - [2026/11/30/(utc+9)/02/31/00] [toki] `Vm::gc()` roots exception/caught_stack/last_uncaught + update typeof expectations -> full suite green (unit 384 + all integration)
 - [2026/11/30/(utc+9)/02/33/00] [toki] `git worktree remove date-time-base-check` + branch -D -> OK (diagnostic worktree cleaned)
 - [2026/11/30/(utc+9)/02/35/00] [toki] `dev/bang-runtime/docs/date-time-conformance.md` created; encoding check UTF-8 OK
+2026/11/30/(utc+9)/02/33/50 kotonoha git worktree add -b generator-async-conformance E:/starail/worktrees/generator-async-conformance 2cdf30ab -> OK
+2026/11/30/(utc+9)/02/34/31 kotonoha tools memory kotonoha write kotonoha.md -> OK
+2026/11/30/(utc+9)/02:36:00 kotonoha cargo check -j 1 (low-memory) -> OK
+2026/11/30/(utc+9)/02:54:00 kotonoha WSL cc wrapper prepared in agents/temp/bin -> OK
+2026/11/30/(utc+9)/03:02:00 kotonoha cargo build -j 1 --example run_file -> OK (generator probes)
+2026/11/30/(utc+9)/03:08:00 kotonoha cargo test -j 1 (full) -> 3 pre-existing failures confirmed via stash at base
+2026/11/30/(utc+9)/03:18:00 kotonoha cargo test -j 1 --test generator_async_conformance -> 8 passed / 0 failed
+2026/11/30/(utc+9)/03:20:00 kotonoha cargo test -j 1 -- --skip <3 pre-existing> -> all green
+2026/11/30/(utc+9)/03:21:05 kotonoha git commit (worktree only) -> pending
+2026/11/30/(utc+9)/02:36:00 kotonoha cargo check -j 1 (low-memory) -> OK
+2026/11/30/(utc+9)/02:54:00 kotonoha WSL cc wrapper prepared in agents/temp/bin -> OK
+2026/11/30/(utc+9)/03:02:00 kotonoha cargo build -j 1 --example run_file -> OK (generator probes)
+2026/11/30/(utc+9)/03:08:00 kotonoha cargo test -j 1 (full) -> 3 pre-existing failures confirmed via stash at base
+2026/11/30/(utc+9)/03:18:00 kotonoha cargo test -j 1 --test generator_async_conformance -> 8 passed / 0 failed
+2026/11/30/(utc+9)/03:20:00 kotonoha cargo test -j 1 -- --skip <3 pre-existing> -> all green
+2026/11/30/(utc+9)/03:21:05 kotonoha docs/logs updated -> OK

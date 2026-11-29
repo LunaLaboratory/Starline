@@ -685,7 +685,10 @@ pub enum Op {
     /// `yield` / `await` 式の評価値 (= 再開時に渡された値)。
     LoadSent,
     /// `yield*` 用: 反復可能な値を内部反復子に変換する (generator はそのまま)。
+    /// 同時に現在の generator の委譲先として記録する。
     MakeIter,
+    /// `yield*` の委譲完了: 委譲先を解除して通常の yield に戻す。
+    YieldStarEnd,
     Call(usize),
     /// `new F(args)`: 新規オブジェクトを this に束縛して呼ぶ。
     New(usize),
@@ -1302,6 +1305,8 @@ enum GenBody {
     Func(Rc<FuncData>),
     /// 配列・文字列を順に返す内部反復子。
     Items { items: Vec<Value>, next: usize },
+    /// `yield*` で得たユーザー定義の同期反復子 (Symbol.iterator 由来)。
+    ForeignIter { iter: Value },
 }
 
 /// generator の中断状態。`.next()` で再開する。
@@ -1338,6 +1343,12 @@ struct GeneratorState {
     promise_id: Option<u32>,
     /// await した Promise が reject した場合に再開後へ注入する例外。
     pending_throw: Option<Value>,
+    /// `yield*` で現在委譲中の反復子。`.throw()` / `.return()` を転送する。
+    delegated_iter: Option<Value>,
+    /// `async function*` か。`.next()` 等が Promise を返す。
+    is_async_gen: bool,
+    /// 進行中の async generator `.next()` / `.return()` / `.throw()` の Promise id。
+    async_pending: Option<u32>,
 }
 
 /// Promise の状態。`resolve` が複数回呼ばれても最初の1回だけ有効。
@@ -3821,6 +3832,9 @@ impl<H: Host> Vm<H> {
                     pending_throw: None,
                     pending_return: None,
                     pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: false,
+                async_pending: None,
                 },
             );
             let saved_min = self.microtask_min_frames;
@@ -4191,6 +4205,9 @@ impl<H: Host> Vm<H> {
                 pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: false,
+                async_pending: None,
             },
         );
         self.resume_generator(gid)?;
@@ -5748,7 +5765,16 @@ impl<H: Host> Vm<H> {
                         st.stack_seg = seg;
                     }
                     let ret = self.gen_result_obj(v, false)?;
-                    self.stack.push(ret);
+                    // async generator の `.next()` は Promise で結果を返す。
+                    let pending = self
+                        .generators
+                        .get_mut(&gid)
+                        .and_then(|st| st.async_pending.take());
+                    if let Some(pid) = pending {
+                        self.promise_resolve(pid, ret);
+                    } else {
+                        self.stack.push(ret);
+                    }
                 }
 
                 Op::Await => {
@@ -5948,7 +5974,21 @@ impl<H: Host> Vm<H> {
                 Op::MakeIter => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
                     let it = self.make_iter_state(&v)?;
+                    // `.throw()` / `.return()` を内側へ転送できるよう委譲先を記録する。
+                    if let Some(gid) = self.frames.last().and_then(|f| f.gen_id) {
+                        if let Some(st) = self.generators.get_mut(&gid) {
+                            st.delegated_iter = Some(it.clone());
+                        }
+                    }
                     self.stack.push(it);
+                }
+                Op::YieldStarEnd => {
+                    // 委譲が完了したので、以降の yield は通常の yield として扱う。
+                    if let Some(gid) = self.frames.last().and_then(|f| f.gen_id) {
+                        if let Some(st) = self.generators.get_mut(&gid) {
+                            st.delegated_iter = None;
+                        }
+                    }
                 }
                 Op::LoadSent => {
                     // yield 式の評価値 = 最後に `.next(v)` で渡された値。
@@ -6109,7 +6149,15 @@ impl<H: Host> Vm<H> {
                             st.pending_marker = None;
                         }
                         let wrapped = self.gen_result_obj(v, true)?;
-                        self.stack.push(wrapped);
+                        let pending = self
+                            .generators
+                            .get_mut(&gid)
+                            .and_then(|st| st.async_pending.take());
+                        if let Some(pid) = pending {
+                            self.promise_resolve(pid, wrapped);
+                        } else {
+                            self.stack.push(wrapped);
+                        }
                     } else {
                         // コンストラクタ呼出: オブジェクトを返した場合はそれを、
                         // そうでなければ this を返す (JS の new の意味論)。
@@ -8126,6 +8174,17 @@ impl<H: Host> Vm<H> {
                 if self.iter_id_of(obj).is_some() {
                     return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
                 }
+                // generator オブジェクトは自ら反復子 (@@iterator === identity)。
+                if self.gen_id_of(obj).is_some() {
+                    return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
+                }
+            }
+            if sym_id == SYMBOL_TO_STRING_TAG && self.gen_id_of(obj).is_some() {
+                let tag = if self.is_async_gen_obj(obj) { "AsyncGenerator" } else { "Generator" };
+                return Ok(Value::StrHost(tag.to_string()));
+            }
+            if sym_id == SYMBOL_ASYNC_ITERATOR && self.is_async_gen_obj(obj) {
+                return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
             }
         }
         // Symbol key handling
@@ -8544,6 +8603,19 @@ let name = match key {
                 if name == "throw" {
                     if let Some(Value::Number(_)) = fields.get("__gen") {
                         return Ok(Value::Method(Builtin::GeneratorThrow, Box::new(obj.clone())));
+                    }
+                }
+                if let Some(Value::Number(_)) = fields.get("__gen") {
+                    // generator オブジェクトは反復可能: [Symbol.iterator]() === this。
+                    if name == "Symbol(Symbol.iterator)" {
+                        return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
+                    }
+                    if name == "Symbol(Symbol.toStringTag)" {
+                        let tag = if self.is_async_gen_obj(obj) { "AsyncGenerator" } else { "Generator" };
+                        return Ok(Value::StrHost(tag.to_string()));
+                    }
+                    if name == "Symbol(Symbol.asyncIterator)" && self.is_async_gen_obj(obj) {
+                        return Ok(Value::Method(Builtin::IterSelf, Box::new(obj.clone())));
                     }
                 }
                 // Promise オブジェクトの then/catch/finally は組込みメソッド。
@@ -9771,6 +9843,19 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     .heap
                     .get_func(&callee)
                     .ok_or("関数オブジェクトの取得失敗")?;
+                // async generator の呼出: next/return/throw が Promise を返す
+                // 非同期反復子を返す (本体はまだ実行しない)。
+                if data.is_async && data.is_generator {
+                    let home = self.func_home.get(&heap_idx(&callee)).cloned();
+                    let this_val = if data.is_strict {
+                        Value::Undefined
+                    } else {
+                        self.globals.borrow().bindings.get("globalThis")
+                            .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
+                            .unwrap_or(Value::Undefined)
+                    };
+                    return self.call_async_gen(data.clone(), args, this_val, home);
+                }
                 // async function の呼出: Promise を返し、本体は最初の await まで同期実行する。
                 if data.is_async {
                     let home = self.func_home.get(&heap_idx(&callee)).cloned();
@@ -9871,19 +9956,49 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(());
         }
         if b == Builtin::GeneratorNext {
-            if let Some(v) = self.generator_next(recv, &args)? {
+            let is_async_gen = self
+                .gen_id_of(&recv)
+                .and_then(|id| self.generators.get(&id))
+                .map(|st| st.is_async_gen)
+                .unwrap_or(false);
+            let result = if is_async_gen {
+                self.async_gen_next(recv, &args)?
+            } else {
+                self.generator_next(recv, &args)?
+            };
+            if let Some(v) = result {
                 self.stack.push(v);
             }
             return Ok(());
         }
         if b == Builtin::GeneratorReturn {
-            if let Some(v) = self.generator_return(recv, &args)? {
+            let is_async_gen = self
+                .gen_id_of(&recv)
+                .and_then(|id| self.generators.get(&id))
+                .map(|st| st.is_async_gen)
+                .unwrap_or(false);
+            let result = if is_async_gen {
+                self.async_gen_abrupt(recv, &args, false)?
+            } else {
+                self.generator_return(recv, &args)?
+            };
+            if let Some(v) = result {
                 self.stack.push(v);
             }
             return Ok(());
         }
         if b == Builtin::GeneratorThrow {
-            if let Some(v) = self.generator_throw(recv, &args)? {
+            let is_async_gen = self
+                .gen_id_of(&recv)
+                .and_then(|id| self.generators.get(&id))
+                .map(|st| st.is_async_gen)
+                .unwrap_or(false);
+            let result = if is_async_gen {
+                self.async_gen_abrupt(recv, &args, true)?
+            } else {
+                self.generator_throw(recv, &args)?
+            };
+            if let Some(v) = result {
                 self.stack.push(v);
             }
             return Ok(());
@@ -9973,6 +10088,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         _ => this.clone(),
                     }
                 };
+                if data.is_async && data.is_generator {
+                    let home = if data.is_arrow {
+                        data.home_object.clone()
+                    } else {
+                        self.func_home.get(&heap_idx(&callee)).cloned()
+                    };
+                    return self.call_async_gen(data.clone(), args, this_val, home);
+                }
                 if data.is_async {
                     let home = if data.is_arrow {
                         data.home_object.clone()
@@ -11230,6 +11353,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    /// `async function*` が返した非同期反復子か。
+    fn is_async_gen_obj(&self, v: &Value) -> bool {
+        self.gen_id_of(v)
+            .and_then(|id| self.generators.get(&id))
+            .map(|st| st.is_async_gen)
+            .unwrap_or(false)
+    }
+
     // ---- Promise / マイクロタスク基盤 ----
 
     /// Promise オブジェクトの id を返す (Promise でなければ None)。
@@ -12052,10 +12183,35 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     /// `yield*` 用に、反復可能な値を内部反復子へ変換する。
-    /// generator はそのまま、配列・文字列は内部反復子に包む。
+    /// - generator / 内部反復子: そのまま使う (完全委譲の対象)。
+    /// - 配列・文字列: 内部反復子 (`Items`) に包む。
+    /// - Symbol.iterator を持つオブジェクト: その反復子を `ForeignIter` に包む。
     fn make_iter_state(&mut self, v: &Value) -> Result<Value, String> {
         if self.gen_id_of(v).is_some() {
             return Ok(v.clone());
+        }
+        // ユーザー定義の同期反復可能 (Symbol.iterator) を優先する。
+        if matches!(v, Value::Obj(_) | Value::Arr(_)) {
+            let sym_key = Value::Symbol(2);
+            let factory = self.get_member(v, &sym_key).ok();
+            let factory = match factory {
+                Some(f) if !matches!(f, Value::Undefined | Value::Null) => Some(f),
+                _ => self
+                    .get_member(v, &Value::StrHost("Symbol(Symbol.iterator)".to_string()))
+                    .ok()
+                    .filter(|f| !matches!(f, Value::Undefined | Value::Null)),
+            };
+            if let Some(f) = factory {
+                let iter = self.sync_call_value(f, v.clone(), Vec::new())?;
+                if self.gen_id_of(&iter).is_some() {
+                    return Ok(iter);
+                }
+                if self.exception.is_some() {
+                    return Err("yield* の反復子取得が例外で終了した".into());
+                }
+                let id = self.new_gen_id(GenBody::ForeignIter { iter });
+                return Ok(self.gen_obj(id));
+            }
         }
         let items = match v {
             Value::Arr(_) => self.heap.as_array(v).unwrap_or_default(),
@@ -12066,15 +12222,21 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 .chars()
                 .map(|c| Value::StrHost(c.to_string()))
                 .collect(),
-            Value::Obj(_) => return Err("yield* は配列・文字列・generator が必要".into()),
+            Value::Obj(_) => return Err("yield* は反復可能である必要があります".into()),
             other => return Err(format!("yield* は反復不可: {other:?}")),
         };
+        let id = self.new_gen_id(GenBody::Items { items, next: 0 });
+        Ok(self.gen_obj(id))
+    }
+
+    /// 新しい内部 generator id を確保して状態を登録する。
+    fn new_gen_id(&mut self, body: GenBody) -> u32 {
         let id = self.next_gen_id;
         self.next_gen_id += 1;
         self.generators.insert(
             id,
             GeneratorState {
-                body: GenBody::Items { items, next: 0 },
+                body,
                 args: Vec::new(),
                 this: Value::Undefined,
                 home: None,
@@ -12088,12 +12250,19 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: false,
+                async_pending: None,
             },
         );
+        id
+    }
+
+    /// 内部 generator を表すオブジェクトを作る。
+    fn gen_obj(&mut self, id: u32) -> Value {
         let mut fields = BTreeMap::new();
         fields.insert("__gen".to_string(), Value::Number(id as f64));
-        let obj = self.heap.alloc_obj(fields);
-        Ok(obj)
+        self.heap.alloc_obj(fields)
     }
 
     /// `new` 用の this オブジェクトを作る。newTarget の prototype を継承する。
@@ -12242,7 +12411,13 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 }
             }
             Value::Method(b, recv) => {
-                if *b == Builtin::GeneratorNext {
+                if *b == Builtin::GeneratorNext
+                    && !self
+                        .gen_id_of(recv)
+                        .and_then(|id| self.generators.get(&id))
+                        .map(|st| st.is_async_gen)
+                        .unwrap_or(false)
+                {
                     if let Some(v) = self.generator_next(*recv.clone(), &args)? {
                         self.stack.push(v);
                     }
@@ -12587,6 +12762,135 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(self.heap.alloc_obj(fields))
     }
 
+    /// `async function*` の呼出: 本体を実行せず非同期反復子を返す。
+    /// `.next()` / `.return()` / `.throw()` は Promise を返す。
+    fn call_async_gen(
+        &mut self,
+        data: Rc<FuncData>,
+        args: Vec<Value>,
+        this: Value,
+        home: Option<Value>,
+    ) -> Result<(), String> {
+        let id = self.next_gen_id;
+        self.next_gen_id += 1;
+        self.generators.insert(
+            id,
+            GeneratorState {
+                body: GenBody::Func(data),
+                args,
+                this,
+                home,
+                frame: None,
+                stack_seg: Vec::new(),
+                resume_frames: 0,
+                resume_stack: 0,
+                done: false,
+                sent: None,
+                promise_id: None,
+                pending_throw: None,
+                pending_return: None,
+                pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: true,
+                async_pending: None,
+            },
+        );
+        let mut fields = BTreeMap::new();
+        fields.insert("__gen".to_string(), Value::Number(id as f64));
+        fields.insert("__agen".to_string(), Value::Bool(true));
+        let obj = self.heap.alloc_obj(fields);
+        self.stack.push(obj);
+        Ok(())
+    }
+
+    /// async generator の `.next(v)`: 再開し、yield/return 時に解決する Promise を返す。
+    fn async_gen_next(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
+        let id = self.gen_id_of(&recv).ok_or("next は generator にのみ対応")?;
+        let (pid, promise) = self.new_pending_promise();
+        let done = self.generators.get(&id).map(|st| st.done).unwrap_or(true);
+        if done {
+            let result = self.gen_result_obj(Value::Undefined, true)?;
+            self.promise_resolve(pid, result);
+            return Ok(Some(promise));
+        }
+        {
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.sent = args.first().cloned();
+            st.async_pending = Some(pid);
+        }
+        if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+            self.promise_reject(pid, Value::StrHost("実行中の async generator への再入".into()));
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.async_pending = None;
+            }
+            return Ok(Some(promise));
+        }
+        let step = self.resume_generator(id).and_then(|_| {
+            let depth = self.frames.len();
+            self.step_all(depth).map(|_| ())
+        });
+        if let Err(e) = step {
+            let reason = self.last_uncaught.take().unwrap_or(Value::StrHost(e));
+            self.promise_reject(pid, reason);
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.async_pending = None;
+                st.done = true;
+                st.frame = None;
+            }
+        }
+        Ok(Some(promise))
+    }
+
+    /// async generator の `.return(v)` / `.throw(e)`。
+    fn async_gen_abrupt(
+        &mut self,
+        recv: Value,
+        args: &[Value],
+        is_throw: bool,
+    ) -> Result<Option<Value>, String> {
+        let id = self.gen_id_of(&recv).ok_or("abrupt resume は generator にのみ対応")?;
+        let (pid, promise) = self.new_pending_promise();
+        {
+            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+            st.async_pending = Some(pid);
+        }
+        let outcome = if is_throw {
+            self.generator_throw(recv.clone(), args)
+        } else {
+            self.generator_return(recv.clone(), args)
+        };
+        match outcome {
+            Ok(Some(v)) => {
+                let still_pending = self
+                    .generators
+                    .get_mut(&id)
+                    .and_then(|st| st.async_pending.take())
+                    == Some(pid);
+                if still_pending {
+                    self.promise_resolve(pid, v);
+                }
+            }
+            Ok(None) => {
+                let depth = self.frames.len();
+                if let Err(e) = self.step_all(depth) {
+                    let reason = self.last_uncaught.take().unwrap_or(Value::StrHost(e));
+                    self.promise_reject(pid, reason);
+                    if let Some(st) = self.generators.get_mut(&id) {
+                        st.async_pending = None;
+                    }
+                }
+            }
+            Err(e) => {
+                let reason = self.last_uncaught.take().unwrap_or(Value::StrHost(e));
+                self.promise_reject(pid, reason);
+                if let Some(st) = self.generators.get_mut(&id) {
+                    st.async_pending = None;
+                }
+            }
+        }
+        Ok(Some(promise))
+    }
+
     /// async function の呼出: Promise を返し、本体を最初の await まで同期実行する。
     fn call_async(
         &mut self,
@@ -12615,6 +12919,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: false,
+                async_pending: None,
             },
         );
         // Promise を先に積んでから本体を起動する。こうすると resume_stack が
@@ -12651,6 +12958,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 pending_throw: None,
                 pending_return: None,
                 pending_marker: None,
+                delegated_iter: None,
+                is_async_gen: false,
+                async_pending: None,
             },
         );
         let mut fields = BTreeMap::new();
@@ -12677,6 +12987,34 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(out)
     }
 
+    /// 委譲先のラッパー (`__gen` を持つ内部反復子) を实际の反復子へ戻す。
+    /// generator / 内部 Items はそのまま返す。
+    fn iter_target_of(&self, v: &Value) -> Value {
+        let Some(id) = self.gen_id_of(v) else {
+            return v.clone();
+        };
+        match self.generators.get(&id).map(|st| &st.body) {
+            Some(GenBody::ForeignIter { iter }) => iter.clone(),
+            _ => v.clone(),
+        }
+    }
+
+    /// `yield*` で委譲中の反復子を閉じる (IteratorClose 相当)。
+    /// 内側の `.return()` が例外を投げても、外側の abruptly completion を優先する。
+    fn close_foreign_iter(&mut self, iter: &Value, value: Option<Value>) -> Result<(), String> {
+        let target = self.iter_target_of(iter);
+        let ret_fn = self
+            .get_member(&target, &Value::StrHost("return".to_string()))
+            .ok();
+        if let Some(f) = ret_fn {
+            let saved = self.exception.take();
+            let arg = value.unwrap_or(Value::Undefined);
+            let _ = self.sync_call_value(f, target, vec![arg]);
+            self.exception = saved;
+        }
+        Ok(())
+    }
+
     /// generator の `.return()`。中断中なら反復子を閉じて完了させる。
     fn generator_return(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
         let id = self.gen_id_of(&recv).ok_or("return は generator にのみ対応")?;
@@ -12687,6 +13025,15 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 st.done = true;
             }
             return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
+        }
+        // yield* 委譲中なら内側の反復子を閉じる (IteratorClose)。
+        // 外側の finally は従来の abrupt resume 経路で実行する。
+        let delegated = self.generators.get(&id).and_then(|st| st.delegated_iter.clone());
+        if let Some(iter) = delegated {
+            self.close_foreign_iter(&iter, Some(v.clone()))?;
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.delegated_iter = None;
+            }
         }
         // 実行中の generator への .return() は再入になるため未対応。
         if self.frames.iter().any(|f| f.gen_id == Some(id)) {
@@ -12858,7 +13205,15 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     }
                 }
                 let wrapped = self.gen_result_obj(v, true)?;
-                self.stack.push(wrapped);
+                let pending = self
+                    .generators
+                    .get_mut(&gid)
+                    .and_then(|st| st.async_pending.take());
+                if let Some(pid) = pending {
+                    self.promise_resolve(pid, wrapped);
+                } else {
+                    self.stack.push(wrapped);
+                }
                 Ok(())
             }
         }
@@ -12866,11 +13221,52 @@ let before_ip = self.frames.last().map(|f| f.ip);
 
     fn generator_throw(&mut self, recv: Value, args: &[Value]) -> Result<Option<Value>, String> {
         let id = self.gen_id_of(&recv).ok_or("throw は generator にのみ対応")?;
-        let e = args.first().cloned().unwrap_or(Value::Undefined);
+        let mut e = args.first().cloned().unwrap_or(Value::Undefined);
         let already_done = self.generators.get(&id).map(|st| st.done).unwrap_or(true);
         if already_done {
             // 完了済み generator への throw は例外を投げる。
             return Err(self.to_js_string(&e).unwrap_or_else(|_| "Error".into()));
+        }
+        // yield* 委譲中なら内側の反復子へ `.throw(e)` を転送する。
+        let delegated = self.generators.get(&id).and_then(|st| st.delegated_iter.clone());
+        if let Some(iter) = delegated {
+            let target = self.iter_target_of(&iter);
+            let throw_fn = self
+                .get_member(&target, &Value::StrHost("throw".to_string()))
+                .ok();
+            if let Some(f) = throw_fn {
+                let saved = self.exception.take();
+                let res = self.sync_call_value(f, target, vec![e.clone()])?;
+                let inner_exc = self.exception.take();
+                self.exception = saved;
+                if let Some(exc) = inner_exc {
+                    // 内側で捕捉されなかった: 外側へ注入して try/catch へ。
+                    e = exc;
+                } else {
+                    let done = self
+                        .get_member(&res, &Value::StrHost("done".to_string()))
+                        .ok()
+                        .map(|v| self.truthy(&v))
+                        .unwrap_or(false);
+                    let value = self
+                        .get_member(&res, &Value::StrHost("value".to_string()))
+                        .ok()
+                        .unwrap_or(Value::Undefined);
+                    if done {
+                        // 内側が return した: 外側の finally を実行して完了させる。
+                        if let Some(st) = self.generators.get_mut(&id) {
+                            st.delegated_iter = None;
+                        }
+                        return self.generator_return(recv.clone(), &[value]);
+                    }
+                    // 内側が別の値を yield した: 委譲は継続するため記録は残す。
+                    return Ok(Some(self.gen_result_obj(value, false)?));
+                }
+            }
+            // `.throw()` の無い反復子: 外側へ例外を注入する従来の経路へ。
+            if let Some(st) = self.generators.get_mut(&id) {
+                st.delegated_iter = None;
+            }
         }
         // 実行中フレームの反復子を閉じる。
         let mut running_iters: Vec<DestrIter> = Vec::new();
@@ -12931,6 +13327,28 @@ let before_ip = self.frames.last().map(|f| f.ip);
         if self.frames.iter().any(|f| f.gen_id == Some(id)) {
             return Err("実行中の generator への再入は未対応".into());
         }
+        // 内部反復子 (配列・文字列・ユーザー定義) は同期 next() で進める。
+        let is_internal = matches!(
+            self.generators.get(&id).map(|st| &st.body),
+            Some(GenBody::Items { .. }) | Some(GenBody::ForeignIter { .. })
+        );
+        if is_internal {
+            let recv = self.gen_obj(id);
+            if let Some(v) = self.generator_next(recv, &[])? {
+                let value = self
+                    .heap
+                    .get_obj(&v)
+                    .and_then(|m| m.get("value").cloned())
+                    .unwrap_or(Value::Undefined);
+                let done = self
+                    .heap
+                    .get_obj(&v)
+                    .and_then(|m| m.get("done").cloned())
+                    .map(|v| matches!(v, Value::Bool(true)))
+                    .unwrap_or(false);
+                return Ok((value, done));
+            }
+        }
         // 未開始/中断中なら (再) 開いてフレームを積む。
         self.resume_generator(id)?;
         // {value, done} が積まれるまで実行する。
@@ -12961,6 +13379,49 @@ let before_ip = self.frames.last().map(|f| f.ip);
         let id = self.gen_id_of(&recv).ok_or("next は generator にのみ対応")?;
         // `.next(v)` の v は yield 式の評価値として復帰時に読み出す。
         let sent = args.first().cloned();
+        // ユーザー定義反復子 (Symbol.iterator): next(sent) を同期呼出しする。
+        let foreign_iter = match self.generators.get(&id).map(|st| &st.body) {
+            Some(GenBody::ForeignIter { iter }) => Some(iter.clone()),
+            _ => None,
+        };
+        if let Some(iter) = foreign_iter {
+            let sent_v = self
+                .generators
+                .get_mut(&id)
+                .map(|st| {
+                    st.sent = sent.clone();
+                    st.sent.clone().unwrap_or(Value::Undefined)
+                })
+                .ok_or("不明な generator")?;
+            if self.generators.get(&id).map(|st| st.done).unwrap_or(true) {
+                return Ok(Some(self.gen_result_obj(Value::Undefined, true)?));
+            }
+            let next_fn = self
+                .get_member(&iter, &Value::StrHost("next".to_string()))
+                .ok()
+                .ok_or("iterator に next がありません")?;
+            let res = self.sync_call_value(next_fn, iter, vec![sent_v])?;
+            if self.exception.is_some() {
+                let exc = self.exception.take().unwrap_or(Value::Undefined);
+                let text = self.to_js_string(&exc).unwrap_or_else(|_| "?".into());
+                return Err(format!("yield* の next() で例外: {text}"));
+            }
+            let done = self
+                .get_member(&res, &Value::StrHost("done".to_string()))
+                .ok()
+                .map(|v| self.truthy(&v))
+                .unwrap_or(false);
+            let value = self
+                .get_member(&res, &Value::StrHost("value".to_string()))
+                .ok()
+                .unwrap_or(Value::Undefined);
+            if done {
+                if let Some(st) = self.generators.get_mut(&id) {
+                    st.done = true;
+                }
+            }
+            return Ok(Some(self.gen_result_obj(value, done)?));
+        }
         // 内部反復子 (配列・文字列) は順に値を返すだけ。
         // (フレームを持たないので即時結果を返せる)
         let iter_result: Option<(Value, bool)> = {
@@ -12977,7 +13438,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
                         Some((v, false))
                     }
                 }
-                GenBody::Func(_) => None,
+                GenBody::Func(_) | GenBody::ForeignIter { .. } => None,
             }
         };
         if let Some((v, done)) = iter_result {
@@ -13022,7 +13483,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
         }
         let func = match &self.generators.get(&id).ok_or("不明な generator")?.body {
             GenBody::Func(f) => f.clone(),
-            GenBody::Items { .. } => return Err("内部反復子は再開しない".into()),
+            GenBody::Items { .. } | GenBody::ForeignIter { .. } => {
+                return Err("内部反復子は再開しない".into())
+            }
         };
         if self.generators[&id].frame.is_some() {
             // 中断状態から再開する。スタック断片は yield 時の作業領域を復元する。
