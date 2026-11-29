@@ -2887,6 +2887,16 @@ impl<H: Host> Vm<H> {
         self.globals.borrow_mut().bindings.insert("FinalizationRegistry".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(fr_ctor), mutable: true });
         self.install_intl_builtins();
         self.install_date_builtins();
+        // Prototype constructor back-references and late-added concat are non-enumerable.
+        let ctor_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        if let Some(proto) = self.builtin_protos.get("String").cloned() {
+            self.set_prop_flags(&proto, &Value::StrHost("concat".to_string()), ctor_flags);
+        }
+        for name in ["Object", "Array", "String", "RegExp", "Promise", "Date", "Symbol", "Map", "Set", "WeakMap", "WeakSet", "WeakRef", "FinalizationRegistry"] {
+            if let Some(proto) = self.builtin_protos.get(name).cloned() {
+                self.set_prop_flags(&proto, &Value::StrHost("constructor".to_string()), ctor_flags);
+            }
+        }
     }
 
     /// グローバル `Date` コンストラクタ / 静的メソッド / prototype を導入する。
