@@ -3245,3 +3245,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/18/07 [amane](agents/list/amane.md) crash30-08 manifest パス修正
 
 - crash30-08 の初回 test script は workspace root を dev/bang-runtime と誤認し、4 queued runs が test 未実行で終了。manifest は dev/bang-runtime/crates/starail-engine/Cargo.toml。誤りを報告・commit c9941654 し、--manifest-path 指定の corrected run を共通 cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/06/18/45 [amane](agents/list/amane.md) crash30-16 String/UTF-16 完了
+
+- crash30-16 は codePointAt/charAt/charCodeAt の receiver/position coercion、lone surrogate 保持、Builtin::arity、Value::Builtin/Method の own name/length descriptor を実装 (9a3f97f6)。ES2024 isWellFormed/toWellFormed は除外。
+- string_utf16_residual は8/8 pass。full suite の失敗13件は canonical baseline と完全一致し、新規回帰なし。統合候補。
