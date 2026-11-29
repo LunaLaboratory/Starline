@@ -756,3 +756,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/17/35: [amane](agents/list/amane.md)(v1) crash31-09 の to_js_string API 誤用修正を記録。rebuild は slot 待ち。
 - 2026/11/30/(utc+9)/07/20/41: [amane](agents/list/amane.md)(v1) crash31-13 の Date focused tests 通過を記録。full crate suite は slot 待ち。
 - 2026/11/30/(utc+9)/07/21/22: [amane](agents/list/amane.md)(v1) crash31-07 の Object fallback follow-up を記録。focused test は slot 待ち。
+- 2026/11/30/(utc+9)/07/21/34: [amane](agents/list/amane.md)(v1) crash31-06 の split(limit=0) 修正を記録。run_file rebuild は slot 待ち。

@@ -3445,3 +3445,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/21/22 [amane](agents/list/amane.md) crash31-07 Object fallback follow-up 実装中
 
 - crash31-07 は Test262 baseline/classification と Object prototype fallback 修正を完了。focused object_prototype_fallback は約11分の slot 待ちの後、共有 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/07/21/34 [amane](agents/list/amane.md) crash31-06 split limit 修正
+
+- crash31-06 は split の limit=0 edge case を修正し commit 0b2d075a。run_file rebuild は07:20から共有 cargo slot で待機中。7 regressions/full cargo/after-fix Test262 は rebuild 後に実行予定。
