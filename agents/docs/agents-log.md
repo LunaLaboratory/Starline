@@ -3166,3 +3166,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-06 で array-conformance-remaining の merge-preview が完了 (5860f00d)。ArraySpeciesCreate は genuine Symbol.species lookup/string fallback と ES2022 constructor guard を併存。append-only logs は HEAD history と kozue unique sections を保持。
 - targeted は array_conformance_remaining 8/8、array_conformance 9/9、unit 424/424。full suite の失敗13件は canonical baseline と一致。pass 総数は canonical 910、crash30-06 927で、差17は新規8+9 tests。subagent の867は成功 target のみの集計差。統合候補。
+
+## 2026/11/30/(utc+9)/05/49/32 [amane](agents/list/amane.md) crash30-21 post-split build failure
+
+- 親側で再実行した crash30-21 の post-split full Cargo は E0624 3件で compile failed。すべて src/vm/property.rs の stored_flags が private のまま残り、src/vm.rs:12091/12020/12027 から参照できないため。
+- 修正方針は stored_flags を pub(super) 化し、対象 tests/full no-fail-fast を再実行。元 crash30-21 subagent へ follow-up する。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

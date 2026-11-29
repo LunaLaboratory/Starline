@@ -1545,3 +1545,5 @@
 - [2026/11/30/(utc+9)/05/44/33] [amane](agents/list/amane.md) crash30-02 interim: targeted 97/97 green、full suite は Date 8件を含む既存 baseline 失敗、--no-fail-fast で全失敗集合を確認中 -> OK
 - [2026/11/30/(utc+9)/05/48/14] [amane](agents/list/amane.md) crash30-06 完了: Array merge-preview 5860f00d、targeted 8/8+9/9、unit 424/424、full は canonical と同じ13失敗 -> 統合候補
 - [2026/11/30/(utc+9)/05/48/14] [amane](agents/list/amane.md) pass 数再集計: canonical 910 vs crash30-06 927 (失敗 target 内の成功を含む)、差17は新規 Array tests 8+9 -> OK
+- [2026/11/30/(utc+9)/05/49/32] [amane](agents/list/amane.md) crash30-21 post-split build: E0624 3件 (stored_flags private) -> 元 subagent に修正/再検証を指示予定
+- [2026/11/30/(utc+9)/05/49/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
