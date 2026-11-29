@@ -1399,3 +1399,4 @@
 | 2026/11/30/(utc+9)/03/44/00 | kuzunoha | git worktree add --detach E:/starail-bigint-baseline-check a3720572; rerun the 5 failing targets | ok: identical failures at base => no regression |
 | 2026/11/30/(utc+9)/03/44/30 | kuzunoha | git worktree remove E:/starail-bigint-baseline-check | ok |
 | 2026/11/30/(utc+9)/03/45/00 | kuzunoha | write dev/bang-runtime/docs/bigint-conformance.md; append cmdlog/agents-log/CHANGELOG | ok |
+| 2026/11/30/(utc+9)/03/46/00 | kuzunoha | git commit -m kuzunoha: ES2022 BigInt conformance | ok: f3e09ca9 (13 files, no push) |
