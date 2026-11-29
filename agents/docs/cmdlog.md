@@ -1533,3 +1533,5 @@
 - [2026/11/30/(utc+9)/05/32/14] [amane](agents/list/amane.md) crash30-04 完了: merge-preview 8c83bdbd、targeted bigint/TA green、full suite は canonical と同じ13失敗のみ -> 統合候補
 - [2026/11/30/(utc+9)/05/32/44] [amane](agents/list/amane.md) crash30-16 interim: String/UTF-16 coercion と builtin name/length を実装、8 tests 追加、focused test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/33/01] [amane](agents/list/amane.md) crash30-09 interim: TypedArray merge-preview b107048c 完了、BigInt 変換経路を保持、targeted/full tests は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/35/16] [amane](agents/list/amane.md) MISSTEP 報告: crash30-15 が main E:/starail/agents/docs/cmdlog.md へ誤追記 -> crash30-15 停止、main/source/log は未変更
+- [2026/11/30/(utc+9)/05/35/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
