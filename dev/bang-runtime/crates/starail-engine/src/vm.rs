@@ -10889,82 +10889,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 };
                 Ok(Some(v))
             }
-            Builtin::ObjectCreate => {
-                // Object.create(O, Properties): OrdinaryObjectCreate(O) のち
-                // Properties の own enumerable プロパティを DefinePropertyOrThrow で写す。
-                let proto = args.first().cloned().unwrap_or(Value::Undefined);
-                if !matches!(proto, Value::Null) && !Self::is_object_value(&proto) {
-                    self.throw_error(
-                        "TypeError",
-                        "Object prototype may only be an Object or null",
-                    )?;
-                    return Ok(Some(Value::Undefined));
-                }
-                let mut fields = BTreeMap::new();
-                if matches!(proto, Value::Obj(_)) {
-                    fields.insert("__proto__".to_string(), proto.clone());
-                }
-                let obj = self.heap.alloc_obj(fields);
-                if let Some(i) = self.obj_idx(&obj) {
-                    self.instance_protos.insert(i, proto.clone());
-                }
-                if let Some(props) = args.get(1) {
-                    if !matches!(props, Value::Undefined) {
-                        if !Self::is_object_value(props) {
-                            self.throw_error(
-                                "TypeError",
-                                "Object.create properties argument must be an object",
-                            )?;
-                            return Ok(Some(Value::Undefined));
-                        }
-                        let keys = self.own_keys(props)?;
-                        if self.exception.is_some() {
-                            return Ok(Some(Value::Undefined));
-                        }
-                        for key in keys {
-                            // Desc = Get(Properties, K)。これが ToPropertyDescriptor の入力。
-                            let desc = self.get_member(props, &key)?;
-                            if self.exception.is_some() {
-                                return Ok(Some(Value::Undefined));
-                            }
-                            if matches!(desc, Value::Undefined) {
-                                self.throw_error(
-                                    "TypeError",
-                                    "Object.create: property descriptor is undefined",
-                                )?;
-                                return Ok(Some(Value::Undefined));
-                            }
-                            // 列挙性は Properties 自身の own descriptor で判定する。
-                            let holder = self.get_own_property_descriptor(props, &key)?;
-                            let enumerable = match self.get_member(
-                                &holder,
-                                &Value::StrHost("enumerable".to_string()),
-                            )? {
-                                Value::Bool(b) => b,
-                                _ => false,
-                            };
-                            if self.exception.is_some() {
-                                return Ok(Some(Value::Undefined));
-                            }
-                            if !enumerable {
-                                continue;
-                            }
-                            let ok = self.define_property(&obj, &key, &desc)?;
-                            if self.exception.is_some() {
-                                return Ok(Some(Value::Undefined));
-                            }
-                            if !ok {
-                                self.throw_error(
-                                    "TypeError",
-                                    "Object.create: cannot define property",
-                                )?;
-                                return Ok(Some(Value::Undefined));
-                            }
-                        }
-                    }
-                }
-                Ok(Some(obj))
-            }
             _ => Ok(None),
         }
     }
@@ -14449,21 +14373,76 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 target
             }
             Builtin::ObjectCreate => {
-                // Object.create(O, properties): O を [[Prototype]] に持つ新規オブジェクト。
+                // Object.create(O, Properties): OrdinaryObjectCreate(O) のち
+                // Properties の own enumerable プロパティを DefinePropertyOrThrow で写す。
                 let proto = args.first().cloned().unwrap_or(Value::Undefined);
-                if !matches!(proto, Value::Obj(_) | Value::Null) {
-                    self.throw_error("TypeError", "Object.create: prototype must be an object or null")?;
-                    return Ok(Some(Value::Undefined));
+                if !matches!(proto, Value::Null) && !Self::is_object_value(&proto) {
+                    self.throw_error(
+                        "TypeError",
+                        "Object prototype may only be an Object or null",
+                    )?;
+                    return Ok(None);
                 }
-                let obj = self.heap.alloc_obj(BTreeMap::new());
-                // null の場合も明示的に __proto__ を格納しないと raw_proto が
-                // 既定の Object.prototype にフォールバックしてしまう。
-                self.set_proto_field(&obj, proto);
+                let mut fields = BTreeMap::new();
+                if matches!(proto, Value::Obj(_)) {
+                    fields.insert("__proto__".to_string(), proto.clone());
+                }
+                let obj = self.heap.alloc_obj(fields);
+                if let Some(i) = self.obj_idx(&obj) {
+                    self.instance_protos.insert(i, proto.clone());
+                }
                 if let Some(props) = args.get(1) {
-                    if !matches!(props, Value::Undefined | Value::Null) {
-                        for k in self.own_enumerable_string_keys(props)? {
-                            let desc = self.get_member(props, &Value::StrHost(k.clone()))?;
-                            self.define_property(&obj, &Value::StrHost(k), &desc)?;
+                    if !matches!(props, Value::Undefined) {
+                        if !Self::is_object_value(props) {
+                            self.throw_error(
+                                "TypeError",
+                                "Object.create properties argument must be an object",
+                            )?;
+                            return Ok(None);
+                        }
+                        let keys = self.own_keys(props)?;
+                        if self.exception.is_some() {
+                            return Ok(None);
+                        }
+                        for key in keys {
+                            // Desc = Get(Properties, K)。これが ToPropertyDescriptor の入力。
+                            let desc = self.get_member(props, &key)?;
+                            if self.exception.is_some() {
+                                return Ok(None);
+                            }
+                            if matches!(desc, Value::Undefined) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Object.create: property descriptor is undefined",
+                                )?;
+                                return Ok(None);
+                            }
+                            // 列挙性は Properties 自身の own descriptor で判定する。
+                            let holder = self.get_own_property_descriptor(props, &key)?;
+                            let enumerable = match self.get_member(
+                                &holder,
+                                &Value::StrHost("enumerable".to_string()),
+                            )? {
+                                Value::Bool(b) => b,
+                                _ => false,
+                            };
+                            if self.exception.is_some() {
+                                return Ok(None);
+                            }
+                            if !enumerable {
+                                continue;
+                            }
+                            let ok = self.define_property(&obj, &key, &desc)?;
+                            if self.exception.is_some() {
+                                return Ok(None);
+                            }
+                            if !ok {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Object.create: cannot define property",
+                                )?;
+                                return Ok(None);
+                            }
                         }
                     }
                 }
