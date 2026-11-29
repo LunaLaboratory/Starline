@@ -183,3 +183,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/49/30 [kuon](agents/list/kuon.md) 新規
 
 - [kuon](agents/list/kuon.md): Starail runtime Map/Set 実装担当 (subagent)。worktree `D:/Workspace/worktree/map-set`、ブランチ `map-set`、起点 `fix/function-hoisting` @ `18ce317d`。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/50/00 [akane](agents/list/akane.md) 新規
+
+- [akane](v1): Starail runtime Proxy invariants 担当 (subagent)。worktree `proxy-invariants`、branch `proxy-invariants` (起点 fix/function-hoisting)。以降この名で記録する。

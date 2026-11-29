@@ -2209,3 +2209,22 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   9. forEach のコールバックが例外を投げた場合の伝播はエンジンの例外機構に委譲しており、iterator close の厳密な仕様準拠は未検証。
 - 親セッションへ: ブランチ `map-set` は merge/cherry-pick 可能。worktree `fix-function-hoisting` は未変更 (親の未コミット作業に触れていない)。
 - commit `73112b50` (9 files, +910/-1)。post-commit hook の fork エラーは既知の環境問題で commit は成功。
+## 2026/11/29/(utc+9)/17/50/00 [akane](agents/list/akane.md) Proxy invariants 開始
+
+- subagent として `fix/function-hoisting` (18ce317d) から worktree/branch `proxy-invariants` を作成。
+- 既存 Proxy 実装 (proxy / proxy-gaps の統合済み) を調査中。未実装の不変条件 (get/set/has/delete/ownKeys/descriptor) を完成させ、focused test を追加予定。
+- 進捗・制限は最終レポートで親セッションへ共有する。
+
+## 2026/11/29/(utc+9)/18/05/00 [akane](agents/list/akane.md) Proxy invariants 完了
+
+- subagent として `fix/function-hoisting` (18ce317d) から worktree/branch `proxy-invariants` を作成し作業完了。
+- commit は `proxy-invariants` 上 (ハッシュは最終レポートで共有)。
+- 実装: get/set/has/deleteProperty/ownKeys/getOwnPropertyDescriptor/defineProperty の不変条件。
+  non-configurable / non-writable / ownKeys 重複 / Symbol key / accessor をカバー。
+  `nonwritable_props` `nonconfigurable_syms` `nonwritable_syms` を追加し、通常 [[Set]] でも非 writable を尊重。
+  `p.call` / `p.apply` は receiver 束縛に修正し apply trap を経由させる。
+- 検証: cargo test 420 passed / 0 failed (unit 311 + integration 109、baseline 408 から +12 tests)、clippy 新規 warning なし。
+- 正確な制限は `agents/docs/proxy-invariants.md` に記載 (12 項目)。要点: 属性追跡は Obj のみ、
+  freeze は no-op、descriptor 検証は主要ケースのみ、ownKeys は配列のみ、Proxy 生成時の callable 検査なし、
+  直接呼び出し this は undefined、has_property の Symbol 文字列化は pre-existing。
+- 親セッションへ: branch `proxy-invariants` は merge 可能。worktree `fix-function-hoisting` は未変更。

@@ -737,3 +737,13 @@
 | 2026/11/29/(utc+9)/18/14/00 | kuon | tools check: 新規/編集ソースは全て OK。CHANGELOG.md の BOM と agents-log.md の U+FFFD は HEAD 既存 (git show で確認)、今回の変更では導入せず | reported |
 | 2026/11/29/(utc+9)/18/16/00 | kuon | git commit -m "Starail: implement Map/Set builtins with iteration and focused tests" -> 73112b50 (9 files, +910/-1); post-commit hook fork error (既知) だが commit 成功 | ok |
 | 2026/11/29/(utc+9)/18/17/00 | kuon | append commit hash 73112b50 to CHANGELOG.md / agents-log.md / cmdlog.md | ok |
+| 2026/11/29/(utc+9)/17/49/00 | akane | git worktree add -b proxy-invariants D:/Workspace/worktree/proxy-invariants fix/function-hoisting | ok (post-checkout hook fork error のみ、worktree 作成成功) |
+| 2026/11/29/(utc+9)/17/49/28 | akane | Get-Date (JST 時刻確認) | ok |
+| 2026/11/29/(utc+9)/17/49/30 | akane | cargo --version / rustc --version (1.98.1) + Cargo.toml 確認 | ok |
+| 2026/11/29/(utc+9)/17/50/00 | akane | agent setup: agents/list/akane.md + agentslist append + tools memory akane | ok |
+| 2026/11/29/(utc+9)/18/05/17 | akane | implement Proxy invariants in vm.rs (get/set/has/delete/ownKeys/descriptors + symbol/nonwritable tracking + p.call/p.apply receiver binding) | ok |
+| 2026/11/29/(utc+9)/18/05/18 | akane | cargo build (CARGO_TARGET_DIR=C:/.../starail-proxy-invariants-target; D: disk full回避) | ok |
+| 2026/11/29/(utc+9)/18/05/19 | akane | cargo test: 420 passed / 0 failed (baseline 408, +12 focused tests) | ok |
+| 2026/11/29/(utc+9)/18/05/20 | akane | cargo clippy --lib: 既存 warning のみ、新規なし | ok |
+| 2026/11/29/(utc+9)/18/05/21 | akane | write agents/docs/proxy-invariants.md (exact limits) + log entries | ok |
+| 2026/11/29/(utc+9)/18/06/00 | akane | git add (vm.rs + own logs/docs/memory) + commit on branch proxy-invariants | ok |
