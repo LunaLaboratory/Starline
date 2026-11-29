@@ -11454,3 +11454,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 修正2: namespace の Symbol.toStringTag を non-writable/non-enumerable/non-configurable に設定 (spec 準拠)。
 - 新規 tests/modules_namespace_conformance.rs 14 件 (namespace exotic / live binding / export * 曖昧解決 / default / cyclic TDZ / TLA+dynamic import) すべて green。lib 424/424 green。
 - date / gc_stress / object_reflect_conformance / test262_harness / typedarray_conformance の失敗は vm.rs を HEAD に戻しても再現する既存失敗で、本変更非起因。
+
+- [tsukimori](agents/list/tsukimori.md): commit f22b1bb5 完了 (module namespace conformance 拡張 + 14 tests)。作業ツリー clean、push せず。後続の integration 担当は agents-log 追記で受領可。
