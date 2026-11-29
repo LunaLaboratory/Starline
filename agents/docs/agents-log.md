@@ -3582,3 +3582,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-04 の Test262 verification は9件の実 test-pass gain を確認し、functional regression なし。 apparent regression 9件は slot load 下の5秒 timeout で、local では pass するため20秒 timeout で再実行中。
 - targeted Rust test の borrow-checker error は修正済みで再キュー。full suite は generated object_create_prototypes の Zig linker ReadOnlyFileSystem という環境 blocker に遭遇。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/07/05 [amane](agents/list/amane.md) crash31-17 tuple pattern 静的検証 / 3回目 full run
+
+- crash31-17 は tuple variant がすべて (_) pattern で生成されることを静的検証。Zig global/local cache を /tmp へ redirect した3回目の full cargo test を共有 slot にキューイング済み。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

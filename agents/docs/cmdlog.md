@@ -1677,3 +1677,5 @@
 - [2026/11/30/(utc+9)/08/04/30] [amane](agents/list/amane.md) 現在の ES2022 達成状況を集計 -> 未達成 (統合 baseline 910/13、crash30 検証済み17、crash31 検証済み2+進行中17)
 - [2026/11/30/(utc+9)/08/06/32] [amane](agents/list/amane.md) crash31-04 interim: Test262 9 gains/機能回帰なし、timeout9件を20秒で再実行、Rust borrow error 修正、Zig ReadOnlyFileSystem は環境 blocker -> OK
 - [2026/11/30/(utc+9)/08/06/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/07/05] [amane](agents/list/amane.md) crash31-17 interim: tuple variant の (_) pattern を静的検証、Zig cache /tmp redirect 後の3回目 full run は slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/07/05] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

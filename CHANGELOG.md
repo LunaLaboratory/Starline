@@ -784,3 +784,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/58/15: [amane](agents/list/amane.md)(v1) crash31-02 の zig cache 修正と verification 再キューを記録。cargo slot 待ち。
 - 2026/11/30/(utc+9)/08/04/30: [amane](agents/list/amane.md)(v1) 現在の ES2022 状況を記録: 未達成。統合 baseline 910/13、crash30 検証済み17件、crash31 検証済み2件+進行中17件、現行 HEAD の Test262 再評価は未実施。
 - 2026/11/30/(utc+9)/08/06/32: [amane](agents/list/amane.md)(v1) crash31-04 の Test262 9 gains/機能回帰なしを記録。timeout 再実行と Rust targeted test は継続、Zig linker は環境 blocker。
+- 2026/11/30/(utc+9)/08/07/05: [amane](agents/list/amane.md)(v1) crash31-17 の tuple pattern 静的検証と3回目 full run を記録。Zig cache は /tmp、cargo slot 待ち。
