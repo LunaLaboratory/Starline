@@ -1738,3 +1738,5 @@
 - [2026/11/30/(utc+9)/08/50/10] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/53/26] [amane](agents/list/amane.md) crash31-06 interim: 最終 verification を c399969f としてコミット済み、build+7 regressions+full suite+Test262 after-run は slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/53/26] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/56/06] [amane](agents/list/amane.md) crash31-20 interim: JSON defect を自己報告・修正済み、final re-test/build/manifest regeneration は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/56/06] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
