@@ -3449,3 +3449,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/21/34 [amane](agents/list/amane.md) crash31-06 split limit 修正
 
 - crash31-06 は split の limit=0 edge case を修正し commit 0b2d075a。run_file rebuild は07:20から共有 cargo slot で待機中。7 regressions/full cargo/after-fix Test262 は rebuild 後に実行予定。
+
+## 2026/11/30/(utc+9)/07/21/52 [amane](agents/list/amane.md) crash31-10 Test262 delta 中間報告
+
+- crash31-10 の新 runner は assert.throws を有効化したため旧 reeval と直接比較不可。Proxy は旧47 FAIL 中22件が pass、残74 FAIL のうち49件は旧 skip の新規実行。Reflect は旧25 FAIL 中17件が pass、Reflect.set receiver と setPrototypeOf SameValue を含む。残54 FAIL は新規 target/type/abrupt 系と harness gap。
+- regression suite は共有 cargo slot で再実行中。最終結果後に commit/report 予定。
