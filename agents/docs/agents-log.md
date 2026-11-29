@@ -11267,3 +11267,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Installed `$262` only in Test262 mode (shallow realm, evalScript, detach marker); no runtime semantics changes.
 - Runner stops skipping supported includes and assert.throws; full test suite green (lib 387, new runner tests 11).
 - Coverage/limits documented in `dev/bang-runtime/reports/test262-harness.md`.
+
+## 2026/11/30/(utc+9)/02/16/09 [asahi](agents/list/asahi.md)
+
+- Reported: initial `git commit -m "...$262..."` had the `$262` token expanded away by PowerShell (commit 4cf7788c). No source content was affected.
+- Fixed: `git commit --amend` with a single-quoted message restored the token; final commit `37869949` on branch `test262-harness-compat`.

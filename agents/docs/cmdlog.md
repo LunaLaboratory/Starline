@@ -1079,3 +1079,5 @@
 | 2026/11/30/(utc+9)/02/15/13 | asahi | run_file --test262 on sampled test262 files (propertyHelper 16/30, cross-realm 4/30, assert.throws 5/30) | ok |
 | 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 --test test262_harness -> 11 passed | ok |
 | 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 (full) -> all green (lib 387) | ok |
+| 2026/11/30/(utc+9)/02/16/09 | asahi | note: first commit message lost '$262' to PowerShell expansion; reported and fixed by git commit --amend | ok (reported) |
+| 2026/11/30/(utc+9)/02/16/09 | asahi | git commit --amend -m 'Test262 harness compatibility: generated prelude, $262, assert.throws, property helpers' -> 37869949 | ok |
