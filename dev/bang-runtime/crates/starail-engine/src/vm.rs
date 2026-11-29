@@ -14971,7 +14971,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
             return self.reflect_set(t, key, value, receiver, depth + 1);
         }
         // OrdinarySetWithOwnDescriptor (ES2022 9.1.9)
-        let own_desc = self.get_own_property_descriptor_raw(&target, &key)?;
+        let mut own_desc = self.get_own_property_descriptor_raw(&target, &key)?;
         if self.exception.is_some() {
             return Ok(false);
         }
@@ -14980,10 +14980,15 @@ let before_ip = self.frames.last().map(|f| f.ip);
             if self.exception.is_some() {
                 return Ok(false);
             }
-            if matches!(parent, Value::Null) {
-                return self.reflect_create_data_property(&receiver, &key, &value);
+            if !matches!(parent, Value::Null) {
+                return self.reflect_set(parent, key, value, receiver, depth + 1);
             }
-            return self.reflect_set(parent, key, value, receiver, depth + 1);
+            // 9.1.9 step 4.d: 既定の data descriptor に置き換えて step 5 へ進む
+            // (receiver 側の accessor / 非 writable 判定を必ず通す)。
+            let mut d = std::collections::BTreeMap::new();
+            d.insert("value".to_string(), Value::Undefined);
+            d.insert("writable".to_string(), Value::Bool(true));
+            own_desc = self.heap.alloc_obj(d);
         }
         let desc = self.heap.get_obj(&own_desc).cloned().unwrap_or_default();
         if desc.contains_key("value") {

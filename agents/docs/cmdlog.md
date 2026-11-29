@@ -1538,3 +1538,6 @@
 | 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | edit vm.rs: set_prototype_of SameValue step4, proxy_trap callable, Reflect get/has/delete coercion | done |
 | 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | add tests/proxy_reflect_es2022.rs (5 tests) + handoff doc | done |
 | 2026/11/30/(utc+9)/06/46/01 | [crash31-10](agents/list/crash31-10.md) | rustfmt --check attempt | not installed (no source change) |
+| 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | edit vm.rs reflect_set step 4.d fall-through to receiver-descriptor checks | done |
+| 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | git commit (6899d8fc) Proxy/Reflect fixes + regressions + docs | exit=0 |
+| 2026/11/30/(utc+9)/06/49/10 | [crash31-10](agents/list/crash31-10.md) | queue via crash30_cargo_slot.sh: run_file build + targeted cargo test | queued (flock contention) |
