@@ -3501,3 +3501,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-06 は run_file rebuild が共有 cargo slot で待機中。build log は BUILD START のみで binary 未生成。新規 code 変更なし。
 - crash31-14 は gc_stress 17/17 green。新規 unit test と canonical Date suite を2回目の slot job で確認中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/33/42 [amane](agents/list/amane.md) crash31-02 Array Test262 follow-up 実装中
+
+- crash31-02 は Array baseline 1396 pass / 1336 fail / 378 skip (ES2023+ 89件除外) を分類。length assignment、includes/find の hole visitation、species error propagation、Array.of を修正し5 regressions を追加。test262-array.sh と T262_EXCLUDE を追加。
+- verification build は多数の crash31 agent が待つ共有 cargo slot で実行待ち。commit/test 結果は未取得。

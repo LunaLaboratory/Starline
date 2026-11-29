@@ -1652,3 +1652,4 @@
 - [2026/11/30/(utc+9)/07/31/56] [amane](agents/list/amane.md) crash31-06 interim: run_file rebuild は cargo slot 待ち、新規 code 変更なし -> OK
 - [2026/11/30/(utc+9)/07/31/56] [amane](agents/list/amane.md) crash31-14 interim: gc_stress 17/17 green、新規 unit test と canonical Date suite は2回目 slot job で確認中 -> OK
 - [2026/11/30/(utc+9)/07/31/56] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/07/33/42] [amane](agents/list/amane.md) crash31-02 interim: Array Test262 1396/1336/378 を分類、length/hole/species/Array.of 修正+5 regressions、build は slot 待ち -> OK
