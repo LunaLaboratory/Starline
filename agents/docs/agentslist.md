@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/05/01/57 [crash30-16](agents/list/crash30-16.md) new
 
 - [crash30-16](agents/list/crash30-16.md)(v1): Starail runtime String UTF-16 coercion / builtin name-length descriptor residual fix (subagent). worktree E:/starail/worktrees/crash30-16-string-utf16, branch crash30/16-string-utf16, base 986fe23. ES2024 isWellFormed/toWellFormed excluded. All cargo via crash30 slot script. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) new
+
+- [crash31-06](agents/list/crash31-06.md)(v1): Starail runtime String Test262 conformance subagent. worktree E:/starail/worktrees/crash31-06-string-t262, branch crash31/06-string-t262, base crash30/16-string-utf16 @ 9a179c62. Unique target /mnt/e/starail-target-crash31-06-string-t262. All cargo via crash30 slot. ES2024 isWellFormed/toWellFormed excluded. Use this name for subsequent logs.

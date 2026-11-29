@@ -1469,3 +1469,22 @@
 - [2026/11/30/(utc+9)/05/59/48] [crash30-16](agents/list/crash30-16.md) first focused run: 6/8 pass; fixed Object.getOwnPropertyDescriptor Builtin/Method routing + test constant 0xDAAA=55978; re-run queued
 - [2026/11/30/(utc+9)/06/17/29] [crash30-16](agents/list/crash30-16.md) wsl slot full cargo test -j 1 --no-fail-fast -> 5 targets failed, exactly baseline 13 failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1); focused 8/8 green, no new regressions
 - [2026/11/30/(utc+9)/06/18/04] [crash30-16](agents/list/crash30-16.md) git commit 9a3f97f6 on crash30/16-string-utf16 (10 files, no push) -> OK
+
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: git status --short; git branch --show-current; git log --oneline -10 => branch crash31/06-string-t262 @ 9a179c62, clean tree
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: git worktree list; list .agents/tools + registry.json => worktree confirmed; tools available
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl find crash30_cargo_slot.sh (background) => moved to background (broad find)
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls dev/bang-runtime/ => project layout inspected
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read crash30-plan.md => slot = flock /tmp/starail-crash30-cargo.lock; low-mem settings
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read string-utf16-residual.md => base crash30-16 changes understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: Select-String agentslist for crash31-06 => not found -> register new identity
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls slot script + target dir => slot script OK; target dir absent (to be created)
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read test262-hotfixes-20261130.md => classification/harness policy understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read slot script (integration-round2/agents/temp) => confirmed cc wrapper + flock + env
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls scripts/ => test262-string.sh + common harness present
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read README-test262.md / test262-string.sh / test262-common.sh => runner policy understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl check ~/test262 String dir + zig => test262 checkout present; zig not on PATH
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read crash30-16.md self-intro => format reference obtained
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read cc-wrapper.sh + wsl cat integration cc wrapper => zig cc wrapper at ~/zig-extract/zig-0.17.1
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl zig version => zig 0.17.1 OK
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: write agents/list/crash31-06.md => self-intro created
+- 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) CMD: write self-intro + memory + append logs + CHANGELOG setup => OK

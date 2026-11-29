@@ -2962,3 +2962,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/18/04 [crash30-16](agents/list/crash30-16.md) completion
 
 - [crash30-16](agents/list/crash30-16.md)(v1): committed 9a3f97f6 on branch crash30/16-string-utf16. Focused tests 8/8 green; full cargo suite has only the 13 baseline failures across 5 targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1). No new regressions. No push; other worktrees untouched.
+
+## 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) session start
+
+- [crash31-06](agents/list/crash31-06.md)(v1): registered identity, created self-intro and dedicated memory. Starting Test262 String subset baseline under crash30 cargo slot with unique target. No push, no other worktrees touched.

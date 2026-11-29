@@ -656,3 +656,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - Tests: dev/bang-runtime/crates/starail-engine/tests/string_utf16_residual.rs (8 tests) all green. Full cargo test -j 1 --no-fail-fast: 13 failures in the same 5 baseline targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) - no new regressions.
 - Docs: dev/bang-runtime/docs/string-utf16-residual.md. All cargo via crash30 slot script with unique target /mnt/e/starail-target-crash30-16-string-utf16. No push.
 - [2026/11/30/(utc+9)/06/18/04] commit 9a3f97f6 (crash30/16-string-utf16): crash30-16 String UTF-16 coercion / builtin name-length descriptors + 8 focused tests + identity/logs.
+
+## 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) - session setup
+
+- Registered identity crash31-06 (v1), self-intro `agents/list/crash31-06.md`, dedicated memory `.agents/memory/crash31-06.md`, append-only logs. Branch `crash31/06-string-t262` @ base `9a179c62`. Unique target `/mnt/e/starail-target-crash31-06-string-t262`; all cargo via crash30 slot. ES2024 isWellFormed/toWellFormed out of scope. No push.
