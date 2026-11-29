@@ -1589,3 +1589,4 @@
 | 2026/11/30/(utc+9)/07/26/01 | crash31-15 | cargo test -j 1 --test iterator_conformance via crash30_cargo_slot.sh: 17 passed / 0 failed (33 warning は既存) | ok |
 | 2026/11/30/(utc+9)/07/26/01 | crash31-15 | direct run of prebuilt test binaries (generator_async/array/symbol/promise_error/map_set): all green | ok |
 | 2026/11/30/(utc+9)/07/26/01 | crash31-15 | append CHANGELOG.md + agents-log.md progress entry | ok |
+| 2026/11/30/(utc+9)/07/26/31 | crash31-15 | git commit fb55074f on crash31/15-iterator-protocol (10 files, no push) | ok |
