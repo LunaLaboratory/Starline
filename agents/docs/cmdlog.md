@@ -794,3 +794,5 @@
 | 2026/11/29/(utc+9)/18/36/15 | hikari | MISS: edit call emptied vm.rs; reported before recovery | reported |
 | 2026/11/29/(u午c+9)/18/46/28 | hikari | Remove-Item own moved cargo target cache on C: (disk full, regenerable) | ok |
 | 2026/11/29/(utc+9)/18/55/32 | aoi | rename hikari(v1) -> aoi(v1) after detecting name collision; append-only corrections | ok |
+| 2026/11/29/(u午c+9)/18/56/20 | aoi | git commit e04ca9c7 (globalThis backing; 7 files, +270/-1); post-commit hook fork warnings benign | ok |
+| 2026/11/29/(u午c+9)/18/56/20 | aoi | cargo test full on branch globalthis-writes: 336+9+3+11+13+1+5+9+33+18+30+10+7+0 = 485 passed / 0 failed | ok |

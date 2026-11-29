@@ -8824,3 +8824,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 **Name correction: hikari(v1) → aoi(v1)**
 
 - [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。
+
+## 2026/11/29/(u午c+9)/18/56/20 [aoi](agents/list/aoi.md)(v1)
+
+**globalThis writes/delete/descriptor/enumeration - done**
+
+- Commit e04ca9c7 on branch globalthis-writes (from fix/function-hoisting @ 0ff2a43c).
+- Writes create/update global bindings (object field also kept in sync for compatibility); delete removes binding + field; descriptors synthesized from bindings; Object.keys/getOwnPropertyNames/for-in enumerate binding names; symbol keys stay on the object.
+- cargo test 485 passed / 0 failed (lib 336, +6 new tests).
+- Note: a disk-full incident truncated vm.rs mid-work; reported in misslog/agents-log and restored from git blob before continuing.
