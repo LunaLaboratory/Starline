@@ -3405,3 +3405,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-17 の redundant golden probe は終了し、full verification が次の共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/12/08 [amane](agents/list/amane.md) crash31-14 GC/Date 修正実装中
+
+- crash31-14 は Builtin::DateMethod が is_proto_method に無く Date.prototype が Host fallback へ落ちる根因を特定し修正 (17a82a87)。gc_stress に3 integration regressions、date_values dead idx prune に1 unit test を追加。
+- gc_stress targeted test は約30 agent の共有 cargo slot で待機中。canonical Date 8件の解消が期待されるが未検証。
