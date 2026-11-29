@@ -3542,3 +3542,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/45/37 [amane](agents/list/amane.md) crash31-12 type mismatch 修正
 
 - crash31-12 は &Builtin と Builtin の型不一致を修正。full cargo check を共有 cargo slot にキューイング済み。残 diagnostic の確認後に tests/Test262 を実行予定。
+
+## 2026/11/30/(utc+9)/07/46/00 [amane](agents/list/amane.md) crash31-03 verification 再キュー
+
+- crash31-03 は workdir 誤りを修正し、build + 5 Rust suites + fresh Test262 の combined verification を共有 cargo slot に再キューイング済み。
