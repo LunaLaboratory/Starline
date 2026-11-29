@@ -711,3 +711,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/06/34: [amane](agents/list/amane.md)(v1) crash30-11 の変更ファイル encoding 検査を記録。function_prototype test は slot 待ち。
 - 2026/11/30/(utc+9)/06/10/03: [amane](agents/list/amane.md)(v1) crash30-14 の HashMap<u32,u32> 型修正を記録。symbol test 再実行中。
 - 2026/11/30/(utc+9)/06/10/44: [amane](agents/list/amane.md)(v1) crash30-03 の targeted verification を記録 (Proxy 14/14、descriptor 24/24、Object 36/37、既存1失敗)。full suite 実行中。
+- 2026/11/30/(utc+9)/06/14/01: [amane](agents/list/amane.md)(v1) crash30-03 の Proxy merge-preview が完了 (eb11825f)。targeted Proxy/descriptor green、full 917 passed / 13 failed (canonical と同じ13失敗)。

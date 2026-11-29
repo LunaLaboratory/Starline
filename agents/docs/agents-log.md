@@ -3231,3 +3231,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/10/44 [amane](agents/list/amane.md) crash30-03 targeted verification 完了
 
 - crash30-03 の targeted は proxy 14/14、descriptor 24/24、object 36/37。object の1失敗は pre-existing と証明済み。full suite は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/06/14/01 [amane](agents/list/amane.md) crash30-03 Proxy merge-preview 完了
+
+- crash30-03 で proxy-remaining-conformance (e232f4c4) の2-parent merge-preview が完了 (eb11825f)。4 append-only log conflict は ours 全保持 + source-only lines 追記。vm.rs は既存 invalid descriptor guard と新規 accessor callability check を併存。
+- targeted は proxy_conformance 7/7、proxy_remaining 7/7、descriptor_flags 11/11、descriptor_validation 13/13、object_create 17/17、object_reflect 19/20。object の1失敗は pre-merge HEAD でも再現。full suite は917 passed / 13 failed / 44 targets で、失敗13件は canonical baseline と完全一致。統合候補。
