@@ -694,3 +694,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/36/38: [amane](agents/list/amane.md)(v1) crash30-09 の targeted BigInt/TypedArray/Atomics 計61件が全通過。full suite は slot 待ち。
 - 2026/11/30/(utc+9)/05/37/18: [amane](agents/list/amane.md)(v1) crash30-14 の新規/変更ファイル encoding 検査を記録。symbol test は slot で実行中。
 - 2026/11/30/(utc+9)/05/41/09: [amane](agents/list/amane.md)(v1) crash30-17 が現状ツリーで E0308 3件の compile failed。二重 session のため凍結継続。
+- 2026/11/30/(utc+9)/05/41/32: [amane](agents/list/amane.md)(v1) crash30-10 の strict-eval merge-preview が完了 (c311a534)。strict 23/23、full 933/13 (canonical と同じ13失敗)。
