@@ -853,6 +853,13 @@ enum Reaction {
 struct PromiseState {
     status: PromiseStatus,
     reactions: Vec<Reaction>,
+    /// reject を観測する反応 (catch / then の onRejected / await / adopt / finally)
+    /// が登録されたか。未登録の reject はマイクロタスク checkpoint で未処理と報告する。
+    handled: bool,
+    /// この Promise の reject を既に未処理として報告したか (二重報告防止)。
+    unhandled_reported: bool,
+    /// 対応する Promise オブジェクト (未処理 reject 通知の第2引数に渡す)。
+    obj: Value,
 }
 
 /// マイクロタスク。トップレベル実行後に FIFO で処理される。
@@ -941,6 +948,14 @@ pub struct Vm<H: Host> {
     thenable_resolving: HashSet<u32>,
     /// マイクロタスクキュー (Promise 反応 / async 再開)。
     microtasks: VecDeque<Microtask>,
+    /// checkpoint で「ハンドラのない reject」と判定された理由 (報告順)。
+    unhandled_rejections: Vec<Value>,
+    /// 報告後に reject ハンドラが取り付けられた理由 (rejectionHandled)。
+    handled_rejections: Vec<Value>,
+    /// process.on("unhandledRejection", fn) で登録されたリスナー。
+    unhandled_rejection_listeners: Vec<Value>,
+    /// process.on("rejectionHandled", fn) で登録されたリスナー。
+    rejection_handled_listeners: Vec<Value>,
     /// step_all が捕捉できなかった例外の実値 (マイクロタスクの reject 用)。
     last_uncaught: Option<Value>,
     /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
@@ -1051,6 +1066,10 @@ impl<H: Host> Vm<H> {
             next_promise_id: 0,
             thenable_resolving: HashSet::new(),
             microtasks: VecDeque::new(),
+            unhandled_rejections: Vec::new(),
+            handled_rejections: Vec::new(),
+            unhandled_rejection_listeners: Vec::new(),
+            rejection_handled_listeners: Vec::new(),
             last_uncaught: None,
             fn_protos: HashMap::new(),
             func_super: HashMap::new(),
@@ -1268,6 +1287,7 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         process.insert("argv".to_string(), argv_arr);
         process.insert("env".to_string(), env_obj);
         process.insert("exit".to_string(), Value::Builtin(Builtin::ProcessExit));
+        process.insert("on".to_string(), Value::Builtin(Builtin::ProcessOn));
         let process_obj = self.heap.alloc_obj(process);
         self.globals
             .borrow_mut()
@@ -7243,19 +7263,22 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     fn new_pending_promise(&mut self) -> (u32, Value) {
         let id = self.next_promise_id;
         self.next_promise_id += 1;
-        self.promises.insert(
-            id,
-            PromiseState {
-                status: PromiseStatus::Pending,
-                reactions: Vec::new(),
-            },
-        );
         let mut fields = BTreeMap::new();
         fields.insert("__promise".to_string(), Value::Number(id as f64));
         if let Some(p) = self.builtin_protos.get("Promise").cloned() {
             fields.insert("__proto__".to_string(), p);
         }
         let obj = self.heap.alloc_obj(fields);
+        self.promises.insert(
+            id,
+            PromiseState {
+                status: PromiseStatus::Pending,
+                reactions: Vec::new(),
+                handled: false,
+                unhandled_reported: false,
+                obj: obj.clone(),
+            },
+        );
         (id, obj)
     }
 
@@ -7413,24 +7436,115 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     fn promise_add_reaction(&mut self, id: u32, reaction: Reaction) {
+        // いずれの反応も reject を観測または派生物へ転送するため handled とする。
+        // (then(onFulfilled only) でも reject は派生 Promise へ渡るので、元の Promise は
+        //  「サイレントに破棄された」わけではない。未処理なら派生側が報告される。)
+        let handles_rejection = match &reaction {
+            Reaction::Then { .. }
+            | Reaction::Resume { .. }
+            | Reaction::Bridge { .. }
+            | Reaction::Finally { .. }
+            | Reaction::FinallyPropagate { .. } => true,
+        };
         let pending = self
             .promises
             .get(&id)
             .map(|st| matches!(st.status, PromiseStatus::Pending))
             .unwrap_or(false);
-        if pending {
-            if let Some(st) = self.promises.get_mut(&id) {
-                st.reactions.push(reaction);
+        let mut handled_late: Option<(Value, Value)> = None;
+        if let Some(st) = self.promises.get_mut(&id) {
+            if handles_rejection && !st.handled {
+                st.handled = true;
+                // 既に未処理として報告済みなら rejectionHandled を発火する。
+                if st.unhandled_reported {
+                    if let PromiseStatus::Rejected(reason) = &st.status {
+                        handled_late = Some((reason.clone(), st.obj.clone()));
+                    }
+                }
             }
-            return;
+            st.reactions.push(reaction);
         }
-        // 既に解決済みなら、その場で reactions に積んでからキューへ移す。
-        if self.promises.contains_key(&id) {
-            if let Some(st) = self.promises.get_mut(&id) {
-                st.reactions.push(reaction);
-            }
+        if !pending {
+            // 既に解決済みなら、その場で reactions をキューへ移す。
             self.enqueue_promise_reactions(id);
         }
+        if let Some((reason, promise)) = handled_late {
+            self.handled_rejections.push(reason.clone());
+            self.notify_rejection_handled(&reason, &promise);
+        }
+    }
+
+    /// `process.on("unhandledRejection", listener)` のリスナーを呼ぶ。
+    fn notify_unhandled_rejection(&mut self, reason: &Value, promise: &Value) {
+        let listeners = self.unhandled_rejection_listeners.clone();
+        for l in listeners {
+            let _ = self.sync_call_value(
+                l,
+                Value::Undefined,
+                vec![reason.clone(), promise.clone()],
+            );
+            self.exception = None;
+            self.last_uncaught = None;
+        }
+    }
+
+    /// `process.on("rejectionHandled", listener)` のリスナーを呼ぶ。
+    fn notify_rejection_handled(&mut self, reason: &Value, promise: &Value) {
+        let listeners = self.rejection_handled_listeners.clone();
+        for l in listeners {
+            let _ = self.sync_call_value(
+                l,
+                Value::Undefined,
+                vec![reason.clone(), promise.clone()],
+            );
+            self.exception = None;
+            self.last_uncaught = None;
+        }
+    }
+
+    /// マイクロタスク checkpoint での未処理 reject 検出。
+    /// Promise id 順に報告するため、結果は決定的である。
+    fn check_unhandled_rejections(&mut self) {
+        let mut ids: Vec<u32> = self
+            .promises
+            .iter()
+            .filter_map(|(id, st)| {
+                if !st.unhandled_reported
+                    && !st.handled
+                    && matches!(st.status, PromiseStatus::Rejected(_))
+                {
+                    Some(*id)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        ids.sort_unstable();
+        let mut reports = Vec::new();
+        for id in ids {
+            if let Some(st) = self.promises.get_mut(&id) {
+                if let PromiseStatus::Rejected(reason) = &st.status {
+                    let reason = reason.clone();
+                    let promise = st.obj.clone();
+                    st.unhandled_reported = true;
+                    self.unhandled_rejections.push(reason.clone());
+                    reports.push((reason, promise));
+                }
+            }
+        }
+        for (reason, promise) in reports {
+            self.notify_unhandled_rejection(&reason, &promise);
+        }
+    }
+
+    /// checkpoint で検出した未処理 reject の理由を取り出す (Host 側の追跡用)。
+    pub fn take_unhandled_rejections(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.unhandled_rejections)
+    }
+
+    /// 報告後にハンドラが取り付けられた reject の理由を取り出す。
+    pub fn take_handled_rejections(&mut self) -> Vec<Value> {
+        std::mem::take(&mut self.handled_rejections)
     }
 
     /// トップフレーム終了後にマイクロタスクを FIFO で処理する。
@@ -7581,6 +7695,8 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             self.stack.truncate(base);
             self.exception = None;
         }
+        // この checkpoint 時点でハンドラのない reject を報告する。
+        self.check_unhandled_rejections();
         Ok(())
     }
 
@@ -7619,15 +7735,29 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::PromiseAll | Builtin::PromiseAllSettled | Builtin::PromiseAny
             | Builtin::PromiseRace => {
-                let input = args.first().cloned().unwrap_or(Value::Undefined);
-                let items = match &input {
-                    Value::Arr(_) => self.heap.as_array(&input).unwrap_or_default(),
-                    _ => match self.materialize_iterable(input.clone()) {
-                        Ok(v) => self.heap.as_array(&v).unwrap_or_default(),
-                        Err(_) => Vec::new(),
-                    },
-                };
                 let (id, obj) = self.new_pending_promise();
+                let input = args.first().cloned().unwrap_or(Value::Undefined);
+                // 仕様どおり、反復可能でない入力は同期例外ではなく rejected Promise になる。
+                let items = match self.materialize_iterable(input) {
+                    Ok(v) => match self.heap.as_array(&v) {
+                        Some(items) => items,
+                        None => {
+                            let err = self.make_error(
+                                "TypeError",
+                                "Promise combinators require an iterable",
+                            );
+                            self.promise_reject(id, err);
+                            return Ok(Some(obj));
+                        }
+                    },
+                    Err(e) => {
+                        self.exception = None;
+                        self.last_uncaught = None;
+                        let err = self.make_error("TypeError", &e);
+                        self.promise_reject(id, err);
+                        return Ok(Some(obj));
+                    }
+                };
                 // ハンドラの戻り値は使わないため、ダミーの Promise を target にする。
                 let (dummy, _) = self.new_pending_promise();
                 let mode = match b {
@@ -7642,16 +7772,24 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 shared_fields.insert("__count".to_string(), Value::Number(items.len() as f64));
                 shared_fields.insert("__settled".to_string(), Value::Bool(false));
                 shared_fields.insert("__arr".to_string(), self.heap.alloc_arr(vec![Value::Undefined; items.len()]));
+                // Promise.any は全 rejection の理由を入力順に集めて AggregateError に入れる。
+                shared_fields.insert("__errors".to_string(), self.heap.alloc_arr(vec![Value::Undefined; items.len()]));
                 let shared = self.heap.alloc_obj(shared_fields);
                 if items.is_empty() {
-                    let arr = self.heap.as_array(&self.heap.get_obj(&shared).and_then(|m| m.get("__arr").cloned()).unwrap_or(Value::Undefined)).unwrap_or_default();
-                    let arr = self.heap.alloc_arr(arr);
-                    let settled = if mode == "any" {
-                        PromiseStatus::Rejected(Value::StrHost("AggregateError: All promises were rejected".into()))
-                    } else {
-                        PromiseStatus::Fulfilled(arr)
-                    };
-                    self.promise_settle(id, settled);
+                    match mode {
+                        // race は空配列なら永久に pending (仕様どおり)。
+                        "race" => {}
+                        "any" => {
+                            let empty = self.heap.alloc_arr(Vec::new());
+                            let ae = self.make_aggregate_error(empty, "All promises were rejected");
+                            self.promise_reject(id, ae);
+                        }
+                        _ => {
+                            let arr = self.heap.as_array(&self.heap.get_obj(&shared).and_then(|m| m.get("__arr").cloned()).unwrap_or(Value::Undefined)).unwrap_or_default();
+                            let fulfilled = self.heap.alloc_arr(arr);
+                            self.promise_settle(id, PromiseStatus::Fulfilled(fulfilled));
+                        }
+                    }
                     return Ok(Some(obj));
                 }
                 for (i, item) in items.into_iter().enumerate() {
@@ -7811,12 +7949,25 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                         }
                         self.promise_resolve(target, value);
                     } else {
+                        // 全 reject 時に渡す理由を入力順に保持する。
+                        let errors = fields.get("__errors").cloned().unwrap_or(Value::Undefined);
+                        if let Value::Arr(ei) = &errors {
+                            if let Some(cells) = self.heap.cell_mut_arr(*ei) {
+                                if index < cells.len() {
+                                    cells[index] = value.clone();
+                                }
+                            }
+                        }
                         count -= 1;
                         if let Some(c) = self.heap.cell_mut_obj(shared_idx) {
                             c.insert("__count".to_string(), Value::Number(count as f64));
+                            if count <= 0 {
+                                c.insert("__settled".to_string(), Value::Bool(true));
+                            }
                         }
                         if count <= 0 {
-                            self.promise_reject(target, Value::StrHost("AggregateError: All promises were rejected".into()));
+                            let ae = self.make_aggregate_error(errors, "All promises were rejected");
+                            self.promise_reject(target, ae);
                         }
                     }
                     return Ok(Some(Value::Undefined));
@@ -9767,6 +9918,26 @@ Builtin::ObjectValues => {
                     _ => 0,
                 };
                 std::process::exit(code);
+            }
+            Builtin::ProcessOn => {
+                let event = match args.first() {
+                    Some(v) => self.str_content(v).unwrap_or_default(),
+                    None => String::new(),
+                };
+                let listener = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if matches!(
+                    listener,
+                    Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                ) {
+                    match event.as_str() {
+                        "unhandledRejection" => {
+                            self.unhandled_rejection_listeners.push(listener)
+                        }
+                        "rejectionHandled" => self.rejection_handled_listeners.push(listener),
+                        _ => {}
+                    }
+                }
+                Ok(Some(Value::Undefined))
             }
             _ => Ok(None),
         }
@@ -13037,6 +13208,17 @@ Ok(self.heap.alloc_obj(res_fields))
         self.heap.alloc_obj(m)
     }
 
+    /// 実際の AggregateError オブジェクトを作る (`errors` に理由配列を保持)。
+    fn make_aggregate_error(&mut self, errors: Value, message: &str) -> Value {
+        let e = self.make_error("AggregateError", message);
+        if let Value::Obj(i) = &e {
+            if let Some(c) = self.heap.cell_mut_obj(*i) {
+                c.insert("errors".to_string(), errors);
+            }
+        }
+        e
+    }
+
     /// 文字列値を取り出す (`Str`/`StrHost` の両表現を吸収する)。
     fn str_content(&self, v: &Value) -> Option<String> {
         match v {
@@ -13195,6 +13377,11 @@ Ok(self.heap.alloc_obj(res_fields))
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
         roots.extend(self.builtin_protos.values().cloned());
+        // 未処理 reject の報告キューと process.on リスナーも生かす。
+        roots.extend(self.unhandled_rejections.iter().cloned());
+        roots.extend(self.handled_rejections.iter().cloned());
+        roots.extend(self.unhandled_rejection_listeners.iter().cloned());
+        roots.extend(self.rejection_handled_listeners.iter().cloned());
         // TypedArray / DataView が保持する ArrayBuffer も生かす (side table は GC ルート外)。
         roots.extend(self.typed_views.values().map(|m| m.buffer.clone()));
         if let Some(v) = &self.completion {
