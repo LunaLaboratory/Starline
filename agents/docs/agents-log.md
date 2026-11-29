@@ -3019,3 +3019,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/12/39 [amane](agents/list/amane.md) crash30-07 class-private merge-preview 完了
 
 - crash30-07 で class-private-elements (e993ff0c) の merge-preview が完了 (66339123)。conflict は append-only logs のみ。宣言順 InstanceFieldInit と nested class private name の Op::DeclareVar を確認。class_private_elements は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/13/07 [amane](agents/list/amane.md) crash30-13 collection prototype 実装中
+
+- crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装。focused tests 4件を追加し、builtin_prototype_exposure を共通 cargo slot で実行中。結果後に commit 予定。
