@@ -2193,3 +2193,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. `structuredClone` / JSON / Proxy の内部スロット転送は未対応 (Map/Set は通常オブジェクトとして扱われる)。
   9. forEach のコールバックが例外を投げた場合の伝播はエンジンの例外機構に委譲しており、iterator close の厳密な仕様準拠は未検証。
 - 親セッションへ: ブランチ `map-set` は merge/cherry-pick 可能。worktree `fix-function-hoisting` は未変更 (親の未コミット作業に触れていない)。
+- commit `73112b50` (9 files, +910/-1)。post-commit hook の fork エラーは既知の環境問題で commit は成功。

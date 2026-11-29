@@ -306,3 +306,4 @@ not-09: add Notion formula engine research report
 - `tests/map_set.rs` に 9 test 追加。GC の live object 閾値を 130 → 140 に引き上げ (Map/Set 計 4 オブジェクト分)。
 - 検証: cargo test 299 unit + 118 integration = 417 passed / 0 failed。
 - 残存制限は `agents/docs/agents-log.md` の kuon エントリに記載。
+- commit `73112b50` (branch `map-set`)。post-commit hook の fork エラーは既知の環境問題で commit 自体は成功。

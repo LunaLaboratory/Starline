@@ -718,3 +718,5 @@
 | 2026/11/29/(utc+9)/18/12/00 | kuon | cargo test: 299 unit + 118 integration = 417 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kuon | append CHANGELOG.md / cmdlog.md / agents-log.md (exact limits) | ok |
 | 2026/11/29/(utc+9)/18/14/00 | kuon | tools check: 新規/編集ソースは全て OK。CHANGELOG.md の BOM と agents-log.md の U+FFFD は HEAD 既存 (git show で確認)、今回の変更では導入せず | reported |
+| 2026/11/29/(utc+9)/18/16/00 | kuon | git commit -m "Starail: implement Map/Set builtins with iteration and focused tests" -> 73112b50 (9 files, +910/-1); post-commit hook fork error (既知) だが commit 成功 | ok |
+| 2026/11/29/(utc+9)/18/17/00 | kuon | append commit hash 73112b50 to CHANGELOG.md / agents-log.md / cmdlog.md | ok |
