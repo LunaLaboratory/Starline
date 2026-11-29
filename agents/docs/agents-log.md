@@ -22914,3 +22914,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/07/49 [amane](agents/list/amane.md) ES2022 並列実装計画 survey 起動
 
 - 未統合ブランチ/identity、Test262 gap、言語・モジュール、builtins/object model、runtime/verification の5観点で読み取り専用調査を開始。結果を es2022-parallel-plan.md に統合し、別 subagent で監査する。
+
+## 2026/11/30/(utc+9)/04/12/39 [amane](agents/list/amane.md) MISSTEP 報告
+
+- 現行 HEAD の canonical cargo test を起動する WSL コマンドで、PowerShell から bash -c への引用符が崩れ、unexpected EOF でテスト開始前に終了した。エンジン変更・データ損失はない。
+- 規則10に従い作業を停止する。再開指示後にコマンドを bash スクリプトファイル化して再実行する。

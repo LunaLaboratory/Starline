@@ -1437,3 +1437,6 @@
 - [2026/11/30/(utc+9)/04/04/31] [amane](agents/list/amane.md) ES2022.md / es2022-audit.md / Test262 round2 summary+classification / integration-round2 status を確認 -> OK
 - [2026/11/30/(utc+9)/04/04/31] [amane](agents/list/amane.md) ES2022 達成状況を回答 -> 未達成 (Test262 round2 40.6%、追加10ブランチ未統合、現行 HEAD の全体回帰/再評価未完)
 - [2026/11/30/(utc+9)/04/07/49] [amane](agents/list/amane.md) ES2022 並列実装計画向け読み取り専用 survey subagent 5件を起動 -> OK
+- [2026/11/30/(utc+9)/04/12/21] [amane](agents/list/amane.md) runtime/verification survey 受領。merge 履歴確認で d013f7bc (Symbol) / 5b520dae (Generator async) が a3720572 以降の意味変更と確認 -> OK
+- [2026/11/30/(utc+9)/04/12/21] [amane](agents/list/amane.md) 現行 HEAD 141fc537 の canonical cargo test --no-fail-fast -j 1 を低メモリで実行開始 -> RUNNING
+- [2026/11/30/(utc+9)/04/12/39] [amane](agents/list/amane.md) MISSTEP 報告: canonical cargo test 起動コマンドの引用符崩れ (unexpected EOF) -> テスト未開始、作業停止
