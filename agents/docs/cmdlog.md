@@ -1605,3 +1605,4 @@
 - [2026/11/30/(utc+9)/06/46/03] [amane](agents/list/amane.md) crash31-19 interim: atomics-deviations.md 正本化、旧 docs superseded、7 deviation tests 追加、cargo --lib は slot 待ち -> OK
 - [2026/11/30/(utc+9)/06/48/50] [amane](agents/list/amane.md) crash30-18 完了: async generator auto-await/async yield* e893b80e、新規5/5+既存8/8+lib424、full は canonical と同じ13失敗のみ -> 統合候補
 - [2026/11/30/(utc+9)/06/50/22] [amane](agents/list/amane.md) crash31-03 interim: TypedArray/DataView coercion/NewTarget prototype 修正 2556c206、改行差分ミスは報告・復元済み、build/Test262 は slot 待ち -> OK
+- [2026/11/30/(utc+9)/06/50/42] [amane](agents/list/amane.md) crash31-10 interim: Reflect.set receiver/proto SameValue/trap callability/coercion を実装 (6899d8fc/df925625)、build/Test262 は slot 待ち -> OK

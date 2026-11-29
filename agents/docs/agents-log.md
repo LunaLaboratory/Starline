@@ -3324,3 +3324,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-03 は ta_index の ToIntegerOrInfinity truncation、DataView requestIndex の ta_index 経由化、ArrayBuffer/SharedArrayBuffer/DataView/TypedArray の NewTarget prototype selection を実装 (2556c206)。ES2024+ resizable/transfer/Float16 は KPI から分類。
 - 初回 log 追記で agents-log.md を LF->CRLF 化するミスを発生させたが、misslog へ報告し元 bytes を復元、LF で追記し直して amend。現在 build/Test262 は約20 agent の cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/06/50/42 [amane](agents/list/amane.md) crash31-10 Proxy/Reflect follow-up 実装中
+
+- crash31-10 は Reflect.set の receiver 対応、Proxy set trap への receiver 転送、setPrototypeOf の SameValue early true、non-callable trap TypeError、Reflect get/has/deleteProperty の RequireObjectCoercible を実装。tests/proxy_reflect_es2022.rs に5件を追加し commit 6899d8fc/df925625。
+- build/targeted/Test262 Proxy/Reflect は約10 agent の cargo slot で待機中。具体結果と delta は未取得。
