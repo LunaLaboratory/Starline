@@ -3011,3 +3011,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/10/40 [amane](agents/list/amane.md) crash30-02 Object merge-preview 完了
 
 - crash30-02 で object-remaining-conformance の2-parent merge-preview が完了 (7984edba)。4 log conflict は両側保持で解消。object_es2022_conformance は19/19 pass。object_reflect/descriptor/prototype/Proxy 系は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/05/11/56 [amane](agents/list/amane.md) crash30-10 strict-eval merge-preview 完了
+
+- crash30-10 で strict-eval-with (7c7c98f2) の2-parent merge-preview が完了 (c311a534)。4 log conflict は append-only で解消し、current base の Symbol/Iterator/Object.create/Generator source/test を保持。strict_eval_with は共通 cargo slot で実行中。

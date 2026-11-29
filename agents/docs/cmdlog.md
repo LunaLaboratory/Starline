@@ -1504,3 +1504,4 @@
 - [2026/11/30/(utc+9)/05/06/38] [amane](agents/list/amane.md) crash30-08 interim: merge-preview 完了 (a006e291)、async/generator 保持、テストは cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/10/30] [amane](agents/list/amane.md) crash30-03 interim: Proxy merge-preview/log conflict 解消完了、両 descriptor check 保持、targeted tests は cargo slot でコンパイル中 -> OK
 - [2026/11/30/(utc+9)/05/10/40] [amane](agents/list/amane.md) crash30-02 interim: Object merge-preview 7984edba、object_es2022_conformance 19/19 pass、残り descriptor/Proxy tests は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/11/56] [amane](agents/list/amane.md) crash30-10 interim: strict-eval merge-preview c311a534 完了、既存 Symbol/Iterator/Object.create/Generator 保持、targeted test は cargo slot で実行中 -> OK

@@ -662,3 +662,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/06/38: [amane](agents/list/amane.md)(v1) crash30-08 の async-await merge-preview が完了 (a006e291)。テストは cargo slot 待ち。
 - 2026/11/30/(utc+9)/05/10/30: [amane](agents/list/amane.md)(v1) crash30-03 の Proxy merge-preview と log conflict 解消が完了。targeted tests は cargo slot で実行中。
 - 2026/11/30/(utc+9)/05/10/40: [amane](agents/list/amane.md)(v1) crash30-02 の Object merge-preview が完了し、object_es2022_conformance 19/19 pass。残りテストは cargo slot 待ち。
+- 2026/11/30/(utc+9)/05/11/56: [amane](agents/list/amane.md)(v1) crash30-10 の strict-eval merge-preview が完了 (c311a534)。targeted test は cargo slot で実行中。
