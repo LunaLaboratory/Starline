@@ -1720,3 +1720,5 @@
 - [2026/11/30/(utc+9)/08/31/55] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/34/16] [amane](agents/list/amane.md) crash31-10 完了: Proxy/Reflect 新規5/5・既存Proxy14/14、Test262 旧FAIL Proxy22件/Reflect17件解消 -> 統合候補
 - [2026/11/30/(utc+9)/08/34/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/35/32] [amane](agents/list/amane.md) crash31-11 interim: diff review coherent、build/test は cargo slot 待ち、通過後に full regression/final Test262 予定 -> OK
+- [2026/11/30/(utc+9)/08/35/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

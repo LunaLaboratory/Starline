@@ -3694,3 +3694,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262 は Proxy 213 pass / 74 fail / 24 skip (旧 FAIL 22件解消)、Reflect 36 pass / 54 fail / 63 skip (旧 FAIL 17件解消)。harness 拡張で新規実行の失敗が増えており、旧 reeval と直接比較不可。
 - 最終 verification commit f1654de3。統合候補。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/35/32 [amane](agents/list/amane.md) crash31-11 diff review / build 待機
+
+- crash31-11 は diff review で coherent と確認。build/test は共有 cargo slot で待機中。通過後に full regression と final Test262 を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
