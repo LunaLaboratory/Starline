@@ -1514,3 +1514,4 @@
 - [2026/11/30/(utc+9)/05/17/18] [amane](agents/list/amane.md) crash30-12 interim: Object prototype fallback/builtin function prototype 解決を実装、8 tests 追加、cargo slot で実行待ち -> OK
 - [2026/11/30/(utc+9)/05/17/29] [amane](agents/list/amane.md) crash30-01 interim: Modules namespace merge-preview 6f481edb 完了、新規14/14 pass、modules/dynamic import は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/18/01] [amane](agents/list/amane.md) crash30-18 interim: async generator auto-await/async yield* を実装 (45bd234a)、5 tests 追加、cargo check は slot 待ち -> OK
+- [2026/11/30/(utc+9)/05/21/01] [amane](agents/list/amane.md) crash30-14 interim: Symbol @@toPrimitive/symbol key isolation を実装、5 tests 追加、symbol test は cargo slot 待ち -> OK

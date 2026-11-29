@@ -3051,3 +3051,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/18/01 [amane](agents/list/amane.md) crash30-18 async generator 実装完了
 
 - crash30-18 は AwaitAsyncGen/LoadAsyncResult ops と async generator 内の Symbol.asyncIterator 優先を実装し、yield/yield* lowering を更新。tests/async_generator_autoawait.rs に5件を追加し commit 45bd234a。cargo check は約20 agent の共有 slot で待機中。
+
+## 2026/11/30/(utc+9)/05/21/01 [amane](agents/list/amane.md) crash30-14 Symbol protocol 実装中
+
+- crash30-14 は Symbol.prototype[@@toPrimitive]、Symbol wrapper side table、ToPropertyKey の symbol 保持、Object.hasOwn の ToPropertyKey 経由化、legacy Symbol(...) string fallback の除去を実装。focused Rust tests 5件と local JS を追加。symbol test は共通 cargo slot で待機中。
