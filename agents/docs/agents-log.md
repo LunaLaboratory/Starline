@@ -2976,3 +2976,6 @@ c-list :lang=ja = 81件 /
 - `date` / `gc_stress` / `object_reflect_conformance` / `test262_harness` の失敗は
   基点 `a3720572` の detached worktree でも再現 = 既知の事前失敗。
 - 詳細: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`。
+## 2026/11/30/(utc+9)/05/18/00 [crash30-09](agents/list/crash30-09.md) merge preview
+- merged typedarray-remaining-conformance into crash30/09-typedarray-remaining: commit b107048c. Code (vm.rs/gc.rs/new tests/docs) auto-merged; append-only logs conflicted in 4 files (CHANGELOG, agents-log, agentslist, cmdlog) and resolved by keeping current-base lines + appending incoming unique lines (2/16/2/18).
+- Static check: BigInt conversion path (to_bigint + ta_encode_big in ta_new_like_values) identical before/after merge. Test runs queued in flock slot (17+ competing agents).
