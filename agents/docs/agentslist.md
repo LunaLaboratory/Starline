@@ -241,3 +241,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/25/00 [hoshino](agents/list/hoshino.md)(v1) 新規登録
 
 - [hoshino](agents/list/hoshino.md): Starail runtime ES module early errors (duplicate export/import, ambiguous export *, cyclic TDZ) 実装担当。worktree D:/Workspace/worktree/modules-early-errors、branch modules-early-errors、起点 fix/function-hoisting @ 0ff2a43c。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/26/00 [asagi](agents/list/asagi.md)(v1) 新規
+
+- [asagi](agents/list/asagi.md)(v1): Starail runtime TypedArray 拡充担当 (Uint8ClampedArray / BigInt64Array / BigUint64Array)。worktree `D:/Workspace/worktree/typedarray-kinds`、ブランチ `typedarray-kinds`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
