@@ -1,6 +1,6 @@
 # Test262 Report: Symbol
 
-- date: 2026/11/29/18:48
+- date: 2026/11/29/19:06
 - engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
 - test262: `/home/nekomakura/test262`
 - dirs: test/built-ins/Symbol
