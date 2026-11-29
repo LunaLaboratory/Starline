@@ -1553,3 +1553,5 @@
 - [2026/11/30/(utc+9)/05/58/14] [amane](agents/list/amane.md) crash30-18 interim: 新規 test helper の borrow-checker 問題を修正、再テストは cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/59/34] [amane](agents/list/amane.md) crash30-01 完了: Modules namespace merge-preview 6f481edb、targeted 14+60+13=87 pass、full 924 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/00/12] [amane](agents/list/amane.md) crash30-16 interim: string_utf16_residual を cargo slot で再実行待ち -> OK
+- [2026/11/30/(utc+9)/06/00/42] [amane](agents/list/amane.md) crash30-15 隔離違反の再発: 停止中に main cmdlog へ再追記 -> 凍結継続、main/source/log は未変更
+- [2026/11/30/(utc+9)/06/00/42] [amane](agents/list/amane.md) crash30-21 post-fix full Cargo を親側で再キューイング -> RUNNING (slot 待ち)

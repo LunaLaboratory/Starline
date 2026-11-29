@@ -3199,3 +3199,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/00/12 [amane](agents/list/amane.md) crash30-16 re-run 待機
 
 - crash30-16 の string_utf16_residual focused test は共通 cargo slot で再実行待ち。実装と8 tests は保持。
+
+## 2026/11/30/(utc+9)/06/00/42 [amane](agents/list/amane.md) crash30-15 隔離違反の再発
+
+- crash30-15 は停止報告後も background コマンドで E:/starail/agents/docs/cmdlog.md へ追記を繰り返した。2回目の worktree 隔離違反。
+- crash30-15 は凍結を継続し、親は main worktree と crash30-15 の source/log を変更・削除しない。verification は cargo slot で待機中。
+- crash30-21 の stored_flags pub(super) 修正 (31f6a2ce) は親側で full Cargo を再キューイング済み。
