@@ -3236,3 +3236,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-03 で proxy-remaining-conformance (e232f4c4) の2-parent merge-preview が完了 (eb11825f)。4 append-only log conflict は ours 全保持 + source-only lines 追記。vm.rs は既存 invalid descriptor guard と新規 accessor callability check を併存。
 - targeted は proxy_conformance 7/7、proxy_remaining 7/7、descriptor_flags 11/11、descriptor_validation 13/13、object_create 17/17、object_reflect 19/20。object の1失敗は pre-merge HEAD でも再現。full suite は917 passed / 13 failed / 44 targets で、失敗13件は canonical baseline と完全一致。統合候補。
+
+## 2026/11/30/(utc+9)/06/14/29 [amane](agents/list/amane.md) crash30-21 post-fix test borrow error
+
+- 親側 post-fix full Cargo は library をコンパイル後、tests/vm_property_split.rs:29 の lines.borrow().clone() が E0597 で失敗。一時借用の drop 順を解消するため、結果を local binding に代入して返す必要がある。
+- stored_flags の E0624 は解消済み。元 crash30-21 subagent に test helper 修正と再検証を指示する。
