@@ -613,3 +613,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/symbol.rs` +8 tests (17 total), `tests/local/symbol_protocol_completion.js`, `docs/symbol-protocol-completion.md`.
 - Full suite: only 3 pre-existing base failures; all new tests green under low-memory settings.
 - 2026/11/30/(utc+9)/03:14:30: [amane](agents/list/amane.md)(v1) symbol-protocol-completion を統合。Array species、Object.assign の getter/Proxy/symbol 対応、文字列 UTF-16 index 複製を併存。kaguya 同名登録は2案件を保持。
+## 2026/11/30/(utc+9)/03/21/05 [kotonoha](agents/list/kotonoha.md)(v1) - generator/async generator conformance
+
+- worktree/branch `generator-async-conformance` (base `2cdf30ab`). `yield*` now forwards `.next(v)` to the inner iterator, delegates `.throw/.return`, supports custom `Symbol.iterator` iterables and closes them via IteratorClose-like handling. Generator objects expose `[Symbol.iterator]` and `[Symbol.toStringTag]`. `async function*` now returns a lazy async iterator whose `next/return/throw` return Promises, with `[Symbol.asyncIterator]` and `for await...of` support. New `tests/generator_async_conformance.rs` (8 tests). Full low-memory `cargo test -j 1`: all green except 3 failures pre-existing at base. Details: `dev/bang-runtime/docs/generator-async-conformance.md`.
+- 2026/11/30/(utc+9)/03:20:30: [amane](agents/list/amane.md)(v1) generator-async-conformance を統合。yield* の sent/throw/return 委譲、ForeignIter、async generator の Promise/asyncIterator プロトコルを追加。

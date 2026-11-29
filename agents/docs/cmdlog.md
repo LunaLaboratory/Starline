@@ -1403,3 +1403,22 @@
 - [2026/11/30/(utc+9)/03:18:00] [amane](agents/list/amane.md) Symbol 統合後 cargo build -> OK (error 0)
 - [2026/11/30/(utc+9)/03:18:30] [amane](agents/list/amane.md) cargo test --test symbol --test test262_hotfixes --test object_create_prototypes -> OK (17 + 8 + 17 = 42 passed)
 - [2026/11/30/(utc+9)/03:18:40] [amane](agents/list/amane.md) Object.assign 統合部分のインデント整列 -> OK
+2026/11/30/(utc+9)/02/33/50 kotonoha git worktree add -b generator-async-conformance E:/starail/worktrees/generator-async-conformance 2cdf30ab -> OK
+2026/11/30/(utc+9)/02/34/31 kotonoha tools memory kotonoha write kotonoha.md -> OK
+2026/11/30/(utc+9)/02:36:00 kotonoha cargo check -j 1 (low-memory) -> OK
+2026/11/30/(utc+9)/02:54:00 kotonoha WSL cc wrapper prepared in agents/temp/bin -> OK
+2026/11/30/(utc+9)/03:02:00 kotonoha cargo build -j 1 --example run_file -> OK (generator probes)
+2026/11/30/(utc+9)/03:08:00 kotonoha cargo test -j 1 (full) -> 3 pre-existing failures confirmed via stash at base
+2026/11/30/(utc+9)/03:18:00 kotonoha cargo test -j 1 --test generator_async_conformance -> 8 passed / 0 failed
+2026/11/30/(utc+9)/03:20:00 kotonoha cargo test -j 1 -- --skip <3 pre-existing> -> all green
+2026/11/30/(utc+9)/03:21:05 kotonoha git commit (worktree only) -> pending
+2026/11/30/(utc+9)/02:36:00 kotonoha cargo check -j 1 (low-memory) -> OK
+2026/11/30/(utc+9)/02:54:00 kotonoha WSL cc wrapper prepared in agents/temp/bin -> OK
+2026/11/30/(utc+9)/03:02:00 kotonoha cargo build -j 1 --example run_file -> OK (generator probes)
+2026/11/30/(utc+9)/03:08:00 kotonoha cargo test -j 1 (full) -> 3 pre-existing failures confirmed via stash at base
+2026/11/30/(utc+9)/03:18:00 kotonoha cargo test -j 1 --test generator_async_conformance -> 8 passed / 0 failed
+2026/11/30/(utc+9)/03:20:00 kotonoha cargo test -j 1 -- --skip <3 pre-existing> -> all green
+2026/11/30/(utc+9)/03:21:05 kotonoha docs/logs updated -> OK
+2026/11/30/(utc+9)/03:24:00 kotonoha git commit -> 0714ede5 (generator-async-conformance, 9 files) OK
+- [2026/11/30/(utc+9)/03:20:00] [amane](agents/list/amane.md) git merge --no-ff generator-async-conformance -> vm.rs/compiler.rs 自動マージ、共有ログのみ CONFLICT
+- [2026/11/30/(utc+9)/03:20:30] [amane](agents/list/amane.md) Generator async 統合ログを両側保持で解消 -> OK

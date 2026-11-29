@@ -2257,10 +2257,12 @@ fn compile_yield_star(
     ops.push(Op::MakeIter);
     ops.push(Op::StoreVar(it.clone()));
     let top = ops.len();
-    // %res = %it.next();
+    // %res = %it.next(sent);
+    // 完全委譲: 外側の `.next(v)` で渡された値を内側の反復子へそのまま渡す。
     ops.push(Op::LoadVar(it.clone()));
     ops.push(Op::GetProp("next".to_string()));
-    ops.push(Op::Call(0));
+    ops.push(Op::LoadSent);
+    ops.push(Op::Call(1));
     ops.push(Op::StoreVar(res.clone()));
     // if (%res.done) break;
     ops.push(Op::LoadVar(res.clone()));
@@ -2276,9 +2278,10 @@ fn compile_yield_star(
     ops.push(Op::Jump(top));
     let end = ops.len();
     patch(ops, &[jf], end);
-    // yield* 式の値は %res.value。
+    // yield* 式の値は %res.value。委譲状態をここで解除する。
     ops.push(Op::LoadVar(res.clone()));
     ops.push(Op::GetProp("value".to_string()));
+    ops.push(Op::YieldStarEnd);
     Ok(())
 }
 
