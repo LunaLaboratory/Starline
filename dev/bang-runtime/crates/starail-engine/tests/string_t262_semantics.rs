@@ -28,7 +28,8 @@ fn run(src: &str) -> Vec<String> {
     let mut vm = Vm::new(CaptureHost { lines: lines.clone() });
     vm.run_source(src)
         .unwrap_or_else(|e| panic!("execution error: {e}\n--- source ---\n{src}"));
-    lines.borrow().clone()
+    let out = lines.borrow().clone();
+    out
 }
 
 fn thrown(src: &str) -> String {

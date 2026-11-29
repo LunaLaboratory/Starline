@@ -79,4 +79,38 @@
 
 ## After-run delta
 
-(filled in after the fixed build + Test262 rerun)
+`agents/temp/t262-runs/after/test262-string.md` (same harness/corpus/policy,
+built from the fixed source with the unique target
+`/mnt/e/starail-target-crash31-06-string-t262`):
+
+| result | before | after | delta |
+|--------|-------:|------:|------:|
+| pass | 521 | 696 | **+175** |
+| fail | 619 | 444 | **-175** |
+| skip | 83 | 83 | 0 |
+
+Notable per-directory improvements (failures before → after):
+
+| dir | before | after | delta |
+|-----|-------:|------:|------:|
+| `prototype/trim` | 54 | 7 | -47 |
+| `prototype/trimStart` | 18 | 6 | -12 |
+| `prototype/trimEnd` | 18 | 6 | -12 |
+| `prototype/toLowerCase` | 20 | 12 | -8 |
+| `prototype/substring` | 29 | 22 | -7 |
+| `prototype/slice` | 21 | 14 | -7 |
+| `prototype/indexOf` | 26 | 20 | -6 |
+| `prototype/startsWith` | 13 | 7 | -6 |
+| `prototype/endsWith` | 11 | 5 | -6 |
+| `prototype/toLocaleUpperCase` | 18 | 12 | -6 |
+| `prototype/toLocaleLowerCase` | 18 | 12 | -6 |
+| `prototype/includes` | 10 | 5 | -5 |
+| `prototype/repeat` | 9 | 4 | -5 |
+| `prototype/split` | 55 | 41 | -14 |
+| `prototype/padStart` / `padEnd` | 7 / 7 | 4 / 4 | -3 / -3 |
+| `prototype/at` | 4 | 2 | -2 |
+
+Remaining failures are dominated by out-of-scope areas: ES2024
+`isWellFormed` / `toWellFormed` (8), RegExp-backed `match` / `replace` /
+`search` / `matchAll` (75), legacy Sputnik root cases (40), `String.raw` (15),
+Intl locale cases, `$262` realm harness, and Function/Iterator lanes.
