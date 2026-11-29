@@ -1156,13 +1156,14 @@ fn to_int32(n: f64) -> i32 {
     m as u32 as i32
 }
 
-/// 文字列を BigInt に変換する (十進または 0x/0b/0o 接頭辞、符号・アンダースコア可)。
+/// 文字列を BigInt に変換する (StringToBigInt: 十進または 0x/0b/0o 接頭辞、符号可)。
+/// 数値リテラルと異なり数値区切り `_` は一切認められない。
 fn bigint_from_string(s: &str) -> Option<BigInt> {
-    let t = s.trim().replace('_', "");
+    let t = s.trim();
     let (negative, body) = match t.as_bytes().first() {
         Some(b'-') => (true, &t[1..]),
         Some(b'+') => (false, &t[1..]),
-        _ => (false, t.as_str()),
+        _ => (false, t),
     };
     let (radix, digits) = if let Some(d) = body.strip_prefix("0x").or_else(|| body.strip_prefix("0X")) {
         (16, d)
@@ -1173,7 +1174,13 @@ fn bigint_from_string(s: &str) -> Option<BigInt> {
     } else {
         (10, body)
     };
-    if digits.is_empty() {
+    // num-bigint の parse_bytes は '_' を無視し '+'/'-' も再解釈するため、
+    // StringToBigInt の文法に合致するかを明示的に検証する (区切りは禁止)。
+    if digits.is_empty()
+        || !digits
+            .bytes()
+            .all(|b| (b as char).to_digit(radix).is_some())
+    {
         return None;
     }
     let n = BigInt::parse_bytes(digits.as_bytes(), radix)?;
@@ -1186,6 +1193,47 @@ fn bigint_from_f64(n: f64) -> Option<BigInt> {
         return None;
     }
     BigInt::parse_bytes(format!("{:.0}", n).as_bytes(), 10)
+}
+
+/// BigInt のべき乗 (指数は呼出側で非負を保証)。2 乗法で計算する。
+fn bigint_pow(base: &BigInt, exp: &BigInt) -> BigInt {
+    let mut result = BigInt::from(1i32);
+    let mut b = base.clone();
+    let mut e = exp.clone();
+    let one = BigInt::from(1i32);
+    let two = BigInt::from(2i32);
+    while e > BigInt::from(0i32) {
+        if &e % &two == one {
+            result *= &b;
+        }
+        e /= &two;
+        if e > BigInt::from(0i32) {
+            let squared = &b * &b;
+            b = squared;
+        }
+    }
+    result
+}
+
+/// BigInt と Number の数学的な値を正確に比較する (NaN は順序なし = None)。
+/// Number が非整数なら floor との比較で整数との大小が正確に決まる。
+fn bigint_cmp_number(x: &BigInt, y: f64) -> Option<std::cmp::Ordering> {
+    use std::cmp::Ordering;
+    if y.is_nan() {
+        return None;
+    }
+    if y == f64::INFINITY {
+        return Some(Ordering::Less);
+    }
+    if y == f64::NEG_INFINITY {
+        return Some(Ordering::Greater);
+    }
+    if y.fract() == 0.0 {
+        let b = bigint_from_f64(y)?;
+        return Some(x.cmp(&b));
+    }
+    let f = bigint_from_f64(y.floor())?;
+    Some(if x <= &f { Ordering::Less } else { Ordering::Greater })
 }
 
 pub fn display_host_value(v: &Value) -> String {    match v {
@@ -2754,6 +2802,18 @@ impl<H: Host> Vm<H> {
                         ("search", Builtin::StrSearch),
                         ("replace", Builtin::StrReplace),
                         ("replaceAll", Builtin::StrReplaceAll),
+                    ],
+                );
+            }
+            if name == "BigInt" {
+                // BigInt.prototype のメソッドを Function 値として公開する。
+                // プリミティブからの呼出は get_member 側で Value::Method を返す。
+                self.expose_proto_methods(
+                    &proto,
+                    &[
+                        ("toString", Builtin::BigIntToString),
+                        ("valueOf", Builtin::BigIntValueOf),
+                        ("toLocaleString", Builtin::BigIntToLocaleString),
                     ],
                 );
             }
@@ -9306,6 +9366,53 @@ let name = match key {
                     }
                 }
             }
+            // BigInt プリミティブは BigInt.prototype のメソッドを Value::Method として返す。
+            Value::BigInt(_) => match name.as_str() {
+                "toString" => Ok(Value::Method(Builtin::BigIntToString, Box::new(obj.clone()))),
+                "toLocaleString" => {
+                    Ok(Value::Method(Builtin::BigIntToLocaleString, Box::new(obj.clone())))
+                }
+                "valueOf" => Ok(Value::Method(Builtin::BigIntValueOf, Box::new(obj.clone()))),
+                "constructor" => self
+                    .globals
+                    .borrow()
+                    .bindings
+                    .get("BigInt")
+                    .and_then(|b| match &b.state {
+                        BindingState::Initialized(v) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .ok_or_else(|| "BigInt コンストラクタが未定義".to_string()),
+                other => {
+                    if let Some(p) = self.builtin_protos.get("BigInt").cloned() {
+                        let v = self.get_member(&p, &Value::StrHost(other.to_string()))?;
+                        if !matches!(v, Value::Undefined) {
+                            return Ok(v);
+                        }
+                    }
+                    Ok(Value::Undefined)
+                }
+            },
+            // プロトタイプから取り出した組込みメソッドにも Function.prototype 由来の
+            // call / apply / bind を提供する (`BigInt.prototype.toString.call(0n)` 等)。
+            Value::Method(b, recv) => match name.as_str() {
+                "call" => Ok(Value::Method(
+                    Builtin::FuncCall,
+                    Box::new(Value::Method(*b, recv.clone())),
+                )),
+                "apply" => Ok(Value::Method(
+                    Builtin::FuncApply,
+                    Box::new(Value::Method(*b, recv.clone())),
+                )),
+                "bind" => Ok(Value::Method(
+                    Builtin::FuncBind,
+                    Box::new(Value::Method(*b, recv.clone())),
+                )),
+                "name" => Ok(Value::StrHost(b.operation().to_string())),
+                "length" => Ok(Value::Number(0.0)),
+                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                _ => Ok(Value::Undefined),
+            },
             Value::Func(_) => {
                 // 関数オブジェクトの name / length / prototype を読めるようにする。
                 match name.as_str() {
@@ -15183,25 +15290,50 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::BigIntAsIntN | Builtin::BigIntAsUintN => {
                 let is_signed = b == Builtin::BigIntAsIntN;
+                let label = if is_signed { "BigInt.asIntN" } else { "BigInt.asUintN" };
+                // 引数は ToIndex(bits) を先に評価し、それから ToBigInt(value) を評価する。
                 let bits_val = args.first().cloned().unwrap_or(Value::Undefined);
-                let bits = match self.to_number(&bits_val)? {
-                    n if n.is_nan() || n <= 0.0 => 0usize,
-                    n if n.is_infinite() || n > 65_536 as f64 => {
-                        self.throw_error("RangeError", "BigInt.asIntN: bits out of range")?;
-                        return Ok(Some(Value::Undefined));
-                    }
-                    n => n.trunc() as usize,
+                if matches!(bits_val, Value::BigInt(_) | Value::Symbol(_)) {
+                    self.throw_error(
+                        "TypeError",
+                        &format!("{label}: bits cannot be converted to an integer index"),
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let bits_prim = if matches!(
+                    bits_val,
+                    Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)
+                ) {
+                    self.to_primitive(bits_val, "number")?
+                } else {
+                    bits_val
                 };
+                let bits_f = self.to_number(&bits_prim)?;
+                let bits_i = if bits_f.is_nan() { 0.0 } else { bits_f.trunc() };
+                if bits_f.is_infinite()
+                    || bits_i < 0.0
+                    || bits_i > 9_007_199_254_740_991.0
+                {
+                    self.throw_error("RangeError", &format!("{label}: bits out of range"))?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let bits = bits_i as usize;
                 let value = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let big = match value {
                     Value::BigInt(i) => (*i).clone(),
                     _ => {
-                        self.throw_error("TypeError", "BigInt.asIntN: value must be a BigInt")?;
+                        self.throw_error("TypeError", &format!("{label}: value must be a BigInt"))?;
                         return Ok(Some(Value::Undefined));
                     }
                 };
                 let result = if bits == 0 {
                     BigInt::from(0u8)
+                } else if big.sign() != num_bigint::Sign::Minus
+                    && bits as u64 > big.bits()
+                {
+                    // 2^bits が |big| より十分大きいときは剰余・符号拡張とも big 自身。
+                    // 2^53-1 のような巨大な bits でメモリを確保せずに正しい値を返す。
+                    big
                 } else {
                     let modulus = BigInt::from(1u8) << bits;
                     let r = &big & (&modulus - BigInt::from(1u8));
@@ -16653,6 +16785,61 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // String.prototype.toString / valueOf / toLocaleString。
             Builtin::StringToString | Builtin::StringValueOf | Builtin::StringToLocaleString => {
                 Ok(Value::StrHost(self.to_js_string(&recv)?))
+            }
+            // BigInt.prototype.toString([radix]) / toLocaleString() / valueOf()。
+            Builtin::BigIntToString | Builtin::BigIntToLocaleString => {
+                let big = match &recv {
+                    Value::BigInt(n) => n.as_ref().clone(),
+                    _ => {
+                        self.throw_error(
+                            "TypeError",
+                            "BigInt.prototype.toString requires a BigInt value",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                let radix = if matches!(b, Builtin::BigIntToLocaleString)
+                    || args.is_empty()
+                    || matches!(args.first(), Some(Value::Undefined))
+                {
+                    10u32
+                } else {
+                    let r = args.first().unwrap();
+                    if matches!(r, Value::BigInt(_) | Value::Symbol(_)) {
+                        self.throw_error(
+                            "TypeError",
+                            "BigInt.prototype.toString: radix must be a number",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                    let rf = self.to_number(r)?;
+                    // ToIntegerOrInfinity: NaN => 0, 小数部は切捨て。
+                    let ri = if rf.is_nan() { 0.0 } else { rf.trunc() };
+                    if rf.is_infinite() || ri < 2.0 || ri > 36.0 {
+                        self.throw_error(
+                            "RangeError",
+                            "BigInt.prototype.toString: radix out of range",
+                        )?;
+                        return Ok(Value::Undefined);
+                    }
+                    ri as u32
+                };
+                let s = if big.sign() == num_bigint::Sign::Minus {
+                    format!("-{}", (-&big).to_str_radix(radix))
+                } else {
+                    big.to_str_radix(radix)
+                };
+                Ok(Value::StrHost(s))
+            }
+            Builtin::BigIntValueOf => {
+                if !matches!(recv, Value::BigInt(_)) {
+                    self.throw_error(
+                        "TypeError",
+                        "BigInt.prototype.valueOf requires a BigInt value",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
+                Ok(recv)
             }
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
@@ -18836,6 +19023,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             BinOp::Mul => Ok(Value::Number(num(a)? * num(b)?)),
             BinOp::Div => Ok(Value::Number(num(a)? / num(b)?)),
             BinOp::Remainder => Ok(Value::Number(num(a)? % num(b)?)),
+            BinOp::Pow => Ok(Value::Number(num(a)?.powf(num(b)?))),
             other => Err(format!("この演算子は未対応: {other:?}")),
         }
     }
@@ -18876,9 +19064,28 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         Ok(())
     }
 
-    /// `BigInt(x)` の変換本体。失敗時は JS 例外を投げて None を返す。
+    /// `ToBigInt(x)` の本体。失敗時は JS 例外を投げて None を返す。
+    /// オブジェクトは ToPrimitive(number) で開示し、その結果を変換する
+    /// (`BigInt({valueOf(){return 5n}})` は 5n、`BigInt([1])` は 1n)。
     fn to_bigint(&mut self, v: &Value) -> Option<Rc<BigInt>> {
-        match v {
+        let prim = if matches!(
+            v,
+            Value::Obj(_)
+                | Value::Arr(_)
+                | Value::Proxy(_)
+                | Value::Func(_)
+                | Value::Builtin(_)
+                | Value::Method(_, _)
+        ) {
+            let p = self.to_primitive(v.clone(), "number").ok()?;
+            if self.exception.is_some() {
+                return None;
+            }
+            p
+        } else {
+            v.clone()
+        };
+        match &prim {
             Value::BigInt(n) => Some(n.clone()),
             Value::Bool(b) => Some(Rc::new(BigInt::from(if *b { 1i32 } else { 0i32 }))),
             Value::Number(n) => match bigint_from_f64(*n) {
@@ -18892,7 +19099,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             },
             Value::Str(_) | Value::StrHost(_) => {
-                let s = self.to_js_string(v).unwrap_or_default();
+                let s = self.to_js_string(&prim).unwrap_or_default();
                 match bigint_from_string(&s) {
                     Some(b) => Some(Rc::new(b)),
                     None => {
@@ -18923,6 +19130,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             BinOp::Add => x.as_ref() + y.as_ref(),
             BinOp::Sub => x.as_ref() - y.as_ref(),
             BinOp::Mul => x.as_ref() * y.as_ref(),
+            BinOp::Pow => {
+                // BigInt ** BigInt: 指数が負なら RangeError (Number とは異なる)。
+                if y.as_ref() < &BigInt::from(0i32) {
+                    let _ = self.throw_error(
+                        "RangeError",
+                        "BigInt exponentiation cannot be performed with a negative exponent",
+                    );
+                    return Some(Value::Undefined);
+                }
+                bigint_pow(x.as_ref(), y.as_ref())
+            }
+            // num-bigint の / は 0 方向への切捨て、% は被除数の符号を保つ。
+            // これは ES2022 の BigInt::divide / remainder と一致する。
             BinOp::Div | BinOp::Remainder => {
                 if y.as_ref() == &BigInt::from(0i32) {
                     let _ = self.throw_error("RangeError", "Division by zero");
@@ -19826,12 +20046,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             (Value::Number(x), Value::Number(y)) => return Ok(x == y),
             (Value::BigInt(x), Value::BigInt(y)) => return Ok(x == y),
             (Value::BigInt(x), Value::Number(y)) | (Value::Number(y), Value::BigInt(x)) => {
-                let equal = x
-                    .to_string()
-                    .parse::<f64>()
-                    .map(|f| f == *y)
-                    .unwrap_or(false);
-                return Ok(equal);
+                // `1n == 1` は true。f64 への丸めで精度を落とさず数学的な値で比べる。
+                return Ok(bigint_cmp_number(x, *y) == Some(std::cmp::Ordering::Equal));
             }
             (Value::Bool(x), Value::Bool(y)) => return Ok(x == y),
             (Value::Obj(x), Value::Obj(y)) | (Value::Arr(x), Value::Arr(y)) => return Ok(x == y),
@@ -19866,6 +20082,23 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 _ => false,
             };
             self.stack.push(Value::Bool(r));
+            return Ok(());
+        }
+        // BigInt と Number は数学的な値で比較する (型混合でも TypeError にしない)。
+        let cmp_result = |ord: Option<std::cmp::Ordering>| match op {
+            BinOp::Lt => ord == Some(std::cmp::Ordering::Less),
+            BinOp::Gt => ord == Some(std::cmp::Ordering::Greater),
+            BinOp::Le => ord.is_some_and(|o| o != std::cmp::Ordering::Greater),
+            BinOp::Ge => ord.is_some_and(|o| o != std::cmp::Ordering::Less),
+            _ => false,
+        };
+        if let (Value::BigInt(x), Value::Number(y)) = (&a, &b) {
+            self.stack.push(Value::Bool(cmp_result(bigint_cmp_number(x, *y))));
+            return Ok(());
+        }
+        if let (Value::Number(x), Value::BigInt(y)) = (&a, &b) {
+            let ord = bigint_cmp_number(y, *x).map(std::cmp::Ordering::reverse);
+            self.stack.push(Value::Bool(cmp_result(ord)));
             return Ok(());
         }
         if matches!(a, Value::BigInt(_)) || matches!(b, Value::BigInt(_)) {

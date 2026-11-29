@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/48/30 [crash30-04](agents/list/crash30-04.md) 新規登録
 
 - [crash30-04](agents/list/crash30-04.md)(v1): Starail runtime `bigint-conformance` merge-preview 担当 (subagent)。worktree `E:/starail/worktrees/crash30-04-bigint`、branch `crash30/04-bigint`、起点 `f986fe23`。BigInt/Number 両分岐を保持するコンフリクト解消と対象・全体回帰を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/27/38 [kuzunoha](agents/list/kuzunoha.md) 新規
+
+- [kuzunoha](agents/list/kuzunoha.md)(v1): Starail runtime ES2022 BigInt 適合性担当 (subagent)。worktree `E:/starail/worktrees/bigint-conformance`、branch `bigint-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。

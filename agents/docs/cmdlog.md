@@ -1465,3 +1465,32 @@
 - [2026/11/30/(utc+9)/04/53/07] [crash30-04](agents/list/crash30-04.md) 既存 identity/log 変更 (CHANGELOG.md +1, agentslist.md +4, agents/list/crash30-04.md 新規) を検出・保持 -> OK
 - [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) bigint-conformance は merge-base a3720572 で f3e09ca9(本体)+a93769cb(log) の2コミット。vm.rs +275 行他が競合候補 -> OK
 - [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) cargo flock slot スクリプト確認 (/tmp/starail-crash30-cargo.lock, CARGO_BUILD_JOBS=1) -> OK
+| 2026/11/30/(utc+9)/03/27/38 | kuzunoha | git worktree add -b bigint-conformance E:/starail/worktrees/bigint-conformance a3720572 | ok (branch created at a3720572) |
+| 2026/11/30/(utc+9)/03/28/00 | kuzunoha | create agents/list/kuzunoha.md + memory, append agentslist/cmdlog/agents-log/CHANGELOG | ok |
+| 2026/11/30/(utc+9)/03/30/00 | kuzunoha | read base BigInt sources/reports (vm.rs, bigint.rs, test262-bigint.md) | ok: gaps identified |
+| 2026/11/30/(utc+9)/03/33/00 | kuzunoha | cargo test --test bigint -j 1 (baseline) | ok: 9 passed |
+| 2026/11/30/(utc+9)/03/36/00 | kuzunoha | edit ast.rs/parser.rs/compiler.rs: add BinOp::Pow and ** / **= parsing/compilation | ok |
+| 2026/11/30/(utc+9)/03/38/00 | kuzunoha | edit vm.rs: strict StringToBigInt, bigint_pow, bigint_cmp_number, ToBigInt via ToPrimitive, ToIndex for asIntN/asUintN, BigInt prototype builtins, get_member BigInt/Method, relop/loose_eq | ok |
+| 2026/11/30/(utc+9)/03/39/00 | kuzunoha | edit gc.rs: add BigIntToString/ToLocaleString/ValueOf Builtin variants + is_proto_method/operation | ok |
+| 2026/11/30/(utc+9)/03/41/00 | kuzunoha | write tests/bigint_conformance.rs (19 tests); fix compile errors (as_str instability, borrow, Ok(Some)) | ok: 19 passed |
+| 2026/11/30/(utc+9)/03/43/00 | kuzunoha | cargo test -j 1 --no-fail-fast (full suite) | 424 unit + all new integrations green; 5 targets fail (date, gc_stress, object_reflect_conformance, test262_harness, typedarray_conformance) |
+| 2026/11/30/(utc+9)/03/44/00 | kuzunoha | git worktree add --detach E:/starail-bigint-baseline-check a3720572; rerun the 5 failing targets | ok: identical failures at base => no regression |
+| 2026/11/30/(utc+9)/03/44/30 | kuzunoha | git worktree remove E:/starail-bigint-baseline-check | ok |
+| 2026/11/30/(utc+9)/03/45/00 | kuzunoha | write dev/bang-runtime/docs/bigint-conformance.md; append cmdlog/agents-log/CHANGELOG | ok |
+| 2026/11/30/(utc+9)/03/46/00 | kuzunoha | git commit -m kuzunoha: ES2022 BigInt conformance | ok: f3e09ca9 (13 files, no push) |
+- [2026/11/30/(utc+9)/04/53/07] [crash30-04](agents/list/crash30-04.md) 環境調査: worktree crash30-04-bigint / branch crash30/04-bigint / 起点 f986fe23 を確認。git は Windows パス(.git gitdir)のため PowerShell 経由で実行、WSL では .git が解決不可 -> OK
+- [2026/11/30/(utc+9)/04/53/07] [crash30-04](agents/list/crash30-04.md) 既存 identity/log 変更 (CHANGELOG.md +1, agentslist.md +4, agents/list/crash30-04.md 新規) を検出・保持 -> OK
+- [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) bigint-conformance は merge-base a3720572 で f3e09ca9(本体)+a93769cb(log) の2コミット。vm.rs +275 行他が競合候補 -> OK
+- [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) cargo flock slot スクリプト確認 (/tmp/starail-crash30-cargo.lock, CARGO_BUILD_JOBS=1) -> OK
+- [2026/11/30/(utc+9)/05/06/00] [crash30-04](agents/list/crash30-04.md) MISSTEP (軽微): cmdlog 追記で誤って batch1 の4行を二重追記。削除せず、この訂正行と正しい batch2 を追記して対応 (追記専用規約を維持) -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-04](agents/list/crash30-04.md) cargo flock slot 経由で bigint/typedarray 対象テスト起動 (target=/mnt/e/starail-target-crash30-04-bigint, jobs=1) -> RUNNING
+- [2026/11/30/(utc+9)/05/09/00] [crash30-04](agents/list/crash30-04.md) 対象テスト結果: bigint 9/9、bigint_conformance 19/19、typed_array_methods 5/5、typed_arrays 12/12 green。typedarray_conformance 10/11 (typed_array_static_from_and_of の失败は TypedArray.prototype.join 未公開で canonical baseline の既知1件と一致、BigInt 非回帰) -> OK
+- [2026/11/30/(utc+9)/05/10/00] [crash30-04](agents/list/crash30-04.md) 全体 cargo test --no-fail-fast を flock slot 経由で起動 -> RUNNING
+- [2026/11/30/(utc+9)/05/06/00] [crash30-04](agents/list/crash30-04.md) MISSTEP (軽微): cmdlog 追記で誤って batch1 の4行を二重追記。削除せず、この訂正行と正しい batch2 を追記して対応 (追記専用規約を維持) -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-04](agents/list/crash30-04.md) cargo flock slot 経由で bigint/typedarray 対象テスト起動 (target=/mnt/e/starail-target-crash30-04-bigint, jobs=1) -> RUNNING
+- [2026/11/30/(utc+9)/05/09/00] [crash30-04](agents/list/crash30-04.md) 対象テスト結果: bigint 9/9、bigint_conformance 19/19、typed_array_methods 5/5、typed_arrays 12/12 green。typedarray_conformance 10/11 (typed_array_static_from_and_of の失败は TypedArray.prototype.join 未公開で canonical baseline の既知1件と一致、BigInt 非回帰) -> OK
+- [2026/11/30/(utc+9)/05/10/00] [crash30-04](agents/list/crash30-04.md) 全体 cargo test --no-fail-fast を flock slot 経由で起動 -> RUNNING
+- [2026/11/30/(utc+9)/05/06/00] [crash30-04](agents/list/crash30-04.md) MISSTEP (軽微・続報): cmdlog の batch2 も2回重複追記。過去行は削除せず重複を記録として残す -> 訂正済み
+- [2026/11/30/(utc+9)/05/12/00] [crash30-04](agents/list/crash30-04.md) 全体 cargo test --no-fail-fast -j 1 (flock slot / 専用target) 完了: lib 424 passed / 0 failed。失敗は既知5ターゲット13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) で amane の canonical baseline と完全一致 -> BigInt 回帰なし
+- [2026/11/30/(utc+9)/05/14/00] [crash30-04](agents/list/crash30-04.md) 文字化け検査: 残る C1 (CHANGELOG) と U+FFFD (agents-log) は両親 blob に同一存在の既知問題で追記規約により未修正。marge で生じた agents-log の CRLF/LF 混在は CRLF に正規化して解消 -> OK
+- [2026/11/30/(utc+9)/05/15/00] [crash30-04](agents/list/crash30-04.md) git commit: bigint-conformance の merge-preview を確定 (merge commit、push なし) -> OK
