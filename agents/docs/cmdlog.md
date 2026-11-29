@@ -1508,3 +1508,5 @@
 
 - 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write dev/bang-runtime/docs/string-t262.md => classification doc created
 - 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs StrSplit empty/fallback guard (limit=0 -> []) => OK
+- 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: slot build run_file => FAIL proc-macro2 link, zig cache /home/nekomakura/.cache/zig ReadOnlyFileSystem (BUILD_RC=101)
+- 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR to /tmp, rerun slot build
