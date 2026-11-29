@@ -1581,3 +1581,6 @@
 - [2026/11/30/(utc+9)/06/39/29] [crash31-14](agents/list/crash31-14.md) WSL slot 存在確認 (crash30_cargo_slot.sh, bang-runtime path) -> OK
 - [2026/11/30/(utc+9)/06/51/22] [crash31-14](agents/list/crash31-14.md) baseline cargo test slot 実行 -> 失敗: Cargo.toml が dev/bang-runtime に無い (実体は crates/starail-engine)、ファイル変更なし
 - [2026/11/30/(utc+9)/06/51/22] [crash31-14](agents/list/crash31-14.md) baseline cargo test slot 再実行 (cwd=crates/starail-engine) -> RUNNING
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) 他 worktree の full log から失敗原因を特定: DateMethod が is_proto_method() に無く Host フォールバックへ流出 (32 空行 + bad=32) -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc.rs の is_proto_method() に DateMethod(_) を追加 -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc_stress.rs に決定論的回帰 test 2件、vm.rs に date_values stale idx 直接検証 unit test 1件を追加 -> OK

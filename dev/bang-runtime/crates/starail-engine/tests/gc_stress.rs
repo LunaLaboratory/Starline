@@ -243,6 +243,32 @@ fn regression_date_value_does_not_leak_across_reused_idx() {
     assert_eq!(take(&lines), vec!["0"]);
 }
 
+/// `Date.prototype.getTime` を取り出して別の this で呼ぶと、receiver が
+/// side table (`date_values`) の参照に使われなければならない。Host の
+/// フォールバックへ落ちると例外が投げられず、不正な値が採用される。
+/// (GC / idx 再利用に依存しない決定論的回帰テスト)
+#[test]
+fn regression_date_method_extracted_from_prototype_uses_receiver() {
+    let (mut vm, lines) = new_vm(4);
+    run(
+        &mut vm,
+        "globalThis.d = new Date(1234567); globalThis.getTime = Date.prototype.getTime; console.log(globalThis.getTime.call(globalThis.d)); 0;",
+    );
+    assert_eq!(take(&lines), vec!["1234567"]);
+}
+
+/// Date メソッドをプレーンオブジェクトへ適用した場合は TypeError になる。
+/// 以前は receiver なしで Host へ転送され、console に空行が積まれていた。
+#[test]
+fn regression_date_method_rejects_non_date_receiver_deterministically() {
+    let (mut vm, lines) = new_vm(4);
+    run(
+        &mut vm,
+        "globalThis.plain = {}; var thrown = 0; try { Date.prototype.getTime.call(globalThis.plain); } catch (e) { thrown = 1; } console.log(thrown); 0;",
+    );
+    assert_eq!(take(&lines), vec!["1"]);
+}
+
 #[test]
 fn regression_regexp_data_does_not_leak_across_reused_idx() {
     let (mut vm, lines) = new_vm(4);

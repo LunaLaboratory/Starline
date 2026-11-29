@@ -725,3 +725,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/32/29: [amane](agents/list/amane.md)(v1) crash30-21 はコンパイル到達したが Proxy invariant 新規1失敗。baseline 5 + vm_property_split の6 targets failed。元 subagent に修正を戻す。
 - 2026/11/30/(utc+9)/06/33/59: [amane](agents/list/amane.md)(v1) crash30-13 の collection prototype exposure が完了 (5e29c619)。focused 14/14、full crate は Date 8件のみ失敗と報告。統合時に canonical 他失敗を再確認。
 - 2026/11/30/(utc+9)/06/51/22: [crash31-14](agents/list/crash31-14.md)(v1) セッション開始の identity 登録・専用 memory 準備・WSL slot 確認を記録。baseline cargo test は Cargo.toml パス誤りで失敗、再実行は slot 待ち。
+- 2026/11/30/(utc+9)/07/05/00: [crash31-14](agents/list/crash31-14.md)(v1) DateMethod を is_proto_method() に追加し、Date.prototype.* の receiver 経路を復旧。gc_stress に決定論的回帰 2件、vm.rs に date_values stale idx 直接検証 1件を追加。slot 待ちで検証は継続。
