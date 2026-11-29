@@ -11404,3 +11404,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Iterator Conformance 着手・実装・検証完了。worktree `E:/starail/worktrees/iterator-conformance` / branch `iterator-conformance` / 起点 `0bc77559`。
 - 実装: `src/iterator_helpers.js` に Iterator グローバル (`from` / `concat`) と helpers (map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join) を JS ブートストラップで追加。`VM::install_builtins()` 末尾で実行し、実行後に完了値/フレームをリセットして Promise マイクロタスクへの干渉を防止。
 - 検証: `tests/iterator_conformance.rs` 11 tests 追加 (global/helpers、iterator closing、generator return/throw、分割代入、async iterator)。`cargo test` 全スイート green。GC 常設オブジェクト閾値を 230→280 に調整。
+## 2026/11/30/(utc+9)/02/42/00 [mizuho](agents/list/mizuho.md)(v1)
+
+- [mizuho](agents/list/mizuho.md)(v1): Test262 再評価 `other` 高頻度小規模修正に着手。worktree `test262-hotfixes` / branch `test262-hotfixes` / 起点 `0bc77559`。
+- 修正: Object.create / Object.is / Object.defineProperties / String.fromCharCode / String.fromCodePoint / String.prototype.concat / BigInt.asIntN+asUintN の新設、Object.assign の文字列ソース index コピー。
+- 検証: 新規 regression 8/8 pass、全 suite green (既知の事前失敗 1件は skip)、対象8ディレクトリ FAIL 591→413 (-178)。
+- 成果物: `dev/bang-runtime/docs/test262-hotfixes-20261130.md`。ランナー方針は据え置き、src/ のみ変更。

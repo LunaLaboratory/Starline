@@ -1802,6 +1802,9 @@ impl<H: Host> Vm<H> {
                 Builtin::ObjectGetOwnPropertyDescriptor,
             ),
             ("hasOwn", Builtin::ObjectHasOwn),
+            ("create", Builtin::ObjectCreate),
+            ("is", Builtin::ObjectIs),
+            ("defineProperties", Builtin::ObjectDefineProperties),
             ("getPrototypeOf", Builtin::ObjectGetPrototypeOf),
             ("setPrototypeOf", Builtin::ObjectSetPrototypeOf),
             ("isExtensible", Builtin::ObjectIsExtensible),
@@ -2542,6 +2545,24 @@ impl<H: Host> Vm<H> {
         if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("String").cloned() {
             if let Some(fields) = self.heap.cell_mut_obj(i) {
                 fields.insert("raw".to_string(), Value::Builtin(Builtin::StringRaw));
+                fields.insert("fromCharCode".to_string(), Value::Builtin(Builtin::StringFromCharCode));
+                fields.insert("fromCodePoint".to_string(), Value::Builtin(Builtin::StringFromCodePoint));
+            }
+        }
+        // String.prototype.concat も関数値として公開する (`typeof` 検査用)。
+        // プリミティブからの呼出は get_member の文字列分岐が Value::Method を返す。
+        if let Some(proto) = self.builtin_protos.get("String").cloned() {
+            if let Value::Obj(i) = proto {
+                if let Some(fields) = self.heap.cell_mut_obj(i) {
+                    fields.insert("concat".to_string(), Value::Builtin(Builtin::StrConcat));
+                }
+            }
+        }
+        // BigInt の静的メソッド (wrap-to-width)。
+        if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("BigInt").cloned() {
+            if let Some(fields) = self.heap.cell_mut_obj(i) {
+                fields.insert("asIntN".to_string(), Value::Builtin(Builtin::BigIntAsIntN));
+                fields.insert("asUintN".to_string(), Value::Builtin(Builtin::BigIntAsUintN));
             }
         }
         // Number の静的プロパティ (Test262 で参照される代表値)。
@@ -8720,6 +8741,7 @@ let name = match key {
                     "slice" => Ok(Value::Method(Builtin::StrSlice, Box::new(obj.clone()))),
                     "charAt" => Ok(Value::Method(Builtin::StrCharAt, Box::new(obj.clone()))),
                     "charCodeAt" => Ok(Value::Method(Builtin::StrCharCodeAt, Box::new(obj.clone()))),
+                    "concat" => Ok(Value::Method(Builtin::StrConcat, Box::new(obj.clone()))),
                     "codePointAt" => Ok(Value::Method(Builtin::StrCodePointAt, Box::new(obj.clone()))),
                     "substring" => Ok(Value::Method(Builtin::StrSubstring, Box::new(obj.clone()))),
                     "substr" => Ok(Value::Method(Builtin::StrSubstr, Box::new(obj.clone()))),
@@ -13953,7 +13975,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 for src in args.iter().skip(1) {
                     let fields = match self.heap.get_obj(src) {
                         Some(m) => m.clone(),
-                        None => continue,
+                        None => {
+                            // 文字列プリミティブは ToObject すると各 UTF-16 コードユニットが
+                            // 列挙可能な own index プロパティになる (assert.sameValue 不整合の修正)。
+                            if matches!(src, Value::Str(_) | Value::StrHost(_)) {
+                                for (i, unit) in self.utf16_units_of(src).into_iter().enumerate() {
+                                    let v = self.heap.alloc_str_units(&[unit]);
+                                    self.set_member(target.clone(), Value::StrHost(i.to_string()), v)?;
+                                }
+                            }
+                            continue;
+                        }
                     };
                     for (k, v) in fields {
                         self.set_member(target.clone(), Value::StrHost(k), v)?;
@@ -13977,6 +14009,128 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 }
                 target
+            }
+            Builtin::ObjectCreate => {
+                // Object.create(O, properties): O を [[Prototype]] に持つ新規オブジェクト。
+                let proto = args.first().cloned().unwrap_or(Value::Undefined);
+                if !matches!(proto, Value::Obj(_) | Value::Null) {
+                    self.throw_error("TypeError", "Object.create: prototype must be an object or null")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let obj = self.heap.alloc_obj(BTreeMap::new());
+                // null の場合も明示的に __proto__ を格納しないと raw_proto が
+                // 既定の Object.prototype にフォールバックしてしまう。
+                self.set_proto_field(&obj, proto);
+                if let Some(props) = args.get(1) {
+                    if !matches!(props, Value::Undefined | Value::Null) {
+                        for k in self.own_enumerable_string_keys(props)? {
+                            let desc = self.get_member(props, &Value::StrHost(k.clone()))?;
+                            self.define_property(&obj, &Value::StrHost(k), &desc)?;
+                        }
+                    }
+                }
+                obj
+            }
+            Builtin::ObjectIs => {
+                let a = args.first().cloned().unwrap_or(Value::Undefined);
+                let b = args.get(1).cloned().unwrap_or(Value::Undefined);
+                Value::Bool(self.same_value(&a, &b))
+            }
+            Builtin::ObjectDefineProperties => {
+                let target = args.first().cloned().ok_or("Object.defineProperties target missing")?;
+                if !Self::is_object_value(&target) {
+                    self.throw_error("TypeError", "Object.defineProperties: target must be an object")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                if let Some(props) = args.get(1) {
+                    if !matches!(props, Value::Undefined | Value::Null) {
+                        for k in self.own_enumerable_string_keys(props)? {
+                            let desc = self.get_member(props, &Value::StrHost(k.clone()))?;
+                            self.define_property(&target, &Value::StrHost(k), &desc)?;
+                        }
+                    }
+                }
+                target
+            }
+            Builtin::StrConcat => {
+                // プロトタイプ上の関数値として呼ばれた場合 (this は現フレームから取得)。
+                let recv = self.lookup("this").unwrap_or(Value::Undefined);
+                let mut units = self.to_js_string_units(&recv)?;
+                for v in args {
+                    units.extend(self.to_js_string_units(v)?);
+                }
+                self.heap.alloc_str_units(&units)
+            }
+            Builtin::StringFromCharCode => {
+                let mut units = Vec::with_capacity(args.len());
+                for v in args {
+                    let n = self.to_number(v)?;
+                    let u = if n.is_finite() {
+                        (n.trunc() as i128).rem_euclid(65_536) as u16
+                    } else {
+                        0
+                    };
+                    units.push(u);
+                }
+                self.heap.alloc_str_units(&units)
+            }
+            Builtin::StringFromCodePoint => {
+                let mut units = Vec::new();
+                for v in args {
+                    let n = self.to_number(v)?;
+                    let cp = if n.is_nan() {
+                        0i64
+                    } else if n.is_infinite() || n > 0x10FFFF as f64 {
+                        0x110_000i64
+                    } else {
+                        n.trunc() as i64
+                    };
+                    if !(0..=0x10FFFF).contains(&cp) {
+                        self.throw_error("RangeError", "String.fromCodePoint: invalid code point")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                    let cp = cp as u32;
+                    if cp <= 0xFFFF {
+                        units.push(cp as u16);
+                    } else {
+                        let x = cp - 0x10000;
+                        units.push((0xD800 + (x >> 10)) as u16);
+                        units.push((0xDC00 + (x & 0x3FF)) as u16);
+                    }
+                }
+                self.heap.alloc_str_units(&units)
+            }
+            Builtin::BigIntAsIntN | Builtin::BigIntAsUintN => {
+                let is_signed = b == Builtin::BigIntAsIntN;
+                let bits_val = args.first().cloned().unwrap_or(Value::Undefined);
+                let bits = match self.to_number(&bits_val)? {
+                    n if n.is_nan() || n <= 0.0 => 0usize,
+                    n if n.is_infinite() || n > 65_536 as f64 => {
+                        self.throw_error("RangeError", "BigInt.asIntN: bits out of range")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                    n => n.trunc() as usize,
+                };
+                let value = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let big = match value {
+                    Value::BigInt(i) => (*i).clone(),
+                    _ => {
+                        self.throw_error("TypeError", "BigInt.asIntN: value must be a BigInt")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                };
+                let result = if bits == 0 {
+                    BigInt::from(0u8)
+                } else {
+                    let modulus = BigInt::from(1u8) << bits;
+                    let r = &big & (&modulus - BigInt::from(1u8));
+                    if is_signed && r >= (BigInt::from(1u8) << (bits - 1)) {
+                        r - modulus
+                    } else {
+                        r
+                    }
+                };
+                Value::BigInt(Rc::new(result))
             }
             Builtin::ObjectFreeze => {
                 let target = args.first().cloned().unwrap_or(Value::Undefined);
@@ -15523,6 +15677,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     Some(u) => self.heap.alloc_str_units(&[u]),
                     None => Value::StrHost(String::new()),
                 })
+            }
+            Builtin::StrConcat => {
+                // String.prototype.concat: レシーバと各引数を ToString して連結する。
+                let mut units = self.to_js_string_units(&recv)?;
+                for v in args {
+                    units.extend(self.to_js_string_units(v)?);
+                }
+                Ok(self.heap.alloc_str_units(&units))
             }
             Builtin::StrCharCodeAt => {
                 // STR-1: UTF-16 コードユニット値 (0-65535)、範囲外は NaN。

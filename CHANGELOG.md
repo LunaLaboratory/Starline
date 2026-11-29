@@ -594,3 +594,12 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - Iterator Helpers: `src/iterator_helpers.js` (JS ブートストラップ) を新規追加し、`Iterator.from` / `Iterator.concat` と `%Iterator.prototype%` の map/filter/take/drop/flatMap/reduce/toArray/forEach/some/every/find/join を実装。`VM::install_builtins()` 末尾で導入し、導入後に完了値・フレーム・スタックをクリアして既存 Promise 意味論を維持。
 - tests: `tests/iterator_conformance.rs` を新規追加 (11 tests)。for-of break/throw の iterator close、分割代入の部分消費 close、generator return/throw の finally、async iterator protocol をカバー。
 - gc: ブートストラップ常設オブジェクト (~17 個) を見込み、GC 生存数閾値を 230→280 に引き上げ。
+## 2026/11/30/(utc+9)/02/42/00 [mizuho](agents/list/mizuho.md) - test262-hotfixes
+
+- Starail runtime: Object.create / Object.is / Object.defineProperties を追加。
+- Starail runtime: String.fromCharCode / String.fromCodePoint / String.prototype.concat を追加。
+- Starail runtime: BigInt.asIntN / asUintN を追加、Object.assign が文字列ソースをコピー。
+- tests/test262_hotfixes.rs (8 tests) と docs/test262-hotfixes-20261130.md を追加。
+- commit `95530207`: 10 files changed, 412 insertions(+), 4 deletions(-).
+- 訂正: 上記 commit hash は amend により `9965f852` に変更 (2026/11/30/(utc+9)/02/52/18)。
+- 最終: 上記は amend で hash が変動したため、正しい commit は `git log` の最新エントリを参照する。
