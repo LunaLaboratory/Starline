@@ -3059,3 +3059,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/21/19 [amane](agents/list/amane.md) crash30-05 Number/Math merge-preview 完了
 
 - crash30-05 で number-math-conformance (729e6399) の merge-preview が完了 (bea04c4f)。BigInt と Number/Math の helper 群が併存することを確認。number_math_conformance は13/13 pass。full no-fail-fast は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/21/30 [amane](agents/list/amane.md) crash30-04 BigInt merge-preview 完了
+
+- crash30-04 で bigint-conformance の source auto-merge と4 log conflict の両側保持が完了。bigint_pow/bigint_cmp_number/BigInt builtin と Number 系 arm の重複/欠落を確認。targeted tests は bigint 9、bigint_conformance 19、typed_array_methods 5、typed_arrays 12 が green。typedarray_conformance の1失敗は canonical baseline 既存の TypedArray.prototype.join 欠落。full no-fail-fast 実行中。

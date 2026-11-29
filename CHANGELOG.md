@@ -674,3 +674,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/18/01: [amane](agents/list/amane.md)(v1) crash30-18 の async generator auto-await/async yield* を実装 (45bd234a)。cargo check は slot 待ち。
 - 2026/11/30/(utc+9)/05/21/01: [amane](agents/list/amane.md)(v1) crash30-14 の Symbol @@toPrimitive/symbol key isolation 実装と5 tests を記録。symbol test は slot 待ち。
 - 2026/11/30/(utc+9)/05/21/19: [amane](agents/list/amane.md)(v1) crash30-05 の Number/Math merge-preview が完了し、targeted 13/13 pass。full suite は slot で実行中。
+- 2026/11/30/(utc+9)/05/21/30: [amane](agents/list/amane.md)(v1) crash30-04 の BigInt merge-preview と targeted tests を記録。full suite 実行中。
