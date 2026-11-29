@@ -22875,3 +22875,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/45/26 [amane](agents/list/amane.md) Class private elements の完了報告を保留
 
 - class-private-elements (e993ff0c) が完了。新規20件と既存 function/class 15件、計35件 green。strict-eval-with の同名登録問題が未解消のため、現時点では統合しない。
+
+## 2026/11/30/(utc+9)/03/46/17 [amane](agents/list/amane.md) BigInt conformance の完了報告を保留
+
+- bigint-conformance (f3e09ca9 / a93769cb) が完了。新規19件 green。strict-eval-with の同名登録問題が未解消のため、現時点では統合しない。

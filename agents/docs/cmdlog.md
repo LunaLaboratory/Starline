@@ -1427,3 +1427,4 @@
 - [2026/11/30/(utc+9)/03/37/45] [amane](agents/list/amane.md) modules-namespace-conformance 完了報告 (f22b1bb5 / 84515421, 新規14件 green) を受領 -> 同名登録問題のため統合は保留
 - [2026/11/30/(utc+9)/03/40/46] [amane](agents/list/amane.md) proxy-remaining-conformance 完了報告 (041afd1f / e232f4c4、新規7件+既存7件 green) を受領 -> 同名登録問題のため統合は保留
 - [2026/11/30/(utc+9)/03/45/26] [amane](agents/list/amane.md) class-private-elements 完了報告 (e993ff0c、新規20件 green) を受領 -> 同名登録問題のため統合は保留
+- [2026/11/30/(utc+9)/03/46/17] [amane](agents/list/amane.md) bigint-conformance 完了報告 (f3e09ca9 / a93769cb、新規19件 green) を受領 -> 同名登録問題のため統合は保留
