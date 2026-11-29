@@ -770,3 +770,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/31/56: [amane](agents/list/amane.md)(v1) crash31-06 の build 待機と crash31-14 の gc_stress 17/17 を記録。crash31-14 は Date/unit 確認中。
 - 2026/11/30/(utc+9)/07/33/42: [amane](agents/list/amane.md)(v1) crash31-02 の Array Test262 follow-up を記録。length/hole/species/Array.of 修正、5 regressions 追加、build は slot 待ち。
 - 2026/11/30/(utc+9)/07/34/50: [amane](agents/list/amane.md)(v1) crash31-01 の has_property compile 修正を記録。rebuild は slot 待ち。
+- 2026/11/30/(utc+9)/07/39/45: [amane](agents/list/amane.md)(v1) crash30-21 の property split post-fix verification が完了。vm_property_split 9/9、full 919 passed / 13 failed (canonical と同じ13失敗)。
+- 2026/11/30/(utc+9)/07/39/45: [amane](agents/list/amane.md)(v1) crash30-14 の regression 修正と final full suite を記録。cargo slot で実行中。

@@ -3510,3 +3510,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/34/50 [amane](agents/list/amane.md) crash31-01 compile 修正
 
 - crash31-01 の has_property にあった name.clone() の compile error を修正。run_file rebuild を共有 cargo slot に再キューイング済み。完了後に Object/Reflect Test262 delta と Rust tests を実行予定。
+
+## 2026/11/30/(utc+9)/07/39/45 [amane](agents/list/amane.md) crash30-21 property split post-fix verification 完了
+
+- 親側 post-fix full Cargo は vm_property_split 9/9 pass。Proxy invariant の descriptor/delete TypeError も解消。
+- full suite は成功 target のみ868、失敗 target 内の成功を含め919 passed / 13 failed / 44 blocks。失敗は canonical baseline と同じ5 targets (date 8、gc_stress 1、object_reflect 1、test262_harness 2、typedarray 1)。新規回帰なし。
+- property module 抽出 commit d92ceb8a、stored_flags pub(super) 31f6a2ce、test borrow 5c6061f7、Proxy invariant b29c73bf を統合候補として記録。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/39/45 [amane](agents/list/amane.md) crash30-14 final full suite 実行中
+
+- crash30-14 は regression を修正し、final full suite を共有 cargo slot で実行中。結果確認後に commit 予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

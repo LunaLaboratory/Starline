@@ -1654,3 +1654,7 @@
 - [2026/11/30/(utc+9)/07/31/56] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/33/42] [amane](agents/list/amane.md) crash31-02 interim: Array Test262 1396/1336/378 を分類、length/hole/species/Array.of 修正+5 regressions、build は slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/34/50] [amane](agents/list/amane.md) crash31-01 interim: has_property の name.clone() compile error を修正、rebuild は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) crash30-21 post-fix verification 完了: vm_property_split 9/9、full 919 passed / 13 failed (canonical と同じ5 target/13件) -> 統合候補
+- [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) crash30-14 interim: regression 修正済み、final full suite は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、別スクリプトで記録し直し
