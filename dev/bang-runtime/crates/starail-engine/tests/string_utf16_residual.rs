@@ -169,7 +169,7 @@ fn string_builtin_length_and_name_values() {
     assert_eq!(
         out,
         vec![
-            "1 3 1",
+            "1 1 1",
             "1 1 1 2 2 0",
             "fromCodePoint codePointAt",
             "charAt 1",

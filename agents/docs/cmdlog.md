@@ -1488,3 +1488,22 @@
 - 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl zig version => zig 0.17.1 OK
 - 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: write agents/list/crash31-06.md => self-intro created
 - 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) CMD: write self-intro + memory + append logs + CHANGELOG setup => OK
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl slot build run_file (nested bash -c with double quotes) => FAIL: PowerShell->WSL stripped inner quotes; cargo ran outside slot -> cargo: command not found
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls /home/nekomakura/.cargo/bin/cargo => cargo -> rustup symlink present
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl python3 agents/temp/make_scripts.py => wrote LF build_run_file.sh + run_t262_string.sh
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl slot build run_file (script file, no nested quotes) => queued on crash30 slot flock; PID 59488
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: wsl run_t262_baseline.sh (base-commit run_file, T262_NO_BUILD=1) => baseline String: pass=521 fail=619 skip=83
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: wsl analyze baseline report => classed 619 failures by dir/error; ES2024 8; Intl 44
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit gc.rs Builtin::arity() => StringFromCharCode 3->1; padStart/padEnd 2->1 (Node-verified)
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs helpers => to_string_arg_units / is_js_white_space_u16 / trim_js_units / to_uint32
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs String methods => receiver ToString + UTF-16 units + ToIntegerOrInfinity coercion
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write tests/string_t262_semantics.rs => 7 regression tests added
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit tests/string_utf16_residual.rs => arity expectation 1 3 1 -> 1 1 1
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write dev/bang-runtime/docs/string-t262.md => classification doc created

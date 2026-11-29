@@ -1156,6 +1156,16 @@ fn to_int32(n: f64) -> i32 {
     m as u32 as i32
 }
 
+/// JS の ToUint32 (mod 2^32)。
+fn to_uint32(n: f64) -> u32 {
+    if !n.is_finite() || n == 0.0 {
+        return 0;
+    }
+    let m = n.trunc() % 4294967296.0;
+    let m = if m < 0.0 { m + 4294967296.0 } else { m };
+    m as u32
+}
+
 /// 文字列を BigInt に変換する (十進または 0x/0b/0o 接頭辞、符号・アンダースコア可)。
 fn bigint_from_string(s: &str) -> Option<BigInt> {
     let t = s.trim().replace('_', "");
@@ -10239,6 +10249,52 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    /// String.prototype 系メソッドの引数を ToString して UTF-16 コードユニット列にする。
+    /// ToString(Symbol) は TypeError (レシーバ側の string_recv_units と同じ規則)。
+    fn to_string_arg_units(&mut self, v: &Value) -> Result<Vec<u16>, String> {
+        if matches!(v, Value::Symbol(_)) {
+            self.throw_error("TypeError", "Cannot convert a Symbol value to a string")?;
+            return Ok(Vec::new());
+        }
+        self.to_js_string_units(v)
+    }
+
+    /// ES2022 の White_Space (Zs + TAB/VT/FF/CR/LF/LS/PS/NBSP/USP)。
+    fn is_js_white_space_u16(u: u16) -> bool {
+        matches!(
+            u,
+            0x0009..=0x000D
+                | 0x0020
+                | 0x00A0
+                | 0x1680
+                | 0x2000..=0x200A
+                | 0x2028
+                | 0x2029
+                | 0x202F
+                | 0x205F
+                | 0x3000
+                | 0xFEFF
+        )
+    }
+
+    /// UTF-16 コードユニット列の trim (孤立サロゲートを保持したまま空白を除く)。
+    /// mode: 0 = 両端, 1 = 先頭, 2 = 末尾。
+    fn trim_js_units(units: &[u16], mode: u8) -> Vec<u16> {
+        let mut start = 0usize;
+        let mut end = units.len();
+        if mode != 2 {
+            while start < end && Self::is_js_white_space_u16(units[start]) {
+                start += 1;
+            }
+        }
+        if mode != 1 {
+            while end > start && Self::is_js_white_space_u16(units[end - 1]) {
+                end -= 1;
+            }
+        }
+        units[start..end].to_vec()
+    }
+
     #[allow(clippy::wrong_self_convention)]
     fn to_primitive(&mut self, v: Value, hint: &str) -> Result<Value, String> {
         match v {
@@ -16762,10 +16818,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(parts.join(&sep)))
             }
             Builtin::StrToUpper | Builtin::StrToLower => {
-                let s = match &recv {
-                    Value::StrHost(x) => x.clone(),
-                    _ => self.heap.get_str(&recv).unwrap_or_default().to_string(),
-                };
+                // this は RequireObjectCoercible + ToString。
+                let s = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let out = if b == Builtin::StrToUpper {
                     s.to_uppercase()
                 } else {
@@ -16774,21 +16828,20 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(out))
             }
             Builtin::StrIndexOf => {
-                // STR-1: UTF-16 コードユニット列で検索し、UTF-16 インデックスを返す。
-                let units: Vec<u16> = self.utf16_units_of(&recv);
+                // ES2022: RequireObjectCoercible + ToString(this) / ToString(searchString) /
+                // ToIntegerOrInfinity(position)。結果は UTF-16 コードユニット位置。
+                let units: Vec<u16> = self.string_recv_units(&recv)?;
                 let needle: Vec<u16> = match args.first() {
-                    Some(a) => self.to_js_string_units(a)?,
-                    None => Vec::new(),
+                    Some(a) => self.to_string_arg_units(a)?,
+                    None => "undefined".encode_utf16().collect(),
                 };
-                // JS の fromIndex (省略時 0、負は 0、長さ超えは空 needle のみ最後尾に当たる)
                 let len = units.len();
                 let from = match args.get(1) {
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        let n = if n.is_nan() { 0.0 } else { n.trunc() };
-                        if n < 0.0 { 0usize } else { (n as usize).min(len) }
+                    Some(v) if !matches!(v, Value::Undefined) => {
+                        let i = self.to_integer_or_infinity_arg(v)?;
+                        if i <= 0 { 0usize } else { (i as usize).min(len) }
                     }
-                    None => 0usize,
+                    _ => 0usize,
                 };
                 Ok(Value::Number(match utf16_find(&units, &needle, from) {
                     Some(pos) => pos as f64,
@@ -16796,48 +16849,38 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }))
             }
             Builtin::StrIncludes => {
-                // STR-1: UTF-16 コードユニット列で包含判定する。
-                let units: Vec<u16> = self.utf16_units_of(&recv);
+                let units: Vec<u16> = self.string_recv_units(&recv)?;
                 let needle: Vec<u16> = match args.first() {
-                    Some(a) => self.to_js_string_units(a)?,
-                    None => Vec::new(),
+                    Some(a) => self.to_string_arg_units(a)?,
+                    None => "undefined".encode_utf16().collect(),
                 };
                 let len = units.len();
                 let from = match args.get(1) {
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        let n = if n.is_nan() { 0.0 } else { n.trunc() };
-                        if n < 0.0 { 0usize } else { (n as usize).min(len) }
+                    Some(v) if !matches!(v, Value::Undefined) => {
+                        let i = self.to_integer_or_infinity_arg(v)?;
+                        if i <= 0 { 0usize } else { (i as usize).min(len) }
                     }
-                    None => 0usize,
+                    _ => 0usize,
                 };
                 Ok(Value::Bool(utf16_find(&units, &needle, from).is_some()))
             }
             Builtin::StrSlice => {
-                // STR-1: UTF-16 コードユニットで slice する (負は末尾から、undefined→既定、範囲クランプ)。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                // ES2022: this は RequireObjectCoercible + ToString。引数は ToIntegerOrInfinity。
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let len = s.len() as i64;
-                // start: 省略/undefined→0、NaN→0、それ以外は ToIntegerOrInfinity
                 let mut start = match args.first() {
                     None | Some(Value::Undefined) => 0i64,
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
                 if start < 0 {
-                    start = (len + start).max(0);
+                    start = len.saturating_add(start).max(0);
                 }
-                // end: 省略/undefined→len、NaN→0、それ以外は ToIntegerOrInfinity
-                let end_present = matches!(args.get(1), Some(v) if !matches!(v, Value::Undefined));
-                let mut end = if !end_present {
-                    len
-                } else {
-                    let n = self.to_number(args.get(1).unwrap())?;
-                    if n.is_nan() { 0i64 } else { n.trunc() as i64 }
+                let mut end = match args.get(1) {
+                    None | Some(Value::Undefined) => len,
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
                 if end < 0 {
-                    end = (len + end).max(0);
+                    end = len.saturating_add(end).max(0);
                 }
                 let start = start.clamp(0, len) as usize;
                 let end = end.clamp(0, len) as usize;
@@ -16858,10 +16901,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 })
             }
             Builtin::StrConcat => {
-                // String.prototype.concat: レシーバと各引数を ToString して連結する。
-                let mut units = self.to_js_string_units(&recv)?;
+                // String.prototype.concat: レシーバは RequireObjectCoercible + ToString、
+                // 各引数も ToString (Symbol は TypeError)。UTF-16 コードユニットで連結する。
+                let mut units = self.string_recv_units(&recv)?;
                 for v in args {
-                    units.extend(self.to_js_string_units(v)?);
+                    units.extend(self.to_string_arg_units(v)?);
                 }
                 Ok(self.heap.alloc_str_units(&units))
             }
@@ -16904,25 +16948,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(first as f64))
             }
             Builtin::StrSubstring => {
-                // STR-1: UTF-16 インデックスの substring (負は 0、start>end は入替、範囲クランプ、undefined→既定)。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                // ES2022: this は ToString。引数は ToIntegerOrInfinity (負/NaN→0、swap、クランプ)。
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let len = s.len() as i64;
                 let clamp = |v: i64| -> usize { v.clamp(0, len) as usize };
-                // start: undefined/省略→0、NaN→0、それ以外は ToIntegerOrInfinity
                 let start = match args.first() {
                     None | Some(Value::Undefined) => 0i64,
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
-                // end: undefined/省略→len、NaN→0、それ以外は ToIntegerOrInfinity
-                let end_present = matches!(args.get(1), Some(v) if !matches!(v, Value::Undefined));
-                let end = if !end_present {
-                    len
-                } else {
-                    let n = self.to_number(args.get(1).unwrap())?;
-                    if n.is_nan() { 0i64 } else { n.trunc() as i64 }
+                let end = match args.get(1) {
+                    None | Some(Value::Undefined) => len,
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
                 let mut start = clamp(start);
                 let mut end = clamp(end);
@@ -16932,58 +16968,47 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(self.heap.alloc_str_units(&s[start..end]))
             }
             Builtin::StrSubstr => {
-                // STR-1: UTF-16 インデックスの substr(start, length) (負 start は末尾から、undefined→既定)。
-                let s: Vec<u16> = self.utf16_units_of(&recv);
+                // Annex B: this は ToString。start/length は ToIntegerOrInfinity。
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let len = s.len() as i64;
                 let start_raw = match args.first() {
                     None | Some(Value::Undefined) => 0i64,
-                    Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() { 0i64 } else { n.trunc() as i64 }
-                    }
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
                 let start = if start_raw < 0 {
-                    (len + start_raw).max(0)
+                    len.saturating_add(start_raw).max(0)
                 } else {
                     start_raw.min(len)
                 } as usize;
-                // length: undefined/省略→残り全部、NaN→0、負→0、それ以外は ToIntegerOrInfinity
-                let length_present = matches!(args.get(1), Some(v) if !matches!(v, Value::Undefined));
-                let length = if !length_present {
-                    len
-                } else {
-                    let n = self.to_number(args.get(1).unwrap())?;
-                    if n.is_nan() { 0i64 } else { n.trunc() as i64 }.max(0)
+                let length = match args.get(1) {
+                    None | Some(Value::Undefined) => len,
+                    Some(v) => self.to_integer_or_infinity_arg(v)?.max(0),
                 };
                 let end = ((start as i64).saturating_add(length)).clamp(start as i64, len) as usize;
                 Ok(self.heap.alloc_str_units(&s[start..end]))
             }
             Builtin::StrTrim => {
-                let s = self.string_of(&recv).trim().to_string();
-                Ok(Value::StrHost(s))
+                let units = self.string_recv_units(&recv)?;
+                Ok(self.heap.alloc_str_units(&Self::trim_js_units(&units, 0)))
             }
             Builtin::StrTrimEnd => {
-                // trimEnd / trimRight: 末尾の空白 (Unicode White_Space) のみ除去。
-                let s = self.string_of(&recv).trim_end().to_string();
-                Ok(Value::StrHost(s))
+                // trimEnd / trimRight: 末尾の ES White_Space のみ除去 (UTF-16 コードユニット単位)。
+                let units = self.string_recv_units(&recv)?;
+                Ok(self.heap.alloc_str_units(&Self::trim_js_units(&units, 2)))
             }
             Builtin::StrLastIndexOf => {
-                // STR-1: UTF-16 コードユニット列を後方検索し UTF-16 インデックスを返す。
-                let units: Vec<u16> = self.utf16_units_of(&recv);
+                // ES2022: this / searchString は ToString、position は ToIntegerOrInfinity。
+                let units: Vec<u16> = self.string_recv_units(&recv)?;
                 let needle: Vec<u16> = match args.first() {
                     Some(Value::Undefined) | None => "undefined".encode_utf16().collect(),
-                    Some(a) => self.to_js_string_units(a)?,
+                    Some(a) => self.to_string_arg_units(a)?,
                 };
                 let len = units.len();
                 let from = match args.get(1) {
                     None | Some(Value::Undefined) => len,
                     Some(v) => {
-                        let n = self.to_number(v)?;
-                        if n.is_nan() || n <= 0.0 {
-                            0usize
-                        } else {
-                            (n.trunc() as usize).min(len)
-                        }
+                        let i = self.to_integer_or_infinity_arg(v)?;
+                        if i <= 0 { 0usize } else { (i as usize).min(len) }
                     }
                 };
                 if needle.is_empty() {
@@ -17003,7 +17028,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(found.map(|i| i as f64).unwrap_or(-1.0)))
             }
             Builtin::StrNormalize => {
-                let s = self.string_of(&recv);
+                let s = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let form = match args.first() {
                     None | Some(Value::Undefined) => UnicodeForm::Nfc,
                     Some(v) => match self.to_js_string(v)?.as_str() {
@@ -17020,7 +17045,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(normalize_unicode(&s, form)))
             }
             Builtin::StrLocaleCompare => {
-                let a = self.string_of(&recv);
+                let a = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let b = match args.first() {
                     None | Some(Value::Undefined) => "undefined".to_string(),
                     Some(v) => self.to_js_string(v)?,
@@ -17037,7 +17062,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(n))
             }
                                     Builtin::StrSplit => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input_units: Vec<u16> = self.string_recv_units(&recv)?;
+                let input = String::from_utf16_lossy(&input_units);
                 let sep_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let limit_arg = args.get(1).cloned();
                 if let Value::Obj(idx) = &sep_arg {
@@ -17053,20 +17079,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let is_regexp = if let Value::Obj(idx) = &sep_arg { self.reg_exp_data.contains_key(idx) } else { false };
 
                 let limit: Option<usize> = match limit_arg {
-                    None => None,
+                    None | Some(Value::Undefined) => Some(usize::MAX),
                     Some(v) => {
-                        let n = match v {
-                            Value::Number(x) => x,
-                            _ => self.to_js_string(&v).ok().and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0),
-                        };
-                        if n.is_nan() { Some(usize::MAX) } else {
-                            let u = n as i64;
-                            if u < 0 { Some(0) } else { Some(u as usize) }
-                        }
+                        // ES2022: lim = ToUint32(limit); separator の ToString より前に評価する。
+                        Some(to_uint32(self.js_to_number(&v)?) as usize)
                     }
                 };
 
-                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let utf16: Vec<u16> = input_units;
                 let mut result: Vec<Value> = Vec::new();
 
                 if sep_arg == Value::Undefined {
@@ -17145,7 +17165,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     }
                 } else {
-                    let sep = self.to_js_string(&sep_arg).unwrap_or_default();
+                    let sep_units = self.to_string_arg_units(&sep_arg)?;
+                    let sep = String::from_utf16_lossy(&sep_units);
                     if sep.is_empty() {
                         // String 区切りは u フラグ無効: UTF-16 コードユニット単位で分割する。
                         for unit in &utf16 {
@@ -17599,88 +17620,107 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::StrAt => {
-                let units: Vec<u16> = self.utf16_units_of(&recv);
+                // ES2022: this は ToString、index は ToIntegerOrInfinity (±∞ は範囲外)。
+                let units: Vec<u16> = self.string_recv_units(&recv)?;
                 let len = units.len() as i64;
                 let i = match args.first() {
-                    Some(Value::Number(n)) => *n as i64,
+                    Some(v) if !matches!(v, Value::Undefined) => self.to_integer_or_infinity_arg(v)?,
                     _ => 0,
                 };
-                let idx = if i < 0 { len + i } else { i };
+                if i == i64::MIN || i == i64::MAX {
+                    return Ok(Value::Undefined);
+                }
+                let idx = if i < 0 { len.saturating_add(i) } else { i };
                 if idx < 0 || idx >= len {
-                    Ok(Value::Undefined) // String.prototype.at は範囲外で undefined
+                    Ok(Value::Undefined)
                 } else {
                     Ok(self.heap.alloc_str_units(&[units[idx as usize]]))
                 }
             }
             Builtin::StrStartsWith | Builtin::StrEndsWith => {
-                let s = self.str_content(&recv).unwrap_or_default();
-                let chars: Vec<char> = s.chars().collect();
-                let needle = match args.first() {
-                    Some(v) => self.to_js_string(v)?,
-                    None => String::new(),
+                // ES2022: UTF-16 コードユニット列で比較し、position は ToIntegerOrInfinity。
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
+                let needle: Vec<u16> = match args.first() {
+                    Some(v) => self.to_string_arg_units(v)?,
+                    None => "undefined".encode_utf16().collect(),
                 };
+                let len = s.len();
                 let found = if b == Builtin::StrStartsWith {
                     let pos = match args.get(1) {
-                        Some(Value::Number(n)) => (*n as usize).min(chars.len()),
+                        Some(v) if !matches!(v, Value::Undefined) => {
+                            let i = self.to_integer_or_infinity_arg(v)?;
+                            if i <= 0 { 0usize } else { (i as usize).min(len) }
+                        }
                         _ => 0,
                     };
-                    let tail: String = chars[pos..].iter().collect();
-                    tail.starts_with(&needle)
+                    s.get(pos..).map_or(false, |tail| tail.starts_with(&needle))
                 } else {
                     let end = match args.get(1) {
-                        Some(Value::Number(n)) => ((*n as i64).max(0) as usize).min(chars.len()),
-                        _ => chars.len(),
+                        Some(v) if !matches!(v, Value::Undefined) => {
+                            let i = self.to_integer_or_infinity_arg(v)?;
+                            if i <= 0 { 0usize } else { (i as usize).min(len) }
+                        }
+                        _ => len,
                     };
-                    let head: String = chars[..end].iter().collect();
-                    head.ends_with(&needle)
+                    s.get(..end).map_or(false, |head| head.ends_with(&needle))
                 };
                 Ok(Value::Bool(found))
             }
             Builtin::StrPadStart | Builtin::StrPadEnd => {
-                let s = self.str_content(&recv).unwrap_or_default();
+                // ES2022: 長さは UTF-16 コードユニット数。target/fillString は型変換する。
+                let mut s: Vec<u16> = self.string_recv_units(&recv)?;
                 let target = match args.first() {
-                    Some(v) => self.to_number(v)?,
-                    None => 0.0,
-                } as usize;
-                let pad = match args.get(1) {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_js_string(v)?,
-                    _ => " ".to_string(),
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
+                    None => 0,
                 };
-                let len = s.chars().count();
-                if target <= len {
-                    return Ok(Value::StrHost(s));
+                let pad: Vec<u16> = match args.get(1) {
+                    Some(v) if !matches!(v, Value::Undefined) => self.to_string_arg_units(v)?,
+                    _ => vec![0x20],
+                };
+                let len = s.len() as i64;
+                if target <= len || pad.is_empty() {
+                    return Ok(self.heap.alloc_str_units(&s));
                 }
-                let pad_chars: Vec<char> = pad.chars().collect();
-                if pad_chars.is_empty() {
-                    return Ok(Value::StrHost(s));
+                if target > (1 << 24) {
+                    return self.throw_error("RangeError", "Invalid string length").map(|_| Value::Undefined);
                 }
-                let need = target - len;
-                let mut filler = String::new();
-                while filler.chars().count() < need {
-                    filler.push_str(&pad);
+                let need = target as usize - len as usize;
+                let mut filler = Vec::with_capacity(need);
+                while filler.len() < need {
+                    filler.extend_from_slice(&pad);
                 }
-                let filler: String = filler.chars().take(need).collect();
+                filler.truncate(need);
                 let out = if b == Builtin::StrPadStart {
-                    format!("{filler}{s}")
+                    filler.extend_from_slice(&s);
+                    filler
                 } else {
-                    format!("{s}{filler}")
+                    s.extend_from_slice(&filler);
+                    s
                 };
-                Ok(Value::StrHost(out))
+                Ok(self.heap.alloc_str_units(&out))
             }
             Builtin::StrRepeat => {
-                let s = self.str_content(&recv).unwrap_or_default();
+                let s: Vec<u16> = self.string_recv_units(&recv)?;
                 let n = match args.first() {
-                    Some(v) => self.to_number(v)?,
-                    None => 0.0,
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
+                    None => 0,
                 };
-                if n < 0.0 || !n.is_finite() {
+                if n < 0 || n == i64::MAX || (n as usize).saturating_mul(s.len()) > (1 << 24) {
                     return self.throw_error("RangeError", "Invalid count value").map(|_| Value::Undefined);
                 }
-                Ok(Value::StrHost(s.repeat(n as usize)))
+                if s.is_empty() || n == 0 {
+                    return Ok(Value::StrHost(String::new()));
+                }
+                let mut out = Vec::with_capacity(s.len() * n as usize);
+                for _ in 0..n {
+                    out.extend_from_slice(&s);
+                }
+                Ok(self.heap.alloc_str_units(&out))
             }
             Builtin::StrTrimStart => {
-                let s = self.str_content(&recv).unwrap_or_default();
-                Ok(Value::StrHost(s.trim_start().to_string()))
+                // trimStart / trimLeft: 先頭の ES White_Space のみ除去 (UTF-16 コードユニット単位)。
+                let units = self.string_recv_units(&recv)?;
+                Ok(self.heap.alloc_str_units(&Self::trim_js_units(&units, 1)))
             }
             Builtin::ConsoleLog => {
                 let parts: Vec<String> = args.iter().map(display_host_value).collect();
@@ -17894,7 +17934,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(format!("/{}/{}", p, f)))
             }
             Builtin::StrMatch => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 // Symbol.match dispatch (Native Symbol first, then string emulation)
                 if let Value::Obj(idx) = &arg {
@@ -17983,7 +18023,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::StrSearch => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 if let Value::Obj(idx) = &arg {
                     let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&7).cloned())
@@ -18088,7 +18128,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::StrReplaceAll => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let search = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
                 // Symbol.replace dispatch (独自の @@replace を持つオブジェクト)。
@@ -18126,7 +18166,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(out)
             }
             Builtin::StrReplace => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let search = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
                 // Symbol.replace dispatch (custom @@replace object).
@@ -18163,7 +18203,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::StrMatchAll => {
-                let input = self.to_js_string(&recv).unwrap_or_default();
+                let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 // String.prototype.matchAll 側でのみ g フラグを検証する。
                 if let Value::Obj(idx) = &arg {

@@ -484,9 +484,7 @@ impl Builtin {
         use Builtin::*;
         match self {
             // String コンストラクタと静的メソッド
-            StringCtor | StringFromCodePoint => 1,
-            StringFromCharCode => 3,
-            StringRaw => 1,
+            StringCtor | StringFromCodePoint | StringFromCharCode | StringRaw => 1,
             // String.prototype
             StringToString | StringValueOf | StringToLocaleString
             | StrToUpper | StrToLower | StrTrim | StrTrimStart | StrTrimEnd
@@ -494,9 +492,8 @@ impl Builtin {
             StrCharAt | StrCharCodeAt | StrCodePointAt | StrAt
             | StrIndexOf | StrLastIndexOf | StrIncludes | StrStartsWith
             | StrEndsWith | StrLocaleCompare | StrMatch | StrMatchAll
-            | StrSearch | StrRepeat | StrConcat => 1,
-            StrSlice | StrSubstring | StrSubstr | StrPadStart | StrPadEnd
-            | StrSplit | StrReplace | StrReplaceAll => 2,
+            | StrSearch | StrRepeat | StrConcat | StrPadStart | StrPadEnd => 1,
+            StrSlice | StrSubstring | StrSubstr | StrSplit | StrReplace | StrReplaceAll => 2,
             // 共通の基本メソッド (name/length ディスクリプタの整合性のため)
             ObjectKeys | ObjectValues | ObjectEntries | ObjectGetOwnPropertyNames
             | ObjectGetOwnPropertySymbols | ObjectFreeze | ObjectSeal

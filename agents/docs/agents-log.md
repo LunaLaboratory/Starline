@@ -2966,3 +2966,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) session start
 
 - [crash31-06](agents/list/crash31-06.md)(v1): registered identity, created self-intro and dedicated memory. Starting Test262 String subset baseline under crash30 cargo slot with unique target. No push, no other worktrees touched.
+
+## 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) implementation (verification pending)
+
+- Baseline Test262 String (base-commit binary): pass=521 / fail=619 / skip=83. Classified in `dev/bang-runtime/docs/string-t262.md`: ES2022 receiver coercion, UTF-16 code-unit counting, argument coercion and descriptors in scope; ES2024 isWellFormed/toWellFormed, Intl locale, harness/realm and Iterator lanes out of scope.
+- Applied fixes in `vm.rs` / `gc.rs`: all String.prototype methods now coerce `this` via RequireObjectCoercible + ToString, use UTF-16 code units, coerce numeric args via ToIntegerOrInfinity (split limit via ToUint32), preserve lone surrogates in trim, and use ES2022 `length` values. Added `tests/string_t262_semantics.rs` (7 tests). Verification (cargo + Test262 after-run) still queued on crash30 slot.

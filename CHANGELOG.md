@@ -660,3 +660,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 ## 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) - session setup
 
 - Registered identity crash31-06 (v1), self-intro `agents/list/crash31-06.md`, dedicated memory `.agents/memory/crash31-06.md`, append-only logs. Branch `crash31/06-string-t262` @ base `9a179c62`. Unique target `/mnt/e/starail-target-crash31-06-string-t262`; all cargo via crash30 slot. ES2024 isWellFormed/toWellFormed out of scope. No push.
+
+## 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) - String ES2022 implementation (verification pending)
+
+- String Test262 baseline captured with base-commit `run_file`: 521 pass / 619 fail / 83 skip. Failure classification recorded in `dev/bang-runtime/docs/string-t262.md`.
+- Engine: String.prototype receiver coercion (RequireObjectCoercible + ToString, Symbol TypeError), UTF-16 code-unit semantics for at/startsWith/endsWith/pad*/repeat/trim*/split, ToIntegerOrInfinity/Symbol-safe numeric args, ToUint32 split limit, ES2022 builtin `length` values (fromCharCode 1, padStart/padEnd 1). ES2024 isWellFormed/toWellFormed untouched.
+- Tests: new `tests/string_t262_semantics.rs` (7 tests); updated arity expectation in `tests/string_utf16_residual.rs`. Verification still queued on the crash30 cargo slot.
