@@ -2979,4 +2979,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `class-private-elements` (e993ff0c, base a3720572) を f986fe23 へ 3-way merge。`git merge-tree` の preview どおり conflict は CHANGELOG.md / agents-log.md / cmdlog.md の追記専用ログ 3 ファイルのみで、compiler.rs / vm.rs / tests / docs は auto-merge clean。ログは ours を保持し branch 側の追記行を末尾へ union して解決した (過去行は変更せず)。
 - 意味確認: field init order は `InstanceFieldInit::{Public,Private}` の宣言順リストで public/private をソース順評価 (`#v = 7; f = this.#v;` が成立)。nested class private scope は class 評価時に private name 保持変数へ `Op::DeclareVar` を発行し strict メソッド/static block でも `StoreVar` 可能。
 - 現在の strict/generator コード上での追加検証として 5 tests を追加 (generator 内の宣言順初期化、generator メソッド/static block/strict 関数内の入れ子 class private、generator 内 derived class の super 後初期化)。`cargo test -j 1 --test class_private_elements` 25/25、`--test function_class_conformance` 15/15、`--test generator_async_conformance` 8/8、いずれも green。
-- 全 cargo/rustc/go コマンドは `bash .../crash30_cargo_slot.sh` 経由、target は `/mnt/e/starail-target-crash30-07-class-private`。他 worktree 未接触、push なし。full cargo test は実行中で結果は次コミットで記録する。
+- 全 cargo/rustc/go コマンドは `bash .../crash30_cargo_slot.sh` 経由、target は `/mnt/e/starail-target-crash30-07-class-private`。他 worktree 未接触、push なし。
+
+## 2026/11/30/(utc+9)/06/03/51 [crash30-07](agents/list/crash30-07.md) full cargo 完了
+
+- `cargo test -j 1 --no-fail-fast` (slot 経由): 935 passed / 13 failed / 44 test-result suites。失敗は date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1 の 5 targets で、baseline (integration-round2 @ 0b27f9a6, 910 passed / 13 failed) と同一。baseline 910 + 追加 25 tests = 935 で新規回帰なし。
+- 結論: class-private-elements は現在の strict/generator コード上でも conflict なく適用可能で、フィールド初期化順と入れ子 class private scope の両意味が検証できた。マージ候補として統合可能 (ログ conflict は追記専用ファイルのみで解決済み)。

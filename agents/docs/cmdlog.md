@@ -1486,3 +1486,4 @@
 - [2026/11/30/(utc+9)/05/18/00] [crash30-07](agents/list/crash30-07.md) cargo test -j 1 --test class_private_elements 完了 -> 25 passed / 0 failed (branch 20 + 新規 strict/generator 5)。lib warning 26 件は既存、新規なし。
 - [2026/11/30/(utc+9)/05/26/00] [crash30-07](agents/list/crash30-07.md) cargo test -j 1 --test function_class_conformance --test generator_async_conformance 完了 -> 15 passed + 8 passed / 0 failed。
 - [2026/11/30/(utc+9)/05/27/00] [crash30-07](agents/list/crash30-07.md) full cargo test -j 1 --no-fail-fast を slot 経由で開始 -> RUNNING (background)。
+- [2026/11/30/(utc+9)/06/03/51] [crash30-07](agents/list/crash30-07.md) full cargo test -j 1 --no-fail-fast 完了 -> 935 passed / 13 failed / 44 test-result suites。失敗 5 targets (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) は baseline 0b27f9a6 と同一。910 baseline + 新規 25 = 935、新規回帰なし。
