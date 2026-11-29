@@ -1461,3 +1461,7 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/53/07] [crash30-04](agents/list/crash30-04.md) 環境調査: worktree crash30-04-bigint / branch crash30/04-bigint / 起点 f986fe23 を確認。git は Windows パス(.git gitdir)のため PowerShell 経由で実行、WSL では .git が解決不可 -> OK
+- [2026/11/30/(utc+9)/04/53/07] [crash30-04](agents/list/crash30-04.md) 既存 identity/log 変更 (CHANGELOG.md +1, agentslist.md +4, agents/list/crash30-04.md 新規) を検出・保持 -> OK
+- [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) bigint-conformance は merge-base a3720572 で f3e09ca9(本体)+a93769cb(log) の2コミット。vm.rs +275 行他が競合候補 -> OK
+- [2026/11/30/(utc+9)/04/54/00] [crash30-04](agents/list/crash30-04.md) cargo flock slot スクリプト確認 (/tmp/starail-crash30-cargo.lock, CARGO_BUILD_JOBS=1) -> OK
