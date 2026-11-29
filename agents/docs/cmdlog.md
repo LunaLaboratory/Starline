@@ -1658,3 +1658,4 @@
 - [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) crash30-14 interim: regression 修正済み、final full suite は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/07/39/45] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、別スクリプトで記録し直し
+- [2026/11/30/(utc+9)/07/40/29] [amane](agents/list/amane.md) crash31-20 interim: 修正後 build 成功、re-test は cargo slot で待機中 -> OK

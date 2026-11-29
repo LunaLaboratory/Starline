@@ -3522,3 +3522,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-14 は regression を修正し、final full suite を共有 cargo slot で実行中。結果確認後に commit 予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/07/40/29 [amane](agents/list/amane.md) crash31-20 re-test 待機
+
+- crash31-20 の修正後 build は成功済み。manifest re-test は共有 cargo slot で待機中。結果後に determinism check と最終 commit 予定。
