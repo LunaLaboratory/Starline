@@ -343,3 +343,11 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/40/57 [momiji](agents/list/momiji.md) - TypedArray methods (typedarray-methods)
+
+- worktree `typedarray-methods` / branch `typedarray-methods` を `fix/function-hoisting` @ `0ff2a43c` から作成。
+- `vm.rs`: TypedArray に map / filter / reduce / forEach / sort / reverse / copyWithin / includes / indexOf / find / slice / join / iterators (keys/values/entries/Symbol.iterator) を追加。
+- 数値ソートは既定で昇順・NaN 末尾、コールバックは `(value, index, array)` / reduce は `(acc, value, index, array)`。
+- 反復子は Array の組込みを再利用し、TypedArray は生成時 length を固定して要素をビューから都度読む。
+- `tests/typed_array_methods.rs` 5 test 追加。`cargo test` 484 passed / 0 failed (CARGO_TARGET_DIR を C: 一時領域へ変更、D: の容量不足を回避)。

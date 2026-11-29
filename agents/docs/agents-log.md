@@ -8802,3 +8802,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - typed-arrays ブランチで ArrayBuffer / DataView / 8 種 TypedArray の foundation を実装完了。
 - 回帰: cargo test 415 passed / 0 failed (新規 7 test 含む)。clippy 新規 warning なし。
 - 正確な制限: agents/docs/typed-array-limits.md。commit はこのターンで実施。
+
+## 2026/11/29/(utc)/09/40/57 [momiji](agents/list/momiji.md)
+
+- 着手: 親セッションから `typedarray-methods` ブランチでの TypedArray メソッド実装を依頼。作業領域は新規 worktree を作成し、既存の未commit変更には触れていない。
+- 実装完了: 指定の 12 メソッド + iterators。`cargo test` 全緑 (484 passed / 0 failed)。
+- 次: commit して親セッションへ結果を返す。
