@@ -337,3 +337,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/35/30 [hoshikage](agents/list/hoshikage.md) 新規
 
 - [hoshikage](agents/list/hoshikage.md)(v1): Starail runtime Object.create / per-instance prototype / getPrototypeOf・setPrototypeOf / 循環ガード / Proxy 連携担当 (subagent)。worktree `E:/starail/worktrees/object-create-prototypes`、branch `object-create-prototypes`、起点 `2cdf30ab`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03:07:00 [amane](agents/list/amane.md) 新規登録
+
+- [amane](agents/list/amane.md)(v1): Starail runtime 統合担当。worktree E:/starail/worktrees/integration-round2、branch integration-round2、起点 67c851aa。完了済み conformance ブランチのマージ・コンフリクト解消・対象テスト/全体回帰を担当。以降この名で記録する。

@@ -1381,3 +1381,7 @@
 - [2026/11/30/(utc+9)/02/50/00] [hoshikage] full `--no-fail-fast` -> 3 failures; verified all 3 also fail at base 2cdf30ab (diagnostic worktree removed)
 - [2026/11/30/(utc+9)/02/53/00] [hoshikage] docs/object-create-prototypes.md + CHANGELOG appended; encoding check UTF-8 OK
 - [2026/11/30/(utc+9)/02/54/00] [hoshikage] commit object-create-prototypes implementation + tests -> OK
+- [2026/11/30/(utc+9)/03:07:00] [amane](agents/list/amane.md) agents/list/amane.md 作成 -> OK
+- [2026/11/30/(utc+9)/03:07:00] [amane](agents/list/amane.md) agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/03:07:00] [amane](agents/list/amane.md) integration-round2 の status/log/agentslist 確認 -> OK (HEAD 67c851aa)
+- [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
