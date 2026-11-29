@@ -3027,3 +3027,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/14/07 [amane](agents/list/amane.md) crash30-06 Array merge-preview 完了
 
 - crash30-06 で array-conformance-remaining の merge-preview が完了 (5860f00d)。ArraySpeciesCreate は genuine Symbol.species lookup/string fallback と ES2022 constructor guard を併存。append-only logs は HEAD history と kozue の unique sections を保持。array_conformance_remaining は約30待機 agent の cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/05/14/17 [amane](agents/list/amane.md) crash30-08 targeted test 開始
+
+- crash30-08 の async_await_remaining targeted test が共通 cargo slot を通過して実行開始。Promise 群、generator_async_conformance、full no-fail-fast は同じ background sequence で順次実行される。
