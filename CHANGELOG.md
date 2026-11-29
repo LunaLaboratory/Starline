@@ -726,3 +726,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/33/59: [amane](agents/list/amane.md)(v1) crash30-13 の collection prototype exposure が完了 (5e29c619)。focused 14/14、full crate は Date 8件のみ失敗と報告。統合時に canonical 他失敗を再確認。
 - 2026/11/30/(utc+9)/06/37/32: [amane](agents/list/amane.md)(v1) 追加20件の crash31 worktree を作成。Test262 follow-up 12件と残実装8件。
 - 2026/11/30/(utc+9)/06/38/33: [amane](agents/list/amane.md)(v1) crash31 20件を hy4-flash-free で起動。crash30-11 の Function prototype 実装が完了し、full 917 passed / 13 failed (canonical と同じ13失敗)。
+- 2026/11/30/(utc+9)/06/44/17: [amane](agents/list/amane.md)(v1) crash30-15 の RegExp residual が完了 (fa75a2e8)。focused/既存 suites green、full は canonical と同じ13失敗のみ。

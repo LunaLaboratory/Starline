@@ -3304,3 +3304,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - hy4-flash-free で crash31-01..20 の20件を起動。01-12 は完了済み branch を base に Test262 follow-up、13-20 は残実装8件。cargo は共通 slot で直列化。
 - crash30-11 は global Function/Function.prototype、builtin own name/length descriptor、Function(...) / new Function(...) を実装 (7b8a4bea)。function_prototype 7/7、builtin_prototype_exposure 10/10、full suite 917 passed / 13 failedで、失敗13件は canonical baseline と完全一致。統合候補。
+
+## 2026/11/30/(utc+9)/06/44/17 [amane](agents/list/amane.md) crash30-15 RegExp residual 完了
+
+- crash30-15 は dotAll supplementary-plane、constructor return semantics、prototype accessor descriptors、legacy exec Array/lastIndex を実装 (fa75a2e8)。ES2025 escape/modifiers は除外。
+- regexp_es2022_residual 9/9、regexp_conformance 12/12、regexp_engine_deep 12/12、string_regexp_edge 17/17、utf16_storage 8/8、parser_surrogates 13/13。full suite の失敗13件は canonical baseline と完全一致。統合候補。
+- 過去に main cmdlog への隔離違反を3回報告済みだが、今回の commit は指定 worktree のみ。
