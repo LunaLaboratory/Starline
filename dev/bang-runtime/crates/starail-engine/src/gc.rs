@@ -1048,6 +1048,8 @@ pub struct Heap {
     cells: Vec<Option<GcCell>>,
     /// アロケーション回数 (GC自動トリガーの判定に使う)。
     alloc_count: usize,
+    /// GC 自動トリガーのしきい値。低メモリ設定 / ストレステストでは小さくする。
+    gc_threshold: usize,
     pending_env_marks: Vec<crate::vm::Env>,
 }
 
@@ -1056,13 +1058,25 @@ impl Heap {
         Self {
             cells: Vec::new(),
             alloc_count: 0,
+            gc_threshold: 128,
             pending_env_marks: Vec::new(),
         }
     }
 
+    /// 低メモリ設定: アロケーションが `threshold` 回に達するたびに GC を走らせる。
+    /// ストレス / ファズテストで GC を高頻度に発生させるために使う (最小 1)。
+    pub fn set_gc_threshold(&mut self, threshold: usize) {
+        self.gc_threshold = threshold.max(1);
+    }
+
+    /// 現在の GC しきい値。
+    pub fn gc_threshold(&self) -> usize {
+        self.gc_threshold
+    }
+
     /// アロケーション回数のしきい値 (超えたらGCの合図)。
     pub fn should_collect(&self) -> bool {
-        self.alloc_count >= 128
+        self.alloc_count >= self.gc_threshold
     }
 
     pub fn reset_alloc_count(&mut self) {
@@ -1380,12 +1394,32 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
                     if !cell.marked {
                         cell.marked = true;
                         match &cell.val {
-                            Cell::Obj { fields, accessors, .. } => {
+                            Cell::Obj {
+                                fields,
+                                accessors,
+                                symbol_fields,
+                                symbol_accessors,
+                                ..
+                            } => {
                                 let mut refs: Vec<Value> = Vec::new();
                                 for v in fields.values() {
                                     refs.push(v.clone());
                                 }
                                 for a in accessors.values() {
+                                    if let Some(g) = &a.get {
+                                        refs.push(g.clone());
+                                    }
+                                    if let Some(s) = &a.set {
+                                        refs.push(s.clone());
+                                    }
+                                }
+                                // Symbol キーのプロパティも通常のフィールドと同じく
+                                // 強参照。ここを辿らないと、Symbol 経由でしか参照
+                                // されていない値が回収され、dangling idx になる。
+                                for v in symbol_fields.values() {
+                                    refs.push(v.clone());
+                                }
+                                for a in symbol_accessors.values() {
                                     if let Some(g) = &a.get {
                                         refs.push(g.clone());
                                     }
@@ -1536,6 +1570,57 @@ mod tests {
         heap.sweep();
         // a と b は循環経由で到達可能 → 両方残る。
         assert_eq!(heap.live_count(), 2);
+    }
+
+    #[test]
+    fn mark_follows_symbol_fields_and_accessors() {
+        let mut heap = Heap::new();
+        let target = heap.alloc_obj(BTreeMap::new());
+        let getter = heap.alloc_func(std::rc::Rc::new(FuncData {
+            name: "get".into(),
+            params: Vec::new(),
+            code: std::rc::Rc::new(Vec::new()),
+            env: Vec::new(),
+            is_generator: false,
+            is_async: false,
+            is_arrow: false,
+            new_target: None,
+            home_object: None,
+            is_strict: false,
+        }));
+        let target_idx = match target { Value::Obj(i) => i, _ => unreachable!() };
+        let getter_idx = match getter { Value::Func(i) => i, _ => unreachable!() };
+        let mut obj = BTreeMap::new();
+        obj.insert("plain".to_string(), Value::Number(1.0));
+        let owner = heap.alloc_obj(obj);
+        let owner_idx = match owner { Value::Obj(i) => i, _ => unreachable!() };
+        if let Some(fields) = heap.cell_mut_symbol_fields(owner_idx) {
+            fields.insert(7, target.clone());
+        }
+        if let Some(accs) = heap.cell_mut_symbol_accessors(owner_idx) {
+            accs.insert(8, Accessor { get: Some(getter), set: None, enumerable: false, configurable: true });
+        }
+        heap.mark_value(&owner);
+        heap.sweep();
+        assert!(heap.is_live_idx(owner_idx));
+        assert!(heap.is_live_idx(target_idx), "Symbol キーの値が回収された");
+        assert!(heap.is_live_idx(getter_idx), "Symbol キーの accessor が回収された");
+    }
+
+    #[test]
+    fn low_memory_threshold_forces_collection() {
+        let mut heap = Heap::new();
+        assert_eq!(heap.gc_threshold(), 128);
+        let a = heap.alloc_str("a");
+        assert!(!heap.should_collect());
+        heap.set_gc_threshold(1);
+        assert_eq!(heap.gc_threshold(), 1);
+        assert!(heap.should_collect());
+        heap.mark_value(&a);
+        heap.sweep();
+        heap.reset_alloc_count();
+        assert!(!heap.should_collect());
+        assert_eq!(heap.get_str(&a).as_deref(), Some("a"));
     }
 
     #[test]

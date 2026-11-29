@@ -18565,6 +18565,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // 関数 prototype 表・組込み prototype 表・分割代入の退避値も生かす。
         roots.extend(self.fn_protos.values().cloned());
         roots.extend(self.builtin_protos.values().cloned());
+        // arguments.callee は側表にしか無い関数値を持つことがある (sloppy 関数の
+        // arguments は生きているが、関数自体が環境から切れている場合)。
+        roots.extend(self.arguments_callee.values().cloned());
         // 未処理 reject の報告キューと process.on リスナーも生かす。
         roots.extend(self.unhandled_rejections.iter().cloned());
         roots.extend(self.handled_rejections.iter().cloned());
@@ -18927,11 +18930,84 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             self.func_private_fields.remove(&i);
             self.func_private_methods.remove(&i);
         }
+        // その他の heap idx キー側表も回収済み idx を捨てる。idx は再利用される
+        // ため、残すと別のオブジェクトへ古いメタデータが漏れる (stale idx)。
+        // 例: freeze したオブジェクトの非書込/非構成フラグ、Date の内部値、
+        // RegExp のコンパイル済みパターン、Intl の解決済みオプション。
+        let mut stale_idxs: HashSet<u32> = HashSet::new();
+        for i in self.reg_exp_data.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.reg_exp_meta.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.proto_table.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.ta_ctors.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.arguments_callee.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.intl_configs.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.date_values.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for i in self.nonextensible.iter().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
+        for (idx, _) in self.nonconfigurable_props.iter() {
+            if !self.heap.is_live_idx(*idx) { stale_idxs.insert(*idx); }
+        }
+        for (idx, _) in self.nonwritable_props.iter() {
+            if !self.heap.is_live_idx(*idx) { stale_idxs.insert(*idx); }
+        }
+        for (idx, _) in self.nonconfigurable_syms.iter() {
+            if !self.heap.is_live_idx(*idx) { stale_idxs.insert(*idx); }
+        }
+        for (idx, _) in self.nonwritable_syms.iter() {
+            if !self.heap.is_live_idx(*idx) { stale_idxs.insert(*idx); }
+        }
+        for key in self.data_flags.keys() {
+            if !self.heap.is_live_idx(key.0) { stale_idxs.insert(key.0); }
+        }
+        for i in stale_idxs {
+            self.reg_exp_data.remove(&i);
+            self.reg_exp_meta.remove(&i);
+            self.proto_table.remove(&i);
+            self.ta_ctors.remove(&i);
+            self.arguments_callee.remove(&i);
+            self.intl_configs.remove(&i);
+            self.date_values.remove(&i);
+            self.nonextensible.remove(&i);
+        }
+        self.nonconfigurable_props.retain(|(i, _)| !self.heap.is_live_idx(*i));
+        self.nonwritable_props.retain(|(i, _)| !self.heap.is_live_idx(*i));
+        self.nonconfigurable_syms.retain(|(i, _)| !self.heap.is_live_idx(*i));
+        self.nonwritable_syms.retain(|(i, _)| !self.heap.is_live_idx(*i));
+        self.data_flags.retain(|key, _| self.heap.is_live_idx(key.0));
+        // 関数 idx キーの derived 情報も回収済みなら捨てる。
+        self.func_derived.retain(|i| self.heap.is_live_func(*i));
+        self.func_default_derived.retain(|i| self.heap.is_live_func(*i));
         self.heap.reset_alloc_count();
     }
 
     pub fn heap_live(&self) -> usize {
         self.heap.live_count()
+    }
+
+    /// 低メモリ設定: GC しきい値を下げ、アロケーションのたびに近い頻度で回収を走らせる。
+    /// GC ストレス / ファズテスト専用の調整棒 (通常実行は既定値 128 のまま)。
+    pub fn set_low_memory_gc(&mut self, threshold: usize) {
+        self.heap.set_gc_threshold(threshold);
+    }
+
+    /// 現在の GC しきい値 (テストからの検証用)。
+    pub fn gc_threshold(&self) -> usize {
+        self.heap.gc_threshold()
     }
 }
 
