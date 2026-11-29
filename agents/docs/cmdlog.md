@@ -796,3 +796,7 @@
 | 2026/11/29/(utc+9)/18/59/20 | suzuka | edit compiler.rs: hidden %clsN class-scope binding + class self name stack; restore ClassNameGuard | ok |
 | 2026/11/29/(utc+9)/18/59/20 | suzuka | add 6 regression tests in vm.rs and run cargo test (336 unit + integration green) | ok (EXIT=0, 0 failed) |
 | 2026/11/29/(utc+9)/18/59/20 | suzuka | write agents/docs/class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | replace hidden-var class-self rewrite with ClassScopeEnter/ClassScopeExit env (fix local shadowing) | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | vm.rs: resolve_binding walks parents innermost-first; EnterThisEnv links parent; handlers restore env on unwind | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | add class_body_local_shadows_class_name test; cargo test 337 unit + integration green | ok (EXIT=0) |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | update class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |

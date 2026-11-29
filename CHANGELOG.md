@@ -350,3 +350,9 @@ not-09: add Notion formula engine research report
 - compiler.rs: クラス名を class スコープの内部変数 (`%clsN`) に保持し、static field/block から参照可能に。外側の宣言束縛は末尾初期化のまま (失敗時 TDZ 維持)。入れ子 class では外側名も解決可能。
 - ClassNameGuard の復元漏れを修正。vm.rs に回帰テスト 6 件追加。cargo test 336 unit + integration 全緑。
 - 監査結果・既知制限は `agents/docs/class-static-blocks-audit.md`。
+
+## 2026/11/29/(utc+9)/19/10/16 [suzuka](agents/list/suzuka.md) - class scope env follow-up (class-static-blocks)
+- クラス名参照を隠し変数の書き換えから `ClassScopeEnter`/`ClassScopeExit` による実際の class スコープ env へ変更。ローカル宣言による shadow が正しく効く。
+- `resolve_binding` は parents を内側から探索するよう修正。`EnterThisEnv` が親 env を連結するよう修正。
+- 例外ハンドラが unwind 時に env/parents を復元し、static block 失敗後の TDZ を維持。
+- 回帰テスト追加 (ローカル shadow)。cargo test 337 unit + integration 全緑。

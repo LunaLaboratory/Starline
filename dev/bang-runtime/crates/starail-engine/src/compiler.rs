@@ -36,40 +36,6 @@ thread_local! {
     /// 現在コンパイル中のクラス名 (static private name の `C.#x` 解決用)。
     static CURRENT_CLASS_NAME: std::cell::RefCell<Option<String>> =
         const { std::cell::RefCell::new(None) };
-    /// 現在の class body 内で見えるクラス名と、その実体を保持する内部変数名。
-    /// クラス名の束縛は class スコープ (内側) と宣言スコープ (外側) で別なので、
-    /// 内側参照はこの変数へ、外側の束縛は通常どおり末尾で初期化する。
-    static CLASS_SELF: std::cell::RefCell<Vec<(String, String)>> =
-        const { std::cell::RefCell::new(Vec::new()) };
-}
-
-fn class_self_var(name: &str) -> Option<String> {
-    CLASS_SELF.with(|c| {
-        c.borrow()
-            .iter()
-            .rev()
-            .find(|(src, _)| src == name)
-            .map(|(_, hidden)| hidden.clone())
-    })
-}
-
-/// class body のコンパイル中だけクラス名→内部変数の対応を積む。
-/// 入れ子 class では外側のクラス名も参照できるよう、スタックで保持する。
-struct ClassSelfGuard;
-
-impl ClassSelfGuard {
-    fn new(name: String, hidden: String) -> Self {
-        CLASS_SELF.with(|c| c.borrow_mut().push((name, hidden)));
-        ClassSelfGuard
-    }
-}
-
-impl Drop for ClassSelfGuard {
-    fn drop(&mut self) {
-        CLASS_SELF.with(|c| {
-            c.borrow_mut().pop();
-        });
-    }
 }
 
 static PRIVATE_SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -86,9 +52,7 @@ fn current_class_name() -> Option<String> {
 fn private_prefer_static(obj: &Expr) -> bool {
     match obj {
         Expr::This => private_is_static(),
-        Expr::Identifier(n) => {
-            current_class_name().as_deref() == Some(n.as_str()) || class_self_var(n).is_some()
-        }
+        Expr::Identifier(n) => current_class_name().as_deref() == Some(n.as_str()),
         _ => false,
     }
 }
@@ -2163,11 +2127,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
         Expr::String(s) => ops.push(Op::ConstString(s.clone())),
         Expr::Bool(b) => ops.push(Op::ConstBool(*b)),
         Expr::Null => ops.push(Op::ConstNull),
-        Expr::Identifier(name) => {
-            // class body 内からのクラス名参照は class スコープの内部変数を見る。
-            let var = class_self_var(name).unwrap_or_else(|| name.clone());
-            ops.push(Op::LoadVar(var));
-        }
+        Expr::Identifier(name) => ops.push(Op::LoadVar(name.clone())),
         Expr::NewTarget => ops.push(Op::LoadNewTarget),
         Expr::ImportDynamic(spec) => {
             // 指定子を評価してから Promise を積む (解決はマイクロタスク)。
@@ -2605,17 +2565,6 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             let tmp = format!("%ctor{}", next_scratch());
             // strict なメソッドフレームでも StoreVar できるよう宣言しておく。
             ops.push(Op::DeclareVar { name: tmp.clone() });
-            // クラス名は class スコープの内部変数にも保持する。static elements
-            // (静的初期化子) からクラス名を参照できるようにするため。外側の宣言
-            // 束縛は評価完了時に初期化し、失敗時は TDZ のままにする (仕様準拠)。
-            let self_var = if name == "<anonymous>" {
-                None
-            } else {
-                Some(format!("%cls{}", next_scratch()))
-            };
-            if let Some(v) = &self_var {
-                ops.push(Op::DeclareVar { name: v.clone() });
-            }
             // heritage がある場合は Base コンストラクタを評価して stash する。
             let _class_name_guard = ClassNameGuard::new(name.clone());
             let has_heritage = heritage.is_some();
@@ -2723,14 +2672,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             // (Derived ctor はスタックに残る)
-            // クラス名を class スコープの内部変数へ退避し、body 内からの参照に備える。
-            if let Some(v) = &self_var {
-                ops.push(Op::Peek);
-                ops.push(Op::StoreVar(v.clone()));
+            // クラス名を class スコープへ束縛する。static elements からクラス名を
+            // 参照でき、外側の宣言束縛は評価完了時に初期化する (失敗時は TDZ 維持)。
+            if name != "<anonymous>" {
+                ops.push(Op::ClassScopeEnter {
+                    name: name.clone(),
+                });
             }
-            let _self_guard = self_var
-                .as_ref()
-                .map(|v| ClassSelfGuard::new(name.clone(), v.clone()));
             // インスタンスフィールドを登録する (computed key は class 定義時に評価済み)。
             if !instance_fields.is_empty() {
                 ops.push(Op::StoreVar(tmp.clone()));
@@ -3056,6 +3004,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
+            }
+            if name != "<anonymous>" {
+                ops.push(Op::ClassScopeExit);
             }
         }
         Expr::Assign { target, op, value } => {

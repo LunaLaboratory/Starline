@@ -26,13 +26,18 @@ Scope: `dev/bang-runtime/crates/starail-engine/`.
    `class C { static { this.self = C; } }` threw `ReferenceError`. Initializing the
    declaration binding early, however, breaks the spec-mandated TDZ after an abrupt
    static-block throw.
-   Fix: keep a per-class hidden `%clsN` binding (class scope) initialized before static
-   elements and rewrite class-name reads inside the class body to it; the outer
-   declaration binding is still initialized at the end. Nested classes keep a stack of
-   name→hidden-var mappings so enclosing class names remain visible.
+   Fix: new `ClassScopeEnter`/`ClassScopeExit` ops push a real class-scope environment
+   binding the class name to the constructor before static elements are evaluated;
+   the outer declaration binding is still initialized at the end. The fresh env links
+   to its parent, and binding resolution now walks captured/stacked parents innermost
+   first, so local declarations correctly shadow the class name.
 
 3. `ClassNameGuard` reset the class name to `None` on drop instead of restoring the
    previous value; fixed to restore (matters for nested class compilation).
+
+4. Abrupt paths (throw in a static block / class evaluation) left the frame's env on
+   the class-scope or `this` env. Exception handlers now snapshot and restore the env
+   and parent stack on unwind, so TDZ after a failed class definition is preserved.
 
 ## Node comparison
 
@@ -52,8 +57,7 @@ TDZ after failed class evaluation. All now match.
 
 ## Known limits (not changed)
 
-- `ExitThisEnv` is not emitted on abrupt paths inside a static block (pre-existing
-  block-scope/GC retention issue documented in `phase9a2-5-audit.md`).
-- Assignments to the class name inside a class body (`C = ...`) are not rewritten to
-  the hidden class-scope binding; reads are. This is a const binding and still errors,
-  but the error kind may differ from V8.
+- Assignments to the class name inside a class body (`C = ...`) now hit the immutable
+  class-scope binding and raise a TypeError; the error message may differ from V8.
+- Non-static-block abrupt paths (e.g. `break`/`continue` out of a block) still rely on
+  the pre-existing `ExitBlock` handling documented in `phase9a2-4-audit.md`.

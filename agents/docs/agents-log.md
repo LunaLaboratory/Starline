@@ -8805,3 +8805,6 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 ## 2026/11/29/(utc+9)/18/59/20 [suzuka](agents/list/suzuka.md)
 - class static blocks / private static 監査を完了。2 つの意味論バグ (ctor scratch の上書き、クラス名の早期/遅すぎる初期化) を修正し、Node v24 と一致することを確認。cargo test 336 unit + integration 全緑。commit 前に進捗記録。
+
+## 2026/11/29/(utc+9)/19/10/16 [suzuka](agents/list/suzuka.md)
+- フォローアップ: class スコープを実行時 env として実装し、クラス名のローカル shadow を修正。例外 unwind 時の env 復元も追加。cargo test 337 unit + integration 全緑、2 回目 commit 実施。

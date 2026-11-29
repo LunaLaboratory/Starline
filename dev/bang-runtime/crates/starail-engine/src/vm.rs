@@ -248,6 +248,12 @@ pub enum Op {
     EnterThisEnv,
     /// EnterThisEnv の復元: [] -> []。
     ExitThisEnv,
+    /// class スコープ: [ctor] -> [ctor]。クラス名を束縛した env を積む。
+    /// 宣言スコープの束縛とは別なので、static elements からクラス名が見え、
+    /// class 評価が失敗しても外側の束縛は未初期化 (TDZ) のままになる。
+    ClassScopeEnter { name: String },
+    /// ClassScopeEnter の復元: [] -> []。
+    ClassScopeExit,
     /// `ToPropertyKey` (computed key の変換): [value] -> [key]。
     ToPropertyKey,
     /// derived クラスの constructor を登録: [func] -> [func]。
@@ -735,6 +741,9 @@ struct Handler {
     stack_len: usize,
     /// 完了値退避の深さ (unwind 時の復元用)。
     cdepth: usize,
+    /// try _entry 時点の env と parents の深さ。abrupt 後に復元する。
+    env: Env,
+    parents_len: usize,
 }
 
 #[derive(Clone)]
@@ -2741,13 +2750,45 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         // fresh env に `this` だけ束縛する。他の束縛は parents 経由で
                         // 解決されるため、外側 `let` への代入は従来通り外に届く。
                         // arrow はこの fresh env を保持するため lexical this が維持される。
+                        let old = f.env.clone();
                         let fresh: Env = new_env();
+                        fresh.borrow_mut().parent = Some(old.clone());
                         fresh.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
-                        let old = std::mem::replace(&mut f.env, fresh);
+                        f.env = fresh;
                         f.parents.push(old);
                     }
                 }
                 Op::ExitThisEnv => {
+                    if let Some(f) = self.frames.last_mut() {
+                        if let Some(old) = f.parents.pop() {
+                            f.env = old;
+                        }
+                    }
+                }
+                Op::ClassScopeEnter { name } => {
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self
+                        .frames
+                        .last()
+                        .map(|f| f.env.clone())
+                        .unwrap_or_else(|| self.globals.clone());
+                    let fresh = new_env();
+                    fresh.borrow_mut().parent = Some(old.clone());
+                    fresh.borrow_mut().bindings.insert(
+                        name.clone(),
+                        Binding {
+                            kind: BindingKind::Class,
+                            state: BindingState::Initialized(ctor.clone()),
+                            mutable: false,
+                        },
+                    );
+                    if let Some(f) = self.frames.last_mut() {
+                        f.env = fresh;
+                        f.parents.push(old);
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::ClassScopeExit => {
                     if let Some(f) = self.frames.last_mut() {
                         if let Some(old) = f.parents.pop() {
                             f.env = old;
@@ -3231,11 +3272,15 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                 Op::PushHandler { catch, finally_start } => {
                     let slen = self.stack.len();
                     let cdepth = self.completion_stack.len();
+                    let env = self.frames[fi].env.clone();
+                    let parents_len = self.frames[fi].parents.len();
                     self.frames[fi].handlers.push(Handler {
                         catch_ip: catch,
                         finally_ip: finally_start,
                         stack_len: slen,
                         cdepth,
+                        env,
+                        parents_len,
                     });
                 }
                 Op::PopHandler => {
@@ -3932,6 +3977,10 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     self.exception = None;
                     self.caught_stack.push(exc.clone());
                     self.stack.push(exc);
+                    // try _entry 時点の env / parents へ戻す (static block の
+                    // EnterThisEnv / class scope / block scope の abrupt リークを防ぐ)。
+                    fr.env = h.env.clone();
+                    fr.parents.truncate(h.parents_len);
                     fr.ip = h.catch_ip;
                 }
                 return true;
@@ -12128,7 +12177,8 @@ Ok(self.heap.alloc_obj(res_fields))
     /// resolve binding location (env containing it).
     fn resolve_binding(&self, name: &str) -> Option<Env> {
         if let Some(f) = self.frames.last() {
-            for env in std::iter::once(&f.env).chain(f.parents.iter()) {
+            // parents は外側→内側の順で積まれるので内側から見る (shadow を正しく効かせる)。
+            for env in std::iter::once(&f.env).chain(f.parents.iter().rev()) {
                 let mut cur = Some(env.clone());
                 while let Some(e) = cur {
                     if e.borrow().bindings.contains_key(name) {
@@ -16601,6 +16651,21 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_body_local_shadows_class_name() {
+        // class スコープの束縛はローカル宣言に shadow される (Node と同じ)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static m() { const C = 5; return C; }",
+            "  static { this.v = C; }",
+            "}",
+            "console.log(C.m(), C.v === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5 true"]);
     }
 
     #[test]
