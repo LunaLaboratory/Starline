@@ -1504,3 +1504,4 @@
 - [2026/11/30/(utc+9)/05/04/00] [crash30-08](agents/list/crash30-08.md) `agents/temp/crash30_08_resolve_logs.py` で ours 全行 + theirs 未出現行を追記 (BOM/CRLF チャーン除外) -> OK (追加 2/4/19/12 行、両側保持)
 - [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) generator-async 資産残存確認 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) -> OK
 - [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `git diff --check` + UTF-8/BOM 検査 -> OK (エラーなし、BOM なし)
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `agents/docs/agents-log.md` に merge-preview 完了 (テスト前) と cargo slot 待ちを追記 -> OK

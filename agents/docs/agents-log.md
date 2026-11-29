@@ -2967,3 +2967,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 全スイート既知失敗 12 件は pristine a3720572 と同一 (回帰なし)。coordinator (amane) が統合する際は generator-async-conformance との重複に注意。
 ## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
 - 本 branch は kagetsu を登録していたが既存担当と重複したため、sazanka へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
+## 2026/11/30/(utc+9)/05/05/00 [crash30-08](agents/list/crash30-08.md) merge-preview 完了報告 (テスト前)
+
+- crash30/08-async-await @ f24c49ac に async-await-remaining (sazanka, tip 12a7f4c6) を merge-preview。merge commit `a006e291` (2親)。push なし。
+- 競合は共有ログ4件 (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md) のみ。ours 全行 + theirs 未出現行を追記して両側保持、sazanka の agents-log.md CRLF 正規化チャーンは取り込まない。
+- vm.rs / gc.rs / compiler.rs / symbol.rs / 新規 test/doc は自動マージ。generator-async-conformance の資産 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) は残存を確認。
+- 共有 cargo slot (crash30_cargo_slot.sh) は他エージェントの flock 中で待ち。対象テスト (async_await_remaining / promise* / generator_async_conformance) と全 cargo は slot 解放後に実行し、結果を追記する。
