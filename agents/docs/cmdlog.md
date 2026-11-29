@@ -788,3 +788,14 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+
+| 2026/11/29/(utc+9)/18/40/00 | narumi | `git worktree add -b json-edge-cases D:/Workspace/worktree/json-edge-cases fix/function-hoisting` (0ff2a43c) | ok (post-checkout hook fork error harmless) |
+| 2026/11/29/(utc+9)/18/41/00 | narumi | read agents/docs/json-stringify-limits.md + vm.rs JSON section (json_quote/json_space_indent/json_stringify_ctx/JsonParser) | ok |
+| 2026/11/29/(utc+9)/18/43/00 | narumi | node v24.19.0 reference probe (agents/temp/narumi_json_ref.js) for replacer/space/surrogate edge cases | ok |
+| 2026/11/29/(utc+9)/18/47/00 | narumi | `cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml` baseline: 479 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/50/00 | narumi | edit vm.rs: json_quote UTF-16 walk + lone-surrogate escape, space UTF-16 truncation, replacer BigInt TypeError, JSON.parse surrogate rewind | ok |
+| 2026/11/29/(utc+9)/18/51/00 | narumi | D: disk full (0.5GB free); set CARGO_TARGET_DIR=C:/Users/neko-/AppData/Local/Temp/opencode/starail-target (non-destructive) | ok |
+| 2026/11/29/(utc+9)/18/52/00 | narumi | `cargo clean -p starail-engine` in C: target only (stale fingerprint hid new tests), rebuild | ok |
+| 2026/11/29/(utc+9)/18/54/09 | narumi | add 4 unit tests; fix 0xDE00 decimal constant 57000 -> 56832; full cargo test: 334+9+3+11+13+1+5+9+33+18+30+10+7 = 483 passed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/55/00 | narumi | update agents/docs/json-stringify-limits.md + bookkeeping (cmdlog/agents-log/CHANGELOG/agentslist/self-intro/memory) | ok |
+| 2026/11/29/(utc+9)/18/58/00 | narumi | git add (own files only) + git commit on json-edge-cases: c9630fe5 (post-commit hook fork error harmless) | ok |
