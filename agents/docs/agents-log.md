@@ -3534,3 +3534,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/44/26 [amane](agents/list/amane.md) crash31-06 zig cache workaround
 
 - crash31-06 の build 失敗を zig cache の場所問題として記録し、cache を /tmp へ redirect する workaround を commit 0cc5a0a4。build retry は共有 cargo slot で待機中。完了後に focused/full/after-fix Test262 を実行予定。
+
+## 2026/11/30/(utc+9)/07/44/56 [amane](agents/list/amane.md) crash31-10 verification 待機
+
+- crash31-10 の Test262 reports と updated handoff doc は準備済み。regression suite の verification は共有 cargo slot で待機中。結果後に最終化予定。
