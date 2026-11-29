@@ -55,10 +55,12 @@ pub fn run_source_ts_argv_stdhost(src: &str, argv: &[String]) -> Result<(), Stri
     vm.run(&ops)
 }
 
-/// Test262用の実行入口。`assert` / `Test262Error` を導入してから実行する。
-/// harness の assert.js / sta.js を読む代わりに、同等の検査をRust側で行う。
+/// Test262用の実行入口。`assert` / `Test262Error` / `$262` を導入してから実行する。
+/// harness の assert.js / sta.js を読む代わりに、frontmatter の `includes:` に
+/// 応じた生成プリュードを前置し、Rust 組込みと合わせて同等の検査を行う。
 pub fn run_source_test262(src: &str) -> Result<(), String> {
-    let ast = crate::parser::parse(src)?;
+    let src = crate::test262_harness::preprocess(src);
+    let ast = crate::parser::parse(&src)?;
     let ops = crate::compiler::compile(&ast)?;
     let mut vm = Vm::new(StdHost);
     vm.install_test262();

@@ -14,9 +14,11 @@
 #
 # 方針 (既存 test262.sh を踏襲):
 #   - frontmatter (/*--- ... ---*/) を解析。
-#   - harness は assert.js / sta.js のみ。Rust 組込みで代替するため前置しない。
-#     それ以外の harness が必要なテストは skip。
-#   - assert.throws を使うテストは skip (関数実行が必要なため未対応)。
+#   - harness は run_source_test262 の生成プリュードで代替する。対応範囲は
+#     assert.js / sta.js / compareArray.js / propertyHelper.js /
+#     detachArrayBuffer.js。それ以外の include が必要なテストは skip。
+#   - assert.throws / compareArray / $262 は生成プリュードと Rust 組込みで
+#     対応するため skip しない。
 #   - flags に module / async を含むテストは skip。
 #   - negative テストは phase にかかわらず「エラーなら pass」(近似)。
 set -u
@@ -96,19 +98,18 @@ t262_run_category() {
       name="${f#$TEST262_DIR/}"
       front=$(t262_frontmatter "$f")
 
-      # includes: assert.js / sta.js 以外が必要なら skip。
+      # 生成プリュードが対応する include のみ実行。未知の include は skip。
       includes=$(echo "$front" | tr '\n' ' ' | sed -n 's/.*includes:[[:space:]]*\[\(.*\)\].*/\1/p')
       need_skip=0
-      for inc in $(echo "$includes" | tr ',' ' '); do
+      for inc in $(echo "$includes" | tr ',' ' ' | tr -d "'\""); do
         case "$inc" in
-          assert.js|sta.js|"") ;;
+          assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|"") ;;
           *) need_skip=1; skip_harness=$((skip_harness+1)); break ;;
         esac
       done
       if [ "$need_skip" -eq 1 ]; then skip=$((skip+1)); continue; fi
 
-      # assert.throws は関数実行が必要なため skip。
-      if grep -q 'assert\.throws' "$f"; then skip=$((skip+1)); skip_throws=$((skip_throws+1)); continue; fi
+      # assert.throws は生成プリュードの try/catch 実装で対応するため実行する。
 
       # module / async は未対応のため skip。
       if echo "$front" | grep -qE 'flags:.*(module|async)'; then skip=$((skip+1)); skip_flag=$((skip_flag+1)); continue; fi
@@ -140,7 +141,7 @@ t262_run_category() {
     echo "- test262: \`$TEST262_DIR\`"
     echo "- dirs: $dirs"
     echo "- timeout per file: ${timeout_secs}s"
-    echo "- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async"
+    echo "- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + \$262 + assert.throws); skip unsupported includes / module / async"
     echo
     echo "| result | count |"
     echo "|--------|-------|"

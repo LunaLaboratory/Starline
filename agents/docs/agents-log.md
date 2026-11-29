@@ -11257,3 +11257,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
 - 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
 - ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。
+
+## 2026/11/30/(utc+9)/02/15/13 [asahi](agents/list/asahi.md)
+
+**Task: Test262 runner/harness compatibility (subagent)**
+
+- worktree `E:/starail/worktrees/test262-harness-compat`, branch `test262-harness-compat`, base 7cc1de63.
+- Implemented generated harness prelude (`test262_harness.rs`) driven by `includes:`, covering assert.throws / compareArray / propertyHelper with engine-supported syntax.
+- Installed `$262` only in Test262 mode (shallow realm, evalScript, detach marker); no runtime semantics changes.
+- Runner stops skipping supported includes and assert.throws; full test suite green (lib 387, new runner tests 11).
+- Coverage/limits documented in `dev/bang-runtime/reports/test262-harness.md`.

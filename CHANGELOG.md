@@ -501,3 +501,12 @@ not-09: add Notion formula engine research report
 - 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
 - `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
 - 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。
+
+## 2026/11/30/(utc+9)/02/15/13 [asahi](agents/list/asahi.md) Test262 harness compatibility
+
+- worktree `E:/starail/worktrees/test262-harness-compat` / branch `test262-harness-compat` @ 7cc1de63.
+- Add `src/test262_harness.rs`: frontmatter `includes:` preprocessing + generated JS prelude (assert.throws, compareArray, propertyHelper helpers, strict-directive preservation).
+- Add `$262` host object (`global` / `createRealm` / `evalScript` / `detachArrayBuffer`) to `install_test262()` only; normal runtime globals untouched.
+- Improve `compare_array` to accept array-like values; runner no longer skips assert.throws and supported includes.
+- Add 6 unit tests, 11 runner integration tests, local JS smoke test, coverage report `dev/bang-runtime/reports/test262-harness.md`.
+- Verify: `cargo test -j 1` all green (lib 387 + integration), low-memory target dir.
