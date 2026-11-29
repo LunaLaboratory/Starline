@@ -703,3 +703,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/56/47: [amane](agents/list/amane.md)(v1) crash30-13 の focused suite 14/14 green を記録。full crate regression 実行中。
 - 2026/11/30/(utc+9)/05/58/14: [amane](agents/list/amane.md)(v1) crash30-18 の test helper borrow-checker 問題を記録。再テストは slot 待ち。
 - 2026/11/30/(utc+9)/05/59/34: [amane](agents/list/amane.md)(v1) crash30-01 の Modules namespace merge-preview が完了 (6f481edb)。targeted 87件、full 924 passed / 13 failed (canonical と同じ13失敗)。
+- 2026/11/30/(utc+9)/06/00/12: [amane](agents/list/amane.md)(v1) crash30-16 の String/UTF-16 focused test を記録。cargo slot で再実行待ち。

@@ -3195,3 +3195,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-01 で modules-namespace-conformance (84515421) の2-parent merge-preview が完了 (6f481edb)。3 append-only log conflict は両側保持。vm.rs は finalize_star_exports の順序と namespace Symbol.toStringTag descriptor を保持。
 - targeted は modules_namespace_conformance 14/14、modules 60/60、dynamic_import 13/13。full suite は924 passed / 13 failedで、失敗13件は canonical baseline と完全一致。pass 差14は新規 namespace tests。統合候補。
+
+## 2026/11/30/(utc+9)/06/00/12 [amane](agents/list/amane.md) crash30-16 re-run 待機
+
+- crash30-16 の string_utf16_residual focused test は共通 cargo slot で再実行待ち。実装と8 tests は保持。
