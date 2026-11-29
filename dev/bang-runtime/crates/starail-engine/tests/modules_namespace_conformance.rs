@@ -235,3 +235,53 @@ fn dynamic_import_of_missing_module_rejects_with_error() {
     assert!(res.is_ok());
     assert_eq!(res.unwrap(), vec!["TypeError"]);
 }
+
+// ---- ES2022 namespace exotic object: [[GetOwnProperty]] / [[IsExtensible]]
+//     / [[DefineOwnProperty]] (crash31-09) ----
+
+#[test]
+fn namespace_own_property_is_writable_data_descriptor_with_live_value() {
+    // Module namespace exotic [[GetOwnProperty]] must return a data
+    // descriptor (not an accessor descriptor) with value = current binding
+    // value, writable/enumerable true and configurable false.
+    let lines = run(
+        "import * as ns from 'm';
+         var d = Object.getOwnPropertyDescriptor(ns, 'x');
+         console.log(typeof d.value, d.value, d.writable, d.enumerable, d.configurable, typeof d.get);
+         bump();
+         console.log(Object.getOwnPropertyDescriptor(ns, 'x').value);",
+        &[(
+            "m",
+            "export let x = 1; export function bump() { x = 2; }",
+        )],
+    );
+    assert_eq!(lines, vec!["number 1 true true false undefined", "2"]);
+}
+
+#[test]
+fn namespace_is_not_extensible() {
+    let lines = run(
+        "import * as ns from 'm'; console.log(Object.isExtensible(ns), Reflect.isExtensible(ns));",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(lines, vec!["false false"]);
+}
+
+#[test]
+fn namespace_define_property_accepts_no_change_only() {
+    let lines = run(
+        "import * as ns from 'm';
+         console.log(Reflect.defineProperty(ns, 'x', {}));
+         console.log(Object.defineProperty(ns, 'x', {}) === ns);
+         console.log(Reflect.defineProperty(ns, 'x', {value: 99}));
+         console.log(Reflect.defineProperty(ns, 'missing', {}));
+         console.log(Reflect.defineProperty(ns, Symbol.toStringTag,
+           {value: 'Module', writable: false, enumerable: false, configurable: false}));
+         console.log(Reflect.defineProperty(ns, Symbol.toStringTag, {value: 'other'}));",
+        &[("m", "export const x = 1;")],
+    );
+    assert_eq!(
+        lines,
+        vec!["true", "true", "false", "false", "true", "false"]
+    );
+}

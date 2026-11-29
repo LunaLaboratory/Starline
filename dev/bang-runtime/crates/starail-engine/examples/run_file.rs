@@ -43,6 +43,20 @@ fn main() {
         return;
     }
 
+    // `--test262-module <file>`: Test262 module-code test.  Register sibling
+    // fixtures so relative specifiers resolve, then evaluate the file as a module.
+    if args.get(1).map(|s| s.as_str()) == Some("--test262-module") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --test262-module <file.js>");
+            std::process::exit(2);
+        };
+        if let Err(e) = starail_engine::capi::run_module_test262_file(path) {
+            eprintln!("bang error: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
     // `--test262 <file>`: Test262 用の assert/Test262Error を導入して実行する、E
     if args.get(1).map(|s| s.as_str()) == Some("--test262") {
         let Some(path) = args.get(2) else {
@@ -70,6 +84,7 @@ fn main() {
             eprintln!("usage: run_file <file.js|file.ts>");
             eprintln!("       run_file --dump-bc <file.js|file.ts>");
             eprintln!("       run_file --test262 <file.js>");
+            eprintln!("       run_file --test262-module <file.js>");
             std::process::exit(2);
         }
     };

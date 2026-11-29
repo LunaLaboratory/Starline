@@ -7615,6 +7615,12 @@ impl<H: Host> Vm<H> {
             }
             return self.is_extensible(&target);
         }
+        // Module namespace exotic objects are never extensible.  This must be
+        // checked before the generic object path (which only consults the
+        // nonextensible set that namespaces never enter).
+        if self.is_module_namespace(obj) {
+            return Ok(false);
+        }
         // 仕様上の [[IsExtensible]] は Object 以外に対して常に true。
         if self.obj_idx(obj).is_none() {
             return Ok(true);
@@ -7764,6 +7770,28 @@ impl<H: Host> Vm<H> {
         obj: &Value,
         key: &Value,
     ) -> Result<Value, String> {
+        // Module namespace exotic [[GetOwnProperty]]: string export names are
+        // reported as writable, enumerable, non-configurable *data*
+        // descriptors whose value is the current binding value.  Internally
+        // the namespace uses accessors to keep the binding live, so the raw
+        // path would otherwise report a getter descriptor instead.
+        if self.is_module_namespace(obj) && !matches!(key, Value::Symbol(_)) {
+            let name = self.to_js_string(key)?.to_lossy_string();
+            let is_export = self
+                .heap
+                .get_obj(obj)
+                .map(|fields| fields.contains_key(&name))
+                .unwrap_or(false);
+            if is_export {
+                let value = self.get_member(obj, key)?;
+                let mut fields = std::collections::BTreeMap::new();
+                fields.insert("value".to_string(), value);
+                fields.insert("writable".to_string(), Value::Bool(true));
+                fields.insert("enumerable".to_string(), Value::Bool(true));
+                fields.insert("configurable".to_string(), Value::Bool(false));
+                return Ok(self.heap.alloc_obj(fields));
+            }
+        }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
             if self.exception.is_some() { return Ok(Value::Undefined); }
@@ -8213,9 +8241,64 @@ impl<H: Host> Vm<H> {
 
     /// [[DefineOwnProperty]] (Proxy trap 対応)。成功したかを返す。
     fn define_property(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
-        // Module namespace exotic: [[DefineOwnProperty]] は常に false。
+        // Module namespace exotic [[DefineOwnProperty]] accepts a descriptor
+        // that requests no change to an existing (or @@toStringTag) property
+        // and rejects everything else.  Previously every define was rejected,
+        // which made `Object.defineProperty(ns, key, {})` throw spuriously.
         if self.is_module_namespace(obj) {
-            return Ok(false);
+            let (exists, current, writable, enumerable, configurable) =
+                if let Value::Symbol(sym) = key {
+                    if *sym == SYMBOL_TO_STRING_TAG {
+                        (
+                            true,
+                            Value::StrHost("Module".to_string()),
+                            false,
+                            false,
+                            false,
+                        )
+                    } else {
+                        (false, Value::Undefined, false, false, false)
+                    }
+                } else {
+                    let name = self.to_js_string(key)?.to_lossy_string();
+                    let has = self
+                        .heap
+                        .get_obj(obj)
+                        .map(|fields| fields.contains_key(&name))
+                        .unwrap_or(false);
+                    let value = if has { self.get_member(obj, key)? } else { Value::Undefined };
+                    (has, value, true, true, false)
+                };
+            if !exists {
+                return Ok(false);
+            }
+            let mut change = false;
+            for field in ["value", "writable", "get", "set", "enumerable", "configurable"] {
+                let fk = Value::StrHost(field.to_string());
+                if !self.has_property(desc, &fk)? {
+                    continue;
+                }
+                let v = self.get_member(desc, &fk)?;
+                match field {
+                    "value" => {
+                        if !self.same_value(&v, &current) { change = true; }
+                    }
+                    "writable" => {
+                        if self.truthy(&v) != writable { change = true; }
+                    }
+                    "enumerable" => {
+                        if self.truthy(&v) != enumerable { change = true; }
+                    }
+                    "configurable" => {
+                        if self.truthy(&v) != configurable { change = true; }
+                    }
+                    "get" | "set" => {
+                        if !matches!(v, Value::Undefined) { change = true; }
+                    }
+                    _ => {}
+                }
+            }
+            return Ok(!change);
         }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
