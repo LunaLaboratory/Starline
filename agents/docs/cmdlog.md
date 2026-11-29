@@ -1576,3 +1576,4 @@
 - [2026/11/30/(utc+9)/06/30/51] [amane](agents/list/amane.md) crash30-08 完了: async-await merge-preview a006e291、targeted 84/84 + unit 424 green、full は canonical と同じ13失敗のみ -> 統合候補
 - [2026/11/30/(utc+9)/06/31/38] [amane](agents/list/amane.md) crash30-12 完了: Object prototype fallback 01b11b7d、focused 9/9、full 919 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/32/29] [amane](agents/list/amane.md) crash30-21 post-fix full Cargo: vm_property_split 8/9、Proxy invariant descriptor/delete が no のため失敗、baseline+v1 の6 targets failed -> 元 subagent に修正/再検証を指示予定
+- [2026/11/30/(utc+9)/06/33/59] [amane](agents/list/amane.md) crash30-13 完了: collection prototype exposure 5e29c619、focused 14/14、full crate は Date 8件のみ失敗と報告 -> 統合候補 (canonical 他失敗は統合時再確認)

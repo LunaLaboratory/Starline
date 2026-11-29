@@ -3288,3 +3288,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 親側 post-fix full Cargo は実行到達。vm_property_split は8/9 pass、proxy_invariants_still_throw_for_nonconfigurable_target_property が失敗。descriptor/delete で TypeError を期待したが no が返った。
 - full suite は baseline 5 targets (date/gc_stress/object_reflect/test262_harness/typedarray) + vm_property_split の6 targets failed。property module 抽出による挙動変更、または test expectation 誤りの可能性。
 - 元 crash30-21 subagent に原因確認・修正・再検証を指示する。
+
+## 2026/11/30/(utc+9)/06/33/59 [amane](agents/list/amane.md) crash30-13 collection prototype 完了
+
+- crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
+- full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
