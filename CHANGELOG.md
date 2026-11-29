@@ -659,3 +659,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `vm.rs`: ToNumber 文字列解釈 (`Infinity` / `0x` 等) 改善と完全 ToNumber (`to_number_full`)、Math 全関数 (丸め / ±0 / NaN / Infinity / pow / hypot / imul / clz32 / fround / random 等)、Number 定数・静的メソッド・prototype メソッド (toString(radix)/toFixed/toExponential/toPrecision/valueOf)、ディスクリプタ公開、`new Number()` ラッパー、`Math[Symbol.toStringTag]`。
 - `tests/number_math_conformance.rs` 新規追加 (13 tests、全 green)。全体回帰はベース既存の失敗のみ (date / gc_stress / object_reflect / test262_harness / typedarray)。
 - 2026/11/30/(utc+9)/05/20/36: [crash30-05](agents/list/crash30-05.md)(v1) number-math merge の対象テスト 13/13 green を記録。全体 cargo (--no-fail-fast) を slot 経由で実行中。
+- 2026/11/30/(utc+9)/05/25/17: [crash30-05](agents/list/crash30-05.md)(v1) number-math-conformance merge preview 完了。BigInt/Number ヘルパー併存を確認、4つの append-only ログ競合を両側保持で解消。対象 13/13 green、全体 923 passed / 13 failed (既存ベースラインと同一、新規失敗なし)。commit bea04c4f / 2a9ac5b6。
