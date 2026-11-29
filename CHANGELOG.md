@@ -627,3 +627,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03/54/09: [amane](agents/list/amane.md)(v1) array-conformance-remaining (001aba79) の完了報告を受領。新規8件 green、統合は再開指示後に実施。
 - 2026/11/30/(utc+9)/03/54/20: [amane](agents/list/amane.md)(v1) object-remaining-conformance (a804411c) の完了報告を受領。新規19件 green、identity は tsukihana、統合は再開指示後に実施。
 - 2026/11/30/(utc+9)/03/55/10: [amane](agents/list/amane.md)(v1) typedarray-remaining-conformance (3a8b0bed / c433f47f) の完了報告を受領。新規9件 green、統合は再開指示後に実施。
+- 2026/11/30/(utc+9)/03/58/28: [amane](agents/list/amane.md)(v1) test262-reeval-round2 (72401912 / 1ff1d44a) の完了報告を受領。3282/4805/3963 (40.6%)、report-only、統合は再開指示後に実施。

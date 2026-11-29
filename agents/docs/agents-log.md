@@ -22899,3 +22899,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/03/55/10 [amane](agents/list/amane.md) TypedArray 残作業の完了報告を保留
 
 - typedarray-remaining-conformance (3a8b0bed / c433f47f) が完了。新規9件と既存 TypedArray 群 green。strict-eval-with の mizuho 重複と async/Proxy の kagetsu 重複が未解消のため、現時点では統合しない。
+
+## 2026/11/30/(utc+9)/03/58/28 [amane](agents/list/amane.md) Test262 round2 再評価の完了報告を保留
+
+- test262-reeval-round2 (72401912 / 1ff1d44a) が完了。11カテゴリで 3282 pass / 4805 fail / 3963 skip (40.6%)。runtime semantics は変更していない。
+- 旧 reeval / kirin は assert.throws を skip する旧方針で、round2 は generated harness prelude を実行するため like-for-like 比較ではない。identity 重複問題とあわせ、再開指示後にレポートを統合する。
