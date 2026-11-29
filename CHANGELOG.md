@@ -1,6 +1,7 @@
 ﻿# CHANGELOG
 
 ## Unreleased
+- 2026/11/29/(utc+9)/18/45/00: [suzume](agents/list/suzume.md)(v1) Starail runtime `Atomics.wait` / `Atomics.notify` / `Atomics.waitAsync` 実装 (branch atomics-wait)。シングルスレッド決定的意味論: not-equal / timed-out / notify=0 / `{async:false,value}`。無限 timeout は TypeError。テスト 6 件追加、cargo test lib 345 + 全 integration green。制約は dev/bang-runtime/docs/atomics-wait-semantics.md。
 - 2026/11/29/(utc+9)/18/07/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡実装 (Object.defineProperty/Reflect, keys/getOwnPropertyNames, freeze/seal/isFrozen/isSealed)。tests/descriptor_flags.rs 11 件追加、cargo test 419 green。正確な制限は agents/docs/descriptor-flags.md。
 - 2026/11/29/(utc+9)/17/55/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡開始 (descriptor-flags worktree)。
 - 2026/11/29: [nagi](agents/list/nagi.md)(v1) Bang! / Starail runtime 最小 Proxy 実装 (branch proxy)。Value::Proxy / Cell::Proxy + ProxyCtor、get/set/has/deleteProperty/ownKeys traps を VM のプロパティ操作中核に組み込み、Object.keys / Reflect.* / in / delete から発火。cargo test 278 unit + integrations green。

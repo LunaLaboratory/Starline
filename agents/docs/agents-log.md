@@ -11009,3 +11009,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Object.keys/values/entries を同一のキー列挙ヘルパーに統一。values/entries は getter / Proxy get trap を起動。
 - 新規 test 5 件追加。cargo test 335 lib + integration 全 green。commit はこのターンで実施。
 - 親セッションへ: ブランチ `enumeration-prototypes` は merge 可能。D: ドライブが満杯のため cargo target は C: を使用。
+## 2026/11/29/(utc+9)/18/45/00 [suzume](agents/list/suzume.md)(v1) Atomics.wait/notify/waitAsync 完了
+
+- ブランチ `atomics-wait` (起点 `fix/function-hoisting` @ `ec51ca4e`、SharedArrayBuffer/Atomics 基盤込み) で実装。
+- `Builtin::AtomicsWait` / `AtomicsNotify` / `AtomicsWaitAsync` を追加し、`Atomics` グローバルに登録。
+- 決定的意味論: value 不同 → `"not-equal"`、有限 timeout → `"timed-out"`、`notify` → 常に `0`、
+  `waitAsync` → `{ async: false, value }` の同期結果オブジェクト。timeout 省略/`undefined` は `+∞`、
+  無限待ちは `TypeError` (デッドロック回避)。BigInt 混在は `TypeError`、範囲外添字は `RangeError`。
+- 到達不能/未実装経路 (無限ブロック、notify の起床、`async:true`+Promise、実スリープ、
+  Int32/BigInt64 限定、非共有 ArrayBuffer) は `dev/bang-runtime/docs/atomics-wait-semantics.md` に制約 ID 付きで文書化。
+- テスト 6 件追加 (`atomics_wait_*` / `atomics_notify_*` / `atomics_wait_async_*` / view 経路)。
+- 検証: `cargo test` lib 345 passed / 0 failed、全 integration target green。
+  文字化け検査 6 ファイル OK。D: ドライブ枯渇のため `CARGO_TARGET_DIR` は C: 一時領域を使用。
+- 次: 必要なら Test262 の Atomics スイートで差分確認、または親セッションによる `fix/function-hoisting` への統合。

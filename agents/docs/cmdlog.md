@@ -828,3 +828,16 @@
 | 2026/11/29/(utc+9)/18/45/00 | hotori | cargo test: 1 getter-order test failed (engine defines accessors after data props); test rewritten to assert keys/values/entries consistency | ok |
 | 2026/11/29/(utc+9)/18/45/12 | hotori | cargo test full: 335 lib + all integration green | ok |
 | 2026/11/29/(utc+9)/18/46/00 | hotori | write agents/list/hotori.md + agentslist/cmdlog/CHANGELOG/agents-log + tools memory hotori | ok |
+| 2026/11/29/(utc+9)/18/24/52 | suzume | git worktree add -b atomics-wait D:/Workspace/worktree/atomics-wait fix/function-hoisting | ok (HEAD ec51ca4e, Atomics 基盤込み) |
+| 2026/11/29/(utc+9)/18/26/00 | suzume | write agents/list/suzume.md + .agents/memory/suzume.md, append agentslist.md | ok |
+| 2026/11/29/(utc+9)/18/30/00 | suzume | read shared_memory.rs / vm.rs / gc.rs (Atomics 基盤・Builtin・install_shared_memory_builtins・shared_builtin・tests) | ok |
+| 2026/11/29/(utc+9)/18/34/00 | suzume | edit gc.rs (Builtin 3種追加 + module/name) / vm.rs (登録・helper・shared_builtin 3腕・テスト6件) | ok |
+| 2026/11/29/(utc+9)/18/36/00 | suzume | cargo test (初期) | 1 failed (省略 timeout を 0 と解釈していた) |
+| 2026/11/29/(utc+9)/18/38/00 | suzume | fix atomics_timeout: 省略/undefined を +∞ として扱う | ok |
+| 2026/11/29/(utc+9)/18/40/56 | suzume | cargo test (CARGO_TARGET_DIR=C: temp): lib 345 passed + 全 integration green, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/41/00 | suzume | write dev/bang-runtime/docs/atomics-wait-semantics.md (意味論・7制約・テスト一覧) | ok |
+| 2026/11/29/(utc+9)/18/42/00 | suzume | python check-encoding.py (6 files) | ok (all OK) |
+| 2026/11/29/(utc+9)/18/43/00 | suzume | cargo clippy --all-targets (CARGO_TARGET_DIR=C: temp) | ok EXIT=0, no new warnings in changed regions |
+| 2026/11/29/(utc+9)/18/44/00 | suzume | check-encoding 全変更ファイル | ok except pre-existing: CHANGELOG.md BOM+C1, agents-log.md U+FFFD (both present in HEAD; my appended lines clean UTF-8) |
+| 2026/11/29/(utc+9)/18/46/00 | suzume | Remove-Item own worktree target/ only (regenerable build artifacts, 0.154GB) to free D: for git objects | ok (他エージェントのファイルは未操作) |
+| 2026/11/29/(utc+9)/18/47/00 | suzume | git add (自領域9ファイル) + git commit | ok d2ddb9c (post-commit hook fork warning, commit succeeded) |

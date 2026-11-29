@@ -329,6 +329,12 @@ pub enum Builtin {
     AtomicsExchange,
     AtomicsCompareExchange,
     AtomicsIsLockFree,
+    /// `Atomics.wait` (同期待機)。シングルスレッド VM では決定的に not-equal / timed-out を返す。
+    AtomicsWait,
+    /// `Atomics.notify` (待機スレッド起床)。他エージェントが居ないため常に 0。
+    AtomicsNotify,
+    /// `Atomics.waitAsync` (非同期待機)。同期結果オブジェクトのみを返す。
+    AtomicsWaitAsync,
 }
 
 impl Builtin {
@@ -484,7 +490,10 @@ impl Builtin {
             | Builtin::AtomicsXor
             | Builtin::AtomicsExchange
             | Builtin::AtomicsCompareExchange
-            | Builtin::AtomicsIsLockFree => "Atomics",
+            | Builtin::AtomicsIsLockFree
+            | Builtin::AtomicsWait
+            | Builtin::AtomicsNotify
+            | Builtin::AtomicsWaitAsync => "Atomics",
             _ => "math",
         }
     }
@@ -657,6 +666,9 @@ impl Builtin {
             Builtin::AtomicsExchange => "exchange",
             Builtin::AtomicsCompareExchange => "compareExchange",
             Builtin::AtomicsIsLockFree => "isLockFree",
+            Builtin::AtomicsWait => "wait",
+            Builtin::AtomicsNotify => "notify",
+            Builtin::AtomicsWaitAsync => "waitAsync",
             _ => "Promise",
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",
