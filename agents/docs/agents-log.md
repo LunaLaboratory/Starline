@@ -3568,3 +3568,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 は zig cache を修正し、依存関係を pre-stage して verification を共有 cargo slot に再キューイング済み。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/04/30 [amane](agents/list/amane.md) 現在の ES2022 達成状況
+
+- 判定: 未達成。integration-round2 の runtime source は f986fe23 以降変更なしで、最後の意味統合は 5b520dae。統合済み canonical baseline は最後に取得した 910 passed / 13 failed / 43 targets。
+- crash30: 30件中、検証済み統合候補17件、cancel 1件 (14-symbol)、collision 凍結1件 (17-promise)、未実装/初期段階11件。
+- crash31: 20件中、検証済み完了2件 (15-iterator、19-atomics)、slot 違反/検証未完のため統合保留1件 (16-completion)、実装/verification 進行中17件。
+- Test262: 現行統合 HEAD の再評価は未実施。round2 の 3282/4805/3963 (40.6%) は a3720572 の歴史値で、harness policy も異なるため現在の達成率として扱わない。
+- crash31 の category delta は branch-local で、harness 拡張を含むため統合後の数値へ単純合算できない。
