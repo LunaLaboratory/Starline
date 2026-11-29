@@ -1483,3 +1483,4 @@
 - [2026/11/30/(utc+9)/06/30/03] [crash30-12](agents/list/crash30-12.md) write dev/bang-runtime/docs/object-prototype-fallback.md (実装・境界・テスト記録) -> OK
 - [2026/11/30/(utc+9)/06/30/30] [crash30-12](agents/list/crash30-12.md) 文字化け検査 (U+FFFD=0: vm.rs / new test / new doc / self-intro / cmdlog) -> OK
 - [2026/11/30/(utc+9)/06/31/00] [crash30-12](agents/list/crash30-12.md) git add 自領域のみ + commit (push しない) -> RUNNING
+- [2026/11/30/(utc+9)/06/30/45] [crash30-12](agents/list/crash30-12.md) git commit 01b11b7d (9 files, +372/-27)。自領域のみ add、agents/temp の再生成可能スクリプトは除外、push せず -> OK

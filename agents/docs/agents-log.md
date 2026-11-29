@@ -2970,3 +2970,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - デバッグ: 新規テストの `run()` 末尾の一時 borrow (E0597) を既存テストと同じ形に修正。
 - 境界: Function.prototype 実体は未実装 (task 11 担当)。`m.call(thisArg, ...)` は Value::Method の束縛 receiver が優先される既存規約を維持。
 - 全 cargo は共有 flock slot 経由・target は `/mnt/e/starail-target-crash30-12-object-prototype-fallback`。push せず、他 worktree は未編集。
+- commit 01b11b7d: object-prototype-fallback (9 files, +372/-27)。push なし、他 worktree 未編集。
