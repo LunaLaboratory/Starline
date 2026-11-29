@@ -27023,15 +27023,16 @@ mod tests {
     fn gc_prunes_stale_date_value_idxs() {
         let mut vm = Vm::new(RecordHost::new());
         vm.set_low_memory_gc(4);
-        vm.run_source("(function () { var d = new Date(1234567); })(); 0;")
+        vm.run_source("globalThis.d = new Date(1234567); 0;")
             .unwrap();
+        assert!(!vm.date_values.is_empty(), "live Date must have an entry");
         vm.gc();
-        for idx in vm.date_values.keys().copied() {
-            assert!(
-                vm.heap.is_live_idx(idx),
-                "stale date_values idx {idx} survived gc"
-            );
-        }
+        // 生きている Date の内部値は GC を跨いで保持される。
+        assert!(!vm.date_values.is_empty(), "live Date lost its entry");
+        vm.run_source("globalThis.d = null; 0;").unwrap();
+        vm.gc();
+        // 参照が切れた Date の idx は回収され、side table からも消える。
+        assert!(vm.date_values.is_empty(), "stale date_values survived gc");
     }
 
     #[test]

@@ -243,6 +243,16 @@ fn regression_date_value_does_not_leak_across_reused_idx() {
     assert_eq!(take(&lines), vec!["0"]);
 }
 
+/// 到達可能な Date の内部値は GC を跨いで side table から読めなければならない。
+#[test]
+fn regression_date_value_of_reachable_instance_survives_gc() {
+    let (mut vm, lines) = new_vm(4);
+    run(&mut vm, "globalThis.d = new Date(1234567); 0;");
+    vm.gc();
+    run(&mut vm, "console.log(globalThis.d.getTime()); 0;");
+    assert_eq!(take(&lines), vec!["1234567"]);
+}
+
 /// `Date.prototype.getTime` を取り出して別の this で呼ぶと、receiver が
 /// side table (`date_values`) の参照に使われなければならない。Host の
 /// フォールバックへ落ちると例外が投げられず、不正な値が採用される。
