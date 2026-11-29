@@ -1641,3 +1641,5 @@
 - [2026/11/30/(utc+9)/07/23/40] [amane](agents/list/amane.md) crash31-03 interim: compile error 修正 b4b7c917、build+5 Rust suites+fresh Test262 は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/25/00] [amane](agents/list/amane.md) crash31-08 interim: collection build/test は cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/07/26/24] [amane](agents/list/amane.md) crash31-19 完了: Atomics deviation manifest/7 tests 87481025、focused7/7・full lib431/431 -> 統合候補
+- [2026/11/30/(utc+9)/07/26/44] [amane](agents/list/amane.md) crash31-04 interim: build/manual probes green、combined test/Test262 は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/26/44] [amane](agents/list/amane.md) crash31-12 interim: Number/Math baseline 398/214/55 を分類、修正+8 regressions を fdc57bfb としてコミット、verification は slot 待ち -> OK
