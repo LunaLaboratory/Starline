@@ -148,10 +148,12 @@ fn generic_descriptor_updates_flags_only() {
 fn mixed_data_and_accessor_fields_are_rejected() {
     let out = run(
         "const o = {}; function g() { return 1; } \
-         console.log(Reflect.defineProperty(o, 'x', {value: 1, get: g})); \
+         try { Reflect.defineProperty(o, 'x', {value: 1, get: g}); console.log('no'); } \
+         catch (e) { console.log(e.name); } \
          console.log(Object.hasOwn(o, 'x'));",
     );
-    assert_eq!(out, vec!["false", "false"]);
+    // ES2022 ToPropertyDescriptor: データ/アクセサ併用は TypeError。
+    assert_eq!(out, vec!["TypeError", "false"]);
 }
 
 #[test]

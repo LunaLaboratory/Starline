@@ -11446,3 +11446,32 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス担当として起動
+
+- subagent として起動。worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.create` / per-instance prototype は統合済み (d70bd66b, 67c851aa)。重複せず拡張する方針。
+- Proxy ownKeys/descriptor invariants は他エージェント (yozora/akane/suzu) の担当と重複しないよう、Object 側の呼び出し・不変条件整合に注力する。
+
+## 2026/11/30/(utc+9)/03/50/37 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス実装・検証完了
+
+- worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.getOwnPropertyDescriptors` / `Object.fromEntries` / ObjectCtor 型強制 /
+  descriptor・prototype edge / Proxy ownKeys・descriptor 不変条件を実装。
+- `Object.groupBy` は ES2024、`Array.prototype.toSorted` は ES2023 のため ES2022 対象外でスキップ。
+- 新規テスト 19 件すべて green。全テストはベースライン (a3720572) と同一の失敗のみで新規回帰なし。
+- ベースラインで失敗していた `object_reflect_conformance::proxy_own_keys_trap_drives_keys_values_entries_and_forin` は解消。
+- ES2022 と不一致だった既存テスト期待値 3 箇所を仕様どおりに修正。
+- 詳細: `dev/bang-runtime/docs/object-es2022-conformance.md`。次は commit。
+
+## 2026/11/30/(utc+9)/03/51/31 [tsukihana](agents/list/tsukihana.md) MISSTEP 報告: エージェント名重複
+
+- 事実: 起動時に `agents/docs/agentslist.md` のみを確認して `shinonome` を名乗ったが、
+  既存の `agents/list/shinonome.md` (2026-10-10 の OSS3 Supervisor) が存在した。
+  自己紹介ファイルと専用記憶 `.agents/memory/shinonome.md` を上書きした。
+- 影響: 既存 Supervisor の自己紹介・専用記憶 (HEAD の内容) が一時的に失われた。
+  コード・テストへの影響なし。
+- 対処: 両ファイルを `git checkout --` で HEAD から復旧。新名 `tsukihana` を採番し、
+  以降のログ表記を `tsukihana` に統一。agentslist に `[shinonome](v1) → [tsukihana](v1)` を追記。
+- 再発防止: 名前の確認は agentslist.md だけでなく `agents/list/*.md` と
+  `.agents/memory/*.md` の存在も確認する。

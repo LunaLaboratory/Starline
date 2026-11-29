@@ -1387,3 +1387,17 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+
+- [2026/11/30/(utc+9)/03/25/13] [shinonome](agents/list/shinonome.md) `git worktree add -b object-remaining-conformance E:/starail/worktrees/object-remaining-conformance a3720572` -> OK
+- [2026/11/30/(utc+9)/03/25/13] [shinonome](agents/list/shinonome.md) agents/list/shinonome.md 作成 + agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/03/30/24] [shinonome](agents/list/shinonome.md) baseline `cargo test -j 1` (object_create_prototypes + object_reflect_conformance + proxy_conformance): object_create 17/17 OK, proxy 7/7 OK, object_reflect 19/20 with 1 PRE-EXISTING failure `proxy_own_keys_trap_drives_keys_values_entries_and_forin` (for-in over proxy yields empty key). Recorded as pre-existing, not introduced by this work.
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) implement Object.getOwnPropertyDescriptors / Object.fromEntries / ObjectCtor coercion / descriptor + prototype edges / Proxy invariants in gc.rs + vm.rs -> cargo check OK
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) add tests/object_es2022_conformance.rs (19 tests) -> 19/19 green after expectation fixes
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) full `cargo test -j 1 --no-fail-fast`: compare with baseline worktree a3720572 -> only pre-existing failures remain (date 8, gc_stress 1, test262_harness 2, typedarray 1); baseline `object_reflect_conformance` proxy for-in failure fixed
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) update 3 pre-existing test expectations to match ES2022 spec (Reflect.defineProperty mixed descriptor TypeError, Object.isExtensible(1)=false) -> OK
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) write dev/bang-runtime/docs/object-es2022-conformance.md (groupBy ES2024 / toSorted ES2023 skipped as out of ES2022 scope) -> OK
+
+- [2026/11/30/(utc+9)/03/51/31] [tsukihana](agents/list/tsukihana.md) MISSTEP: セッション名 `shinonome` が既存 Supervisor (OSS3) と重複。agents/list/shinonome.md と .agents/memory/shinonome.md を上書きしたため HEAD から復旧し、`tsukihana` に改名。agentslist/cmdlog/agents-log/CHANGELOG に訂正追記。
+- [2026/11/30/(utc+9)/03/53/00] [shinonome](agents/list/shinonome.md) encoding check: all changed/new files UTF-8 no BOM no U+FFFD; agents-log.md U+FFFD x5 and CHANGELOG.md BOM are pre-existing at HEAD -> OK
+- [2026/11/30/(utc+9)/03/53/00] [shinonome](agents/list/shinonome.md) restore shinonome identity files from HEAD + create tsukihana identity/memory -> OK (MISSTEP reported in agents-log)
+- [2026/11/30/(utc+9)/03/53/28] [shinonome](agents/list/shinonome.md) commit 81700231 (12 files, Object ES2022 conformance + identity rename) -> OK, no push

@@ -214,6 +214,13 @@ pub enum Builtin {
     ObjectIs,
     /// `Object.defineProperties(O, descriptors)`。
     ObjectDefineProperties,
+    /// `Object.getOwnPropertyDescriptors(O)` (全 own key の完全なディスクリプタ)。
+    ObjectGetOwnPropertyDescriptors,
+    /// `Object.fromEntries(iterable)` (key/value ペアから通常オブジェクトを生成)。
+    ObjectFromEntries,
+    /// `Object(primitive)` が作ったラッパの valueOf / toString。
+    WrapperValueOf,
+    WrapperToString,
     /// `String.fromCharCode(...codes)` (各引数を ToUint16)。
     StringFromCharCode,
     /// `String.fromCodePoint(...cps)` (各引数を Unicode コードポイント)。
@@ -701,7 +708,11 @@ impl Builtin {
             | Builtin::ObjectHasOwn
             | Builtin::ObjectCreate
             | Builtin::ObjectIs
-            | Builtin::ObjectDefineProperties => "object",
+            | Builtin::ObjectDefineProperties
+            | Builtin::ObjectGetOwnPropertyDescriptors
+            | Builtin::ObjectFromEntries
+            | Builtin::WrapperValueOf
+            | Builtin::WrapperToString => "object",
             Builtin::ErrorCtor => "error",
             Builtin::NumberCtor
             | Builtin::StringCtor
@@ -918,7 +929,11 @@ impl Builtin {
             Builtin::ObjectGetOwnPropertyNames => "getOwnPropertyNames",
             Builtin::ObjectDefineProperty => "defineProperty",
             Builtin::ObjectGetOwnPropertyDescriptor => "getOwnPropertyDescriptor",
+            Builtin::ObjectGetOwnPropertyDescriptors => "getOwnPropertyDescriptors",
             Builtin::ObjectGetOwnPropertySymbols => "getOwnPropertySymbols",
+            Builtin::ObjectFromEntries => "fromEntries",
+            Builtin::WrapperValueOf => "valueOf",
+            Builtin::WrapperToString => "toString",
     Builtin::ReflectGet => "get",
     Builtin::ReflectSet => "set",
     Builtin::ReflectDeleteProperty => "deleteProperty",

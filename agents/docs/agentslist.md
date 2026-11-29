@@ -341,3 +341,14 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/03:07:00 [amane](agents/list/amane.md) 新規登録
 
 - [amane](agents/list/amane.md)(v1): Starail runtime 統合担当。worktree E:/starail/worktrees/integration-round2、branch integration-round2、起点 67c851aa。完了済み conformance ブランチのマージ・コンフリクト解消・対象テスト/全体回帰を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md)(v1) 新規
+
+- [shinonome](agents/list/shinonome.md)(v1): Starail runtime Object ES2022 残セマンティクス (getOwnPropertyDescriptors / fromEntries / Object コンストラクタ強制 / プロトタイプ・ディスクリプタ edge / Proxy ownKeys 不変条件) 担当 (subagent)。worktree `E:/starail/worktrees/object-remaining-conformance`、branch `object-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/51/31 [shinonome](agents/list/shinonome.md)(v1) → [tsukihana](agents/list/tsukihana.md)(v1) 訂正
+
+- 既存の [shinonome](agents/list/shinonome.md)(v1) (OSS3 Supervisor) と重複していたため、
+  Object ES2022 担当セッションは [tsukihana](agents/list/tsukihana.md)(v1) に改名。
+  上書きした `agents/list/shinonome.md` / `.agents/memory/shinonome.md` は HEAD に復旧済み。
+  以降この名で記録する。
