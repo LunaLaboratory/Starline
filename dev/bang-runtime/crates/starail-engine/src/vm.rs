@@ -1573,11 +1573,67 @@ impl<H: Host> Vm<H> {
         self.globals.borrow_mut().bindings.insert("Infinity".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Number(f64::INFINITY),), mutable: true });
 
         // Object.prototype / Array.prototype: `instanceof` とプロトタイプ連鎖の土台。
+        // メソッド本体は `get_member_recv` が receiver 束縛で配るが、Test262 が
+        // `Object.prototype.hasOwnProperty.call(...)` 等で参照するため実体も公開する。
         let object_proto = self.heap.alloc_obj(BTreeMap::new());
         self.builtin_protos
             .insert("Object", object_proto.clone());
+        self.expose_proto_methods(
+            &object_proto,
+            &[
+                ("hasOwnProperty", Builtin::ObjectHasOwnProperty),
+                ("isPrototypeOf", Builtin::ObjectIsPrototypeOf),
+                ("propertyIsEnumerable", Builtin::ObjectPropertyIsEnumerable),
+                ("toString", Builtin::ObjectToString),
+                ("toLocaleString", Builtin::ObjectToLocaleString),
+                ("valueOf", Builtin::ObjectValueOf),
+            ],
+        );
+        self.set_proto_tag(&object_proto, "Object");
+
         let array_proto = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&array_proto, object_proto.clone());
+        self.expose_proto_methods(
+            &array_proto,
+            &[
+                ("push", Builtin::ArrayPush),
+                ("pop", Builtin::ArrayPop),
+                ("join", Builtin::ArrayJoin),
+                ("indexOf", Builtin::ArrayIndexOf),
+                ("includes", Builtin::ArrayIncludes),
+                ("concat", Builtin::ArrayConcat),
+                ("at", Builtin::ArrayAt),
+                ("flat", Builtin::ArrFlat),
+                ("flatMap", Builtin::ArrFlatMap),
+                ("find", Builtin::ArrFind),
+                ("findLast", Builtin::ArrFindLast),
+                ("map", Builtin::ArrMap),
+                ("filter", Builtin::ArrFilter),
+                ("forEach", Builtin::ArrForEach),
+                ("slice", Builtin::ArrSlice),
+                ("some", Builtin::ArrSome),
+                ("every", Builtin::ArrEvery),
+                ("reduce", Builtin::ArrReduce),
+                ("reduceRight", Builtin::ArrReduceRight),
+                ("fill", Builtin::ArrFill),
+                ("sort", Builtin::ArrSort),
+                ("splice", Builtin::ArrSplice),
+                ("reverse", Builtin::ArrReverse),
+                ("findLastIndex", Builtin::ArrFindLastIndex),
+                ("copyWithin", Builtin::ArrCopyWithin),
+                ("values", Builtin::ArrIterValues),
+                ("keys", Builtin::ArrIterKeys),
+                ("entries", Builtin::ArrIterEntries),
+                ("toString", Builtin::ArrayToString),
+                ("toLocaleString", Builtin::ArrayToLocaleString),
+            ],
+        );
+        self.set_proto_tag(&array_proto, "Array");
+        if let Value::Obj(i) = &array_proto {
+            if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                cell.insert(2, Value::Builtin(Builtin::ArrIterValues)); // Symbol.iterator
+            }
+        }
         self.builtin_protos.insert("Array", array_proto.clone());
         // 配列リテラルは Array.prototype を暗黙の親に持つ (instance_of 側で解決)。
 
@@ -1588,10 +1644,24 @@ impl<H: Host> Vm<H> {
             "isArray".to_string(),
             Value::Builtin(Builtin::ArrayIsArray),
         );
-        array_obj.insert("prototype".to_string(), array_proto);
+        array_obj.insert("prototype".to_string(), array_proto.clone());
+        array_obj.insert("name".to_string(), Value::StrHost("Array".to_string()));
+        array_obj.insert("length".to_string(), Value::Number(1.0));
         // `Array(...)` / `new Array(...)` で呼べるようにする。
         array_obj.insert("__call".to_string(), Value::Builtin(Builtin::ArrayCtor));
         let array_obj = self.heap.alloc_obj(array_obj);
+        self.set_prototype_descriptor(&array_obj);
+        self.set_non_enum(&array_obj, &["name", "length"]);
+        if let Value::Obj(i) = &array_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), array_obj.clone());
+            }
+        }
+        self.set_prop_flags(
+            &array_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         self.globals.borrow_mut().bindings.insert("Array".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(array_obj), mutable: true });
 
         // Object: Rust側で実装する静的メソッド。
@@ -1620,10 +1690,24 @@ impl<H: Host> Vm<H> {
         ] {
             object_obj.insert(name.to_string(), Value::Builtin(b));
         }
-        object_obj.insert("prototype".to_string(), object_proto);
+        object_obj.insert("prototype".to_string(), object_proto.clone());
+        object_obj.insert("name".to_string(), Value::StrHost("Object".to_string()));
+        object_obj.insert("length".to_string(), Value::Number(1.0));
         // `Object(...)` / `new Object(...)` で呼べるようにする。
         object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
+        self.set_prototype_descriptor(&object_obj);
+        self.set_non_enum(&object_obj, &["name", "length"]);
+        if let Value::Obj(i) = &object_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), object_obj.clone());
+            }
+        }
+        self.set_prop_flags(
+            &object_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         self.globals.borrow_mut().bindings.insert("Object".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(object_obj), mutable: true });
         // Reflect global
         let mut reflect_obj = BTreeMap::new();
@@ -1641,6 +1725,19 @@ impl<H: Host> Vm<H> {
         reflect_obj.insert("apply".to_string(), Value::Builtin(Builtin::ReflectApply));
         reflect_obj.insert("construct".to_string(), Value::Builtin(Builtin::ReflectConstruct));
         let reflect_obj = self.heap.alloc_obj(reflect_obj);
+        // Reflect はコンストラクタではなく、全メソッドが列挙不可。
+        self.set_proto_tag(&reflect_obj, "Object");
+        for name in [
+            "get", "set", "deleteProperty", "has", "ownKeys", "defineProperty",
+            "getOwnPropertyDescriptor", "getPrototypeOf", "setPrototypeOf",
+            "isExtensible", "preventExtensions", "apply", "construct",
+        ] {
+            self.set_prop_flags(
+                &reflect_obj,
+                &Value::StrHost(name.to_string()),
+                DataFlags { writable: true, enumerable: false, configurable: true },
+            );
+        }
         self.globals.borrow_mut().bindings.insert("Reflect".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(reflect_obj), mutable: true });
         // Proxy: 呼出/構築どちらでも使える組込み (追加のヒープオブジェクトは作らない)。
         self.globals.borrow_mut().bindings.insert("Proxy".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::ProxyCtor)), mutable: true });
@@ -2322,11 +2419,67 @@ impl<H: Host> Vm<H> {
                 self.set_proto_field(&proto, p);
             }
             self.builtin_protos.insert(name, proto.clone());
+            if name == "String" {
+                self.expose_proto_methods(
+                    &proto,
+                    &[
+                        ("toString", Builtin::StringToString),
+                        ("valueOf", Builtin::StringValueOf),
+                        ("toLocaleString", Builtin::StringToLocaleString),
+                        ("toUpperCase", Builtin::StrToUpper),
+                        ("toLowerCase", Builtin::StrToLower),
+                        ("toLocaleUpperCase", Builtin::StrToUpper),
+                        ("toLocaleLowerCase", Builtin::StrToLower),
+                        ("indexOf", Builtin::StrIndexOf),
+                        ("lastIndexOf", Builtin::StrLastIndexOf),
+                        ("slice", Builtin::StrSlice),
+                        ("charAt", Builtin::StrCharAt),
+                        ("charCodeAt", Builtin::StrCharCodeAt),
+                        ("codePointAt", Builtin::StrCodePointAt),
+                        ("substring", Builtin::StrSubstring),
+                        ("substr", Builtin::StrSubstr),
+                        ("at", Builtin::StrAt),
+                        ("includes", Builtin::StrIncludes),
+                        ("startsWith", Builtin::StrStartsWith),
+                        ("endsWith", Builtin::StrEndsWith),
+                        ("trim", Builtin::StrTrim),
+                        ("trimStart", Builtin::StrTrimStart),
+                        ("trimLeft", Builtin::StrTrimStart),
+                        ("trimEnd", Builtin::StrTrimEnd),
+                        ("trimRight", Builtin::StrTrimEnd),
+                        ("normalize", Builtin::StrNormalize),
+                        ("localeCompare", Builtin::StrLocaleCompare),
+                        ("padStart", Builtin::StrPadStart),
+                        ("padEnd", Builtin::StrPadEnd),
+                        ("repeat", Builtin::StrRepeat),
+                        ("split", Builtin::StrSplit),
+                        ("match", Builtin::StrMatch),
+                        ("matchAll", Builtin::StrMatchAll),
+                        ("search", Builtin::StrSearch),
+                        ("replace", Builtin::StrReplace),
+                        ("replaceAll", Builtin::StrReplaceAll),
+                    ],
+                );
+            }
+            self.set_proto_tag(&proto, name);
             let mut ctor = BTreeMap::new();
-            ctor.insert("prototype".to_string(), proto);
+            ctor.insert("prototype".to_string(), proto.clone());
             ctor.insert("name".to_string(), Value::StrHost(name.to_string()));
+            ctor.insert("length".to_string(), Value::Number(1.0));
             ctor.insert("__call".to_string(), Value::Builtin(call));
             let ctor = self.heap.alloc_obj(ctor);
+            self.set_prototype_descriptor(&ctor);
+            self.set_non_enum(&ctor, &["name", "length"]);
+            if let Value::Obj(i) = &proto {
+                if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                    cell.insert("constructor".to_string(), ctor.clone());
+                }
+            }
+            self.set_prop_flags(
+                &proto,
+                &Value::StrHost("constructor".to_string()),
+                DataFlags { writable: true, enumerable: false, configurable: true },
+            );
             self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
         }
         // String.raw: タグ付きテンプレートの生文字列を連結する。
@@ -2383,11 +2536,17 @@ impl<H: Host> Vm<H> {
                 cell.insert(8, Value::Builtin(Builtin::RegExpSymbolSplit));    // Symbol.split
             }
         }
+        self.set_non_enum(&regexp_proto, &["exec", "test", "toString", "compile", "constructor"]);
+        // RegExp.prototype[Symbol.toStringTag] === "RegExp" (仕様どおり)。
+        self.set_proto_tag(&regexp_proto, "RegExp");
         let mut regexp_obj = BTreeMap::new();
         regexp_obj.insert("prototype".to_string(), regexp_proto.clone());
         regexp_obj.insert("__call".to_string(), Value::Builtin(Builtin::RegExpCtor));
+        regexp_obj.insert("name".to_string(), Value::StrHost("RegExp".to_string()));
         regexp_obj.insert("length".to_string(), Value::Number(2.0));
         let regexp_obj = self.heap.alloc_obj(regexp_obj);
+        self.set_prototype_descriptor(&regexp_obj);
+        self.set_non_enum(&regexp_obj, &["name", "length"]);
         if let Value::Obj(pi) = &regexp_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("constructor".to_string(), regexp_obj.clone());
@@ -2407,11 +2566,41 @@ impl<H: Host> Vm<H> {
         promise_fields.insert("race".to_string(), Value::Builtin(Builtin::PromiseRace));
         promise_fields.insert("allSettled".to_string(), Value::Builtin(Builtin::PromiseAllSettled));
         promise_fields.insert("any".to_string(), Value::Builtin(Builtin::PromiseAny));
+        promise_fields.insert("name".to_string(), Value::StrHost("Promise".to_string()));
+        promise_fields.insert("length".to_string(), Value::Number(1.0));
         let promise_ctor = self.heap.alloc_obj(promise_fields);
         let mut proto_fields = BTreeMap::new();
-        proto_fields.insert("constructor".to_string(), promise_ctor.clone());
+        if let Some(op) = self.builtin_protos.get("Object").cloned() {
+            proto_fields.insert("__proto__".to_string(), op);
+        }
         let promise_proto = self.heap.alloc_obj(proto_fields);
-        self.builtin_protos.insert("Promise", promise_proto);
+        self.expose_proto_methods(
+            &promise_proto,
+            &[
+                ("then", Builtin::PromiseThen),
+                ("catch", Builtin::PromiseCatch),
+                ("finally", Builtin::PromiseFinally),
+            ],
+        );
+        self.set_proto_tag(&promise_proto, "Promise");
+        if let Value::Obj(i) = &promise_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), promise_ctor.clone());
+            }
+        }
+        self.set_prop_flags(
+            &promise_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
+        if let Value::Obj(i) = &promise_ctor {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("prototype".to_string(), promise_proto.clone());
+            }
+        }
+        self.set_prototype_descriptor(&promise_ctor);
+        self.set_non_enum(&promise_ctor, &["name", "length"]);
+        self.builtin_protos.insert("Promise", promise_proto.clone());
         self.globals.borrow_mut().bindings.insert("Promise".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(promise_ctor), mutable: true });
 
         // WeakMap / WeakSet: object-key only, 列挙 API なし。
@@ -2563,6 +2752,34 @@ impl<H: Host> Vm<H> {
         let flags = DataFlags { writable: true, enumerable: false, configurable: true };
         for key in keys {
             self.set_prop_flags(obj, &Value::StrHost((*key).to_string()), flags);
+        }
+    }
+
+    /// 組込み prototype にメソッドを列挙不可のデータプロパティとして公開する。
+    ///
+    /// インスタンスのメソッド呼出は `get_member_recv` が `Value::Method` を返すため
+    /// 従来どおり動き、ここで公開した値は `Array.prototype.map.call(arr, f)` のような
+    /// プロトタイプ経由の参照 (`Value::Builtin`) に使われる。
+    fn expose_proto_methods(&mut self, proto: &Value, methods: &[(&str, Builtin)]) {
+        let flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        if let Value::Obj(i) = proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                for (name, b) in methods {
+                    cell.insert((*name).to_string(), Value::Builtin(*b));
+                }
+            }
+        }
+        for (name, _) in methods {
+            self.set_prop_flags(proto, &Value::StrHost((*name).to_string()), flags);
+        }
+    }
+
+    /// `prototype[Symbol.toStringTag]` を列挙不可・書換不可のデータプロパティとして置く。
+    fn set_proto_tag(&mut self, proto: &Value, tag: &str) {
+        if let Value::Obj(i) = proto {
+            if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                cell.insert(SYMBOL_TO_STRING_TAG, Value::StrHost(tag.to_string()));
+            }
         }
     }
 
@@ -4537,7 +4754,7 @@ impl<H: Host> Vm<H> {
                         Value::Method(b, recv) => self.invoke_method(b, *recv, args)?,
                         // メソッド位置の組込みは呼出元オブジェクトを receiver にする
                         // (`e.toString()` 等。`Value::Builtin` は receiver を持てない)。
-                        Value::Builtin(b) if b.needs_receiver() => {
+                        Value::Builtin(b) if b.is_proto_method() => {
                             self.invoke_method(b, this, args)?
                         }
                         other => self.do_call_with_this(other, this, args)?,
@@ -4556,7 +4773,7 @@ impl<H: Host> Vm<H> {
                     let args = self.heap.as_array(&args_arr).unwrap_or_default();
                     match callee {
                         Value::Method(b, recv) => self.invoke_method(b, *recv, args)?,
-                        Value::Builtin(b) if b.needs_receiver() => {
+                        Value::Builtin(b) if b.is_proto_method() => {
                             self.invoke_method(b, this, args)?
                         }
                         other => self.do_call_with_this(other, this, args)?,
@@ -6106,6 +6323,53 @@ impl<H: Host> Vm<H> {
                     _ => false,
                 }
             }
+        }
+    }
+
+    /// `Object.prototype.toString` が使う組み込みタグ。
+    /// `@@toStringTag` が文字列ならそれを優先し、それ以外は内部型から決める。
+    fn builtin_to_string_tag(&self, v: &Value) -> String {
+        if let Value::Obj(i) = v {
+            if let Some(tag) = self
+                .heap
+                .get_symbol_fields(*i)
+                .and_then(|m| m.get(&SYMBOL_TO_STRING_TAG))
+            {
+                match tag {
+                    Value::StrHost(s) => return s.clone(),
+                    Value::Str(si) => {
+                        if let Some(s) = self.heap.get_str(&Value::Str(*si)) {
+                            return s.to_string();
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        match v {
+            Value::Undefined => "Undefined".into(),
+            Value::Null => "Null".into(),
+            Value::Bool(_) => "Boolean".into(),
+            Value::Number(_) => "Number".into(),
+            Value::BigInt(_) => "BigInt".into(),
+            Value::Str(_) | Value::StrHost(_) => "String".into(),
+            Value::Symbol(_) => "Symbol".into(),
+            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "Function".into(),
+            Value::Arr(_) => "Array".into(),
+            Value::Obj(i) => {
+                if self.reg_exp_data.contains_key(i)
+                    || self.builtin_protos.get("RegExp").is_some_and(|p| p == v)
+                {
+                    return "RegExp".into();
+                }
+                for (name, proto) in &self.builtin_protos {
+                    if proto == v {
+                        return name.to_string();
+                    }
+                }
+                "Object".into()
+            }
+            _ => "Object".into(),
         }
     }
 
@@ -7979,8 +8243,16 @@ let name = match key {
                     "padEnd" => Ok(Value::Method(Builtin::StrPadEnd, Box::new(obj.clone()))),
                     "repeat" => Ok(Value::Method(Builtin::StrRepeat, Box::new(obj.clone()))),
                     "trimStart" | "trimLeft" => Ok(Value::Method(Builtin::StrTrimStart, Box::new(obj.clone()))),
-                    // 未知の文字列プロパティは undefined (JS と同じ)。
-                    _ => Ok(Value::Undefined),
+                    // 未知の名前は String.prototype / Object.prototype を辿る。
+                    other => {
+                        if let Some(p) = self.builtin_protos.get("String").cloned() {
+                            let v = self.get_member(&p, &Value::StrHost(other.to_string()))?;
+                            if !matches!(v, Value::Undefined) {
+                                return Ok(v);
+                            }
+                        }
+                        Ok(Value::Undefined)
+                    }
                 }
             }
             Value::Func(_) => {
@@ -8057,6 +8329,18 @@ let name = match key {
                     Ok(Value::Undefined)
                 }
             }
+            // プロトタイプから取り出した組込み関数 (`Array.prototype.map` 等) の
+            // プロパティアクセス。Function.prototype 由来の call/apply/bind を
+            // 提供し、未知の名前は例外ではなく undefined を返す。
+            Value::Builtin(b) => match name.as_str() {
+                "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
+                "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
+                "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
+                "name" => Ok(Value::StrHost(b.operation().to_string())),
+                "length" => Ok(Value::Number(0.0)),
+                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                _ => Ok(Value::Undefined),
+            },
             other => Err(format!("プロパティアクセス不可: {other:?}")),
         }
     }
@@ -8980,6 +9264,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
 
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
         match callee {
+            // プロトタイプから取り出したメソッドを this なしで呼んだ場合も
+            // receiver ありの経路へ流す (undefined を this とする)。
+            Value::Builtin(b) if b.is_proto_method() => {
+                self.invoke_method(b, Value::Undefined, args)
+            }
             Value::Builtin(b) => {
                 self.call_builtin(b, args)?;
                 Ok(())
@@ -9293,6 +9582,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     return Ok(());
                 }
                 self.do_call_with_this(target, this, args)
+            }
+            // `.call` / `.apply` / `Reflect.apply` でプロトタイプのメソッドを
+            // 明示的な this と一緒に呼ぶ経路。
+            Value::Builtin(b) if b.is_proto_method() => {
+                self.invoke_method(*b, this, args)
             }
             _ => self.do_call(callee, args),
         }
@@ -11380,7 +11674,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
         let before_stack = self.stack.len();
         match &callee {
             Value::Builtin(b) => {
-                if b.needs_receiver() {
+                if b.is_proto_method() {
                     self.invoke_method(*b, this, args)?;
                 } else {
                     self.call_builtin(*b, args)?;
@@ -14228,6 +14522,61 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     return Ok(Value::Undefined);
                 }
                 Ok(Value::StrHost(self.error_to_string(&recv)?))
+            }
+            // ---- Object.prototype の基本メソッド ----
+            Builtin::ObjectHasOwnProperty => {
+                let key = args.first().cloned().unwrap_or(Value::Undefined);
+                let k = self.to_property_key(key)?;
+                Ok(Value::Bool(self.raw_has_own(&recv, &k)))
+            }
+            Builtin::ObjectIsPrototypeOf => {
+                // `A.isPrototypeOf(B)`: A (this) が B (引数) の連鎖に現れるか。
+                let v = args.first().cloned().unwrap_or(Value::Undefined);
+                if !Self::is_object_value(&v) {
+                    return Ok(Value::Bool(false));
+                }
+                let mut cur = self.raw_proto(&v);
+                let mut guard = 0;
+                while Self::is_object_value(&cur) && guard < 1024 {
+                    if self.same_value(&cur, &recv) {
+                        return Ok(Value::Bool(true));
+                    }
+                    cur = self.raw_proto(&cur);
+                    guard += 1;
+                }
+                Ok(Value::Bool(false))
+            }
+            Builtin::ObjectPropertyIsEnumerable => {
+                let key = args.first().cloned().unwrap_or(Value::Undefined);
+                let k = self.to_property_key(key)?;
+                Ok(Value::Bool(
+                    self.raw_has_own(&recv, &k) && self.prop_flags(&recv, &k).enumerable,
+                ))
+            }
+            Builtin::ObjectToString => {
+                let tag = self.builtin_to_string_tag(&recv);
+                Ok(Value::StrHost(format!("[object {tag}]")))
+            }
+            Builtin::ObjectValueOf => Ok(recv),
+            Builtin::ObjectToLocaleString => {
+                let ts = self.get_member(&recv, &Value::StrHost("toString".to_string()))?;
+                self.sync_call_value(ts, recv, Vec::new())
+            }
+            // Array.prototype.toString / toLocaleString (join と同じ区切り)。
+            Builtin::ArrayToString | Builtin::ArrayToLocaleString => {
+                let items = self.heap.as_array(&recv).unwrap_or_default();
+                let mut parts = Vec::with_capacity(items.len());
+                for v in items {
+                    match v {
+                        Value::Null | Value::Undefined => parts.push(String::new()),
+                        other => parts.push(self.to_js_string(&other)?),
+                    }
+                }
+                Ok(Value::StrHost(parts.join(",")))
+            }
+            // String.prototype.toString / valueOf / toLocaleString。
+            Builtin::StringToString | Builtin::StringValueOf | Builtin::StringToLocaleString => {
+                Ok(Value::StrHost(self.to_js_string(&recv)?))
             }
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
@@ -17465,6 +17814,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
         }
+        // RegExp match の `indices.groups` とタグ付きテンプレートの `raw` は
+        // ヒープオブジェクト側から参照されない side table にあるため、明示的に
+        // ルートへ入れる (外すと GC 後に「オブジェクトでない」になる)。
+        roots.extend(self.reg_exp_indices_groups.values().cloned());
+        roots.extend(self.template_raw.values().cloned());
         // Map / Set / iterator の内部ストアも GC ルートとして生かす。
         // Active iterator objects on the VM iteration stack must survive GC.
         for st in &self.forin {

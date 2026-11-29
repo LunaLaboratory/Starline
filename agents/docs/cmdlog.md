@@ -1165,3 +1165,27 @@
 - [2026/11/30/(utc+9)/01/30/00] cargo test baseline -> OK (381 unit + all integration green)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 --test promise_error_conformance -> OK (10/10 after fixes)
 - [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 (full, CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0) -> EXIT=0, 381 unit + all integration suites green
+
+## 2026/11/30/(utc+9)/02/16/56 [kirin](agents/list/kirin.md)
+
+- [2026/11/30/(utc+9)/02/16/56] git worktree add -b builtin-prototype-exposure E:/starail/worktrees/builtin-prototype-exposure 0bc77559 -> OK (HEAD=0bc77559)
+- [2026/11/30/(utc+9)/02/16/56] identity setup: agents/list/kirin.md 作成 + tools memory kirin write -> OK
+
+## 2026/11/30/(utc+9)/02/40/00 [kirin](agents/list/kirin.md)
+
+- [2026/11/30/(utc+9)/02/28/00] cargo build -j 1 --example run_file (低メモリ設定) -> OK
+- [2026/11/30/(utc+9)/02/30/00] agents/temp/kirin_probe{,2,3}.js 実行 -> NG: Object/Array/String prototype のメソッド undefined、Promise.prototype undefined、RegExp.prototype.test.call が "プロパティアクセス不可"
+- [2026/11/30/(utc+9)/02/34/00] gc.rs / vm.rs 修正 (prototype 公開 + Value::Builtin の call/apply/bind + receiver 経路) -> OK
+- [2026/11/30/(utc+9)/02/38/00] agents/temp/kirin_probe4.js 実行 -> OK: map/filter/reduce/hasOwnProperty/toString の .call/.apply/Reflect.apply が動作
+- [2026/11/30/(utc+9)/02/39/00] 既存 GC ルート不足 (reg_exp_indices_groups / template_raw) を発見・報告・修正 (agents-log 記載) -> OK
+- [2026/11/30/(utc+9)/02/40/00] cargo test -j 1 (全 suite) -> OK: 401 unit + 全 integration green
+
+## 2026/11/30/(utc+9)/02/55/00 [kirin](agents/list/kirin.md)
+
+- [2026/11/30/(utc+9)/02/45/00] tests/builtin_prototype_exposure.rs 追加 (10 tests) -> OK
+- [2026/11/30/(utc+9)/02/48/00] cargo test -j 1 --test builtin_prototype_exposure -> OK (10/10)
+- [2026/11/30/(utc+9)/02/50/00] WSL ネイティブコピー ~/kirin-t262 を低メモリビルド (zig cc wrapper) -> OK
+- [2026/11/30/(utc+9)/02/52/00] Test262 object/reflect 実行 -> OK: Object 594 pass / 1512 fail / 1305 skip (旧 480/1626)、Reflect 16/25/112 (不変)
+- [2026/11/30/(utc+9)/02/53/00] Test262 string/regexp/promise 実行 -> OK: String 447/436/340 (旧 326/557)、RegExp 437/420/1022 (旧 421/436)、Promise 30/126/576 (旧 14/142)
+- [2026/11/30/(utc+9)/02/54/00] cargo test -j 1 (全 suite) -> OK: 401 unit + 全 integration green
+- [2026/11/30/(utc+9)/02/55/00] CHANGELOG / agents-log / cmdlog 追記 + 文字化け検査 + commit -> 実施

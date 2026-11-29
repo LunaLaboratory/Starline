@@ -296,3 +296,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md) 新規登録
 
 - [sayo](agents/list/sayo.md)(v1): Starail runtime Promise/async/Error conformance 改善 (subagent)。worktree promise-error-conformance、branch promise-error-conformance、起点 392f7f30。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/16/56 [kirin](agents/list/kirin.md) 新規
+
+- [kirin](agents/list/kirin.md)(v1): Starail runtime builtin prototype 公開担当 (subagent)。worktree `E:/starail/worktrees/builtin-prototype-exposure`、ブランチ `builtin-prototype-exposure`、起点 `0bc77559`。Object/Array/String/RegExp/Promise/Reflect/Error の prototype メソッドとディスクリプタを修正。以降この名で記録する。

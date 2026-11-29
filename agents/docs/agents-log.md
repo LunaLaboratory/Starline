@@ -11321,3 +11321,20 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
 - 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
 - 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。
+
+## 2026/11/30/(utc+9)/02/40/00 [kirin](agents/list/kirin.md)(v1) - builtin prototype exposure
+
+- 着手: worktree builtin-prototype-exposure / branch builtin-prototype-exposure / 起点 0bc77559。
+- 原因判明: Object/Array/String/Promise の各 prototype が空で、`Array.prototype.map` 等が undefined。`Value::Builtin` への `.call` 参照は `プロパティアクセス不可` を投げていた (Test262 の `undefined is not a function` / `Builtin.* property access`)。
+- **既存バグを発見 (報告)**: `reg_exp_indices_groups` / `template_raw` が GC ルートに含まれておらず、GC 後に `indices.groups` が回収されて `オブジェクトでない値` になる。prototype メソッド追加で GC タイミングが前倒しになり顕在化。事実を記録し、`gc()` の roots に両 side table を追加して修正した (他エージェントの作業領域には触れていない)。
+- 実装: gc.rs に `Builtin::is_proto_method()` / Object 基本メソッド Builtin を追加、operation() の `_ => "Promise"` を末尾へ移動。vm.rs で各 prototype へメソッドを列挙不可で公開、`.call/.apply/Reflect.apply` を receiver 付き経路へ接続。
+- 検証: `cargo test -j 1` 401 unit + 全 integration green。
+
+## 2026/11/30/(utc+9)/02/55/00 [kirin](agents/list/kirin.md)(v1) - builtin prototype exposure 完了
+
+- 実装: `[kirin](agents/list/kirin.md)` が Object/Array/String/RegExp/Promise/Reflect/Error の prototype へ実体メソッドを公開。`Builtin::is_proto_method()` と `Value::Builtin` の `.call/.apply/.bind` で `Array.prototype.map.call(arr,f)` 等を解決。Object 基本 6 メソッド (hasOwnProperty/isPrototypeOf/propertyIsEnumerable/toString/valueOf/toLocaleString) と Array/String の toString 系を新規 Builtin 実装。
+- ディスクリプタ: 全 prototype メソッド {W:true,E:false,C:true}、`Ctor.prototype` {false,false,false}、各 prototype に constructor 逆参照と `@@toStringTag`。
+- 既存バグ修正 (rule 10 報告済み): `reg_exp_indices_groups` / `template_raw` を `gc()` roots へ追加。
+- 検証: `cargo test -j 1` 401 unit + 全 integration green (新規 10 tests)。
+- Test262 (WSL / `/mnt/d/test262` / 低メモリ): Object 480→594 (+114)、String 326→447 (+121)、RegExp 421→437 (+16)、Promise 14→30 (+16)、Reflect 16→16。レポート `dev/bang-runtime/reports/kirin/`、設計メモ `docs/builtin-prototype-exposure.md`。
+- 成果物: branch `builtin-prototype-exposure`、worktree `E:/starail/worktrees/builtin-prototype-exposure`。

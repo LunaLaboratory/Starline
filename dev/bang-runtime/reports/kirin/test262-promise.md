@@ -1,0 +1,143 @@
+# Test262 Report: Promise
+
+- date: 2026/11/30/02:53
+- engine: starail-engine (`/home/nekomakura/kirin-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Promise
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+
+| result | count |
+|--------|-------|
+| pass | 30 |
+| fail | 126 |
+| skip | 576 (throws=76 harness=193 flag=307) |
+
+## failure detail
+
+- FAIL `test/built-ins/Promise/all/call-resolve-element-after-return.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/call-resolve-element-items.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/call-resolve-element.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/all/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/all/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/all/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/all/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/all/new-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/all/resolve-before-loop-exit-from-same.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/all/resolve-before-loop-exit.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/resolve-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/all/resolve-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/all/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/all/resolve-throws-iterator-return-is-not-callable.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/all/resolve-throws-iterator-return-null-or-undefined.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/all/same-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/all/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-custom.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-return.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettled/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/allSettled/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/new-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/allSettled/new-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (rejectCallCount after call to allSettled())
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettled/resolve-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/allSettled/resolve-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettled/resolve-throws-iterator-return-is-not-callable.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/allSettled/resolve-throws-iterator-return-null-or-undefined.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/allSettled/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/any/call-reject-element-after-return.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/call-reject-element-items.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/any/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/any/new-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/any/reject-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/any/reject-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/any/reject-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/any/resolve-before-loop-exit-from-same.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/any/resolve-before-loop-exit.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/resolve-throws-iterator-return-is-not-callable.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/any/resolve-throws-iterator-return-null-or-undefined.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/any/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/constructor.js`: bang error: assert.sameValue failed: object !== function ()
+- FAIL `test/built-ins/Promise/exec-args.js`: bang error: プロパティアクセス不可: Method(PromiseResolveFn, Number(0.0))
+- FAIL `test/built-ins/Promise/executor-call-context-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/built-ins/Promise/executor-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/executor-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: ReferenceError: $262 is not defined
+- FAIL `test/built-ins/Promise/prototype/catch/invokes-then.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/S25.4.5.1_A1.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/catch/S25.4.5.1_A2.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-obj-coercible.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/invokes-then-with-non-function.js`: bang error: assert.sameValue failed: 0 !== 1 (Invokes `then` method exactly once)
+- FAIL `test/built-ins/Promise/prototype/finally/is-a-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/finally/is-a-method.js`: bang error: assert.sameValue failed: function !== function (Expected the `finally` method on a Promise to be `Promise.prototype.finally`)
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-proxy.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-thenable.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/then/ctor-custom.js`: bang error: assert.sameValue failed: 0 !== 1 (The constructor is invoked exactly once)
+- FAIL `test/built-ins/Promise/prototype/then/S25.4.5.3_A1.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/then/S25.4.5.3_A1.1_T2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/race/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/race/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/race/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/race/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/race/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/race/resolve-throws-iterator-return-null-or-undefined.js`: bang error: オブジェクトキーが不正: Symbol(2)
+- FAIL `test/built-ins/Promise/race/same-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/race/same-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/race/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/reject/capability-invocation.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/Promise/reject/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/reject-function-property-order.js`: bang error: assert failed: The `length` property comes before the `name` property on built-in functions
+- FAIL `test/built-ins/Promise/reject-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/resolve/arg-uniq-ctor.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Promise/resolve/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/resolve/resolve-from-promise-capability.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to resolve())
+- FAIL `test/built-ins/Promise/resolve/resolve-prms-cstm-then.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/Promise/resolve-function-property-order.js`: bang error: assert failed: The `length` property comes before the `name` property on built-in functions
+- FAIL `test/built-ins/Promise/resolve-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Promise/Symbol.species/symbol-species-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Promise/try/avoids-wrap-for-subclass.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Promise/try/avoids-wrap.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/try/ctx-ctor.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/try/promise.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/withResolvers/ctx-ctor.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/withResolvers/promise.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/withResolvers/resolvers.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
