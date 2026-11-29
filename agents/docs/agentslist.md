@@ -189,3 +189,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/49/41 [rinne](agents/list/rinne.md) 新規
 
 - [rinne](v1): Starail runtime dynamic import() / import.meta 実装担当。worktree `D:/Workspace/worktree/dynamic-import`、ブランチ `dynamic-import`。以降この名で記録する。
+## 2026/11/29/(utc+9)/17/55/00 [kasumi](agents/list/kasumi.md) 新規
+
+- [kasumi](agents/list/kasumi.md)(v1): Starail runtime ディスクリプタフラグ (writable/enumerable/configurable) 追跡担当。worktree `D:/Workspace/worktree/descriptor-flags`、ブランチ `descriptor-flags`。以降この名で記録する。

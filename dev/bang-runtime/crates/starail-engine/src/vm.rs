@@ -8,7 +8,7 @@ use std::rc::Rc;
 use num_bigint::BigInt;
 
 use crate::ast::BinOp;
-use crate::gc::{Builtin, FuncData, Heap, Value};
+use crate::gc::{Builtin, DataFlags, FuncData, Heap, PropertyKey, Value};
 use crate::parser;
 
 /// JSON.stringify の replacer / space をまとめた実行コンテキスト。
@@ -853,6 +853,7 @@ pub struct Vm<H: Host> {
     func_props: HashMap<u32, BTreeMap<String, Value>>,
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
     /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
+    /// (既存の Proxy invariant / delete 経路との互換用。flags と同期させる。)
     nonconfigurable_props: HashSet<(u32, String)>,
     /// データプロパティの writable=false を追跡 (obj heap idx, key)。
     /// Proxy の [[Get]] / [[Set]] 不変条件チェックに使う。
@@ -860,6 +861,9 @@ pub struct Vm<H: Host> {
     /// Symbol キーのデータプロパティ属性 (obj heap idx, symbol id)。
     nonconfigurable_syms: HashSet<(u32, u32)>,
     nonwritable_syms: HashSet<(u32, u32)>,
+    /// データプロパティのディスクリプタフラグ (obj heap idx, key)。
+    /// エントリが無いプロパティは DataFlags::DEFAULT (全部 true)。
+    data_flags: HashMap<(u32, PropertyKey), DataFlags>,
     /// 拡張不可になったオブジェクトの heap idx (Object.preventExtensions / freeze 相当)。
     nonextensible: HashSet<u32>,
     /// 組込みオブジェクト (Array.prototype / Object.prototype 等) の雛形。
@@ -939,6 +943,7 @@ impl<H: Host> Vm<H> {
             nonwritable_props: HashSet::new(),
             nonconfigurable_syms: HashSet::new(),
             nonwritable_syms: HashSet::new(),
+            data_flags: HashMap::new(),
             nonextensible: HashSet::new(),
             builtin_protos: HashMap::new(),
             completion: None,
@@ -1008,6 +1013,9 @@ impl<H: Host> Vm<H> {
             ("entries", Builtin::ObjectEntries),
             ("assign", Builtin::ObjectAssign),
             ("freeze", Builtin::ObjectFreeze),
+            ("seal", Builtin::ObjectSeal),
+            ("isFrozen", Builtin::ObjectIsFrozen),
+            ("isSealed", Builtin::ObjectIsSealed),
             ("getOwnPropertyNames", Builtin::ObjectGetOwnPropertyNames),
             ("getOwnPropertySymbols", Builtin::ObjectGetOwnPropertySymbols),
             ("defineProperty", Builtin::ObjectDefineProperty),
@@ -3895,7 +3903,98 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         }
     }
 
-    /// 不変条件チェック用の属性判定 (文字キー / Symbol キー、データ / アクセッサ両対応)。
+    /// プロパティキーを内部表現へ (シンボルは id、それ以外は文字列)。
+    fn property_key(&self, key: &Value) -> Option<PropertyKey> {
+        match key {
+            Value::Symbol(s) => Some(PropertyKey::Symbol(*s)),
+            _ => Some(PropertyKey::String(self.to_js_string(key).ok()?)),
+        }
+    }
+
+    /// 明示的に記録されたフラグ。未記録なら None (= DataFlags::DEFAULT)。
+    fn stored_flags(&self, obj: &Value, key: &Value) -> Option<DataFlags> {
+        let i = self.obj_idx(obj)?;
+        let pk = self.property_key(key)?;
+        self.data_flags.get(&(i, pk)).copied()
+    }
+
+    /// 既定値込みのデータプロパティフラグ。
+    fn prop_flags(&self, obj: &Value, key: &Value) -> DataFlags {
+        self.stored_flags(obj, key).unwrap_or(DataFlags::DEFAULT)
+    }
+
+    /// フラグを記録し、既存の nonconfigurable_props / proxy invariant と同期する。
+    fn set_prop_flags(&mut self, obj: &Value, key: &Value, flags: DataFlags) {
+        let (Some(i), Some(pk)) = (self.obj_idx(obj), self.property_key(key)) else {
+            return;
+        };
+        self.data_flags.insert((i, pk.clone()), flags);
+        if let PropertyKey::String(k) = pk {
+            if flags.configurable {
+                self.nonconfigurable_props.remove(&(i, k));
+            } else {
+                self.nonconfigurable_props.insert((i, k));
+            }
+        }
+    }
+
+    /// プロパティ削除時にフラグも消す (再利用時に古い flags が残らないように)。
+    fn clear_prop_flags(&mut self, obj: &Value, key: &Value) {
+        if let (Some(i), Some(pk)) = (self.obj_idx(obj), self.property_key(key)) {
+            self.data_flags.remove(&(i, pk.clone()));
+            if let PropertyKey::String(k) = pk {
+                self.nonconfigurable_props.remove(&(i, k));
+            }
+        }
+    }
+
+    /// データプロパティの現在値 (無ければ None)。部分ディスクリプタで値を保つために使う。
+
+    /// [[Enumerable]] の判定。Object.keys 相当の列挙で使う。
+    /// Proxy の ownKeys trap だけが返すキーは descriptor が取れないため、
+    /// 従来通り列挙対象として残す (非 configurable ではないので安全)。
+    fn prop_is_enumerable(&mut self, obj: &Value, key: &Value) -> bool {
+        match self.get_own_property_descriptor(obj, key) {
+            Ok(d) => match self.heap.get_obj(&d) {
+                Some(m) => m
+                    .get("enumerable")
+                    .map(|v| matches!(v, Value::Bool(true)))
+                    .unwrap_or(false),
+                None => true,
+            },
+            Err(_) => false,
+        }
+    }
+
+    /// 既存アクセサのフラグ (無ければ None)。
+    fn stored_accessor_flags(&self, obj: &Value, key: &Value) -> Option<(bool, bool)> {
+        match key {
+            Value::Symbol(s) => match obj {
+                Value::Obj(i) => self
+                    .heap
+                    .get_symbol_accessors(*i)
+                    .and_then(|m| m.get(s))
+                    .map(|a| (a.enumerable, a.configurable)),
+                _ => None,
+            },
+            _ => {
+                let k = self.to_js_string(key).ok()?;
+                match obj {
+                    Value::Obj(_) => self
+                        .heap
+                        .get_accessors(obj)
+                        .and_then(|m| m.get(&k))
+                        .map(|a| (a.enumerable, a.configurable)),
+                    Value::Func(i) => self
+                        .func_accessors
+                        .get(i)
+                        .and_then(|m| m.get(&k))
+                        .map(|a| (a.enumerable, a.configurable)),
+                    _ => None,
+                }
+            }
+        }
+    }
     fn raw_has_nonconfigurable(&self, target: &Value, key: &Value) -> bool {
         let i = match self.obj_idx(target) {
             Some(i) => i,
@@ -4129,16 +4228,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                     return Ok(self.heap.alloc_obj(m));
                 }
                 if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|f| f.get(sym)) {
+                    let flags = self.prop_flags(target, key);
                     m.insert("value".to_string(), v.clone());
-                    m.insert(
-                        "writable".to_string(),
-                        Value::Bool(!self.nonwritable_syms.contains(&(*i, *sym))),
-                    );
-                    m.insert("enumerable".to_string(), Value::Bool(true));
-                    m.insert(
-                        "configurable".to_string(),
-                        Value::Bool(!self.nonconfigurable_syms.contains(&(*i, *sym))),
-                    );
+                    m.insert("writable".to_string(), Value::Bool(flags.writable));
+                    m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+                    m.insert("configurable".to_string(), Value::Bool(flags.configurable));
                     return Ok(self.heap.alloc_obj(m));
                 }
             }
@@ -4164,15 +4258,11 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         };
         match val {
             Some(v) => {
+                let flags = self.prop_flags(target, key);
                 m.insert("value".to_string(), v);
-                let idx = self.obj_idx(target);
-                m.insert(
-                    "writable".to_string(),
-                    Value::Bool(idx.map(|i| !self.nonwritable_props.contains(&(i, k.clone()))).unwrap_or(true)),
-                );
-                m.insert("enumerable".to_string(), Value::Bool(true));
-                let cfg = idx.map(|i| !self.nonconfigurable_props.contains(&(i, k.clone()))).unwrap_or(true);
-                m.insert("configurable".to_string(), Value::Bool(cfg));
+                m.insert("writable".to_string(), Value::Bool(flags.writable));
+                m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+                m.insert("configurable".to_string(), Value::Bool(flags.configurable));
                 Ok(self.heap.alloc_obj(m))
             }
             None => Ok(Value::Undefined),
@@ -4278,59 +4368,143 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
         self.get_own_property_descriptor_raw(obj, key)
     }
 
-    /// 素の [[DefineOwnProperty]] (Reflect.defineProperty / Proxy 委譲用)。
+    /// 素の [[DefineOwnProperty]] (Reflect.defineProperty / Object.defineProperty / Proxy 委譲用)。
+    /// 部分ディスクリプタに対応し、データプロパティの flags を記録する。
     fn define_property_raw(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
-        let value = self
-            .heap
-            .get_obj(desc)
-            .and_then(|m| m.get("value").cloned())
-            .unwrap_or(Value::Undefined);
-        self.set_member(obj.clone(), key.clone(), value)?;
-        let cfg_flag = self
-            .heap
-            .get_obj(desc)
-            .and_then(|m| m.get("configurable"))
-            .and_then(|v| match v {
-                Value::Bool(b) => Some(*b),
-                _ => None,
-            });
-        let writable_flag = self
-            .heap
-            .get_obj(desc)
-            .and_then(|m| m.get("writable"))
-            .and_then(|v| match v {
-                Value::Bool(b) => Some(*b),
-                _ => None,
-            });
-        if let Some(i) = self.obj_idx(obj) {
+        let dm = self.heap.get_obj(desc).cloned().unwrap_or_default();
+
+        // get / set のいずれかが存在すればアクセサディスクリプタとして扱う。
+        if dm.contains_key("get") || dm.contains_key("set") {
+            let get_fn = dm.get("get").cloned().filter(|v| !matches!(v, Value::Undefined));
+            let set_fn = dm.get("set").cloned().filter(|v| !matches!(v, Value::Undefined));
+            let old = self.stored_accessor_flags(obj, key).unwrap_or((false, false));
+            let enumerable = match dm.get("enumerable") {
+                Some(Value::Bool(b)) => *b,
+                _ => old.0,
+            };
+            let configurable = match dm.get("configurable") {
+                Some(Value::Bool(b)) => *b,
+                _ => old.1,
+            };
+            let acc = crate::gc::Accessor {
+                get: get_fn,
+                set: set_fn,
+                enumerable,
+                configurable,
+            };
             match key {
-                Value::Symbol(s) => {
-                    if cfg_flag == Some(true) {
-                        self.nonconfigurable_syms.remove(&(i, *s));
-                    } else if cfg_flag == Some(false) {
-                        self.nonconfigurable_syms.insert((i, *s));
+                Value::Symbol(sym) => {
+                    let i = match obj {
+                        Value::Obj(i) => *i,
+                        _ => return Ok(false),
+                    };
+                    if let Some(cell) = self.heap.cell_mut_symbol_fields(i) {
+                        cell.remove(sym);
                     }
-                    if writable_flag == Some(true) {
-                        self.nonwritable_syms.remove(&(i, *s));
-                    } else if writable_flag == Some(false) {
-                        self.nonwritable_syms.insert((i, *s));
+                    if let Some(cell) = self.heap.cell_mut_symbol_accessors(i) {
+                        cell.insert(*sym, acc);
                     }
                 }
                 _ => {
                     let k = self.to_js_string(key)?;
-                    if cfg_flag == Some(true) {
-                        self.nonconfigurable_props.remove(&(i, k.clone()));
-                    } else if cfg_flag == Some(false) {
-                        self.nonconfigurable_props.insert((i, k.clone()));
-                    }
-                    if writable_flag == Some(true) {
-                        self.nonwritable_props.remove(&(i, k.clone()));
-                    } else if writable_flag == Some(false) {
-                        self.nonwritable_props.insert((i, k));
+                    match obj {
+                        Value::Obj(i) => {
+                            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                                cell.remove(&k);
+                            }
+                            if let Some(cell) = self.heap.cell_mut_accessors(*i) {
+                                cell.insert(k, acc);
+                            }
+                        }
+                        Value::Func(i) => {
+                            self.func_props.entry(*i).or_default().remove(&k);
+                            self.func_accessors.entry(*i).or_default().insert(k, acc);
+                        }
+                        _ => return Ok(false),
                     }
                 }
             }
+            self.clear_prop_flags(obj, key);
+            return Ok(true);
         }
+
+        // 拡張不可オブジェクトには新しいプロパティを定義できない。
+        let existed = self.raw_data_value(obj, key).is_some()
+            || self.stored_accessor_flags(obj, key).is_some();
+        if !existed && !self.raw_is_extensible(obj) {
+            return Ok(false);
+        }
+
+        // データディスクリプタ: 指定の無い field は既存値を引き継ぐ。
+        let old = self.prop_flags(obj, key);
+        let flags = DataFlags {
+            writable: match dm.get("writable") {
+                Some(Value::Bool(b)) => *b,
+                _ => old.writable,
+            },
+            enumerable: match dm.get("enumerable") {
+                Some(Value::Bool(b)) => *b,
+                _ => old.enumerable,
+            },
+            configurable: match dm.get("configurable") {
+                Some(Value::Bool(b)) => *b,
+                _ => old.configurable,
+            },
+        };
+        let value = match dm.get("value") {
+            Some(v) => v.clone(),
+            None => self.raw_data_value(obj, key).unwrap_or(Value::Undefined),
+        };
+
+        match key {
+            Value::Symbol(sym) => {
+                let i = match obj {
+                    Value::Obj(i) => *i,
+                    _ => return Ok(false),
+                };
+                if let Some(cell) = self.heap.cell_mut_symbol_accessors(i) {
+                    cell.remove(sym);
+                }
+                if let Some(cell) = self.heap.cell_mut_symbol_fields(i) {
+                    let is_new = !cell.contains_key(sym);
+                    cell.insert(*sym, value);
+                    if is_new {
+                        if let Some(order) = self.heap.cell_mut_order(i) {
+                            if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if x == sym)) {
+                                order.push(crate::gc::ObjKey::Sym(*sym));
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {
+                let k = self.to_js_string(key)?;
+                match obj {
+                    Value::Obj(i) => {
+                        if let Some(cell) = self.heap.cell_mut_accessors(*i) {
+                            cell.remove(&k);
+                        }
+                        if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                            let is_new = !cell.contains_key(&k);
+                            cell.insert(k.clone(), value);
+                            if is_new {
+                                if let Some(order) = self.heap.cell_mut_order(*i) {
+                                    if !order.iter().any(|x| matches!(x, crate::gc::ObjKey::Str(x) if x == &k)) {
+                                        order.push(crate::gc::ObjKey::Str(k.clone()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Value::Func(i) => {
+                        self.func_accessors.entry(*i).or_default().remove(&k);
+                        self.func_props.entry(*i).or_default().insert(k, value);
+                    }
+                    _ => return Ok(false),
+                }
+            }
+        }
+        self.set_prop_flags(obj, key, flags);
         Ok(true)
     }
 
@@ -4409,6 +4583,63 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             return Ok(ok);
         }
         self.define_property_raw(obj, key, desc)
+    }
+
+    /// Object.freeze / Object.seal の共通処理。
+    /// 拡張不可にしたうえで全 own property を非 configurable にし、
+    /// freeze ではデータプロパティを非 writable にする。
+    fn set_integrity_level(&mut self, obj: &Value, freeze: bool) -> Result<bool, String> {
+        if !Self::is_object_value(obj) {
+            return Ok(false);
+        }
+        self.prevent_extensions(obj)?;
+        let keys = self.own_keys(obj)?;
+        for key in keys {
+            let desc = self.get_own_property_descriptor(obj, &key)?;
+            if matches!(desc, Value::Undefined) {
+                continue;
+            }
+            let mut fields = self.heap.get_obj(&desc).cloned().unwrap_or_default();
+            let is_accessor = fields.contains_key("get") || fields.contains_key("set");
+            fields.insert("configurable".to_string(), Value::Bool(false));
+            if freeze && !is_accessor {
+                fields.insert("writable".to_string(), Value::Bool(false));
+            }
+            let updated = self.heap.alloc_obj(fields);
+            if !self.define_property(obj, &key, &updated)? && self.exception.is_none() {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Object.isFrozen / Object.isSealed の判定。
+    fn integrity_level_matches(&mut self, obj: &Value, frozen: bool) -> Result<bool, String> {
+        if !Self::is_object_value(obj) {
+            return Ok(true);
+        }
+        if self.is_extensible(obj)? {
+            return Ok(false);
+        }
+        for key in self.own_keys(obj)? {
+            let desc = self.get_own_property_descriptor(obj, &key)?;
+            if matches!(desc, Value::Undefined) {
+                continue;
+            }
+            let Some(fields) = self.heap.get_obj(&desc) else {
+                return Ok(false);
+            };
+            if matches!(fields.get("configurable"), Some(Value::Bool(true))) {
+                return Ok(false);
+            }
+            if frozen {
+                let is_accessor = fields.contains_key("get") || fields.contains_key("set");
+                if !is_accessor && matches!(fields.get("writable"), Some(Value::Bool(true))) {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
     }
 
     /// [[OwnPropertyKeys]] 相当。Proxy は ownKeys trap を使う。
@@ -4493,10 +4724,16 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
             }
         }
         let order = self.heap.cell_order(idx).cloned().unwrap_or_default();
-        let mut keys: Vec<Value> = Self::ordered_string_keys(&raw, &order)
-            .into_iter()
-            .map(Value::StrHost)
-            .collect();
+        let mut names = Self::ordered_string_keys(&raw, &order);
+        // アクセサも own property として列挙する (enumerable 判定は呼び出し側で行う)。
+        if let Some(accs) = self.heap.get_accessors(obj) {
+            for k in accs.keys() {
+                if !names.contains(k) {
+                    names.push(k.clone());
+                }
+            }
+        }
+        let mut keys: Vec<Value> = names.into_iter().map(Value::StrHost).collect();
         if let Some(sf) = self.heap.get_symbol_fields(idx) {
             for k in sf.keys() {
                 keys.push(Value::Symbol(*k));
@@ -5263,7 +5500,26 @@ let name = match key {
                         let _ = self.sync_call_value(set_fn, obj.clone(), vec![value.clone()]);
                     }
                 } else {
-                    // own field
+                    // own field: writable=false は代入を拒否 (strict では TypeError)。
+                    let exists = self
+                        .heap
+                        .get_symbol_fields(*i)
+                        .map(|m| m.contains_key(sym_id))
+                        .unwrap_or(false);
+                    if exists && !self.prop_flags(&obj, &key).writable {
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("TypeError", "Cannot assign to read only property")?;
+                        }
+                        return Ok(());
+                    }
+                    if !exists && !self.raw_is_extensible(&obj) {
+                        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                        if strict {
+                            self.throw_error("TypeError", "Cannot add property; object is not extensible")?;
+                        }
+                        return Ok(());
+                    }
                     if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                         let is_new = !cell.contains_key(sym_id);
                         cell.insert(*sym_id, value.clone());
@@ -5331,6 +5587,32 @@ let name = match &key {
                         }
                     }
                 }
+                // 既存のデータプロパティが writable=false なら上書きしない。
+                let exists = self
+                    .heap
+                    .get_obj(&Value::Obj(i))
+                    .map(|m| m.contains_key(&name))
+                    .unwrap_or(false);
+                if exists && !self.prop_flags(&obj, &key).writable {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot assign to read only property '{name}'"),
+                        )?;
+                    }
+                    return Ok(());
+                }
+                if !exists && !self.raw_is_extensible(&obj) {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot add property '{name}'; object is not extensible"),
+                        )?;
+                    }
+                    return Ok(());
+                }
                 let Some(cell) = self.heap.cell_mut_obj(i) else {
                     return Err("オブジェクトでない値への代入".into());
                 };
@@ -5387,6 +5669,27 @@ let name = match &key {
                         }
                         return Ok(());
                     }
+                }
+                let exists = self.func_props.get(&i).map(|m| m.contains_key(&name)).unwrap_or(false);
+                if exists && !self.prop_flags(&obj, &key).writable {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot assign to read only property '{name}'"),
+                        )?;
+                    }
+                    return Ok(());
+                }
+                if !exists && !self.raw_is_extensible(&obj) {
+                    let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                    if strict {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot add property '{name}'; object is not extensible"),
+                        )?;
+                    }
+                    return Ok(());
                 }
                 let props = self.func_props.entry(i).or_default();
                 props.insert(name, value);
@@ -8672,13 +8975,16 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                 Value::Bool(matches!(args.first(), Some(Value::Arr(_))))
             }
             Builtin::ObjectKeys | Builtin::ObjectGetOwnPropertyNames => {
-                // 列挙可能の区別はしていない (keys == getOwnPropertyNames)。
+                // keys は [[Enumerable]] だけ、getOwnPropertyNames は全ての文字列 own key。
                 // Proxy は ownKeys trap 経由でキーを集める。
-                let target = args.first().ok_or("Object.keys の引数不足")?;
+                let target = args.first().cloned().ok_or("Object.keys の引数不足")?;
                 let items: Vec<Value> = self
-                    .own_keys(target)?
+                    .own_keys(&target)?
                     .into_iter()
                     .filter(|k| matches!(k, Value::Str(_) | Value::StrHost(_)))
+                    .filter(|k| {
+                        b == Builtin::ObjectGetOwnPropertyNames || self.prop_is_enumerable(&target, k)
+                    })
                     .collect();
                 self.heap.alloc_arr(items)
             }
@@ -8688,11 +8994,18 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
                     Value::Obj(i) => *i,
                     _ => return Err("getOwnPropertySymbols はオブジェクトが必要".into()),
                 };
-                let syms: Vec<Value> = self
+                let mut syms: Vec<Value> = self
                     .heap
                     .get_symbol_fields(idx)
                     .map(|m| m.keys().map(|k| Value::Symbol(*k)).collect())
                     .unwrap_or_default();
+                if let Some(accs) = self.heap.get_symbol_accessors(idx) {
+                    for k in accs.keys() {
+                        if !syms.iter().any(|x| matches!(x, Value::Symbol(s) if s == k)) {
+                            syms.push(Value::Symbol(*k));
+                        }
+                    }
+                }
                 self.heap.alloc_arr(syms)
             }
             Builtin::ReflectOwnKeys => {
@@ -8715,7 +9028,7 @@ fn enum_keys(&self, obj: &Value) -> Result<Vec<String>, String> {
             Builtin::ReflectDeleteProperty => {
                 let target = args.first().cloned().ok_or("Reflect.deleteProperty requires target")?;
                 let key = args.get(1).cloned().ok_or("Reflect.deleteProperty requires key")?;
-                if self.delete_member(&target, &key, false).is_ok() { Value::Bool(true) } else { Value::Bool(false) }
+                Value::Bool(matches!(self.delete_member(&target, &key, false), Ok(true)))
             }
             Builtin::ReflectHas => {
                 let target = args.first().cloned().ok_or("Reflect.has requires target")?;
@@ -8774,155 +9087,40 @@ Builtin::ObjectValues => {
                 target
             }
             Builtin::ObjectFreeze => {
-                // 凍結状態は追跡しない (値を返すだけ)。
-                args.first().cloned().unwrap_or(Value::Undefined)
-            }
-            Builtin::ObjectDefineProperty => {
-                // データディスクリプタ ({value, writable, ...}) のみ対応。
-                // getter/setter (get/set に関数を入れる形) は未対応。
-                let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
-                let key = args.get(1).ok_or("defineProperty のキー不足")?;
-                let desc = args.get(2).ok_or("defineProperty のディスクリプタ不足")?;
-                if let Value::Proxy(_) = target {
-                    let ok = self.define_property(&target, key, desc)?;
-                    if !ok && self.exception.is_none() {
-                        self.throw_error("TypeError", "Proxy defineProperty trap returned false")?;
-                    }
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                if !Self::is_object_value(&target) {
                     return Ok(Some(target));
                 }
-                // Symbol key handling
-                if let Value::Symbol(sym_id) = key {
-                    let obj_idx = match &target {
-                        Value::Obj(i) => *i,
-                        _ => return Err("対象がオブジェクトでない".into()),
-                    };
-                    let has_get = matches!(
-                        self.heap.get_obj(desc).and_then(|m| m.get("get")),
-                        Some(Value::Func(_)) | Some(Value::Builtin(_))
-                    );
-                    let has_set = matches!(
-                        self.heap.get_obj(desc).and_then(|m| m.get("set")),
-                        Some(Value::Func(_)) | Some(Value::Builtin(_))
-                    );
-                    if has_get || has_set {
-                        let get_fn = self.heap.get_obj(desc).and_then(|m| m.get("get").cloned()).filter(|v| !matches!(v, Value::Undefined));
-                        let set_fn = self.heap.get_obj(desc).and_then(|m| m.get("set").cloned()).filter(|v| !matches!(v, Value::Undefined));
-                        let _ef = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned());
-                        let _cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
-                        if let Some(cell) = self.heap.cell_mut_symbol_accessors(obj_idx) {
-                            let entry = cell.entry(*sym_id).or_insert(crate::gc::Accessor {
-                                get: None,
-                                set: None,
-                                enumerable: false,
-                                configurable: false,
-                            });
-                            entry.get = get_fn;
-                            entry.set = set_fn;
-                            entry.enumerable = _ef.map(|v| v == Value::Bool(true)).unwrap_or(false);
-                            entry.configurable = _cf.map(|v| v == Value::Bool(true)).unwrap_or(false);
-                        }
-                        return Ok(Some(target.clone()));
-                    }
-                    // Data descriptor
-                    let val = self.heap.get_obj(desc).and_then(|m| m.get("value").cloned()).unwrap_or(Value::Undefined);
-                    let writable = self.heap.get_obj(desc).and_then(|m| m.get("writable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
-                    let _enumerable = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
-                    let configurable = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned()).map(|v| v == Value::Bool(true)).unwrap_or(false);
-                    if let Some(cell) = self.heap.cell_mut_symbol_fields(obj_idx) {
-                        cell.insert(*sym_id, val);
-                    }
-                    if configurable {
-                        self.nonconfigurable_syms.remove(&(obj_idx, *sym_id));
-                    } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("configurable")), Some(Value::Bool(false))) {
-                        self.nonconfigurable_syms.insert((obj_idx, *sym_id));
-                    }
-                    if writable {
-                        self.nonwritable_syms.remove(&(obj_idx, *sym_id));
-                    } else if matches!(self.heap.get_obj(desc).and_then(|m| m.get("writable")), Some(Value::Bool(false))) {
-                        self.nonwritable_syms.insert((obj_idx, *sym_id));
-                    }
-                    return Ok(Some(target.clone()));
+                self.set_integrity_level(&target, true)?;
+                target
+            }
+            Builtin::ObjectSeal => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                if !Self::is_object_value(&target) {
+                    return Ok(Some(target));
                 }
-                let key_str = self.to_js_string(key)?;
-                if matches!(desc, Value::Obj(_)) {
-                    let has_get = matches!(
-                        self.heap.get_obj(desc).and_then(|m| m.get("get")),
-                        Some(Value::Func(_)) | Some(Value::Builtin(_))
-                    );
-                    let has_set = matches!(
-                        self.heap.get_obj(desc).and_then(|m| m.get("set")),
-                        Some(Value::Func(_)) | Some(Value::Builtin(_))
-                    );
-                    if has_get || has_set {
-                        let get_fn = self
-                            .heap
-                            .get_obj(desc)
-                            .and_then(|m| m.get("get").cloned())
-                            .filter(|v| !matches!(v, Value::Undefined));
-                        let set_fn = self
-                            .heap
-                            .get_obj(desc)
-                            .and_then(|m| m.get("set").cloned())
-                            .filter(|v| !matches!(v, Value::Undefined));
-                        let _ef = self.heap.get_obj(desc).and_then(|m| m.get("enumerable").cloned());
-                        let _cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
-                        let obj_idx = match &target {
-                            Value::Obj(i) => *i,
-                            _ => return Err("対象がオブジェクトでない".into()),
-                        };
-                        if let Some(cell) = self.heap.cell_mut_obj(obj_idx) {
-                            cell.remove(&key_str);
-                        }
-                        let accs = self
-                            .heap
-                            .cell_mut_accessors(obj_idx)
-                            .ok_or("対象がオブジェクトでない")?;
-                        let entry = accs.entry(key_str.clone()).or_insert(crate::gc::Accessor {
-                            get: None,
-                            set: None,
-                            enumerable: false,
-                            configurable: false,
-                        });
-                        entry.get = get_fn;
-                        entry.set = set_fn;
-                        if let Some(Value::Bool(b)) = _ef {
-                            entry.enumerable = b;
-                        }
-                        if let Some(Value::Bool(b)) = _cf {
-                            entry.configurable = b;
-                        }
-                        return Ok(Some(target));
-                    }
+                self.set_integrity_level(&target, false)?;
+                target
+            }
+            Builtin::ObjectIsFrozen => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                Value::Bool(self.integrity_level_matches(&target, true)?)
+            }
+            Builtin::ObjectIsSealed => {
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                Value::Bool(self.integrity_level_matches(&target, false)?)
+            }
+            Builtin::ObjectDefineProperty => {
+                // Object.defineProperty と Reflect.defineProperty は同じ [[DefineOwnProperty]] を使う。
+                let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
+                let key = args.get(1).cloned().ok_or("defineProperty のキー不足")?;
+                let desc = args.get(2).cloned().ok_or("defineProperty のディスクリプタ不足")?;
+                if !Self::is_object_value(&target) {
+                    return Err("対象がオブジェクトでない".into());
                 }
-                let value = self
-                    .heap
-                    .get_obj(desc)
-                    .and_then(|m| m.get("value").cloned())
-                    .unwrap_or(Value::Undefined);
-                let obj_idx = match &target {
-                    Value::Obj(i) => *i,
-                    _ => return Err("対象がオブジェクトでない".into()),
-                };
-                self.set_member(target.clone(), Value::StrHost(key_str.clone()), value)?;
-                let cf = self.heap.get_obj(desc).and_then(|m| m.get("configurable").cloned());
-                match cf {
-                    Some(Value::Bool(true)) => {
-                        self.nonconfigurable_props.remove(&(obj_idx, key_str.clone()));
-                    }
-                    Some(Value::Bool(false)) => {
-                        self.nonconfigurable_props.insert((obj_idx, key_str.clone()));
-                    }
-                    _ => {}
-                }
-                let wf = self.heap.get_obj(desc).and_then(|m| m.get("writable").cloned());
-                match wf {
-                    Some(Value::Bool(true)) => {
-                        self.nonwritable_props.remove(&(obj_idx, key_str.clone()));
-                    }
-                    Some(Value::Bool(false)) => {
-                        self.nonwritable_props.insert((obj_idx, key_str.clone()));
-                    }
-                    _ => {}
+                let ok = self.define_property(&target, &key, &desc)?;
+                if !ok && self.exception.is_none() {
+                    self.throw_error("TypeError", "Object.defineProperty failed")?;
                 }
                 target
             }
@@ -8960,11 +9158,12 @@ Builtin::ObjectValues => {
                     // Check symbol fields
                     if let Value::Obj(i) = target {
                         if let Some(v) = self.heap.get_symbol_fields(*i).and_then(|m| m.get(sym_id).cloned()) {
+                            let flags = self.prop_flags(target, key);
                             let mut m = std::collections::BTreeMap::new();
                             m.insert("value".to_string(), v);
-                            m.insert("writable".to_string(), Value::Bool(true));
-                            m.insert("enumerable".to_string(), Value::Bool(true));
-                            m.insert("configurable".to_string(), Value::Bool(true));
+                            m.insert("writable".to_string(), Value::Bool(flags.writable));
+                            m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+                            m.insert("configurable".to_string(), Value::Bool(flags.configurable));
                             return Ok(Some(self.heap.alloc_obj(m)));
                         }
                     }
@@ -9012,7 +9211,10 @@ Builtin::ObjectValues => {
                             }
                             _ => false,
                         };
-                        let writable = !is_re_proto_prop;
+                        let writable = self
+                            .stored_flags(target, key)
+                            .map(|f| f.writable)
+                            .unwrap_or(!is_re_proto_prop);
                         m.insert("writable".to_string(), Value::Bool(writable));
                         // RegExp lastIndex is non-enumerable
                         let is_re_lastindex = match target {
@@ -9035,13 +9237,20 @@ Builtin::ObjectValues => {
                             }
                             _ => false,
                         };
-                        let enumerable = !(is_re_lastindex || is_re_proto_method || is_re_proto_itself || is_re_ctor_proto_prop || (is_re_proto_itself && key_str == "constructor"));
                         // constructor on RegExp.prototype: enumerable=false
                         let is_ctor_on_proto = is_re_proto_itself && key_str == "constructor";
-                        let final_enumerable = !(is_re_lastindex || is_re_proto_method || is_re_proto_itself || is_re_ctor_proto_prop || is_ctor_on_proto);
+                        let default_enumerable = !(is_re_lastindex || is_re_proto_method || is_re_proto_itself || is_re_ctor_proto_prop || is_ctor_on_proto);
+                        let final_enumerable = self
+                            .stored_flags(target, key)
+                            .map(|f| f.enumerable)
+                            .unwrap_or(default_enumerable);
                         m.insert("enumerable".to_string(), Value::Bool(final_enumerable));
                         let ti = match target { Value::Obj(i) => *i, _ => 0 };
-                        let cfg = if is_re_lastindex || is_re_ctor_proto_prop { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
+                        let default_cfg = if is_re_lastindex || is_re_ctor_proto_prop { false } else { !self.nonconfigurable_props.contains(&(ti, key_str.clone())) };
+                        let cfg = self
+                            .stored_flags(target, key)
+                            .map(|f| f.configurable)
+                            .unwrap_or(default_cfg);
                         m.insert("configurable".to_string(), Value::Bool(cfg));
                         self.heap.alloc_obj(m)
                     }
@@ -12189,16 +12398,10 @@ Ok(self.heap.alloc_obj(res_fields))
         // Symbol key handling
         if let Value::Symbol(sym_id) = key {
             if let Value::Obj(i) = obj {
-                let nonconfigurable = self.nonconfigurable_syms.contains(&(*i, *sym_id))
-                    || self
-                        .heap
-                        .get_symbol_accessors(*i)
-                        .and_then(|m| m.get(sym_id))
-                        .map(|a| !a.configurable)
-                        .unwrap_or(false);
-                if nonconfigurable {
+                let exists = self.heap.get_symbol_fields(*i).map(|m| m.contains_key(sym_id)).unwrap_or(false);
+                if exists && !self.prop_flags(obj, key).configurable {
                     if strict {
-                        return Err("TypeError: Cannot delete property".into());
+                        self.throw_error("TypeError", "Cannot delete property")?;
                     }
                     return Ok(false);
                 }
@@ -12211,8 +12414,7 @@ Ok(self.heap.alloc_obj(res_fields))
                 if let Some(order) = self.heap.cell_mut_order(*i) {
                     order.retain(|k| !matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id));
                 }
-                self.nonconfigurable_syms.remove(&(*i, *sym_id));
-                self.nonwritable_syms.remove(&(*i, *sym_id));
+                self.clear_prop_flags(obj, key);
             }
             return Ok(true);
         }
@@ -12262,8 +12464,7 @@ Ok(self.heap.alloc_obj(res_fields))
                     if let Some(order) = self.heap.cell_mut_order(*i) {
                         order.retain(|k| !matches!(k, crate::gc::ObjKey::Str(x) if *x == name));
                     }
-                    self.nonconfigurable_props.remove(&(*i, name.clone()));
-                    self.nonwritable_props.remove(&(*i, name.clone()));
+                    self.clear_prop_flags(obj, key);
                     return Ok(true);
                 }
                 Ok(true)

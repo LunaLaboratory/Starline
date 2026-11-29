@@ -762,3 +762,9 @@
 | 2026/11/29/(utc+9)/18/05/42 | rinne | edit vm.rs: cache import.meta in module env at eval start; add 2 focused tests | ok |
 | 2026/11/29/(utc+9)/18/05/42 | rinne | cargo test --test dynamic_import = 13 passed; cargo test = 421 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/05/42 | rinne | update agents/docs/dynamic-import-limits.md (exact limits) + logs | ok |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | git worktree add -b descriptor-flags D:/Workspace/worktree/descriptor-flags fix/function-hoisting | ok (18ce317d) |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | tools memory kasumi write (dedicated memory created) | ok |
+| 2026/11/29/(utc+9)/17/55/00 | kasumi | baseline cargo test in descriptor-flags worktree | ok (299 unit + 109 integration green) |
+| 2026/11/29/(utc+9)/18/07/00 | kasumi | implement DataFlags + flag-aware defineProperty/getOwnPropertyDescriptor/keys/freeze/seal in gc.rs + vm.rs | ok |
+| 2026/11/29/(utc+9)/18/07/00 | kasumi | add tests/descriptor_flags.rs (11 focused tests) and run cargo test with CARGO_TARGET_DIR on C: | ok (419 total green) |
+| 2026/11/29/(utc+9)/18/07/00 | kasumi | write agents/docs/descriptor-flags.md (implementation + exact limits) | ok |
