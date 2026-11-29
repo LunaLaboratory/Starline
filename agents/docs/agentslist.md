@@ -293,3 +293,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/49 [tsukikaze](agents/list/tsukikaze.md)(v1) 新規
 
 - [tsukikaze](agents/list/tsukikaze.md)(v1): Starail Test262 再評価担当 (subagent)。worktree `E:/starail/worktrees/test262-reeval-20261130`、branch `test262-reeval-20261130`、起点 `fix/function-hoisting` @ `392f7f30`。`/mnt/d/test262` に対して 11 カテゴリを再実行し、旧レポート比較・失敗分類を行う。ランタイム意味論変更なし、レポートとランナー修正のみ commit。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md) 新規登録
+
+- [sayo](agents/list/sayo.md)(v1): Starail runtime Promise/async/Error conformance 改善 (subagent)。worktree promise-error-conformance、branch promise-error-conformance、起点 392f7f30。以降この名で記録する。

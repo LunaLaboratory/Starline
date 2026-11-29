@@ -1159,3 +1159,9 @@
 - [2026/11/30/(utc+9)/01/00/58] `git add` 自領域のみ (reports/reeval-20261130, scripts 2件, docs 4件, identity/memory) + commit -> OK
 
 - [2026/11/30/(utc+9)/01/05/00] `agents/temp/tsukikaze_encoding_check.py` -> 22-file UTF-8 check: 型2件のレポートに U+FFFD (engine の lone surrogate 出力) を検出 -> `<U+FFFD>` にサニタイズ + `test262-common.sh` に sanitize を追加 (sed 動作確認済み) 后再検査 -> OK: 残る U+FFFD は `agents-log.md` の 2026/10/10 akatsuki 旧行5件のみ (追記専用規定により過去行は未修正、tsukikaze 追記行は clean)
+## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md)(v1)
+
+- [2026/11/30/(utc+9)/01/25/49] git worktree add -b promise-error-conformance E:/starail/worktrees/promise-error-conformance 392f7f30 -> OK (HEAD=392f7f30, post-checkout hook fork warnings benign)
+- [2026/11/30/(utc+9)/01/30/00] cargo test baseline -> OK (381 unit + all integration green)
+- [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 --test promise_error_conformance -> OK (10/10 after fixes)
+- [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 (full, CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0) -> EXIT=0, 381 unit + all integration suites green

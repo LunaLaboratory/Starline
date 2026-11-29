@@ -11316,3 +11316,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 失敗分類: harness 138 / UTF-16 10 / Intl 53 / Atomics 62 / Proxy 50 / Modules 107 / TypedArray 100 / other 2886。other の主因は `undefined is not a function` 1168 件。
 - ランタイム意味論 (`src/`) は未変更。ランナー修正は低メモリビルド既定値と README の env 名修正のみ。
 - 成果物: `dev/bang-runtime/reports/reeval-20261130/` (11カテゴリレポート + run-all.log + summary + classification)、branch `test262-reeval-20261130`。
+## 2026/11/30/(utc+9)/02/09/51 [sayo](agents/list/sayo.md)
+
+- Promise/async/Error conformance 着手・実装完了。worktree promise-error-conformance / branch promise-error-conformance / 起点 392f7f30。
+- 実装: rejection hooks / AggregateError descriptors / finally thenable / thenable cycle / async iterator / GC roots / sync_call robust。
+- 検証: cargo test 381 unit + 全 integration green (新規 10 tests)。

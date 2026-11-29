@@ -530,3 +530,13 @@ not-09: add Notion formula engine research report
 - `docs/atomics-full.md` に機能・制約 A〜H・検証結果を記録。`cargo test -j 1 --lib`: 391 passed / 0 failed。
 - 2026/11/30/(utc+9)/01/25/49: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 再評価開始 (worktree test262-reeval-20261130)。レポート・ランナー修正専用、ランタイム意味論変更なし。
 - 2026/11/30/(utc+9)/01/00/58: [tsukikaze](agents/list/tsukikaze.md)(v1) Test262 全11カテゴリ再評価完了 (branch test262-reeval-20261130)。`/mnt/d/test262` @ 2a1ade3 に対して逐次実行、低メモリビルド設定 (`CARGO_BUILD_JOBS=1` / `CARGO_PROFILE_DEV_DEBUG=0` / `CARGO_INCREMENTAL=0`) をランナーに設定。結果 1508 pass / 3406 fail / 7136 skip (旧比 +76/-76/±0)。レポートは `dev/bang-runtime/reports/reeval-20261130/`。ランタイム意味論変更なし、ランナー修正とレポートのみ。
+## 2026/11/30/(utc+9)/02/09/51 [sayo](agents/list/sayo.md) - Promise/async/Error conformance (promise-error-conformance)
+
+- worktree promise-error-conformance / branch promise-error-conformance (起点 392f7f30)。
+- Host: HostPromiseRejectionTracker 相当の on_unhandled_rejection / on_rejection_handled 既定フックを追加 (既存 embedder は非破壊)。
+- AggregateError: Promise.any 生成時の errors を非列挙 own データプロパティとして定義 (define_error_prop)。
+- thenable: Get(then) が投げた値で reject / 同一 thenable の再採用を検出して TypeError (無限マイクロタスク防止) / inally の cb 戻り値も同じ分類で adopt。
+- async iterator: Symbol.asyncIterator を優先する or await...of を実装 (next 結果と要素値の両方を await、break で return を呼ぶ)。
+- GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
+- sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
+- tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。

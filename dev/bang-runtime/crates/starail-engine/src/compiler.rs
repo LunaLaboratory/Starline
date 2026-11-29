@@ -1163,19 +1163,35 @@ Stmt::ForIn {
             // for-of: 配列/文字列/オブジェクトの値を順に walked する。
             ops.push(Op::ClearCompletion);
             compile_expr(iterable, ops, loop_ctx)?;
-            ops.push(Op::ForOfInit);
+            ops.push(if *is_async {
+                Op::AsyncForOfInit
+            } else {
+                Op::ForOfInit
+            });
             let top = ops.len();
-            ops.push(Op::ForOfNext);
-            let jf = ops.len();
-            ops.push(Op::JumpIfFalse(0));
             if *is_async {
-                // for await...of: 要素を await してから本体へ渡す。
+                // for await...of: Symbol.asyncIterator から得た iterator の
+                // next() 結果 (Promise の場合もある) を丸ごと await し、
+                // 解決後に {value, done} へ分解してから本体へ渡す。
                 // Await はスタックの値を消費して中断するので、再開後に
-                // LoadSent で解決値を積み直す (flag は既に pop 済み)。
-                // (async function 内のみ。トップレベルでは実行時にエラーになる)
+                // LoadSent で解決値を積み直す。
+                ops.push(Op::AsyncForOfNext);
                 ops.push(Op::Await);
                 ops.push(Op::LoadSent);
+                ops.push(Op::AsyncForOfResult);
+                // for await は iterator の結果だけでなく要素値も await する
+                // (同期イテラブルの Promise 値も包みを外す)。継続フラグは
+                // フレームの scratch に退避してから値を await し、再開後に戻す。
+                let flag_slot = 1_000_000 + loop_ctx.for_of_depth;
+                ops.push(Op::Stash(flag_slot));
+                ops.push(Op::Await);
+                ops.push(Op::LoadSent);
+                ops.push(Op::Unstash(flag_slot));
+            } else {
+                ops.push(Op::ForOfNext);
             }
+            let jf = ops.len();
+            ops.push(Op::JumpIfFalse(0));
             // 分割代入 (`for (const [k,v] of arr)`) にも対応。
             let is_lexical = matches!(decl, crate::ast::VarKind::Let | crate::ast::VarKind::Const);
             let is_const = matches!(decl, crate::ast::VarKind::Const);
@@ -1209,7 +1225,11 @@ Stmt::ForIn {
             if is_lexical {
                 ops.push(Op::ExitBlock);
             }
-            ops.push(Op::ForOfEnd);
+            ops.push(if *is_async {
+                Op::AsyncForOfEnd
+            } else {
+                Op::ForOfEnd
+            });
             ops.push(Op::RequireCompletion);
             *loop_ctx = *inner.parent.unwrap();
         }
