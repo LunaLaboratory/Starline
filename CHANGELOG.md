@@ -1,4 +1,4 @@
-﻿# CHANGELOG
+# CHANGELOG
 
 ## Unreleased
 - 2026/11/30/(utc+9)/02/55/00: [kirin](agents/list/kirin.md)(v1) Starail runtime builtin prototype 公開 (branch builtin-prototype-exposure、起点 0bc77559)。Object/Array/String/RegExp/Promise/Reflect/Error の prototype へメソッドを列挙不可データプロパティとして公開し、`.call/.apply/Reflect.apply` を receiver 付き経路へ接続 (gc.rs: `Builtin::is_proto_method()` / Object 基本 Builtin、operation() 名称修正、vm.rs: `expose_proto_methods` / `get_member_recv` Builtin 分岐)。既存 GC ルート不足 (`reg_exp_indices_groups` / `template_raw`) も修正。tests/builtin_prototype_exposure.rs 10 件追加、cargo test -j 1 401 unit + 全 integration green。Test262 (低メモリ): Object 480→594 / String 326→447 / RegExp 421→437 / Promise 14→30 pass。詳細は dev/bang-runtime/docs/builtin-prototype-exposure.md、レポートは dev/bang-runtime/reports/kirin/。
@@ -637,3 +637,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/16/29: [amane](agents/list/amane.md)(v1) Test262 gap triage survey を受領。ES2022/ES2023+/runner の分類と WP0-WP8、WP1 prototype/global lookup の優先度を記録。
 - 2026/11/30/(utc+9)/04/22/17: [amane](agents/list/amane.md)(v1) identity 改名時の agents-log.md 改行正規化ミスを報告。runtime 意味変更なし、再開指示後に改行差分を修正。
 - 2026/11/30/(utc+9)/04/23/50: [amane](agents/list/amane.md)(v1) canonical baseline を取得: 910 passed / 13 failed (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1)。
+- 2026/11/30/(utc+9)/04/27/41: [amane](agents/list/amane.md)(v1) identity 改名時の改行差分を修正し、agents-log.md の10 snapshot 連結を整理 (291 unique sections 保持)。CHANGELOG.md の BOM を除去。

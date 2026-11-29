@@ -1448,3 +1448,5 @@
 - [2026/11/30/(utc+9)/04/20/03] [amane](agents/list/amane.md) canonical cargo test を bash スクリプト経由で再実行開始 -> RUNNING
 - [2026/11/30/(utc+9)/04/22/17] [amane](agents/list/amane.md) MISSTEP 報告: identity 改名時に agents-log.md が CRLF->LF 正規化され巨大差分 (6172d351 / 4a945c9b) -> 作業停止
 - [2026/11/30/(utc+9)/04/23/50] [amane](agents/list/amane.md) canonical cargo test --no-fail-fast -j 1 完了 -> 910 passed / 13 failed / 43 targets。失敗: date 8、gc_stress 1、object_reflect_conformance 1、test262_harness 2、typedarray_conformance 1
+- [2026/11/30/(utc+9)/04/27/41] [amane](agents/list/amane.md) agents-log.md 10 snapshot 連結を整理 -> 2043 sections から 291 unique を保持、1753 duplicates 除去、LF/末尾空白正規化、backup は agents/temp
+- [2026/11/30/(utc+9)/04/27/41] [amane](agents/list/amane.md) CHANGELOG.md の既存 UTF-8 BOM を除去 -> OK
