@@ -85,7 +85,6 @@ pub enum Builtin {
     RegExpGetSource,
     RegExpGetFlags,
     /// `RegExp.prototype.compile` (pattern/flags を検証して再初期化する)。
-    RegExpCompile,
     ArrayPop,
     ArrayJoin,
     ArrayIndexOf,
@@ -105,6 +104,14 @@ pub enum Builtin {
     StrSubstr,
     StrIncludes,
     StrTrim,
+    /// `String.prototype.trimEnd` / `trimRight`。
+    StrTrimEnd,
+    /// `String.prototype.lastIndexOf` (UTF-16 インデックス、後方検索)。
+    StrLastIndexOf,
+    /// `String.prototype.normalize` (NFC/NFD/NFKC/NFKD)。
+    StrNormalize,
+    /// `String.prototype.localeCompare` (符号のみ保証)。
+    StrLocaleCompare,
     StrSplit,
     FsReadFile,
     FsWriteFile,
@@ -366,8 +373,13 @@ impl Builtin {
             | Builtin::StrSubstr
             | Builtin::StrIncludes
             | Builtin::StrTrim
+            | Builtin::StrTrimEnd
+            | Builtin::StrLastIndexOf
+            | Builtin::StrNormalize
+            | Builtin::StrLocaleCompare
             | Builtin::StrSplit
             | Builtin::StrMatch
+            | Builtin::StrMatchAll
             | Builtin::StrSearch
             | Builtin::StrReplace => "string",
             Builtin::FsReadFile | Builtin::FsWriteFile => "fs",
@@ -413,7 +425,6 @@ impl Builtin {
     Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
-            Builtin::RegExpCompile => "compile",
             Builtin::JsonParse | Builtin::JsonStringify => "json",
             Builtin::StructuredClone => "global",
             Builtin::ArrFind
@@ -520,6 +531,10 @@ impl Builtin {
             Builtin::StrSubstr => "substr",
             Builtin::StrIncludes => "includes",
             Builtin::StrTrim => "trim",
+            Builtin::StrTrimEnd => "trimEnd",
+            Builtin::StrLastIndexOf => "lastIndexOf",
+            Builtin::StrNormalize => "normalize",
+            Builtin::StrLocaleCompare => "localeCompare",
             Builtin::StrSplit => "split",
             Builtin::StrMatch => "match",
             Builtin::StrMatchAll => "matchAll",
@@ -631,9 +646,7 @@ impl Builtin {
     Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
-            Builtin::RegExpCompile => "compile",
             Builtin::RegExpCtor => "RegExp",
-            Builtin::RegExpCompile => "compile",
             Builtin::SymbolCtor => "Symbol",
             Builtin::SymbolToString => "toString",
             Builtin::SymbolValueOf => "valueOf",
@@ -705,6 +718,10 @@ impl Builtin {
             Builtin::StrPadEnd => "padEnd",
             Builtin::StrRepeat => "repeat",
             Builtin::StrTrimStart => "trimStart",
+            Builtin::StrTrimEnd => "trimEnd",
+            Builtin::StrLastIndexOf => "lastIndexOf",
+            Builtin::StrNormalize => "normalize",
+            Builtin::StrLocaleCompare => "localeCompare",
         }
     }
 }

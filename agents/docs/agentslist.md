@@ -222,3 +222,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/24/30 [kagayaki](agents/list/kagayaki.md) 新規
 
 - [kagayaki](agents/list/kagayaki.md)(v1): Starail runtime RegExp ES2022 conformance 実装担当 (compile / Unicode sets+property escapes / match indices / lastIndex)。worktree regexp-conformance、branch regexp-conformance (起点 fix/function-hoisting @ 0ff2a43c)。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/24/13 [tsubame](agents/list/tsubame.md) 新規
+
+- [tsubame](agents/list/tsubame.md)(v1): Starail runtime String.prototype 残メソッド (trimEnd/normalize/localeCompare/lastIndexOf/matchAll edges) 実装担当。worktree `C:/Users/neko-/AppData/Local/Temp/opencode/string-methods` / branch `string-methods`、起点 `fix/function-hoisting` @ `0ff2a43c`。D: 容量枯渇で C: に再作成。以降この名で記録する。

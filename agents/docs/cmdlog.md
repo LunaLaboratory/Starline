@@ -878,3 +878,18 @@
 | 2026/11/29/(utc+9)/19/25/00 | kagayaki | write tests/regexp_conformance.rs (12 tests) | ok |
 | 2026/11/29/(utc+9)/19/30/00 | kagayaki | cargo test 全 green (491 passed / 0 failed)、probes は Node 参照と一致 | ok |
 | 2026/11/29/(utc+9)/19/32/00 | kagayaki | ログ追記を CRLF binary append に修正 (LF 化による巨大 diff を解消) | ok |
+| 2026/11/29/(utc+9)/18/24/13 | tsubame | git worktree add -b string-methods D:/Workspace/worktree/string-methods fix/function-hoisting (post-checkout hook fork warnings, worktree OK) | ok |
+| 2026/11/29/(utc+9)/18/25/00 | tsubame | agent setup: agents/list/tsubame.md + agentslist append + tools memory tsubame | ok |
+| 2026/11/29/(utc+9)/18/28/00 | tsubame | baseline cargo test EXIT=0 (299 unit + all integration green) | ok |
+| 2026/11/29/(utc+9)/18/37/01 | tsubame | BLOCKER: D: free=499712 bytes; write tools fail, vm.rs truncated to 0 bytes; work stopped, reported | blocked |
+| 2026/11/29/(utc+9)/18/41/00 | tsubame | user approved option B: git switch --detach on broken D: worktree, git worktree add C:/Users/neko-/AppData/Local/Temp/opencode/string-methods (branch string-methods), session moved | ok |
+| 2026/11/29/(utc+9)/18/44/00 | tsubame | reapply gc.rs + vm.rs edits via Python UTF-8 str.replace with assertions: 8/8 OK, vm.rs 857301 bytes | ok |
+
+| 2026/11/29/(utc+9)/18/46/00 | tsubame | reapply gc.rs + vm.rs edits via Python UTF-8 str.replace with assertions: 8/8 OK, vm.rs 857301 bytes | ok |
+| 2026/11/29/(utc+9)/18/48/00 | tsubame | cargo check: dedupe module() duplicate arms at gc.rs, EXIT=0 (fresh C: target dir) | ok |
+| 2026/11/29/(utc+9)/18/52/00 | tsubame | add shared match_all_impl (captures/groups/indices/empty/lastIndex/sticky/throw) via Python, route both matchAll arms | ok |
+| 2026/11/29/(utc+9)/18/55/00 | tsubame | tests/string_methods.rs 10 tests: 7 pass; fix throw_error usage + wrong expected index -> 10/10 pass | ok |
+| 2026/11/29/(utc+9)/18/57/00 | tsubame | full cargo test: 330 unit + 159 integration = 489 passed / 0 failed, EXIT=0 | ok |
+| 2026/11/29/(utc+9)/18/58/00 | tsubame | add 3 extra tests (named groups / sticky / Hangul normalize): 13/13 pass | ok |
+| 2026/11/29/(utc+9)/18/59/24 | tsubame | write ES2022.md update + agents/docs/string-methods-limits.md + CHANGELOG/cmdlog/agents-log | ok |
+| 2026/11/29/(utc+9)/19/00/43 | tsubame | git add (11 own files, agents/temp excluded) + git commit on string-methods | ok |
