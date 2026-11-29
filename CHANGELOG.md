@@ -811,3 +811,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/40/33: [amane](agents/list/amane.md)(v1) crash31-02 の test helper compile error 修正を記録。verification は cargo slot で再キュー済み。
 - 2026/11/30/(utc+9)/08/43/48: [amane](agents/list/amane.md)(v1) crash31-18 の debug run を記録。cargo slot で待機中。
 - 2026/11/30/(utc+9)/08/46/46: [amane](agents/list/amane.md)(v1) crash31-09 の Test262 pass 50->484 と namespace descriptor/[[Delete]] 修正を記録。targeted test 後に最終 rebuild。
+- 2026/11/30/(utc+9)/08/50/10: [amane](agents/list/amane.md)(v1) crash31-05 の verification 待機を記録。cargo slot で実行待ち。
