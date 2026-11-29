@@ -13465,7 +13465,7 @@ impl<H: Host> Vm<H> {
             lower
         } else if frac > 0.5 {
             lower + 1.0
-        } else if (lower as u64) % 2 == 0 {
+        } else if (lower as u64) & 1 == 0 {
             lower
         } else {
             lower + 1.0

@@ -8822,3 +8822,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Existing DataView method codes (0..7) untouched; no regressions.
 - tests/typed_arrays.rs 7 -> 12; cargo test 484 passed / 0 failed.
 - Note: disk full (os error 112) on D: and C: during builds; no deletion performed, reported at 18/33. Builds switched between warm targets.
+
+## 2026/11/29/(utc+9)/18/54/00 [asagi](agents/list/asagi.md)(v1) - lint fix
+
+- ToUint8Clamp の偶数判定をビット演算に変更 (clippy `manual_is_multiple_of` 解消)。新規 clippy warning なし。
+- 再検証: cargo test 484 passed / 0 failed、typed_arrays 12/12。

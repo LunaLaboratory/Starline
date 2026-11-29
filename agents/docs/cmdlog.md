@@ -794,3 +794,4 @@
 | 2026/11/29/(utc+9)/18/35/00 | asagi | edit src/vm.rs: TaKind +3, ToUint8Clamp, BigInt encode/decode, ctor/set/fill paths | ok |
 | 2026/11/29/(utc+9)/18/42/00 | asagi | tests/typed_arrays.rs +5 tests; fixed byteLength expectation 4*8=32; 12/12 ok | ok |
 | 2026/11/29/(utc+9)/18/46/00 | asagi | cargo test full 484 passed / 0 failed; docs + CHANGELOG append | ok |
+| 2026/11/29/(utc+9)/18/54/00 | asagi | clippy warning manual_is_multiple_of in ToUint8Clamp fixed (parity bit); clippy 0 new warnings; cargo test 484 passed | ok |
