@@ -1577,3 +1577,25 @@
 - [2026/11/30/(utc+9)/06/31/38] [amane](agents/list/amane.md) crash30-12 完了: Object prototype fallback 01b11b7d、focused 9/9、full 919 passed / 13 failed (canonical と同じ13) -> 統合候補
 - [2026/11/30/(utc+9)/06/32/29] [amane](agents/list/amane.md) crash30-21 post-fix full Cargo: vm_property_split 8/9、Proxy invariant descriptor/delete が no のため失敗、baseline+v1 の6 targets failed -> 元 subagent に修正/再検証を指示予定
 - [2026/11/30/(utc+9)/06/33/59] [amane](agents/list/amane.md) crash30-13 完了: collection prototype exposure 5e29c619、focused 14/14、full crate は Date 8件のみ失敗と報告 -> 統合候補 (canonical 他失敗は統合時再確認)
+- [2026/11/30/(utc+9)/06/36/52] [amane](agents/list/amane.md) git worktree add -b crash31/01-object-t262 E:\starail\worktrees\crash31-01-object-t262 crash30/02-object-remaining -> OK
+- [2026/11/30/(utc+9)/06/36/53] [amane](agents/list/amane.md) git worktree add -b crash31/02-array-t262 E:\starail\worktrees\crash31-02-array-t262 crash30/06-array-remaining -> OK
+- [2026/11/30/(utc+9)/06/36/53] [amane](agents/list/amane.md) git worktree add -b crash31/03-typedarray-t262 E:\starail\worktrees\crash31-03-typedarray-t262 crash30/09-typedarray-remaining -> OK
+- [2026/11/30/(utc+9)/06/36/54] [amane](agents/list/amane.md) git worktree add -b crash31/04-strict-language-t262 E:\starail\worktrees\crash31-04-strict-language-t262 crash30/10-strict-eval -> OK
+- [2026/11/30/(utc+9)/06/36/54] [amane](agents/list/amane.md) git worktree add -b crash31/05-async-promise-t262 E:\starail\worktrees\crash31-05-async-promise-t262 crash30/08-async-await -> OK
+- [2026/11/30/(utc+9)/06/36/55] [amane](agents/list/amane.md) git worktree add -b crash31/06-string-t262 E:\starail\worktrees\crash31-06-string-t262 crash30/16-string-utf16 -> OK
+- [2026/11/30/(utc+9)/06/36/55] [amane](agents/list/amane.md) git worktree add -b crash31/07-object-fallback-t262 E:\starail\worktrees\crash31-07-object-fallback-t262 crash30/12-object-prototype-fallback -> OK
+- [2026/11/30/(utc+9)/06/36/56] [amane](agents/list/amane.md) git worktree add -b crash31/08-collection-t262 E:\starail\worktrees\crash31-08-collection-t262 crash30/13-collection-prototype -> OK
+- [2026/11/30/(utc+9)/06/36/57] [amane](agents/list/amane.md) git worktree add -b crash31/09-modules-t262 E:\starail\worktrees\crash31-09-modules-t262 crash30/01-modules-namespace -> OK
+- [2026/11/30/(utc+9)/06/36/57] [amane](agents/list/amane.md) git worktree add -b crash31/10-proxy-reflect-t262 E:\starail\worktrees\crash31-10-proxy-reflect-t262 crash30/03-proxy-remaining -> OK
+- [2026/11/30/(utc+9)/06/36/58] [amane](agents/list/amane.md) git worktree add -b crash31/11-bigint-t262 E:\starail\worktrees\crash31-11-bigint-t262 crash30/04-bigint -> OK
+- [2026/11/30/(utc+9)/06/36/58] [amane](agents/list/amane.md) git worktree add -b crash31/12-number-math-t262 E:\starail\worktrees\crash31-12-number-math-t262 crash30/05-number-math -> OK
+- [2026/11/30/(utc+9)/06/36/59] [amane](agents/list/amane.md) git worktree add -b crash31/13-date-canonical E:\starail\worktrees\crash31-13-date-canonical fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/00] [amane](agents/list/amane.md) git worktree add -b crash31/14-gc-date-regression E:\starail\worktrees\crash31-14-gc-date-regression fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/00] [amane](agents/list/amane.md) git worktree add -b crash31/15-iterator-protocol E:\starail\worktrees\crash31-15-iterator-protocol fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/01] [amane](agents/list/amane.md) git worktree add -b crash31/16-completion-locality E:\starail\worktrees\crash31-16-completion-locality fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/01] [amane](agents/list/amane.md) git worktree add -b crash31/17-gc-builtin-split E:\starail\worktrees\crash31-17-gc-builtin-split fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/02] [amane](agents/list/amane.md) git worktree add -b crash31/18-typedarray-subclass E:\starail\worktrees\crash31-18-typedarray-subclass fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/02] [amane](agents/list/amane.md) git worktree add -b crash31/19-atomics-deviation E:\starail\worktrees\crash31-19-atomics-deviation fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/03] [amane](agents/list/amane.md) git worktree add -b crash31/20-t262-manifest-negative E:\starail\worktrees\crash31-20-t262-manifest-negative fa1d97c3 -> OK
+- [2026/11/30/(utc+9)/06/37/32] [amane](agents/list/amane.md) crash31-01..20 の20 worktree を作成 -> OK
+- [2026/11/30/(utc+9)/06/37/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

@@ -3293,3 +3293,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-13 は Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype method exposure と descriptor、.call/.apply 経路を実装 (5e29c619)。focused builtin_prototype_exposure は14/14 pass。
 - full crate は Date 8件のみ失敗と報告され、base でも同一。cargo test -- --skip date は green。canonical baseline の gc_stress/object_reflect/test262_harness/typedarray 失敗との差は統合時に再検証する。
+
+## 2026/11/30/(utc+9)/06/37/32 [amane](agents/list/amane.md) crash31 20 worktree 作成完了
+
+- ユーザー指示により crash31-01..20 を作成。01-12 は完了済み crash30 branch を base に Test262 follow-up、13-20 は現行 fa1d97c3 から残実装。
+- 各 target は /mnt/e/starail-target-crash31-NN-suffix。cargo は共通 crash30 slot で直列化。provider 上限で拒否された分は順次再試行。
+- 最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
