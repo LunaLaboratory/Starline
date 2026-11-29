@@ -349,3 +349,7 @@ not-09: add Notion formula engine research report
   `Vm::define_shared_view` hook, SAB ctor/prototype/slice, 10 Atomics methods).
 - Focused tests +30-ish lines each; cargo test green (308 lib + integrations).
 - Branch `atomics` from `fix/function-hoisting` @ 18ce317d.
+## 2026/11/29/(utc+9)/18/39/39 [kagami](agents/list/kagami.md) - RegExp.prototype.compile (regexp-compile)
+- worktree `regexp-compile` / branch `regexp-compile` を `fix/function-hoisting` @ 0ff2a43c から作成。
+- `RegExp.prototype.compile` を実装: flags/pattern 検証 (SyntaxError)、lastIndex リセット、source/flags 更新と内部 regex 再コンパイル。既存インスタンス・リテラルの両方で動作。
+- `tests/regexp_compile.rs` 新增 6 test。cargo test 485 passed / 0 failed。

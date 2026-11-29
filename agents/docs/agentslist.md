@@ -201,3 +201,5 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/24/41 [kagami](agents/list/kagami.md) 新登録
+- [kagami](agents/list/kagami.md)(v1): Starail runtime RegExp.prototype.compile 実装担当 (subagent)。worktree `regexp-compile`、branch `regexp-compile`、起点 `fix/function-hoisting` @ 0ff2a43c。以降この名で記録する。

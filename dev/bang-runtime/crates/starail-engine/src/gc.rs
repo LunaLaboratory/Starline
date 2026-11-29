@@ -82,6 +82,8 @@ pub enum Builtin {
     SymbolGetDescription,
     RegExpGetSource,
     RegExpGetFlags,
+    /// `RegExp.prototype.compile` (pattern/flags を検証して再初期化する)。
+    RegExpCompile,
     ArrayPop,
     ArrayJoin,
     ArrayIndexOf,
@@ -334,7 +336,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice)
     }
 
     pub fn module(&self) -> &'static str {
@@ -402,6 +404,7 @@ impl Builtin {
     Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
+            Builtin::RegExpCompile => "compile",
             Builtin::JsonParse | Builtin::JsonStringify => "json",
             Builtin::StructuredClone => "global",
             Builtin::ArrFind
@@ -616,6 +619,7 @@ impl Builtin {
     Builtin::RegExpSymbolMatchAll => "Symbol.matchAll",
             Builtin::RegExpGetSource => "get source",
             Builtin::RegExpGetFlags => "get flags",
+            Builtin::RegExpCompile => "compile",
             Builtin::RegExpCtor => "RegExp",
             Builtin::SymbolCtor => "Symbol",
             Builtin::SymbolToString => "toString",

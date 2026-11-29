@@ -10990,3 +10990,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 308 lib + 全 integration green。D: の空き枯渇により
   CARGO_TARGET_DIR を C: の temp に設定してビルド。
 - 詳細な制限は `docs/design/shared-array-buffer-atomics.md` に記録。
+## 2026/11/29/(utc+9)/18/39/39 [kagami](agents/list/kagami.md)
+
+- regexp-compile ブランチ (起点 fix/function-hoisting @ 0ff2a43c) で RegExp.prototype.compile を実装した。
+- 動作: pattern/flags 検証 (重複 flag・不正文字・u/v 同時指定・不正 pattern は SyntaxError)、lastIndex=0 リセット、source/flags と内部メタデータ・コンパイル済み regex の更新。引数省略時は現在の source/flags を引き継ぐ。戻り値は undefined。
+- 配置: Builtin::RegExpCompile (gc.rs) + RegExp.prototype 登録 + メソッド呼出の receiver 束縛 + call_method ハンドラ (vm.rs)。
+- tests/regexp_compile.rs を新規追加 (6 test)。cargo test 485 passed / 0 failed、EXIT=0。
+- このターンで commit 済み。次セッションは git log と本ログから復帰すること。
