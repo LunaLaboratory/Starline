@@ -11446,3 +11446,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md) Proxy 残作業セッション開始
+
+- 親セッションから割当てられた残タスクを継続。worktree `proxy-remaining-conformance` / branch `proxy-remaining-conformance` / 起点 `integration-round2` @ `a3720572`。
+- 既有 Proxy コード (get/set/has/ownKeys trap、per-instance prototypes 統合済み) を拡張し、defineProperty / deleteProperty / getOwnPropertyDescriptor 不変条件、ownKeys 一意性・順序、getPrototypeOf / setPrototypeOf / isExtensible / preventExtensions、apply / construct、revocation、callable target を完成させる。テスト追加・cargo デバッグまで実施し commit する。
+
+## 2026/11/30/(utc+9)/03/40/00 [kagetsu](agents/list/kagetsu.md) Proxy 残作業 実装・検証完了
+
+- 実装: `src/vm.rs` で (1) Proxy の IsCallable を target 依存にし `typeof` を `type_name` に一本化、(2) getOwnPropertyDescriptor trap の ToPropertyDescriptor accessor callable 検証、(3) call/construct で非 callable target を TypeError 化、(4) instanceof で Proxy の proto/get を通し revoke 時に TypeError。
+- テスト: `tests/proxy_remaining_conformance.rs` 新規 7 件。`proxy_conformance` 7 件と合わせ 14/14 green (低メモリ設定・固有 target dir)。
+- デバッグ: `cargo test -j 1 --no-fail-fast` の失敗 13 件はクリーンな起点 a3720572 でも同一で新規回帰なし。共有 CARGO_TARGET_DIR が古い rlib を返す落とし穴を発見・回避 (worktree ごとに固有 dir)。
+- 詳細: `dev/bang-runtime/docs/proxy-remaining-conformance.md`。以降このブランチで引き継ぎ可能。

@@ -606,3 +606,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 最終: 上記は amend で hash が変動したため、正しい commit は `git log` の最新エントリを参照する。
 - 2026/11/30/(utc+9)/02/54/00: [hoshikage](agents/list/hoshikage.md)(v1) Starail runtime Object.create / per-instance [[Prototype]] (branch object-create-prototypes from 2cdf30ab): added `Builtin::ObjectCreate` with full descriptor/symbol handling, `Vm::instance_protos` covering Obj/Arr/Func, OrdinarySetPrototypeOf cycle guard, Reflect/Object return contract, proxy trap integration, and GC rooting/cleanup. New `tests/object_create_prototypes.rs` (17 tests, all green). Details: `dev/bang-runtime/docs/object-create-prototypes.md`.
 - 2026/11/30/(utc+9)/03:07:00: [amane](agents/list/amane.md)(v1) integration-round2 統合セッションを再開。Object.create/per-instance prototype 統合と full handler への適応を完了し、対象17件 green。
+
+## 2026/11/30/(utc+9)/03/40/00 [kagetsu](agents/list/kagetsu.md) - proxy-remaining-conformance
+
+- `src/vm.rs`: Proxy の IsCallable を target に依存 (再帰)、`typeof` 判定を `type_name` に統一、call/construct で非 callable target を明示 TypeError 化。
+- `src/vm.rs`: getOwnPropertyDescriptor trap で ToPropertyDescriptor の get/set callable 検証を追加。`instanceof` を Proxy の [[GetPrototypeOf]] / [[Get]] 経由にし revocation で catch 可能な TypeError。
+- `tests/proxy_remaining_conformance.rs` 新規追加 (7 tests)。`proxy_conformance` と合わせ 14/14 pass。既存失敗 13 件は起点 a3720572 と同一 (新規回帰なし)。
+- `dev/bang-runtime/docs/proxy-remaining-conformance.md` 引継ぎメモ追加。起点 integration-round2 @ a3720572、branch proxy-remaining-conformance。push なし。

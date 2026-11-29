@@ -1387,3 +1387,36 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md)
+
+- [2026/11/30/(utc+9)/03/24/57] [kagetsu] git worktree add -b proxy-remaining-conformance E:/starail/worktrees/proxy-remaining-conformance a3720572 -> OK (HEAD=a3720572)
+- [2026/11/30/(utc+9)/03/25/00] [kagetsu] agents/list/kagetsu.md 自己紹介作成 + agentslist.md / agents-log.md / cmdlog.md 追記 -> OK
+
+## 2026/11/30/(utc+9)/03/40/00 [kagetsu](agents/list/kagetsu.md) Proxy 残作業まとめ
+
+- [2026/11/30/(utc+9)/03/25/10] [kagetsu] git ls-tree integration-round2 -- dev/bang-runtime/ (proxy files) -> OK
+- [2026/11/30/(utc+9)/03/25/20] [kagetsu] grep proxy in integration-round2 vm.rs -> OK
+- [2026/11/30/(utc+9)/03/25/30] [kagetsu] git rev-parse integration-round2 / a3720572 / 58b8cafc -> base a3720572 chosen -> OK
+- [2026/11/30/(utc+9)/03/24/57] [kagetsu] git worktree add -b proxy-remaining-conformance E:/starail/worktrees/proxy-remaining-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/00] [kagetsu] agents/list/kagetsu.md + agentslist.md + agents-log.md + cmdlog.md setup -> OK
+- [2026/11/30/(utc+9)/03/25/05] [kagetsu] tools memory kagetsu write ... -> OK
+- [2026/11/30/(utc+9)/03/28/00] [kagetsu] read vm.rs proxy sections (proxy_trap/target, proto/extensible, gOPD, defineProperty, ownKeys, delete, get/set, call/construct, Ctor) -> OK
+- [2026/11/30/(utc+9)/03/30/00] [kagetsu] cargo -j 1 test --test proxy_conformance -> ERROR unexpected -j (must be `cargo test -j 1`)
+- [2026/11/30/(utc+9)/03/30/30] [kagetsu] cargo test -j 1 --test proxy_conformance (CARGO_TARGET_DIR=E:/starail-target-proxy-remaining-conformance) -> build OK, 7/7 pass
+- [2026/11/30/(utc+9)/03/32/00] [kagetsu] agents/temp/prc_probe.js created + run_file -> behavior probe (3 gaps found) -> OK
+- [2026/11/30/(utc+9)/03/33/00] [kagetsu] tests/proxy_remaining_conformance.rs created (6 tests) -> initial borrow error fixed -> OK
+- [2026/11/30/(utc+9)/03/33/30] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance (red) -> 3 FAILED / 3 passed -> OK
+- [2026/11/30/(utc+9)/03/34/00] [kagetsu] vm.rs: is_callable_value target recursion, type_name, call/construct target guards, gOPD accessor validation, instanceof proxy paths -> OK
+- [2026/11/30/(utc+9)/03/36/00] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance --test proxy_conformance -> proxy_conformance 7/7, remaining 5/7 (typeof path missed) -> OK
+- [2026/11/30/(utc+9)/03/36/30] [kagetsu] vm.rs: Op::Typeof / Op::TypeofVar unified to type_name -> OK
+- [2026/11/30/(utc+9)/03/37/00] [kagetsu] cargo test -j 1 --test proxy_remaining_conformance --test proxy_conformance -> 7/7 + 7/7 pass -> OK
+- [2026/11/30/(utc+9)/03/37/30] [kagetsu] cargo test -j 1 --no-fail-fast -> 13 pre-existing failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) -> recorded
+- [2026/11/30/(utc+9)/03/38/00] [kagetsu] git worktree add --detach E:/starail/worktrees/prc-baseline-check a3720572 -> OK
+- [2026/11/30/(utc+9)/03/38/30] [kagetsu] baseline failing tests @ a3720572 -> identical 13 failures -> no regression -> OK
+- [2026/11/30/(utc+9)/03/38/50] [kagetsu] git worktree remove E:/starail/worktrees/prc-baseline-check -> OK
+- [2026/11/30/(utc+9)/03/39/00] [kagetsu] proxy_remaining_conformance.rs: add Reflect.construct non-callable case -> OK
+- [2026/11/30/(utc+9)/03/39/10] [kagetsu] cargo test with shared target dir -> stale baseline rlib -> 4 false failures (environment quirk) -> identified
+- [2026/11/30/(utc+9)/03/39/30] [kagetsu] cargo test -j 1 with fresh CARGO_TARGET_DIR=E:/starail-target-prc-green -> 7/7 + 7/7 pass -> OK
+- [2026/11/30/(utc+9)/03/39/45] [kagetsu] dev/bang-runtime/docs/proxy-remaining-conformance.md handoff note -> OK
+- [2026/11/30/(utc+9)/03/40/00] [kagetsu] cmdlog / agents-log / CHANGELOG 追記 + 文字化け検査 + commit -> (pending)
