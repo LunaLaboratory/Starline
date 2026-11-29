@@ -22919,3 +22919,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 現行 HEAD の canonical cargo test を起動する WSL コマンドで、PowerShell から bash -c への引用符が崩れ、unexpected EOF でテスト開始前に終了した。エンジン変更・データ損失はない。
 - 規則10に従い作業を停止する。再開指示後にコマンドを bash スクリプトファイル化して再実行する。
+
+## 2026/11/30/(utc+9)/04/13/07 [amane](agents/list/amane.md) Builtins/object-model survey 受領
+
+- 読み取り専用監査の結果、未統合5 builtins ブランチは gc.rs の4 match map と vm.rs の複数領域で衝突するため、P1-P5 は単一 integration spine で直列化し、P6/P7 のみ並列化すべきという提案を受領。
+- canonical テスト起動ミスの停止状態は継続。再開指示後に survey 結果を es2022-parallel-plan.md へ統合する。
