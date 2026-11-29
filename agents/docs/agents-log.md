@@ -3603,3 +3603,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-04 の post-fix Test262 は 1465 pass / 691 fail から 1474 pass / 682 fail へ +9 pass / -9 fail。generator/iteration-env の再実行も baseline と一致し、実 regression なし。
 - summary は dev/bang-runtime/reports/crash31-04-summary.md に作成済み。targeted Rust test は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/11/32 [amane](agents/list/amane.md) crash31-04 targeted test 再キュー
+
+- crash31-04 の targeted Rust test を file-based log 付きで再キューイング済み。共有 cargo slot の完了待ち。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

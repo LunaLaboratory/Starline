@@ -1685,3 +1685,5 @@
 - [2026/11/30/(utc+9)/08/08/30] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/09/12] [amane](agents/list/amane.md) crash31-04 interim: Test262 1465/691 -> 1474/682 (+9 pass/-9 fail)、実 regression なし、summary 作成済み、targeted Rust test は slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/09/12] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/11/32] [amane](agents/list/amane.md) crash31-04 interim: targeted Rust test を file-based log 付きで再キュー、cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/11/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
