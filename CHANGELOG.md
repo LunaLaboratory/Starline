@@ -505,3 +505,8 @@ not-09: add Notion formula engine research report
 ## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1)
 
 - `intl-conformance` (from 392f7f30): Intl 拡張サブセット (NumberFormat/DateTimeFormat/Collator オプション、timeZone/calendar、formatToParts、supportedLocalesOf、prototype/descriptor) と テスト 18 件を追加。
+## 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md) - Array conformance pass 2 (array-conformance2)
+
+- sparse arrays / prototype index Get-Has-Set / callback methods / species / sort stability+coercion / splice-reverse-fill / iterator closing を改善 (`vm.rs`)。
+- GC ルート (exception) と `new` の明示オブジェクト return も修正。
+- `tests/array_conformance.rs` を追加 (9 tests)。全テスト green。

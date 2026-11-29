@@ -1096,3 +1096,16 @@
 | 2026/11/30/(utc+9)/01/56/00 | konoha | git commit 917ba6bf WIP checkpoint (intl.rs/gc.rs/vm.rs) | ok |
 | 2026/11/30/(utc+9)/01/56/00 | konoha | cargo test -j 1 (CARGO_TARGET_DIR=E:/starail-target-intl-conformance, DEBUG=0, INCREMENTAL=0): 389 lib + all integration green | ok |
 | 2026/11/30/(utc+9)/01/56/00 | konoha | add tests/intl_conformance.rs (7 JS-level tests) and INTL.md update | ok |
+- 2026/11/30/(utc+9)/01/26/01 suigetsu(v1): git -C E:/starail worktree add E:/starail/worktrees/array-conformance2 -b array-conformance2 392f7f30 -> worktree created (post-checkout hook fork warnings, worktree valid)
+- 2026/11/30/(utc+9)/01/26/01 suigetsu(v1): git -C E:/starail/worktrees/array-conformance2 rev-parse --abbrev-ref HEAD -> array-conformance2
+- 2026/11/30/(utc+9)/01/26/01 suigetsu(v1): git -C E:/starail/worktrees/array-conformance2 status --short -> clean
+- 2026/11/30/(utc+9)/01/26/01 suigetsu(v1): setup: agents/list/suigetsu.md created; agentslist.md appended; tools memory suigetsu initialized
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): git worktree add E:/starail/worktrees/array-conformance2 -b array-conformance2 392f7f30 -> branch created (hook fork warnings, valid)
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): read/grep array builtins in vm.rs -> found existing Arr* methods, sparse helpers, ForOfClose
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): cargo test --lib (baseline) -> 381 passed
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): edit vm.rs: sparse helpers use Array.prototype chain + add species/callable/setter helpers -> cargo check clean
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): edit vm.rs: splice deleteCount ToIntegerOrInfinity + species, sort holes/coercion/stability, iterator return(value), ArrayCtor holes
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): add tests/array_conformance.rs (8 tests) -> 4 pass / 4 fail; isolated GC root bug + constructor return bug
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): fix vm.rs gc(): root exception/last_uncaught; fix Return for explicit array/function constructor returns
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): cargo test -j 1 (full suite) -> 381 lib + 9 new + all integration tests green
+- 2026/11/30/(utc+9)/01/57/06 [suigetsu](agents/list/suigetsu.md)(v1): agent memory: tools memory suigetsu write (limitations + decisions)

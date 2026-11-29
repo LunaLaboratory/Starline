@@ -281,3 +281,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1) 新規登録
 
 - [konoha](agents/list/konoha.md)(v1): Starail runtime Intl 拡張サブセット担当 (subagent)。worktree `E:/starail/worktrees/intl-conformance`、branch `intl-conformance`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/26/01 [suigetsu](v1) 新規
+
+- [suigetsu](agents/list/suigetsu.md)(v1): Starail runtime Array 適合性 (第2次) 担当 (subagent)。worktree `E:/starail/worktrees/array-conformance2`、branch `array-conformance2`、起点 `392f7f30`。以降この名で記録する。
