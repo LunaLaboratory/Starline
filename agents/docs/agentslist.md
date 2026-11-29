@@ -235,3 +235,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/59/54 [suzu](v1) 新規
 
 - [suzu](agents/list/suzu.md)(v1): Starail runtime Proxy 残作業 (function/array ownKeys, construct prototype/newTarget, Reflect.apply/bind) 担当 (subagent)。worktree `proxy-remaining`、branch `proxy-remaining`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/10/00 [shion](v1) 新規
+
+- [shion](agents/list/shion.md)(v1): Starail runtime unhandled rejection 追跡 / AggregateError / Promise combinators エッジケース担当 (subagent)。worktree `D:/Workspace/worktree/promise-rejections`、branch `promise-rejections`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。

@@ -121,6 +121,8 @@ pub enum Builtin {
     FsReadFile,
     FsWriteFile,
     ProcessExit,
+    /// `process.on(event, listener)` (unhandledRejection / rejectionHandled)。
+    ProcessOn,
     Eval,
     /// generator の `.next()`。
     GeneratorNext,

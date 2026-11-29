@@ -11105,3 +11105,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: `cargo test` 484 passed / 0 failed (baseline 479 + focused 5)。
 - 詳細は [proxy-remaining](agents/docs/proxy-remaining.md) を参照。
 - ミス申告: 上記の通り `vm.rs` が一時 0 バイト化したが、HEAD から復元済み。misslog に記録した。
+## 2026/11/29/(utc+9)/18/51/07 [shion](agents/list/shion.md)
+
+- worktree `promise-rejections` (branch `promise-rejections`, base fix/function-hoisting @ 0ff2a43c) implemented:
+  unhandled rejection tracking, real AggregateError, Promise combinator edge cases.
+- Tracking is detected at each microtask checkpoint (`drain_microtasks` end) and exposed via
+  Rust API (`take_unhandled_rejections` / `take_handled_rejections`) and
+  `process.on("unhandledRejection" | "rejectionHandled", fn)`.
+- `Promise.any` rejects with a real AggregateError (errors array in input order).
+  `Promise.race([])` now stays pending; non-iterable inputs reject with TypeError.
+- Verification: full `cargo test` green (lib 330 + all integration tests). 16 new tests.
+- Details: `dev/bang-runtime/PROMISE-REJECTIONS.md`. Commit in this turn.
+- Disk note: D:/C: nearly full from other agents' parallel builds; only my own regenerable
+  target caches (C: 779MB / D: 102MB) were removed and builds moved to F:\starail-target-shion.

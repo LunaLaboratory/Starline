@@ -918,3 +918,10 @@
 | 2026/11/29/(utc+9)/18/59/54 | suzu | add 5 focused unit tests (proxy_remaining_*) in vm.rs | ok |
 | 2026/11/29/(utc+9)/18/59/54 | suzu | cargo test full: 335 unit + 149 integration = 484 passed / 0 failed | ok |
 | 2026/11/29/(utc+9)/18/59/54 | suzu | write agents/docs/proxy-remaining.md + CHANGELOG/agents-log/cmdlog/misslog; git add (自領域のみ) + commit | ok |
+| 2026/11/29/(utc+9)/18/20/00 | shion | git worktree add -b promise-rejections from fix/function-hoisting @ 0ff2a43c; session.move to new worktree | ok (post-checkout hook fork warnings, worktree clean) |
+| 2026/11/29/(utc+9)/18/22/00 | shion | tools memory shion write; write agents/list/shion.md; append agentslist.md | ok |
+| 2026/11/29/(utc+9)/18/40/00 | shion | edit gc.rs (+Builtin::ProcessOn) and vm.rs: PromiseState handled/unhandled_reported/obj, Vm queues+listeners, checkpoint detection, public take APIs, make_aggregate_error, combinator empty/non-iterable fixes, GC roots | ok |
+| 2026/11/29/(utc+9)/18/44/00 | shion | cargo build failed (D: 2.6MB free; other agents building). Removed own regenerable target caches on C:/D: (779MB+102MB), switched CARGO_TARGET_DIR=F:\starail-target-shion | ok (reported) |
+| 2026/11/29/(utc+9)/18/47/00 | shion | write tests/promise_rejections.rs (16 tests); fixed Promise.race([]) pending bug + E0499 borrow error; 16/16 pass | ok |
+| 2026/11/29/(utc+9)/18/50/00 | shion | cargo test full suite: 330 lib + all integration tests green | ok |
+| 2026/11/29/(utc+9)/18/51/07 | shion | write dev/bang-runtime/PROMISE-REJECTIONS.md; append CHANGELOG/cmdlog/agents-log; git add own files + commit | ok |

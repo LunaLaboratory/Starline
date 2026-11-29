@@ -422,3 +422,4 @@ not-09: add Notion formula engine research report
 
 - Starail: 残 Proxy 対応 (function/array ownKeys + 不変条件、construct prototype/newTarget、Reflect.apply/construct、Function.prototype.bind) を `proxy-remaining` に実装。
 - focused tests 5 件追加。`cargo test` 484 passed / 0 failed。
+- 2026/11/29: [shion](agents/list/shion.md)(v1) Starail runtime unhandled-rejection tracking (Rust API + process.on), real AggregateError for Promise.any, combinator edge cases (race([]) pending, non-iterable TypeError). Tests: tests/promise_rejections.rs (16). cargo test green. Docs: dev/bang-runtime/PROMISE-REJECTIONS.md.
