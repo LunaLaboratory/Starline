@@ -1679,3 +1679,5 @@
 - [2026/11/30/(utc+9)/08/06/32] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/07/05] [amane](agents/list/amane.md) crash31-17 interim: tuple variant の (_) pattern を静的検証、Zig cache /tmp redirect 後の3回目 full run は slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/07/05] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/08/01] [amane](agents/list/amane.md) crash31-09 interim: gcc linker で rebuild 中、完了後に targeted/Test262 module delta を実行予定 -> OK
+- [2026/11/30/(utc+9)/08/08/01] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

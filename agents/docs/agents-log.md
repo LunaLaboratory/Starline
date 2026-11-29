@@ -3587,3 +3587,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-17 は tuple variant がすべて (_) pattern で生成されることを静的検証。Zig global/local cache を /tmp へ redirect した3回目の full cargo test を共有 slot にキューイング済み。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/08/01 [amane](agents/list/amane.md) crash31-09 gcc rebuild
+
+- crash31-09 は gcc linker で run_file を rebuild 中。完了後に targeted test suites と Test262 module delta を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
