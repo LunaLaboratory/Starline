@@ -3039,3 +3039,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/15/01 [amane](agents/list/amane.md) crash30-10 log 統合検証完了
 
 - crash30-10 の log conflict 解消について、両側の unique content が欠落していないことを確認。dropped 20 lines は current base の cleaned snapshot に存在する旧重複 fragment。full cargo suite は共通 cargo slot で実行中。
+
+## 2026/11/30/(utc+9)/05/17/18 [amane](agents/list/amane.md) crash30-12 Object prototype fallback 実装中
+
+- crash30-12 は effective_proto() で ordinary object literal の Object.prototype fallback と explicit null の停止を実装。raw_proto/get_member_recv/has_property を統一し、Value::Builtin/Method から call/apply/bind と Object.prototype へ到達する経路を追加。tests/object_prototype_fallback.rs に8件を追加。cargo slot で結果待ち。

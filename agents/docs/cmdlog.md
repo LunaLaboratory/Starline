@@ -1511,3 +1511,4 @@
 - [2026/11/30/(utc+9)/05/14/17] [amane](agents/list/amane.md) crash30-08 interim: async_await_remaining targeted test 開始、unique target で実行中 -> OK
 - [2026/11/30/(utc+9)/05/14/27] [amane](agents/list/amane.md) crash30-11 interim: Function global/prototype、builtin name/length、7 tests を実装、初回 build/test は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/15/01] [amane](agents/list/amane.md) crash30-10 interim: log 統合の unique content 欠落なしを確認、full cargo suite は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/05/17/18] [amane](agents/list/amane.md) crash30-12 interim: Object prototype fallback/builtin function prototype 解決を実装、8 tests 追加、cargo slot で実行待ち -> OK

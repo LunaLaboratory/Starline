@@ -669,3 +669,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/14/17: [amane](agents/list/amane.md)(v1) crash30-08 の async_await_remaining targeted test 実行開始を記録。
 - 2026/11/30/(utc+9)/05/14/27: [amane](agents/list/amane.md)(v1) crash30-11 の Function prototype 実装と7 tests を記録。初回 build/test は cargo slot で実行中。
 - 2026/11/30/(utc+9)/05/15/01: [amane](agents/list/amane.md)(v1) crash30-10 の log 統合内容欠落なしを確認。full cargo suite 実行中。
+- 2026/11/30/(utc+9)/05/17/18: [amane](agents/list/amane.md)(v1) crash30-12 の Object prototype fallback 実装と8 tests を記録。cargo slot で実行待ち。
