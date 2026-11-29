@@ -632,3 +632,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/07/49: [amane](agents/list/amane.md)(v1) ES2022 達成までの並列実装計画構築のため、読み取り専用 survey subagent 5件を起動。
 - 2026/11/30/(utc+9)/04/12/39: [amane](agents/list/amane.md)(v1) canonical cargo test 起動コマンドの引用符崩れを報告。テスト未開始・エンジン変更なし、再開指示待ち。
 - 2026/11/30/(utc+9)/04/13/07: [amane](agents/list/amane.md)(v1) builtins/object-model survey を受領。Function/builtin descriptor/prototype exposure の共通基盤 P1 を先行し、gc.rs/vm.rs 競合分野は直列統合する方針を記録。
+- 2026/11/30/(utc+9)/04/14/31: [amane](agents/list/amane.md)(v1) language/module survey を受領。strict-eval の再登録/再base、completion-control-flow の starail-engine 再実装、analysis/gen-throw の superseded 判定を記録。

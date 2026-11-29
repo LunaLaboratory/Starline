@@ -22924,3 +22924,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 読み取り専用監査の結果、未統合5 builtins ブランチは gc.rs の4 match map と vm.rs の複数領域で衝突するため、P1-P5 は単一 integration spine で直列化し、P6/P7 のみ並列化すべきという提案を受領。
 - canonical テスト起動ミスの停止状態は継続。再開指示後に survey 結果を es2022-parallel-plan.md へ統合する。
+
+## 2026/11/30/(utc+9)/04/14/31 [amane](agents/list/amane.md) Language/module survey 受領
+
+- strict-eval-with は最大の再base 対象。fix/completion-control-flow の ClearPendingReturn 相当は旧 bang-engine 由来のため cherry-pick せず starail-engine で再実装する。analysis/gen-throw は docs-only かつ現行実装に superseded。
+- 残課題は early-error pass、per-iteration lexical env、completion locality、dynamic import/module namespace、async generator yield* など。canonical テスト起動ミスの停止状態は継続し、再開指示後に計画文書へ統合する。

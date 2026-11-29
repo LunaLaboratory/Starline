@@ -1441,3 +1441,4 @@
 - [2026/11/30/(utc+9)/04/12/21] [amane](agents/list/amane.md) 現行 HEAD 141fc537 の canonical cargo test --no-fail-fast -j 1 を低メモリで実行開始 -> RUNNING
 - [2026/11/30/(utc+9)/04/12/39] [amane](agents/list/amane.md) MISSTEP 報告: canonical cargo test 起動コマンドの引用符崩れ (unexpected EOF) -> テスト未開始、作業停止
 - [2026/11/30/(utc+9)/04/13/07] [amane](agents/list/amane.md) builtins/object-model survey 受領 (Function 構築子、builtin name/length、Map/Set prototype、gc.rs/vm.rs 共通ホットスポット、P0-P7 統合順) -> 停止状態のため記録のみ
+- [2026/11/30/(utc+9)/04/14/31] [amane](agents/list/amane.md) language/module survey 受領 (strict-eval 再登録/再base、completion-control-flow は starail-engine で再実装、analysis/gen-throw は superseded) -> 停止状態のため記録のみ
