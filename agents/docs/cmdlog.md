@@ -1500,3 +1500,9 @@
 - [2026/11/30/(utc+9)/07/08/00] [crash31-01](agents/list/crash31-01.md) プローブで通常オブジェクトが Object.prototype を継承していないことを確認 (`o.hasOwnProperty` / `o.toString` / `in` すべて失敗、`Object.getPrototypeOf(o) === Object.prototype` は true) -> OK
 - [2026/11/30/(utc+9)/07/12/00] [crash31-01](agents/list/crash31-01.md) vm.rs 修正: `lookup_proto` 追加 (declared proto が無ければ組込み Object.prototype)、get_member_recv / has_property / set_member の初回ホップを差し替え、set_prototype_of に SameValue(current)->true を追加、Reflect 各 builtin の TypeError / ToPropertyKey / receiver 意味論 (`reflect_set_value`) を実装 -> OK (未ビルド)
 - [2026/11/30/(utc+9)/07/14/00] [crash31-01](agents/list/crash31-01.md) `tests/object_t262_semantics.rs` に回帰 8 件を追加 -> OK (未ビルド)
+- [2026/11/30/(utc+9)/07/25/00] [crash31-01](agents/list/crash31-01.md) ベースライン完了: Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip (reports は agents/temp/t262-baseline/) -> OK
+- [2026/11/30/(utc+9)/07/28/00] [crash31-01](agents/list/crash31-01.md) slot 経由の再ビルドをキュー投入 -> WAITING (他エージェントのキューが多数)
+- [2026/11/30/(utc+9)/07/31/00] [crash31-01](agents/list/crash31-01.md) commit 768aa36a (9 files, +555/-29): identity + 分類レポート + Object/Reflect 意味論修正 + 回帰 9 件 -> OK, no push
+- [2026/11/30/(utc+9)/07/32/00] [crash31-01](agents/list/crash31-01.md) 文字化け検査: 追加/変更ファイルは BOM なし・U+FFFD なし (agents-log.md の U+FFFD 1 件は既存履歴) -> OK
+- [2026/11/30/(utc+9)/07/45/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド完了: E0382 (`has_property` の Array 分岐で `name` を move 後再利用) -> コンパイルエラー、`name.clone()` に修正して再キュー -> FIXED
+- [2026/11/30/(utc+9)/07/50/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド: コンパイルは通ったが zig のリンク時に `~/.cache/zig/tmp` が ReadOnlyFileSystem -> BUILD_RC=101、ZIG_GLOBAL_CACHE_DIR / ZIG_LOCAL_CACHE_DIR を /tmp 配下に設定して再キュー -> FIXED

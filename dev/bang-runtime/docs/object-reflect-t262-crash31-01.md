@@ -18,6 +18,11 @@
 旧レポート (`reports/test262-object.md`, 2026/11/29) は 447 / 1659 / 1305 だった。
 今回は `/mnt/d/test262` と更新済みハーネスを使用するため単純比較は不可。
 
+Object 失敗のサブツリー内訳 (上位): `defineProperty` 677、`defineProperties` 308、
+`create` 196、`prototype` 186、`getOwnPropertyDescriptor` 142、`assign` 22、
+`getPrototypeOf` 22、`seal` 20、`preventExtensions` 19、`hasOwn` 18、`freeze` 17。
+`groupBy` 6 件は ES2024 のため対象外。
+
 ## 失敗分類 (ES2022 観点)
 
 ### A. 暗黙の Object.prototype 継承が欠落 (最も効果が高い)
@@ -25,6 +30,10 @@
 `Object.getPrototypeOf({}) === Object.prototype` は真なのに、
 `o.hasOwnProperty` / `o.toString` / `o.valueOf` が `undefined`、
 `"hasOwnProperty" in o` が `false` だった。
+ベースラインの Object 失敗 1760 件中 684 件が
+`TypeError: undefined is not a function` で、その内訳は defineProperty 343 /
+create 133 / prototype 91 / defineProperties 84 と、継承メソッド
+(`isPrototypeOf` / `propertyIsEnumerable` 等) を呼ぶテストに集中していた。
 原因は `get_member_recv` / `has_property` / `set_member` のプロトタイプ走査が
 `declared_proto()` (明示設定済み per-instance proto) のみを見ており、
 未設定時に暗黙の `Object.prototype` へフォールバックしていなかったこと。
