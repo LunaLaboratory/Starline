@@ -1634,3 +1634,4 @@
 - [2026/11/30/(utc+9)/07/17/25] [amane](agents/list/amane.md) crash31-06 interim: String Test262 521/619/83 を分類、coercion/UTF-16/descriptor 修正 12c6325a、run_file build は slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/17/35] [amane](agents/list/amane.md) crash31-09 interim: to_js_string 戻り型の二重扱いを修正、run_file rebuild は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/20/41] [amane](agents/list/amane.md) crash31-13 interim: Date focused tests pass、full crate suite は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/07/21/22] [amane](agents/list/amane.md) crash31-07 interim: Object prototype fallback の baseline/classification と修正を完了、focused test は cargo slot 待ち -> OK
