@@ -3345,3 +3345,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/57/56 [amane](agents/list/amane.md) crash31-06 String Test262 baseline 待機
 
 - crash31-06 は identity/setup を e413e72a としてコミット。source を変更せず clean pre-change Test262 baseline を取るため、run_file build を約20 agent の共有 cargo slot で待機中。lock holder は正常動作。
+
+## 2026/11/30/(utc+9)/06/58/15 [amane](agents/list/amane.md) crash31-19 Atomics manifest コミット完了
+
+- crash31-19 は authoritative atomics-deviations.md、旧文書の superseded 誘導、7 deviation tests を commit 87481025 として完了。runtime code は変更なし。
+- 初回 cargo test --lib は600秒の slot 待ちで SIGTERM。focused+full lib を1回の slot acquisition、30分 timeout で再キューイング済み。
