@@ -487,3 +487,8 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1) string-regexp-conformance2
+
+- String/RegExp edge cases: matchAll iterator protocol, callable replace/replaceAll substitutions, UTF-16 indices, locale methods, plus VM caught-exception stack fix.
+- Added `tests/string_regexp_edge.rs` (17 tests); full `cargo test` suite green.

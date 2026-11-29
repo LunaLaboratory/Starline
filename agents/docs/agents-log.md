@@ -11244,3 +11244,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1)
+
+**String/RegExp edge cases タスク完了 (親セッション向け)**
+
+- worktree/branch: `E:/starail/worktrees/string-regexp-conformance2` / `string-regexp-conformance2` (起点 392f7f30)。
+- 実装: matchAll が iterator を返すよう変更。replace/replaceAll/RegExp[Symbol.replace] を共通化し callable 置換・名前付きグループ・`$<name>`・空文字列置換に対応。コールバック例外を catch へ伝播するため `sync_call_value` / `invoke_method` の IP ジャンプ判定を修正 (配列メソッド等にも効く一般修正)。文字列検索の index を UTF-16 code unit 化。`toLocaleLowerCase` / `toLocaleUpperCase` を追加。
+- テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
+- 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
+- ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。

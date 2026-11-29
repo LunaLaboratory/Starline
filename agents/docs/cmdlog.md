@@ -1043,3 +1043,12 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1)
+
+- [2026/11/30/(utc+9)/01/24/32] `python .agents/tools/memory.py aozora write ...` -> OK: dedicated memory created
+- [2026/11/30/(utc+9)/01/25/00] `git worktree add -b string-regexp-conformance2 E:/starail/worktrees/string-regexp-conformance2 392f7f30` -> OK (post-checkout hook fork errors only; worktree HEAD verified)
+- [2026/11/30/(utc+9)/01/46/10] `cargo test --test regexp_conformance --test string_methods --no-run` -> OK: baseline 25 tests green
+- [2026/11/30/(utc+9)/01/46/10] `cargo test --test string_regexp_edge` -> OK after fixes: 17 tests green
+- [2026/11/30/(utc+9)/01/46/10] `cargo test` -> OK: full suite green, CARGO_EXIT=0
+- [2026/11/30/(utc+9)/01/46/10] `python agents/temp/aozora_logs.py` -> OK: worktree logs appended
