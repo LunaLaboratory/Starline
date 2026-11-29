@@ -11257,3 +11257,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
 - 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
 - ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。
+## 2026/11/30/(utc+9)/01/49/05 [yanagi](agents/list/yanagi.md)(v1) Object/Reflect conformance 完了
+
+- worktree/branch: `E:/starail/worktrees/object-reflect-conformance` / `object-reflect-conformance` (起点 `fix/function-hoisting` @ `392f7f30`)。サブエージェントとして起動。
+- 実装: `dev/bang-runtime/crates/starail-engine/src/vm.rs`
+  - `require_object_coercible` を追加し、Object/Reflect の列挙・記述子取得が null/undefined に TypeError を投げるようにした。
+  - `is_extensible` が非オブジェクトに true を返すようにした (内部 `raw_is_extensible` は不変)。
+  - `Op::NewObject` でリテラルの挿入順を `Heap.order` に記録。ownKeys/keys/values/entries/for-in の順序がソース順になった。
+  - `raw_own_keys` のシンボルを id 順ではなく挿入順で返すようにした。
+  - 配列の穴 (`Value::Hole`) を keys/names/values/entries/ownKeys から除外。
+  - `write_data_prop` に `Value::Arr` 分支を追加し、配列 length の defineProperty/freeze/seal が効くようにした。
+  - `set_integrity_level` で Proxy の preventExtensions trap が false なら freeze/seal が TypeError を投げるようにした。
+- テスト: `tests/object_reflect_conformance.rs` 20 件追加 (記述子/freeze-seal/ownKeys 順序/values-entries-for-in/globalThis/Proxy)。
+- 検証: `CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1` -> unit 381 + integration 全件 green、新規 20 件 green。並列 rustc を止めた後のみ実行。
+- 資料: `dev/bang-runtime/docs/object-reflect-conformance.md` (完成項目・既知の制限)。
+- 既知の制限: 配列 length の縮小は未実装、globalThis の組み込み束縛は従来どおり非 own property。
+- commit 完了 (Object/Reflect descriptor and enumeration conformance)、作業ツリー clean を確認。

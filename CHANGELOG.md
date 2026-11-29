@@ -1,6 +1,7 @@
 ﻿# CHANGELOG
 
 ## Unreleased
+- 2026/11/30/(utc+9)/01/49/05: [yanagi](agents/list/yanagi.md)(v1) Starail runtime Object/Reflect 記述子・列挙セマンティクス完成 (branch object-reflect-conformance、起点 392f7f30)。null/undefined の RequireObjectCoercible TypeError、Object.isExtensible の非オブジェクト true、オブジェクトリテラルの挿入順追跡、シンボル ownKeys の挿入順、配列穴の列挙除外、配列 length の defineProperty/freeze 対応、Proxy preventExtensions trap 失败時の freeze/seal TypeError を実装。tests/object_reflect_conformance.rs 20 件追加、cargo test unit 381 + integration 全件 green (CARGO_BUILD_JOBS=1 / -j 1)。詳細は dev/bang-runtime/docs/object-reflect-conformance.md。
 - 2026/11/29/(utc+9)/18/45/00: [suzume](agents/list/suzume.md)(v1) Starail runtime `Atomics.wait` / `Atomics.notify` / `Atomics.waitAsync` 実装 (branch atomics-wait)。シングルスレッド決定的意味論: not-equal / timed-out / notify=0 / `{async:false,value}`。無限 timeout は TypeError。テスト 6 件追加、cargo test lib 345 + 全 integration green。制約は dev/bang-runtime/docs/atomics-wait-semantics.md。
 - 2026/11/29/(utc+9)/18/07/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡実装 (Object.defineProperty/Reflect, keys/getOwnPropertyNames, freeze/seal/isFrozen/isSealed)。tests/descriptor_flags.rs 11 件追加、cargo test 419 green。正確な制限は agents/docs/descriptor-flags.md。
 - 2026/11/29/(utc+9)/17/55/00: [kasumi](agents/list/kasumi.md)(v1) Starail runtime ディスクリプタフラグ追跡開始 (descriptor-flags worktree)。

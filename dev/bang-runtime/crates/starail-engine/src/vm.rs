@@ -4102,6 +4102,8 @@ impl<H: Host> Vm<H> {
                 Op::NewObject(n) => {
                     let flat = self.pop_n(n * 2)?;
                     let mut fields = BTreeMap::new();
+                    // リテラルの Source text 順を order に記録する (ownKeys / keys の順序)。
+                    let mut order: Vec<crate::gc::ObjKey> = Vec::new();
                     for pair in flat.chunks(2) {
                         let key = match &pair[0] {
                             Value::StrHost(s) => s.clone(),
@@ -4113,6 +4115,12 @@ impl<H: Host> Vm<H> {
                                 .unwrap_or_default(),
                             other => return Err(format!("オブジェクトキーが不正: {other:?}")),
                         };
+                        if !order
+                            .iter()
+                            .any(|k| matches!(k, crate::gc::ObjKey::Str(x) if x == &key))
+                        {
+                            order.push(crate::gc::ObjKey::Str(key.clone()));
+                        }
                         fields.insert(key, pair[1].clone());
                     }
                     // オブジェクトリテラルのメソッドは home object がそのオブジェクトになる
@@ -4123,6 +4131,11 @@ impl<H: Host> Vm<H> {
                         .cloned()
                         .collect();
                     let v = self.heap.alloc_obj(fields);
+                    if let Value::Obj(i) = &v {
+                        if let Some(cell) = self.heap.cell_mut_order(*i) {
+                            *cell = order;
+                        }
+                    }
                     for val in method_vals {
                         if let Value::Func(fi) = val {
                             self.func_home.insert(fi, v.clone());
@@ -5818,6 +5831,10 @@ impl<H: Host> Vm<H> {
             }
             return self.is_extensible(&target);
         }
+        // 仕様上の [[IsExtensible]] は Object 以外に対して常に true。
+        if self.obj_idx(obj).is_none() {
+            return Ok(true);
+        }
         Ok(self.raw_is_extensible(obj))
     }
 
@@ -6482,7 +6499,12 @@ impl<H: Host> Vm<H> {
         if !Self::is_object_value(obj) {
             return Ok(false);
         }
-        self.prevent_extensions(obj)?;
+        if !self.prevent_extensions(obj)? && self.exception.is_none() {
+            // Proxy の preventExtensions trap が false を返した場合、
+            // Object.freeze / seal は TypeError を投げる (Reflect とは異なる)。
+            self.throw_error("TypeError", "Object.preventExtensions failed")?;
+            return Ok(false);
+        }
         let keys = self.own_keys(obj)?;
         for key in keys {
             let desc = self.get_own_property_descriptor(obj, &key)?;
@@ -6627,17 +6649,31 @@ impl<H: Host> Vm<H> {
                     }
                 }
                 let mut keys: Vec<Value> = names.into_iter().map(Value::StrHost).collect();
+                // シンボルは BTreeMap の id 順ではなく挿入順で返す (ES [[OwnPropertyKeys]])。
+                let mut syms: Vec<u32> = Vec::new();
+                for ok in self.heap.cell_order(*idx).cloned().unwrap_or_default() {
+                    if let crate::gc::ObjKey::Sym(s) = ok {
+                        if !syms.contains(&s) {
+                            syms.push(s);
+                        }
+                    }
+                }
                 if let Some(sf) = self.heap.get_symbol_fields(*idx) {
                     for k in sf.keys() {
-                        keys.push(Value::Symbol(*k));
+                        if !syms.contains(k) {
+                            syms.push(*k);
+                        }
                     }
                 }
                 if let Some(sa) = self.heap.get_symbol_accessors(*idx) {
                     for k in sa.keys() {
-                        if !keys.iter().any(|x| matches!(x, Value::Symbol(s) if s == k)) {
-                            keys.push(Value::Symbol(*k));
+                        if !syms.contains(k) {
+                            syms.push(*k);
                         }
                     }
+                }
+                for s in syms {
+                    keys.push(Value::Symbol(s));
                 }
                 keys
             }
@@ -6664,8 +6700,14 @@ impl<H: Host> Vm<H> {
                 names.into_iter().map(Value::StrHost).collect()
             }
             Value::Arr(_) => {
-                let len = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
-                let mut keys: Vec<Value> = (0..len).map(|i| Value::StrHost(i.to_string())).collect();
+                let items = self.heap.as_array(obj).unwrap_or_default();
+                // 穴 (delete で削除した要素) は own property ではないため除外する。
+                let mut keys: Vec<Value> = items
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, v)| !matches!(v, Value::Hole))
+                    .map(|(i, _)| Value::StrHost(i.to_string()))
+                    .collect();
                 keys.push(Value::StrHost("length".into()));
                 keys
             }
@@ -6678,9 +6720,15 @@ impl<H: Host> Vm<H> {
     /// 3 つの組み込みメソッドの列挙結果を常に一致させる。
     fn own_enumerable_string_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         // 配列は Cell::Arr に値を保持するため own_keys では取得できない。
+        // ただし穴は own property ではないので keys/values/entries から除く。
         if let Value::Arr(_) = obj {
-            let n = self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0);
-            return Ok((0..n).map(|i| i.to_string()).collect());
+            let items = self.heap.as_array(obj).unwrap_or_default();
+            return Ok(items
+                .iter()
+                .enumerate()
+                .filter(|(_, v)| !matches!(v, Value::Hole))
+                .map(|(i, _)| i.to_string())
+                .collect());
         }
         let mut out = Vec::new();
         for k in self.own_keys(obj)? {
@@ -11846,6 +11894,19 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    /// ToObject / RequireObjectCoercible: null と undefined は TypeError。
+    /// 例外を設定したうえで false を返す (呼び出し側は早期リターンする)。
+    fn require_object_coercible(&mut self, v: &Value, name: &str) -> Result<bool, String> {
+        if matches!(v, Value::Null | Value::Undefined) {
+            self.throw_error(
+                "TypeError",
+                &format!("{name}: Cannot convert undefined or null to object"),
+            )?;
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
     fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
             Builtin::ProxyRevocable => {
@@ -11873,6 +11934,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 // keys は enumerable な文字列 own key のみ。getOwnPropertyNames は
                 // 非 enumerable も含む全ての文字列 own key。Proxy は ownKeys trap 経由。
                 let target = args.first().cloned().ok_or("Object.keys の引数不足")?;
+                if !self.require_object_coercible(&target, "Object.keys")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let items: Vec<Value> = if b == Builtin::ObjectKeys {
                     self.own_enumerable_string_keys(&target)?
                         .into_iter()
@@ -11888,9 +11952,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::ObjectGetOwnPropertySymbols => {
                 let target = args.first().cloned().ok_or("getOwnPropertySymbols の引数不足")?;
-                if !Self::is_object_value(&target) {
-                    return Err("getOwnPropertySymbols はオブジェクトが必要".into());
+                if !self.require_object_coercible(&target, "Object.getOwnPropertySymbols")? {
+                    return Ok(Some(Value::Undefined));
                 }
+                // プリミティブは ToObject ラッパになり own symbol は持たない。
                 // ownKeys を経由すると Proxy の ownKeys trap も尊重される。
                 let syms: Vec<Value> = self
                     .own_keys(&target)?
@@ -11901,6 +11966,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::ReflectOwnKeys => {
                 let target = args.first().ok_or("Reflect.ownKeys requires target")?;
+                if !self.require_object_coercible(target, "Reflect.ownKeys")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let keys = self.own_keys(target)?;
                 self.heap.alloc_arr(keys)
             }
@@ -11932,6 +12000,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // これにより getter の起動と Proxy の get trap が尊重され、
                 // keys / values / entries の結果が常に一致する。
                 let target = args.first().cloned().ok_or("Object.values の引数不足")?;
+                if !self.require_object_coercible(&target, "Object.values")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 let keys = self.own_enumerable_string_keys(&target)?;
                 let mut items = Vec::with_capacity(keys.len());
                 for k in keys {
@@ -12026,6 +12097,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             | Builtin::ReflectGetOwnPropertyDescriptor => {
                 let target = args.first().ok_or("getOwnPropertyDescriptor の対象不足")?;
                 let key = args.get(1).ok_or("getOwnPropertyDescriptor のキー不足")?;
+                if !self.require_object_coercible(target, "getOwnPropertyDescriptor")? {
+                    return Ok(Some(Value::Undefined));
+                }
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
