@@ -302,3 +302,4 @@ not-09: add Notion formula engine research report
 - `import.meta.url` は登録 specifier (entry は `<entry>`) を返す。完全な MetaProperty ではない。
 - `tests/dynamic_import.rs` 11 test 追加。cargo test 全 green (419 passed / 0 failed)。
 - 正確な制限: `agents/docs/dynamic-import-limits.md`。commit hash は後追記。
+- commit `5f157b57`: 14 files, +267/-2 (worktree `dynamic-import`)

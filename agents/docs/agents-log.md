@@ -2181,3 +2181,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - バグ回避: module 内 uncaught 例外が unwind で呼出元フレームまで消すため、rejection 時にフレームを復元。
 - 検証: focused 11 tests 追加、cargo test 419 passed / 0 failed。Test262 は未実行。
 - 制限の詳細: `agents/docs/dynamic-import-limits.md`。後続セッションは同ファイルと `tests/dynamic_import.rs` を参照のこと。
+- commit `5f157b57` (14 files, +267/-2)。成果物: branch `dynamic-import`、tests/dynamic_import.rs、agents/docs/dynamic-import-limits.md。
