@@ -3526,3 +3526,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/40/29 [amane](agents/list/amane.md) crash31-20 re-test 待機
 
 - crash31-20 の修正後 build は成功済み。manifest re-test は共有 cargo slot で待機中。結果後に determinism check と最終 commit 予定。
+
+## 2026/11/30/(utc+9)/07/43/10 [amane](agents/list/amane.md) crash31-18 subclass regression 待機
+
+- crash31-18 は class constructor の fn_protos が設定されることを確認し、prototype assertions の前提を検証。typedarray_subclass_residual は共有 cargo slot で実行待ち。
