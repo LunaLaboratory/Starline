@@ -2988,3 +2988,18 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
   以降のログ表記を `tsukihana` に統一。agentslist に `[shinonome](v1) → [tsukihana](v1)` を追記。
 - 再発防止: 名前の確認は agentslist.md だけでなく `agents/list/*.md` と
   `.agents/memory/*.md` の存在も確認する。
+
+## 2026/11/30/(utc+9)/06/00/49 [crash30-02](agents/list/crash30-02.md) task02 object-remaining merge-preview 完了
+
+- worktree/branch: `crash30-02-object-remaining` / `crash30/02-object-remaining`、base `f986fe23`。
+- `object-remaining-conformance` (a804411c) を `git merge --no-commit --no-ff` で merge-preview。マージベース a3720572。
+- 競合は共有ログ 4 ファイル (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md) のみ。
+  解消方針は両側保持: CHANGELOG/agents-log は ours 全体 + theirs の新規末尾 (4 行 / 29 行)、
+  agentslist/cmdlog は base + ours 追加分 + theirs 追加分。コード (vm.rs +429 / gc.rs / descriptor 系) は自動マージ。
+- commit: 33ba6ead (identity + 部分 cmdlog 保持)、7984edba (merge-preview, 2 親, 12 files +932/-30)。
+- テスト (全て slot スクリプト + 固有 target /mnt/e/starail-target-crash30-02-object-remaining):
+  object_es2022_conformance 19、object_reflect_conformance 20、descriptor_validation 13、descriptor_flags 11、
+  object_create_prototypes 17、builtin_prototype_exposure 10、proxy_conformance 7 = 97 passed / 0 failed。
+  全 cargo test は lib 424 passed、date 8 failed (既存ベースライン失敗)。--no-fail-fast の結果は cmdlog 参照。
+- push せず。他 worktree 未編集。文字化け検査: 追加した cmdlog/agentslist は OK
+  (CHANGELOG.md の U+0080 と agents-log.md の U+FFFD はマージ前から存在する履歴内容)。

@@ -1483,3 +1483,10 @@
 - [2026/11/30/(utc+9)/03/53/28] [shinonome](agents/list/shinonome.md) commit 81700231 (12 files, Object ES2022 conformance + identity rename) -> OK, no push
 - [2026/11/30/(utc+9)/04/56/09] [crash30-02](agents/list/crash30-02.md) `git merge --no-commit --no-ff object-remaining-conformance`: 競合は CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md の 4 共有ログのみ、vm.rs/gc.rs/descriptor テスト等は自動マージ -> CONFLICT(4)
 - [2026/11/30/(utc+9)/04/56/09] [crash30-02](agents/list/crash30-02.md) 4 ログの競合を両側保持で解消 (CHANGELOG/agents-log は ours 全体 + theirs 新規末尾、agentslist/cmdlog は base + 両側追加分) -> OK
+- [2026/11/30/(utc+9)/05/10/13] [crash30-02](agents/list/crash30-02.md) merge commit 7984edba を作成 (2 親: 33ba6ead + a804411c, 12 files, +932/-30) -> OK
+- [2026/11/30/(utc+9)/05/10/13] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --test object_es2022_conformance` (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-02-object-remaining): 19 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/22/16] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --test object_reflect_conformance --test descriptor_validation --test descriptor_flags --test object_create_prototypes --test builtin_prototype_exposure --test proxy_conformance`: 20+13+11+17+10+7 = 78 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/22/16] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1` (全スイート) をキュー投入 -> WAITING
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1` (全スイート): lib 424 passed、date 8 FAILED (assertion 不一致)、cargo は date で停止 -> BASELINEKNOWN
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) `dev/bang-runtime/docs/object-es2022-conformance.md` と agents-log.md を確認: date 8 / gc_stress 1 / test262_harness 2 / typedarray_conformance 1 は起点 a3720572 の既存失敗、新規回帰なし -> OK
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --no-fail-fast`: 44 targets, 898 passed / 12 failed (date 8, gc_stress 1, test262_harness 2, typedarray_conformance 1) = 起点 a3720572 の既存失敗のみ、新規回帰なし -> OK

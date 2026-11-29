@@ -656,3 +656,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03/50/37: [shinonome](agents/list/shinonome.md)(v1) Starail runtime Object ES2022 残セマンティクス (branch object-remaining-conformance from a3720572): `Object.getOwnPropertyDescriptors` / `Object.fromEntries` を追加、ObjectCtor の ToObject ラッパ (side table + 各組み込み prototype)、ToPropertyDescriptor 検証、defineProperties の Symbol/非列挙対応、Object/Reflect の境界差、Proxy descriptor 完全化と不変条件を実装。`tests/object_es2022_conformance.rs` (19 tests, all green) 追加。ES2022 外の Object.groupBy (ES2024) / toSorted (ES2023) はスキップ。全テストで新規回帰なし (既存失敗のみ)。詳細: dev/bang-runtime/docs/object-es2022-conformance.md。
 
 - 2026/11/30/(utc+9)/03/51/31: 訂正: Object ES2022 担当セッション名を [shinonome](agents/list/shinonome.md)(v1) から [tsukihana](agents/list/tsukihana.md)(v1) に改名 (既存 Supervisor と重複)。上書きした既存ファイルは HEAD から復旧。コード変更はなし。
+
+- 2026/11/30/(utc+9)/06/00/49: [crash30-02](agents/list/crash30-02.md) object-remaining-conformance の merge-preview (7984edba) と両側保持の競合解消。object/descriptor 系 97 tests green、全 cargo は既存 date 8 失敗のみ。
