@@ -12,7 +12,9 @@ use crate::ast::BinOp;
 use crate::gc::{Builtin, DataFlags, FuncData, Heap, PropertyKey, Value};
 use crate::intl::{FormatPart, Grouping, IntlConfig, IntlKind};
 use crate::parser;
-use crate::shared_memory::{self, ElementKind, SharedBytes, SharedView};
+use crate::shared_memory::{
+    self, ElementKind, SharedBytes, SharedView, WaitLocation, WaitQueues, Waiter,
+};
 
 /// Well-known symbols. IDs are part of the VM's internal ABI (RegExp protocol
 /// methods, iterator protocol, module namespace tags), so new entries must be
@@ -212,6 +214,8 @@ struct ViewMeta {
     byte_offset: usize,
     /// TypedArray は要素数、DataView はバイト長。
     length: usize,
+    /// true なら buffer は SharedArrayBuffer (共有バイト列を直接読み書きする)。
+    shared: bool,
 }
 
 // `Builtin::TypedArrayMethod(u8)` のメソッドコード。
@@ -1283,6 +1287,9 @@ pub struct Vm<H: Host> {
     /// view id -> 型付き配列のビュー記述子 (将来の TypedArray が `define_shared_view` で登録する)。
     shared_views: HashMap<u32, SharedView>,
     next_shared_view_id: u32,
+    /// Atomics.wait / notify / waitAsync の待機キュー (location -> FIFO)。
+    waits: WaitQueues,
+    next_waiter_id: u64,
     stack: Vec<Value>,
     frames: Vec<Frame>,
     /// for-in / for-of の反復子スタック。
@@ -1449,6 +1456,8 @@ impl<H: Host> Vm<H> {
             next_shared_buffer_id: 0,
             shared_views: HashMap::new(),
             next_shared_view_id: 0,
+            waits: WaitQueues::default(),
+            next_waiter_id: 0,
             stack: Vec::new(),
             frames: Vec::new(),
             forin: Vec::new(),
@@ -1802,18 +1811,47 @@ impl<H: Host> Vm<H> {
         }
         if let Value::Obj(i) = sab_proto {
             if let Some(accs) = self.heap.cell_mut_accessors(i) {
+                for (name, b) in [
+                    ("byteLength", Builtin::SharedArrayBufferByteLength),
+                    ("growable", Builtin::SharedArrayBufferGrowable),
+                    ("maxByteLength", Builtin::SharedArrayBufferMaxByteLength),
+                ] {
+                    accs.insert(
+                        name.to_string(),
+                        Accessor {
+                            get: Some(Value::Builtin(b)),
+                            set: None,
+                            enumerable: false,
+                            configurable: false,
+                        },
+                    );
+                }
+            }
+            if let Some(accs) = self.heap.cell_mut_symbol_accessors(i) {
                 accs.insert(
-                    "byteLength".to_string(),
+                    SYMBOL_TO_STRING_TAG,
                     Accessor {
-                        get: Some(Value::Builtin(Builtin::SharedArrayBufferByteLength)),
+                        get: Some(Value::Builtin(Builtin::SharedArrayBufferToStringTag)),
                         set: None,
                         enumerable: false,
-                        configurable: false,
+                        configurable: true,
                     },
                 );
             }
             if let Some(fields) = self.heap.cell_mut_obj(i) {
-                fields.insert("slice".to_string(), Value::Builtin(Builtin::SharedArrayBufferSlice));
+                for (name, b) in [
+                    ("slice", Builtin::SharedArrayBufferSlice),
+                    ("grow", Builtin::SharedArrayBufferGrow),
+                ] {
+                    fields.insert(name.to_string(), Value::Builtin(b));
+                }
+            }
+            for name in ["slice", "grow"] {
+                self.set_prop_flags(
+                    &sab_proto,
+                    &Value::StrHost(name.to_string()),
+                    DataFlags { writable: true, enumerable: false, configurable: true },
+                );
             }
         }
         self.builtin_protos.insert("SharedArrayBuffer", sab_proto.clone());
@@ -1829,6 +1867,11 @@ impl<H: Host> Vm<H> {
                 fields.insert("constructor".to_string(), sab_ctor.clone());
             }
         }
+        self.set_prop_flags(
+            &sab_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         self.globals.borrow_mut().bindings.insert(
             "SharedArrayBuffer".to_string(),
             Binding {
@@ -1857,6 +1900,17 @@ impl<H: Host> Vm<H> {
             atomics.insert(name.to_string(), Value::Builtin(b));
         }
         let atomics_obj = self.heap.alloc_obj(atomics);
+        // Atomics[Symbol.toStringTag] === "Atomics" (仕様どおり非書き換え・非列挙・非設定)。
+        if let Value::Obj(i) = atomics_obj {
+            if let Some(fields) = self.heap.cell_mut_symbol_fields(i) {
+                fields.insert(SYMBOL_TO_STRING_TAG, Value::StrHost("Atomics".to_string()));
+            }
+        }
+        self.set_prop_flags(
+            &atomics_obj,
+            &Value::Symbol(SYMBOL_TO_STRING_TAG),
+            DataFlags { writable: false, enumerable: false, configurable: false },
+        );
         self.globals.borrow_mut().bindings.insert(
             "Atomics".to_string(),
             Binding {
@@ -1869,6 +1923,8 @@ impl<H: Host> Vm<H> {
 
     /// 隠しスロット名。JS から通常のプロパティ走査には現れない (`own_keys` で除外)。
     const SAB_SLOT: &'static str = "\0SharedArrayBuffer";
+    const SAB_MAX_SLOT: &'static str = "\0SharedArrayBufferMaxByteLength";
+    const SAB_GROWABLE_SLOT: &'static str = "\0SharedArrayBufferGrowable";
     const VIEW_SLOT: &'static str = "\0SharedView";
 
     /// SAB の id を隠しスロットから読む。
@@ -1885,8 +1941,42 @@ impl<H: Host> Vm<H> {
         self.shared_buffers.get(&self.sab_id(v)?).cloned()
     }
 
+    /// growable / maxByteLength 用の数値スロット。未設定なら byteLength と同じ (非 growable)。
+    fn sab_number_slot(&self, v: &Value, slot: &str) -> Option<usize> {
+        let n = self.heap.get_obj(v)?.get(slot)?;
+        match n {
+            Value::Number(n) if n.fract() == 0.0 && *n >= 0.0 => Some(*n as usize),
+            _ => None,
+        }
+    }
+
+    fn sab_max_byte_length(&self, v: &Value) -> usize {
+        self.sab_number_slot(v, Self::SAB_MAX_SLOT)
+            .or_else(|| self.sab_bytes(v).map(|b| b.borrow().len()))
+            .unwrap_or(0)
+    }
+
+    fn sab_is_growable(&self, v: &Value) -> bool {
+        matches!(self.heap.get_obj(v).and_then(|m| m.get(Self::SAB_GROWABLE_SLOT)), Some(Value::Bool(true)))
+    }
+
+    /// 型付き配列 / DataView か (通常の typed_views と SAB view の両方を認識する)。
+    fn is_view_value(&self, v: &Value) -> bool {
+        self.view_idx_of(v).is_some()
+            || self
+                .heap
+                .get_obj(v)
+                .and_then(|m| m.get(Self::VIEW_SLOT))
+                .is_some()
+    }
+
     /// 新しい SAB を作る。`byte_length` は呼び出し側で検証済みであること。
-    fn make_shared_array_buffer(&mut self, byte_length: usize) -> Result<Value, String> {
+    /// `max_byte_length = Some(n)` を渡すと growable SAB になる (n >= byte_length)。
+    fn make_shared_array_buffer(
+        &mut self,
+        byte_length: usize,
+        max_byte_length: Option<usize>,
+    ) -> Result<Value, String> {
         let id = self.next_shared_buffer_id;
         self.next_shared_buffer_id = self
             .next_shared_buffer_id
@@ -1895,6 +1985,9 @@ impl<H: Host> Vm<H> {
         self.shared_buffers.insert(id, Rc::new(RefCell::new(vec![0u8; byte_length])));
         let mut fields = BTreeMap::new();
         fields.insert(Self::SAB_SLOT.to_string(), Value::Number(id as f64));
+        let max = max_byte_length.unwrap_or(byte_length);
+        fields.insert(Self::SAB_MAX_SLOT.to_string(), Value::Number(max as f64));
+        fields.insert(Self::SAB_GROWABLE_SLOT.to_string(), Value::Bool(max_byte_length.is_some()));
         let obj = self.heap.alloc_obj(fields);
         if let Some(proto) = self.builtin_protos.get("SharedArrayBuffer").cloned() {
             self.set_proto_field(&obj, proto);
@@ -9423,7 +9516,32 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     self.throw_error("RangeError", "Invalid SharedArrayBuffer length")?;
                     return Ok(Some(Value::Undefined));
                 }
-                match self.make_shared_array_buffer(n as usize) {
+                let len = n as usize;
+                // 第2引数 options.maxByteLength で growable SAB を作る。
+                let mut max_byte_length: Option<usize> = None;
+                if let Some(options) = args.get(1) {
+                    if !matches!(options, Value::Undefined | Value::Null) {
+                        let m = self.get_member(options, &Value::StrHost("maxByteLength".to_string()))?;
+                        if !matches!(m, Value::Undefined) {
+                            if matches!(m, Value::BigInt(_)) {
+                                self.throw_error("TypeError", "maxByteLength must be a Number")?;
+                                return Ok(Some(Value::Undefined));
+                            }
+                            let mv = self.to_number(&m).unwrap_or(f64::NAN);
+                            if !mv.is_finite() || mv.fract() != 0.0 || mv < 0.0 || mv > 2_147_483_648.0 {
+                                self.throw_error("RangeError", "Invalid maxByteLength")?;
+                                return Ok(Some(Value::Undefined));
+                            }
+                            let max = mv as usize;
+                            if max < len {
+                                self.throw_error("RangeError", "maxByteLength must not be less than length")?;
+                                return Ok(Some(Value::Undefined));
+                            }
+                            max_byte_length = Some(max);
+                        }
+                    }
+                }
+                match self.make_shared_array_buffer(len, max_byte_length) {
                     Ok(v) => Ok(Some(v)),
                     Err(_) => {
                         self.throw_error("RangeError", "SharedArrayBuffer allocation failed")?;
@@ -9432,14 +9550,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
             }
             Builtin::SharedArrayBufferIsView => {
-                // 型付き配列 / DataView が無い現状は仕様どおり false。
-                Ok(Some(Value::Bool(false)))
+                let is_view = args.first().map(|v| self.is_view_value(v)).unwrap_or(false);
+                Ok(Some(Value::Bool(is_view)))
             }
             Builtin::AtomicsIsLockFree => {
                 let size = self
                     .atomics_index(args.first().unwrap_or(&Value::Undefined))
                     .unwrap_or(0);
-                Ok(Some(Value::Bool(matches!(size, 1 | 2 | 4))))
+                // 64bit ホストでは 8 バイトもロックフリー。1/2/4/8 以外は false。
+                Ok(Some(Value::Bool(matches!(size, 1 | 2 | 4 | 8))))
             }
             Builtin::AtomicsLoad => {
                 let slot = match self.atomics_slot(args) {
@@ -9447,20 +9566,19 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     None => return Ok(Some(Value::Undefined)),
                 };
                 let bits = shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2);
-                Ok(Some(Value::Number(shared_memory::decode(bits, slot.2) as f64)))
+                Ok(Some(Self::atomics_result_value(bits, slot.2)))
             }
             Builtin::AtomicsStore => {
                 let slot = match self.atomics_slot(args) {
                     Some(s) => s,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let value = match self.atomics_value(args.get(2).unwrap_or(&Value::Undefined)) {
-                    Some(v) => v,
+                let bits = match self.atomics_value_bits(args.get(2).unwrap_or(&Value::Undefined), slot.2) {
+                    Some(b) => b,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let bits = (value as u64) & shared_memory::mask(slot.2);
                 shared_memory::write_bits(&mut slot.0.borrow_mut(), slot.1, slot.2, bits);
-                Ok(Some(Value::Number(shared_memory::decode(bits, slot.2) as f64)))
+                Ok(Some(Self::atomics_result_value(bits, slot.2)))
             }
             Builtin::AtomicsAdd
             | Builtin::AtomicsSub
@@ -9474,7 +9592,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     None => return Ok(Some(Value::Undefined)),
                 };
                 let arg_idx = if b == Builtin::AtomicsCompareExchange { 3 } else { 2 };
-                let value = match self.atomics_value(args.get(arg_idx).unwrap_or(&Value::Undefined)) {
+                let value = match self.atomics_value_bits(args.get(arg_idx).unwrap_or(&Value::Undefined), slot.2) {
                     Some(v) => v,
                     None => return Ok(Some(Value::Undefined)),
                 };
@@ -9482,44 +9600,41 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 let mut bytes = slot.0.borrow_mut();
                 let old = shared_memory::read_bits(&bytes, slot.1, slot.2);
                 let new = match b {
-                    Builtin::AtomicsAdd => old.wrapping_add(value as u64),
-                    Builtin::AtomicsSub => old.wrapping_sub(value as u64),
-                    Builtin::AtomicsAnd => old & (value as u64),
-                    Builtin::AtomicsOr => old | (value as u64),
-                    Builtin::AtomicsXor => old ^ (value as u64),
-                    Builtin::AtomicsExchange => value as u64,
+                    Builtin::AtomicsAdd => old.wrapping_add(value),
+                    Builtin::AtomicsSub => old.wrapping_sub(value),
+                    Builtin::AtomicsAnd => old & value,
+                    Builtin::AtomicsOr => old | value,
+                    Builtin::AtomicsXor => old ^ value,
+                    Builtin::AtomicsExchange => value,
                     Builtin::AtomicsCompareExchange => {
-                        let expected = match self.atomics_value(args.get(2).unwrap_or(&Value::Undefined)) {
-                            Some(v) => v as u64 & mask,
+                        let expected = match self.atomics_value_bits(args.get(2).unwrap_or(&Value::Undefined), slot.2) {
+                            Some(v) => v,
                             None => return Ok(Some(Value::Undefined)),
                         };
-                        if old & mask == expected {
-                            value as u64
-                        } else {
-                            old
-                        }
+                        if old & mask == expected { value } else { old }
                     }
                     _ => unreachable!(),
                 } & mask;
                 shared_memory::write_bits(&mut bytes, slot.1, slot.2, new);
-                Ok(Some(Value::Number(shared_memory::decode(old, slot.2) as f64)))
+                Ok(Some(Self::atomics_result_value(old, slot.2)))
             }
             Builtin::AtomicsWait => {
-                // atomics_slot が対象/添字を検証し、必要なら例外を設定する。
                 let slot = match self.atomics_slot(args) {
                     Some(s) => s,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let expected = match self.atomics_expected_number(args.get(2).unwrap_or(&Value::Undefined)) {
-                    Some(n) => n,
+                let expected = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let timeout = self.atomics_timeout(args.get(3))?;
+                let location = match self.atomics_location(&slot, args.first()) {
+                    Some(loc) => loc,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let timeout = self.atomics_timeout(args.get(3))?;
-                let current = shared_memory::decode(
-                    shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2),
-                    slot.2,
-                ) as f64;
-                if !Self::atomics_same_value(current, expected) {
+                let current_bits = shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2);
+                let equal = match self.atomics_values_equal(slot.2, current_bits, &expected) {
+                    Some(eq) => eq,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                if !equal {
                     return Ok(Some(Value::StrHost("not-equal".to_string())));
                 }
                 if timeout.is_none() {
@@ -9529,44 +9644,85 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     )?;
                     return Ok(Some(Value::Undefined));
                 }
-                // 他エージェントが存在しないため notify による起床 ("ok") は到達不能。
-                // 有限 timeout なら観測結果は決定的に "timed-out" (実スリープはしない)。
+                // 状態遷移を明示する: 同期待機を登録し、他エージェントが居ないため
+                // 直ちにタイムアウトとして締めくくる (実スリープなし・決定的)。
+                let id = self.next_waiter_id;
+                self.next_waiter_id += 1;
+                self.waits.register(Waiter {
+                    id,
+                    location,
+                    expected_bits: current_bits,
+                    kind: slot.2,
+                    timeout_ms: timeout,
+                    promise: None,
+                });
+                self.waits.cancel(id);
                 Ok(Some(Value::StrHost("timed-out".to_string())))
             }
             Builtin::AtomicsNotify => {
-                // 対象/添字・count の型だけ検証する (count の値は起床先が無いため使わない)。
-                if self.atomics_slot(args).is_none() {
-                    return Ok(Some(Value::Undefined));
+                let slot = match self.atomics_slot(args) {
+                    Some(s) => s,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let location = match self.atomics_location(&slot, args.first()) {
+                    Some(loc) => loc,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let count = match self.atomics_count(args.get(2))? {
+                    Some(c) => c,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                let woken = self.waits.wake(location, count);
+                let mut n = 0;
+                for waiter in woken {
+                    if let Some(pid) = waiter.promise {
+                        self.promise_settle(pid, PromiseStatus::Fulfilled(Value::StrHost("ok".to_string())));
+                    }
+                    n += 1;
                 }
-                self.atomics_timeout(args.get(2))?;
-                Ok(Some(Value::Number(0.0)))
+                Ok(Some(Value::Number(n as f64)))
             }
             Builtin::AtomicsWaitAsync => {
                 let slot = match self.atomics_slot(args) {
                     Some(s) => s,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let expected = match self.atomics_expected_number(args.get(2).unwrap_or(&Value::Undefined)) {
-                    Some(n) => n,
+                let expected = args.get(2).cloned().unwrap_or(Value::Undefined);
+                let timeout = self.atomics_timeout(args.get(3))?;
+                let location = match self.atomics_location(&slot, args.first()) {
+                    Some(loc) => loc,
                     None => return Ok(Some(Value::Undefined)),
                 };
-                let timeout = self.atomics_timeout(args.get(3))?;
-                let current = shared_memory::decode(
-                    shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2),
-                    slot.2,
-                ) as f64;
-                if !Self::atomics_same_value(current, expected) {
+                let current_bits = shared_memory::read_bits(&slot.0.borrow(), slot.1, slot.2);
+                let equal = match self.atomics_values_equal(slot.2, current_bits, &expected) {
+                    Some(eq) => eq,
+                    None => return Ok(Some(Value::Undefined)),
+                };
+                if !equal {
                     return Ok(Some(self.atomics_wait_async_result(false, "not-equal")));
                 }
-                if timeout.is_none() {
-                    self.throw_error(
-                        "TypeError",
-                        "Atomics.waitAsync with an infinite timeout is not supported in a single-threaded VM",
-                    )?;
-                    return Ok(Some(Value::Undefined));
+                // 仕様: timeout が 0 なら同期で "timed-out" を返す。
+                if timeout == Some(0) {
+                    return Ok(Some(self.atomics_wait_async_result(false, "timed-out")));
                 }
-                // 起床経路が無いため async:true (Promise) の結果は作らない。
-                Ok(Some(self.atomics_wait_async_result(false, "timed-out")))
+                // それ以外は保留中 wait を登録し、Promise を返す。
+                // notify がこのキューを起こすと Promise は "ok" で解決する。
+                // タイマーが無い VM では有限 timeout の自動満了は未実装 (制約 F)。
+                let (pid, promise) = self.new_pending_promise();
+                let id = self.next_waiter_id;
+                self.next_waiter_id += 1;
+                self.waits.register(Waiter {
+                    id,
+                    location,
+                    expected_bits: current_bits,
+                    kind: slot.2,
+                    timeout_ms: timeout,
+                    promise: Some(pid),
+                });
+                let mut fields = BTreeMap::new();
+                fields.insert("async".to_string(), Value::Bool(true));
+                fields.insert("value".to_string(), promise);
+                Ok(Some(self.heap.alloc_obj(fields)))
             }
             _ => Ok(None),
         }
@@ -9586,6 +9742,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 return None;
             }
         };
+        if !kind.is_atomic() {
+            self.throw_error("TypeError", "Atomics does not support float typed arrays")
+                .ok()?;
+            return None;
+        }
         let index = match self.atomics_index(args.get(1).unwrap_or(&Value::Undefined)) {
             Some(i) => i,
             None => {
@@ -9617,21 +9778,125 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
-    /// Atomics に渡された数値を i64 に落とす (BigInt は混在不可なので TypeError)。
-    fn atomics_value(&mut self, v: &Value) -> Option<i64> {
-        if matches!(v, Value::BigInt(_)) {
-            self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")
-                .ok()?;
-            return None;
+    /// 要素型に応じた Atomics の戻り値を作る。BigInt64/BigUint64 は Value::BigInt。
+    fn atomics_result_value(bits: u64, kind: ElementKind) -> Value {
+        if kind.is_bigint() {
+            let n = if kind == ElementKind::BigInt64 {
+                BigInt::from(bits as i64)
+            } else {
+                BigInt::from(bits)
+            };
+            Value::BigInt(Rc::new(n))
+        } else {
+            Value::Number(shared_memory::decode(bits, kind) as f64)
         }
-        Some(self.to_number(v).unwrap_or(f64::NAN) as i64)
+    }
+
+    /// Atomics に渡された値を要素型に応じた生ビット列へ変換する。
+    /// BigInt 型では BigInt (または整数 Number) を受け付け、それ以外は Number のみ。
+    /// 不正な混在は TypeError を設定して None。
+    fn atomics_value_bits(&mut self, v: &Value, kind: ElementKind) -> Option<u64> {
+        let mask = shared_memory::mask(kind);
+        if kind.is_bigint() {
+            let bits = match v {
+                Value::BigInt(b) => Self::ta_u64_bits(b),
+                Value::Number(n) => {
+                    if !n.is_finite() || n.fract() != 0.0 {
+                        self.throw_error(
+                            "TypeError",
+                            "Atomics BigInt operation requires an integer value",
+                        )
+                        .ok()?;
+                        return None;
+                    }
+                    (*n as i64) as u64
+                }
+                _ => {
+                    self.throw_error("TypeError", "Cannot convert value to BigInt for Atomics")
+                        .ok()?;
+                    return None;
+                }
+            };
+            Some(bits & mask)
+        } else {
+            if matches!(v, Value::BigInt(_)) {
+                self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")
+                    .ok()?;
+                return None;
+            }
+            Some((self.to_number(v).unwrap_or(f64::NAN) as i64) as u64 & mask)
+        }
+    }
+
+    /// wait / compareExchange の値比較。BigInt 型はビット一致、
+    /// 数値型は SameValue (+0/-0 と NaN を区別)。
+    fn atomics_values_equal(
+        &mut self,
+        kind: ElementKind,
+        current_bits: u64,
+        expected: &Value,
+    ) -> Option<bool> {
+        if kind.is_bigint() {
+            let e = self.atomics_value_bits(expected, kind)?;
+            Some((current_bits & shared_memory::mask(kind)) == e)
+        } else {
+            if matches!(expected, Value::BigInt(_)) {
+                self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")
+                    .ok()?;
+                return None;
+            }
+            let n = self.to_number(expected).unwrap_or(f64::NAN);
+            Some(Self::atomics_same_value(
+                shared_memory::decode(current_bits, kind) as f64,
+                n,
+            ))
+        }
+    }
+
+    /// 待機キュー用の location を解決する。登録済み view があればその buffer id、
+    /// なければ SAB 自身の id を使う (both で同じアドレスを共有する)。
+    fn atomics_location(
+        &self,
+        slot: &(SharedBytes, usize, ElementKind),
+        target: Option<&Value>,
+    ) -> Option<WaitLocation> {
+        let t = target?;
+        if let Some(view_id) = self.heap.get_obj(t).and_then(|m| m.get(Self::VIEW_SLOT)) {
+            if let Value::Number(n) = view_id {
+                if let Some(view) = self.shared_views.get(&(*n as u32)) {
+                    return Some(WaitLocation { buffer: view.buffer, byte_offset: slot.1 });
+                }
+            }
+        }
+        Some(WaitLocation { buffer: self.sab_id(t)?, byte_offset: slot.1 })
+    }
+
+    /// `Atomics.notify` の count を ToIntegerOrInfinity 相当で解釈する。
+    /// `None` は型エラー (呼出側が Undefined を返す)、`usize::MAX` は +∞ (全件)。
+    fn atomics_count(&mut self, v: Option<&Value>) -> Result<Option<usize>, String> {
+        let v = match v {
+            None | Some(Value::Undefined) => return Ok(Some(usize::MAX)),
+            Some(v) => v,
+        };
+        if matches!(v, Value::BigInt(_)) {
+            self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")?;
+            return Ok(None);
+        }
+        let n = self.to_number(v).unwrap_or(f64::NAN);
+        if n.is_nan() || n <= 0.0 {
+            return Ok(Some(0));
+        }
+        if n.is_infinite() {
+            return Ok(Some(usize::MAX));
+        }
+        Ok(Some(n.trunc() as usize))
     }
 
     /// `Atomics.wait` / `waitAsync` の timeout を `ToIntegerOrInfinity` 相当に解釈する。
     ///
-    /// - `None` = 無限待ち。シングルスレッド VM では起床経路が無いためサポートしない。
+    /// - `None` = 無限待ち (`waitAsync` では許容、`wait` では制約 A で TypeError)。
     /// - `Some(ms)` = 有限の待ち時間 (ms >= 0、小数は切捨て、NaN/負数は 0)。
-    ///   実スリープはしない (他エージェントが居ないため結果は常に timed-out)。
+    ///   実スリープもタイマーも無い (制約 D/F)。
     fn atomics_timeout(&mut self, v: Option<&Value>) -> Result<Option<u128>, String> {
         // 仕様どおり省略時 (および明示的な undefined) は +∞ = 無限待ち。
         let v = match v {
@@ -9650,16 +9915,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(None);
         }
         Ok(Some(n.trunc() as u128))
-    }
-
-    /// wait / waitAsync の比較値を数値として取る (BigInt は混在不可なので TypeError)。
-    fn atomics_expected_number(&mut self, v: &Value) -> Option<f64> {
-        if matches!(v, Value::BigInt(_)) {
-            self.throw_error("TypeError", "Cannot mix BigInt and other types in Atomics")
-                .ok()?;
-            return None;
-        }
-        Some(self.to_number(v).unwrap_or(f64::NAN))
     }
 
     /// 数値の `SameValue` (wait の値比較用)。`+0` と `-0` は不同、NaN 同士は同一。
@@ -15425,11 +15680,61 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.shared_buffers.insert(id, Rc::new(RefCell::new(copied)));
                 let mut fields = BTreeMap::new();
                 fields.insert(Self::SAB_SLOT.to_string(), Value::Number(id as f64));
+                // slice の結果は常に非 growable の通常 SAB。
+                fields.insert(Self::SAB_MAX_SLOT.to_string(), Value::Number((end - start) as f64));
+                fields.insert(Self::SAB_GROWABLE_SLOT.to_string(), Value::Bool(false));
                 let out = self.heap.alloc_obj(fields);
                 if let Some(proto) = self.builtin_protos.get("SharedArrayBuffer").cloned() {
                     self.set_proto_field(&out, proto);
                 }
                 Ok(out)
+            }
+            Builtin::SharedArrayBufferGrowable => {
+                if self.sab_bytes(&recv).is_none() {
+                    self.throw_error("TypeError", "receiver is not a SharedArrayBuffer")?;
+                    return Ok(Value::Undefined);
+                }
+                Ok(Value::Bool(self.sab_is_growable(&recv)))
+            }
+            Builtin::SharedArrayBufferMaxByteLength => {
+                if self.sab_bytes(&recv).is_none() {
+                    self.throw_error("TypeError", "receiver is not a SharedArrayBuffer")?;
+                    return Ok(Value::Undefined);
+                }
+                Ok(Value::Number(self.sab_max_byte_length(&recv) as f64))
+            }
+            Builtin::SharedArrayBufferToStringTag => Ok(Value::StrHost("SharedArrayBuffer".to_string())),
+            Builtin::SharedArrayBufferGrow => {
+                let id = match self.sab_id(&recv) {
+                    Some(id) => id,
+                    None => {
+                        self.throw_error("TypeError", "receiver is not a SharedArrayBuffer")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                if !self.sab_is_growable(&recv) {
+                    self.throw_error("TypeError", "SharedArrayBuffer is not growable")?;
+                    return Ok(Value::Undefined);
+                }
+                let new_len = match args.first() {
+                    Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                    _ => f64::NAN,
+                };
+                if !new_len.is_finite() || new_len.fract() != 0.0 || new_len < 0.0 {
+                    self.throw_error("RangeError", "Invalid SharedArrayBuffer grow length")?;
+                    return Ok(Value::Undefined);
+                }
+                let new_len = new_len as usize;
+                let current = self.shared_buffers.get(&id).map(|b| b.borrow().len()).unwrap_or(0);
+                let max = self.sab_max_byte_length(&recv);
+                if new_len < current || new_len > max {
+                    self.throw_error("RangeError", "SharedArrayBuffer grow length out of range")?;
+                    return Ok(Value::Undefined);
+                }
+                if let Some(bytes) = self.shared_buffers.get(&id) {
+                    bytes.borrow_mut().resize(new_len, 0);
+                }
+                Ok(Value::Number(new_len as f64))
             }
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
@@ -17274,6 +17579,7 @@ impl<H: Host> Vm<H> {
         byte_offset: usize,
         length: usize,
         proto: Value,
+        shared: bool,
     ) -> Value {
         let obj = self.heap.alloc_obj(BTreeMap::new());
         self.set_proto_field(&obj, proto);
@@ -17285,27 +17591,84 @@ impl<H: Host> Vm<H> {
                     buffer,
                     byte_offset,
                     length,
+                    shared,
                 },
             );
         }
         obj
     }
 
+    /// ビューのバイト列長 (ArrayBuffer / SAB 共通)。
+    fn ta_buffer_len(&self, meta: &ViewMeta) -> Option<usize> {
+        if meta.shared {
+            let bytes = self.sab_bytes(&meta.buffer)?;
+            let guard = bytes.borrow();
+            Some(guard.len())
+        } else {
+            let bi = self.buffer_idx_of(&meta.buffer)?;
+            self.array_buffers.get(&bi).map(|b| b.len())
+        }
+    }
+
+    /// ビューを読み取る (ArrayBuffer / SAB 共通)。
+    fn ta_with_bytes<R>(&self, meta: &ViewMeta, f: impl FnOnce(&[u8]) -> R) -> Option<R> {
+        if meta.shared {
+            let bytes = self.sab_bytes(&meta.buffer)?;
+            let guard = bytes.borrow();
+            Some(f(&guard))
+        } else {
+            let bi = self.buffer_idx_of(&meta.buffer)?;
+            let buf = self.array_buffers.get(&bi)?;
+            Some(f(buf))
+        }
+    }
+
+    /// ビューへ書き込む (ArrayBuffer / SAB 共通)。
+    fn ta_with_bytes_mut<R>(&mut self, meta: &ViewMeta, f: impl FnOnce(&mut [u8]) -> R) -> Option<R> {
+        if meta.shared {
+            let bytes = self.sab_bytes(&meta.buffer)?;
+            let mut guard = bytes.borrow_mut();
+            Some(f(&mut guard))
+        } else {
+            let buffer = meta.buffer.clone();
+            let bi = self.buffer_idx_of(&buffer)?;
+            let buf = self.array_buffers.get_mut(&bi)?;
+            Some(f(buf))
+        }
+    }
+
+    /// TaKind から共有メモリ側の ElementKind への変換。float は Atomics で拒否される。
+    fn ta_element_kind(kind: TaKind) -> ElementKind {
+        match kind {
+            TaKind::Int8 => ElementKind::Int8,
+            TaKind::Uint8 => ElementKind::Uint8,
+            TaKind::Uint8Clamped => ElementKind::Uint8Clamped,
+            TaKind::Int16 => ElementKind::Int16,
+            TaKind::Uint16 => ElementKind::Uint16,
+            TaKind::Int32 => ElementKind::Int32,
+            TaKind::Uint32 => ElementKind::Uint32,
+            TaKind::BigInt64 => ElementKind::BigInt64,
+            TaKind::BigUint64 => ElementKind::BigUint64,
+            TaKind::Float32 => ElementKind::Float32,
+            TaKind::Float64 => ElementKind::Float64,
+        }
+    }
+
     fn ta_read_element(&self, meta: &ViewMeta, kind: TaKind, idx: usize) -> Result<Value, String> {
         if idx >= meta.length {
             return Ok(Value::Undefined);
         }
-        let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-            return Ok(Value::Undefined);
-        };
         let pos = meta.byte_offset + idx * kind.size();
-        let Some(buf) = self.array_buffers.get(&bi) else {
-            return Ok(Value::Undefined);
-        };
-        if pos + kind.size() > buf.len() {
-            return Ok(Value::Undefined);
+        match self.ta_with_bytes(meta, |buf| {
+            if pos + kind.size() > buf.len() {
+                Value::Undefined
+            } else {
+                Self::ta_decode(kind, buf, pos, true)
+            }
+        }) {
+            Some(v) => Ok(v),
+            None => Ok(Value::Undefined),
         }
-        Ok(Self::ta_decode(kind, buf, pos, true))
     }
 
     fn ta_write_element(
@@ -17328,11 +17691,8 @@ impl<H: Host> Vm<H> {
             None
         };
         let num = if kind.is_bigint() { 0.0 } else { self.to_number(&value)? };
-        let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-            return Ok(());
-        };
         let pos = meta.byte_offset + idx * kind.size();
-        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+        self.ta_with_bytes_mut(meta, |buf| {
             if pos + kind.size() <= buf.len() {
                 if let Some(b) = big {
                     Self::ta_encode_big(kind, &b, buf, pos, true);
@@ -17340,29 +17700,26 @@ impl<H: Host> Vm<H> {
                     Self::ta_encode(kind, num, buf, pos, true);
                 }
             }
-        }
+        });
         Ok(())
     }
 
     /// ビューの要素を f64 列として取り出す (数値メソッド用スナップショット)。
     fn ta_elements_values(&self, meta: &ViewMeta, kind: TaKind) -> Vec<Value> {
-        let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-            return vec![Value::Undefined; meta.length];
-        };
-        let Some(buf) = self.array_buffers.get(&bi) else {
-            return vec![Value::Undefined; meta.length];
-        };
         let size = kind.size();
-        (0..meta.length)
-            .map(|i| {
-                let pos = meta.byte_offset + i * size;
-                if pos + size <= buf.len() {
-                    Self::ta_decode(kind, buf, pos, true)
-                } else {
-                    Value::Undefined
-                }
-            })
-            .collect()
+        let decoded = self.ta_with_bytes(meta, |buf| {
+            (0..meta.length)
+                .map(|i| {
+                    let pos = meta.byte_offset + i * size;
+                    if pos + size <= buf.len() {
+                        Self::ta_decode(kind, buf, pos, true)
+                    } else {
+                        Value::Undefined
+                    }
+                })
+                .collect::<Vec<_>>()
+        });
+        decoded.unwrap_or_else(|| vec![Value::Undefined; meta.length])
     }
 
     fn ta_elements(&self, meta: &ViewMeta, kind: TaKind) -> Vec<f64> {
@@ -17377,16 +17734,15 @@ impl<H: Host> Vm<H> {
 
     /// f64 列をビューの要素へ書き込む。
     fn ta_write_numbers(&mut self, meta: &ViewMeta, kind: TaKind, vals: &[f64]) {
-        let Some(bi) = self.buffer_idx_of(&meta.buffer) else { return };
         let size = kind.size();
-        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+        self.ta_with_bytes_mut(meta, |buf| {
             for (i, n) in vals.iter().enumerate() {
                 let pos = meta.byte_offset + i * size;
                 if pos + size <= buf.len() {
                     Self::ta_encode(kind, *n, buf, pos, true);
                 }
             }
-        }
+        });
     }
 
     /// 同じ要素種別の新しい TypedArray を作り、値を埋める。
@@ -17398,7 +17754,7 @@ impl<H: Host> Vm<H> {
             .get(kind.ctor_name())
             .cloned()
             .unwrap_or(Value::Undefined);
-        let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, vals.len(), proto);
+        let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, vals.len(), proto, false);
         let Some(bi) = self.buffer_idx_of(&buffer) else { return Ok(Some(view)) };
         if let Some(buf) = self.array_buffers.get_mut(&bi) {
             for (i, n) in vals.iter().enumerate() {
@@ -17455,19 +17811,22 @@ impl<H: Host> Vm<H> {
                 Ok(self.ta_alloc_buffer(len)?)
             }
             Builtin::ArrayBufferIsView => {
-                let is = args
-                    .first()
-                    .map(|v| self.view_idx_of(v).is_some())
-                    .unwrap_or(false);
+                let is = args.first().map(|v| self.is_view_value(v)).unwrap_or(false);
                 Ok(Some(Value::Bool(is)))
             }
             Builtin::DataViewCtor => {
                 let buffer = args.first().cloned().unwrap_or(Value::Undefined);
-                let Some(bi) = self.buffer_idx_of(&buffer) else {
-                    self.throw_error("TypeError", "DataView requires an ArrayBuffer")?;
+                let (blen, shared) = if let Some(id) = self.sab_id(&buffer) {
+                    (
+                        self.shared_buffers.get(&id).map(|b| b.borrow().len()).unwrap_or(0),
+                        true,
+                    )
+                } else if let Some(bi) = self.buffer_idx_of(&buffer) {
+                    (self.array_buffers[&bi].len(), false)
+                } else {
+                    self.throw_error("TypeError", "DataView requires an ArrayBuffer or SharedArrayBuffer")?;
                     return Ok(Some(Value::Undefined));
                 };
-                let blen = self.array_buffers[&bi].len();
                 let off_num = match args.get(1) {
                     Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
                     _ => 0.0,
@@ -17491,7 +17850,7 @@ impl<H: Host> Vm<H> {
                     .get("DataView")
                     .cloned()
                     .unwrap_or(Value::Undefined);
-                Ok(Some(self.ta_make_view(ViewKind::DataView, buffer, off, len, proto)))
+                Ok(Some(self.ta_make_view(ViewKind::DataView, buffer, off, len, proto, shared)))
             }
             Builtin::TypedArrayCtor(code) => {
                 let Some(kind) = TaKind::from_code(code) else {
@@ -17503,9 +17862,16 @@ impl<H: Host> Vm<H> {
                     .get(kind.ctor_name())
                     .cloned()
                     .unwrap_or(Value::Undefined);
-                if let Some(bi) = self.buffer_idx_of(&first) {
-                    // new K(buffer, byteOffset, length)
-                    let blen = self.array_buffers[&bi].len();
+                let buffer_info = if let Some(id) = self.sab_id(&first) {
+                    Some((
+                        self.shared_buffers.get(&id).map(|b| b.borrow().len()).unwrap_or(0),
+                        true,
+                    ))
+                } else {
+                    self.buffer_idx_of(&first).map(|bi| (self.array_buffers[&bi].len(), false))
+                };
+                if let Some((blen, shared)) = buffer_info {
+                    // new K(buffer, byteOffset, length) — buffer は ArrayBuffer または SAB
                     let off_num = match args.get(1) {
                         Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
                         _ => 0.0,
@@ -17528,13 +17894,19 @@ impl<H: Host> Vm<H> {
                         self.throw_error("RangeError", "TypedArray out of bounds")?;
                         return Ok(Some(Value::Undefined));
                     }
-                    Ok(Some(self.ta_make_view(
+                    let view = self.ta_make_view(
                         ViewKind::Typed(kind),
-                        first,
+                        first.clone(),
                         off,
                         len,
                         proto,
-                    )))
+                        shared,
+                    );
+                    if shared && self.define_shared_view(&view, &first, off, len, Self::ta_element_kind(kind)).is_err() {
+                        self.throw_error("TypeError", "Failed to register shared typed array view")?;
+                        return Ok(Some(Value::Undefined));
+                    }
+                    Ok(Some(view))
                 } else {
                     // new K(length) / new K(arrayLike-or-typedarray)
                     let n_num = match &first {
@@ -17573,7 +17945,7 @@ impl<H: Host> Vm<H> {
                     let Some(buffer) = self.ta_alloc_buffer(bytes)? else {
                         return Ok(Some(Value::Undefined));
                     };
-                    let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, n, proto);
+                    let view = self.ta_make_view(ViewKind::Typed(kind), buffer.clone(), 0, n, proto, false);
                     let bi = self.buffer_idx_of(&buffer).expect("allocated buffer");
                     for (i, num) in vals.into_iter().enumerate() {
                         if let Some(buf) = self.array_buffers.get_mut(&bi) {
@@ -17695,9 +18067,8 @@ impl<H: Host> Vm<H> {
                                 if dst >= meta.length {
                                     break;
                                 }
-                                let Some(bi) = self.buffer_idx_of(&meta.buffer) else { break };
                                 let pos = meta.byte_offset + dst * kind.size();
-                                if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                                self.ta_with_bytes_mut(&meta, |buf| {
                                     if pos + kind.size() <= buf.len() {
                                         if let Some(b) = big {
                                             Self::ta_encode_big(kind, &b, buf, pos, true);
@@ -17705,7 +18076,7 @@ impl<H: Host> Vm<H> {
                                             Self::ta_encode(kind, num, buf, pos, true);
                                         }
                                     }
-                                }
+                                });
                             }
                         }
                         Ok(Some(Value::Undefined))
@@ -17737,10 +18108,7 @@ impl<H: Host> Vm<H> {
                         let a = Self::ta_clamp(start, meta.length);
                         let b = Self::ta_clamp(end, meta.length);
                         let (s, e) = (a.min(b), a.max(b));
-                        let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-                            return Ok(Some(recv.clone()));
-                        };
-                        if let Some(buf) = self.array_buffers.get_mut(&bi) {
+                        self.ta_with_bytes_mut(&meta, |buf| {
                             for i in s..e {
                                 let pos = meta.byte_offset + i * kind.size();
                                 if pos + kind.size() <= buf.len() {
@@ -17751,7 +18119,7 @@ impl<H: Host> Vm<H> {
                                     }
                                 }
                             }
-                        }
+                        });
                         Ok(Some(recv.clone()))
                     }
                     TA_SUBARRAY => {
@@ -17771,13 +18139,23 @@ impl<H: Host> Vm<H> {
                             .get_obj(recv)
                             .and_then(|m| m.get("__proto__").cloned())
                             .unwrap_or(Value::Undefined);
+                        let off = meta.byte_offset + s * kind.size();
                         let view = self.ta_make_view(
                             ViewKind::Typed(kind),
                             meta.buffer.clone(),
-                            meta.byte_offset + s * kind.size(),
+                            off,
                             e - s,
                             proto,
+                            meta.shared,
                         );
+                        if meta.shared
+                            && self
+                                .define_shared_view(&view, &meta.buffer, off, e - s, Self::ta_element_kind(kind))
+                                .is_err()
+                        {
+                            self.throw_error("TypeError", "Failed to register shared typed array view")?;
+                            return Ok(Some(Value::Undefined));
+                        }
                         Ok(Some(view))
                     }
                     TA_AT => {
@@ -18045,26 +18423,29 @@ impl<H: Host> Vm<H> {
                 } else {
                     args.get(2).map(|v| self.truthy(v)).unwrap_or(false)
                 };
-                let Some(bi) = self.buffer_idx_of(&meta.buffer) else {
-                    self.throw_error("TypeError", "DataView buffer is gone")?;
-                    return Ok(Some(Value::Undefined));
-                };
                 let pos = meta.byte_offset + offset;
                 if is_get {
-                    let value = self
-                        .array_buffers
-                        .get(&bi)
-                        .map(|buf| Self::ta_decode(kind, buf, pos, le))
-                        .unwrap_or(Value::Undefined);
+                    let Some(value) = self.ta_with_bytes(&meta, |buf| {
+                        if pos + kind.size() <= buf.len() {
+                            Self::ta_decode(kind, buf, pos, le)
+                        } else {
+                            Value::Undefined
+                        }
+                    }) else {
+                        self.throw_error("TypeError", "DataView buffer is gone")?;
+                        return Ok(Some(Value::Undefined));
+                    };
                     Ok(Some(value))
                 } else {
                     let num = match args.get(1) {
                         Some(v) => self.to_number(v)?,
                         None => f64::NAN,
                     };
-                    if let Some(buf) = self.array_buffers.get_mut(&bi) {
-                        Self::ta_encode(kind, num, buf, pos, le);
-                    }
+                    self.ta_with_bytes_mut(&meta, |buf| {
+                        if pos + kind.size() <= buf.len() {
+                            Self::ta_encode(kind, num, buf, pos, le);
+                        }
+                    });
                     Ok(Some(Value::Undefined))
                 }
             }
@@ -18919,7 +19300,7 @@ mod tests {
         vm.run_source(src).unwrap();
         assert_eq!(
             vm.host.lines,
-            vec!["RangeError", "TypeError", "TypeError", "true true true false false"]
+            vec!["RangeError", "TypeError", "TypeError", "true true true true false"]
         );
     }
 
@@ -19025,13 +19406,65 @@ mod tests {
             "const b = Atomics.waitAsync(sab, 0, 3, 0);",
             "console.log(b.async, b.value);",
             "const c = Atomics.waitAsync(sab, 0, 3, 10);",
-            "console.log(c.async, c.value);",
+            "console.log(c.async, typeof c.value, Object.keys(c).length);",
         );
         vm.run_source(src).unwrap();
         assert_eq!(
             vm.host.lines,
-            vec!["false not-equal 2", "false timed-out", "false timed-out"]
+            vec!["false not-equal 2", "false timed-out", "true object 2"]
         );
+    }
+
+    #[test]
+    fn atomics_notify_wakes_async_waiters_deterministically() {
+        // 待機キュー状態機械: waitAsync が Promise を登録し、notify が "ok" で解決する。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "Atomics.store(sab, 0, 7);",
+            "const a = Atomics.waitAsync(sab, 0, 7, 1000);",
+            "console.log(a.async, typeof a.value.then);",
+            "a.value.then(v => console.log('resolved', v));",
+            "console.log('notify', Atomics.notify(sab, 0, 1));",
+            "console.log('notify-again', Atomics.notify(sab, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true function", "notify 1", "notify-again 0", "resolved ok"]
+        );
+    }
+
+    #[test]
+    fn atomics_notify_count_limits_and_fifo_order() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "Atomics.store(sab, 0, 1);",
+            "const a = Atomics.waitAsync(sab, 0, 1, 1000);",
+            "const b = Atomics.waitAsync(sab, 0, 1, 1000);",
+            "a.value.then(v => console.log('a', v));",
+            "b.value.then(v => console.log('b', v));",
+            "console.log('woken', Atomics.notify(sab, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        // 1 件だけ起きる (FIFO なので a)。b の Promise は保留のまま (未処理 reject ではない)。
+        assert_eq!(vm.host.lines, vec!["woken 1", "a ok"]);
+    }
+
+    #[test]
+    fn atomics_wait_async_infinite_timeout_is_allowed() {
+        // 仕様どおり無限 timeout は waitAsync で許容され、async:true になる。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "try { Atomics.wait(sab, 0, 0); } catch (e) { console.log(e.name); }", // 制約 A
+            "const r = Atomics.waitAsync(sab, 0, 0);",
+            "console.log(r.async, typeof r.value.then);",
+            "console.log(Atomics.notify(sab, 0, Infinity));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "true function", "1"]);
     }
 
     #[test]
@@ -19084,6 +19517,197 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["not-equal timed-out", "0 timed-out"]);
+    }
+
+    #[test]
+    fn atomics_bigint64_and_biguint64_operations() {
+        // BigInt64Array / BigUint64Array を SAB 上の view として登録して Atomics を通す。
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const sab = new SharedArrayBuffer(16); globalThis.s = sab;")
+            .unwrap();
+        let gidx = match vm.globals.borrow().bindings.get("globalThis") {
+            Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) => *i,
+            _ => panic!("globalThis not object"),
+        };
+        let sab = vm
+            .heap
+            .get_obj(&Value::Obj(gidx))
+            .and_then(|m| m.get("s").cloned())
+            .unwrap();
+        let signed = vm.heap.alloc_obj(BTreeMap::new());
+        vm.define_shared_view(&signed, &sab, 0, 1, ElementKind::BigInt64).unwrap();
+        let unsigned = vm.heap.alloc_obj(BTreeMap::new());
+        vm.define_shared_view(&unsigned, &sab, 8, 1, ElementKind::BigUint64).unwrap();
+        for (name, value) in [("sv", signed), ("uv", unsigned)] {
+            vm.globals.borrow_mut().bindings.insert(
+                name.to_string(),
+                Binding {
+                    kind: BindingKind::Var,
+                    state: BindingState::Initialized(value),
+                    mutable: true,
+                },
+            );
+        }
+        let src = concat!(
+            "Atomics.store(sv, 0, 7n);",
+            "console.log(typeof Atomics.load(sv, 0), Atomics.load(sv, 0));",
+            "console.log(Atomics.add(sv, 0, 2n), Atomics.load(sv, 0));",
+            "console.log(Atomics.exchange(sv, 0, 9n), Atomics.load(sv, 0));",
+            "console.log(Atomics.compareExchange(sv, 0, 9n, 11n), Atomics.load(sv, 0));",
+            "console.log(Atomics.compareExchange(sv, 0, 9n, 13n), Atomics.load(sv, 0));",
+            "Atomics.store(uv, 0, 18446744073709551615n);",
+            "console.log(Atomics.load(uv, 0));",
+            "console.log(Atomics.add(uv, 0, 1n), Atomics.load(uv, 0));",
+            "console.log(Atomics.wait(sv, 0, 11n, 0), Atomics.wait(sv, 0, 1n, 0));",
+            "try { Atomics.store(sv, 0, {}); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "bigint 7",
+                "7 9",
+                "9 9",
+                "9 11",
+                "11 11",
+                "18446744073709551615",
+                "18446744073709551615 0",
+                "timed-out not-equal",
+                "TypeError",
+            ]
+        );
+    }
+
+    #[test]
+    fn atomics_bigint_wait_async_notify() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("const sab = new SharedArrayBuffer(8); globalThis.s = sab;")
+            .unwrap();
+        let gidx = match vm.globals.borrow().bindings.get("globalThis") {
+            Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) => *i,
+            _ => panic!("globalThis not object"),
+        };
+        let sab = vm
+            .heap
+            .get_obj(&Value::Obj(gidx))
+            .and_then(|m| m.get("s").cloned())
+            .unwrap();
+        let view = vm.heap.alloc_obj(BTreeMap::new());
+        vm.define_shared_view(&view, &sab, 0, 1, ElementKind::BigInt64).unwrap();
+        vm.globals.borrow_mut().bindings.insert(
+            "v".to_string(),
+            Binding {
+                kind: BindingKind::Var,
+                state: BindingState::Initialized(view),
+                mutable: true,
+            },
+        );
+        let src = concat!(
+            "Atomics.store(v, 0, 42n);",
+            "const r = Atomics.waitAsync(v, 0, 42n, 1000);",
+            "console.log(r.async, typeof r.value.then);",
+            "r.value.then(x => console.log(x));",
+            "console.log(Atomics.notify(v, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true function", "1", "ok"]);
+    }
+
+    #[test]
+    fn typed_arrays_backed_by_sab_and_atomics() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(16);",
+            "const i32 = new Int32Array(sab, 0, 2);",
+            "i32[0] = 5;",
+            "console.log(i32[0], Atomics.load(i32, 0), Atomics.load(sab, 0));",
+            "console.log(Atomics.add(i32, 0, 3), i32[0]);",
+            "const big = new BigInt64Array(sab, 8, 1);",
+            "big[0] = 123n;",
+            "console.log(typeof big[0], Atomics.load(big, 0), typeof Atomics.load(big, 0));",
+            "console.log(Atomics.add(big, 0, 2n), big[0]);",
+            "const r = Atomics.waitAsync(big, 0, 125n, 1000);",
+            "r.value.then(v => console.log(v));",
+            "console.log(Atomics.notify(big, 0, 1));",
+            "const f = new Float64Array(sab, 0, 1);",
+            "try { Atomics.load(f, 0); } catch (e) { console.log(e.name); }",
+            "console.log(SharedArrayBuffer.isView(big), ArrayBuffer.isView(big));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "5 5 5",
+                "5 8",
+                "bigint 123 bigint",
+                "123 125",
+                "1",
+                "TypeError",
+                "true true",
+                "ok",
+            ]
+        );
+    }
+
+    #[test]
+    fn growable_shared_array_buffer() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const g = new SharedArrayBuffer(4, { maxByteLength: 8 });",
+            "console.log(g.byteLength, g.growable, g.maxByteLength);",
+            "Atomics.store(g, 0, 42);",
+            "console.log(g.grow(8), g.byteLength, Atomics.load(g, 0));",
+            "try { g.grow(4); } catch (e) { console.log(e.name); }",
+            "try { g.grow(9); } catch (e) { console.log(e.name); }",
+            "const n = new SharedArrayBuffer(4);",
+            "console.log(n.growable, n.maxByteLength);",
+            "try { n.grow(8); } catch (e) { console.log(e.name); }",
+            "const s = g.slice(0, 2);",
+            "console.log(s.growable, s.maxByteLength, s.byteLength);",
+            "try { new SharedArrayBuffer(8, { maxByteLength: 4 }); } catch (e) { console.log(e.name); }",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "4 true 8",
+                "8 8 42",
+                "RangeError",
+                "RangeError",
+                "false 4",
+                "TypeError",
+                "false 2 2",
+                "RangeError",
+            ]
+        );
+    }
+
+    #[test]
+    fn shared_array_buffer_and_atomics_descriptors_and_tags() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "console.log(SharedArrayBuffer.prototype[Symbol.toStringTag], Atomics[Symbol.toStringTag]);",
+            "const sab = new SharedArrayBuffer(4);",
+            "console.log(sab[Symbol.toStringTag]);",
+            "console.log(Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, Symbol.toStringTag).configurable);",
+            "console.log(Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, 'byteLength').enumerable);",
+            "console.log(Object.getOwnPropertyDescriptor(Atomics, Symbol.toStringTag).writable);",
+            "console.log(Object.keys(SharedArrayBuffer.prototype).length);",
+            "console.log(SharedArrayBuffer.isView(sab), SharedArrayBuffer.isView(new Uint8Array(4)));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "SharedArrayBuffer Atomics",
+                "SharedArrayBuffer",
+                "true",
+                "false",
+                "false",
+                "0",
+                "false true",
+            ]
+        );
     }
 
     #[test]

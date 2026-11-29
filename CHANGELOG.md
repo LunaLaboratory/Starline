@@ -521,3 +521,10 @@ not-09: add Notion formula engine research report
 
 - + / template literal 連結も UTF-16 コードユニット列で行い、孤立サロゲートを保持。
 - 	ests/utf16_storage.rs に concat 回帰テスト追加 (8 tests)。cargo test 全 green。
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md) - SAB/Atomics full (atomics-full)
+
+- `shared_memory.rs`: `ElementKind` に BigInt64/BigUint64/Float32/Float64 を追加。`WaitQueues` / `Waiter` / `WaitLocation` による待機状態機械と SeqCst fence を導入。
+- `vm.rs`: wait/notify/waitAsync を状態機械化。`notify` が保留 wait を FIFO で起床し Promise を `"ok"` で解決、`waitAsync` は無限 timeout を許可。`Atomics.isLockFree(8)` → true。
+- BigInt64/BigUint64 の Atomics (load/store/RMW/compareExchange/wait) と SAB 上の TypedArray/DataView/subarray からの直接アクセスを実装。
+- growable SAB (`maxByteLength` / `growable` / `grow`) と `@@toStringTag` / ディスクリプタを追加。
+- `docs/atomics-full.md` に機能・制約 A〜H・検証結果を記録。`cargo test -j 1 --lib`: 391 passed / 0 failed。

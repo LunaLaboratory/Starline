@@ -287,3 +287,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/26/11 [shirakumo](agents/list/shirakumo.md)(v1) 新規
 
 - [shirakumo](agents/list/shirakumo.md)(v1): Starail runtime UTF-16 文字列ストレージ担当 (subagent)。worktree `str1b-utf16-storage`、branch `str1b-utf16-storage`、起点 `392f7f30`。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md)(v1) 新規
+
+- [minato](agents/list/minato.md)(v1): Starail runtime SharedArrayBuffer/Atomics 拡張担当 (subagent)。worktree `E:/starail/worktrees/atomics-full`、branch `atomics-full`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
