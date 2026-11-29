@@ -687,3 +687,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/30/11: [amane](agents/list/amane.md)(v1) crash30-18 の async generator 回帰テストを記録。cargo slot で実行待ち。
 - 2026/11/30/(utc+9)/05/32/14: [amane](agents/list/amane.md)(v1) crash30-04 の BigInt merge-preview が完了 (8c83bdbd)。targeted green、full suite は canonical と同じ13失敗のみ。
 - 2026/11/30/(utc+9)/05/32/44: [amane](agents/list/amane.md)(v1) crash30-16 の String/UTF-16 coercion と builtin name/length 実装を記録。focused test は slot 待ち。
+- 2026/11/30/(utc+9)/05/33/01: [amane](agents/list/amane.md)(v1) crash30-09 の TypedArray merge-preview が完了 (b107048c)。BigInt 変換経路を保持し、tests は slot 待ち。

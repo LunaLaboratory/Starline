@@ -3117,3 +3117,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/32/44 [amane](agents/list/amane.md) crash30-16 String/UTF-16 実装中
 
 - crash30-16 は codePointAt/charAt/charCodeAt の receiver/position coercion、Symbol/BigInt TypeError、lone surrogate 保持、Value::Builtin/Method の name/length descriptor を実装。tests/string_utf16_residual.rs に8件を追加。focused test は共通 cargo slot で待機中。
+
+## 2026/11/30/(utc+9)/05/33/01 [amane](agents/list/amane.md) crash30-09 TypedArray merge-preview 完了
+
+- crash30-09 で typedarray-remaining-conformance の merge-preview が完了 (b107048c)。code は自動マージ、4 log conflict は current base と incoming unique lines を保持して解消。ta_new_like_values の BigInt to_bigint/ta_encode_big 経路は不変。targeted と full no-fail-fast は約17 agent の cargo slot で待機中。
