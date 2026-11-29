@@ -3131,3 +3131,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/35/26 [amane](agents/list/amane.md) crash30-12 focused test 待機
 
 - crash30-12 の object_prototype_fallback は共通 cargo slot で実行待ち。実装と8 tests は保持。crash30-15 は main cmdlog 誤追記のため停止済み。
+
+## 2026/11/30/(utc+9)/05/36/13 [amane](agents/list/amane.md) crash30-11 verification 続行
+
+- crash30-11 の修正後 builtin_prototype_exposure は共通 cargo slot で実行中。約30 agent のため待ち時間が長引いているが、結果は自動通知される。
