@@ -3031,3 +3031,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/14/17 [amane](agents/list/amane.md) crash30-08 targeted test 開始
 
 - crash30-08 の async_await_remaining targeted test が共通 cargo slot を通過して実行開始。Promise 群、generator_async_conformance、full no-fail-fast は同じ background sequence で順次実行される。
+
+## 2026/11/30/(utc+9)/05/14/27 [amane](agents/list/amane.md) crash30-11 Function prototype 実装中
+
+- crash30-11 は global Function、callable Function.prototype、call/apply/bind、new Function、builtin own name/length descriptor を実装。tests/function_prototype.rs に7件を追加。初回 build/test は共通 cargo slot で実行中。
