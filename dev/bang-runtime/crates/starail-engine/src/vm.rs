@@ -35,6 +35,8 @@ pub const WELL_KNOWN_SYMBOLS: &[&str] = &[
 ];
 /// `Symbol.iterator` の内部 id。
 pub const SYMBOL_ITERATOR: u32 = 2;
+/// `Symbol.asyncIterator` の内部 id。
+pub const SYMBOL_ASYNC_ITERATOR: u32 = 3;
 /// `Symbol.toStringTag` の内部 id。
 pub const SYMBOL_TO_STRING_TAG: u32 = 11;
 
@@ -492,6 +494,14 @@ pub enum Op {
     /// for-of の反復子を解放する。
     ForOfEnd,
     ForOfClose,
+    /// for await...of: Symbol.asyncIterator (無ければ Symbol.iterator) で反復子を得る。
+    AsyncForOfInit,
+    /// for await...of: iterator.next() の戻り値 (Promise の場合もある) を積む。
+    AsyncForOfNext,
+    /// for await...of: await 済みの {value, done} から値と継続フラグを積む。
+    AsyncForOfResult,
+    /// for await...of の反復子を解放する。
+    AsyncForOfEnd,
     /// try のハンドラを登録する (catch 先 IP と finally 領域)。
     /// finally_start が None の場合は finally 無し (try-catch のみ)。
     PushHandler {
@@ -607,6 +617,15 @@ impl Op {
 /// 引数はプリミティブ/文字列 (GC管理外の StrHost) のみ渡す。
 pub trait Host {
     fn call(&mut self, module: &str, operation: &str, args: &[Value]) -> Value;
+
+    /// HostPromiseRejectionTracker ("reject"): a rejected promise reached the
+    /// end of a microtask checkpoint without a rejection handler.
+    /// Default no-op so existing embedders keep compiling unchanged.
+    fn on_unhandled_rejection(&mut self, _reason: &Value, _promise: &Value) {}
+
+    /// HostPromiseRejectionTracker ("handle"): a handler was attached after
+    /// the rejection had already been reported.
+    fn on_rejection_handled(&mut self, _reason: &Value, _promise: &Value) {}
 }
 
 /// 標準の Host: console.log を標準出力へ。
@@ -1172,6 +1191,14 @@ enum PromiseStatus {
     Rejected(Value),
 }
 
+/// `Get(value, "then")` の分類。then が呼出可能 / そうでない /
+/// getter が例外を投げた (Promise を reject する必要がある) の 3 通り。
+enum ThenableCheck {
+    NotThenable,
+    Thenable(Value),
+    Threw(Value),
+}
+
 /// Promise が解決したときに呼ばれる反応。
 #[derive(Clone)]
 enum Reaction {
@@ -1299,6 +1326,9 @@ pub struct Vm<H: Host> {
     next_promise_id: u32,
     /// thenable adoption のジョブを積んだ promise id。二重解決を防ぐガード。
     thenable_resolving: HashSet<u32>,
+    /// promise id ごとに採用済みの thenable の同一性。
+    /// 同じ thenable が再び現れたらサイクルとして TypeError にする。
+    thenable_seen: HashMap<u32, Vec<(u8, u32)>>,
     /// マイクロタスクキュー (Promise 反応 / async 再開)。
     microtasks: VecDeque<Microtask>,
     /// checkpoint で「ハンドラのない reject」と判定された理由 (報告順)。
@@ -1437,6 +1467,7 @@ impl<H: Host> Vm<H> {
             promises: HashMap::new(),
             next_promise_id: 0,
             thenable_resolving: HashSet::new(),
+            thenable_seen: HashMap::new(),
             microtasks: VecDeque::new(),
             unhandled_rejections: Vec::new(),
             handled_rejections: Vec::new(),
@@ -4372,6 +4403,116 @@ impl<H: Host> Vm<H> {
                                     return Err("TypeError: iterator return() must return an object".to_string());
                                 }
                             }
+                        }
+                    }
+                }
+                // for await...of は Symbol.asyncIterator を優先し、next() の
+                // 戻り値 (Promise でもよい) を await してから {value, done} を読む。
+                Op::AsyncForOfInit => {
+                    let target = self.stack.pop().ok_or("スタック不足")?;
+                    let mut factory = self
+                        .get_member(&target, &Value::Symbol(SYMBOL_ASYNC_ITERATOR))
+                        .ok();
+                    if matches!(factory, None | Some(Value::Undefined)) {
+                        factory = self
+                            .get_member(&target, &Value::Symbol(SYMBOL_ITERATOR))
+                            .ok();
+                    }
+                    if matches!(factory, None | Some(Value::Undefined)) {
+                        factory = self
+                            .get_member(&target, &Value::StrHost("Symbol(Symbol.iterator)".into()))
+                            .ok();
+                    }
+                    let it_state = match factory {
+                        Some(f)
+                            if matches!(
+                                f,
+                                Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                            ) =>
+                        {
+                            let iter_obj = self.sync_call_value(f, target.clone(), Vec::new())?;
+                            let next_fn = self
+                                .get_member(&iter_obj, &Value::StrHost("next".into()))
+                                .ok();
+                            let return_fn = self
+                                .get_member(&iter_obj, &Value::StrHost("return".into()))
+                                .ok();
+                            IterState::Iter(DestrIter {
+                                kind: DestrIterKind::IterObj {
+                                    iter: iter_obj,
+                                    next_fn,
+                                    return_fn,
+                                },
+                                done: false,
+                            })
+                        }
+                        _ => {
+                            // 同期反復可能 (配列・文字列等) は AsyncFromSyncIterator
+                            // 相当として扱い、各 next() 結果を同じく await する。
+                            let items = self.materialize_iterable(target.clone())?;
+                            let vals = self.heap.as_array(&items).unwrap_or_default();
+                            IterState::Values(vals.into_iter())
+                        }
+                    };
+                    self.forin.push(it_state);
+                }
+                Op::AsyncForOfNext => {
+                    let it_state = self.forin.pop().ok_or("反復子不足")?;
+                    let (res, it_state) = match it_state {
+                        IterState::Keys(mut it) => {
+                            let v = it.next().map(Value::StrHost);
+                            let r = match v {
+                                Some(x) => self.gen_result_obj(x, false)?,
+                                None => self.gen_result_obj(Value::Undefined, true)?,
+                            };
+                            (r, IterState::Keys(it))
+                        }
+                        IterState::Values(mut it) => {
+                            let v = it.next();
+                            let r = match v {
+                                Some(x) => self.gen_result_obj(x, false)?,
+                                None => self.gen_result_obj(Value::Undefined, true)?,
+                            };
+                            (r, IterState::Values(it))
+                        }
+                        IterState::Iter(mut di) => {
+                            let r = if di.done {
+                                self.gen_result_obj(Value::Undefined, true)?
+                            } else {
+                                let (iter, next_fn) = match &di.kind {
+                                    DestrIterKind::IterObj { iter, next_fn, .. } => {
+                                        (iter.clone(), next_fn.clone())
+                                    }
+                                    DestrIterKind::Indexed { .. } => (Value::Undefined, None),
+                                };
+                                let nf = next_fn.ok_or("iterator に next がない")?;
+                                self.sync_call_value(nf, iter, Vec::new())?
+                            };
+                            (r, IterState::Iter(di))
+                        }
+                    };
+                    self.forin.push(it_state);
+                    self.stack.push(res);
+                }
+                Op::AsyncForOfResult => {
+                    let res = self.stack.pop().ok_or("スタック不足")?;
+                    let done_value = self.get_member(&res, &Value::StrHost("done".into()));
+                    let done = done_value.map(|v| self.truthy(&v)).unwrap_or(false);
+                    if done {
+                        if let Some(IterState::Iter(di)) = self.forin.last_mut() {
+                            di.done = true;
+                        }
+                    }
+                    let val = self
+                        .get_member(&res, &Value::StrHost("value".into()))
+                        .unwrap_or(Value::Undefined);
+                    self.stack.push(val);
+                    self.stack.push(Value::Bool(!done));
+                }
+                Op::AsyncForOfEnd => {
+                    if let Some(IterState::Iter(mut di)) = self.forin.pop() {
+                        if !di.done {
+                            let _ = self.close_destr_iter(&mut di);
                         }
                     }
                 }
@@ -9423,6 +9564,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             return;
         }
         st.status = status;
+        // 解決した Promise は adopted thenable の履歴を破棄してよい。
+        self.thenable_seen.remove(&id);
         self.enqueue_promise_reactions(id);
     }
 
@@ -9468,32 +9611,85 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         // 同期呼出だと `Promise.resolve(thenable).then(f); sync();` の順序が
         // 正しくなりず、さらに不正な thenable が再帰的に resolve を呼ぶと
         // スタックを潰すため、ジョブとして遅延させる。
-        if self.is_thenable(&value) {
-            // 同じ promise が二重に thenable adoption に入らないようガードする。
-            if self.thenable_resolving.contains(&id) {
+        match self.check_thenable(&value) {
+            // Get(resolution, "then") が投げたエラーで reject する (仕様どおり)。
+            ThenableCheck::Threw(e) => {
+                self.promise_reject(id, e);
                 return;
             }
-            self.thenable_resolving.insert(id);
-            self.microtasks.push_back(Microtask::Thenable {
-                id,
-                value: value.clone(),
-            });
+            ThenableCheck::NotThenable => {
+                self.promise_settle(id, PromiseStatus::Fulfilled(value));
+                return;
+            }
+            ThenableCheck::Thenable(_) => {}
+        }
+        // 同じ promise が二重に thenable adoption に入らないようガードする。
+        if self.thenable_resolving.contains(&id) {
             return;
         }
-        self.promise_settle(id, PromiseStatus::Fulfilled(value));
+        // 同じ thenable が再び現れたら無限マイクロタスクを避けて TypeError にする。
+        let cycle = match Self::thenable_identity(&value) {
+            Some(ident) => {
+                let seen = self.thenable_seen.entry(id).or_default();
+                if seen.contains(&ident) {
+                    true
+                } else {
+                    seen.push(ident);
+                    false
+                }
+            }
+            None => false,
+        };
+        if cycle {
+            let err = self.make_error("TypeError", "Promise chaining cycle (thenable)");
+            self.promise_reject(id, err);
+            return;
+        }
+        self.thenable_resolving.insert(id);
+        self.microtasks.push_back(Microtask::Thenable {
+            id,
+            value: value.clone(),
+        });
     }
 
-    /// thenable らしければ true (呼出可能な `then` を持つオブジェクト/関数)。
-    fn is_thenable(&mut self, value: &Value) -> bool {
+    /// `Get(value, "then")` を仕様どおり分類する。
+    /// getter が投げた例外は呼出側でそのまま reject に使うため保持する。
+    fn check_thenable(&mut self, value: &Value) -> ThenableCheck {
         if !matches!(value, Value::Obj(_) | Value::Func(_)) {
-            return false;
+            return ThenableCheck::NotThenable;
         }
-        match self.get_member(value, &Value::StrHost("then".into())) {
-            Ok(then) => matches!(
-                then,
-                Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
-            ),
-            Err(_) => false,
+        let got = self.get_member(value, &Value::StrHost("then".into()));
+        // getter が投げた例外は Ok(Undefined) + exception として返ることがある。
+        // 両方の保留スロットを必ずクリアしないと、 Promises を reject した後に
+        // トップレベル実行が例外で中断される。
+        let exc = self.exception.take().or_else(|| self.last_uncaught.take());
+        self.exception = None;
+        self.last_uncaught = None;
+        if let Some(e) = exc {
+            return ThenableCheck::Threw(e);
+        }
+        match got {
+            Ok(then)
+                if matches!(
+                    then,
+                    Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                ) =>
+            {
+                ThenableCheck::Thenable(then)
+            }
+            Ok(_) => ThenableCheck::NotThenable,
+            Err(e) => ThenableCheck::Threw(Value::StrHost(e)),
+        }
+    }
+
+    /// 同一 thenable の再採用を検出するための識別子 (heap idx _and_ 種別)。
+    fn thenable_identity(v: &Value) -> Option<(u8, u32)> {
+        match v {
+            Value::Obj(i) => Some((0, *i)),
+            Value::Func(i) => Some((1, *i)),
+            Value::Arr(i) => Some((2, *i)),
+            Value::Proxy(i) => Some((3, *i)),
+            _ => None,
         }
     }
 
@@ -9548,6 +9744,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.exception = None;
             self.last_uncaught = None;
         }
+        // Embedder hook (HostPromiseRejectionTracker). Called once per report,
+        // after the JS-level process listeners, with the same arguments.
+        self.host.on_unhandled_rejection(reason, promise);
     }
 
     /// `process.on("rejectionHandled", listener)` のリスナーを呼ぶ。
@@ -9562,6 +9761,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.exception = None;
             self.last_uncaught = None;
         }
+        self.host.on_rejection_handled(reason, promise);
     }
 
     /// マイクロタスク checkpoint での未処理 reject 検出。
@@ -9714,8 +9914,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         self.promise_reject(target, e);
                     } else {
                         match result {
-                            Ok(r) => {
-                                if self.is_thenable(&r) {
+                            Ok(r) => match self.check_thenable(&r) {
+                                ThenableCheck::Threw(e) => self.promise_reject(target, e),
+                                ThenableCheck::Thenable(_) => {
                                     // cb の戻り値を adopt してから元の値/理由を伝播する。
                                     let (tmp, _) = self.new_pending_promise();
                                     self.promise_resolve(tmp, r);
@@ -9727,12 +9928,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                                             original_is_throw: is_throw,
                                         },
                                     );
-                                } else if is_throw {
-                                    self.promise_reject(target, value);
-                                } else {
-                                    self.promise_resolve(target, value);
                                 }
-                            }
+                                ThenableCheck::NotThenable => {
+                                    if is_throw {
+                                        self.promise_reject(target, value);
+                                    } else {
+                                        self.promise_resolve(target, value);
+                                    }
+                                }
+                            },
                             Err(e) => self.promise_reject(target, Value::StrHost(e)),
                         }
                     }
@@ -10246,6 +10450,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         args: Vec<Value>,
     ) -> Result<Value, String> {
         let before_frames = self.frames.len();
+        // 呼出前に積まれていた値は呼出結果ではない (引数領域として使われる)。
+        // マイクロタスクから呼んだ関数がトップフレーム扱いでスタックを
+        // クリアした場合も、Undefined を返して spurious rejection を避ける。
+        let before_stack = self.stack.len();
         match &callee {
             Value::Builtin(b) => {
                 if b.needs_receiver() {
@@ -10280,7 +10488,16 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         if self.exception.is_some() {
             return Ok(Value::Undefined);
         }
-        self.stack.pop().ok_or("呼出結果が積まれていない".into())
+        if self.stack.len() > before_stack {
+            let result = self
+                .stack
+                .pop()
+                .unwrap_or(Value::Undefined);
+            self.stack.truncate(before_stack);
+            Ok(result)
+        } else {
+            Ok(Value::Undefined)
+        }
     }
 
     fn materialize_iterable(&mut self, v: Value) -> Result<Value, String> {
@@ -15709,13 +15926,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     }
 
     /// 実際の AggregateError オブジェクトを作る (`errors` に理由配列を保持)。
+    /// `errors` は仕様どおり非列挙の own データプロパティとして定義する
+    /// (Promise.any が生成するインスタンスでも required)。
     fn make_aggregate_error(&mut self, errors: Value, message: &str) -> Value {
         let e = self.make_error("AggregateError", message);
-        if let Value::Obj(i) = &e {
-            if let Some(c) = self.heap.cell_mut_obj(*i) {
-                c.insert("errors".to_string(), errors);
-            }
-        }
+        self.define_error_prop(&e, "errors", errors);
         e
     }
 
@@ -15822,6 +16037,56 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     }
 
     /// GC: スタック・フレーム環境・グローバル環境・中断中 generator をルートに回収する。
+    /// Reaction / Microtask が保持する Value を GC ルートへ展開する。
+    /// (Promise の状態や未実行ジョブはスタックに無いが、確実に生きていなければならない)
+    fn reaction_roots(r: &Reaction, out: &mut Vec<Value>) {
+        match r {
+            Reaction::Then {
+                on_fulfilled,
+                on_rejected,
+                ..
+            } => {
+                if let Some(f) = on_fulfilled {
+                    out.push(f.clone());
+                }
+                if let Some(f) = on_rejected {
+                    out.push(f.clone());
+                }
+            }
+            Reaction::Resume { .. } | Reaction::Bridge { .. } => {}
+            Reaction::Finally { callback, .. } => out.push(callback.clone()),
+            Reaction::FinallyPropagate { original, .. } => out.push(original.clone()),
+        }
+    }
+
+    fn microtask_roots(t: &Microtask, out: &mut Vec<Value>) {
+        match t {
+            Microtask::Then {
+                handler, value, ..
+            } => {
+                if let Some(f) = handler {
+                    out.push(f.clone());
+                }
+                out.push(value.clone());
+            }
+            Microtask::Resume { value, .. } => out.push(value.clone()),
+            Microtask::Bridge { value, .. } => out.push(value.clone()),
+            Microtask::Thenable { value, .. } => out.push(value.clone()),
+            Microtask::Finally {
+                callback, value, ..
+            } => {
+                out.push(callback.clone());
+                out.push(value.clone());
+            }
+            Microtask::FinallyPropagate {
+                original, value, ..
+            } => {
+                out.push(original.clone());
+                out.push(value.clone());
+            }
+        }
+    }
+
     pub fn gc(&mut self) {
         let mut roots: Vec<Value> = self.stack.clone();
         let mut envs_to_mark: Vec<Env> = Vec::new();
@@ -15882,6 +16147,29 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         roots.extend(self.handled_rejections.iter().cloned());
         roots.extend(self.unhandled_rejection_listeners.iter().cloned());
         roots.extend(self.rejection_handled_listeners.iter().cloned());
+        // Promise の確定値・登録済み反応・未実行マイクロタスクはスタック外だが
+        // 生きていなければならない (そうでないと確定値の heap idx が再利用され、
+        // 別の値に化ける)。例外の保留値も同様。
+        for st in self.promises.values() {
+            match &st.status {
+                PromiseStatus::Fulfilled(v) | PromiseStatus::Rejected(v) => roots.push(v.clone()),
+                PromiseStatus::Pending => {}
+            }
+            roots.push(st.obj.clone());
+            for r in &st.reactions {
+                Self::reaction_roots(r, &mut roots);
+            }
+        }
+        for t in &self.microtasks {
+            Self::microtask_roots(t, &mut roots);
+        }
+        if let Some(e) = &self.exception {
+            roots.push(e.clone());
+        }
+        if let Some(e) = &self.last_uncaught {
+            roots.push(e.clone());
+        }
+        roots.extend(self.caught_stack.iter().cloned());
         // TypedArray / DataView が保持する ArrayBuffer も生かす (side table は GC ルート外)。
         roots.extend(self.typed_views.values().map(|m| m.buffer.clone()));
         if let Some(v) = &self.completion {

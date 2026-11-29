@@ -1043,3 +1043,10 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+
+## 2026/11/30/(utc+9)/01/25/49 [sayo](agents/list/sayo.md)(v1)
+
+- [2026/11/30/(utc+9)/01/25/49] git worktree add -b promise-error-conformance E:/starail/worktrees/promise-error-conformance 392f7f30 -> OK (HEAD=392f7f30, post-checkout hook fork warnings benign)
+- [2026/11/30/(utc+9)/01/30/00] cargo test baseline -> OK (381 unit + all integration green)
+- [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 --test promise_error_conformance -> OK (10/10 after fixes)
+- [2026/11/30/(utc+9)/02/09/51] cargo test -j 1 (full, CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0) -> EXIT=0, 381 unit + all integration suites green
