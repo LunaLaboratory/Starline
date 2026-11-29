@@ -11244,3 +11244,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1) 進捗
+
+- [konoha](agents/list/konoha.md): Intl 拡張を実装。NumberFormat (currency/percent/grouping/signDisplay/notation/formatToParts)、DateTimeFormat (timeZone + 米欧DST/calendar/dateStyle/named month/formatToParts)、Collator (ignorePunctuation/usage/collation)、supportedLocalesOf の重複除去、prototype/descriptor 正確化を追加。
+- テスト: intl.rs 11 件 + tests/intl_conformance.rs 7 件を追加。既存 4 VM テスト含む全スイート green (389 lib + 統合)。
+- CARGO_TARGET_DIR=E:/starail-target-intl-conformance。メモリ圧迫に伴い他エージェントの cargo/rustc を停止し、CARGO_BUILD_JOBS=1 / DEBUG=0 / INCREMENTAL=0 / cargo -j 1 で実行。

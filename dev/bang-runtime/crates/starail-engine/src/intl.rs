@@ -68,6 +68,8 @@ pub struct IntlConfig {
     pub min_integer: u32,
     pub min_fraction: u32,
     pub max_fraction: u32,
+    /// True when the caller explicitly supplied `minimumFractionDigits`.
+    pub min_fraction_explicit: bool,
     /// True when the caller explicitly supplied `maximumFractionDigits`.
     pub max_fraction_explicit: bool,
     /// Legacy boolean mirror of `useGrouping` (kept for resolvedOptions).
@@ -121,6 +123,7 @@ impl IntlConfig {
             min_integer: 1,
             min_fraction: 0,
             max_fraction: 3,
+            min_fraction_explicit: false,
             max_fraction_explicit: false,
             use_grouping: true,
             grouping: Grouping::Auto,
@@ -164,6 +167,11 @@ impl IntlConfig {
         };
         if !self.max_fraction_explicit && self.max_fraction != default_max {
             self.max_fraction = default_max;
+        }
+        // Spec: currency defaults `minimumFractionDigits` to the currency's
+        // digits (2 in this subset) unless the caller supplied it.
+        if !self.min_fraction_explicit && self.style == "currency" {
+            self.min_fraction = default_max;
         }
         if self.min_fraction > self.max_fraction {
             self.max_fraction = self.min_fraction;
@@ -344,6 +352,17 @@ pub fn format_number_parts(cfg: &IntlConfig, n: f64) -> Vec<FormatPart> {
         }
     }
 
+    // Currency code / symbol is a prefix in this subset (en-US like).
+    if cfg.style == "currency" {
+        let code = cfg.currency.as_deref().unwrap_or("USD");
+        let prefix = match cfg.currency_display.as_str() {
+            "symbol" | "narrowSymbol" => currency_symbol(code),
+            "name" => format!("{} ", currency_name(code)),
+            _ => format!("{code} "),
+        };
+        push_part(&mut parts, "currency", prefix);
+    }
+
     let mut value = n.abs();
     if cfg.style == "percent" {
         value *= 100.0;
@@ -425,8 +444,10 @@ pub fn format_number_parts(cfg: &IntlConfig, n: f64) -> Vec<FormatPart> {
         }
     }
     if let Some(e) = exponent {
-        push_part(&mut parts, "literal", "E");
-        push_part(&mut parts, "exponentInteger", if e >= 0 { format!("+{e}") } else { e.to_string() });
+        if cfg.notation != "compact" {
+            push_part(&mut parts, "literal", "E");
+            push_part(&mut parts, "exponentInteger", if e >= 0 { format!("+{e}") } else { e.to_string() });
+        }
         if cfg.notation == "compact" {
             let suffix = match (e, cfg.compact_display.as_str()) {
                 (3..=5, "short") => "K",
@@ -447,14 +468,6 @@ pub fn format_number_parts(cfg: &IntlConfig, n: f64) -> Vec<FormatPart> {
 
     if cfg.style == "percent" {
         push_part(&mut parts, "percentSign", "%");
-    } else if cfg.style == "currency" {
-        let code = cfg.currency.as_deref().unwrap_or("USD");
-        let prefix = match cfg.currency_display.as_str() {
-            "symbol" | "narrowSymbol" => format!("{} ", currency_symbol(code)),
-            "name" => format!("{} ", currency_name(code)),
-            _ => format!("{code} "),
-        };
-        push_part(&mut parts, "currency", prefix);
     }
     if accounting {
         push_part(&mut parts, "literal", ")");
@@ -1027,7 +1040,7 @@ mod tests {
         assert_eq!(format_number(&cfg, -12.0), "12");
         cfg.sign_display = "auto".into();
         cfg.min_integer = 5;
-        assert_eq!(format_number(&cfg, 12.0), "0,00012");
+        assert_eq!(format_number(&cfg, 12.0), "00,012");
     }
 
     #[test]

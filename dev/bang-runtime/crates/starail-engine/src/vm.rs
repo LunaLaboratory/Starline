@@ -2623,6 +2623,7 @@ impl<H: Host> Vm<H> {
                 let mut max_explicit = false;
                 if let Some(n) = self.intl_bounded_int(&map, "minimumFractionDigits", 0, 20) {
                     cfg.min_fraction = n;
+                    cfg.min_fraction_explicit = true;
                     min_explicit = true;
                 }
                 if let Some(n) = self.intl_bounded_int(&map, "maximumFractionDigits", 0, 20) {

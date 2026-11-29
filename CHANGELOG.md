@@ -487,3 +487,7 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+
+## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1)
+
+- `intl-conformance` (from 392f7f30): Intl 拡張サブセット (NumberFormat/DateTimeFormat/Collator オプション、timeZone/calendar、formatToParts、supportedLocalesOf、prototype/descriptor) と テスト 18 件を追加。
