@@ -1664,3 +1664,7 @@
 - [2026/11/30/(utc+9)/07/44/56] [amane](agents/list/amane.md) crash31-10 interim: Test262 reports/handoff doc 準備済み、regression verification は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/45/37] [amane](agents/list/amane.md) crash31-12 interim: &Builtin/Builtin 型不一致を修正、full cargo check は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/07/46/00] [amane](agents/list/amane.md) crash31-03 interim: workdir を修正し combined verification を cargo slot で再実行待ち -> OK
+- [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) crash31-07 interim: focused 14/14 完了、rebuild+full suite は slot 待ち -> OK
+- [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) crash31-11 interim: BigInt Test262 23/31/23 -> 43/11/23 (+20 pass)、BigInt ++/-- と Object.prototype fallback を追加、cargo test 待ち -> OK
+- [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) crash31-05 interim: verification は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/07/46/49] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

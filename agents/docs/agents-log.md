@@ -3546,3 +3546,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/07/46/00 [amane](agents/list/amane.md) crash31-03 verification 再キュー
 
 - crash31-03 は workdir 誤りを修正し、build + 5 Rust suites + fresh Test262 の combined verification を共有 cargo slot に再キューイング済み。
+
+## 2026/11/30/(utc+9)/07/46/49 [amane](agents/list/amane.md) crash31-07/11/05 進捗
+
+- crash31-07 は baseline/classification/fix と focused 14/14 を完了。rebuild + full suite は共有 cargo slot で待機中。
+- crash31-11 の BigInt Test262 は baseline 23/31/23 から初回修正後 43 pass / 11 fail / 23 skip (+20 pass)。残11件を分類し、Op::NumericOne による BigInt ++/-- と Object.prototype fallback を追加、2 regressions を追加。cargo test 待ち。
+- crash31-05 の verification は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
