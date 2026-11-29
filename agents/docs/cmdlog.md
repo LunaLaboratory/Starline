@@ -1742,3 +1742,5 @@
 - [2026/11/30/(utc+9)/08/56/06] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/58/39] [amane](agents/list/amane.md) crash31-09 interim: tests+rebuild+Test262 を1回の slot acquisition にまとめて最終 verification を待機中 -> OK
 - [2026/11/30/(utc+9)/08/58/39] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/59/11] [amane](agents/list/amane.md) crash31-11 interim: shadowing 修正を実装、final build+targeted tests+full regression は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/59/11] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

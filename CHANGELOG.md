@@ -815,3 +815,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/53/26: [amane](agents/list/amane.md)(v1) crash31-06 の最終 verification commit c399969f を記録。build/tests/Test262 は slot 待ち。
 - 2026/11/30/(utc+9)/08/56/06: [amane](agents/list/amane.md)(v1) crash31-20 の JSON defect 修正を記録。final verification/manifest regeneration は slot 待ち。
 - 2026/11/30/(utc+9)/08/58/39: [amane](agents/list/amane.md)(v1) crash31-09 の最終 verification キューを記録。tests/rebuild/Test262 は1 slot で実行予定。
+- 2026/11/30/(utc+9)/08/59/11: [amane](agents/list/amane.md)(v1) crash31-11 の shadowing 修正を記録。final build/tests/regression は slot 待ち。

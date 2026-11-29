@@ -3751,3 +3751,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 は tests、rebuild、Test262 を1回の slot acquisition にまとめて最終 verification を待機中。確認済み delta は次回報告予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/59/11 [amane](agents/list/amane.md) crash31-11 shadowing 修正 / final verification 待機
+
+- crash31-11 は shadowing 修正を実装済み。final build、targeted tests、full regression は共有 cargo slot で待機中。完了後に final Test262 delta を報告予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
