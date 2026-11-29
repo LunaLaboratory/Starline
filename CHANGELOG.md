@@ -352,3 +352,4 @@ not-09: add Notion formula engine research report
 - `for...in` のキー列挙が `[[Enumerable]]` を尊重するよう修正 (descriptor-flags の残件をこの経路で解消)。
 - `tests/error_cause_desc.rs` 7 test 追加。cargo test 486 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は `agents/docs/error-cause-desc.md` に記載。
+- commit `9efedfd7`: 9 files, +343/-43。

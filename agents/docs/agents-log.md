@@ -8810,3 +8810,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Error.prototype.toString を ES2022 4 分岐に準拠、to_js_string を統一、for-in が [[Enumerable]] を尊重するよう修正。
 - 回帰: tests/error_cause_desc.rs 7 test。cargo test 486 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限: agents/docs/error-cause-desc.md。
+
+- commit 9efedfd7 (9 files, +343/-43). post-commit hook fork warnings are benign.

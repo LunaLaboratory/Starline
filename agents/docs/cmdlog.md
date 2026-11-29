@@ -804,3 +804,6 @@
 | 2026/11/29/(utc+9)/18/50/00 | hibiki | final cargo test (fresh target, CARGO_INCREMENTAL=0): 486 passed, EXIT=0 | ok |
 | 2026/11/29/(utc+9)/18/51/00 | hibiki | final cargo clippy --all-targets: EXIT=0, 120 warnings, none in new code; removed own scratch target dir -> 14.5GB free | ok |
 | 2026/11/29/(utc+9)/18/52/55 | hibiki | write agents/docs/error-cause-desc.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/18/54/00 | hibiki | tools check encoding: new files OK; CHANGELOG BOM/C1 + agents-log U+FFFD are pre-existing in HEAD | ok |
+| 2026/11/29/(utc+9)/18/55/00 | hibiki | git add own files (9) + git commit 9efedfd7 (post-commit hook fork warnings, commit OK); worktree clean | ok |
+| 2026/11/29/(utc+9)/18/55/55 | hibiki | append commit hash to CHANGELOG/cmdlog/agents-log + commit follow-up | ok |
