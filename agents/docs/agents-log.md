@@ -3370,3 +3370,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 は capi::run_module_test262_file と run_file --test262-module による fixture resolution、test262-modules.sh の engine/runner-artifact 分類、 guard を実装。namespace の IsExtensible=false、GetOwnProperty live data descriptor、DefineOwnProperty no-change acceptance を追加。
 - bash -n は通過。初回 build は600秒の slot contention で timeout、retry は background で実行待ち。targeted/Test262 delta は未取得。
+
+## 2026/11/30/(utc+9)/07/04/34 [amane](agents/list/amane.md) crash31-17 toolchain 確認完了
+
+- crash31-17 の version check が slot を通過し cargo 1.100.0 を確認。golden/full Cargo は引き続き共有 slot で待機中。

@@ -740,3 +740,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/00/27: [amane](agents/list/amane.md)(v1) crash31-17 の Builtin metadata domain split を記録 (325b2f42)。276 variant golden test 追加、full Cargo は slot 待ち。
 - 2026/11/30/(utc+9)/07/01/44: [amane](agents/list/amane.md)(v1) crash31-18 の TypedArray subclass/SAB view tracking を記録。8 regressions 追加、build は slot 待ち。
 - 2026/11/30/(utc+9)/07/01/55: [amane](agents/list/amane.md)(v1) crash31-09 の module fixture resolution/namespace exotic を記録。build/Test262 は slot 待ち。
+- 2026/11/30/(utc+9)/07/04/34: [amane](agents/list/amane.md)(v1) crash31-17 の toolchain 確認を記録。golden/full Cargo は slot 待ち。
