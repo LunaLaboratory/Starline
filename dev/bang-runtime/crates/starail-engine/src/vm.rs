@@ -4150,8 +4150,10 @@ impl<H: Host> Vm<H> {
             Ok(false) => {}
         }
         // 循環 import 中に生成された namespace へ、評価後に追加された export を反映する。
-        self.refresh_namespace(name);
+        // `export *` の曖昧解決を先に行い、その確定表で namespace を更新しなければ
+        // star export が namespace のキーに現れない (評価中に作成された namespace で顕在化)。
         self.finalize_star_exports(name);
+        self.refresh_namespace(name);
         self.evaluated_modules.insert(name.to_string());
         Ok(())
     }
@@ -4376,7 +4378,14 @@ impl<H: Host> Vm<H> {
             }
             if let Some(symbols) = self.heap.cell_mut_symbol_fields(idx) {
                 // Symbol.toStringTag === "Module" (toStringTag は well-known id 11)。
-                symbols.insert(11, Value::StrHost("Module".to_string()));
+                // spec 上は書込不可・列挙不可・構成不可のデータプロパティ。
+                symbols.insert(SYMBOL_TO_STRING_TAG, Value::StrHost("Module".to_string()));
+                let tag_flags = crate::gc::DataFlags {
+                    writable: false,
+                    enumerable: false,
+                    configurable: false,
+                };
+                self.set_prop_flags(&obj, &Value::Symbol(SYMBOL_TO_STRING_TAG), tag_flags);
             }
             if let Some(accs) = self.heap.cell_mut_accessors(idx) {
                 for name in exports.keys() {

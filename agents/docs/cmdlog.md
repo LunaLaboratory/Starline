@@ -1387,3 +1387,17 @@
 - [2026/11/30/(utc+9)/03:07:20] [amane](agents/list/amane.md) tools memory amane write ... -> OK
 - [2026/11/30/(utc+9)/03:08:00] [amane](agents/list/amane.md) git merge --no-ff symbol-protocol-completion -> 実行
 - [2026/11/30/(utc+9)/03:09:00] [amane](agents/list/amane.md) MISSTEP 報告: symbol-protocol-completion マージが cmdlog の未コミット追記により安全に中止 -> 作業停止、agents-log に記録
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) git log/worktree list/branch -a (E:/starail) -> OK (a3720572 は integration-round2 の祖先)
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) git worktree add -b modules-namespace-conformance E:/starail/worktrees/modules-namespace-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) 各式ファイル inspect (agentslist/CHANGELOG/cmdlog/AGENTS/vm.rs/modules.rs/dynamic_import.rs/parser.rs) -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) agents/list/tsukimori.md 作成 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) .agents/memory/tsukimori.md 作成 -> OK
+- [2026/11/30/(utc+9)/03/26/29] [tsukimori](agents/list/tsukimori.md) agents/docs/agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/03/29/00] [tsukimori](agents/list/tsukimori.md) tests/modules_namespace_conformance.rs 新規作成 (14 tests) -> OK
+- [2026/11/30/(utc+9)/03/31/00] [tsukimori](agents/list/tsukimori.md) cargo test --test modules_namespace_conformance (低メモリ) -> 3 FAILED (toStringTag flags / cyclic star namespace / 自身のテストの hasOwnProperty)
+- [2026/11/30/(utc+9)/03/33/00] [tsukimori](agents/list/tsukimori.md) vm.rs 修正: finalize_star_exports と refresh_namespace の順序入替 + namespace @@toStringTag フラグ設定 -> OK
+- [2026/11/30/(utc+9)/03/33/30] [tsukimori](agents/list/tsukimori.md) テスト期待値修正 (Object.prototype.hasOwnProperty.call) -> OK
+- [2026/11/30/(utc+9)/03/34/00] [tsukimori](agents/list/tsukimori.md) cargo test --test modules_namespace_conformance (低メモリ) -> 14/14 green
+- [2026/11/30/(utc+9)/03/35/00] [tsukimori](agents/list/tsukimori.md) cargo test -j 1 --no-fail-fast (全群) -> lib 424 green / 既存失敗 5 バイナリを検出
+- [2026/11/30/(utc+9)/03/35/20] [tsukimori](agents/list/tsukimori.md) git stash push vm.rs -> HEAD 状態で既存失敗 5 バイナリ再現 -> 本変更非起因と確認、stash pop で復元 -> OK
+- [2026/11/30/(utc+9)/03/35/51] [tsukimori](agents/list/tsukimori.md) docs/modules-namespace-conformance.md 作成 -> OK

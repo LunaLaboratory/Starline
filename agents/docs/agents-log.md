@@ -11446,3 +11446,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - symbol-protocol-completion のマージ直前に cmdlog.md へ追記したため、Git がローカル変更の上書きを検出しマージを安全に中止した。エンジン変更は入っておらず、データ損失・他ワークツリーへの干渉はない。
 - 規則10に従い、ここで作業を停止する。再開指示後にログをコミットし、マージをやり直す。
+
+## 2026/11/30/(utc+9)/03/35/51 [tsukimori](agents/list/tsukimori.md) module namespace conformance 開始/進捗
+
+- [tsukimori](agents/list/tsukimori.md): worktree E:/starail/worktrees/modules-namespace-conformance (branch modules-namespace-conformance, base integration-round2 @ a3720572) で ES2022 module conformance 拡張を開始。
+- 修正1: eval_module_inner で finalize_star_exports を refresh_namespace より先に実行。循環中に作られた namespace が export * の名前を取りこぼす不具合を修正 (回帰テスト追加)。
+- 修正2: namespace の Symbol.toStringTag を non-writable/non-enumerable/non-configurable に設定 (spec 準拠)。
+- 新規 tests/modules_namespace_conformance.rs 14 件 (namespace exotic / live binding / export * 曖昧解決 / default / cyclic TDZ / TLA+dynamic import) すべて green。lib 424/424 green。
+- date / gc_stress / object_reflect_conformance / test262_harness / typedarray_conformance の失敗は vm.rs を HEAD に戻しても再現する既存失敗で、本変更非起因。
