@@ -296,6 +296,11 @@ pub enum Expr {
     },
     /// `new.target` (MetaProperty)。
     NewTarget,
+    /// `import(specifier)` (動的 import)。指定子を評価し、module namespace で
+    /// fulfill される Promise を返す (解決はマイクロタスク)。
+    ImportDynamic(Box<Expr>),
+    /// `import.meta` (MetaProperty)。現在の module のメタ情報オブジェクト。
+    ImportMeta,
     /// `super` (member access の object 位置でのみ使う)。
     Super,
     /// `super(...)` (derived constructor)。

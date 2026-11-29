@@ -2169,3 +2169,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 残存制限の詳細は `agents/docs/module-conformance.md`。要点: dynamic import は Promise 未実装のため不可能、
   `export *` 曖昧名除外 / link 時早期エラー / TDZ / import.meta / TLA は未対応。
 - 親セッションへ: ブランチ `modules-gaps` は merge 可能。worktree `fix-function-hoisting` は未変更。
+## 2026/11/29/(utc+9)/17/49/41 [rinne](agents/list/rinne.md) dynamic import 着手
+
+- 親セッションの指示で `fix/function-hoisting` (`18ce317d`, Promise+modules 統合済み) から専用 worktree/branch `dynamic-import` を作成。
+- 目標: `import()` が Promise を返す実装、`import.meta` は feasible なら実装、focused tests 追加、tests green、commit、limits 報告。
+
+## 2026/11/29/(utc+9)/18/00/41 [rinne](agents/list/rinne.md) dynamic import 完了
+
+- worktree `dynamic-import` / branch `dynamic-import` (起点 `fix/function-hoisting` @ `18ce317d`、Promise+modules 統合済み)。
+- 実装: `Expr::ImportDynamic` / `Expr::ImportMeta` → `Op::DynamicImport` / `Op::ImportMetaValue`。dynamic import は Promise を返し、成功で namespace (live binding 維持)、失敗で文字列理由の reject。
+- バグ回避: module 内 uncaught 例外が unwind で呼出元フレームまで消すため、rejection 時にフレームを復元。
+- 検証: focused 11 tests 追加、cargo test 419 passed / 0 failed。Test262 は未実行。
+- 制限の詳細: `agents/docs/dynamic-import-limits.md`。後続セッションは同ファイルと `tests/dynamic_import.rs` を参照のこと。

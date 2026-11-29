@@ -702,3 +702,14 @@
 | 2026/11/29/(utc+9)/05/27/20 | nagisa | write agents/docs/module-conformance.md (exact limitations) + CHANGELOG/cmdlog entries | ok |
 | 2026/11/29/(utc+9)/05/27/58 | nagisa | git commit 8aae2991 (11 files, +468/-46) on branch modules-gaps; post-commit hook fork error but commit OK | ok |
 | 2026/11/29/(utc+9)/05/28/00 | nagisa | append handoff to agents/docs/agents-log.md + cmdlog entry | ok |
+| 2026/11/29/(utc+9)/17/49/41 | rinne | git worktree add -b dynamic-import D:/Workspace/worktree/dynamic-import fix/function-hoisting | ok (post-checkout hook fork warning, worktree valid) |
+| 2026/11/29/(utc+9)/17/49/41 | rinne | agent setup: agents/list/rinne.md + agentslist append (name 'rinne', unique) + logs | ok |
+
+| 2026/11/29/(utc+9)/18/00/41 | rinne | edit ast.rs/parser.rs/compiler.rs/vm.rs: Expr::ImportDynamic / Expr::ImportMeta, Op::DynamicImport / Op::ImportMetaValue, caller-frame restore on module error | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | add tests/dynamic_import.rs (11 focused tests) | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test --test dynamic_import (1st run: 9 pass / 2 fail; parse guard + frame restore fixed) | fixed |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test --test dynamic_import = 11 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | cargo test full = 299 unit + 9/3/11/1/5/33/18/30/10 integration = 419 passed / 0 failed | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | docs: README.md / ES2022.md update; agents/docs/dynamic-import-limits.md created | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | encoding check: my files OK; agents-log U+FFFD and CHANGELOG BOM/C1 are pre-existing in HEAD | ok |
+| 2026/11/29/(utc+9)/18/00/41 | rinne | git add own files + git commit (dynamic import / import.meta) | ok |

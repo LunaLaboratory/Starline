@@ -296,3 +296,9 @@ not-09: add Notion formula engine research report
 - `tests/modules.rs` に 13 test 追加。`agents/docs/module-conformance.md` に残存制限を記録。
 - 検証: cargo test 345 passed / 0 failed、cargo clippy 新規 warning なし。
 - commit `8aae2991`。agents-log に親セッション向け引き継ぎを追記。
+
+## 2026/11/29/(utc+9)/18/00/41 rinne - Starail dynamic import() / import.meta
+- `import(spec)` が module namespace で解決される Promise を返す (既存 Promise + modules 基盤を利用)。module 実行中の throw は rejection に変換し呼出元フレームを復元。
+- `import.meta.url` は登録 specifier (entry は `<entry>`) を返す。完全な MetaProperty ではない。
+- `tests/dynamic_import.rs` 11 test 追加。cargo test 全 green (419 passed / 0 failed)。
+- 正確な制限: `agents/docs/dynamic-import-limits.md`。commit hash は後追記。

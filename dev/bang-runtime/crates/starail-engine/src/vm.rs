@@ -347,6 +347,11 @@ pub enum Op {
     Return(bool),
     Pop,
     Halt,
+    /// `import(spec)`: スタックの指定子から module を読み込み、namespace で
+    /// 解決される Promise をスタックへ積む (同期読み込み、reaction は microtask)。
+    DynamicImport,
+    /// `import.meta`: 現在の module の情報をオブジェクトとして積む。
+    ImportMetaValue,
     /// ES modules: 指定 module を評価し、束縛を現在フレームへ宣言する。
     Import {
         source: String,
@@ -3382,6 +3387,48 @@ symbol_obj.insert("for".to_string(), Value::Builtin(Builtin::SymbolFor));
                         return Ok(false);
                     }
                     self.frames.pop();
+                }
+                Op::DynamicImport => {
+                    // 動的 import は同期読み込みだが、解決の observe は必ず
+                    // マイクロタスク (.then / await) を通す。
+                    let spec = self.stack.pop().ok_or("スタック不足")?;
+                    let (id, promise) = self.new_pending_promise();
+                    // module 内の uncaught 例外は unwind が呼出元フレームまで
+                    // 破棄してしまうため、エラー時には呼出元を復元して rejection に変える。
+                    let saved_frames = self.frames.clone();
+                    let loaded = match self.to_js_string(&spec) {
+                        Ok(src) => self.eval_module_inner(&src).map(|_| src),
+                        Err(e) => Err(e),
+                    };
+                    if loaded.is_err() {
+                        self.frames = saved_frames;
+                    }
+                    match loaded {
+                        Ok(src) => {
+                            let exports = self
+                                .module_exports
+                                .get(&src)
+                                .cloned()
+                                .unwrap_or_default();
+                            let ns = self.namespace_object(&src, &exports);
+                            self.promise_settle(id, PromiseStatus::Fulfilled(ns));
+                        }
+                        Err(e) => {
+                            self.promise_settle(id, PromiseStatus::Rejected(Value::StrHost(e)));
+                        }
+                    }
+                    self.stack.push(promise);
+                }
+                Op::ImportMetaValue => {
+                    // レジストリ名を url として公開する (実ファイル URL ではない)。
+                    let module = self
+                        .module_stack
+                        .last()
+                        .cloned()
+                        .unwrap_or_else(|| "<entry>".to_string());
+                    let mut fields = BTreeMap::new();
+                    fields.insert("url".to_string(), Value::StrHost(module));
+                    self.stack.push(self.heap.alloc_obj(fields));
                 }
                 Op::Import { source, bindings } => {
                     self.eval_module_inner(&source)?;

@@ -1370,6 +1370,12 @@ fn convert_expr(e: &oxc_ast::ast::Expression) -> Result<Expr, String> {
             }
             Ok(Expr::NewTarget)
         }
+        // `import(spec)` は CallExpression ではなく ImportExpression として解析される。
+        // options (第二引数) は現状無視する (evaluation は同期的に行うため)。
+        Expression::ImportExpression(i) => {
+            Ok(Expr::ImportDynamic(Box::new(convert_expr(&i.source)?)))
+        }
+        Expression::ImportMeta(_) => Ok(Expr::ImportMeta),
         Expression::NewExpression(n) => {
             let mut args = Vec::new();
             for a in &n.arguments {
