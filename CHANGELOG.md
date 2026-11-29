@@ -549,3 +549,4 @@ not-09: add Notion formula engine research report
 - tests/test262_hotfixes.rs (8 tests) と docs/test262-hotfixes-20261130.md を追加。
 - commit `95530207`: 10 files changed, 412 insertions(+), 4 deletions(-).
 - 訂正: 上記 commit hash は amend により `9965f852` に変更 (2026/11/30/(utc+9)/02/52/18)。
+- 最終: 上記は amend で hash が変動したため、正しい commit は `git log` の最新エントリを参照する。
