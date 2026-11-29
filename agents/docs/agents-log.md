@@ -3592,3 +3592,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 は gcc linker で run_file を rebuild 中。完了後に targeted test suites と Test262 module delta を実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/08/30 [amane](agents/list/amane.md) crash31-01 writable /tmp cache で再キュー
+
+- crash31-01 は Zig global/local cache を writable /tmp へ redirect し、run_file rebuild を再キューイング済み。完了後に Object/Reflect Test262 と Rust tests の最終 verification を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

@@ -1681,3 +1681,5 @@
 - [2026/11/30/(utc+9)/08/07/05] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/08/01] [amane](agents/list/amane.md) crash31-09 interim: gcc linker で rebuild 中、完了後に targeted/Test262 module delta を実行予定 -> OK
 - [2026/11/30/(utc+9)/08/08/01] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/08/30] [amane](agents/list/amane.md) crash31-01 interim: zig cache を writable /tmp へ redirect して rebuild を再キュー、完了後に最終 verification 予定 -> OK
+- [2026/11/30/(utc+9)/08/08/30] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
