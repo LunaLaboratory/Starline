@@ -1186,3 +1186,14 @@
 - [2026/11/30/(utc+9)/02/13/33] tests/json_full_conformance.rs 追加 -> 6 passed / 0 failed
 - [2026/11/30/(utc+9)/02/13/33] agents/docs/json-full-conformance.md 作成 -> OK
 - [2026/11/30/(utc+9)/02/13/33] git add (自領域のみ) + git commit -> 予定
+| 2026/11/30/(utc+9)/01/59/07 | asahi | git worktree add -b test262-harness-compat E:/starail/worktrees/test262-harness-compat 7cc1de63 | ok |
+| 2026/11/30/(utc+9)/01/59/07 | asahi | agents/list/asahi.md 作成 + agentslist.md 登録 | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | cargo check -j 1 --example run_file (CARGO_TARGET_DIR=E:/starail-target-test262-harness-compat, low-mem env) | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 --lib test262_harness -> 6 passed | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | cargo build -j 1 --example run_file -> ok | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | run_file --test262 tests/local/test262_harness.js -> rc=0 | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | run_file --test262 on sampled test262 files (propertyHelper 16/30, cross-realm 4/30, assert.throws 5/30) | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 --test test262_harness -> 11 passed | ok |
+| 2026/11/30/(utc+9)/02/15/13 | asahi | cargo test -j 1 (full) -> all green (lib 387) | ok |
+| 2026/11/30/(utc+9)/02/16/09 | asahi | note: first commit message lost '$262' to PowerShell expansion; reported and fixed by git commit --amend | ok (reported) |
+| 2026/11/30/(utc+9)/02/16/09 | asahi | git commit --amend -m 'Test262 harness compatibility: generated prelude, $262, assert.throws, property helpers' -> 37869949 | ok |

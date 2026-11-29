@@ -232,13 +232,20 @@
 
 - 段階導入。Phase 1から構文系 subset、Phase 2で言語機能、Phase 4でES2022全体。
 - 結果は `.agents/temp` ではなく `projects/software/bang-runtime/test262-log.md` に記録。
-- harness 方針: assert.js / sta.js のみ対応。harness ソースは前置せず、
-  Rust側の組込み (`assert` オブジェクト + `Test262Error` 関数) で代替する
-  (`Vm::install_test262`、`run_file --test262`)。
+- harness 方針: 上流 harness をそのまま実行せず、frontmatter の `includes:` に応じた
+  生成プリュード (`src/test262_harness.rs`) を前置し、Rust 組込み
+  (`Vm::install_test262`、`run_file --test262`) と合わせて代替する。
+  - 対応 include: `assert.js` / `sta.js` / `compareArray.js` / `propertyHelper.js` /
+    `detachArrayBuffer.js`。未知の include は skip。
   - `assert(x)` / `sameValue` (SameValue: NaN同値・+0/-0区別) / `strictEqual` /
-    `notSameValue` / `compareArray` を実装。
+    `notSameValue` / `compareArray` (array-like 対応) を実装。
+  - `assert.throws` / `compareArray` グローバル / property helper 群は生成プリュードの
+    JS 関数として提供 (try/catch と descriptor プリミティブのみを使用)。
+  - `$262` (`global` / `createRealm` / `evalScript` / `detachArrayBuffer`) は Test262
+    専用組込みとして導入。通常実行のグローバルは汚染しない。
   - `new Test262Error(msg)` は呼出に desugar する (一般の `new` は未実装)。\n- 最新ベースライン (2026/10/16): pass 997 / fail 238 / skip 485\n  (projects/software/bang-runtime/test262-log.md)。
-  - `assert.throws` は関数実行が必要なため skip (将来対応)。
-  - それ以外の harness / module・async フラグのテストは skip。
+  - `createRealm` は浅い realm (同一 intrinsic 参照) であり、realm 固有 identity を
+    要求するテスト・完全な detach 動作・module/async フラグは未対応。
+  - 詳細は `reports/test262-harness.md`。
 - frontmatter (/*--- ... ---*/) は正規に解析する。negative は phase にかかわらず
   エラー期待 (近似)。各テストは `timeout 10` で打切る。

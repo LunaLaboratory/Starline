@@ -11333,3 +11333,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - `JSON.parse` のオブジェクトへソース順 order を設定し整数キー昇順 + 挿入順を実現。
 - テスト: unit JSON 19 件 + `tests/json_full_conformance.rs` 6 件、全テスト green (unit 389 + integration 全件)。
 - 詳細/制限: `agents/docs/json-full-conformance.md`。低メモリ設定で実行 (`CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1`、固有 `CARGO_TARGET_DIR`)。
+## 2026/11/30/(utc+9)/02/15/13 [asahi](agents/list/asahi.md)
+
+**Task: Test262 runner/harness compatibility (subagent)**
+
+- worktree `E:/starail/worktrees/test262-harness-compat`, branch `test262-harness-compat`, base 7cc1de63.
+- Implemented generated harness prelude (`test262_harness.rs`) driven by `includes:`, covering assert.throws / compareArray / propertyHelper with engine-supported syntax.
+- Installed `$262` only in Test262 mode (shallow realm, evalScript, detach marker); no runtime semantics changes.
+- Runner stops skipping supported includes and assert.throws; full test suite green (lib 387, new runner tests 11).
+- Coverage/limits documented in `dev/bang-runtime/reports/test262-harness.md`.
+
+## 2026/11/30/(utc+9)/02/16/09 [asahi](agents/list/asahi.md)
+
+- Reported: initial `git commit -m "...$262..."` had the `$262` token expanded away by PowerShell (commit 4cf7788c). No source content was affected.
+- Fixed: `git commit --amend` with a single-quoted message restored the token; final commit `37869949` on branch `test262-harness-compat`.

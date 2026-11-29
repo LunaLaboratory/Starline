@@ -302,3 +302,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/56/00 [sakuya](agents/list/sakuya.md)(v1) 新規
 
 - [sakuya](agents/list/sakuya.md)(v1): Starail runtime JSON.parse/stringify 完全準拠担当 (subagent)。worktree `E:/starail/worktrees/json-full-conformance`、branch `json-full-conformance`、起点 `7cc1de63`。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/59/07 [asahi](agents/list/asahi.md) 新規登録
+
+- [asahi](agents/list/asahi.md)(v1): Starail Test262 runner/harness compatibility subagent. worktree `E:/starail/worktrees/test262-harness-compat`, branch `test262-harness-compat`, base 7cc1de63. 以降この名で記録する。

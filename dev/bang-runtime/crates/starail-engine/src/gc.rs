@@ -139,6 +139,12 @@ pub enum Builtin {
     AssertCompareArray,
     /// Test262用: `Test262Error(msg)` 呼出 (new は呼出に desugar される)。
     Test262ErrorFn,
+    /// Test262用: `$262.createRealm()` (浅い realm global を返す)。
+    T262CreateRealm,
+    /// Test262用: `$262.evalScript(code)`。`eval` と同じく現在フレームに連結する。
+    T262EvalScript,
+    /// Test262用: `$262.detachArrayBuffer(buffer)` (detach 印を付ける)。
+    T262DetachArrayBuffer,
     /// Array / Object など Rust 側で実装する静的メソッド。
     ArrayIsArray,
     ObjectKeys,
@@ -458,7 +464,10 @@ impl Builtin {
             | Builtin::AssertSameValue
             | Builtin::AssertStrictEqual
             | Builtin::AssertNotSameValue
-            | Builtin::AssertCompareArray => "assert",
+            | Builtin::AssertCompareArray
+            | Builtin::T262CreateRealm
+            | Builtin::T262EvalScript
+            | Builtin::T262DetachArrayBuffer => "assert",
             Builtin::Test262ErrorFn => "Test262Error",
             Builtin::ArrayIsArray => "array",
             Builtin::ObjectKeys
@@ -655,6 +664,9 @@ impl Builtin {
             Builtin::AssertNotSameValue => "notSameValue",
             Builtin::AssertCompareArray => "compareArray",
             Builtin::Test262ErrorFn => "Test262Error",
+            Builtin::T262CreateRealm => "createRealm",
+            Builtin::T262EvalScript => "evalScript",
+            Builtin::T262DetachArrayBuffer => "detachArrayBuffer",
             Builtin::ArrayIsArray => "isArray",
             Builtin::ObjectKeys => "keys",
             Builtin::ObjectValues => "values",

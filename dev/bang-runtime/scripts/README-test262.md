@@ -64,6 +64,20 @@ T262_NO_BUILD=1 bash ~/starail-t262/bang-runtime/scripts/test262-symbol.sh
 ## 判定方針 (意味論変更なし)
 
 - frontmatter (`/*--- ... ---*/`) を解析し、`negative:` は「エラーなら pass」(phase 近似)。
-- harness は `assert.js` / `sta.js` のみ Rust 組込みで代替。他 harness が必要なテストは skip。
-- `assert.throws` 使用・`flags: module|async` は skip。
-- ランナーはテスト実行とレポート生成のみを行い、ランタイムソース (`src/`) は変更しない。
+- `run_source_test262` が `includes:` に応じた生成プリュードを前置する。対応 include は
+  `assert.js` / `sta.js` / `compareArray.js` / `propertyHelper.js` / `detachArrayBuffer.js`。
+  未知の include は skip。
+- `assert.throws` / `compareArray` / `$262` はプリュード + Rust 組込みで対応するため skip しない
+  (詳細は `reports/test262-harness.md`)。`flags: module|async` は skip。
+- ランナーはテスト実行とレポート生成のみを行い、通常のランタイム意味論は変更しない。
+  Test262 専用の組込みは `install_test262()` にのみ追加される。
+
+### 低メモリ設定
+
+並列ビルドはメモリを大量に消費するため、専用 target dir と単一ジョブを使う:
+
+```bash
+CARGO_TARGET_DIR=/mnt/e/starail-target-test262-harness-compat \
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 \
+cargo test -j 1 --test test262_harness
+```

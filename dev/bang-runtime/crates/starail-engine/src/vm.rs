@@ -3220,6 +3220,37 @@ impl<H: Host> Vm<H> {
         let obj = self.heap.alloc_obj(assert_obj);
         self.globals.borrow_mut().bindings.insert("assert".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(obj), mutable: true });
         self.globals.borrow_mut().bindings.insert("Test262Error".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(Value::Builtin(Builtin::Test262ErrorFn),), mutable: true });
+
+        // $262: Test262 の host object。通常実行では導入しない。
+        // createRealm は浅い realm global (同一 intrinsic への参照) を返す。
+        // 完全な realm 分離は行わないため、realm 固有の identity を要する
+        // テストは依然として失敗しうる (レポートに記載)。
+        let global_this = self
+            .globals
+            .borrow()
+            .bindings
+            .get("globalThis")
+            .and_then(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            })
+            .unwrap_or(Value::Undefined);
+        let mut d262_fields = BTreeMap::new();
+        d262_fields.insert("global".to_string(), global_this);
+        d262_fields.insert(
+            "createRealm".to_string(),
+            Value::Builtin(Builtin::T262CreateRealm),
+        );
+        d262_fields.insert(
+            "evalScript".to_string(),
+            Value::Builtin(Builtin::T262EvalScript),
+        );
+        d262_fields.insert(
+            "detachArrayBuffer".to_string(),
+            Value::Builtin(Builtin::T262DetachArrayBuffer),
+        );
+        let d262 = self.heap.alloc_obj(d262_fields);
+        self.globals.borrow_mut().bindings.insert("$262".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(d262), mutable: true });
     }
 
     /// Host への参照 (テストで出力を検証するため)。
@@ -9528,8 +9559,12 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.stack.push(v);
             return Ok(true);
         }
-        if b == Builtin::Eval {
+        if b == Builtin::Eval || b == Builtin::T262EvalScript {
             return self.eval_builtin(args);
+        }
+        if let Some(v) = self.t262_builtin(b, &args)? {
+            self.stack.push(v);
+            return Ok(true);
         }
         if let Some(v) = self.system_builtin(b, &args)? {
             self.stack.push(v);
@@ -13605,6 +13640,61 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
     }
 
+    /// Test262 の `$262` host object の実装。対象外の Builtin なら None。
+    fn t262_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
+        match b {
+            Builtin::T262CreateRealm => {
+                // 浅い realm: intrinsic への参照を集めた global を持つ。
+                // 完全な realm 分離 (Function/Symbol.for の identity) は未対応。
+                const INTRINSICS: &[&str] = &[
+                    "Object", "Function", "Array", "String", "Boolean", "Number", "BigInt",
+                    "Symbol", "RegExp", "Error", "EvalError", "RangeError", "ReferenceError",
+                    "SyntaxError", "TypeError", "URIError", "AggregateError", "Promise", "Map",
+                    "Set", "WeakMap", "WeakSet", "ArrayBuffer", "SharedArrayBuffer", "DataView",
+                    "Int8Array", "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array",
+                    "Int32Array", "Uint32Array", "Float32Array", "Float64Array", "BigInt64Array",
+                    "BigUint64Array", "Reflect", "JSON", "Math", "Intl", "Proxy", "Atomics",
+                    "eval", "isFinite", "isNaN", "parseInt", "parseFloat",
+                ];
+                let mut fields = BTreeMap::new();
+                {
+                    let globals = self.globals.borrow();
+                    for name in INTRINSICS {
+                        if let Some(Binding {
+                            state: BindingState::Initialized(v),
+                            ..
+                        }) = globals.bindings.get(*name)
+                        {
+                            fields.insert((*name).to_string(), v.clone());
+                        }
+                    }
+                }
+                let realm_global = self.heap.alloc_obj(fields);
+                if let Value::Obj(i) = &realm_global {
+                    if let Some(f) = self.heap.cell_mut_obj(*i) {
+                        f.insert("globalThis".to_string(), realm_global.clone());
+                    }
+                }
+                let mut realm_fields = BTreeMap::new();
+                realm_fields.insert("global".to_string(), realm_global);
+                Ok(Some(self.heap.alloc_obj(realm_fields)))
+            }
+            Builtin::T262DetachArrayBuffer => {
+                // detach 印だけを付ける。byteLength / slice がまだ参照しないため
+                // 完全な detached 動作は未対応 (harness 名称の互換のみ)。
+                if let Some(v) = args.first() {
+                    if let Value::Obj(i) = v {
+                        if let Some(fields) = self.heap.cell_mut_obj(*i) {
+                            fields.insert("\0detached".to_string(), Value::Bool(true));
+                        }
+                    }
+                }
+                Ok(Some(Value::Undefined))
+            }
+            _ => Ok(None),
+        }
+    }
+
     /// Test262用 `assert.*` の検査。対象外のBuiltinなら None を返す。
     /// 失敗時は Err (runner が fail として数える)。
     fn assert_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
@@ -13812,12 +13902,33 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
     }
 
-    /// Test262 の compareArray 相当 (要素を SameValue で比較する)。
-    fn compare_array(&self, actual: &Value, expected: &Value, ctx: &str) -> Result<(), String> {
-        let a = self.heap.as_array(actual).ok_or_else(|| {
+    /// 配列または array-like (`length` と整数添字を持つオブジェクト) を要素列へ。
+    fn array_like_elements(&mut self, v: &Value) -> Option<Vec<Value>> {
+        if let Some(items) = self.heap.as_array(v) {
+            return Some(items.to_vec());
+        }
+        if !matches!(v, Value::Obj(_) | Value::Func(_) | Value::Proxy(_)) {
+            return None;
+        }
+        let len = self.get_member(v, &Value::StrHost("length".to_string())).ok()?;
+        let n = match len {
+            Value::Number(x) if x >= 0.0 && x.fract() == 0.0 && x <= 1_000_000.0 => x as usize,
+            _ => return None,
+        };
+        let mut out = Vec::with_capacity(n.min(1024));
+        for i in 0..n {
+            let key = Value::StrHost(i.to_string());
+            out.push(self.get_member(v, &key).ok()?);
+        }
+        Some(out)
+    }
+
+    /// Test262 の compareArray 相当 (array-like も許し、要素を SameValue で比較する)。
+    fn compare_array(&mut self, actual: &Value, expected: &Value, ctx: &str) -> Result<(), String> {
+        let a = self.array_like_elements(actual).ok_or_else(|| {
             format!("assert.compareArray: actual が配列でない ({ctx})")
         })?;
-        let e = self.heap.as_array(expected).ok_or_else(|| {
+        let e = self.array_like_elements(expected).ok_or_else(|| {
             format!("assert.compareArray: expected が配列でない ({ctx})")
         })?;
         if a.len() != e.len() {
