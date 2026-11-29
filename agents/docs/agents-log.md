@@ -2177,3 +2177,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused test 4 件を追加 (replacer_function / replacer_array / space_indentation / to_json)。cargo test 412 passed / 0 failed (EXIT=0)。
 - 正確な制限は `agents/docs/json-stringify-limits.md` に記録。
 - 親セッションへ: branch `json-replacer` は merge 可能。worktree `fix-function-hoisting` は未変更。
+
+- commit `e9c37fd1` (8 files, +377/-34)。merge 可能。

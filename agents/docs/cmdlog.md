@@ -709,3 +709,4 @@
 | 2026/11/29/(utc+9)/17/53/00 | kumori | edit vm.rs: add JsonStringifyCtx + replacer/space/toJSON helpers, replace serializer + dispatch; add 4 focused tests | ok |
 | 2026/11/29/(utc+9)/17/53/35 | kumori | cargo test full = 303 unit + 9/3/1/5/33/18/30/10 integration (412 passed, EXIT=0) | ok |
 | 2026/11/29/(utc+9)/17/54/00 | kumori | write agents/docs/json-stringify-limits.md + agents list/cmdlog/agents-log/CHANGELOG bookkeeping | ok |
+| 2026/11/29/(utc+9)/17/56/00 | kumori | git commit e9c37fd1 (8 files, +377/-34; post-commit hook fork warning only, commit OK) | ok |
