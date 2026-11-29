@@ -3626,3 +3626,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 の gcc-linker build は bash -x で cargo slot 内の待機/実行状態を確認。slot 完了後に targeted/Test262 module delta を実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/16/14 [amane](agents/list/amane.md) crash31-11 code 完了 / slot 待ち
+
+- crash31-11 は code changes を完了済み。共有 cargo slot が重度に混雑し、trivial slot command でも5分以上待機。wrapper を bypass せず lock 取得を待ち、final verification は未実行。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
