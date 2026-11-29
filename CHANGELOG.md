@@ -666,3 +666,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - String Test262 baseline captured with base-commit `run_file`: 521 pass / 619 fail / 83 skip. Failure classification recorded in `dev/bang-runtime/docs/string-t262.md`.
 - Engine: String.prototype receiver coercion (RequireObjectCoercible + ToString, Symbol TypeError), UTF-16 code-unit semantics for at/startsWith/endsWith/pad*/repeat/trim*/split, ToIntegerOrInfinity/Symbol-safe numeric args, ToUint32 split limit, ES2022 builtin `length` values (fromCharCode 1, padStart/padEnd 1). ES2024 isWellFormed/toWellFormed untouched.
 - Tests: new `tests/string_t262_semantics.rs` (7 tests); updated arity expectation in `tests/string_utf16_residual.rs`. Verification still queued on the crash30 cargo slot.
+
+## 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) - split limit=0 guard
+
+- `String.prototype.split` no longer injects a `[""]` element when the computed limit is 0 (ES2022 `lim = ToUint32(limit)`). Verification pending.

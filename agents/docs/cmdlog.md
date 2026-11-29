@@ -1507,3 +1507,4 @@
 - 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit tests/string_utf16_residual.rs => arity expectation 1 3 1 -> 1 1 1
 
 - 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write dev/bang-runtime/docs/string-t262.md => classification doc created
+- 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs StrSplit empty/fallback guard (limit=0 -> []) => OK

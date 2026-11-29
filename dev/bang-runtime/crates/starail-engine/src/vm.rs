@@ -17197,7 +17197,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if let Some(lim) = limit {
                     if result.len() > lim { result.truncate(lim); }
                 }
-                if result.is_empty() {
+                // lim = 0 のときは要素なし。それ以外で空文字列なら [""]。
+                if result.is_empty() && limit != Some(0) {
                     result.push(Value::StrHost(input.clone()));
                 }
                 Ok(self.heap.alloc_arr(result))
