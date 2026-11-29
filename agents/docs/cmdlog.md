@@ -1495,3 +1495,6 @@
 - [2026/11/30/(utc+9)/05/14/00] [crash30-04](agents/list/crash30-04.md) 文字化け検査: 残る C1 (CHANGELOG) と U+FFFD (agents-log) は両親 blob に同一存在の既知問題で追記規約により未修正。marge で生じた agents-log の CRLF/LF 混在は CRLF に正規化して解消 -> OK
 - [2026/11/30/(utc+9)/05/15/00] [crash30-04](agents/list/crash30-04.md) git commit: bigint-conformance の merge-preview を確定 (merge commit、push なし) -> OK
 - [2026/11/30/(utc+9)/05/18/00] [crash30-04](agents/list/crash30-04.md) git commit f4cb89a5: 2コミット (98d6a570 / merge 8c83bdbd) を CHANGELOG.md に記録。merge commit は2親 (98d6a570 + a93769cb) を確認、working tree clean、push なし、他 worktree 未接触 -> OK
+- [2026/11/30/(utc+9)/06/39/19] [crash31-11](agents/list/crash31-11.md) 環境確認: worktree=crash31/11-bigint-t262 @ b0ed4905、WSL OK、/mnt/d/test262 存在、cargo/rustc 有り (12 cores / 15Gi)、cargo slot script は integration-round2/agents/temp/crash30_cargo_slot.sh -> OK
+- [2026/11/30/(utc+9)/06/40/00] [crash31-11](agents/list/crash31-11.md) identity 初期化: agentslist.md 追記、agents/list/crash31-11.md 作成、tools memory crash31-11 write、cmdlog/agents-log/CHANGELOG 追記 -> OK
+- [2026/11/30/(utc+9)/06/41/00] [crash31-11](agents/list/crash31-11.md) BigInt 現状調査: reports/test262-bigint.md + reeval 版 (6 pass / 24 fail / 47 skip)、scripts/test262-{common,bigint}.sh、vm.rs/gc.rs の BigInt 実装箇所を確認 -> OK

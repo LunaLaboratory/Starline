@@ -14426,3 +14426,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - commit: 98d6a570 (identity) / 8c83bdbd (merge commit, 2親) / f4cb89a5 (CHANGELOG記録) / 71c48081 (cmdlog記録)。push なし、他 worktree 未接触。
 - 軽微ミス: cmdlog の batch1/batch2 を誤って二重追記。過去行は削除せず訂正行を追記して対応 (追記専用規約を維持)。
 - 文字化け検査: 残る C1/U+FFFD は両親 blob に同一の既知問題で未修正。merge で生じた agents-log の改行混在は CRLF へ正規化。
+## 2026/11/30/(utc+9)/06/40/00 [crash31-11](agents/list/crash31-11.md) BigInt Test262 適合性セッション開始
+
+- worktree E:/starail/worktrees/crash31-11-bigint-t262 / branch crash31/11-bigint-t262 / 起点 crash30/04-bigint @ 0ed4905。
+- 担当: Test262 	est/built-ins/BigInt 部分集合の ES2022 失敗分類と、coercion/arithmetic/comparison/asIntN/prototype/descriptor の修正・回 regression 追加。
+- 規約: 全 cargo/rustc/go は crash30_cargo_slot.sh 経由、専用 target /mnt/e/starail-target-crash31-11-bigint-t262、push なし。
+

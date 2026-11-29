@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026/11/30/(utc+9)/06/40/00: [crash31-11](agents/list/crash31-11.md)(v1) BigInt Test262 適合性セッション開始。worktree `crash31-11-bigint-t262` / branch `crash31/11-bigint-t262` / 起点 `b0ed4905`。identity・専用記憶・作業ログを初期化。
 - 2026/11/30/(utc+9)/04/59/00: [crash30-04](agents/list/crash30-04.md)(v1) identity/memory/cmdlog 初期化を commit (98d6a570)。既存の identity/log 変更は保持。
 - 2026/11/30/(utc+9)/05/15/00: [crash30-04](agents/list/crash30-04.md)(v1) bigint-conformance の merge-preview を commit (8c83bdbd、merge commit)。共有ログ4件の競合は両側保持で解消、vm.rs は BigInt/Number 両腕を検証して維持。bigint 9/9・bigint_conformance 19/19 green、全体回帰は canonical baseline と同一 (424 unit + 既知13件)。
 - 2026/11/30/(utc+9)/04/48/30: [crash30-04](agents/list/crash30-04.md)(v1) `bigint-conformance` merge-preview セッションを開始。worktree `crash30-04-bigint` / branch `crash30/04-bigint` / 起点 `f986fe23`。identity・専用記憶・作業ログを初期化し、以降 BigInt と Number の両意味論を保持して統合確認を行う。
