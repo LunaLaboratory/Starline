@@ -1461,3 +1461,8 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) session setup: identity crash30-06 created, agentslist registered, dedicated memory prepared -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: git status/log on crash30/06-array-remaining @ f986fe23 (clean) -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: read crash30-plan.md + es2022-parallel-plan.md -> OK (task 06 = array-conformance-remaining merge preview)
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: target branch array-conformance-remaining = 001aba79, merge-base a3720572, 38 commits divergence -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: reviewed array_conformance_remaining.rs (8 tests, species + constructor guard) -> OK
