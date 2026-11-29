@@ -1692,3 +1692,5 @@
 - [2026/11/30/(utc+9)/08/12/46] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/13/34] [amane](agents/list/amane.md) crash31-06 interim: combined verification を c0040288 としてコミット済み、cargo slot 取得待ち -> OK
 - [2026/11/30/(utc+9)/08/13/34] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/14/14] [amane](agents/list/amane.md) crash31-09 interim: gcc-linker build が cargo slot 内で待機/実行中、bash -x で確認 -> OK
+- [2026/11/30/(utc+9)/08/14/14] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

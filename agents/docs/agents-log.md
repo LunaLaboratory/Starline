@@ -3621,3 +3621,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-06 は combined verification を commit c0040288 として作成済み。共有 cargo slot をまだ取得しておらず、build/test/Test262 results を待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/14/14 [amane](agents/list/amane.md) crash31-09 gcc build slot 確認
+
+- crash31-09 の gcc-linker build は bash -x で cargo slot 内の待機/実行状態を確認。slot 完了後に targeted/Test262 module delta を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
