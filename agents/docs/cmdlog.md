@@ -1482,3 +1482,5 @@
 - [2026/11/30/(utc+9)/05/32/00] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 (full suite) -> date 8件失敗は親の baseline (13 failed の内 date 8) と一致、そこで fail-fast 終了。全 target 確認のため --no-fail-fast で再実行
 - [2026/11/30/(utc+9)/05/33/00] [crash30-11](agents/list/crash30-11.md) slot cargo test の grep フィルタを bash 内で引用 -> bash syntax error (cargo 未実行) -> PowerShell 側 Select-String に変更
 - [2026/11/30/(utc+9)/06/35/41] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 --no-fail-fast -> 917 passed / 13 failed (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) = 親 baseline 910 + 新規7テスト、既存13失敗と完全一致 (回帰なし)
+- [2026/11/30/(utc+9)/06/37/00] [crash30-11](agents/list/crash30-11.md) git add (自領域9ファイルのみ、agents/temp の再生成スクリプトは除外) + git commit -> 7b8a4bea。push せず。
+- [2026/11/30/(utc+9)/06/37/00] [crash30-11](agents/list/crash30-11.md) tools check -> CHANGELOG.md の U+0080 155件は HEAD 既存 (今回追記行には無し)、他は OK
