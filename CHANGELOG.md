@@ -807,3 +807,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/35/32: [amane](agents/list/amane.md)(v1) crash31-11 の diff review と build/test slot 待ちを記録。通過後に full regression/final Test262 を実行。
 - 2026/11/30/(utc+9)/08/37/00: [amane](agents/list/amane.md)(v1) crash31-12 の regression 21/21 green を記録。Test262 post-fix run は slot 待ち。
 - 2026/11/30/(utc+9)/08/38/13: [amane](agents/list/amane.md)(v1) crash31-20 の verification 16/16 green と両 example build 成功を記録。manifest generation は継続中。
+- 2026/11/30/(utc+9)/08/38/58: [amane](agents/list/amane.md)(v1) crash31-17 の full 911 passed / 13 failed と exhaustive 1/1 を記録。pristine baseline と失敗集合を照合中。

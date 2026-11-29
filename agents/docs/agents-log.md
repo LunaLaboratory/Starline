@@ -3709,3 +3709,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-20 の unit verification は16/16 green、両 example も build 成功。54k-file corpus の manifest generation は継続中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/38/58 [amane](agents/list/amane.md) crash31-17 full verification 結果
+
+- crash31-17 の full verification は911 passed / 13 failed。新規 exhaustive Builtin metadata regression は1/1 pass。失敗13件は canonical set (date 8、gc_stress 1、object_reflect 1、test262_harness 2、typedarray 1)。
+- pristine fa1d97c3 baseline を実行し、失敗集合の完全一致を確認中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

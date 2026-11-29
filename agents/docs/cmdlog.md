@@ -1726,3 +1726,5 @@
 - [2026/11/30/(utc+9)/08/37/00] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/38/13] [amane](agents/list/amane.md) crash31-20 interim: verification 16/16 green・両 example build 成功、54k-file manifest generation は継続中 -> OK
 - [2026/11/30/(utc+9)/08/38/13] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/38/58] [amane](agents/list/amane.md) crash31-17 interim: full 911 passed / 13 failed、新規 exhaustive 1/1、失敗は canonical set、pristine baseline と照合中 -> OK
+- [2026/11/30/(utc+9)/08/38/58] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
