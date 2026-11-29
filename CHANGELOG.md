@@ -676,3 +676,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/21/19: [amane](agents/list/amane.md)(v1) crash30-05 の Number/Math merge-preview が完了し、targeted 13/13 pass。full suite は slot で実行中。
 - 2026/11/30/(utc+9)/05/21/30: [amane](agents/list/amane.md)(v1) crash30-04 の BigInt merge-preview と targeted tests を記録。full suite 実行中。
 - 2026/11/30/(utc+9)/05/22/03: [amane](agents/list/amane.md)(v1) crash30-21 の post-split full Cargo を再実行開始。crash30-03 は baseline 後に Proxy suites を no-fail-fast で再実行予定。
+- 2026/11/30/(utc+9)/05/22/29: [amane](agents/list/amane.md)(v1) crash30-02 の対象7スイート計97件が全通過。full Cargo は slot 待ち。

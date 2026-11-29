@@ -3068,3 +3068,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-21 は property module 抽出 commit d92ceb8a 済みだが post-change Cargo 結果がなかったため、親が共通 cargo slot 経由で full no-fail-fast を再実行。
 - crash30-03 は targeted run が最初の failing binary で停止したため、baseline 確認後に --no-fail-fast で Proxy suites を実行する。
+
+## 2026/11/30/(utc+9)/05/22/29 [amane](agents/list/amane.md) crash30-02 targeted tests 完了
+
+- crash30-02 の object_reflect/descriptor_validation/descriptor_flags/object_create_prototypes/builtin_prototype_exposure/proxy_conformance を含む7 suites は計97 passed / 0 failed。full cargo test は共通 cargo slot で実行待ち。

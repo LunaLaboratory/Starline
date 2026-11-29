@@ -1519,3 +1519,4 @@
 - [2026/11/30/(utc+9)/05/21/30] [amane](agents/list/amane.md) crash30-04 interim: BigInt merge-preview 完了、targeted bigint 9/9・conformance 19/19・TA methods 5/5・TA 12/12 pass、TA conformance 10/11 (既存 join 欠落)、full suite 実行中 -> OK
 - [2026/11/30/(utc+9)/05/22/03] [amane](agents/list/amane.md) crash30-21 post-split full cargo を親側で再実行開始 (slot 経由) -> RUNNING
 - [2026/11/30/(utc+9)/05/22/03] [amane](agents/list/amane.md) crash30-03 interim: targeted run は最初の failing binary で停止、baseline 確認後に --no-fail-fast で Proxy suites 再実行予定 -> OK
+- [2026/11/30/(utc+9)/05/22/29] [amane](agents/list/amane.md) crash30-02 interim: object/descriptor/proxy/prototype 7 suites 計97 pass / 0 fail、full cargo は slot 待ち -> OK
