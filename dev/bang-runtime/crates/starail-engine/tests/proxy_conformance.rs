@@ -52,9 +52,11 @@ fn proxy_get_set_invariants_on_function_and_array_targets() {
          const aset2 = new Proxy(a, { set() { return true; } }); \
          aset2[0] = 10; console.log('array-set-ok');",
     );
+    // Function.length は {writable:true, enumerable:false, configurable:true} なので、
+    // Proxy の get/set trap は length に対して自由に振る舞える (ES2022)。
     assert_eq!(
         out,
-        vec!["TypeError", "2", "TypeError", "TypeError", "TypeError", "array-set-ok"]
+        vec!["no", "2", "no", "TypeError", "TypeError", "array-set-ok"]
     );
 }
 

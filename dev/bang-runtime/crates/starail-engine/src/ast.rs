@@ -22,6 +22,18 @@ pub enum Stmt {
         op: Option<BinOp>,
         value: Expr,
     },
+    /// rest 仮引数 (`...rest`) の初期化。現在フレームの `arguments` から
+    /// `start` 番目以降を新しい配列へ集め、パターンへ分配する。
+    CollectRest {
+        pattern: BindPattern,
+        start: usize,
+    },
+    /// 仮引数の分割代入 / 既定値を prologue でバインドする。
+    /// 通常の代入と違い、束縛が無ければ作成する (strict な class メソッドでも動く)。
+    BindParam {
+        pattern: BindPattern,
+        source: Expr,
+    },
     Block { body: Vec<Stmt>, scoped: bool },
     If {
         test: Expr,

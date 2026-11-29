@@ -287,6 +287,8 @@ pub enum Op {
     CreateIterationEnv { names: Vec<(String, BindingKind, bool)> },
     DeclareVar { name: String },
     InitializeBinding(String),
+    /// rest 仮引数: 現在フレームの `arguments` から `start` 以降を配列にして積む。
+    CollectRest(usize),
     TypeofVar(String),
     Add,
     Sub,
@@ -646,6 +648,26 @@ fn heap_idx(v: &Value) -> u32 {
     match v {
         Value::Func(i) | Value::Obj(i) | Value::Arr(i) | Value::Str(i) | Value::Proxy(i) => *i,
         _ => u32::MAX,
+    }
+}
+
+/// `Function.length`: 既定値 / rest を持つ最初の仮引数までの個数。
+/// パーサはそのような引数を `__bang_argN` という一時名へ落とすため、
+/// それ以前の引数数がそのまま仕様の length になる。
+fn function_length(params: &[String]) -> f64 {
+    let n = params
+        .iter()
+        .position(|p| p.starts_with("__bang_arg"))
+        .unwrap_or(params.len());
+    n as f64
+}
+
+/// 観測される `Function.name`。内部センチネル `<anonymous>` は空文字列。
+fn function_name(name: &str) -> String {
+    if name == "<anonymous>" {
+        String::new()
+    } else {
+        name.to_string()
     }
 }
 
@@ -1317,6 +1339,9 @@ pub struct Vm<H: Host> {
     /// 関数の `prototype` オブジェクト (関数のヒープ idx → オブジェクト)。
     /// `new F()` と `x instanceof F` のために必要 (関数データ自体は不変)。
     fn_protos: HashMap<u32, Value>,
+    /// `arguments` オブジェクト (配列) の heap idx → `callee` となる関数。
+    /// strict 関数では登録しないため `arguments.callee` は undefined になる。
+    arguments_callee: HashMap<u32, Value>,
     /// 関数の静的プロトタイプ (superclass)。`Derived.__proto__ = Base`。
     func_super: HashMap<u32, Value>,
     /// 関数の [[HomeObject]] (func heap idx -> home object)。
@@ -1462,6 +1487,7 @@ impl<H: Host> Vm<H> {
             rejection_handled_listeners: Vec::new(),
             last_uncaught: None,
             fn_protos: HashMap::new(),
+            arguments_callee: HashMap::new(),
             func_super: HashMap::new(),
             func_home: HashMap::new(),
             func_derived: HashSet::new(),
@@ -3280,6 +3306,32 @@ impl<H: Host> Vm<H> {
                         self.throw_error("ReferenceError", &e)?;
                         continue;
                     }
+                }
+                Op::CollectRest(start) => {
+                    // `arguments` は呼出時に全引数で初期化された配列。
+                    // 残りを新しい配列へコピーして積む (パターン側で分配する)。
+                    let args_val = self.frames.last().and_then(|f| {
+                        let env = f.env.borrow();
+                        // arrow は lexical `arguments` を持つため、呼出引数は内部名から読む。
+                        ["__bang_call_args", "arguments"]
+                            .iter()
+                            .find_map(|n| env.bindings.get(*n))
+                            .and_then(|b| match &b.state {
+                                BindingState::Initialized(v) => Some(v.clone()),
+                                _ => None,
+                            })
+                    });
+                    let rest: Vec<Value> = match args_val {
+                        Some(v) => self
+                            .heap
+                            .as_array(&v)
+                            .unwrap_or_default()
+                            .into_iter()
+                            .skip(start)
+                            .collect(),
+                        None => Vec::new(),
+                    };
+                    self.stack.push(self.heap.alloc_arr(rest));
                 }
                 Op::TypeofVar(name) => {
                     match self.get_binding_value(&name) {
@@ -5363,15 +5415,19 @@ impl<H: Host> Vm<H> {
             Value::Func(i) => match k.as_str() {
                 "length" => Some((
                     Value::Number(
-                        self.heap.get_func(target).map(|f| f.params.len()).unwrap_or(0) as f64,
+                        self.heap.get_func(target).map(|f| function_length(&f.params)).unwrap_or(0.0),
                     ),
-                    false, false, false,
+                    // ES2022: writable=true, enumerable=false, configurable=true
+                    true, false, true,
                 )),
                 "name" => Some((
                     Value::StrHost(
-                        self.heap.get_func(target).map(|f| f.name.clone()).unwrap_or_default(),
+                        self.heap
+                            .get_func(target)
+                            .map(|f| function_name(&f.name))
+                            .unwrap_or_default(),
                     ),
-                    false, false, false,
+                    true, false, true,
                 )),
                 "prototype" => {
                     let arrow = self.heap.get_func(target).map(|f| f.is_arrow).unwrap_or(false);
@@ -7053,6 +7109,15 @@ let name = match key {
                     return self.array_get_index(obj, idx);
                 }
                 match name.as_str() {
+                    "callee" => {
+                        // sloppy 関数の `arguments` だけに callee を登録している。
+                        if let Value::Arr(i) = obj {
+                            if let Some(f) = self.arguments_callee.get(i).cloned() {
+                                return Ok(f);
+                            }
+                        }
+                        Ok(Value::Undefined)
+                    }
                     "push" => Ok(Value::Method(Builtin::ArrayPush, Box::new(obj.clone()))),
                     "pop" => Ok(Value::Method(Builtin::ArrayPop, Box::new(obj.clone()))),
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
@@ -7331,11 +7396,14 @@ let name = match key {
                     "name" => Ok(Value::StrHost(
                         self.heap
                             .get_func(obj)
-                            .map(|f| f.name.clone())
+                            .map(|f| function_name(&f.name))
                             .unwrap_or_default(),
                     )),
                     "length" => Ok(Value::Number(
-                        self.heap.get_func(obj).map(|f| f.params.len()).unwrap_or(0) as f64,
+                        self.heap
+                            .get_func(obj)
+                            .map(|f| function_length(&f.params))
+                            .unwrap_or(0.0),
                     )),
                     "prototype" => {
                         if let Some(v) = self
@@ -8285,12 +8353,18 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     /// arrow 関数用: パラメータのみ束縛し、`this` / `arguments` は外側 env から継承する。
-    fn bind_params_arrow(params: &[String], args: &[Value], env: Env) {
+    /// rest 仮引数のためだけに呼出引数の配列を内部名で保管する (lexical arguments は汚さない)。
+    fn bind_params_arrow(params: &[String], args: &[Value], call_args: Value, env: Env) {
         let mut m = env.borrow_mut();
         for (i, p) in params.iter().enumerate() {
             let v = args.get(i).cloned().unwrap_or(Value::Undefined);
             m.bindings.insert(p.clone(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
         }
+        m.bindings.insert("__bang_call_args".to_string(), Binding {
+            kind: BindingKind::Var,
+            state: BindingState::Initialized(call_args),
+            mutable: true,
+        });
     }
 
     fn do_call(&mut self, callee: Value, args: Vec<Value>) -> Result<(), String> {
@@ -8369,7 +8443,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 };
                 if data.is_arrow {
                     let env = new_env();
-                    Self::bind_params_arrow(&data.params, &args, env.clone());
+                    let call_args = self.heap.alloc_arr(args.clone());
+                    Self::bind_params_arrow(&data.params, &args, call_args, env.clone());
                     self.frames.push(Frame {
                         code: data.code.clone(),
                         ip: 0,
@@ -8389,6 +8464,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     return Ok(());
                 }
                 let arguments = self.heap.alloc_arr(args.clone());
+                if !data.is_strict {
+                    if let Value::Arr(i) = &arguments {
+                        self.arguments_callee.insert(*i, callee.clone());
+                    }
+                }
                 let env = Self::bind_params(&data.params, &args, arguments);
                 let this_val = if data.is_strict {
                     Value::Undefined
@@ -8553,7 +8633,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 };
                 if data.is_arrow {
                     let env = new_env();
-                    Self::bind_params_arrow(&data.params, &args, env.clone());
+                    let call_args = self.heap.alloc_arr(args.clone());
+                    Self::bind_params_arrow(&data.params, &args, call_args, env.clone());
                     self.frames.push(Frame {
                         code: data.code.clone(),
                         ip: 0,
@@ -8573,6 +8654,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     Ok(())
                 } else {
                     let arguments = self.heap.alloc_arr(args.clone());
+                    if !data.is_strict {
+                        if let Value::Arr(i) = &arguments {
+                            self.arguments_callee.insert(*i, callee.clone());
+                        }
+                    }
                     let env = Self::bind_params(&data.params, &args, arguments);
                     env.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(this_val), mutable: true });
                     self.frames.push(Frame {
@@ -9404,6 +9490,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     }
                     // 明示 constructor: super() まで this は未初期化。
                     let arguments = self.heap.alloc_arr(args.clone());
+                    if !data.is_strict {
+                        if let Value::Arr(i) = &arguments {
+                            self.arguments_callee.insert(*i, callee.clone());
+                        }
+                    }
                     let env = Self::bind_params(&data.params, &args, arguments);
                     let home = self.func_home.get(&ci).cloned();
                     self.frames.push(Frame {
@@ -9432,6 +9523,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 // 通常/base コンストラクタ: this を確保してから body を実行する。
                 let this_obj = self.alloc_this(&nt);
                 let arguments = self.heap.alloc_arr(args.clone());
+                if !data.is_strict {
+                    if let Value::Arr(i) = &arguments {
+                        self.arguments_callee.insert(*i, callee.clone());
+                    }
+                }
                 let env = Self::bind_params(&data.params, &args, arguments);
                 env.borrow_mut()
                     .bindings

@@ -501,3 +501,9 @@ not-09: add Notion formula engine research report
 - 同: `f.prototype = x` が `get_member` / `Reflect.construct` の newTarget.prototype に反映されるよう修正。
 - `dev/bang-runtime/crates/starail-engine/tests/proxy_conformance.rs` を追加 (7 テスト: get/set/has/delete/ownKeys/descriptor、function/array target、newTarget/prototype、Reflect.apply/construct、Function.bind、revoked proxy)。
 - 検証: `cargo test -j 1` 全テスト green (unit 381 + integration、新規 7 テスト含む)。
+
+## 2026/11/30/(utc+9)/02/18/00 [touka] function-class-conformance (commit 7c608890)
+
+- `src/ast.rs` / `src/parser.rs` / `src/compiler.rs` / `src/vm.rs`: default/rest 仮引数、arguments.callee、Function.name/length ディスクリプタ、無名/メソッド名の推論、strict constructor の既定値付き仮引数を ES2022 準拠へ改善。
+- `tests/proxy_conformance.rs`: Function.length のフラグ変更に伴う期待値を更新。
+- `tests/function_class_conformance.rs` 追加 (15 tests)。`cargo test` 全 green。

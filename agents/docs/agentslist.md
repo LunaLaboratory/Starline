@@ -276,3 +276,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/00/00/00 [yozora](agents/list/yozora.md) 新規
 
 - [yozora](agents/list/yozora.md)(v1): Starail runtime Proxy conformance 担当 (subagent)。worktree `E:/starail/worktrees/proxy-conformance2`、branch `proxy-conformance2`、起点 `392f7f30`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/18/00 [touka](agents/list/touka.md) 新規
+
+- [touka](agents/list/touka.md)(v1): Starail runtime function/class 準拠改善 (subagent)。worktree `E:/starail-function-class-conformance`、ブランチ `function-class-conformance`。以降この名で記録する、E

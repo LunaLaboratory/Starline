@@ -11257,3 +11257,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
 - 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
 - ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。
+
+## 2026/11/30/(utc+9)/02/18/00 [touka](agents/list/touka.md) 新規 (subagent)
+
+- [touka](agents/list/touka.md)(v1): Starail runtime function/class 準拠改善 (subagent)。worktree `E:/starail-function-class-conformance`、ブランチ `function-class-conformance`、起点 `fix/function-hoisting` @ `7cc1de63`。対象: default/rest 仮引数、arguments オブジェクト、Function.name/length ディスクリプタ、class field/static block/private brand、super 呼出、constructor。以降この名で記録する。
+- 実装: rest 仮引数を prologue の `CollectRest` へ lowering (arrow は内部 `__bang_call_args` から取得)。`__bang_paramN` / `__bang_argN` の接頭辞から `Function.length` を復元。name/length を `{writable:true, enumerable:false, configurable:true}` に修正。無名関数名を `""` に統一し、オブジェクトメソッド名を推論。sloppy 関数の `arguments.callee` を登録。
+- Strict な class constructor の既定値付き仮引数が ReferenceError になっていた問題を `BindParam` (InitializeBinding) で修正。
+- テスト: `tests/function_class_conformance.rs` 追加 (15 tests)。`proxy_conformance.rs` の length フラグ前提を ES2022 準拠へ更新。`cargo test` 全 green。以降この名で記録する、E
