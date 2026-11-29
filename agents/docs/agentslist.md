@@ -198,3 +198,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
 - [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/31/23 [yukari](v1) 新規
+
+- [yukari](agents/list/yukari.md)(v1): Starail runtime sparse array holes vs undefined / callback HasProperty・Get 意味論 / prototype index lookup 担当 (subagent)。worktree `array-sparse`、branch `array-sparse`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
+- 訂正: 当初 `mio` を名乗ったが `fix/function-hoisting` (tagged-templates) の [mio](agents/list/mio.md) と重複していたため、`yukari` に改名。上書きした `mio.md` / `.agents/memory/mio.md` は HEAD に戻済み。

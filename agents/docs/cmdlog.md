@@ -788,3 +788,10 @@
 | 2026/11/29/(utc+9)/18/09/00 | kumiko | cargo clippy --all-targets EXIT=0, 103 warnings (no new warnings from typed array code) | ok |
 | 2026/11/29/(utc+9)/18/11/25 | kumiko | write agents/docs/typed-array-limits.md (exact limits) + CHANGELOG/cmdlog/agents-log entries | ok |
 | 2026/11/29/(utc+9)/18/13/00 | kumiko | git commit on typed-arrays (post-commit hook fork error, commit OK) | ok |
+| 2026/11/29/(utc+9)/18/31/23 | yukari | git worktree add -b array-sparse D:/Workspace/worktree/array-sparse fix/function-hoisting (post-checkout hook fork error; worktree OK) | ok |
+| 2026/11/29/(utc+9)/18/32/00 | yukari | session.move to array-sparse worktree | ok |
+| 2026/11/29/(utc+9)/18/33/00 | yukari | baseline cargo test: 330 unit + all integration suites green | ok |
+| 2026/11/29/(utc+9)/18/35/00 | yukari | agent setup: mio name collided with tagged-templates agent; restored mio.md/.agents/memory/mio.md to HEAD, registered yukari instead | ok |
+| 2026/11/29/(utc+9)/18/40/00 | yukari | implement Value::Hole + Op::ConstHole, array Get/HasProperty prototype lookup, callback HasProperty/Get semantics, hole-preserving map/spread/JSON + new unit test | ok |
+| 2026/11/29/(utc+9)/18/50/00 | yukari | cargo test full: 331 unit + integrations all green, 0 failed | ok |
+| 2026/11/29/(utc+9)/18/55/00 | yukari | append cmdlog/CHANGELOG/agents-log then git commit on array-sparse | ok |

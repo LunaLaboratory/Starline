@@ -343,3 +343,13 @@ not-09: add Notion formula engine research report
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
 - 	ests/typed_arrays.rs 7 test 追加。cargo test 415 passed / 0 failed、clippy 新規 warning なし。
 - 正確な制限は gents/docs/typed-array-limits.md に記載。
+
+## 2026/11/29/(utc+9)/18/55/00 [yukari](agents/list/yukari.md) - sparse array holes / callback HasProperty-Get / prototype index lookup (array-sparse)
+
+- worktree `array-sparse` / branch `array-sparse` を `fix/function-hoisting` @ `0ff2a43c` から作成。
+- `Value::Hole` 内部センチネルを新設 (gc.rs)。配列リテラルの elision と `delete arr[i]` は明示的 `undefined` ではなく Hole として保持 (`Op::ConstHole` / compiler.rs)。
+- 配列添字の Get (`array_get_index`) と HasProperty (`array_has_index`) を新設。Hole は `Array.prototype` -> `Object.prototype` 連鎖を辿って解決し、内部センチネルをユーザーコードへ露出させない。
+- コールバック系 (find/findLast/findLastIndex/map/filter/forEach/some/every/reduce/reduceRight/flatMap/indexOf/includes) は HasProperty が偽の添字を飛ばし、真の添字は Get 値で呼び出す。`map` は元の穴を保持。
+- join / ToString / 反復 / spread / at / pop / JSON.stringify も Hole を正しく解決 (undefined 相当、prototype 値があればその値)。
+- 新規 unit test `sparse_array_holes_vs_undefined_and_prototype_index` を追加。cargo test 331 passed / 0 failed (integration 全緑)。
+- ミス: 当初 `mio` を名乗り既存エージェントと重複したため `yukari` に改名。上書きした `mio.md` と `.agents/memory/mio.md` は HEAD へ戻済み (agentslist.md に訂正記録)。

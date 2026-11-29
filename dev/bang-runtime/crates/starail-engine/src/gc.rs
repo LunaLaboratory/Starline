@@ -14,6 +14,11 @@ use crate::vm::{BindingState, Env, Environment, Op};
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Undefined,
+    /// 配列の elision (`[,,x]`) / `delete arr[i]` が作る「穴」。
+    /// 明示的な `undefined` と区別するために内部表現としてのみ使う。
+    /// ユーザーコードへは決して露出せず、Get/HasProperty では
+    /// プロトタイプ連鎖を辿って解決する (仕様の HasProperty/Get 意味論)。
+    Hole,
     Null,
     Bool(bool),
     Number(f64),
