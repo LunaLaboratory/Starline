@@ -275,7 +275,6 @@ pub enum Builtin {
     SetForEach,
     /// Map/Set iterator の `next()` と `Symbol.iterator` (自分を返す)。
     IterNext,
-    IterSelf,
 }
 
 impl Builtin {
