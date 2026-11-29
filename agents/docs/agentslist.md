@@ -351,3 +351,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+## 2026/11/30/(utc+9)/06/39/29 [crash31-14](agents/list/crash31-14.md) 新規登録
+
+- [crash31-14](agents/list/crash31-14.md)(v1): Starail runtime GC 回帰修正担当 (subagent)。worktree `E:/starail/worktrees/crash31-14-gc-date-regression`、branch `crash31/14-gc-date-regression`、起点 `fa1d97c3`。`gc_stress.rs` の Date stale idx 回帰修正と決定論的テスト追加。固有 target `/mnt/e/starail-target-crash31-14-gc-date-regression`。以降この名で記録する。
