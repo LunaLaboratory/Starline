@@ -3091,3 +3091,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - hy4-flash-free 側 crash30-17 も同一 worktree の別 session と並行書き込みを検出し停止。両 session とも commit/reset/rollback なし。HEAD は f986fe23 のまま、包括的な Promise capability 実装と双方の test 追加が未コミットで残存。
 - 親は worktree/source に触れず凍結を継続。ユーザーから owner 決定と検証/commit の指示があるまで統合しない。
+
+## 2026/11/30/(utc+9)/05/27/08 [amane](agents/list/amane.md) crash30-06 verification 続行
+
+- crash30-06 は Array 残作業の test-result log を af25b5fe としてコミット。既存 array_conformance と full no-fail-fast は共通 cargo slot で実行待ち。
