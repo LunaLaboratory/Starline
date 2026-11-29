@@ -197,7 +197,8 @@ untime)。以降この名で記録する。
 - [tsuyu](agents/list/tsuyu.md): Bang! runtime WeakMap / WeakSet 実装担当 (subagent)。worktree `weak-collections` / branch `weak-collections` (起点 fix/function-hoisting @ 18ce317d)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
-- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 
+ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
@@ -355,3 +356,8 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/53/40 [crash30-05](agents/list/crash30-05.md) v1 新規
 
 - [crash30-05](agents/list/crash30-05.md)(v1): Starail runtime number/Math conformance の merge preview 担当 (subagent)。worktree `E:/starail/worktrees/crash30-05-number-math`、ブランチ `crash30/05-number-math`、ベース `f986fe23`。BigInt / Number ヘルパー保持と対象テスト/全体回帰を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/24/51 [yayoi](agents/list/yayoi.md) 新規登録
+
+
+- [yayoi](agents/list/yayoi.md)(v1): Starail runtime ES2022 Number/Math builtins + coercion/descriptor conformance 担当 (subagent)。worktree `E:/starail/worktrees/number-math-conformance`、branch `number-math-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
