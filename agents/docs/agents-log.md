@@ -3341,3 +3341,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/56/21 [amane](agents/list/amane.md) crash31-13 Date receiver-binding 修正
 
 - crash31-13 は Date method の receiver-binding について own-field と prototype-chain lookup の両方を修正。2件の回帰テストと docs を追加し、UTF-8 検査を通過。focused Date は共通 cargo slot で実行待ち。
+
+## 2026/11/30/(utc+9)/06/57/56 [amane](agents/list/amane.md) crash31-06 String Test262 baseline 待機
+
+- crash31-06 は identity/setup を e413e72a としてコミット。source を変更せず clean pre-change Test262 baseline を取るため、run_file build を約20 agent の共有 cargo slot で待機中。lock holder は正常動作。

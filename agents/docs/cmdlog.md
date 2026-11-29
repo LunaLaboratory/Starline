@@ -1609,3 +1609,4 @@
 - [2026/11/30/(utc+9)/06/51/24] [amane](agents/list/amane.md) crash31-10 interim: build+targeted+Test262 Proxy/Reflect を1本に再キュー、2h timeout、cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/06/53/03] [amane](agents/list/amane.md) crash30-14 interim: Symbol focused suite 22/22 green、full regression は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/06/56/21] [amane](agents/list/amane.md) crash31-13 interim: Date receiver-binding を own/prototype 双方で修正、2 regressions/docs 追加、focused Date は slot 待ち -> OK
+- [2026/11/30/(utc+9)/06/57/56] [amane](agents/list/amane.md) crash31-06 interim: setup e413e72a、clean Test262 baseline のため run_file build は cargo slot 待ち -> OK
