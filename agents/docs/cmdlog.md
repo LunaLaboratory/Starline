@@ -1043,3 +1043,14 @@
 
 - [2026/11/29/(utc+9)/19/07/05] `wsl -e bash -n .../test262-common.sh` -> OK: exit=0 (final helper syntax)
 - [2026/11/29/(utc+9)/19/07/05] `wsl suzune_run_one.sh symbol (final helper)` -> OK: 10/32/56 (一致)、レポートが直接 well-formed に生成されることを確認
+
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md)(v1)
+
+- [2026/11/30/(utc+9)/01/58/10] `git worktree add -b atomics-full E:/starail/worktrees/atomics-full 392f7f30` -> OK: worktree 作成 (post-checkout hook の fork 失敗はワークツリー自体に影響なし)
+- [2026/11/30/(utc+9)/01/58/10] `cargo test --lib` (baseline, before edits) -> OK: 381 passed
+- [2026/11/30/(utc+9)/01/58/10] edit `shared_memory.rs` -> OK: BigInt64/BigUint64/Float32/Float64, WaitQueues/Waiter/WaitLocation, SeqCst fence
+- [2026/11/30/(utc+9)/01/58/10] edit `gc.rs` -> OK: 4 つの新 Builtin (grow/growable/maxByteLength/@@toStringTag) 追加
+- [2026/11/30/(utc+9)/01/58/10] edit `vm.rs` -> OK: wait 状態機械 / BigInt Atomics / growable SAB / SAB 上の TypedArray / descriptors
+- [2026/11/30/(utc+9)/01/58/10] `cargo check -j 1 --lib` (CARGO_BUILD_JOBS=1, PROFILE_DEV_DEBUG=0, INCREMENTAL=0) -> OK: error 0
+- [2026/11/30/(utc+9)/01/58/10] `cargo test -j 1 --lib` -> OK: 391 passed / 0 failed (新規 10 件)
+- [2026/11/30/(utc+9)/01/58/10] write `dev/bang-runtime/docs/atomics-full.md` -> OK: 機能・制約 A〜H・検証結果を記録

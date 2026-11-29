@@ -487,3 +487,11 @@ not-09: add Notion formula engine research report
 - `dev/bang-runtime/reports/` に各カテゴリレポート、集計 (`test262-summary.md`)、分析 (`test262-analysis.md`)、実行ログ (`run-all.log`) を追加。
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
+
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md) - SAB/Atomics full (atomics-full)
+
+- `shared_memory.rs`: `ElementKind` に BigInt64/BigUint64/Float32/Float64 を追加。`WaitQueues` / `Waiter` / `WaitLocation` による待機状態機械と SeqCst fence を導入。
+- `vm.rs`: wait/notify/waitAsync を状態機械化。`notify` が保留 wait を FIFO で起床し Promise を `"ok"` で解決、`waitAsync` は無限 timeout を許可。`Atomics.isLockFree(8)` → true。
+- BigInt64/BigUint64 の Atomics (load/store/RMW/compareExchange/wait) と SAB 上の TypedArray/DataView/subarray からの直接アクセスを実装。
+- growable SAB (`maxByteLength` / `growable` / `grow`) と `@@toStringTag` / ディスクリプタを追加。
+- `docs/atomics-full.md` に機能・制約 A〜H・検証結果を記録。`cargo test -j 1 --lib`: 391 passed / 0 failed。

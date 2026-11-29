@@ -340,8 +340,16 @@ pub enum Builtin {
     SharedArrayBufferByteLength,
     /// `SharedArrayBuffer.prototype.slice(start, end)` (receiver 必須)。
     SharedArrayBufferSlice,
-    /// `SharedArrayBuffer.isView(value)`。型付き配列が無い現状は常に false。
+    /// `SharedArrayBuffer.isView(value)`。
     SharedArrayBufferIsView,
+    /// `SharedArrayBuffer.prototype.grow(newLength)` (receiver 必須、growable SAB のみ)。
+    SharedArrayBufferGrow,
+    /// `SharedArrayBuffer.prototype.growable` の getter (receiver 必須)。
+    SharedArrayBufferGrowable,
+    /// `SharedArrayBuffer.prototype.maxByteLength` の getter (receiver 必須)。
+    SharedArrayBufferMaxByteLength,
+    /// `SharedArrayBuffer.prototype[Symbol.toStringTag]` の getter (receiver 必須)。
+    SharedArrayBufferToStringTag,
     /// `Atomics.load / store / add / sub / and / or / xor / exchange / compareExchange / isLockFree`。
     AtomicsLoad,
     AtomicsStore,
@@ -387,7 +395,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
     }
 
     pub fn module(&self) -> &'static str {
@@ -532,7 +540,11 @@ impl Builtin {
             Builtin::SharedArrayBufferCtor
             | Builtin::SharedArrayBufferByteLength
             | Builtin::SharedArrayBufferSlice
-            | Builtin::SharedArrayBufferIsView => "SharedArrayBuffer",
+            | Builtin::SharedArrayBufferIsView
+            | Builtin::SharedArrayBufferGrow
+            | Builtin::SharedArrayBufferGrowable
+            | Builtin::SharedArrayBufferMaxByteLength
+            | Builtin::SharedArrayBufferToStringTag => "SharedArrayBuffer",
             Builtin::AtomicsLoad
             | Builtin::AtomicsStore
             | Builtin::AtomicsAdd
@@ -725,6 +737,10 @@ impl Builtin {
             Builtin::SharedArrayBufferByteLength => "get byteLength",
             Builtin::SharedArrayBufferSlice => "slice",
             Builtin::SharedArrayBufferIsView => "isView",
+            Builtin::SharedArrayBufferGrow => "grow",
+            Builtin::SharedArrayBufferGrowable => "get growable",
+            Builtin::SharedArrayBufferMaxByteLength => "get maxByteLength",
+            Builtin::SharedArrayBufferToStringTag => "get [Symbol.toStringTag]",
             Builtin::AtomicsLoad => "load",
             Builtin::AtomicsStore => "store",
             Builtin::AtomicsAdd => "add",

@@ -11244,3 +11244,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: Symbol 10/32/56, Reflect 9/32/112, BigInt 6/24/47, Proxy 71/56/184, Modules 50/107/598, Iterator 0/244/440, Promise 14/142/576, RegExp 408/449/1022, String 315/568/340, TypedArray 102/169/2456, Object 447/1659/1305 (pass/fail/skip)。合計 1432/3482/7136。
 - レポート: `dev/bang-runtime/reports/` (README / summary / analysis / 11 category md / run-all.log)。
 - ランタイム意味論 (`src/`) は未変更。
+
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md)(v1)
+
+- worktree/branch: `E:/starail/worktrees/atomics-full` / `atomics-full` (起点 fix/function-hoisting @ 392f7f30)。
+- 実装: Atomics 待機状態機械 (`WaitQueues`)、BigInt64/BigUint64 Atomics、SAB 上の TypedArray/DataView、growable SAB、SeqCst fence、@@toStringTag / ディスクリプタ。
+- 成果物: `shared_memory.rs` / `vm.rs` / `gc.rs` / `docs/atomics-full.md`。
+- 検証: `CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo test -j 1 --lib` -> 391 passed / 0 failed (起点 381 + 新規 10)。
+- 制約: A〜H を `docs/atomics-full.md` に明記 (同期 wait の無限 timeout、タイマー不在、実並行性なし等)。

@@ -266,3 +266,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/28/35 [suzune](agents/list/suzune.md)(v1) 新規
 
 - [suzune](agents/list/suzune.md)(v1): Starail Test262 ランナー整備担当 (subagent)。worktree `test262-runner` / branch `test262-runner` (起点 fix/function-hoisting @ ec51ca4e)。ランナーの starail-engine パス / LF / cc ラッパー対応とカテゴリランナー整備。以降この名で記録する。
+## 2026/11/30/(utc+9)/01/58/10 [minato](agents/list/minato.md)(v1) 新規
+
+- [minato](agents/list/minato.md)(v1): Starail runtime SharedArrayBuffer/Atomics 拡張担当 (subagent)。worktree `E:/starail/worktrees/atomics-full`、branch `atomics-full`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
