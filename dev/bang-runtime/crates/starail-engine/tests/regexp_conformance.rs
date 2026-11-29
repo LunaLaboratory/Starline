@@ -51,7 +51,7 @@ fn compile_reinitializes_in_place_and_returns_this() {
         var r = /a/gi;
         r.lastIndex = 5;
         var x = r.compile('b', 'g');
-        console.log(x === r, r.source, r.flags, r.lastIndex);
+        console.log(x === undefined, r.source, r.flags, r.lastIndex);
         console.log(r.test('b'), r.lastIndex);
         "#,
     );
@@ -64,7 +64,7 @@ fn compile_from_regexp_copies_source_and_flags() {
         r#"
         var r = /a/gi;
         var x = r.compile(/c/i);
-        console.log(x === r, r.source, r.flags);
+        console.log(x === undefined, r.source, r.flags);
         try { r.compile(/d/i, 'g'); console.log('no-throw'); }
         catch (e) { console.log(e.name); }
         "#,

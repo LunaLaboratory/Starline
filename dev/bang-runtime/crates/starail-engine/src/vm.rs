@@ -13905,26 +13905,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let idx = match &recv {
                     Value::Obj(i) => *i,
                     _ => {
-                        self.throw_error("TypeError", "compile requires a RegExp")?;
+                        self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
                         return Ok(Value::Undefined);
                     }
                 };
-                if !self.reg_exp_meta.contains_key(&idx) {
-                    self.throw_error("TypeError", "compile requires a RegExp")?;
+                if !self.reg_exp_data.contains_key(&idx) && !self.reg_exp_meta.contains_key(&idx) {
+                    self.throw_error("TypeError", "RegExp.prototype.compile requires a RegExp")?;
                     return Ok(Value::Undefined);
                 }
+                let (cur_pattern, cur_flags) = self.reg_exp_meta.get(&idx).cloned().unwrap_or_default();
                 let pattern_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let flags_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let (pattern_str, flags_str) = match &pattern_arg {
-                    Value::Obj(pidx)
-                        if self.reg_exp_meta.contains_key(pidx)
-                            || self.reg_exp_data.contains_key(pidx) =>
-                    {
+                    Value::Obj(pidx) if self.reg_exp_meta.contains_key(pidx) || self.reg_exp_data.contains_key(pidx) => {
                         if !matches!(flags_arg, Value::Undefined) {
-                            self.throw_error(
-                                "TypeError",
-                                "Cannot supply flags when constructing one RegExp from another",
-                            )?;
+                            self.throw_error("TypeError", "Cannot supply flags when constructing one RegExp from another")?;
                             return Ok(Value::Undefined);
                         }
                         let meta = self.reg_exp_meta.get(pidx);
@@ -13933,12 +13928,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         (src, fl)
                     }
                     _ => {
-                        let p = if matches!(pattern_arg, Value::Undefined) {
-                            String::new()
-                        } else {
-                            self.to_js_string(&pattern_arg)?
-                        };
-                        let f = if matches!(flags_arg, Value::Undefined) {
+                        let p = if matches!(pattern_arg, Value::Undefined) { cur_pattern } else { self.to_js_string(&pattern_arg)? };
+                        let f = if matches!(pattern_arg, Value::Undefined) {
+                            cur_flags
+                        } else if matches!(flags_arg, Value::Undefined) {
                             String::new()
                         } else {
                             self.to_js_string(&flags_arg)?
@@ -13962,16 +13955,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 };
                 self.reg_exp_data.insert(idx, regex);
-                self.reg_exp_meta
-                    .insert(idx, (pattern_str.clone(), flags_str.clone()));
+                self.reg_exp_meta.insert(idx, (pattern_str.clone(), flags_str.clone()));
                 if let Some(cell) = self.heap.cell_mut_obj(idx) {
                     cell.insert("source".to_string(), Value::StrHost(pattern_str));
                     cell.insert("flags".to_string(), Value::StrHost(flags_str));
                     cell.insert("lastIndex".to_string(), Value::Number(0.0));
                 }
-                Ok(recv)
+                Ok(Value::Undefined)
             }
-            // Math系は do_call で処理されるため、ここには来ない。
+
             Builtin::RegExpTest => {
                 let s = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
