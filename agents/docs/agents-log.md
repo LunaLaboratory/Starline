@@ -3400,3 +3400,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-15 は GetMethod/GetIterator result validation/ToBoolean done/IteratorClose を共有 helper 化し、for-of/destructuring/yield*/async-next へ接続。空 array destructuring も GetIterator+IteratorClose を実行。6 regressions と doc を追加。
 - targeted tests は多数の agent が待つ共有 cargo slot で実行待ち。ES2025 Iterator helpers algorithm は未変更。
+
+## 2026/11/30/(utc+9)/07/11/47 [amane](agents/list/amane.md) crash31-17 full verification 待機
+
+- crash31-17 の redundant golden probe は終了し、full verification が次の共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
