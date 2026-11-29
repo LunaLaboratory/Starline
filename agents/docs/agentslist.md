@@ -216,3 +216,6 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/19/09/52 [hoshizora](agents/list/hoshizora.md) 新規登録
 
 - [hoshizora](agents/list/hoshizora.md)(v1): Starail runtime Symbol conformance (registry / description / well-known / property key / enumeration) 担当(subagent)。worktree `E:/starail/worktrees/symbol-conformance`、branch `symbol-conformance`、起点 `fix/function-hoisting` @ 0ff2a43c。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/39/04 [suzuka](agents/list/suzuka.md) 新規
+
+- [suzuka](v1): Starail runtime class static blocks / private static 監査・補完担当。worktree class-static-blocks、branch class-static-blocks (起点 fix/function-hoisting)。以降この名で記録する。

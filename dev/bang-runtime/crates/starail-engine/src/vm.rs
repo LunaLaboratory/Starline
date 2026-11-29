@@ -286,6 +286,12 @@ pub enum Op {
     EnterThisEnv,
     /// EnterThisEnv の復元: [] -> []。
     ExitThisEnv,
+    /// class スコープ: [ctor] -> [ctor]。クラス名を束縛した env を積む。
+    /// 宣言スコープの束縛とは別なので、static elements からクラス名が見え、
+    /// class 評価が失敗しても外側の束縛は未初期化 (TDZ) のままになる。
+    ClassScopeEnter { name: String },
+    /// ClassScopeEnter の復元: [] -> []。
+    ClassScopeExit,
     /// `ToPropertyKey` (computed key の変換): [value] -> [key]。
     ToPropertyKey,
     /// derived クラスの constructor を登録: [func] -> [func]。
@@ -773,6 +779,9 @@ struct Handler {
     stack_len: usize,
     /// 完了値退避の深さ (unwind 時の復元用)。
     cdepth: usize,
+    /// try _entry 時点の env と parents の深さ。abrupt 後に復元する。
+    env: Env,
+    parents_len: usize,
 }
 
 #[derive(Clone)]
@@ -2948,13 +2957,45 @@ impl<H: Host> Vm<H> {
                         // fresh env に `this` だけ束縛する。他の束縛は parents 経由で
                         // 解決されるため、外側 `let` への代入は従来通り外に届く。
                         // arrow はこの fresh env を保持するため lexical this が維持される。
+                        let old = f.env.clone();
                         let fresh: Env = new_env();
+                        fresh.borrow_mut().parent = Some(old.clone());
                         fresh.borrow_mut().bindings.insert("this".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
-                        let old = std::mem::replace(&mut f.env, fresh);
+                        f.env = fresh;
                         f.parents.push(old);
                     }
                 }
                 Op::ExitThisEnv => {
+                    if let Some(f) = self.frames.last_mut() {
+                        if let Some(old) = f.parents.pop() {
+                            f.env = old;
+                        }
+                    }
+                }
+                Op::ClassScopeEnter { name } => {
+                    let ctor = self.stack.pop().ok_or("スタック不足")?;
+                    let old = self
+                        .frames
+                        .last()
+                        .map(|f| f.env.clone())
+                        .unwrap_or_else(|| self.globals.clone());
+                    let fresh = new_env();
+                    fresh.borrow_mut().parent = Some(old.clone());
+                    fresh.borrow_mut().bindings.insert(
+                        name.clone(),
+                        Binding {
+                            kind: BindingKind::Class,
+                            state: BindingState::Initialized(ctor.clone()),
+                            mutable: false,
+                        },
+                    );
+                    if let Some(f) = self.frames.last_mut() {
+                        f.env = fresh;
+                        f.parents.push(old);
+                    }
+                    self.stack.push(ctor);
+                }
+                Op::ClassScopeExit => {
                     if let Some(f) = self.frames.last_mut() {
                         if let Some(old) = f.parents.pop() {
                             f.env = old;
@@ -3459,11 +3500,15 @@ impl<H: Host> Vm<H> {
                 Op::PushHandler { catch, finally_start } => {
                     let slen = self.stack.len();
                     let cdepth = self.completion_stack.len();
+                    let env = self.frames[fi].env.clone();
+                    let parents_len = self.frames[fi].parents.len();
                     self.frames[fi].handlers.push(Handler {
                         catch_ip: catch,
                         finally_ip: finally_start,
                         stack_len: slen,
                         cdepth,
+                        env,
+                        parents_len,
                     });
                 }
                 Op::PopHandler => {
@@ -4160,6 +4205,10 @@ impl<H: Host> Vm<H> {
                     self.exception = None;
                     self.caught_stack.push(exc.clone());
                     self.stack.push(exc);
+                    // try _entry 時点の env / parents へ戻す (static block の
+                    // EnterThisEnv / class scope / block scope の abrupt リークを防ぐ)。
+                    fr.env = h.env.clone();
+                    fr.parents.truncate(h.parents_len);
                     fr.ip = h.catch_ip;
                 }
                 return true;
@@ -12835,7 +12884,8 @@ Ok(self.heap.alloc_obj(res_fields))
     /// resolve binding location (env containing it).
     fn resolve_binding(&self, name: &str) -> Option<Env> {
         if let Some(f) = self.frames.last() {
-            for env in std::iter::once(&f.env).chain(f.parents.iter()) {
+            // parents は外側→内側の順で積まれるので内側から見る (shadow を正しく効かせる)。
+            for env in std::iter::once(&f.env).chain(f.parents.iter().rev()) {
                 let mut cur = Some(env.clone());
                 while let Some(e) = cur {
                     if e.borrow().bindings.contains_key(name) {
@@ -17926,6 +17976,89 @@ mod tests {
         assert_eq!(vm.host.lines, vec!["true false"]);
     }
 
+    #[test]
+    fn class_static_block_nested_class_keeps_outer_ctor() {
+        // 入れ子 class の ctor 退避スロットが外側を上書きしないこと。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Outer {",
+            "  static {",
+            "    class Inner { #y = 2; get() { return this.#y; } }",
+            "    this.innerVal = new Inner().get();",
+            "    this.self = Outer;",
+            "  }",
+            "}",
+            "console.log(Outer.innerVal, Outer.self === Outer);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["2 true"]);
+    }
+
+    #[test]
+    fn class_static_block_can_reference_class_name() {
+        // クラス名束縛は static elements の前に初期化される (仕様準拠)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static { this.self = C; this.n = C.name; } }",
+            "console.log(C.self === C, C.n);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true C"]);
+    }
+
+    #[test]
+    fn class_expression_name_visible_in_static_block() {
+        // 名前付き class 式の名前は class スコープ内 (static block 含む) で見える。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const X = class C { static { this.self = C; } };",
+            "console.log(X.self === X);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+    }
+
+    #[test]
+    fn class_body_local_shadows_class_name() {
+        // class スコープの束縛はローカル宣言に shadow される (Node と同じ)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static m() { const C = 5; return C; }",
+            "  static { this.v = C; }",
+            "}",
+            "console.log(C.m(), C.v === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["5 true"]);
+    }
+
+    #[test]
+    fn class_static_field_can_reference_class_name() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C { static self = C; static { this.self2 = C; } }",
+            "console.log(C.self === C, C.self2 === C);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true"]);
+    }
+
+    #[test]
+    fn derived_class_static_elements_can_reference_class_name() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class Base { static tag = 'base'; }",
+            "class D extends Base {",
+            "  static self = D;",
+            "  static { this.self2 = D; this.viaSuper = super.tag; }",
+            "}",
+            "console.log(D.self === D, D.self2 === D, D.viaSuper);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["true true base"]);
+    }
+
     // ---- Phase 6F1: super property access ----
 
     #[test]
@@ -18881,6 +19014,25 @@ mod tests {
         );
         vm.run_source(src).unwrap();
         assert_eq!(vm.host.lines, vec!["3 2"]);
+    }
+
+    #[test]
+    fn static_block_nested_class_private_name_shadowing() {
+        // 内側 class の #x が外側の static #x を隠す。C は内側の brand を持たない
+        // ので TypeError (Node と同じ意味論)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "class C {",
+            "  static #x = 1;",
+            "  static {",
+            "    class Inner { #x = 2; read() { return [C.#x, this.#x]; } }",
+            "    try { this.v = new Inner().read(); } catch (e) { this.err = e.name; }",
+            "  }",
+            "}",
+            "console.log(C.err);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError"]);
     }
 
     // ---- Phase 7E: super in field initializers / static blocks ----

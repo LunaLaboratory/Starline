@@ -11035,3 +11035,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 事象: D: ドライブ空き枯渇 (2.6MB) の状態で edit を行い、`dev/bang-runtime/crates/starail-engine/src/vm.rs` が 0 バイトに切り詰められた。
 - 影響: 未commitの編集が一時的に失われた (他ファイル・他ワークツリーへの影響なし)。
 - 対応: 自分が生成したばかりの regenerable な target/ (約757MB) を削除して空きを確保し、`git checkout -- vm.rs` で HEAD から復旧後、編集を小分割でやり直した。以降 cargo の成果物は C: の一時領域に寄せて D: を消費しないようにした。
+## 2026/11/29/(utc+9)/18/59/20 [suzuka](agents/list/suzuka.md)
+- class static blocks / private static 監査を完了。2 つの意味論バグ (ctor scratch の上書き、クラス名の早期/遅すぎる初期化) を修正し、Node v24 と一致することを確認。cargo test 336 unit + integration 全緑。commit 前に進捗記録。
+
+## 2026/11/29/(utc+9)/19/10/16 [suzuka](agents/list/suzuka.md)
+- フォローアップ: class スコープを実行時 env として実装し、クラス名のローカル shadow を修正。例外 unwind 時の env 復元も追加。cargo test 337 unit + integration 全緑、2 回目 commit 実施。

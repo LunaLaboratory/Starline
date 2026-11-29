@@ -375,3 +375,15 @@ not-09: add Notion formula engine research report
 - Well-known symbols: added `dispose`/`asyncDispose` as real symbols; consolidated duplicate Symbol setup into `install_symbol_builtins`; fixed `Symbol.prototype` and its @@toStringTag.
 - Property keys / enumeration: symbol assignments no longer leak string keys; `in`, `Object.assign`, object spread and `Object.getOwnPropertySymbols` handle symbol keys.
 - Added `tests/symbol.rs` (9 tests) and 3 `tests/local/symbol_*.js` conformance tests.
+## 2026/11/29/(utc+9)/18/59/20 [suzuka](agents/list/suzuka.md) - class static blocks / private static semantics (class-static-blocks)
+- worktree/branch `class-static-blocks` を `fix/function-hoisting` (@0ff2a43c) から作成。
+- compiler.rs: class ごとに一意な ctor scratch (`%ctorN`) を割り当て、static block 内の入れ子 class が外側の ctor を上書きするバグを修正。
+- compiler.rs: クラス名を class スコープの内部変数 (`%clsN`) に保持し、static field/block から参照可能に。外側の宣言束縛は末尾初期化のまま (失敗時 TDZ 維持)。入れ子 class では外側名も解決可能。
+- ClassNameGuard の復元漏れを修正。vm.rs に回帰テスト 6 件追加。cargo test 336 unit + integration 全緑。
+- 監査結果・既知制限は `agents/docs/class-static-blocks-audit.md`。
+
+## 2026/11/29/(utc+9)/19/10/16 [suzuka](agents/list/suzuka.md) - class scope env follow-up (class-static-blocks)
+- クラス名参照を隠し変数の書き換えから `ClassScopeEnter`/`ClassScopeExit` による実際の class スコープ env へ変更。ローカル宣言による shadow が正しく効く。
+- `resolve_binding` は parents を内側から探索するよう修正。`EnterThisEnv` が親 env を連結するよう修正。
+- 例外ハンドラが unwind 時に env/parents を復元し、static block 失敗後の TDZ を維持。
+- 回帰テスト追加 (ローカル shadow)。cargo test 337 unit + integration 全緑。

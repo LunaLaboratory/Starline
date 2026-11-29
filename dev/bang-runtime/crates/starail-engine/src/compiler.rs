@@ -76,16 +76,19 @@ impl Drop for PrivateScopeGuard {
 }
 
 /// class コンパイル中、CURRENT_CLASS_NAME を設定する guard。
-struct ClassNameGuard;
+/// 入れ子の class でも外側のクラス名を復元する (None で潰さない)。
+struct ClassNameGuard {
+    prev: Option<String>,
+}
 impl ClassNameGuard {
     fn new(name: String) -> Self {
-        CURRENT_CLASS_NAME.with(|c| *c.borrow_mut() = Some(name));
-        ClassNameGuard
+        let prev = CURRENT_CLASS_NAME.with(|c| c.replace(Some(name)));
+        ClassNameGuard { prev }
     }
 }
 impl Drop for ClassNameGuard {
     fn drop(&mut self) {
-        CURRENT_CLASS_NAME.with(|c| *c.borrow_mut() = None);
+        CURRENT_CLASS_NAME.with(|c| *c.borrow_mut() = self.prev.take());
     }
 }
 
@@ -2556,6 +2559,12 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             static_elements,
             ..
         } => {
+            // ctor を退避する一時変数は class ごとに一意にする。
+            // 固定名だと static block 内の入れ子 class が同じスロットを上書きし、
+            // 外側の class 束縛が内側の ctor になってしまう。
+            let tmp = format!("%ctor{}", next_scratch());
+            // strict なメソッドフレームでも StoreVar できるよう宣言しておく。
+            ops.push(Op::DeclareVar { name: tmp.clone() });
             // heritage がある場合は Base コンストラクタを評価して stash する。
             let _class_name_guard = ClassNameGuard::new(name.clone());
             let has_heritage = heritage.is_some();
@@ -2663,9 +2672,15 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 }
             }
             // (Derived ctor はスタックに残る)
+            // クラス名を class スコープへ束縛する。static elements からクラス名を
+            // 参照でき、外側の宣言束縛は評価完了時に初期化する (失敗時は TDZ 維持)。
+            if name != "<anonymous>" {
+                ops.push(Op::ClassScopeEnter {
+                    name: name.clone(),
+                });
+            }
             // インスタンスフィールドを登録する (computed key は class 定義時に評価済み)。
             if !instance_fields.is_empty() {
-                let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
                 for f in instance_fields {
                     ops.push(Op::LoadVar(tmp.clone()));
@@ -2732,7 +2747,6 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // として登録する (通常の property machinery には載せない)。
             let has_instance = methods.iter().any(|m| !m.static_);
             if has_instance {
-                let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
                 for m in methods {
                     if m.static_ {
@@ -2803,7 +2817,6 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             // Lower static methods/accessors onto the constructor itself.
             let has_static = methods.iter().any(|m| m.static_);
             if has_static {
-                let tmp = "__bang_class_ctor".to_string();
                 // ctor should already be in a var from instance pass; if not, store now.
                 if !has_instance {
                     ops.push(Op::StoreVar(tmp.clone()));
@@ -2875,7 +2888,6 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             // static elements: source order で class 定義時に一度だけ実行 (this = C)。
             if !static_elements.is_empty() {
-                let tmp = "__bang_class_ctor".to_string();
                 ops.push(Op::StoreVar(tmp.clone()));
                 for elem in static_elements {
                     match elem {
@@ -2992,6 +3004,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                     }
                 }
                 ops.push(Op::LoadVar(tmp.clone()));
+            }
+            if name != "<anonymous>" {
+                ops.push(Op::ClassScopeExit);
             }
         }
         Expr::Assign { target, op, value } => {

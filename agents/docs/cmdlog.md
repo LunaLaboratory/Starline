@@ -852,3 +852,15 @@
 | 2026/11/29/(utc+9)/19/14/02 | hoshizora | git rebase fix/function-hoisting (2d38ac65), resolve append-only log conflicts by keeping both sides | ok |
 | 2026/11/29/(utc+9)/19/14/02 | hoshizora | cargo test after rebase: 350+9+3+11+13+1+5+9+33+18+30+6+9+10+5+7 passed, 0 failed | ok |
 | 2026/11/29/(utc+9)/19/14/02 | hoshizora | local JS suite after rebase: 5 pre-existing failures, 0 new failures | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | create dedicated worktree/branch class-static-blocks from fix/function-hoisting (0ff2a43c), move session | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | agent setup: agents/list/suzuka.md + agentslist append + tools memory suzuka | ok |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | baseline cargo test (330 unit + integration suites) | ok (all green, EXIT=0) |
+| 2026/11/29/(utc+9)/18/39/04 | suzuka | probe static-block/private-static edge cases via run_file example | found 2 bugs: nested-class ctor scratch clobber; class-name TDZ in static block |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | edit compiler.rs: unique %ctorN scratch per class + DeclareVar in strict frames | ok |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | edit compiler.rs: hidden %clsN class-scope binding + class self name stack; restore ClassNameGuard | ok |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | add 6 regression tests in vm.rs and run cargo test (336 unit + integration green) | ok (EXIT=0, 0 failed) |
+| 2026/11/29/(utc+9)/18/59/20 | suzuka | write agents/docs/class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | replace hidden-var class-self rewrite with ClassScopeEnter/ClassScopeExit env (fix local shadowing) | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | vm.rs: resolve_binding walks parents innermost-first; EnterThisEnv links parent; handlers restore env on unwind | ok |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | add class_body_local_shadows_class_name test; cargo test 337 unit + integration green | ok (EXIT=0) |
+| 2026/11/29/(utc+9)/19/10/16 | suzuka | update class-static-blocks-audit.md + CHANGELOG/cmdlog/agents-log entries | ok |
