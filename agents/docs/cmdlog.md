@@ -1512,3 +1512,4 @@
 - [2026/11/30/(utc+9)/05/14/27] [amane](agents/list/amane.md) crash30-11 interim: Function global/prototype、builtin name/length、7 tests を実装、初回 build/test は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/15/01] [amane](agents/list/amane.md) crash30-10 interim: log 統合の unique content 欠落なしを確認、full cargo suite は cargo slot で実行中 -> OK
 - [2026/11/30/(utc+9)/05/17/18] [amane](agents/list/amane.md) crash30-12 interim: Object prototype fallback/builtin function prototype 解決を実装、8 tests 追加、cargo slot で実行待ち -> OK
+- [2026/11/30/(utc+9)/05/17/29] [amane](agents/list/amane.md) crash30-01 interim: Modules namespace merge-preview 6f481edb 完了、新規14/14 pass、modules/dynamic import は cargo slot 待ち -> OK

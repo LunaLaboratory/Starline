@@ -3043,3 +3043,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/05/17/18 [amane](agents/list/amane.md) crash30-12 Object prototype fallback 実装中
 
 - crash30-12 は effective_proto() で ordinary object literal の Object.prototype fallback と explicit null の停止を実装。raw_proto/get_member_recv/has_property を統一し、Value::Builtin/Method から call/apply/bind と Object.prototype へ到達する経路を追加。tests/object_prototype_fallback.rs に8件を追加。cargo slot で結果待ち。
+
+## 2026/11/30/(utc+9)/05/17/29 [amane](agents/list/amane.md) crash30-01 Modules merge-preview 完了
+
+- crash30-01 で modules-namespace-conformance (84515421) の2-parent merge-preview が完了 (6f481edb)。3 append-only log conflict を両側保持で解消。modules_namespace_conformance は14/14 pass。modules/dynamic import group は共通 cargo slot で実行待ち。
