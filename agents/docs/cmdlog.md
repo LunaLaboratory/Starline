@@ -1701,3 +1701,8 @@
 - [2026/11/30/(utc+9)/08/17/13] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/19/43] [amane](agents/list/amane.md) crash31-05 interim: verification/Test262 delta run は共有 cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/08/19/43] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/22/50] [amane](agents/list/amane.md) crash31-18 interim: writable Zig cache workaround 付きで regression を再キュー、cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/22/50] [amane](agents/list/amane.md) crash31-14 interim: writable Zig cache path で retry をキュー、最終 verification 結果待ち -> OK
+- [2026/11/30/(utc+9)/08/22/50] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/22/50] [amane](agents/list/amane.md) crash31-02 interim: checkpoint 55833433 コミット済み、verification は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/08/22/50] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

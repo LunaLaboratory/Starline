@@ -3642,3 +3642,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-05 の verification/Test262 delta run は共有 cargo slot で待機中。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/22/50 [amane](agents/list/amane.md) crash31-18/14 writable Zig cache retry
+
+- crash31-18 は TypedArray subclass regression を writable Zig cache workaround 付きで再キューイング。
+- crash31-14 は gc_stress/unit/Date verification を writable Zig cache path で再キューイング済み。両方とも共有 cargo slot の結果待ち。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/22/50 [amane](agents/list/amane.md) crash31-02 checkpoint / verification 待機
+
+- crash31-02 は checkpoint commit 55833433 を作成済み。verification は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
