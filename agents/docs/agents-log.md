@@ -2954,3 +2954,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+## 2026/11/30/(utc+9)/04/59/30 [crash30-09](agents/list/crash30-09.md) start
+- crash30 ID 09 started in worktree E:/starail/worktrees/crash30-09-typedarray-remaining (branch crash30/09-typedarray-remaining, base f986fe23). Task: merge-preview typedarray-remaining-conformance, preserve BigInt conversions, run targeted typedarray/atomics + full cargo via flock slot.

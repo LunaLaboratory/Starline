@@ -1461,3 +1461,18 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/50/00] [crash30-09](agents/list/crash30-09.md) read AGENTS.md / worktree tree / agents/docs/cmdlog.md / agentslist.md for initial state -> ok
+- [2026/11/30/(utc+9)/04/51/00] [crash30-09](agents/list/crash30-09.md) git status --short --branch; git log --oneline -8 (branch crash30/09-typedarray-remaining @ f986fe23, clean) -> ok
+- [2026/11/30/(utc+9)/04/51/30] [crash30-09](agents/list/crash30-09.md) wsl bash -c cat crash30_cargo_slot.sh (flock + zig cc wrapper, low-memory env) -> ok
+- [2026/11/30/(utc+9)/04/52/00] [crash30-09](agents/list/crash30-09.md) grep crash30 in agentslist / crash30-09 in worktree (no duplicate identity) -> ok
+- [2026/11/30/(utc+9)/04/52/30] [crash30-09](agents/list/crash30-09.md) git branch -a; git show --stat f986fe23 (found typedarray-remaining-conformance + crash30-plan.md) -> ok
+- [2026/11/30/(utc+9)/04/53/00] [crash30-09](agents/list/crash30-09.md) wsl bash -c cat cc_wrapper.sh (zig cc) -> ok
+- [2026/11/30/(utc+9)/04/54/00] [crash30-09](agents/list/crash30-09.md) read dev/bang-runtime/docs/crash30-plan.md; git branch grep typedarray (task ID 09 = merge preview) -> ok
+- [2026/11/30/(utc+9)/04/55/00] [crash30-09](agents/list/crash30-09.md) git log f986fe23..typedarray-remaining-conformance; git diff --stat f986fe23... (2 commits, 11 files) -> ok
+- [2026/11/30/(utc+9)/04/56/00] [crash30-09](agents/list/crash30-09.md) git show --stat typedarray-remaining-conformance -12 (pending branch history) -> ok
+- [2026/11/30/(utc+9)/04/57/00] [crash30-09](agents/list/crash30-09.md) git diff gc.rs; git show typedarray-remaining-conformance.md; git show typed-array-limits.md -> ok
+- [2026/11/30/(utc+9)/04/57/30] [crash30-09](agents/list/crash30-09.md) git show typedarray_remaining.rs (9 new regression tests) -> ok
+- [2026/11/30/(utc+9)/04/58/00] [crash30-09](agents/list/crash30-09.md) Get-Date; Get-Content cmdlog/agentslist tail -> ok
+- [2026/11/30/(utc+9)/04/58/10] [crash30-09](agents/list/crash30-09.md) git diff vm.rs | Select-String BigInt; git show typed_arrays.rs BigInt tests (4 BigInt regressions in base) -> ok
+- [2026/11/30/(utc+9)/04/58/30] [crash30-09](agents/list/crash30-09.md) identity setup: write agents/list/crash30-09.md, register agentslist, tools memory crash30-09 -> ok
+- [2026/11/30/(utc+9)/04/59/00] [crash30-09](agents/list/crash30-09.md) git merge --no-commit --no-ff typedarray-remaining-conformance (first attempt) -> blocked: local uncommitted agentslist/cmdlog; resolved by committing identity setup first

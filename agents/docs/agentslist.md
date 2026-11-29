@@ -351,3 +351,6 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/58/30 [crash30-09](agents/list/crash30-09.md) 新規登録
+- [crash30-09](agents/list/crash30-09.md)(v1): Starail runtime crash30 parallel trial ID 09. worktree E:/starail/worktrees/crash30-09-typedarray-remaining, branch crash30/09-typedarray-remaining, base f986fe23. typedarray-remaining-conformance merge preview / BigInt conversion preservation. 以降この名で記録する。
