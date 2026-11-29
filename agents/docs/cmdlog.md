@@ -1056,3 +1056,7 @@
 - [2026/11/30/(utc+9)/01/51/37] python yozora_core_edit.py / yozora_eq_edit.py / yozora_regexp_edit.py -> OK: code-unit based ops
 - [2026/11/30/(utc+9)/01/51/37] cargo check --all-targets (target-str1b) -> OK: errors 0
 - [2026/11/30/(utc+9)/01/51/37] cargo test -j 1 (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0) -> OK: all green
+
+## 2026/11/30/(utc+9)/01/57/05 [yozora](agents/list/yozora.md)(v1)
+
+- [2026/11/30/(utc+9)/01/57/05] cargo test -j 1 -> OK: all green (383 lib + 8 utf16_storage)

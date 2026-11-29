@@ -494,3 +494,8 @@ not-09: add Notion formula engine research report
 - JSON.parse の `\uXXXX` をコードユニット列として保持し、JSON.stringify は well-formed サロゲートエスケープを出力。RegExp マッチオブジェクトも UTF-16 コードユニットで保持。
 - Host ABI 境界 (`to_host_value` / `string_of`) では UTF-8 へ落とす変換を維持。
 - `tests/utf16_storage.rs` (7 tests) 追加。cargo test 383 lib + 各 integration 全 green。
+
+## 2026/11/30/(utc+9)/01/57/05 [yozora](agents/list/yozora.md)(v1) - concat UTF-16 follow-up
+
+- + / template literal 連結も UTF-16 コードユニット列で行い、孤立サロゲートを保持。
+- 	ests/utf16_storage.rs に concat 回帰テスト追加 (8 tests)。cargo test 全 green。

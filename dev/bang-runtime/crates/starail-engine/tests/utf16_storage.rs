@@ -119,6 +119,20 @@ fn regexp_match_object_is_utf16_based() {
 }
 
 #[test]
+fn concatenation_preserves_lone_surrogates() {
+    let out = run(
+        r#"
+        var s = JSON.parse('"\\uD800"');
+        var t = s + "A";
+        console.log(t.length, t.charCodeAt(0), t.charCodeAt(1));
+        var u = `${s}A`;
+        console.log(u.length, u.charCodeAt(0), u.charCodeAt(1));
+        "#,
+    );
+    assert_eq!(out, vec!["2 55296 65", "2 55296 65"]);
+}
+
+#[test]
 fn host_abi_boundary_is_lossy_but_internal_units_are_not() {
     // Host ABI (console.log) では UTF-8 へ落とすため孤立サロゲートは U+FFFD になる。
     // 内部のコードユニットは保持されているため charCodeAt は元の値を返す。

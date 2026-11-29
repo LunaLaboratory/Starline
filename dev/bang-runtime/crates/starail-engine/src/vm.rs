@@ -4009,11 +4009,11 @@ impl<H: Host> Vm<H> {
                 }
                 Op::Concat(n) => {
                     let parts = self.pop_n(n)?;
-                    let mut s = String::new();
+                    let mut units = Vec::new();
                     for p in parts {
-                        s.push_str(&self.to_js_string(&p)?);
+                        units.extend_from_slice(&self.to_js_string_units(&p)?);
                     }
-                    let v = self.heap.alloc_str(&s);
+                    let v = self.heap.alloc_jsstring(JsString::from_units(units));
                     self.stack.push(v);
                 }
                 Op::TaggedTemplate { site_id, cooked, raw } => {
@@ -14875,11 +14875,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     Ok(Value::Number(num(a)? + num(b)?))
                 }
                 (_, Value::Number(_) | Value::Bool(_)) => Ok(Value::Number(num(a)? + num(b)?)),
-                _ => Ok(Value::StrHost(format!(
-                    "{}{}",
-                    self.to_js_string(a)?,
-                    self.to_js_string(b)?
-                ))),
+                _ => {
+                    let mut units = self.to_js_string_units(a)?;
+                    units.extend_from_slice(&self.to_js_string_units(b)?);
+                    Ok(self.heap.alloc_jsstring(JsString::from_units(units)))
+                }
             },
             BinOp::Sub => Ok(Value::Number(num(a)? - num(b)?)),
             BinOp::Mul => Ok(Value::Number(num(a)? * num(b)?)),
@@ -14996,10 +14996,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         let is_str = |v: &Value| matches!(v, Value::Str(_) | Value::StrHost(_));
         if is_str(&a) || is_str(&b) {
-            let sa = self.to_js_string(&a)?;
-            let sb = self.to_js_string(&b)?;
-            let joined = format!("{sa}{sb}");
-            return Ok(self.heap.alloc_str(&joined));
+            let mut units = self.to_js_string_units(&a)?;
+            units.extend_from_slice(&self.to_js_string_units(&b)?);
+            return Ok(self.heap.alloc_jsstring(JsString::from_units(units)));
         }
         if let Some(v) = self.bigint_binop(BinOp::Add, &a, &b) {
             return Ok(v);
