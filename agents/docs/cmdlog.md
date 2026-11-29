@@ -1372,3 +1372,12 @@
 - [2026/11/30/(utc+9)/02/53/00] Test262 string/regexp/promise 実行 -> OK: String 447/436/340 (旧 326/557)、RegExp 437/420/1022 (旧 421/436)、Promise 30/126/576 (旧 14/142)
 - [2026/11/30/(utc+9)/02/54/00] cargo test -j 1 (全 suite) -> OK: 401 unit + 全 integration green
 - [2026/11/30/(utc+9)/02/55/00] CHANGELOG / agents-log / cmdlog 追記 + 文字化け検査 + commit -> 実施
+- [2026/11/30/(utc+9)/02/35/10] [hoshikage] `git worktree add -b object-create-prototypes E:/starail/worktrees/object-create-prototypes 2cdf30ab` -> OK
+- [2026/11/30/(utc+9)/02/35/30] [hoshikage] `agents/list/hoshikage.md` created + agentslist.md appended -> OK
+- [2026/11/30/(utc+9)/02/37/00] [hoshikage] MISSTEP: edit targeted main worktree `E:/starail/dev/.../gc.rs` instead of own worktree -> reverted via `git checkout --` (main clean). Recording per rule 10.
+- [2026/11/30/(utc+9)/02/37/20] [hoshikage] re-apply ObjectCreate Builtin variant in OWN worktree gc.rs -> OK
+- [2026/11/30/(utc+9)/02/42/00] [hoshikage] `cargo check` (unique target E:, jobs=2, debug=0) -> 1 error (declared_proto arg) -> fixed
+- [2026/11/30/(utc+9)/02/46/00] [hoshikage] `--test object_create_prototypes` -> 10/15 pass; diagnosed descriptor & Reflect proto bugs -> fixed (17/17 green)
+- [2026/11/30/(utc+9)/02/50/00] [hoshikage] full `--no-fail-fast` -> 3 failures; verified all 3 also fail at base 2cdf30ab (diagnostic worktree removed)
+- [2026/11/30/(utc+9)/02/53/00] [hoshikage] docs/object-create-prototypes.md + CHANGELOG appended; encoding check UTF-8 OK
+- [2026/11/30/(utc+9)/02/54/00] [hoshikage] commit object-create-prototypes implementation + tests -> OK

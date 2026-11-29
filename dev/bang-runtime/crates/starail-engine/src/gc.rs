@@ -199,6 +199,8 @@ pub enum Builtin {
     /// `Array(...)` / `new Array(...)` と `Object(...)` / `new Object(...)`。
     ArrayCtor,
     ObjectCtor,
+    /// `Object.create(proto, propertiesObject)` — [[Prototype]] 付きオブジェクト生成。
+    ObjectCreate,
     /// `Array.prototype.concat` (1段だけ平坦化する)。
     ArrayConcat,
     /// `Array.prototype.at`。
@@ -208,7 +210,6 @@ pub enum Builtin {
     /// `Object.hasOwn`。
     ObjectHasOwn,
     /// `Object.create(O, properties)` (O を [[Prototype]] に持つ新規オブジェクト)。
-    ObjectCreate,
     /// `Object.is(a, b)` (SameValue 比較)。
     ObjectIs,
     /// `Object.defineProperties(O, descriptors)`。
@@ -954,6 +955,7 @@ impl Builtin {
             Builtin::FuncApply => "apply",
             Builtin::ArrayCtor => "Array",
             Builtin::ObjectCtor => "Object",
+            Builtin::ObjectCreate => "create",
             Builtin::ArrayConcat => "concat",
             Builtin::ArrayAt => "at",
             Builtin::StrAt => "at",

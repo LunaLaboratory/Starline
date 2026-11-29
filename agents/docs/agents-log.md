@@ -11426,3 +11426,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: `cargo test -j 1` 401 unit + 全 integration green (新規 10 tests)。
 - Test262 (WSL / `/mnt/d/test262` / 低メモリ): Object 480→594 (+114)、String 326→447 (+121)、RegExp 421→437 (+16)、Promise 14→30 (+16)、Reflect 16→16。レポート `dev/bang-runtime/reports/kirin/`、設計メモ `docs/builtin-prototype-exposure.md`。
 - 成果物: branch `builtin-prototype-exposure`、worktree `E:/starail/worktrees/builtin-prototype-exposure`。
+## 2026/11/30/(utc+9)/02/35/30 [hoshikage](agents/list/hoshikage.md) 新觜
+
+- [hoshikage](agents/list/hoshikage.md)(v1): Starail runtime Object.create / per-instance prototype / getPrototypeOf·setPrototypeOf / 循環ガード / Proxy 連携担当 (subagent)。worktree `E:/starail/worktrees/object-create-prototypes`、branch `object-create-prototypes`、起点 `2cdf30ab`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/37/00 [hoshikage](agents/list/hoshikage.md)
+
+- 誤子告報: 最初の edit が自分の worktree でなく main worktree (`E:/starail/dev/bang-runtime/.../gc.rs`) を夹んでした。即座に `git checkout --` で宜先を年元に帰元し、main の `git status` は clean を確認済み。以降は worktree 内のパスを明示して操作します。
+
+## 2026/11/30/(utc+9)/02/54/00 [hoshikage](agents/list/hoshikage.md)
+
+- Object.create / per-instance [[Prototype]] 実装完了。`Builtin::ObjectCreate`、`Vm::instance_protos` (Obj/Arr/Func)、循環ガード、Reflect/Object の返却紐約、Proxy trap 連携、GC root/sweep 対応。新規 tests/object_create_prototypes.rs 17 tests すべて green。full `--no-fail-fast` の 3 件失敗 (sort / intl / test262 harness) は起点 2cdf30ab でも再現しており新規回帰なし。docs: `dev/bang-runtime/docs/object-create-prototypes.md`。以降この名で記録する。
