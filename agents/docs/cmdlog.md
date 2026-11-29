@@ -1461,3 +1461,18 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+
+## 2026/11/30/(utc+9)/04/59/00 [crash30-08](agents/list/crash30-08.md) setup
+
+- [2026/11/30/(utc+9)/04/58/10] [crash30-08](agents/list/crash30-08.md) `git status --short --branch` / `git branch --show-current` / `git rev-parse HEAD` -> OK (crash30/08-async-await @ f986fe23、未追跡 identity のみ)
+- [2026/11/30/(utc+9)/04/58/20] [crash30-08](agents/list/crash30-08.md) `git worktree list` -> OK (crash30 全 worktree と対象ブランチを確認)
+- [2026/11/30/(utc+9)/04/58/30] [crash30-08](agents/list/crash30-08.md) `Get-ChildItem agents/list,.agents/memory` -> OK (既存 crash30-08.md を発見、保持対象)
+- [2026/11/30/(utc+9)/04/58/40] [crash30-08](agents/list/crash30-08.md) `read agents/list/crash30-08.md` -> OK (v1 部分 identity を確認、上書きせず追記)
+- [2026/11/30/(utc+9)/04/58/50] [crash30-08](agents/list/crash30-08.md) `git log f986fe23..async-await-remaining` -> OK (新規4コミット: 01c76b85/0c326a46/4a945c9b/12a7f4c6)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git merge-base f986fe23 generator-async-conformance` -> OK (2e03fd03 = generator-async HEAD、f986fe23 の祖先、既に統合済み)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git merge-base f986fe23 async-await-remaining` -> OK (a3720572、fast-forward 不可、実マージ必要)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git diff --name-status f986fe23 async-await-remaining` -> OK (vm.rs/gc.rs/compiler.rs/symbol.rs と共有ログが競合候補、generator_async_conformance.rs 等は相手側に無く ours 保持対象)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `read crash30_cargo_slot.sh` -> OK (flock + 低メモリ env、CARGO_BUILD_JOBS=1)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `Get-Command bash,wsl,python` -> OK (bash.exe 利用可)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write ...` -> OK (専用記憶作成)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) identity/agentslist/CHANGELOG/cmdlog 追記 -> OK (既存部分 identity は保持、改行種別 CRLF/LF を維持)

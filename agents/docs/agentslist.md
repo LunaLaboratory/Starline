@@ -351,3 +351,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/59/00 [crash30-08](agents/list/crash30-08.md) 新規登録
+
+- [crash30-08](agents/list/crash30-08.md)(v1): Starail runtime async/await merge-preview subagent。worktree `E:/starail/worktrees/crash30-08-async-await`、branch `crash30/08-async-await`、起点 `f986fe23`。`async-await-remaining` (sazanka) をマージプレビューし、generator-async 変更を保持、async/promise/generator 対象テストと全 cargo を固有 target + flock slot で実行。push しない。以降この名で記録する。
