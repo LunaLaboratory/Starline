@@ -1730,3 +1730,5 @@
 - [2026/11/30/(utc+9)/08/38/58] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/08/40/33] [amane](agents/list/amane.md) crash31-02 interim: test helper compile error を修正、verification を cargo slot に再キュー -> OK
 - [2026/11/30/(utc+9)/08/40/33] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/08/43/48] [amane](agents/list/amane.md) crash31-18 interim: debug run は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/08/43/48] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

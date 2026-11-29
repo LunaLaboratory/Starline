@@ -3720,3 +3720,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 の test helper compile error を修正し、verification を共有 cargo slot に再キューイング済み。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/08/43/48 [amane](agents/list/amane.md) crash31-18 debug run 待機
+
+- crash31-18 の debug run は共有 cargo slot で待機中。結果は自動通知される。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
