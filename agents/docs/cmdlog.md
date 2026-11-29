@@ -977,3 +977,11 @@
 | 2026/11/29/(utc+9)/18/54/00 | hibiki | tools check encoding: new files OK; CHANGELOG BOM/C1 + agents-log U+FFFD are pre-existing in HEAD | ok |
 | 2026/11/29/(utc+9)/18/55/00 | hibiki | git add own files (9) + git commit 9efedfd7 (post-commit hook fork warnings, commit OK); worktree clean | ok |
 | 2026/11/29/(utc+9)/18/55/55 | hibiki | append commit hash to CHANGELOG/cmdlog/agents-log + commit follow-up | ok |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | git worktree add -b globalthis-writes D:/Workspace/worktree/globalthis-writes fix/function-hoisting | ok (created at 0ff2a43c; benign post-checkout fork warnings) |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | opencode session.move -> D:/Workspace/worktree/globalthis-writes | ok |
+| 2026/11/29/(utc+9)/18/31/44 | hikari | cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml (baseline) | ok: 330+9+3+11+13+1+5+9+33+18+30+10+7 = 479 passed, 0 failed |
+| 2026/11/29/(utc+9)/18/36/15 | hikari | MISS: edit call emptied vm.rs; reported before recovery | reported |
+| 2026/11/29/(u午c+9)/18/46/28 | hikari | Remove-Item own moved cargo target cache on C: (disk full, regenerable) | ok |
+| 2026/11/29/(utc+9)/18/55/32 | aoi | rename hikari(v1) -> aoi(v1) after detecting name collision; append-only corrections | ok |
+| 2026/11/29/(u午c+9)/18/56/20 | aoi | git commit e04ca9c7 (globalThis backing; 7 files, +270/-1); post-commit hook fork warnings benign | ok |
+| 2026/11/29/(u午c+9)/18/56/20 | aoi | cargo test full on branch globalthis-writes: 336+9+3+11+13+1+5+9+33+18+30+10+7+0 = 485 passed / 0 failed | ok |

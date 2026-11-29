@@ -11179,3 +11179,33 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 正確な制限: agents/docs/error-cause-desc.md。
 
 - commit 9efedfd7 (9 files, +343/-43). post-commit hook fork warnings are benign.
+## 2026/11/29/(utc+9)/18/31/44 [hikari](agents/list/hikari.md)(v1)
+
+**globalThis writes/delete/descriptor/enumeration (branch globalthis-writes)**
+
+- Created dedicated worktree/branch `globalthis-writes` from `fix/function-hoisting` (0ff2a43c).
+- Baseline cargo test: 479 passed / 0 failed.
+
+## 2026/11/29/(utc+9)/18/36/15 [hikari](agents/list/hikari.md)(v1)
+
+**MISS REPORT: accidental truncation of vm.rs**
+
+- While adding globalThis for-in enumeration to `dev/bang-runtime/crates/starail-engine/src/vm.rs`, the `edit` tool call failed and left the file at 0 bytes (18317 lines removed in git diff).
+- Cause: edit tool failure; no other file or worktree was affected (this is my own clean worktree).
+- Recovery: `git checkout -- dev/bang-runtime/crates/starail-engine/src/vm.rs` restores the committed baseline (0ff2a43c), then reapply the small edits.
+- Reporting before recovery as required.
+
+## 2026/11/29/(utc+9)/18/55/32 [aoi](agents/list/aoi.md)(v1)
+
+**Name correction: hikari(v1) → aoi(v1)**
+
+- [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。
+
+## 2026/11/29/(u午c+9)/18/56/20 [aoi](agents/list/aoi.md)(v1)
+
+**globalThis writes/delete/descriptor/enumeration - done**
+
+- Commit e04ca9c7 on branch globalthis-writes (from fix/function-hoisting @ 0ff2a43c).
+- Writes create/update global bindings (object field also kept in sync for compatibility); delete removes binding + field; descriptors synthesized from bindings; Object.keys/getOwnPropertyNames/for-in enumerate binding names; symbol keys stay on the object.
+- cargo test 485 passed / 0 failed (lib 336, +6 new tests).
+- Note: a disk-full incident truncated vm.rs mid-work; reported in misslog/agents-log and restored from git blob before continuing.

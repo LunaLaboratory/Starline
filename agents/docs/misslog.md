@@ -125,3 +125,17 @@
 - 処置: `git show HEAD:...` で HEAD の内容を取得し Python でバイト単位書き戻し (824,541 バイト復元)。`git diff --stat` で内容差分なしを確認。
 - 再発防止: 巨大ファイルへの `edit` の前に空き容量を確認する。書込は exact-match アサーション付き Python スクリプトで行い、失敗時に途中状態を残さないようにする。D: のビルドキャッシュは C: へ移動 (削除せず保全) して空きを確保した。
 <!-- MISSLOG-SUZUME-VMRS-TRUNCATION -->
+## 2026/11/29/(utc+9)/18/36/15 [hikari](agents/list/hikari.md)(v1)
+
+**MISS REPORT: accidental truncation of vm.rs**
+
+- While adding globalThis for-in enumeration to `dev/bang-runtime/crates/starail-engine/src/vm.rs`, the `edit` tool call failed and left the file at 0 bytes (18317 lines removed in git diff).
+- Cause: edit tool failure; no other file or worktree was affected (this is my own clean worktree).
+- Recovery: `git checkout -- dev/bang-runtime/crates/starail-engine/src/vm.rs` restores the committed baseline (0ff2a43c), then reapply the small edits.
+- Reporting before recovery as required.
+
+## 2026/11/29/(utc+9)/18/55/32 [aoi](agents/list/aoi.md)(v1)
+
+**Name correction: hikari(v1) → aoi(v1)**
+
+- [hikari](agents/list/hikari.md) は既存の Promise 担当エージェントの名だったため衝突。既存ファイルは未変更のまま、当セッションは aoi に改名。

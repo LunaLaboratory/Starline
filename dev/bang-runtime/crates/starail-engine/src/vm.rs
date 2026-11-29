@@ -4949,6 +4949,42 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// `globalThis` 束縛が指すオブジェクト値 (無ければ None)。
+    fn global_this_value(&self) -> Option<Value> {
+        self.globals
+            .borrow()
+            .bindings
+            .get("globalThis")
+            .and_then(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            })
+    }
+
+    /// 値が globalThis オブジェクト本身かどうか。
+    fn is_global_this_obj(&self, v: &Value) -> bool {
+        match (v, self.global_this_value()) {
+            (Value::Obj(i), Some(Value::Obj(g))) => *i == g,
+            _ => false,
+        }
+    }
+
+    /// globalThis から文字列キーの own field/accessor を取り除く (delete 時に束縛と揃えるため)。
+    fn remove_global_string_key(&mut self, obj: &Value, name: &str) {
+        if let Value::Obj(i) = obj {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.remove(name);
+            }
+            if let Some(order) = self.heap.cell_mut_order(*i) {
+                order.retain(|k| !matches!(k, crate::gc::ObjKey::Str(x) if x == name));
+            }
+            if let Some(accs) = self.heap.cell_mut_accessors(*i) {
+                accs.remove(name);
+            }
+            self.clear_prop_flags(obj, &Value::StrHost(name.to_string()));
+        }
+    }
+
     fn raw_has_own(&self, target: &Value, key: &Value) -> bool {
         if self.builtin_own_data(target, key).is_some() {
             return true;
@@ -5341,6 +5377,28 @@ impl<H: Host> Vm<H> {
 
     /// 素の [[GetOwnProperty]] (Proxy 委譲用の最小表現)。
     fn get_own_property_descriptor_raw(&mut self, target: &Value, key: &Value) -> Result<Value, String> {
+        // globalThis の文字列プロパティはグローバル束縛からディスクリプタを合成する。
+        if self.is_global_this_obj(target) && !matches!(key, Value::Symbol(_)) {
+            if let Ok(name) = self.to_js_string(key) {
+                let binding = self.globals.borrow().bindings.get(&name).cloned();
+                if let Some(b) = binding {
+                    let value = match b.state {
+                        BindingState::Initialized(v) => v,
+                        BindingState::Uninitialized => Value::Undefined,
+                        BindingState::Indirect(env, n) => {
+                            self.read_binding_from(&env, &n, 0).unwrap_or(Value::Undefined)
+                        }
+                        BindingState::Deferred(..) => Value::Undefined,
+                    };
+                    let mut m = std::collections::BTreeMap::new();
+                    m.insert("value".to_string(), value);
+                    m.insert("writable".to_string(), Value::Bool(b.mutable));
+                    m.insert("enumerable".to_string(), Value::Bool(true));
+                    m.insert("configurable".to_string(), Value::Bool(true));
+                    return Ok(self.heap.alloc_obj(m));
+                }
+            }
+        }
         let mut m = std::collections::BTreeMap::new();
         if let Value::Symbol(sym) = key {
             if let Value::Obj(i) = target {
@@ -6119,6 +6177,16 @@ impl<H: Host> Vm<H> {
             }
             if self.prop_is_enumerable(obj, &k) {
                 out.push(s);
+            }
+        }
+// globalThis: add global binding names as own enumerable keys.
+        if self.is_global_this_obj(obj) {
+            let mut names: Vec<String> = self.globals.borrow().bindings.keys().cloned().collect();
+            names.sort();
+            for n in names {
+                if !n.starts_with("__") && !out.contains(&n) {
+                    out.push(n);
+                }
             }
         }
         Ok(out)
@@ -6984,6 +7052,41 @@ let name = match key {
             }
             return self.set_member(target, key, value);
         }
+        // globalThis への文字列キーの代入はグローバル束縛を作る/更新する。
+        // (以降 `globalThis.X = v` の `X` が束縛として参照できる)
+        if self.is_global_this_obj(&obj) && !matches!(key, Value::Symbol(_)) {
+            let name = self.to_js_string(&key)?;
+            // 明示定義された accessor / 読み取り専用フィールドは既存の経路に任せる。
+            let has_acc = self.heap.get_accessors(&obj).map(|m| m.contains_key(&name)).unwrap_or(false);
+            let has_field = self.heap.get_obj(&obj).map(|m| m.contains_key(&name)).unwrap_or(false);
+            if !has_acc && !(has_field && !self.prop_flags(&obj, &key).writable) {
+                let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+                let globals = self.globals.clone();
+                let mut g = globals.borrow_mut();
+                if let Some(b) = g.bindings.get_mut(&name) {
+                    if !b.mutable {
+                        if strict {
+                            drop(g);
+                            self.throw_error(
+                                "TypeError",
+                                &format!("Cannot assign to read only property '{name}'"),
+                            )?;
+                        }
+                        return Ok(());
+                    }
+                    b.state = BindingState::Initialized(value.clone());
+                } else {
+                    g.bindings.insert(name.clone(), Binding {
+                        kind: BindingKind::Var,
+                        state: BindingState::Initialized(value.clone()),
+                        mutable: true,
+                    });
+                }
+                drop(g);
+                // 既存の field 参照 (Rust 側の直接読み取り等) との互換性のため
+                // 通常の field 書き込みにもフォールスルーさせる。
+            }
+        }
         // 非 writable なデータプロパティへの [[Set]] は失敗する (sloppy では無視)。
         // Proxy 不変条件が実際の値を比較するときにズレないよう、通常代入でも守る。
         if let Some(i) = self.obj_idx(&obj) {
@@ -7354,6 +7457,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 if seen.insert(k.clone()) {
                     result.push(k);
                 }
+
             }
             cur = self.get_prototype_of(&cur)?;
         }
@@ -14891,6 +14995,20 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             return self.delete_member(&target, key, strict);
         }
+        // globalThis への delete はグローバル束縛を削除する。
+        if self.is_global_this_obj(obj) && !matches!(key, Value::Symbol(_)) {
+            let name = match self.to_js_string(key) {
+                Ok(n) => n,
+                Err(_) => return Ok(true),
+            };
+            // globalThis 自身の束縛は this の既定値なので残す。
+            if name != "globalThis" {
+                let globals = self.globals.clone();
+                globals.borrow_mut().bindings.remove(&name);
+                self.remove_global_string_key(obj, &name);
+            }
+            return Ok(true);
+        }
         // Symbol key handling
         if let Value::Symbol(sym_id) = key {
             if let Value::Obj(i) = obj {
@@ -16774,6 +16892,87 @@ impl JsonParser {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+
+    #[test]
+    fn global_this_write_creates_and_updates_global_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("globalThis.gw_x = 1;").unwrap();
+        vm.run_source(
+            "console.log(gw_x, globalThis.gw_x); globalThis.gw_x = 2; console.log(gw_x, globalThis.gw_x);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["1 1", "2 2"]);
+        let g = vm.globals.borrow();
+        let b = g.bindings.get("gw_x").expect("global binding created");
+        match &b.state {
+            BindingState::Initialized(Value::Number(n)) => assert_eq!(*n, 2.0),
+            other => panic!("unexpected binding state: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn global_this_delete_removes_global_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("globalThis.gw_del = 7; console.log(gw_del); delete globalThis.gw_del;")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["7"]);
+        assert!(!vm.globals.borrow().bindings.contains_key("gw_del"));
+        vm.run_source("console.log(typeof gw_del);").unwrap();
+        assert_eq!(vm.host.lines, vec!["7", "undefined"]);
+    }
+
+    #[test]
+    fn global_this_descriptor_comes_from_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "globalThis.gw_desc = 5; \
+             var d = Object.getOwnPropertyDescriptor(globalThis, 'gw_desc'); \
+             console.log(d.value, d.writable, d.enumerable, d.configurable);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["5 true true true"]);
+    }
+
+    #[test]
+    fn global_this_bindings_are_enumerated() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "globalThis.gw_enum = 9; \
+             var keys = Object.keys(globalThis); var f1 = false; \
+             for (var i = 0; i < keys.length; i++) { if (keys[i] === 'gw_enum') f1 = true; } \
+             var names = Object.getOwnPropertyNames(globalThis); var f2 = false; \
+             for (var j = 0; j < names.length; j++) { if (names[j] === 'gw_enum') f2 = true; } \
+             var found = false; \
+             for (var k in globalThis) { if (k === 'gw_enum') found = true; } \
+             console.log(f1, f2, found);",
+        )
+        .unwrap();
+        assert_eq!(vm.host.lines, vec!["true true true"]);
+    }
+
+    #[test]
+    fn global_this_symbol_keys_stay_on_object() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("var s = Symbol('gw'); globalThis[s] = 'sym'; console.log(globalThis[s]);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["sym"]);
+    }
+
+    #[test]
+    fn global_this_can_update_existing_builtin_binding() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source("globalThis.gw_saved = Object; globalThis.Object = 42; console.log(Object === 42);")
+            .unwrap();
+        assert_eq!(vm.host.lines, vec!["true"]);
+        assert!(matches!(
+            vm.globals.borrow().bindings.get("Object").and_then(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            }),
+            Some(Value::Number(n)) if n == 42.0
+        ));
+    }
 
     fn strict_of(vm: &mut Vm<RecordHost>) -> bool {
         let idx = match vm.globals.borrow().bindings.get("globalThis") {

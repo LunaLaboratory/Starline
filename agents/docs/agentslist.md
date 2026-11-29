@@ -250,3 +250,10 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/18/30/25 [hibiki](agents/list/hibiki.md) 新規
 
 - [hibiki](v1): Starail runtime `Error` の cause 非列挙化・ディスクリプタ正確化・stack/name/message 挙動改善担当。worktree `D:/Workspace/worktree/error-cause-desc`、ブランチ `error-cause-desc`、起点 `fix/function-hoisting` @ `0ff2a43c`。以降この名で記録する。
+## 2026/11/29/(utc+9)/18/31/44 [hikari](v1) 新規
+
+- [hikari](v1): Starail runtime globalThis writes/delete/descriptor/enumeration 担当。worktree `globalthis-writes`、ブランチ `globalthis-writes`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/55/32 [hikari](v1) → [aoi](v1)
+
+- 既存の [hikari](agents/list/hikari.md) (Promise 担当) と名前が衝突したため、globalThis 担当セッションは [aoi](agents/list/aoi.md) に改名。以降のログ表記は aoi を使う。
