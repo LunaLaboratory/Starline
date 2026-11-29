@@ -1,0 +1,159 @@
+#!/bin/bash
+# Test262 共通ヘルパ (Starail / starail-engine)。
+#
+# 各ランナーはこのファイルを source して t262_run_category を呼ぶ。
+#
+# 環境変数:
+#   TEST262_DIR     test262 チェックアウト (既定 $HOME/test262)
+#   T262_TIMEOUT    1ファイルあたりのタイムアウト秒 (既定 10)
+#   T262_NO_BUILD   1 なら cargo build をスキップ (既存バイナリを使用)
+#   T262_ENGINE_DIR ビルド対象の starail-engine (既定 <script>/../crates/starail-engine)
+#                   DrvFS (/mnt/d) 上では cargo が I/O error を起こすため、
+#                   WSL ネイティブのコピーを指定するときに使う。
+#   T262_REPORT_DIR レポート出力先 (既定 <script>/../reports)
+#
+# 方針 (既存 test262.sh を踏襲):
+#   - frontmatter (/*--- ... ---*/) を解析。
+#   - harness は assert.js / sta.js のみ。Rust 組込みで代替するため前置しない。
+#     それ以外の harness が必要なテストは skip。
+#   - assert.throws を使うテストは skip (関数実行が必要なため未対応)。
+#   - flags に module / async を含むテストは skip。
+#   - negative テストは phase にかかわらず「エラーなら pass」(近似)。
+set -u
+
+T262_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+T262_ROOT="$(cd "$T262_SCRIPTS_DIR/.." && pwd)"
+T262_ENGINE_DIR="${T262_ENGINE_DIR:-$T262_ROOT/crates/starail-engine}"
+T262_RUN="${T262_RUN:-$T262_ENGINE_DIR/target/debug/examples/run_file}"
+T262_REPORT_DIR="${T262_REPORT_DIR:-$T262_ROOT/reports}"
+
+t262_report_path() {
+  echo "$T262_REPORT_DIR/$1"
+}
+
+# WSL に system cc が無い場合でも cargo がビルドできるよう、
+# zig cc ラッパーを一時 bin ディレクトリに置いて PATH の先頭に追加する。
+t262_setup_cc() {
+  local bindir="${TMPDIR:-/tmp}/starail-t262-bin"
+  mkdir -p "$bindir"
+  cp "$T262_SCRIPTS_DIR/cc-wrapper.sh" "$bindir/cc"
+  chmod +x "$bindir/cc"
+  export PATH="$bindir:$PATH"
+}
+
+t262_setup_cargo() {
+  if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+  else
+    export PATH="$HOME/.cargo/bin:$PATH"
+  fi
+}
+
+t262_build() {
+  t262_setup_cc
+  t262_setup_cargo
+  if [ "${T262_NO_BUILD:-0}" = "1" ] && [ -x "$T262_RUN" ]; then
+    return 0
+  fi
+  echo "building starail-engine run_file ..." >&2
+  ( cd "$T262_ENGINE_DIR" && cargo build --example run_file 2>&1 | tail -5 ) || return 2
+  [ -x "$T262_RUN" ] || { echo "run_file not found: $T262_RUN" >&2; return 2; }
+}
+
+t262_frontmatter() {
+  awk '/\/\*---/{flag=1;next}/---\*\//{flag=0}flag' "$1"
+}
+
+# t262_run_category <category-name> <report-path> <dir>...
+t262_run_category() {
+  local category="$1"; shift
+  local report="$1"; shift
+  local dirs="$*"
+
+  : "${TEST262_DIR:=$HOME/test262}"
+  if [ ! -d "$TEST262_DIR" ]; then
+    echo "test262 checkout not found: $TEST262_DIR" >&2
+    echo "  git clone --depth 1 https://github.com/tc39/test262.git $TEST262_DIR" >&2
+    return 3
+  fi
+  t262_build || return 2
+
+  local timeout_secs="${T262_TIMEOUT:-10}"
+  mkdir -p "$(dirname "$report")"
+  {
+    echo "# Test262 Report: $category"
+    echo
+    echo "- date: $(date '+%Y/%m/%d/%H:%M')"
+    echo "- engine: starail-engine (\`$T262_RUN\`)"
+    echo "- test262: \`$TEST262_DIR\`"
+    echo "- dirs: $dirs"
+    echo "- timeout per file: ${timeout_secs}s"
+    echo "- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async"
+    echo
+    echo "| result | count |"
+    echo "|--------|-------|"
+  } > "$report"
+
+  local pass=0 fail=0 skip=0 skip_throws=0 skip_harness=0 skip_flag=0 n=0
+  local dir f name front includes inc need_skip out rc
+  for dir in $dirs; do
+    # test262 はサブディレクトリ単位で organised なので再帰的に走査する。
+    while IFS= read -r f; do
+      [ -e "$f" ] || continue
+      n=$((n+1))
+      if [ $((n % 200)) -eq 0 ]; then
+        echo "progress: $n files (pass=$pass fail=$fail skip=$skip)" >&2
+      fi
+      name="${f#$TEST262_DIR/}"
+      front=$(t262_frontmatter "$f")
+
+      # includes: assert.js / sta.js 以外が必要なら skip。
+      includes=$(echo "$front" | tr '\n' ' ' | sed -n 's/.*includes:[[:space:]]*\[\(.*\)\].*/\1/p')
+      need_skip=0
+      for inc in $(echo "$includes" | tr ',' ' '); do
+        case "$inc" in
+          assert.js|sta.js|"") ;;
+          *) need_skip=1; skip_harness=$((skip_harness+1)); break ;;
+        esac
+      done
+      if [ "$need_skip" -eq 1 ]; then skip=$((skip+1)); continue; fi
+
+      # assert.throws は関数実行が必要なため skip。
+      if grep -q 'assert\.throws' "$f"; then skip=$((skip+1)); skip_throws=$((skip_throws+1)); continue; fi
+
+      # module / async は未対応のため skip。
+      if echo "$front" | grep -qE 'flags:.*(module|async)'; then skip=$((skip+1)); skip_flag=$((skip_flag+1)); continue; fi
+
+      out=$(timeout "$timeout_secs" "$T262_RUN" --test262 "$f" 2>&1); rc=$?
+      if echo "$front" | grep -qE '^negative:'; then
+        if [ "$rc" -ne 0 ]; then
+          pass=$((pass+1))
+        else
+          fail=$((fail+1))
+          echo "- FAIL(negative expected) \`$name\`" >> "$report"
+        fi
+      else
+        if [ "$rc" -eq 0 ]; then
+          pass=$((pass+1))
+        else
+          fail=$((fail+1))
+          echo "- FAIL \`$name\`: $(echo "$out" | head -1)" >> "$report"
+        fi
+      fi
+    done < <(find "$TEST262_DIR/$dir" -name '*.js' -type f 2>/dev/null)
+  done
+
+  {
+    echo "| pass | $pass |"
+    echo "| fail | $fail |"
+    echo "| skip | $skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag) |"
+    echo
+    echo "## failure detail"
+    echo
+    echo "(see FAIL lines above)"
+  } >> "$report"
+
+  echo "[$category] pass=$pass fail=$fail skip=$skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag)"
+  echo "report: $report"
+  return 0
+}

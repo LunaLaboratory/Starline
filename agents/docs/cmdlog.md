@@ -797,3 +797,29 @@
 | 2026/11/29/(utc+9)/18/55/00 | suzaku | fix test setup + GC baseline threshold; cargo test | 308 lib + all integration green |
 | 2026/11/29/(utc+9)/19/00/00 | suzaku | MISS: agent name hikari collided with Promise worktree agent; restore hikari files, rename to suzaku | ok (reported in agents-log) |
 | 2026/11/29/(utc+9)/19/05/18 | suzaku | write docs/design/shared-array-buffer-atomics.md, append agents-log/cmdlog/CHANGELOG, commit | ok |
+
+## 2026/11/29/(utc+9)/18/28/35 [suzume](agents/list/suzume.md)(v1)
+
+- [2026/11/29/(utc+9)/18/28/35] `git status --short --branch; git branch -a` -> OK: worktree=fix-function-hoisting, branch=tagged-templates (他エージェントの未commit変更多数)
+- [2026/11/29/(utc+9)/18/28/35] `git log --oneline -15` -> OK: head 4e2f7b33
+- [2026/11/29/(utc+9)/18/28/35] `git worktree list` -> OK: test262-runner 未作成を確認
+- [2026/11/29/(utc+9)/18/28/35] `git log --oneline -8 fix/function-hoisting` -> OK: 0ff2a43c (後で ec51ca4e に進展)
+- [2026/11/29/(utc+9)/18/28/35] `type/get-content agentslist.md (PowerShell)` -> FAIL: cp932 モジバケ + || 構文エラー。Python UTF-8 で再読取
+- [2026/11/29/(utc+9)/18/28/35] `Get-Content test262.sh / test262_lf.sh / cc_wrapper.sh` -> OK: CRLF 検出、bang-engine パス検出、zig cc ラッパー確認
+- [2026/11/29/(utc+9)/18/28/35] `python UTF-8 read agentslist.md / agents-log.md` -> OK: 同名回避で suzume を採番
+- [2026/11/29/(utc+9)/18/28/35] `python byte check test262.sh` -> OK: CRLF=101 / LF=101 (CRLF 改行)
+- [2026/11/29/(utc+9)/18/28/35] `wsl probe (PATH/HOME/cc/zig)` -> OK: cc なし、zig あり、~/test262 なし、/tmp/bin なし
+- [2026/11/29/(utc+9)/18/28/35] `git worktree add -b test262-runner D:/Workspace/worktree/test262-runner fix/function-hoisting` -> OK: head ec51ca4e、post-checkout hook fork warning のみ
+- [2026/11/29/(utc+9)/18/28/35] `wsl git clone --depth 1 tc39/test262 ~/test262` -> OK: 57273 files, CLONE_OK
+
+## 2026/11/29/(utc+9)/18/50/39 [suzume](agents/list/suzume.md)(v1)
+
+- [2026/11/29/(utc+9)/18/50/39] `python agents/temp/suzume_setup.py` -> OK: suzume 身份/agentslist/agents-log/cmdlog/memory 初期化
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/cc-wrapper.sh` -> OK: zig cc ラッパー (LF) 作成
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/test262-common.sh` -> OK: 共通ヘルパ (LF, T262_* override 対応) 作成
+- [2026/11/29/(utc+9)/18/50/39] `write dev/bang-runtime/scripts/test262.sh` -> OK: starail-engine パス + LF + common 利用に修正
+- [2026/11/29/(utc+9)/18/50/39] `python agents/temp/suzume_gen_runners.py` -> OK: カテゴリランナー 11 本生成 (LF 確認: CRLF=0)
+- [2026/11/29/(utc+9)/18/50/39] `wsl test262-symbol.sh (初期)` -> FAIL: cargo build on /mnt/d: Input/output error (os error 5)
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzume_wsl_setup.sh` -> OK: WSL native copy に cp -a、cc=zig clang 22.1.8、cargo build 成功 (55.72s)
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzume_run_one.sh symbol` -> OK: Symbol: 10 pass / 32 fail / 56 skip
+- [2026/11/29/(utc+9)/18/50/39] `wsl suzume_run_all.sh (background)` -> RUNNING: 11 カテゴリを順次実行、reports/ へ出力

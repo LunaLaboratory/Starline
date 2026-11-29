@@ -349,3 +349,10 @@ not-09: add Notion formula engine research report
   `Vm::define_shared_view` hook, SAB ctor/prototype/slice, 10 Atomics methods).
 - Focused tests +30-ish lines each; cargo test green (308 lib + integrations).
 - Branch `atomics` from `fix/function-hoisting` @ 18ce317d.
+
+## 2026/11/29/(utc+9)/18/50/39 [suzume](agents/list/suzume.md) - Test262 runners (test262-runner)
+
+- worktree `test262-runner` / branch `test262-runner` を `fix/function-hoisting` @ ec51ca4e から作成。
+- `dev/bang-runtime/scripts/test262.sh` を starail-engine パス / LF / zig cc ラッパー対応に修正し、判定ロジックを `test262-common.sh` へ集約。
+- カテゴリランナー 11 本 (symbol / regexp / string / object / reflect / iterator / promise / modules / bigint / proxy / typedarray) と `README-test262.md` を追加。
+- ランタイム意味論 (`src/`) は変更せず、テスト実行とレポート生成のみ。

@@ -10990,3 +10990,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: cargo test 308 lib + 全 integration green。D: の空き枯渇により
   CARGO_TARGET_DIR を C: の temp に設定してビルド。
 - 詳細な制限は `docs/design/shared-array-buffer-atomics.md` に記録。
+
+## 2026/11/29/(utc+9)/18/28/35 [suzume](agents/list/suzume.md)(v1)
+
+**Test262 ランナー整備タスク開始**
+
+- 親セッションから `test262-runner` worktree/branch を割り当てられ、fix/function-hoisting @ ec51ca4e から作成。
+- スコープ: ランナー側のみ (starail-engine パス / LF / cc ラッパー / カテゴリ別ランナー / レポート)。ランタイム意味論は変更しない。

@@ -201,3 +201,7 @@ untime)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
+
+## 2026/11/29/(utc+9)/18/28/35 [suzume](agents/list/suzume.md)(v1) 新規
+
+- [suzume](agents/list/suzume.md)(v1): Starail Test262 ランナー整備担当 (subagent)。worktree `test262-runner` / branch `test262-runner` (起点 fix/function-hoisting @ ec51ca4e)。ランナーの starail-engine パス / LF / cc ラッパー対応とカテゴリランナー整備。以降この名で記録する。
