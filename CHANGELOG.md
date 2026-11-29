@@ -691,3 +691,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/05/35/16: [amane](agents/list/amane.md)(v1) crash30-15 の main cmdlog 誤追記を報告。crash30-15 を停止し、main/source/log は未変更。
 - 2026/11/30/(utc+9)/05/35/26: [amane](agents/list/amane.md)(v1) crash30-12 の focused test を記録 (cargo slot 待ち)。crash30-15 は停止済み。
 - 2026/11/30/(utc+9)/05/36/13: [amane](agents/list/amane.md)(v1) crash30-11 の修正後 build/test を記録。cargo slot で実行中。
+- 2026/11/30/(utc+9)/05/36/38: [amane](agents/list/amane.md)(v1) crash30-09 の targeted BigInt/TypedArray/Atomics 計61件が全通過。full suite は slot 待ち。

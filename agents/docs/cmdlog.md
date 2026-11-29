@@ -1537,3 +1537,4 @@
 - [2026/11/30/(utc+9)/05/35/16] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/05/35/26] [amane](agents/list/amane.md) crash30-12 interim: object_prototype_fallback focused test は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/05/36/13] [amane](agents/list/amane.md) crash30-11 interim: 修正後 builtin_prototype_exposure build/test は cargo slot で実行中 -> OK
+- [2026/11/30/(utc+9)/05/36/38] [amane](agents/list/amane.md) crash30-09 interim: targeted BigInt/TA/Atomics 全 green (9+5+12+11+8+16=61)、full suite は cargo slot 待ち -> OK
