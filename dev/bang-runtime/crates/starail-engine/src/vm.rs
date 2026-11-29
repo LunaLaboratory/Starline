@@ -1404,6 +1404,18 @@ fn regexp_index_pair(heap: &mut Heap, range: Option<&std::ops::Range<usize>>) ->
     }
 }
 
+/// replace / replaceAll が収集する 1 つのマッチ。
+/// `start` / `end` は UTF-16 code unit インデックス (JS の文字列位置)。
+#[derive(Clone)]
+struct ReplaceMatch {
+    start: usize,
+    end: usize,
+    matched: String,
+    caps: Vec<Option<String>>,
+    /// 名前付きグループ (名前, 値)。値は未参加なら None。
+    named: Vec<(String, Option<String>)>,
+}
+
 impl<H: Host> Vm<H> {
     pub fn new(host: H) -> Self {
         let mut vm = Self {
@@ -7228,6 +7240,9 @@ let name = match key {
                 match name.as_str() {
                     "toUpperCase" => Ok(Value::Method(Builtin::StrToUpper, Box::new(obj.clone()))),
                     "toLowerCase" => Ok(Value::Method(Builtin::StrToLower, Box::new(obj.clone()))),
+                    // locale 引数は未対応だが、メソッド自体は存在し既定ロケールで動作する。
+                    "toLocaleUpperCase" => Ok(Value::Method(Builtin::StrToUpper, Box::new(obj.clone()))),
+                    "toLocaleLowerCase" => Ok(Value::Method(Builtin::StrToLower, Box::new(obj.clone()))),
                     "indexOf" => Ok(Value::Method(Builtin::StrIndexOf, Box::new(obj.clone()))),
                     "slice" => Ok(Value::Method(Builtin::StrSlice, Box::new(obj.clone()))),
                     "charAt" => Ok(Value::Method(Builtin::StrCharAt, Box::new(obj.clone()))),
@@ -8419,8 +8434,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             all.extend(args);
             return self.do_call_with_this(target, this, all);
         }
+        let before_ip = self.frames.last().map(|f| f.ip);
         let ret = self.call_method(b, recv, &args)?;
-        self.stack.push(ret);
+        // 内部のコールバックが投げた例外が呼出し元の catch で捕まった場合、
+        // IP は catch へジャンプしており、例外値が既にスタックにある。
+        // この戻り値を積むと catch のスタックを壊すので積まない。
+        let jumped = self.frames.last().map(|f| f.ip) != before_ip;
+        if !jumped {
+            self.stack.push(ret);
+        }
         Ok(())
     }
 
@@ -10376,6 +10398,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         args: Vec<Value>,
     ) -> Result<Value, String> {
         let before_frames = self.frames.len();
+        let before_ip = self.frames.last().map(|f| f.ip);
         match &callee {
             Value::Builtin(b) => {
                 if b.needs_receiver() {
@@ -10407,7 +10430,11 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 return Err("呼出中にフレームが空になった".into());
             }
         }
-        if self.exception.is_some() {
+        // 呼出し元の catch へ制御が移った場合は値を pop してはいけない
+        // (sync_new_value と同じく、例外値はハンドラがスタックに積んでいる)。
+        let jumped = self.frames.len() == before_frames
+            && self.frames.last().map(|f| f.ip) != before_ip;
+        if jumped || self.exception.is_some() {
             return Ok(Value::Undefined);
         }
         self.stack.pop().ok_or("呼出結果が積まれていない".into())
@@ -12689,7 +12716,146 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             if pos > utf16.len() { pos = utf16.len(); }
         }
-        Ok(self.heap.alloc_arr(results))
+        // 仕様どおり matchAll は配列ではなく iterator を返す。
+        // `new_collection_iter` のオブジェクトは `.next()` と
+        // `[Symbol.iterator]()` (IterSelf) を備え、for-of / spread も動く。
+        Ok(self.new_collection_iter(results, 1))
+    }
+
+    /// search (RegExp または文字列) から置換対象のマッチを収集する。
+    /// 位置は UTF-16 code unit。`global` は RegExp の g フラグ、
+    /// `all` は replaceAll (全マッチ) かどうかを表す。
+    fn collect_replace_matches(
+        &self,
+        input: &str,
+        search: &Value,
+        is_regexp: bool,
+        global: bool,
+        sticky: bool,
+        all: bool,
+    ) -> Vec<ReplaceMatch> {
+        let utf16: Vec<u16> = input.encode_utf16().collect();
+        let mut out = Vec::new();
+        if is_regexp {
+            let idx = match search { Value::Obj(i) => *i, _ => return out };
+            let regex = match self.reg_exp_data.get(&idx).cloned() { Some(r) => r, None => return out };
+            let slice = |r: &std::ops::Range<usize>| String::from_utf16_lossy(&utf16[r.start..r.end]);
+            let mut pos = 0usize;
+            for _ in 0..10000 {
+                let mat = match self.regexp_find(&regex, &utf16, pos, sticky) {
+                    Some(m) => m,
+                    None => break,
+                };
+                let s = mat.range().start;
+                let e = mat.range().end;
+                let caps = (1..=mat.captures.len())
+                    .map(|gi| mat.group(gi).map(|r| slice(&r)))
+                    .collect();
+                let named = mat
+                    .named_groups()
+                    .map(|(name, range)| (name.to_string(), range.map(|r| slice(&r))))
+                    .collect();
+                out.push(ReplaceMatch { start: s, end: e, matched: slice(&mat.range()), caps, named });
+                if !global && !all { break; }
+                if e == s {
+                    if s >= utf16.len() { break; }
+                    pos = s + 1;
+                } else {
+                    pos = e;
+                }
+            }
+        } else {
+            let needle: Vec<u16> = self.to_js_string(search).unwrap_or_default().encode_utf16().collect();
+            if needle.is_empty() {
+                // 空文字列: replace は先頭 1 箇所、replaceAll は UTF-16 境界すべて。
+                let stops: Vec<usize> = if all { (0..=utf16.len()).collect() } else { vec![0] };
+                for i in stops {
+                    out.push(ReplaceMatch {
+                        start: i,
+                        end: i,
+                        matched: String::new(),
+                        caps: Vec::new(),
+                        named: Vec::new(),
+                    });
+                }
+            } else {
+                let mut i = 0usize;
+                while i + needle.len() <= utf16.len() {
+                    if utf16[i..i + needle.len()] == needle[..] {
+                        out.push(ReplaceMatch {
+                            start: i,
+                            end: i + needle.len(),
+                            matched: String::from_utf16_lossy(&utf16[i..i + needle.len()]),
+                            caps: Vec::new(),
+                            named: Vec::new(),
+                        });
+                        i += needle.len();
+                        if !all { break; }
+                    } else {
+                        i += 1;
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// 収集したマッチに置換を適用する。例外が発生した場合は Undefined を返す
+    /// (呼び出し側の `self.exception` を見て catch へ伝播する)。
+    fn apply_replacements(
+        &mut self,
+        input: &str,
+        matches: Vec<ReplaceMatch>,
+        replace: &Value,
+    ) -> Result<Value, String> {
+        let utf16: Vec<u16> = input.encode_utf16().collect();
+        let is_func = matches!(replace, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
+        let replace_str = if is_func { String::new() } else { self.to_js_string(replace).unwrap_or_default() };
+        let mut result = String::new();
+        let mut last_end = 0usize;
+        for m in &matches {
+            result.push_str(&String::from_utf16_lossy(&utf16[last_end..m.start]));
+            let substitution = if is_func {
+                let mut args = Vec::with_capacity(m.caps.len() + 3);
+                args.push(Value::StrHost(m.matched.clone()));
+                for c in &m.caps {
+                    args.push(c.as_ref().map(|s| Value::StrHost(s.clone())).unwrap_or(Value::Undefined));
+                }
+                args.push(Value::Number(m.start as f64));
+                args.push(Value::StrHost(input.to_string()));
+                if !m.named.is_empty() {
+                    let mut gfields = std::collections::BTreeMap::new();
+                    for (name, val) in &m.named {
+                        gfields.insert(
+                            name.clone(),
+                            val.as_ref().map(|s| Value::StrHost(s.clone())).unwrap_or(Value::Undefined),
+                        );
+                    }
+                    args.push(self.heap.alloc_obj(gfields));
+                }
+                let r = self.sync_call_value(replace.clone(), Value::Undefined, args)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                self.to_js_string(&r).unwrap_or_default()
+            } else {
+                let before = String::from_utf16_lossy(&utf16[..m.start]);
+                let after = String::from_utf16_lossy(&utf16[m.end..]);
+                let named: Option<std::collections::HashMap<String, String>> = if m.named.is_empty() {
+                    None
+                } else {
+                    Some(
+                        m.named
+                            .iter()
+                            .filter_map(|(k, v)| v.as_ref().map(|s| (k.clone(), s.clone())))
+                            .collect(),
+                    )
+                };
+                apply_substitution(&m.matched, input, m.start, &m.caps, &named, &replace_str, &before, &after)
+            };
+            result.push_str(&substitution);
+            last_end = m.end;
+        }
+        result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
+        Ok(Value::StrHost(result))
     }
 
     fn call_method(&mut self, b: Builtin, recv: Value, args: &[Value]) -> Result<Value, String> {
@@ -14235,10 +14401,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 } else {
                     // string-based match
                     let search = self.to_js_string(&arg).unwrap_or_default();
-                    if let Some(pos) = input.find(&search) {
+                    if let Some(byte_pos) = input.find(&search) {
+                        // JS の index は UTF-16 code unit 数。Rust の byte offset を変換する。
+                        let index = input[..byte_pos].encode_utf16().count();
                         let mut fields = BTreeMap::new();
                         fields.insert("0".to_string(), Value::StrHost(search.clone()));
-                        fields.insert("index".to_string(), Value::Number(pos as f64));
+                        fields.insert("index".to_string(), Value::Number(index as f64));
                         fields.insert("input".to_string(), Value::StrHost(input));
                         Ok(self.heap.alloc_obj(fields))
                     } else {
@@ -14277,7 +14445,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 } else {
                     let search = self.to_js_string(&arg).unwrap_or_default();
                     match input.find(&search) {
-                        Some(pos) => Ok(Value::Number(pos as f64)),
+                        // index は UTF-16 code unit 数 (Rust の byte offset ではない)。
+                        Some(byte_pos) => Ok(Value::Number(input[..byte_pos].encode_utf16().count() as f64)),
                         None => Ok(Value::Number(-1.0)),
                     }
                 }
@@ -14351,118 +14520,78 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::StrReplaceAll => {
-                let recv_s = self.to_js_string(&recv).unwrap_or_default();
-                let search = args.first().map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
-                let replacement = args.get(1).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
-                let out = if search.is_empty() { recv_s.clone() } else { recv_s.replace(&search, &replacement) };
-                Ok(Value::StrHost(out))
+                let input = self.to_js_string(&recv).unwrap_or_default();
+                let search = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
+                // Symbol.replace dispatch (独自の @@replace を持つオブジェクト)。
+                if let Value::Obj(idx) = &search {
+                    let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&6).cloned())
+                        .or_else(|| self.heap.get_obj(&search).and_then(|m| m.get("Symbol(Symbol.replace)").cloned()));
+                    if let Some(f) = sym {
+                        if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                            return self.sync_call_value(f, search.clone(), vec![Value::StrHost(input.clone()), replace]);
+                        }
+                    }
+                }
+                let is_regexp = matches!(&search, Value::Obj(i) if self.reg_exp_data.contains_key(i));
+                let flags = if let Value::Obj(i) = &search {
+                    self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default()
+                } else {
+                    String::new()
+                };
+                if is_regexp && !flags.contains('g') {
+                    self.throw_error("TypeError", "String.prototype.replaceAll requires a global regular expression")?;
+                    return Ok(Value::Undefined);
+                }
+                if is_regexp {
+                    if let Value::Obj(i) = &search {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                }
+                let found = self.collect_replace_matches(&input, &search, is_regexp, true, false, true);
+                let out = self.apply_replacements(&input, found, &replace)?;
+                if is_regexp {
+                    if let Value::Obj(i) = &search {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
+                }
+                Ok(out)
             }
             Builtin::StrReplace => {
                 let input = self.to_js_string(&recv).unwrap_or_default();
-                let search_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                let replace_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
-                // Symbol.replace dispatch
-                if let Value::Obj(idx) = &search_arg {
+                let search = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
+                // Symbol.replace dispatch (custom @@replace object).
+                if let Value::Obj(idx) = &search {
                     let sym = self.heap.get_symbol_fields(*idx).and_then(|m| m.get(&6).cloned())
-                        .or_else(|| self.heap.get_obj(&search_arg).and_then(|m| m.get("Symbol(Symbol.replace)").cloned()));
+                        .or_else(|| self.heap.get_obj(&search).and_then(|m| m.get("Symbol(Symbol.replace)").cloned()));
                     if let Some(f) = sym {
                         if matches!(f, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
-                            return self.sync_call_value(f, search_arg.clone(), vec![Value::StrHost(input.clone()), replace_arg.clone()]);
+                            return self.sync_call_value(f, search.clone(), vec![Value::StrHost(input.clone()), replace]);
                         }
                     }
                 }
-                let is_regexp = if let Value::Obj(idx) = &search_arg { self.reg_exp_data.contains_key(idx) } else { false };
-
-                struct M { start: usize, end: usize, matched: String, caps: Vec<Option<String>>, named: Option<std::collections::HashMap<String,String>> }
-                let mut matches: Vec<M> = Vec::new();
-
-                if is_regexp {
-                    let flags = if let Value::Obj(i) = &search_arg { self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default() } else { String::new() };
-                    let is_global = flags.contains('g');
-                    if let Value::Obj(idx) = &search_arg {
-                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                    }
-                    let utf16: Vec<u16> = input.encode_utf16().collect();
-                    if is_global {
-                        let mut pos = 0usize;
-                        loop {
-                            let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
-                            let start_search = self.regexp_start_index(&search_arg, utf16.len()).max(pos);
-                            if let Some(re) = &regex {
-                                if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
-                                    let s = mat.range().start;
-                                    let e = mat.range().end;
-                                    if s == e && pos > 0 && pos >= utf16.len() { break; }
-                                    let matched = String::from_utf16_lossy(&utf16[s..e]);
-                                    let n_groups = mat.captures.len();
-                                    let mut caps = Vec::new();
-                                    for gi in 1..=n_groups {
-                                        caps.push(mat.group(gi).map(|r| String::from_utf16_lossy(&utf16[r.start..r.end])));
-                                    }
-                                    matches.push(M { start: s, end: e, matched, caps, named: None });
-                                    if let Value::Obj(i) = &search_arg {
-                                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(e as f64)); }
-                                    }
-                                    if e == s { pos = s + 1; } else { pos = e; }
-                                    if e >= utf16.len() && s == e { break; }
-                                    continue;
-                                } else { break; }
-                            } else { break; }
-                        }
-                    } else {
-                        let regex = if let Value::Obj(i) = &search_arg { self.reg_exp_data.get(i).cloned() } else { None };
-                        if let Some(re) = &regex {
-                            if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
-                                let s = mat.range().start;
-                                let e = mat.range().end;
-                                let matched = String::from_utf16_lossy(&utf16[s..e]);
-                                let n_groups = mat.captures.len();
-                                let mut caps = Vec::new();
-                                for gi in 1..=n_groups {
-                                    caps.push(mat.group(gi).map(|r| String::from_utf16_lossy(&utf16[r.start..r.end])));
-                                }
-                                matches.push(M { start: s, end: e, matched, caps, named: None });
-                            }
-                        }
-                    }
-                    if let Value::Obj(idx) = &search_arg {
-                        if let Some(c) = self.heap.cell_mut_obj(*idx) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                    }
+                let is_regexp = matches!(&search, Value::Obj(i) if self.reg_exp_data.contains_key(i));
+                let flags = if let Value::Obj(i) = &search {
+                    self.reg_exp_meta.get(i).map(|m| m.1.clone()).unwrap_or_default()
                 } else {
-                    let search = self.to_js_string(&search_arg).unwrap_or_default();
-                    if let Some(pos) = input.find(&search) {
-                        matches.push(M { start: pos, end: pos + search.len(), matched: search.clone(), caps: vec![], named: None });
+                    String::new()
+                };
+                let global = flags.contains('g');
+                let sticky = flags.contains('y');
+                if is_regexp {
+                    if let Value::Obj(i) = &search {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     }
                 }
-
-                let is_func = matches!(replace_arg, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
-                let replace_str = if !is_func { self.to_js_string(&replace_arg).unwrap_or_default() } else { String::new() };
-
-                let utf16: Vec<u16> = input.encode_utf16().collect();
-                let mut result = String::new();
-                let mut last_end = 0usize;
-
-                for m in &matches {
-                    result.push_str(&String::from_utf16_lossy(&utf16[last_end..m.start]));
-                    let substitution = if is_func {
-                        let mut call_args = vec![Value::StrHost(m.matched.clone())];
-                        for c in &m.caps {
-                            call_args.push(c.as_ref().map(|s| Value::StrHost(s.clone())).unwrap_or(Value::Undefined));
-                        }
-                        call_args.push(Value::Number(m.start as f64));
-                        call_args.push(Value::StrHost(input.clone()));
-                        let r = self.sync_call_value(replace_arg.clone(), Value::Undefined, call_args).unwrap_or(Value::Undefined);
-                        self.to_js_string(&r).unwrap_or_default()
-                    } else {
-                        let before = String::from_utf16_lossy(&utf16[..m.start]);
-                        let after = String::from_utf16_lossy(&utf16[m.end..]);
-                        apply_substitution(&m.matched, &input, m.start, &m.caps, &m.named, &replace_str, &before, &after)
-                    };
-                    result.push_str(&substitution);
-                    last_end = m.end;
+                let found = self.collect_replace_matches(&input, &search, is_regexp, global, sticky, false);
+                let out = self.apply_replacements(&input, found, &replace)?;
+                if is_regexp {
+                    if let Value::Obj(i) = &search {
+                        if let Some(c) = self.heap.cell_mut_obj(*i) { c.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    }
                 }
-                result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
-                Ok(Value::StrHost(result))
+                Ok(out)
             }
 
             Builtin::StrMatchAll => {
@@ -14590,46 +14719,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::RegExpSymbolReplace => {
                 let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
-                let replace = args.get(1).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                // callables は文字列化せず Value のまま渡す。
+                let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let is_global = flags.contains('g');
-                let utf16: Vec<u16> = input.encode_utf16().collect();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let mut result = String::new();
-                let mut last_end = 0usize;
-                if is_global {
-                    let mut pos = 0usize;
-                    loop {
-                        if let Some(re) = &regex {
-                            if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
-                                let s = mat.range().start;
-                                let e = mat.range().end;
-                                result.push_str(&String::from_utf16_lossy(&utf16[last_end..s]));
-                                result.push_str(&replace);
-                                last_end = e;
-                                if e == s { pos = s + 1; } else { pos = e; }
-                                if pos >= utf16.len() { break; }
-                                continue;
-                            }
-                        }
-                        break;
-                    }
-                } else {
-                    if let Some(re) = &regex {
-                        if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
-                            let s = mat.range().start;
-                            let e = mat.range().end;
-                            result.push_str(&String::from_utf16_lossy(&utf16[last_end..s]));
-                            result.push_str(&replace);
-                            last_end = e;
-                        }
-                    }
-                }
-                result.push_str(&String::from_utf16_lossy(&utf16[last_end..]));
+                let global = flags.contains('g');
+                let sticky = flags.contains('y');
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                Ok(Value::StrHost(result))
+                let found = self.collect_replace_matches(&input, &recv, true, global, sticky, false);
+                let out = self.apply_replacements(&input, found, &replace)?;
+                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                Ok(out)
             }
+
             Builtin::RegExpSymbolSplit => {
                 let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };

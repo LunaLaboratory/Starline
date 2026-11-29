@@ -11248,3 +11248,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/00/40/00 [hayate](agents/list/hayate.md)
 
 - [hayate](agents/list/hayate.md)(v1): ES module conformance2 完了。worktree modules-conformance2 / branch modules-conformance2、起点 392f7f30。commit 23e898be。実装: 依存評価 hoisting / namespace キャッシュ+exotic 不変条件 / dynamic import TypeError rejection / import.meta キャッシュ / module 内 top-level await / cyclic TDZ+早期エラー。tests/modules.rs 15 件追加 (60 green)、cargo test 全 green。詳細 dev/bang-runtime/docs/modules-conformance2.md。
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1)
+
+**String/RegExp edge cases タスク完了 (親セッション向け)**
+
+- worktree/branch: `E:/starail/worktrees/string-regexp-conformance2` / `string-regexp-conformance2` (起点 392f7f30)。
+- 実装: matchAll が iterator を返すよう変更。replace/replaceAll/RegExp[Symbol.replace] を共通化し callable 置換・名前付きグループ・`$<name>`・空文字列置換に対応。コールバック例外を catch へ伝播するため `sync_call_value` / `invoke_method` の IP ジャンプ判定を修正 (配列メソッド等にも効く一般修正)。文字列検索の index を UTF-16 code unit 化。`toLocaleLowerCase` / `toLocaleUpperCase` を追加。
+- テスト: `tests/string_regexp_edge.rs` 新規 17 tests。既存 regexp_conformance 12 / string_methods 13 維持。`cargo test` 全 green (CARGO_EXIT=0)。
+- 詳細/制限 (孤立サロゲート等): `dev/bang-runtime/docs/string-regexp-conformance2.md`。
+- ルート作業ツリーのログ・ Identity ファイルは清除し、すべてブランチ側に記録済み。

@@ -1055,3 +1055,11 @@
 - [2026/11/30/(utc+9)/00/36/00] \cargo test --test modules\ -> OK 60 passed
 - [2026/11/30/(utc+9)/00/36/00] \cargo test\ -> OK lib 381 + integrations all green
 - [2026/11/30/(utc+9)/00/40/00] `git commit -m ES-module-conformance2` -> OK: 23e898be
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1)
+
+- [2026/11/30/(utc+9)/01/24/32] `python .agents/tools/memory.py aozora write ...` -> OK: dedicated memory created
+- [2026/11/30/(utc+9)/01/25/00] `git worktree add -b string-regexp-conformance2 E:/starail/worktrees/string-regexp-conformance2 392f7f30` -> OK (post-checkout hook fork errors only; worktree HEAD verified)
+- [2026/11/30/(utc+9)/01/46/10] `cargo test --test regexp_conformance --test string_methods --no-run` -> OK: baseline 25 tests green
+- [2026/11/30/(utc+9)/01/46/10] `cargo test --test string_regexp_edge` -> OK after fixes: 17 tests green
+- [2026/11/30/(utc+9)/01/46/10] `cargo test` -> OK: full suite green, CARGO_EXIT=0
+- [2026/11/30/(utc+9)/01/46/10] `python agents/temp/aozora_logs.py` -> OK: worktree logs appended

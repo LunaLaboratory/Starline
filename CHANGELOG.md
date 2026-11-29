@@ -488,3 +488,7 @@ not-09: add Notion formula engine research report
 - 主な gap: Iterator 0%、Promise 9.0%、Object 21.2%、Symbol 23.8%。cross-realm ($262) / accessor getter / assert.throws harness が失敗の大半。
 - ランタイム意味論の変更なし (ランナーとレポートのみ)。
 - 2026/11/30/(utc+9)/00/35/00: [hayate](agents/list/hayate.md)(v1) Starail runtime ES module conformance2 実装 (worktree modules-conformance2 / branch modules-conformance2、起点 392f7f30)。依存評価の hoisting、namespace 同一性と exotic 不変条件、dynamic import の TypeError rejection、import.meta キャッシュ、module 内 top-level await、cyclic TDZ / early errors を改善。tests/modules.rs に 15 件追加 (60 green)、cargo test 全 green。詳細 dev/bang-runtime/docs/modules-conformance2.md。
+## 2026/11/30/(utc+9)/01/46/10 [aozora](agents/list/aozora.md)(v1) string-regexp-conformance2
+
+- String/RegExp edge cases: matchAll iterator protocol, callable replace/replaceAll substitutions, UTF-16 indices, locale methods, plus VM caught-exception stack fix.
+- Added `tests/string_regexp_edge.rs` (17 tests); full `cargo test` suite green.
