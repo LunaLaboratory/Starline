@@ -1505,3 +1505,7 @@
 - [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) generator-async 資産残存確認 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) -> OK
 - [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `git diff --check` + UTF-8/BOM 検査 -> OK (エラーなし、BOM なし)
 - [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `agents/docs/agents-log.md` に merge-preview 完了 (テスト前) と cargo slot 待ちを追記 -> OK
+- [2026/11/30/(utc+9)/05/08/00] [crash30-08](agents/list/crash30-08.md) `bash /mnt/e/.../crash30_cargo_slot.sh pwd` -> RUNNING (共有 flock 待ちで 120s タイムアウト、background へ)
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `wsl fuser -v /tmp/starail-crash30-cargo.lock` + `ps` -> OK (約18件の wrapper が flock 待ち、先頭は number_math_conformance の cargo test、本エージェントはキュー中)
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write` (進捗/テスト計画) -> OK
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) 対象テスト文件の静的確認 (async_await_remaining / promise* / generator_async_conformance が全て存在) -> OK
