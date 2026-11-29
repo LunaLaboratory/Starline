@@ -1558,3 +1558,4 @@
 - [2026/11/30/(utc+9)/06/02/06] [amane](agents/list/amane.md) crash30-02 完了: Object merge-preview 7984edba、targeted 97/97、full 930 passed / 12 failed (失敗 target 内の成功を含む) -> 統合候補
 - [2026/11/30/(utc+9)/06/02/06] [amane](agents/list/amane.md) pass 数再集計: canonical 910/13 -> crash30-02 930/12、差+20/-1 は新規 Object 19件 + object_reflect 既存1件解消 -> OK
 - [2026/11/30/(utc+9)/06/04/46] [amane](agents/list/amane.md) crash30-07 完了: class-private merge-preview 36024e41、class 25/25・function/class 15/15・generator 8/8、full 935 passed / 13 failed (canonical と同じ13) -> 統合候補
+- [2026/11/30/(utc+9)/06/05/00] [amane](agents/list/amane.md) crash30-12 interim: 修正後の object_prototype_fallback を cargo slot で再実行待ち -> OK

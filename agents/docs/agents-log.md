@@ -3215,3 +3215,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-07 で class-private-elements (e993ff0c) の2-parent merge-preview が完了 (36024e41)。code/test/doc は自動マージ、3 append-only log conflict は union 解消。宣言順 field 初期化と nested class private name holder の DeclareVar を確認。
 - class_private_elements 25/25、function_class_conformance 15/15、generator_async_conformance 8/8。full suite は935 passed / 13 failedで、失敗13件は canonical baseline と完全一致。pass 差25は新規 tests。統合候補。
+
+## 2026/11/30/(utc+9)/06/05/00 [amane](agents/list/amane.md) crash30-12 focused re-run 待機
+
+- crash30-12 は Object prototype fallback の修正後、focused test を共通 cargo slot で再実行待ち。結果後に commit/report 予定。
