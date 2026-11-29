@@ -366,18 +366,28 @@ pub enum Builtin {
     IntlNumberFormatFormat,
     /// `Intl.NumberFormat.prototype.resolvedOptions()`。
     IntlNumberFormatResolvedOptions,
+    /// `Intl.NumberFormat.prototype.formatToParts(value)`。
+    IntlNumberFormatFormatToParts,
+    /// `Intl.NumberFormat.prototype.format` getter (束縛関数を返す)。
+    IntlNumberFormatGetFormat,
     /// `new Intl.DateTimeFormat(locales, options)`。
     IntlDateTimeFormatCtor,
     /// `Intl.DateTimeFormat.prototype.format(date)`。
     IntlDateTimeFormatFormat,
     /// `Intl.DateTimeFormat.prototype.resolvedOptions()`。
     IntlDateTimeFormatResolvedOptions,
+    /// `Intl.DateTimeFormat.prototype.formatToParts(date)`。
+    IntlDateTimeFormatFormatToParts,
+    /// `Intl.DateTimeFormat.prototype.format` getter (束縛関数を返す)。
+    IntlDateTimeFormatGetFormat,
     /// `new Intl.Collator(locales, options)`。
     IntlCollatorCtor,
     /// `Intl.Collator.prototype.compare(a, b)`。
     IntlCollatorCompare,
     /// `Intl.Collator.prototype.resolvedOptions()`。
     IntlCollatorResolvedOptions,
+    /// `Intl.Collator.prototype.compare` getter (束縛関数を返す)。
+    IntlCollatorGetCompare,
     /// `Intl.{NumberFormat,DateTimeFormat,Collator}.supportedLocalesOf(list)`。
     IntlSupportedLocalesOf,
 }
@@ -387,7 +397,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions)
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare)
     }
 
     pub fn module(&self) -> &'static str {
@@ -549,12 +559,17 @@ impl Builtin {
             Builtin::IntlNumberFormatCtor
             | Builtin::IntlNumberFormatFormat
             | Builtin::IntlNumberFormatResolvedOptions
+            | Builtin::IntlNumberFormatFormatToParts
+            | Builtin::IntlNumberFormatGetFormat
             | Builtin::IntlDateTimeFormatCtor
             | Builtin::IntlDateTimeFormatFormat
             | Builtin::IntlDateTimeFormatResolvedOptions
+            | Builtin::IntlDateTimeFormatFormatToParts
+            | Builtin::IntlDateTimeFormatGetFormat
             | Builtin::IntlCollatorCtor
             | Builtin::IntlCollatorCompare
             | Builtin::IntlCollatorResolvedOptions
+            | Builtin::IntlCollatorGetCompare
             | Builtin::IntlSupportedLocalesOf => "intl",
             _ => "math",
         }
@@ -743,9 +758,12 @@ impl Builtin {
             Builtin::IntlNumberFormatResolvedOptions
             | Builtin::IntlDateTimeFormatResolvedOptions
             | Builtin::IntlCollatorResolvedOptions => "resolvedOptions",
+            Builtin::IntlNumberFormatFormatToParts | Builtin::IntlDateTimeFormatFormatToParts => "formatToParts",
+            Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatGetFormat => "get format",
             Builtin::IntlDateTimeFormatCtor => "DateTimeFormat",
             Builtin::IntlCollatorCtor => "Collator",
             Builtin::IntlCollatorCompare => "compare",
+            Builtin::IntlCollatorGetCompare => "get compare",
             Builtin::IntlSupportedLocalesOf => "supportedLocalesOf",
             _ => "Promise",
             Builtin::JsonParse => "parse",

@@ -9,7 +9,7 @@ use num_bigint::BigInt;
 
 use crate::ast::BinOp;
 use crate::gc::{Builtin, DataFlags, FuncData, Heap, PropertyKey, Value};
-use crate::intl::{IntlConfig, IntlKind};
+use crate::intl::{FormatPart, Grouping, IntlConfig, IntlKind};
 use crate::parser;
 use crate::shared_memory::{self, ElementKind, SharedBytes, SharedView};
 
@@ -1385,6 +1385,10 @@ pub struct Vm<H: Host> {
     weakset_data: HashMap<u32, HashSet<u32>>,
     /// Intl インスタンス (obj heap idx) -> 解決済みオプション。
     intl_configs: HashMap<u32, IntlConfig>,
+    /// Intl コンストラクタの prototype (instanceof / 継承用)。
+    intl_nf_proto: Option<Value>,
+    intl_dtf_proto: Option<Value>,
+    intl_col_proto: Option<Value>,
     host: H,
 }
 
@@ -1478,6 +1482,9 @@ impl<H: Host> Vm<H> {
             weakmap_data: HashMap::new(),
             weakset_data: HashMap::new(),
             intl_configs: HashMap::new(),
+            intl_nf_proto: None,
+            intl_dtf_proto: None,
+            intl_col_proto: None,
             host,
         };
         vm.install_builtins();
@@ -2296,43 +2303,124 @@ impl<H: Host> Vm<H> {
     /// Intl サブセット (NumberFormat / DateTimeFormat / Collator) を導入する。
     /// いずれも Rust 側で完結し、Host ABI は使わない。
     fn install_intl_builtins(&mut self) {
+        let object_proto = self.builtin_protos.get("Object").cloned();
+        let method_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+
         let mut intl = BTreeMap::new();
 
-        // Intl.NumberFormat
+        // ---- Intl.NumberFormat ----
         let mut nf_proto = BTreeMap::new();
-        nf_proto.insert("format".to_string(), Value::Builtin(Builtin::IntlNumberFormatFormat));
         nf_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlNumberFormatResolvedOptions));
+        nf_proto.insert("formatToParts".to_string(), Value::Builtin(Builtin::IntlNumberFormatFormatToParts));
         let nf_proto = self.heap.alloc_obj(nf_proto);
+        if let Some(p) = object_proto.clone() { self.set_proto_field(&nf_proto, p); }
+        let _ = self.define_accessor_attrs(
+            &nf_proto,
+            &Value::StrHost("format".to_string()),
+            true,
+            Value::Builtin(Builtin::IntlNumberFormatGetFormat),
+            false,
+            true,
+        );
         let mut nf_ctor = BTreeMap::new();
         nf_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlNumberFormatCtor));
-        nf_ctor.insert("prototype".to_string(), nf_proto);
+        nf_ctor.insert("prototype".to_string(), nf_proto.clone());
+        nf_ctor.insert("name".to_string(), Value::StrHost("NumberFormat".to_string()));
         nf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
-        intl.insert("NumberFormat".to_string(), self.heap.alloc_obj(nf_ctor));
+        let nf_ctor = self.heap.alloc_obj(nf_ctor);
+        self.set_prototype_descriptor(&nf_ctor);
+        self.set_non_enum(&nf_ctor, &["supportedLocalesOf", "name"]);
+        self.intl_nf_proto = Some(nf_proto.clone());
+        intl.insert("NumberFormat".to_string(), nf_ctor.clone());
 
-        // Intl.DateTimeFormat
+        // ---- Intl.DateTimeFormat ----
         let mut dtf_proto = BTreeMap::new();
-        dtf_proto.insert("format".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatFormat));
         dtf_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatResolvedOptions));
+        dtf_proto.insert("formatToParts".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatFormatToParts));
         let dtf_proto = self.heap.alloc_obj(dtf_proto);
+        if let Some(p) = object_proto.clone() { self.set_proto_field(&dtf_proto, p); }
+        let _ = self.define_accessor_attrs(
+            &dtf_proto,
+            &Value::StrHost("format".to_string()),
+            true,
+            Value::Builtin(Builtin::IntlDateTimeFormatGetFormat),
+            false,
+            true,
+        );
         let mut dtf_ctor = BTreeMap::new();
         dtf_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatCtor));
-        dtf_ctor.insert("prototype".to_string(), dtf_proto);
+        dtf_ctor.insert("prototype".to_string(), dtf_proto.clone());
+        dtf_ctor.insert("name".to_string(), Value::StrHost("DateTimeFormat".to_string()));
         dtf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
-        intl.insert("DateTimeFormat".to_string(), self.heap.alloc_obj(dtf_ctor));
+        let dtf_ctor = self.heap.alloc_obj(dtf_ctor);
+        self.set_prototype_descriptor(&dtf_ctor);
+        self.set_non_enum(&dtf_ctor, &["supportedLocalesOf", "name"]);
+        self.intl_dtf_proto = Some(dtf_proto.clone());
+        intl.insert("DateTimeFormat".to_string(), dtf_ctor.clone());
 
-        // Intl.Collator
+        // ---- Intl.Collator ----
         let mut col_proto = BTreeMap::new();
-        col_proto.insert("compare".to_string(), Value::Builtin(Builtin::IntlCollatorCompare));
         col_proto.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlCollatorResolvedOptions));
         let col_proto = self.heap.alloc_obj(col_proto);
+        if let Some(p) = object_proto { self.set_proto_field(&col_proto, p); }
+        let _ = self.define_accessor_attrs(
+            &col_proto,
+            &Value::StrHost("compare".to_string()),
+            true,
+            Value::Builtin(Builtin::IntlCollatorGetCompare),
+            false,
+            true,
+        );
         let mut col_ctor = BTreeMap::new();
         col_ctor.insert("__call".to_string(), Value::Builtin(Builtin::IntlCollatorCtor));
-        col_ctor.insert("prototype".to_string(), col_proto);
+        col_ctor.insert("prototype".to_string(), col_proto.clone());
+        col_ctor.insert("name".to_string(), Value::StrHost("Collator".to_string()));
         col_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
-        intl.insert("Collator".to_string(), self.heap.alloc_obj(col_ctor));
+        let col_ctor = self.heap.alloc_obj(col_ctor);
+        self.set_prototype_descriptor(&col_ctor);
+        self.set_non_enum(&col_ctor, &["supportedLocalesOf", "name"]);
+        self.intl_col_proto = Some(col_proto.clone());
+        intl.insert("Collator".to_string(), col_ctor.clone());
+
+        // Prototype methods & constructor back-references (all non-enumerable).
+        for (proto, ctor, methods) in [
+            (nf_proto, nf_ctor, vec!["resolvedOptions", "formatToParts"]),
+            (dtf_proto, dtf_ctor, vec!["resolvedOptions", "formatToParts"]),
+            (col_proto, col_ctor, vec!["resolvedOptions"]),
+        ] {
+            if let Value::Obj(i) = &proto {
+                if let Some(c) = self.heap.cell_mut_obj(*i) {
+                    c.insert("constructor".to_string(), ctor.clone());
+                }
+            }
+            for key in methods {
+                self.set_prop_flags(&proto, &Value::StrHost(key.to_string()), method_flags);
+            }
+            self.set_prop_flags(&proto, &Value::StrHost("constructor".to_string()), method_flags);
+        }
+        // `Ctor.prototype` is {W:false, E:false, C:false} per spec (see set_prototype_descriptor).
 
         let intl_obj = self.heap.alloc_obj(intl);
+        // Intl's own constructor properties are non-enumerable, writable, configurable.
+        for key in ["NumberFormat", "DateTimeFormat", "Collator"] {
+            self.set_prop_flags(&intl_obj, &Value::StrHost(key.to_string()), method_flags);
+        }
         self.globals.borrow_mut().bindings.insert("Intl".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(intl_obj), mutable: true });
+    }
+
+    fn set_prototype_descriptor(&mut self, ctor: &Value) {
+        self.set_prop_flags(
+            ctor,
+            &Value::StrHost("prototype".to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: false },
+        );
+    }
+
+    fn set_non_enum(&mut self, obj: &Value, keys: &[&str]) {
+        let flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        for key in keys {
+            self.set_prop_flags(obj, &Value::StrHost((*key).to_string()), flags);
+        }
     }
 
     /// Intl コンストラクタ / 静的メソッドのディスパッチ。
@@ -2393,9 +2481,83 @@ impl<H: Host> Vm<H> {
         Some((n as u32).min(20))
     }
 
-    fn intl_component(&self, map: &BTreeMap<String, Value>, name: &str) -> Option<String> {
+    fn intl_throw_range(&mut self, msg: &str) {
+        let _ = self.throw_error("RangeError", msg);
+    }
+
+    /// GetOption with a fixed set of allowed values. Unknown values raise
+    /// RangeError (the pending exception is checked by `intl_make_instance`).
+    fn intl_strict_enum(
+        &mut self,
+        map: &BTreeMap<String, Value>,
+        name: &str,
+        allowed: &[&str],
+    ) -> Option<String> {
         let s = self.intl_opt_str(map, name)?;
-        if s == "numeric" || s == "2-digit" {
+        if allowed.contains(&s.as_str()) {
+            Some(s)
+        } else {
+            self.intl_throw_range("Invalid option value");
+            None
+        }
+    }
+
+    /// GetOption with a fallback list: unknown values are ignored.
+    fn intl_lenient_enum(
+        &self,
+        map: &BTreeMap<String, Value>,
+        name: &str,
+        allowed: &[&str],
+    ) -> Option<String> {
+        self.intl_opt_str(map, name).filter(|s| allowed.contains(&s.as_str()))
+    }
+
+    /// A well-formed Unicode locale type / numbering system (3-8 alphanumerics).
+    fn intl_well_formed(
+        &mut self,
+        map: &BTreeMap<String, Value>,
+        name: &str,
+    ) -> Option<String> {
+        let s = self.intl_opt_str(map, name)?;
+        if (3..=8).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric()) {
+            Some(s.to_ascii_lowercase())
+        } else {
+            self.intl_throw_range("Malformed locale identifier");
+            None
+        }
+    }
+
+    /// GetNumberOption: integer in `[lo, hi]`, RangeError otherwise.
+    fn intl_bounded_int(
+        &mut self,
+        map: &BTreeMap<String, Value>,
+        name: &str,
+        lo: u32,
+        hi: u32,
+    ) -> Option<u32> {
+        let v = map.get(name)?;
+        let n = match self.to_number(v) {
+            Ok(n) => n,
+            Err(_) => {
+                self.intl_throw_range("Invalid numeric option");
+                return None;
+            }
+        };
+        if !n.is_finite() || n.fract() != 0.0 || n < lo as f64 || n > hi as f64 {
+            self.intl_throw_range("Numeric option out of range");
+            return None;
+        }
+        Some(n as u32)
+    }
+
+    fn intl_component(
+        &self,
+        map: &BTreeMap<String, Value>,
+        name: &str,
+        extra: &[&str],
+    ) -> Option<String> {
+        let s = self.intl_opt_str(map, name)?;
+        if s == "numeric" || s == "2-digit" || extra.contains(&s.as_str()) {
             Some(s)
         } else {
             None
@@ -2415,31 +2577,91 @@ impl<H: Host> Vm<H> {
         };
         match kind {
             IntlKind::NumberFormat => {
-                if let Some(s) = self.intl_opt_str(&map, "style") {
-                    if matches!(s.as_str(), "decimal" | "percent" | "currency") {
-                        cfg.style = s;
-                    }
+                if let Some(s) = self.intl_lenient_enum(&map, "style", &["decimal", "percent", "currency"]) {
+                    cfg.style = s;
                 }
                 if let Some(c) = self.intl_opt_str(&map, "currency") {
-                    cfg.currency = Some(c);
+                    if c.len() != 3 || !c.chars().all(|ch| ch.is_ascii_alphabetic()) {
+                        self.intl_throw_range("Invalid currency code");
+                        return Ok(());
+                    }
+                    cfg.currency = Some(c.to_ascii_uppercase());
                 }
-                if let Some(n) = self.intl_opt_u32(&map, "minimumFractionDigits") {
+                if let Some(s) = self.intl_strict_enum(
+                    &map, "currencyDisplay", &["code", "symbol", "narrowSymbol", "name"],
+                ) { cfg.currency_display = s; }
+                if let Some(s) = self.intl_strict_enum(&map, "currencySign", &["standard", "accounting"]) {
+                    cfg.currency_sign = s;
+                }
+                if let Some(s) = self.intl_strict_enum(
+                    &map, "notation", &["standard", "scientific", "engineering", "compact"],
+                ) { cfg.notation = s; }
+                if let Some(s) = self.intl_strict_enum(&map, "compactDisplay", &["short", "long"]) {
+                    cfg.compact_display = s;
+                }
+                if let Some(s) = self.intl_strict_enum(
+                    &map, "signDisplay", &["auto", "always", "exceptZero", "negative", "never"],
+                ) { cfg.sign_display = s; }
+                if let Some(s) = self.intl_opt_str(&map, "useGrouping") {
+                    match s.as_str() {
+                        "always" => { cfg.grouping = Grouping::Always; cfg.use_grouping = true; }
+                        "auto" => { cfg.grouping = Grouping::Auto; cfg.use_grouping = true; }
+                        "min2" => { cfg.grouping = Grouping::Min2; cfg.use_grouping = true; }
+                        _ => {
+                            self.intl_throw_range("Invalid useGrouping value");
+                            return Ok(());
+                        }
+                    }
+                } else if let Some(b) = self.intl_opt_bool(&map, "useGrouping") {
+                    cfg.use_grouping = b;
+                    cfg.grouping = if b { Grouping::Always } else { Grouping::Off };
+                }
+                if let Some(s) = self.intl_well_formed(&map, "numberingSystem") {
+                    cfg.numbering_system = s;
+                }
+                let mut min_explicit = false;
+                let mut max_explicit = false;
+                if let Some(n) = self.intl_bounded_int(&map, "minimumFractionDigits", 0, 20) {
                     cfg.min_fraction = n;
+                    min_explicit = true;
                 }
-                if let Some(n) = self.intl_opt_u32(&map, "maximumFractionDigits") {
+                if let Some(n) = self.intl_bounded_int(&map, "maximumFractionDigits", 0, 20) {
                     cfg.max_fraction = n;
                     cfg.max_fraction_explicit = true;
+                    max_explicit = true;
                 }
-                if let Some(b) = self.intl_opt_bool(&map, "useGrouping") {
-                    cfg.use_grouping = b;
+                if let Some(n) = self.intl_bounded_int(&map, "minimumIntegerDigits", 1, 21) {
+                    cfg.min_integer = n;
+                }
+                if min_explicit && max_explicit && cfg.min_fraction > cfg.max_fraction {
+                    self.intl_throw_range("minimumFractionDigits is larger than maximumFractionDigits");
+                    return Ok(());
+                }
+                if cfg.style == "currency" && cfg.currency.is_none() {
+                    let _ = self.throw_error("TypeError", "Currency code is required when style is currency");
+                    return Ok(());
                 }
             }
             IntlKind::DateTimeFormat => {
-                for name in ["year", "month", "day", "hour", "minute", "second"] {
-                    if let Some(v) = self.intl_component(&map, name) {
+                let date_style = self.intl_lenient_enum(&map, "dateStyle", &["full", "long", "medium", "short"]);
+                let time_style = self.intl_lenient_enum(&map, "timeStyle", &["full", "long", "medium", "short"]);
+                let component_names = [
+                    "year", "month", "day", "hour", "minute", "second", "weekday",
+                    "era", "quarter", "fractionalSecondDigits", "hourCycle", "timeZoneName",
+                ];
+                if (date_style.is_some() || time_style.is_some())
+                    && component_names.iter().any(|n| map.contains_key(*n))
+                {
+                    let _ = self.throw_error("TypeError", "dateStyle/timeStyle cannot be combined with date-time components");
+                    return Ok(());
+                }
+                cfg.date_style = date_style;
+                cfg.time_style = time_style;
+
+                for name in ["year", "day", "hour", "minute", "second"] {
+                    if let Some(v) = self.intl_component(&map, name, &[]) {
                         match name {
                             "year" => cfg.year = Some(v),
-                            "month" => cfg.month = Some(v),
                             "day" => cfg.day = Some(v),
                             "hour" => cfg.hour = Some(v),
                             "minute" => cfg.minute = Some(v),
@@ -2448,23 +2670,76 @@ impl<H: Host> Vm<H> {
                         }
                     }
                 }
-                if let Some(b) = self.intl_opt_bool(&map, "hour12") {
+                if let Some(v) = self.intl_component(&map, "month", &["narrow", "short", "long"]) {
+                    cfg.month = Some(v);
+                }
+                if let Some(v) = self.intl_lenient_enum(&map, "weekday", &["narrow", "short", "long"]) {
+                    cfg.weekday = Some(v);
+                }
+                if let Some(v) = self.intl_lenient_enum(&map, "era", &["narrow", "short", "long"]) {
+                    cfg.era = Some(v);
+                }
+                if let Some(v) = self.intl_lenient_enum(&map, "quarter", &["numeric", "2-digit"]) {
+                    cfg.quarter = Some(v);
+                }
+                if let Some(n) = self.intl_bounded_int(&map, "fractionalSecondDigits", 1, 3) {
+                    cfg.fractional_second_digits = Some(n);
+                }
+                let hour12_explicit = self.intl_opt_bool(&map, "hour12");
+                if let Some(b) = hour12_explicit {
                     cfg.hour12 = b;
+                }
+                if let Some(hc) = self.intl_lenient_enum(&map, "hourCycle", &["h11", "h12", "h23", "h24"]) {
+                    cfg.hour_cycle = Some(hc.clone());
+                    if hour12_explicit.is_none() {
+                        cfg.hour12 = matches!(hc.as_str(), "h11" | "h12");
+                    }
+                }
+                if let Some(v) = self.intl_lenient_enum(
+                    &map, "timeZoneName",
+                    &["short", "long", "shortOffset", "longOffset", "shortGeneric", "longGeneric"],
+                ) {
+                    cfg.time_zone_name = Some(if v.starts_with("long") { "long" } else { "short" }.to_string());
+                }
+                if let Some(zone) = self.intl_opt_str(&map, "timeZone") {
+                    if !crate::intl::is_valid_time_zone(&zone) {
+                        self.intl_throw_range("Invalid time zone");
+                        return Ok(());
+                    }
+                    cfg.time_zone = if matches!(zone.as_str(), "UTC" | "GMT" | "Etc/UTC" | "Etc/GMT" | "Z") {
+                        "UTC".to_string()
+                    } else {
+                        zone
+                    };
+                }
+                if let Some(cal) = self.intl_well_formed(&map, "calendar") {
+                    cfg.calendar = if cal == "gregorian" { "gregory".to_string() } else { cal };
+                }
+                if let Some(ns) = self.intl_well_formed(&map, "numberingSystem") {
+                    cfg.numbering_system = ns;
                 }
             }
             IntlKind::Collator => {
-                if let Some(s) = self.intl_opt_str(&map, "sensitivity") {
-                    if matches!(s.as_str(), "base" | "accent" | "case" | "variant") {
-                        cfg.sensitivity = s;
-                    }
+                if let Some(s) = self.intl_lenient_enum(&map, "sensitivity", &["base", "accent", "case", "variant"]) {
+                    cfg.sensitivity = s;
                 }
-                if let Some(s) = self.intl_opt_str(&map, "caseFirst") {
-                    if matches!(s.as_str(), "upper" | "lower" | "default") {
-                        cfg.case_first = s;
-                    }
+                if let Some(s) = self.intl_lenient_enum(&map, "caseFirst", &["upper", "lower", "default"]) {
+                    cfg.case_first = s;
                 }
                 if let Some(b) = self.intl_opt_bool(&map, "numeric") {
                     cfg.numeric = b;
+                }
+                if let Some(b) = self.intl_opt_bool(&map, "ignorePunctuation") {
+                    cfg.ignore_punctuation = b;
+                }
+                if let Some(s) = self.intl_lenient_enum(&map, "usage", &["sort", "search"]) {
+                    cfg.usage = s;
+                }
+                if let Some(s) = self.intl_lenient_enum(&map, "localeMatcher", &["lookup", "best fit"]) {
+                    cfg.locale_matcher = s;
+                }
+                if let Some(s) = self.intl_well_formed(&map, "collation") {
+                    cfg.collation = s;
                 }
             }
         }
@@ -2477,27 +2752,36 @@ impl<H: Host> Vm<H> {
         let mut cfg = IntlConfig::new(kind);
         cfg.locale = locale;
         self.intl_apply_options(kind, &opts, &mut cfg)?;
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
+        }
         if kind == IntlKind::NumberFormat {
             cfg.finalize_number_format();
         }
-        let mut fields = BTreeMap::new();
-        match kind {
-            IntlKind::NumberFormat => {
-                fields.insert("format".to_string(), Value::Builtin(Builtin::IntlNumberFormatFormat));
-                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlNumberFormatResolvedOptions));
-            }
-            IntlKind::DateTimeFormat => {
-                fields.insert("format".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatFormat));
-                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlDateTimeFormatResolvedOptions));
-            }
-            IntlKind::Collator => {
-                fields.insert("compare".to_string(), Value::Builtin(Builtin::IntlCollatorCompare));
-                fields.insert("resolvedOptions".to_string(), Value::Builtin(Builtin::IntlCollatorResolvedOptions));
-            }
+        // Methods live on the prototype (as accessors for format/compare), so
+        // instances stay empty and inherit behaviour through the proto chain.
+        let proto = match kind {
+            IntlKind::NumberFormat => self.intl_nf_proto.clone(),
+            IntlKind::DateTimeFormat => self.intl_dtf_proto.clone(),
+            IntlKind::Collator => self.intl_col_proto.clone(),
+        };
+        let obj = self.heap.alloc_obj(BTreeMap::new());
+        if let Some(p) = proto {
+            self.set_proto_field(&obj, p);
         }
-        let obj = self.heap.alloc_obj(fields);
         self.intl_configs.insert(heap_idx(&obj), cfg);
         Ok(obj)
+    }
+
+    /// Convert Rust `FormatPart`s into a JS array of `{type, value}` objects.
+    fn intl_parts_value(&mut self, parts: Vec<FormatPart>) -> Value {
+        let items: Vec<Value> = parts.into_iter().map(|p| {
+            let mut m = BTreeMap::new();
+            m.insert("type".to_string(), Value::StrHost(p.kind.to_string()));
+            m.insert("value".to_string(), Value::StrHost(p.value));
+            self.heap.alloc_obj(m)
+        }).collect();
+        self.heap.alloc_arr(items)
     }
 
     fn intl_resolved_options(&mut self, cfg: &IntlConfig) -> Value {
@@ -2508,34 +2792,66 @@ impl<H: Host> Vm<H> {
                 m.insert("style".to_string(), Value::StrHost(cfg.style.clone()));
                 if cfg.style == "currency" {
                     m.insert("currency".to_string(), Value::StrHost(cfg.currency.clone().unwrap_or_else(|| "USD".to_string())));
+                    m.insert("currencyDisplay".to_string(), Value::StrHost(cfg.currency_display.clone()));
+                    m.insert("currencySign".to_string(), Value::StrHost(cfg.currency_sign.clone()));
                 }
+                m.insert("minimumIntegerDigits".to_string(), Value::Number(cfg.min_integer as f64));
                 m.insert("minimumFractionDigits".to_string(), Value::Number(cfg.min_fraction as f64));
                 m.insert("maximumFractionDigits".to_string(), Value::Number(cfg.max_fraction as f64));
                 m.insert("useGrouping".to_string(), Value::Bool(cfg.use_grouping));
-                m.insert("numberingSystem".to_string(), Value::StrHost("latn".to_string()));
+                m.insert("notation".to_string(), Value::StrHost(cfg.notation.clone()));
+                m.insert("signDisplay".to_string(), Value::StrHost(cfg.sign_display.clone()));
+                m.insert("numberingSystem".to_string(), Value::StrHost(cfg.numbering_system.clone()));
             }
             IntlKind::DateTimeFormat => {
-                let (y, mo, d, h, mi, sec) = if !cfg.has_date_components() && !cfg.has_time_components() {
-                    (Some("numeric"), Some("numeric"), Some("numeric"), None, None, None)
-                } else {
-                    (cfg.year.as_deref(), cfg.month.as_deref(), cfg.day.as_deref(),
-                     cfg.hour.as_deref(), cfg.minute.as_deref(), cfg.second.as_deref())
-                };
-                for (name, val) in [
-                    ("year", y), ("month", mo), ("day", d),
-                    ("hour", h), ("minute", mi), ("second", sec),
-                ] {
-                    if let Some(v) = val {
-                        m.insert(name.to_string(), Value::StrHost(v.to_string()));
+                if cfg.has_styles() {
+                    if let Some(s) = &cfg.date_style {
+                        m.insert("dateStyle".to_string(), Value::StrHost(s.clone()));
                     }
+                    if let Some(s) = &cfg.time_style {
+                        m.insert("timeStyle".to_string(), Value::StrHost(s.clone()));
+                    }
+                } else {
+                    let (y, mo, d, h, mi, sec) = if !cfg.has_date_components() && !cfg.has_time_components() {
+                        (Some("numeric"), Some("numeric"), Some("numeric"), None, None, None)
+                    } else {
+                        (cfg.year.as_deref(), cfg.month.as_deref(), cfg.day.as_deref(),
+                         cfg.hour.as_deref(), cfg.minute.as_deref(), cfg.second.as_deref())
+                    };
+                    for (name, val) in [
+                        ("year", y), ("month", mo), ("day", d),
+                        ("hour", h), ("minute", mi), ("second", sec),
+                        ("weekday", cfg.weekday.as_deref()),
+                        ("era", cfg.era.as_deref()),
+                        ("quarter", cfg.quarter.as_deref()),
+                    ] {
+                        if let Some(v) = val {
+                            m.insert(name.to_string(), Value::StrHost(v.to_string()));
+                        }
+                    }
+                    if let Some(n) = cfg.fractional_second_digits {
+                        m.insert("fractionalSecondDigits".to_string(), Value::Number(n as f64));
+                    }
+                    if let Some(b) = cfg.hour_cycle.as_deref() {
+                        m.insert("hourCycle".to_string(), Value::StrHost(b.to_string()));
+                    }
+                    if let Some(v) = cfg.time_zone_name.as_deref() {
+                        m.insert("timeZoneName".to_string(), Value::StrHost(v.to_string()));
+                    }
+                    m.insert("hour12".to_string(), Value::Bool(cfg.hour12));
                 }
-                m.insert("hour12".to_string(), Value::Bool(cfg.hour12));
+                m.insert("calendar".to_string(), Value::StrHost(cfg.calendar.clone()));
+                m.insert("numberingSystem".to_string(), Value::StrHost(cfg.numbering_system.clone()));
+                m.insert("timeZone".to_string(), Value::StrHost(cfg.time_zone.clone()));
             }
             IntlKind::Collator => {
                 m.insert("sensitivity".to_string(), Value::StrHost(cfg.sensitivity.clone()));
                 m.insert("numeric".to_string(), Value::Bool(cfg.numeric));
                 m.insert("caseFirst".to_string(), Value::StrHost(cfg.case_first.clone()));
-                m.insert("ignorePunctuation".to_string(), Value::Bool(false));
+                m.insert("ignorePunctuation".to_string(), Value::Bool(cfg.ignore_punctuation));
+                m.insert("usage".to_string(), Value::StrHost(cfg.usage.clone()));
+                m.insert("collation".to_string(), Value::StrHost(cfg.collation.clone()));
+                m.insert("localeMatcher".to_string(), Value::StrHost(cfg.locale_matcher.clone()));
             }
         }
         self.heap.alloc_obj(m)
@@ -2545,20 +2861,22 @@ impl<H: Host> Vm<H> {
         let v = args.first().cloned().unwrap_or(Value::Undefined);
         let items = if matches!(v, Value::Arr(_)) {
             self.heap.as_array(&v).unwrap_or_default()
+        } else if matches!(v, Value::Undefined | Value::Null) {
+            Vec::new()
         } else {
             vec![v]
         };
-        let mut out = Vec::new();
-        for item in items {
-            let s = self.to_js_string(&item)?;
-            if let Ok(canon) = crate::intl::canonicalize_locale(&s) {
-                out.push(Value::StrHost(canon));
-            }
-        }
+        let tags: Vec<String> = items.iter().map(|item| {
+            self.to_js_string(item).unwrap_or_default()
+        }).collect();
+        let out = crate::intl::canonicalize_locale_list(&tags)
+            .into_iter()
+            .map(Value::StrHost)
+            .collect();
         Ok(self.heap.alloc_arr(out))
     }
 
-    /// Intl インスタンスメソッドのディスパッチ (`call_method` から呼ぶ)。
+    /// Intl インスタンスメソッド / format・compare getter のディスパッチ。
     fn intl_method(
         &mut self,
         b: Builtin,
@@ -2569,18 +2887,52 @@ impl<H: Host> Vm<H> {
             b,
             Builtin::IntlNumberFormatFormat
                 | Builtin::IntlNumberFormatResolvedOptions
+                | Builtin::IntlNumberFormatFormatToParts
+                | Builtin::IntlNumberFormatGetFormat
                 | Builtin::IntlDateTimeFormatFormat
                 | Builtin::IntlDateTimeFormatResolvedOptions
+                | Builtin::IntlDateTimeFormatFormatToParts
+                | Builtin::IntlDateTimeFormatGetFormat
                 | Builtin::IntlCollatorCompare
                 | Builtin::IntlCollatorResolvedOptions
+                | Builtin::IntlCollatorGetCompare
         ) {
             return Ok(None);
         }
-        let cfg = match self.intl_configs.get(&heap_idx(recv)).cloned() {
+        let idx = heap_idx(recv);
+        // Getter accessed on the prototype itself: return the underlying
+        // function so `typeof Intl.NumberFormat.prototype.format === "function"`.
+        let is_proto_getter = match b {
+            Builtin::IntlNumberFormatGetFormat => self.intl_nf_proto.as_ref().map(|p| heap_idx(p) == idx).unwrap_or(false),
+            Builtin::IntlDateTimeFormatGetFormat => self.intl_dtf_proto.as_ref().map(|p| heap_idx(p) == idx).unwrap_or(false),
+            Builtin::IntlCollatorGetCompare => self.intl_col_proto.as_ref().map(|p| heap_idx(p) == idx).unwrap_or(false),
+            _ => false,
+        };
+        if is_proto_getter {
+            let proto_fn = match b {
+                Builtin::IntlNumberFormatGetFormat => Builtin::IntlNumberFormatFormat,
+                Builtin::IntlDateTimeFormatGetFormat => Builtin::IntlDateTimeFormatFormat,
+                _ => Builtin::IntlCollatorCompare,
+            };
+            return Ok(Some(Value::Builtin(proto_fn)));
+        }
+        let cfg = match self.intl_configs.get(&idx).cloned() {
             Some(c) => c,
-            None => return Ok(Some(Value::Undefined)),
+            None => {
+                let _ = self.throw_error("TypeError", "Intl method called on incompatible receiver");
+                return Ok(Some(Value::Undefined));
+            }
         };
         let v = match b {
+            Builtin::IntlNumberFormatGetFormat => {
+                Value::Method(Builtin::IntlNumberFormatFormat, Box::new(recv.clone()))
+            }
+            Builtin::IntlDateTimeFormatGetFormat => {
+                Value::Method(Builtin::IntlDateTimeFormatFormat, Box::new(recv.clone()))
+            }
+            Builtin::IntlCollatorGetCompare => {
+                Value::Method(Builtin::IntlCollatorCompare, Box::new(recv.clone()))
+            }
             Builtin::IntlNumberFormatFormat => {
                 let n = self.to_number(args.first().unwrap_or(&Value::Undefined))?;
                 Value::StrHost(crate::intl::format_number(&cfg, n))
@@ -2598,6 +2950,26 @@ impl<H: Host> Vm<H> {
                         .unwrap_or(0.0),
                 };
                 Value::StrHost(crate::intl::format_date(&cfg, ms))
+            }
+            Builtin::IntlNumberFormatFormatToParts => {
+                let n = self.to_number(args.first().unwrap_or(&Value::Undefined))?;
+                let parts = crate::intl::format_number_parts(&cfg, n);
+                self.intl_parts_value(parts)
+            }
+            Builtin::IntlDateTimeFormatFormatToParts => {
+                let ms = match args.first() {
+                    Some(Value::Number(n)) => *n,
+                    Some(v @ Value::Str(_)) | Some(v @ Value::StrHost(_)) => {
+                        crate::intl::parse_iso_date(&self.to_js_string(v)?).unwrap_or(f64::NAN)
+                    }
+                    Some(v) => self.to_number(v)?,
+                    None => std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis() as f64)
+                        .unwrap_or(0.0),
+                };
+                let parts = crate::intl::format_date_parts(&cfg, ms);
+                self.intl_parts_value(parts)
             }
             Builtin::IntlCollatorCompare => {
                 let a = self.to_js_string(args.first().unwrap_or(&Value::Undefined))?;
