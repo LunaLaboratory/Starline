@@ -2920,3 +2920,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 40.6% と ES2022 ~3990 / ES2023+ 709 の数値を根拠付き gate として使うことは不可。round2 は policy/corpus が異なり、source report 自身が like-for-like ではないと明記。
 - 修正方針: frozen ES2022 manifest、pass/total、skip cap、negative phase/error class、assert.throws expectedName、fixture/detach/realm の runner 帰属、Intl の ECMA-402 分離、Atomics の authoritative deviation 文書化。
+
+## 2026/11/30/(utc+9)/04/32/28 [amane](agents/list/amane.md) Effort-estimate audit 受領
+
+- 6実装+2監査の10-15営業日は達成条件ではなく lane 実装までの楽観値。re-baseline、10 branch 統合、object-model 基盤、6 lane、直列 verification、13 canonical failures、Test262 再実行/監査を含めると critical path は約19-36日、修正後推奨は30-50営業日。
+- 95% KPI と 0 failed を descope した場合は15-22営業日。8体以上は verification 直列のため効果が小さい。
