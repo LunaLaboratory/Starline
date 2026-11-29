@@ -1461,3 +1461,11 @@
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) vm.rs/gc.rs 構造を調査 (vm 27709行、gc 1870行、step_all 2203行、call_method 2220行) -> OK
 - [2026/11/30/(utc+9)/04/40/42] [amane](agents/list/amane.md) dev/bang-runtime/docs/vm-gc-modularization.md を作成し、ES2022 plan に30体+分割の見積もりを追記 -> OK
 - [2026/11/30/(utc+9)/04/45/16] [amane](agents/list/amane.md) crash30 計画と cargo flock slot を作成 -> OK
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) pwd + git status/log (worktree crash30-10-strict-eval): OK — branch crash30/10-strict-eval, clean, HEAD f986fe23
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git branch -a: OK — strict-eval-with @ 7c7c98f2, crash30/* 分泌確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) read crash30-plan.md / es2022-parallel-plan.md: OK — merge-preview 手順と cargo slot 仕様を確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) grep merge-preview/strict-eval-with/shizuru: OK — strict-eval-with tip 7c7c98f2、identity 修正済みを確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git merge-base HEAD strict-eval-with: OK — 2cdf30ab (old base)
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) cat crash30_cargo_slot.sh (WSL): OK — flock + 低メモリ環境変数を確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git diff --stat 2cdf30ab strict-eval-with: OK — tests/strict_eval_with.rs を含む 12 files
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) identity setup (crash30-10.md / agentslist.md / memory): OK
