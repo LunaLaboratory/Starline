@@ -11458,3 +11458,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - テスト: `tests/proxy_remaining_conformance.rs` 新規 7 件。`proxy_conformance` 7 件と合わせ 14/14 green (低メモリ設定・固有 target dir)。
 - デバッグ: `cargo test -j 1 --no-fail-fast` の失敗 13 件はクリーンな起点 a3720572 でも同一で新規回帰なし。共有 CARGO_TARGET_DIR が古い rlib を返す落とし穴を発見・回避 (worktree ごとに固有 dir)。
 - 詳細: `dev/bang-runtime/docs/proxy-remaining-conformance.md`。以降このブランチで引き継ぎ可能。
+
+## 2026/11/30/(utc+9)/03/41/30 [kagetsu](agents/list/kagetsu.md) 軽微なコマンドミスの報告
+
+- CHANGELOG に commit hash を追記する `python -c` を PowerShell で実行した際、バッククォートが解釈され SyntaxError になった。ファイル変更は一切なし。原因を記録し、agents/temp のスクリプトファイル経由で再実行して復旧した。

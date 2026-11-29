@@ -613,3 +613,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `src/vm.rs`: getOwnPropertyDescriptor trap で ToPropertyDescriptor の get/set callable 検証を追加。`instanceof` を Proxy の [[GetPrototypeOf]] / [[Get]] 経由にし revocation で catch 可能な TypeError。
 - `tests/proxy_remaining_conformance.rs` 新規追加 (7 tests)。`proxy_conformance` と合わせ 14/14 pass。既存失敗 13 件は起点 a3720572 と同一 (新規回帰なし)。
 - `dev/bang-runtime/docs/proxy-remaining-conformance.md` 引継ぎメモ追加。起点 integration-round2 @ a3720572、branch proxy-remaining-conformance。push なし。
+- commit `041afd1f`: 9 files changed, 324 insertions(+), 40 deletions(-). branch proxy-remaining-conformance (no push).
