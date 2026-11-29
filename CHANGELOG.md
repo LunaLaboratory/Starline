@@ -608,3 +608,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03:07:00: [amane](agents/list/amane.md)(v1) integration-round2 統合セッションを再開。Object.create/per-instance prototype 統合と full handler への適応を完了し、対象17件 green。
 
 - 2026/11/30/(utc+9)/03/54/00: [yukina](agents/list/yukina.md)(v1) ES2022 TypedArray/DataView 残り準拠 (branch `typedarray-remaining-conformance` from `integration-round2` @ `a3720572`): prototype accessor descriptors, integer-index exotic semantics, detached/resizable buffers, species for slice/subarray/map/filter/ArrayBuffer.slice, DataView offsets. Added `tests/typedarray_remaining.rs` (9 tests, all green). Details: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`.
+- 2026/11/30/(utc+9)/03/56/00: commit `3a8b0bed` (11 files, +805/-41) recorded for the above TypedArray/DataView conformance work.
