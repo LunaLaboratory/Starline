@@ -841,3 +841,14 @@
 | 2026/11/29/(utc+9)/18/44/00 | suzume | check-encoding 全変更ファイル | ok except pre-existing: CHANGELOG.md BOM+C1, agents-log.md U+FFFD (both present in HEAD; my appended lines clean UTF-8) |
 | 2026/11/29/(utc+9)/18/46/00 | suzume | Remove-Item own worktree target/ only (regenerable build artifacts, 0.154GB) to free D: for git objects | ok (他エージェントのファイルは未操作) |
 | 2026/11/29/(utc+9)/18/47/00 | suzume | git add (自領域9ファイル) + git commit | ok d2ddb9c (post-commit hook fork warning, commit succeeded) |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | git worktree add symbol-conformance from fix/function-hoisting (0ff2a43c) | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | probe Symbol behavior via run_file (agents/temp/sym_probe.js) | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | edit vm.rs: WELL_KNOWN_SYMBOLS constant + consolidated install_symbol_builtins | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | edit vm.rs: alloc_symbol stores description, symbol_for/keyFor helpers, SymbolCtor ToString check | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | edit vm.rs: no string-key fallthrough for symbol assignment; has_property symbol keys | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | edit vm.rs: Object.assign / ObjSpread copy enumerable symbols; getOwnPropertySymbols via ownKeys | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | add tests/symbol.rs (9 tests) + tests/local/symbol_*.js (3 files) | ok |
+| 2026/11/29/(utc+9)/19/09/52 | hoshizora | cargo test: all green (added 9); local JS suite: 5 pre-existing failures, no new ones | ok |
+| 2026/11/29/(utc+9)/19/14/02 | hoshizora | git rebase fix/function-hoisting (2d38ac65), resolve append-only log conflicts by keeping both sides | ok |
+| 2026/11/29/(utc+9)/19/14/02 | hoshizora | cargo test after rebase: 350+9+3+11+13+1+5+9+33+18+30+6+9+10+5+7 passed, 0 failed | ok |
+| 2026/11/29/(utc+9)/19/14/02 | hoshizora | local JS suite after rebase: 5 pre-existing failures, 0 new failures | ok |

@@ -113,3 +113,7 @@
 - 処置: Supervisor が**自分の管轄の2ファイルのみ**内容を確認したうえで削除 (stray 22796chars の古い下書き・5bytes のプレースホルダ)。**他 Supervisor の stray (projects/software/oss2 系・agents/oss/DISPATCH.md・placeholder) は他者の作業のため未处置**
 - 再発防止: ブリーフに「出力パスは write 前に Test-Path で確認・パスの日本語綴りを一字ずつ確認」を追記
 <!-- MISSLOG-B05-PATHTYPO -->
+## 2026/11/29/(utc+9)/19/14/43 [hoshizora](agents/list/hoshizora.md) - vm.rs 0バイト化 (disk full)
+- 事象: D: ドライブ空き枯渇 (2.6MB) の状態で edit を行い、`dev/bang-runtime/crates/starail-engine/src/vm.rs` が 0 バイトに切り詰められた。
+- 影響: 未commitの編集が一時的に失われた (他ファイル・他ワークツリーへの影響なし)。
+- 対応: 自分が生成したばかりの regenerable な target/ (約757MB) を削除して空きを確保し、`git checkout -- vm.rs` で HEAD から復旧後、編集を小分割でやり直した。以降 cargo の成果物は C: の一時領域に寄せて D: を消費しないようにした。

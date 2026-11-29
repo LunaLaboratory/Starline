@@ -369,3 +369,9 @@ not-09: add Notion formula engine research report
 - `define_accessor_attrs`: アクセサも挿入順に記録し列挙順を改善。
 - 新規 test 5 件 (prototype walk / shadowing / keys-values-entries 一致 / getter 起動 / array indices)。cargo test 335 lib + integration 全 green。
 - 補足: D: ドライブ空き 0 のため CARGO_TARGET_DIR を C: に変更 (削除は行っていない)。
+
+## 2026/11/29/(utc+9)/19/09/52 [hoshizora](agents/list/hoshizora.md) - Symbol conformance (symbol-conformance)
+- Symbol registry/description: `Symbol.for` keeps description; Symbol arguments to `Symbol.for`/`Symbol()` throw TypeError; `Symbol.keyFor` handles non-symbol/unregistered values.
+- Well-known symbols: added `dispose`/`asyncDispose` as real symbols; consolidated duplicate Symbol setup into `install_symbol_builtins`; fixed `Symbol.prototype` and its @@toStringTag.
+- Property keys / enumeration: symbol assignments no longer leak string keys; `in`, `Object.assign`, object spread and `Object.getOwnPropertySymbols` handle symbol keys.
+- Added `tests/symbol.rs` (9 tests) and 3 `tests/local/symbol_*.js` conformance tests.

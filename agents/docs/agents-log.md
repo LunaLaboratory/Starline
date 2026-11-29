@@ -11022,3 +11022,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: `cargo test` lib 345 passed / 0 failed、全 integration target green。
   文字化け検査 6 ファイル OK。D: ドライブ枯渇のため `CARGO_TARGET_DIR` は C: 一時領域を使用。
 - 次: 必要なら Test262 の Atomics スイートで差分確認、または親セッションによる `fix/function-hoisting` への統合。
+
+## 2026/11/29/(utc+9)/19/09/52 [hoshizora](agents/list/hoshizora.md) - Symbol conformance (symbol-conformance)
+- worktree `E:/starail/worktrees/symbol-conformance` / branch `symbol-conformance` (起点 fix/function-hoisting @ 0ff2a43c)。
+- Symbol registry: `Symbol.for` の description を保持、ToString(Symbol) は TypeError、`Symbol.keyFor` は非 Symbol / 未登録で undefined。
+- well-known: `dispose` / `asyncDispose` を実 Symbol 化、重複初期化を削除し `install_symbol_builtins()` に集約、`Symbol.prototype` (constructor / toString / valueOf / description / @@toStringTag) を整備。
+- property key: Symbol 代入が文字列キー "Symbol(...)" を作る不具合を修正。`in` / Object.keys / getOwnPropertyNames / for-in / JSON.stringify から Symbol を正しく除外/検索。
+- enumeration: Object.assign / オブジェクトスプレッド / Object.getOwnPropertySymbols が 列挙可能な own symbol を扱うように修正。
+- tests/symbol.rs 9 test + tests/local/symbol_*.js 3 files を追加。cargo test 全 green。
+
+## 2026/11/29/(utc+9)/19/14/43 [hoshizora](agents/list/hoshizora.md) - vm.rs 0バイト化 (disk full)
+- 事象: D: ドライブ空き枯渇 (2.6MB) の状態で edit を行い、`dev/bang-runtime/crates/starail-engine/src/vm.rs` が 0 バイトに切り詰められた。
+- 影響: 未commitの編集が一時的に失われた (他ファイル・他ワークツリーへの影響なし)。
+- 対応: 自分が生成したばかりの regenerable な target/ (約757MB) を削除して空きを確保し、`git checkout -- vm.rs` で HEAD から復旧後、編集を小分割でやり直した。以降 cargo の成果物は C: の一時領域に寄せて D: を消費しないようにした。
