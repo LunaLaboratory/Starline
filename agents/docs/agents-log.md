@@ -42325,3 +42325,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-20 Test262 manifest を merge commit c3808f30 として作成。artifact hash/JSON と run_file module/negative usage を確認済み。
 - cargo test --lib test262_manifest と cargo build --example t262_manifest --example run_file を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/13/07/11 [amane](agents/list/amane.md) manifest20 統合検証完了
+
+- integration-round2 merge commit c3808f30 に対し、test262_manifest unit 17/17、t262_manifest/run_file examples build が成功。
+- artifact hash/JSON と module/negative usage を確認。残りの crash30 統合候補を洗い出して full regression へ進む。
