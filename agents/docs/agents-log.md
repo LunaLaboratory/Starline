@@ -42239,3 +42239,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-03 TypedArray/DataView を merge commit 236de7da として作成。prototype-method 一覧と misslog を併合済み。
 - typedarray_es2022_residual、typedarray_conformance、typedarray_remaining、typed_arrays、typed_array_methods、date、gc_stress を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/13/00/08 [amane](agents/list/amane.md) TypedArray03 統合検証完了
+
+- integration-round2 merge commit 236de7da に対し、typedarray_conformance 12/12、typedarray_es2022_residual 7/7、typedarray_remaining 11/11、typed_array_methods 5/5、typed_arrays 17/17、gc_stress 17/17、date 10/10、合計70/70が成功。
+- prototype-method 一覧と Date/GC dispatch の併合で新規回転なし。次は crash31-18 TypedArray subclass/SAB view tracking を統合する。
