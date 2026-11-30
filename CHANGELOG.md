@@ -1054,3 +1054,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - Test262 String (final): 706 pass / 434 fail / 83 skip vs baseline 521 / 619 / 83 => +185 pass, -185 fail. Engine changes: receiver ToString coercion, UTF-16 code units, ToIntegerOrInfinity/ToUint32 argument coercion, ES2022 length descriptors, StrAt/StrConcat prototype-method dispatch. ES2024 isWellFormed/toWellFormed untouched.
 - Full Rust suite: only the 13 pre-existing baseline failures remain (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1).
 - 2026/11/30/(utc+9)/12/27/14: [amane](agents/list/amane.md)(v1) crash31-06 String conformance を serial merge。numeric helper と UTF-16/coercion helper を併合し、Builtin/Method surface を保持。統合 String suites は後続。
+- 2026/11/30/(utc+9)/12/27/53: [amane](agents/list/amane.md)(v1) crash31-06 を統合 (214217f8)。String/Number/Function/Object 5 suites を検証予定。

@@ -30539,3 +30539,8 @@ c-list :lang=ja = 81件 /
 - crash31/06-string-t262 を merge。crash30-16 base/identity と String UTF-16/coercion/descriptor tests/docs を統合。追記4 file conflict は両側本文保持。
 - vm.rs の5 conflict を解決し、Number/BigInt numeric helper と String UTF-16 helper を併合。Builtin/Method property/descriptor/ownKeys は統合済み実装を保持。
 - StrAt/StrConcat prototype dispatch、String arity、BigInt/Function/Object/Array/Iterator 変更との併存を確認して commit。統合 String suites は後続検証。
+
+## 2026/11/30/(utc+9)/12/27/53 [amane](agents/list/amane.md) String06 統合検証キュー
+
+- crash31-06 String conformance を merge commit 214217f8 として作成。numeric helper と UTF-16/coercion helper を併合済み。
+- string_t262_semantics、string_utf16_residual、number_math_conformance、function_prototype、object_prototype_fallback を共有 cargo slot・integration target で実行予定。
