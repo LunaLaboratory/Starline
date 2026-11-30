@@ -1521,3 +1521,5 @@
 - 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: slot verify (after is_proto_method fix) => BUILD_RC=0, focused 6/7 (lastIndexOf UTF-16 index expectation), T262 pass=706 fail=434
 - 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: fix lastIndexOf expectation 2 -> 3 (UTF-16 code units)
 - 2026/11/30/(utc+9)/10/22/37 [crash31-06](agents/list/crash31-06.md) CMD: fix expected vector to observed lastIndexOf output; rerun focused cargo tests via slot
+- 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) CMD: slot tests_only (final) => focused 7/7 green (RC=0); full suite RC=101 with exactly 13 baseline failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1)
+- 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) CMD: git status check => verify final state

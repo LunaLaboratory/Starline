@@ -2971,3 +2971,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - Baseline Test262 String (base-commit binary): pass=521 / fail=619 / skip=83. Classified in `dev/bang-runtime/docs/string-t262.md`: ES2022 receiver coercion, UTF-16 code-unit counting, argument coercion and descriptors in scope; ES2024 isWellFormed/toWellFormed, Intl locale, harness/realm and Iterator lanes out of scope.
 - Applied fixes in `vm.rs` / `gc.rs`: all String.prototype methods now coerce `this` via RequireObjectCoercible + ToString, use UTF-16 code units, coerce numeric args via ToIntegerOrInfinity (split limit via ToUint32), preserve lone surrogates in trim, and use ES2022 `length` values. Added `tests/string_t262_semantics.rs` (7 tests). Verification (cargo + Test262 after-run) still queued on crash30 slot.
+
+## 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) completion
+
+- [crash31-06](agents/list/crash31-06.md)(v1): String Test262 ES2022 task complete. Baseline 521/619/83 (pass/fail/skip) -> final 706/434/83 = +185 pass / -185 fail. New regressions `tests/string_t262_semantics.rs` 7/7 green; full Rust suite has only the 13 known baseline failures, no new regressions. Docs: `dev/bang-runtime/docs/string-t262.md`. No push; other worktrees untouched.
