@@ -46322,3 +46322,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc)/19/59/04 [amane](agents/list/amane.md) es2022-performance 統合
 
 - `es2022-performance` を `integration-round2` へ merge。`vm.rs` conflict を両側統合（match_array_fields + array_get）。append-only log conflict を `git merge-file --union` で両側保持。
+
+## 2026/11/30/(utc)/20/07/18 [amane](agents/list/amane.md) Wave 1 統合後 full regression
+
+- `es2022-coverage` / `skip-harness` / `fail-classify` / `performance` を統合後、`cargo test -j 1` を実行。0 failed (exit 0)。
+- fresh same-policy Test262 rerun は次ステップ。
