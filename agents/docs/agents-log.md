@@ -3967,3 +3967,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - run_file の --test262-negative は staged observation を追加するだけで通常実行経路を変更しない。t262_manifest example は corpus commit/policy を埋め込み canonical JSON を生成。
 - test262-common.sh の strict phase/error-class validation は T262_STRICT_NEGATIVE=1 の opt-in。既定の negative pass 判定と既存 baseline は不変。
 - manifest artifact の hash/JSON は確認済み。fresh Test262 では既定 policy を維持し、strict negative は別途監査する。
+
+## 2026/11/30/(utc+9)/10/34/23 [amane](agents/list/amane.md) crash31-01 Object/Reflect Test262 完了
+
+- crash31/01-object-t262 の最終 commit は61334738。Object.prototype 継承、Reflect.set receiver、setPrototypeOf SameValue、Reflect 引数 TypeError/ToPropertyKey、Object.assign ToObject を実装。
+- focused 8 suites は99/99。新規 object_t262_semantics 9件、既存 object/descriptor 系90件。ES2022 に反する object_create_prototypes 期待値1件を修正。
+- Test262 Object は1567/1760/84 から1989/1338/84 へ +422 pass/-422 fail。Reflect は41/49/63 から68/22/63 へ +27/-27。new fail 0。
+- 残存: Proxy trap exception が false に化ける約11件、harness __t262_ctorName の thrown string 誤判定。crash31-10 と Reflect.set が overlap するため、01 を先に統合し10の delta を再確認する。統合候補。
+
+## 2026/11/30/(utc+9)/10/34/47 [amane](agents/list/amane.md) crash31-01 / crash31-10 Reflect.set overlap review
+
+- crash31-01 は reflect_set_value(target,key,value,receiver) を追加し、Reflect.set の receiver semantics と Object.prototype inheritance を実装。
+- crash31-10 は別実装 reflect_set(...,depth) と reflect_create_data_property を持ち、Proxy trap exception / receiver descriptor fall-through を修正。
+- 両者は同一領域を置き換えるため、01 を先に統合し、10 は conflict で01の semantic core を保ちながら10の Proxy/exception/fall-through fix を再適用する。単純な ours/theirs 解決は禁止。
