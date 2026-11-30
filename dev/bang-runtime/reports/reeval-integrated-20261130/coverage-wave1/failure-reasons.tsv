@@ -1,5 +1,5 @@
 reason	count
-exit:1	9626
+exit:1	9518
 exit:134	1
 negative:expected-error	5
-timeout	33
+timeout	32

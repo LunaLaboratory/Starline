@@ -113,11 +113,11 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/BigInt/property-name.js	fail	exit:1	1	bang error: プロパティキーが不正: BigInt(5)
 09-staging	test/staging/sm/Boolean/15.6.4.2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Boolean/no-boolean-toJSON.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: assert.sameValue failed: boolean !== object ()
-09-staging	test/staging/sm/DataView/detach-after-construction.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/DataView/detach-after-construction.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
 09-staging	test/staging/sm/DataView/get-set-index-range.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
 09-staging	test/staging/sm/DataView/getter-name.js	fail	exit:1	1	bang error: assert.sameValue failed: get field !== get buffer ()
-09-staging	test/staging/sm/Date/UTC-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: Error: didn't throw !== 42 (index 0: expected 42, got Error: didn't throw)
-09-staging	test/staging/sm/Date/constructor-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: Error: didn't throw !== 42 (index undefined: expected 42, got Error: didn't throw)
+09-staging	test/staging/sm/Date/UTC-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: -883699200000 !== 42 (index 0: expected 42, got -883699200000)
+09-staging	test/staging/sm/Date/constructor-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time) !== 42 (index undefined: expected 42, got Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time))
 09-staging	test/staging/sm/Date/constructor-one-Date-argument.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
 09-staging	test/staging/sm/Date/constructor-one-argument.js	pass	ok	0	
 09-staging	test/staging/sm/Date/defaultvalue.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
@@ -134,13 +134,13 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Date/makeday-year-month-is-infinity.js	pass	ok	0	
 09-staging	test/staging/sm/Date/non-iso.js	fail	exit:1	1	bang error: assert.sameValue failed: NaN !== 857782861001 ()
 09-staging	test/staging/sm/Date/prototype-is-not-a-date.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
-09-staging	test/staging/sm/Date/setTime-argument-shortcircuiting.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 3 ()
+09-staging	test/staging/sm/Date/setTime-argument-shortcircuiting.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/Date/time-components-negative-zero.js	pass	ok	0	
 09-staging	test/staging/sm/Date/timeclip.js	pass	ok	0	
 09-staging	test/staging/sm/Date/to-temporal-instant.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/Date/toISOString-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Date/toISOString.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/Date/toJSON-01.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
+09-staging	test/staging/sm/Date/toJSON-01.js	fail	exit:1	1	bang error: assert.sameValue failed: TypeError: Date.prototype.toJSON called on incompatible receiver !== 17 (bad exception: TypeError: Date.prototype.toJSON called on incompatible receiver)
 09-staging	test/staging/sm/Date/toPrimitive.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 09-staging	test/staging/sm/Date/toString-generic.js	pass	ok	0	
 09-staging	test/staging/sm/Date/two-digit-years.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: year is not defined
@@ -363,7 +363,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/RegExp/15.10.5-01.js	pass	ok	0	
 09-staging	test/staging/sm/RegExp/15.10.7.5-01.js	pass	ok	0	
 09-staging	test/staging/sm/RegExp/7.8.5-01.js	pass	ok	0	
-09-staging	test/staging/sm/RegExp/RegExpExec-exec-type-check.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
+09-staging	test/staging/sm/RegExp/RegExpExec-exec-type-check.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype.test called on incompatible receiver
 09-staging	test/staging/sm/RegExp/RegExpExec-exec.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/RegExp/RegExpExec-return.js	fail	exit:1	1	bang error: assert.sameValue failed: null !== [object Object] ()
 09-staging	test/staging/sm/RegExp/character-class-escape-s.js	pass	ok	0	
@@ -381,7 +381,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/RegExp/escape.js	fail	exit:1	1	bang error: assert.sameValue failed: // !== /\\n/ ()
 09-staging	test/staging/sm/RegExp/exec-lastIndex-ToInteger.js	pass	ok	0	
 09-staging	test/staging/sm/RegExp/exec-lastIndex-negative.js	pass	ok	0	
-09-staging	test/staging/sm/RegExp/exec.js	fail	exit:1	1	bang error: RegExp expected
+09-staging	test/staging/sm/RegExp/exec.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 17 ()
 09-staging	test/staging/sm/RegExp/flag-accessors.js	pass	ok	0	
 09-staging	test/staging/sm/RegExp/flags-param-handling.js	fail	exit:1	1	bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
 09-staging	test/staging/sm/RegExp/flags.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype.flags getter requires an object
@@ -465,7 +465,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/String/IsRegExp.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/String/at.js	pass	ok	0	
 09-staging	test/staging/sm/String/codePointAt.js	pass	ok	0	
-09-staging	test/staging/sm/String/defaultvalue.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(241)
+09-staging	test/staging/sm/String/defaultvalue.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(243)
 09-staging	test/staging/sm/String/fromCodePoint.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/String/internalUsage.js	pass	ok	0	
 09-staging	test/staging/sm/String/iterator_edge_cases.js	skip	harness:unsupported-include:deepEqual.js		
@@ -501,7 +501,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/String/string-code-point-upper-lower-mapping.js	pass	ok	0	
 09-staging	test/staging/sm/String/string-pad-start-end.js	fail	exit:1	1	bang error: assert.sameValue failed: 42bloop !== [object Object] ()
 09-staging	test/staging/sm/String/string-space-trim.js	pass	ok	0	
-09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	timeout	124	
+09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	exit:1	1	bang error: assert.sameValue failed: ꟝ !== ɷ ()
 09-staging	test/staging/sm/String/thisv-error.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/String/two-length-nonlatin-indexOf.js	pass	ok	0	
 09-staging	test/staging/sm/String/unicode-braced.js	pass	ok	0	
@@ -548,11 +548,11 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/constructor-typedarray-species-other-global.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/constructor-undefined-args.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/constructor_bad-args.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/TypedArray/detached-array-buffer-checks.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/detached-array-buffer-checks.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/element-setting-converts-using-ToNumber.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/entries.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/every-and-some.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/fill-detached.js	fail	exit:1	1	bang error: stack underflow
+09-staging	test/staging/sm/TypedArray/fill-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/fill.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/filter-species.js	skip	harness:unsupported-include:deepEqual.js		
 09-staging	test/staging/sm/TypedArray/find-and-findIndex.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
@@ -564,10 +564,10 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/from_iterable.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/from_mapping.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/from_realms.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/from_string.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [0, 0, 0, 0, 0, 0, 0, 0] and expected [1, 2] should have the same contents
+09-staging	test/staging/sm/TypedArray/from_string.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [116, 101, 115, 116, 32, 115, 116, 114, 105, 0, 0] and expected [116, 101, 115, 116, 32, 115, 116, 114, 105, 110, 103] should have the same contents
 09-staging	test/staging/sm/TypedArray/from_surfaces.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/from_this.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/from_typedarray_fastpath_detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/from_typedarray_fastpath_detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/getter-name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
 09-staging	test/staging/sm/TypedArray/has-property-op.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/includes.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
@@ -586,8 +586,8 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/reduce-and-reduceRight.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/reverse.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/seal-and-freeze.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/TypedArray/set-detached-bigint.js	fail	exit:1	1	bang error: stack underflow
-09-staging	test/staging/sm/TypedArray/set-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/set-detached-bigint.js	pass	ok	0	
+09-staging	test/staging/sm/TypedArray/set-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/set-negative-offset.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/set-same-buffer-different-source-target-types.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/set-tointeger.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
@@ -597,7 +597,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/set.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/slice-bitwise-same.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/slice-conversion.js	pass	ok	0	
-09-staging	test/staging/sm/TypedArray/slice-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/slice-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: ArrayBuffer is detached on function entry Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/slice-memcpy.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/slice-species.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/slice.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
@@ -605,7 +605,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/sort_byteoffset.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/sort_comparators.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sort_compare_nan.js	pass	ok	0	
-09-staging	test/staging/sm/TypedArray/sort_errors.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+09-staging	test/staging/sm/TypedArray/sort_errors.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/sort_globals.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sort_large_countingsort.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/sort_modifications.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
@@ -616,17 +616,17 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/sorting_buffer_access.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/subarray-species.js	skip	harness:unsupported-include:deepEqual.js		
 09-staging	test/staging/sm/TypedArray/subarray.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/test-integrity-level-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/test-integrity-level-detached.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/TypedArray/test-integrity-level.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/toLocaleString-detached.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/toLocaleString-nointl.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/toLocaleString.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/toReversed-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
-09-staging	test/staging/sm/TypedArray/toSorted-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/toReversed-detached.js	pass	ok	0	
+09-staging	test/staging/sm/TypedArray/toSorted-detached.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/toStringTag-cross-compartment.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/uint8clamped-constructor.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/values.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/with-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/TypedArray/with-detached.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/with.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: function Expected a Err but got a TypeError
 09-staging	test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 100 ()
 09-staging	test/staging/sm/WeakMap/symbols.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 0 ()
@@ -704,12 +704,12 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/class/strictExecution.js	fail	exit:1	1	bang error: preventExtensions の対象不足
 09-staging	test/staging/sm/class/stringConstructor.js	pass	ok	0	
 09-staging	test/staging/sm/class/subclassedArrayUnboxed.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-09-staging	test/staging/sm/class/superCallBadDynamicSuperClass.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object prototype may only be an Object or null
+09-staging	test/staging/sm/class/superCallBadDynamicSuperClass.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/superCallBadNewTargetPrototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/superCallBaseInvoked.js	pass	ok	0	
 09-staging	test/staging/sm/class/superCallIllegal.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/superCallInvalidBase.js	pass	ok	0	
-09-staging	test/staging/sm/class/superCallOrder.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object prototype may only be an Object or null
+09-staging	test/staging/sm/class/superCallOrder.js	pass	ok	0	
 09-staging	test/staging/sm/class/superCallProperBase.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 2 ()
 09-staging	test/staging/sm/class/superCallSpreadCall.js	pass	ok	0	
 09-staging	test/staging/sm/class/superCallThisInit.js	pass	ok	0	
@@ -813,10 +813,10 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/ArrayBuffer-slice-arguments-detaching.js	fail	exit:1	1	bang error: stack underflow
 09-staging	test/staging/sm/extensions/DataView-construct-arguments-detaching.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: byteOffset weirdness should have thrown Expected a TypeError but got a 
 09-staging	test/staging/sm/extensions/DataView-set-arguments-detaching.js	fail	exit:1	1	bang error: stack underflow
-09-staging	test/staging/sm/extensions/RegExp-error-message-skip-selfhosted-frames.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: test method called on incompatible Object Expected a TypeError to be thrown but no exception was thrown at all
+09-staging	test/staging/sm/extensions/RegExp-error-message-skip-selfhosted-frames.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: [Symbol.match] method called on incompatible Object Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/extensions/String-match-flags.js	pass	ok	0	
-09-staging	test/staging/sm/extensions/TypedArray-set-object-funky-length-detaches.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
-09-staging	test/staging/sm/extensions/TypedArray-subarray-arguments-detaching.js	fail	exit:1	1	bang error: stack underflow
+09-staging	test/staging/sm/extensions/TypedArray-set-object-funky-length-detaches.js	pass	ok	0	
+09-staging	test/staging/sm/extensions/TypedArray-subarray-arguments-detaching.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: start weirdness should have thrown Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/extensions/__proto__.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== object ()
 09-staging	test/staging/sm/extensions/arguments-property-access-in-function.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading '0')
 09-staging	test/staging/sm/extensions/array-inherited-__proto__.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !==  ()
@@ -834,7 +834,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/destructuring-__proto__-shorthand-assignment.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/destructuring-__proto__-target-assignment.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/destructuring-for-inof-__proto__.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-09-staging	test/staging/sm/extensions/element-setting-ToNumber-detaches.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/extensions/element-setting-ToNumber-detaches.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/error-tostring-function.js	fail	exit:1	1	bang error: assert.sameValue failed: Error !==  ()
 09-staging	test/staging/sm/extensions/es5ish-defineGetter-defineSetter.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/extensions/eval-native-callback-is-indirect.js	pass	ok	0	
@@ -857,8 +857,8 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/recursion.js	fail	timeout	124	
 09-staging	test/staging/sm/extensions/regress-455380.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/regress-469625-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/extensions/regress-480579.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
-09-staging	test/staging/sm/extensions/regress-481516.js	fail	exit:1	1	bang error: 数値変換できません: Str(137)
+09-staging	test/staging/sm/extensions/regress-480579.js	fail	exit:1	1	bang error: 数値変換できません: Str(232)
+09-staging	test/staging/sm/extensions/regress-481516.js	fail	exit:1	1	bang error: 数値変換できません: Str(140)
 09-staging	test/staging/sm/extensions/regress-591450.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/regress-650753.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/extensions/regress-bug629723.js	pass	ok	0	
@@ -869,7 +869,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/set-property-non-extensible.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/shareddataview.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/string-literal-getter-setter-decompilation.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (should be using new-style syntax with string literal in place of property identifier)
-09-staging	test/staging/sm/extensions/typedarray-copyWithin-arguments-detaching.js	fail	exit:1	1	bang error: stack underflow
+09-staging	test/staging/sm/extensions/typedarray-copyWithin-arguments-detaching.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: begin weirdness should have thrown Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/extensions/typedarray-set-detach.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/extensions/typedarray-subarray-of-subarray.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/weakmap.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
@@ -925,7 +925,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/global/parseInt-01.js	fail	exit:1	1	bang error: assert.sameValue failed: NaN !== 17 ()
 09-staging	test/staging/sm/global/parseInt-default-to-decimal.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js	pass	ok	0	
-09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js	fail	exit:1	1	bang error: 数値変換できません: Str(255)
+09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js	fail	exit:1	1	bang error: 数値変換できません: Str(130)
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-generators.js	fail	exit:1	1	bang error: assert.sameValue failed: function !== undefined ()
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js	fail	exit:1	1	bang error: assert.sameValue failed: g0g2g2g4g1g1g3g3 !== g0g2g2g4g1g1g3g3e ()
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b-label.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
@@ -936,7 +936,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-annex-b.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js	fail	exit:1	1	bang error: assert.sameValue failed: 3 !== 4 ()
 09-staging	test/staging/sm/lexical-environment/block-scoped-functions-hoisted-tdz.js	pass	ok	0	
-09-staging	test/staging/sm/lexical-environment/block-scoped-functions-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: f0f1f1f1h0h1h1h1 !== f0f1f1f0h0h1h1h0 ()
+09-staging	test/staging/sm/lexical-environment/block-scoped-functions-strict.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/bug-1216623.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 0 ()
 09-staging	test/staging/sm/lexical-environment/catch-body.js	fail	exit:1	1	bang error: assert.sameValue failed: inside !== outside ()
 09-staging	test/staging/sm/lexical-environment/const-declaration-in-for-loop.js	pass	ok	0	
@@ -944,19 +944,19 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/lexical-environment/for-loop-with-bindings-added-at-runtime.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/for-loop.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'v' has already been declared
 09-staging	test/staging/sm/lexical-environment/implicit-this-in-with.js	pass	ok	0	
-09-staging	test/staging/sm/lexical-environment/unscopables-basics.js	fail	exit:1	1	bang error: assert.sameValue failed: with !== global ()
-09-staging	test/staging/sm/lexical-environment/unscopables-closures.js	fail	exit:1	1	bang error: assert.sameValue failed: 9010 !== 13 ()
-09-staging	test/staging/sm/lexical-environment/unscopables-const.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/lexical-environment/unscopables-delete.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 8 ()
-09-staging	test/staging/sm/lexical-environment/unscopables-getters.js	fail	exit:1	1	bang error: assert.sameValue failed: env1.x !== global x ()
-09-staging	test/staging/sm/lexical-environment/unscopables-global.js	fail	exit:1	1	bang error: assert.sameValue failed: global property x !== local x ()
+09-staging	test/staging/sm/lexical-environment/unscopables-basics.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/unscopables-closures.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/unscopables-const.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/unscopables-delete.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
+09-staging	test/staging/sm/lexical-environment/unscopables-getters.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Fit but got a Number
+09-staging	test/staging/sm/lexical-environment/unscopables-global.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/unscopables-ignored.js	pass	ok	0	
-09-staging	test/staging/sm/lexical-environment/unscopables-miss.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/lexical-environment/unscopables-mutation-frozen.js	fail	exit:1	1	bang error: assert.sameValue failed: object !== global ()
-09-staging	test/staging/sm/lexical-environment/unscopables-proto.js	fail	exit:1	1	bang error: assert.sameValue failed: object x !== global x ()
+09-staging	test/staging/sm/lexical-environment/unscopables-miss.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/unscopables-mutation-frozen.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/unscopables-proto.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/unscopables-proxy.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/lexical-environment/unscopables-tdz.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js	fail	exit:1	1	bang error: 数値変換できません: Str(231)
+09-staging	test/staging/sm/lexical-environment/unscopables-tdz.js	pass	ok	0	
+09-staging	test/staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js	fail	exit:1	1	bang error: 数値変換できません: Str(233)
 09-staging	test/staging/sm/lexical-environment/with-global-ignores-global-let-variables.js	pass	ok	0	
 09-staging	test/staging/sm/literals/numeric/idstart-after-numeric.js	pass	ok	0	
 09-staging	test/staging/sm/misc/bug1126318.js	pass	ok	0	
@@ -971,7 +971,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/misc/line-paragraph-separator-parse-as-lineterminator.js	pass	ok	0	
 09-staging	test/staging/sm/misc/new-with-non-constructor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
 09-staging	test/staging/sm/misc/redeclare-var-non-writable-property.js	pass	ok	0	
-09-staging	test/staging/sm/misc/regexp-functions-with-undefined.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading '0')
+09-staging	test/staging/sm/misc/regexp-functions-with-undefined.js	fail	exit:1	1	bang error: assert.sameValue failed: -1 !== 0 ()
 09-staging	test/staging/sm/misc/syntax-error-end-of-for-head-part.js	fail	exit:1	1	bang error: Expected `)` but found `}`
 09-staging	test/staging/sm/misc/unicode-escaped-keyword.js	pass	ok	0	
 09-staging	test/staging/sm/misc/unicode-identifier-1d17.js	pass	ok	0	
@@ -992,7 +992,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/object/15.2.3.4-04.js	pass	ok	0	
 09-staging	test/staging/sm/object/15.2.3.5-01.js	pass	ok	0	
 09-staging	test/staging/sm/object/15.2.3.6-define-over-method.js	pass	ok	0	
-09-staging	test/staging/sm/object/15.2.3.7-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+09-staging	test/staging/sm/object/15.2.3.7-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: should throw on Properties == '1' due to '1'[0] not being a property descriptor Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/object/15.2.3.9.js	pass	ok	0	
 09-staging	test/staging/sm/object/accessor-arguments-rest.js	pass	ok	0	
 09-staging	test/staging/sm/object/accessor-name.js	fail	exit:1	1	bang error: assert.sameValue failed:  !== get a ()
@@ -1047,7 +1047,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/object/vacuous-accessor-unqualified-name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: x is not defined
 09-staging	test/staging/sm/object/values-entries-indexed.js	pass	ok	0	
 09-staging	test/staging/sm/object/values-entries-lazy-props.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["0"] should have the same contents
-09-staging	test/staging/sm/object/values-entries-typedarray.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+09-staging	test/staging/sm/object/values-entries-typedarray.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["0"] and expected [] should have the same contents
 09-staging	test/staging/sm/object/values.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [2, 17] and expected [17, 2] should have the same contents
 09-staging	test/staging/sm/regress/regress-10278.js	pass	ok	0	
 09-staging	test/staging/sm/regress/regress-1383630.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all

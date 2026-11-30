@@ -326,19 +326,19 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-for-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-function-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-if-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-implements-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-implements-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'implements' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-import-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-in-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-instanceof-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-interface-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-let-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-interface-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'interface' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-let-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'let' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-new-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-package-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-private-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-protected-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-public-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-package-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'package' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-private-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'private' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-protected-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'protected' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-public-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-return-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-static-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-static-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'static' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-super-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-switch-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/arrow-function/dstr/syntax-error-ident-ref-this-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
@@ -393,7 +393,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/arrow-function/statement-body-requires-braces-must-return-explicitly.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/static-init-await-binding.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/arrow-function/static-init-await-reference.js	pass	negative:any-error	1	bang error: Unexpected token
-04-language-expressions	test/language/expressions/arrow-function/strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/arrow-function/strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-arguments.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-assignmentexpression.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-functionbody.js	pass	ok	0	
@@ -414,13 +414,13 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-concisebody-functionbody.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-lineterminator-concisebody-functionbody.js	pass	ok	0	
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-identifier-futurereservedword.js	pass	negative:any-error	1	bang error: Unexpected token
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-identifier-strict-futurereservedword.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-identifier-strict-futurereservedword.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'package' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-identifier.js	pass	negative:any-error	1	bang error: Unexpected token
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-yield.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-no-yield.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-bindingidentifier-rest.js	pass	negative:any-error	1	bang error: Unexpected token
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-binding-array-1.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-binding-array-2.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-binding-array-3.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
@@ -432,8 +432,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-binding-object-6.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates-rest.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-duplicates.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-yield.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/arrowparameters-cover-no-yield.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/asi-restriction-invalid-parenless-parameters-expression-body.js	pass	negative:any-error	1	bang error: Line terminator not permitted before arrow
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/asi-restriction-invalid-parenless-parameters.js	pass	negative:any-error	1	bang error: Line terminator not permitted before arrow
 04-language-expressions	test/language/expressions/arrow-function/syntax/early-errors/asi-restriction-invalid.js	pass	negative:any-error	1	bang error: Line terminator not permitted before arrow
@@ -443,16 +443,16 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/arrow-function/unscopables-with-in-nested-fn.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 1 (The value of globalThis.v is 1)
 04-language-expressions	test/language/expressions/arrow-function/unscopables-with.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== undefined (The value of `v` is expected to equal `undefined`)
 04-language-expressions	test/language/expressions/assignment/11.13.1-1-6-s.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/11.13.1-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/11.13.1-2-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/11.13.1-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/11.13.1-1-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/assignment/11.13.1-2-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/assignment/11.13.1-3-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/11.13.1-4-1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
-04-language-expressions	test/language/expressions/assignment/11.13.1-4-14-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/11.13.1-4-14-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/11.13.1-4-27-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/11.13.1-4-28gs.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/11.13.1-4-29gs.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/11.13.1-4-28gs.js	pass	ok	0	
+04-language-expressions	test/language/expressions/assignment/11.13.1-4-29gs.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/11.13.1-4-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/11.13.1-4-6-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/11.13.1-4-6-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/8.12.5-3-b_1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/8.12.5-3-b_2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/8.12.5-5-b_1.js	pass	ok	0	
@@ -538,10 +538,10 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Number
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-put-prop-ref.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-put-unresolvable-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-put-unresolvable-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-identifier.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-simple-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-yield-expr.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-yield-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-yield-valid.js	pass	ok	0	
@@ -638,7 +638,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Array
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-put-prop-ref.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-put-unresolvable-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-rest-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/dstr/array-rest-put-unresolvable-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-yield-expr.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-yield-ident-valid.js	pass	ok	0	
@@ -700,7 +700,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-resolution-middle.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-resolution-trlng.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-yield-expr.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-yield-ident-invalid.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-identifier-yield-ident-valid.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-assignment-missing.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-assignment-null.js	pass	ok	0	
@@ -716,16 +716,16 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-let.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-order.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-simple-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-yield-expr.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-init-yield-ident-valid.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-put-const.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-put-let.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-put-unresolvable-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/obj-id-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/dstr/obj-id-put-unresolvable-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-id-simple-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/obj-id-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/obj-id-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-elem-init-assignment-missing.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-elem-init-assignment-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-elem-init-assignment-truthy.js	pass	ok	0	
@@ -779,7 +779,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Number
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-put-prop-ref.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-put-unresolvable-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/assignment/dstr/obj-prop-put-unresolvable-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/obj-rest-before-comma-invalid.js	pass	negative:any-error	1	bang error: A rest parameter or binding pattern may not have a trailing comma.
 04-language-expressions	test/language/expressions/assignment/dstr/obj-rest-computed-property-no-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
 04-language-expressions	test/language/expressions/assignment/dstr/obj-rest-computed-property.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
@@ -829,19 +829,19 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-for-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-function-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-if-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-implements-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-implements-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'implements' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-import-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-in-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-instanceof-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-interface-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-let-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-interface-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'interface' in strict mode code
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-let-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'let' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-new-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-package-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-private-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-protected-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-public-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-package-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'package' in strict mode code
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-private-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'private' in strict mode code
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-protected-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'protected' in strict mode code
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-public-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-return-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-static-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-static-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'static' in strict mode code
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-super-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-switch-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
 04-language-expressions	test/language/expressions/assignment/dstr/syntax-error-ident-ref-this-escaped.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
@@ -859,8 +859,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/fn-name-gen.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 04-language-expressions	test/language/expressions/assignment/fn-name-lhs-cover.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 04-language-expressions	test/language/expressions/assignment/fn-name-lhs-member.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
-04-language-expressions	test/language/expressions/assignment/id-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignment/id-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignment/id-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/assignment/id-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/assignment/line-terminator.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/member-expr-ident-name-break-escaped.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/member-expr-ident-name-case-escaped.js	pass	ok	0	
@@ -982,8 +982,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-expression-comma-assignmentexpression-0.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-expression-comma-assignmentexpression-1.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-expression-comma-assignmentexpression-2.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/assignmenttargettype/direct-identifierreference-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignmenttargettype/direct-identifierreference-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignmenttargettype/direct-identifierreference-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/assignmenttargettype/direct-identifierreference-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-import.meta.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-importcall.js	skip	flag:module		
 04-language-expressions	test/language/expressions/assignmenttargettype/direct-lefthandsideexpression-assignment-assignmentexpression-0.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
@@ -1136,8 +1136,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-expression-comma-assignmentexpression-0.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-expression-comma-assignmentexpression-1.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-expression-comma-assignmentexpression-2.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-identifierreference-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-identifierreference-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-identifierreference-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-identifierreference-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-import.meta.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-importcall.js	skip	flag:module		
 04-language-expressions	test/language/expressions/assignmenttargettype/parenthesized-lefthandsideexpression-assignment-assignmentexpression-0.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
@@ -1270,13 +1270,13 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/async-arrow-function/dflt-params-rest.js	pass	negative:any-error	1	bang error: A rest parameter cannot have an initializer.
 04-language-expressions	test/language/expressions/async-arrow-function/dflt-params-trailing-comma.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-NSPL-with-USD.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-await-in-formals-default.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-await-in-formals.js	pass	negative:any-error	1	bang error: Cannot use `await` as an identifier in an async context
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-body-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-body-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-duplicate-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-formals-body-duplicate.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-formals-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-arrow-function/early-errors-arrow-formals-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
@@ -1314,11 +1314,11 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/async-function/await-as-label-identifier-escaped.js	pass	negative:any-error	1	bang error: Keywords cannot contain escape characters
 04-language-expressions	test/language/expressions/async-function/await-as-label-identifier.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-NSPL-with-USD.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-function/early-errors-expression-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-function/early-errors-expression-binding-identifier-eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-function/early-errors-expression-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/async-function/early-errors-expression-binding-identifier-eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-body-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-body-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-function/early-errors-expression-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-function/early-errors-expression-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-formals-body-duplicate.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-formals-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-function/early-errors-expression-formals-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
@@ -1790,13 +1790,13 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/async-generator/dstr/obj-ptrn-rest-skip-non-enumerable.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/dstr/obj-ptrn-rest-val-obj.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-NSPL-with-USD.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-generator/early-errors-expression-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-generator/early-errors-expression-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-await-as-function-binding-identifier.js	pass	negative:any-error	1	bang error: Cannot use `await` as an identifier in an async context
-04-language-expressions	test/language/expressions/async-generator/early-errors-expression-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-generator/early-errors-expression-binding-identifier-eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-generator/early-errors-expression-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/async-generator/early-errors-expression-binding-identifier-eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-body-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-body-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-generator/early-errors-expression-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-generator/early-errors-expression-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-formals-body-duplicate-const.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-formals-body-duplicate-let.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/async-generator/early-errors-expression-formals-contains-await-expr.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
@@ -1870,8 +1870,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/async-generator/named-yield-as-label-identifier.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-non-strict.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-spread-non-strict.js	skip	flag:async		
-04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+04-language-expressions	test/language/expressions/async-generator/named-yield-identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/async-generator/named-yield-promise-reject-next-catch.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/named-yield-promise-reject-next-for-await-of-async-iterator.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/named-yield-promise-reject-next-for-await-of-sync-iterator.js	skip	flag:async		
@@ -1952,8 +1952,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/async-generator/yield-as-label-identifier.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 04-language-expressions	test/language/expressions/async-generator/yield-identifier-non-strict.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/yield-identifier-spread-non-strict.js	skip	flag:async		
-04-language-expressions	test/language/expressions/async-generator/yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/async-generator/yield-identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/async-generator/yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+04-language-expressions	test/language/expressions/async-generator/yield-identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/async-generator/yield-promise-reject-next-catch.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/yield-promise-reject-next-for-await-of-async-iterator.js	skip	flag:async		
 04-language-expressions	test/language/expressions/async-generator/yield-promise-reject-next-for-await-of-sync-iterator.js	skip	flag:async		
@@ -2189,7 +2189,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/call/eval-spread-empty.js	pass	ok	0	
 04-language-expressions	test/language/expressions/call/eval-spread.js	fail	exit:1	1	bang error: assert.sameValue failed: local !== 1 ()
 04-language-expressions	test/language/expressions/call/eval-strictness-inherit-non-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/call/eval-strictness-inherit-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/call/eval-strictness-inherit-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/call/scope-lex-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/call/scope-lex-open.js	pass	ok	0	
 04-language-expressions	test/language/expressions/call/scope-var-close.js	fail	exit:1	1	bang error: assert.sameValue failed: outside !== inside ()
@@ -6387,22 +6387,22 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-20-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-21-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-22-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-23-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-24-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-25-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-26-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-27-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-23-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-24-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-25-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-26-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-27-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-28-s.js	fail	exit:1	1	bang error: この演算子は未対応: Shl
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-29-s.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-30-s.js	fail	exit:1	1	bang error: この演算子は未対応: UShr
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-31-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-32-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-33-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-34-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-35-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-36-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-37-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-38-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-34-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-35-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-36-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-37-s.js	pass	ok	0	
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-38-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-39-s.js	fail	exit:1	1	bang error: この演算子は未対応: Shl
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-4-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-40-s.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
@@ -6422,7 +6422,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-53-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-54-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-55-s.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
-04-language-expressions	test/language/expressions/compound-assignment/11.13.2-6-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/11.13.2-6-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-6-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-8-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/11.13.2-9-s.js	pass	ok	0	
@@ -6508,46 +6508,46 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.11_T2.8.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.11_T2.9.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T1.4.js	fail	exit:1	1	bang error: 数値変換できません: Null
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.3.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.8.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.1_T2.9.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T1.4.js	fail	exit:1	1	bang error: 数値変換できません: Null
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.3.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.8.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.2_T2.9.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T1.4.js	fail	exit:1	1	bang error: 数値変換できません: Null
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.3.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.8.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.3_T2.9.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T1.1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T1.3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #4: x = null; x += null; x === 0. Actual: nullnull
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T1.4.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #5: x = true; x += new Number(1); x === 2. Actual: true[object Object]
@@ -6555,21 +6555,21 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.3.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.5.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: x = true; x += null; x === 1. Actual: truenull
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(231)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(233)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.8.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.4_T2.9.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T1.4.js	fail	exit:1	1	bang error: 数値変換できません: Null
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.2.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.3.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
-04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.5.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.6.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
+04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.7.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.8.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.5_T2.9.js	fail	exit:1	1	bang error: 数値変換できません: Null
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A4.6_T1.1.js	fail	exit:1	1	bang error: この演算子は未対応: Shl
@@ -6701,12 +6701,12 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A7.9_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a String
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A7.9_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a String
 04-language-expressions	test/language/expressions/compound-assignment/S11.13.2_A7.9_T3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a DummyError but got a String
-04-language-expressions	test/language/expressions/compound-assignment/add-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/add-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/add-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/add-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/add-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/compound-assignment/add-whitespace.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/and-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/and-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/and-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/and-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/and-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/btws-and-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/compound-assignment/btws-or-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
@@ -6733,8 +6733,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/compound-assignment-operator-calls-putvalue-lref--v--8.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/compound-assignment-operator-calls-putvalue-lref--v--9.js	fail	exit:1	1	bang error: assert failed: 
 04-language-expressions	test/language/expressions/compound-assignment/compound-assignment-operator-calls-putvalue-lref--v-.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
-04-language-expressions	test/language/expressions/compound-assignment/div-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/div-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/div-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/div-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/div-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/compound-assignment/div-whitespace.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-accessor-property-add.js	pass	ok	0	
@@ -6761,18 +6761,18 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-rshift.js	fail	exit:1	1	bang error: この演算子は未対応: UShr
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-srshift.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-sub.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-add.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-add.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-bitand.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-bitor.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-bitxor.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-div.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-exp.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-div.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-exp.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-lshift.js	fail	exit:1	1	bang error: この演算子は未対応: Shl
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-mod.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-mult.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-mod.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-mult.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-rshift.js	fail	exit:1	1	bang error: この演算子は未対応: UShr
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-srshift.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
-04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-sub.js	fail	exit:1	1	bang error: 数値変換できません: Func(230)
+04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-method-sub.js	fail	exit:1	1	bang error: 数値変換できません: Func(232)
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-readonly-accessor-property-add.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-readonly-accessor-property-bitand.js	fail	exit:1	1	bang error: この演算子は未対応: BitAnd
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-private-reference-readonly-accessor-property-bitor.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
@@ -6798,34 +6798,34 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-srshift.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
 04-language-expressions	test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-sub.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/left-shift-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/compound-assignment/lshift-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/lshift-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/lshift-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/lshift-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/lshift-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: Shl
-04-language-expressions	test/language/expressions/compound-assignment/mod-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/mod-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/mod-div-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/compound-assignment/mod-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/mod-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/mod-whitespace.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/mult-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/mult-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/mult-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/mult-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/mult-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/compound-assignment/mult-whitespace.js	pass	ok	0	
-04-language-expressions	test/language/expressions/compound-assignment/or-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/or-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/or-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/or-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/or-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: BitOr
 04-language-expressions	test/language/expressions/compound-assignment/right-shift-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/compound-assignment/srshift-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/srshift-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/srshift-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/srshift-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/srshift-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: Shr
-04-language-expressions	test/language/expressions/compound-assignment/sub-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/sub-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/sub-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/sub-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/sub-whitespace.js	pass	ok	0	
 04-language-expressions	test/language/expressions/compound-assignment/subtract-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/compound-assignment/u-right-shift-non-simple.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
-04-language-expressions	test/language/expressions/compound-assignment/urshift-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/urshift-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/urshift-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/urshift-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/urshift-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: UShr
-04-language-expressions	test/language/expressions/compound-assignment/xor-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/compound-assignment/xor-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/compound-assignment/xor-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+04-language-expressions	test/language/expressions/compound-assignment/xor-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/compound-assignment/xor-whitespace.js	fail	exit:1	1	bang error: この演算子は未対応: BitXor
 04-language-expressions	test/language/expressions/concatenation/S9.8_A1_T2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/concatenation/S9.8_A2_T2.js	pass	ok	0	
@@ -6859,8 +6859,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/delete/11.4.1-3-1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-3-2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-3-3.js	pass	ok	0	
-04-language-expressions	test/language/expressions/delete/11.4.1-4-a-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/delete/11.4.1-4-a-2-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/delete/11.4.1-4-a-1-s.js	fail	exit:1	1	bang error: TypeError: Cannot delete property
+04-language-expressions	test/language/expressions/delete/11.4.1-4-a-2-s.js	fail	exit:1	1	bang error: TypeError: Cannot delete property
 04-language-expressions	test/language/expressions/delete/11.4.1-4-a-3-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4-a-4-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-1.js	pass	ok	0	
@@ -6873,7 +6873,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-16.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-17.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (foo(1,2))
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/delete/11.4.1-4.a-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/delete/11.4.1-4.a-3-s.js	fail	exit:1	1	bang error: TypeError: Cannot delete property
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-3.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-4.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-5.js	pass	ok	0	
@@ -6881,14 +6881,14 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-7.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-8-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-8.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (d)
-04-language-expressions	test/language/expressions/delete/11.4.1-4.a-9-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/delete/11.4.1-4.a-9-s.js	fail	exit:1	1	bang error: TypeError: Cannot delete property
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-9.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-5-1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-5-2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-5-3.js	pass	ok	0	
-04-language-expressions	test/language/expressions/delete/11.4.1-5-a-27-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/delete/11.4.1-5-a-27-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-5-a-28-s.js	pass	ok	0	
-04-language-expressions	test/language/expressions/delete/11.4.4-4.a-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/delete/11.4.4-4.a-3-s.js	fail	exit:1	1	bang error: TypeError: Cannot delete property
 04-language-expressions	test/language/expressions/delete/S11.4.1_A2.1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/S11.4.1_A2.2_T1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/S11.4.1_A2.2_T2.js	pass	ok	0	
@@ -6910,8 +6910,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/delete/S8.12.7_A2_T2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/S8.12.7_A3.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/delete-unresolvable-base-object-reference-throws-typeerror.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/delete/identifier-strict-recursive.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/delete/identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/delete/identifier-strict-recursive.js	pass	negative:any-error	1	bang error: SyntaxError: Delete of unqualified identifier in strict mode
+04-language-expressions	test/language/expressions/delete/identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Delete of unqualified identifier in strict mode
 04-language-expressions	test/language/expressions/delete/member-computed-reference-null.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/delete/member-computed-reference-undefined.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/delete/member-identifier-reference-null.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
@@ -7701,7 +7701,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/exponentiation/bigint-wrapped-values.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot mix BigInt and other types
 04-language-expressions	test/language/expressions/exponentiation/bigint-zero-base-zero-exponent.js	pass	ok	0	
 04-language-expressions	test/language/expressions/exponentiation/exp-assignment-operator.js	pass	ok	0	
-04-language-expressions	test/language/expressions/exponentiation/exp-operator-evaluation-order.js	fail	exit:1	1	bang error: 数値変換できません: Obj(231)
+04-language-expressions	test/language/expressions/exponentiation/exp-operator-evaluation-order.js	fail	exit:1	1	bang error: 数値変換できません: Obj(233)
 04-language-expressions	test/language/expressions/exponentiation/exp-operator-precedence-unary-expression-semantics.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/exponentiation/exp-operator-precedence-update-expression-semantics.js	pass	ok	0	
 04-language-expressions	test/language/expressions/exponentiation/exp-operator-syntax-error-bitnot-unary-expression-base.js	pass	negative:any-error	1	bang error: A unary expression with the '~' operator cannot be used as the left operand of an exponentiation expression
@@ -7713,7 +7713,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/exponentiation/exp-operator-syntax-error-void-unary-expression-base.js	pass	negative:any-error	1	bang error: A unary expression with the 'void' operator cannot be used as the left operand of an exponentiation expression
 04-language-expressions	test/language/expressions/exponentiation/exp-operator.js	pass	ok	0	
 04-language-expressions	test/language/expressions/exponentiation/int32_min-exponent.js	pass	ok	0	
-04-language-expressions	test/language/expressions/exponentiation/order-of-evaluation.js	fail	exit:1	1	bang error: 数値変換できません: Obj(258)
+04-language-expressions	test/language/expressions/exponentiation/order-of-evaluation.js	fail	exit:1	1	bang error: 数値変換できません: Obj(266)
 04-language-expressions	test/language/expressions/function/S10.1.1_A1_T2.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/arguments-with-arguments-fn.js	fail	exit:1	1	bang error: assert.sameValue failed: function !== object ()
 04-language-expressions	test/language/expressions/function/arguments-with-arguments-lex.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'arguments' before initialization
@@ -7930,26 +7930,26 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/function/length-dflt.js	fail	exit:1	1	bang error: assert failed: length descriptor should be writable=false
 04-language-expressions	test/language/expressions/function/name-arguments-non-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/name-arguments-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/function/name-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/function/name-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/function/name-eval-non-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/name-eval-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/function/name-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/function/name-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/function/name-eval-stricteval.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 04-language-expressions	test/language/expressions/function/named-no-strict-reassign-fn-name-in-body-in-arrow.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: BindingIdentifier is not defined
 04-language-expressions	test/language/expressions/function/named-no-strict-reassign-fn-name-in-body-in-eval.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== function ()
 04-language-expressions	test/language/expressions/function/named-no-strict-reassign-fn-name-in-body.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== function ()
 04-language-expressions	test/language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-arrow.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
-04-language-expressions	test/language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-eval.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/function/named-strict-error-reassign-fn-name-in-body.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-eval.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+04-language-expressions	test/language/expressions/function/named-strict-error-reassign-fn-name-in-body.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
 04-language-expressions	test/language/expressions/function/object-destructuring-param-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/function/param-arguments-non-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/param-dflt-yield-non-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/function/param-dflt-yield-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/function/param-duplicated-non-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/function/param-duplicated-strict-1.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/function/param-duplicated-strict-2.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/function/param-duplicated-strict-3.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/function/param-duplicated-strict-1.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
+04-language-expressions	test/language/expressions/function/param-duplicated-strict-2.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param1' in strict mode code
+04-language-expressions	test/language/expressions/function/param-duplicated-strict-3.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 04-language-expressions	test/language/expressions/function/param-duplicated-strict-body-1.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 04-language-expressions	test/language/expressions/function/param-duplicated-strict-body-2.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param1' in strict mode code
 04-language-expressions	test/language/expressions/function/param-duplicated-strict-body-3.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
@@ -8610,7 +8610,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/new/spread-sngl-obj-ident.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/11.1.5-0-1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/11.1.5-0-2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/object/11.1.5-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/11.1.5-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/object/11.1.5-2gs.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/11.1.5_3-3-1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/11.1.5_4-4-a-3.js	pass	ok	0	
@@ -8640,12 +8640,12 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/__proto__-value-null.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
 04-language-expressions	test/language/expressions/object/__proto__-value-obj.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
 04-language-expressions	test/language/expressions/object/accessor-name-computed-err-evaluation.js	pass	ok	0	
-04-language-expressions	test/language/expressions/object/accessor-name-computed-err-to-prop-key.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(228)
+04-language-expressions	test/language/expressions/object/accessor-name-computed-err-to-prop-key.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(230)
 04-language-expressions	test/language/expressions/object/accessor-name-computed-err-unresolvable.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/accessor-name-computed-in.js	fail	exit:1	1	bang error: プロパティキーが不正: Bool(false)
 04-language-expressions	test/language/expressions/object/accessor-name-computed-yield-expr.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/accessor-name-computed-yield-id.js	pass	ok	0	
-04-language-expressions	test/language/expressions/object/accessor-name-computed.js	fail	exit:1	1	bang error: プロパティキーが不正: Arr(229)
+04-language-expressions	test/language/expressions/object/accessor-name-computed.js	fail	exit:1	1	bang error: プロパティキーが不正: Arr(231)
 04-language-expressions	test/language/expressions/object/accessor-name-literal-numeric-binary.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/accessor-name-literal-numeric-exponent.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/accessor-name-literal-numeric-hex.js	pass	ok	0	
@@ -9313,7 +9313,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/fn-name-fn.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 04-language-expressions	test/language/expressions/object/fn-name-gen.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 04-language-expressions	test/language/expressions/object/getter-body-strict-inside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
-04-language-expressions	test/language/expressions/object/getter-body-strict-outside.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/getter-body-strict-outside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
 04-language-expressions	test/language/expressions/object/getter-param-dflt.js	pass	negative:any-error	1	bang error: A 'get' accessor must not have any formal parameters.
 04-language-expressions	test/language/expressions/object/getter-prop-desc.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/getter-super-prop.js	pass	ok	0	
@@ -9462,8 +9462,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-as-label-identifier.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-non-strict.js	skip	flag:async		
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-spread-non-strict.js	skip	flag:async		
-04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-promise-reject-next-catch.js	skip	flag:async		
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-promise-reject-next-for-await-of-async-iterator.js	skip	flag:async		
 04-language-expressions	test/language/expressions/object/method-definition/async-gen-yield-promise-reject-next-for-await-of-sync-iterator.js	skip	flag:async		
@@ -9557,13 +9557,13 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/method-definition/computed-property-name-yield-expression.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-async-method-duplicate-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-NSPL-with-USD.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-async-lineterminator.js	pass	negative:any-error	1	bang error: Expected `,` or `}` but found `Identifier`
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-await-in-formals-default.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-await-in-formals.js	pass	negative:any-error	1	bang error: Cannot use `await` as an identifier in an async context
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-body-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-duplicate-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-formals-body-duplicate.js	pass	negative:any-error	1	bang error: 'async' modifier cannot be used here.
 04-language-expressions	test/language/expressions/object/method-definition/early-errors-object-method-formals-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/object/method-definition/escaped-get-e.js	pass	negative:any-error	1	bang error: Keywords cannot contain escape characters
@@ -9620,8 +9620,8 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-as-label-identifier.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-non-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-spread-non-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+04-language-expressions	test/language/expressions/object/method-definition/gen-yield-identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-spread-arr-multiple.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-spread-arr-single.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/method-definition/gen-yield-spread-obj.js	pass	ok	0	
@@ -9734,7 +9734,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/object-spread-proxy-no-excluded-keys.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["foo", "0", Symbol()] and expected [Symbol(), "foo", "0"] should have the same contents
 04-language-expressions	test/language/expressions/object/object-spread-proxy-ownkeys-returned-keys-order.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["foo", "0", Symbol()] and expected [Symbol(), "foo", "0"] should have the same contents
 04-language-expressions	test/language/expressions/object/prop-def-id-eval-error-2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: attr is not defined
-04-language-expressions	test/language/expressions/object/prop-def-id-eval-error.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+04-language-expressions	test/language/expressions/object/prop-def-id-eval-error.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a 
 04-language-expressions	test/language/expressions/object/prop-def-id-get-error.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/prop-def-id-valid.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/prop-def-invalid-async-prefix.js	pass	negative:any-error	1	bang error: 'async' modifier cannot be used here.
@@ -9768,12 +9768,12 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/object/scope-setter-paramsbody-var-close.js	fail	exit:1	1	bang error: assert.sameValue failed: outside !== inside ()
 04-language-expressions	test/language/expressions/object/scope-setter-paramsbody-var-open.js	fail	exit:1	1	bang error: assert.sameValue failed: inside !== outside ()
 04-language-expressions	test/language/expressions/object/setter-body-strict-inside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
-04-language-expressions	test/language/expressions/object/setter-body-strict-outside.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/setter-body-strict-outside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
 04-language-expressions	test/language/expressions/object/setter-length-dflt.js	fail	exit:1	1	bang error: assert failed: length descriptor should be writable=false
 04-language-expressions	test/language/expressions/object/setter-param-arguments-strict-inside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
-04-language-expressions	test/language/expressions/object/setter-param-arguments-strict-outside.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/setter-param-arguments-strict-outside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/object/setter-param-eval-strict-inside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
-04-language-expressions	test/language/expressions/object/setter-param-eval-strict-outside.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/object/setter-param-eval-strict-outside.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/object/setter-prop-desc.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/setter-super-prop.js	pass	ok	0	
 04-language-expressions	test/language/expressions/object/yield-non-strict-access.js	pass	ok	0	
@@ -9819,17 +9819,17 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/postfix-decrement/11.3.2-2-3-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A2.1_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #2: this.x = 1; this.x-- === 1. Actual: -1
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A2.1_T2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(232)
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: var x = true; var y = x--; y === 1. Actual: true
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A5_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 1. Actual: undefined
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A5_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 1. Actual: undefined
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A5_T3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: innerScope.x === 1. Actual: undefined
@@ -9837,10 +9837,10 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A6_T2.js	fail	exit:1	1	bang error: プロパティアクセス不可: Undefined
 04-language-expressions	test/language/expressions/postfix-decrement/S11.3.2_A6_T3.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/postfix-decrement/arguments-nostrict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-decrement/arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/postfix-decrement/arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/postfix-decrement/bigint.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot mix BigInt and other types
 04-language-expressions	test/language/expressions/postfix-decrement/eval-nostrict.js	fail	exit:1	1	bang error: 数値変換できません: Builtin(Eval)
-04-language-expressions	test/language/expressions/postfix-decrement/eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/postfix-decrement/eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/postfix-decrement/line-terminator-carriage-return.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/postfix-decrement/line-terminator-line-feed.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/postfix-decrement/line-terminator-line-separator.js	pass	negative:any-error	1	bang error: Unexpected token
@@ -9853,21 +9853,21 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/postfix-decrement/target-newtarget.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/postfix-decrement/this.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/postfix-decrement/whitespace.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-increment/11.3.1-2-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/postfix-increment/11.3.1-2-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/postfix-increment/11.3.1-2-3.js	pass	ok	0	
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A2.1_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #2: this.x = 1; var y = this.x++; y === 1. Actual: 2
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A2.1_T2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(232)
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: var x = false; var y = x++; y === 0. Actual: false
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A5_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 3. Actual: undefined
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A5_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 3. Actual: undefined
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A5_T3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: innerScope.x === 3. Actual: undefined
@@ -9875,10 +9875,10 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A6_T2.js	fail	exit:1	1	bang error: プロパティアクセス不可: Undefined
 04-language-expressions	test/language/expressions/postfix-increment/S11.3.1_A6_T3.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/postfix-increment/arguments-nostrict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/postfix-increment/arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/postfix-increment/arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/postfix-increment/bigint.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot mix BigInt and other types
 04-language-expressions	test/language/expressions/postfix-increment/eval-nostrict.js	fail	exit:1	1	bang error: 数値変換できません: Builtin(Eval)
-04-language-expressions	test/language/expressions/postfix-increment/eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/postfix-increment/eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/postfix-increment/line-terminator-carriage-return.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/postfix-increment/line-terminator-line-feed.js	pass	negative:any-error	1	bang error: Unexpected token
 04-language-expressions	test/language/expressions/postfix-increment/line-terminator-line-separator.js	pass	negative:any-error	1	bang error: Unexpected token
@@ -9891,21 +9891,21 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/postfix-increment/target-newtarget.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/postfix-increment/this.js	pass	negative:any-error	1	bang error: Cannot assign to this expression
 04-language-expressions	test/language/expressions/postfix-increment/whitespace.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-decrement/11.4.5-2-2gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/prefix-decrement/11.4.5-2-2gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/prefix-decrement/11.4.5-2-3-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A2.1_T1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A2.1_T2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(232)
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A5_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 1. Actual: undefined
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A5_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 1. Actual: undefined
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A5_T3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: innerScope.x === 1. Actual: undefined
@@ -9913,10 +9913,10 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A6_T2.js	fail	exit:1	1	bang error: プロパティアクセス不可: Undefined
 04-language-expressions	test/language/expressions/prefix-decrement/S11.4.5_A6_T3.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/prefix-decrement/arguments-nostrict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-decrement/arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/prefix-decrement/arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/prefix-decrement/bigint.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot mix BigInt and other types
 04-language-expressions	test/language/expressions/prefix-decrement/eval-nostrict.js	fail	exit:1	1	bang error: 数値変換できません: Builtin(Eval)
-04-language-expressions	test/language/expressions/prefix-decrement/eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/prefix-decrement/eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/prefix-decrement/operator-prefix-decrement-x-calls-putvalue-lhs-newvalue--1.js	fail	exit:1	1	bang error: assert failed: 
 04-language-expressions	test/language/expressions/prefix-decrement/operator-prefix-decrement-x-calls-putvalue-lhs-newvalue-.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-decrement/target-cover-id.js	pass	ok	0	
@@ -9928,17 +9928,17 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/prefix-increment/11.4.4-2-3-s.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A2.1_T1.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A2.1_T2.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A2.2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Obj(232)
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A3_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T1.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T2.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T3.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T4.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(228)
+04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A4_T5.js	fail	exit:1	1	bang error: 数値変換できません: Obj(230)
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A5_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 3. Actual: undefined
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A5_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: scope.x === 3. Actual: undefined
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A5_T3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: innerScope.x === 3. Actual: undefined
@@ -9946,10 +9946,10 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A6_T2.js	fail	exit:1	1	bang error: プロパティアクセス不可: Undefined
 04-language-expressions	test/language/expressions/prefix-increment/S11.4.4_A6_T3.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 04-language-expressions	test/language/expressions/prefix-increment/arguments-nostrict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/prefix-increment/arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/prefix-increment/arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 04-language-expressions	test/language/expressions/prefix-increment/bigint.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot mix BigInt and other types
 04-language-expressions	test/language/expressions/prefix-increment/eval-nostrict.js	fail	exit:1	1	bang error: 数値変換できません: Builtin(Eval)
-04-language-expressions	test/language/expressions/prefix-increment/eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+04-language-expressions	test/language/expressions/prefix-increment/eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 04-language-expressions	test/language/expressions/prefix-increment/operator-prefix-increment-x-calls-putvalue-lhs-newvalue--1.js	fail	exit:1	1	bang error: assert failed: 
 04-language-expressions	test/language/expressions/prefix-increment/operator-prefix-increment-x-calls-putvalue-lhs-newvalue-.js	pass	ok	0	
 04-language-expressions	test/language/expressions/prefix-increment/target-cover-id.js	pass	ok	0	
@@ -10122,7 +10122,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/super/call-construct-invocation.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/call-expr-value.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/call-poisoned-underscore-proto.js	pass	ok	0	
-04-language-expressions	test/language/expressions/super/call-proto-not-ctor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object prototype may only be an Object or null
+04-language-expressions	test/language/expressions/super/call-proto-not-ctor.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== object ()
 04-language-expressions	test/language/expressions/super/call-spread-err-mult-err-expr-throws.js	fail	exit:1	1	bang error: stack underflow
 04-language-expressions	test/language/expressions/super/call-spread-err-mult-err-iter-get-value.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/super/call-spread-err-mult-err-itr-get-call.js	fail	exit:1	1	bang error: iterator に next がない
@@ -10179,7 +10179,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/super/prop-dot-obj-val-from-eval.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/prop-dot-obj-val.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/prop-expr-cls-err.js	pass	ok	0	
-04-language-expressions	test/language/expressions/super/prop-expr-cls-key-err.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(230)
+04-language-expressions	test/language/expressions/super/prop-expr-cls-key-err.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(232)
 04-language-expressions	test/language/expressions/super/prop-expr-cls-null-proto.js	fail	exit:1	1	bang error: プロパティアクセス不可: Null
 04-language-expressions	test/language/expressions/super/prop-expr-cls-ref-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== object ()
 04-language-expressions	test/language/expressions/super/prop-expr-cls-ref-this.js	pass	ok	0	
@@ -10188,12 +10188,12 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/super/prop-expr-cls-val-from-arrow.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/prop-expr-cls-val-from-eval.js	pass	ok	0	
 04-language-expressions	test/language/expressions/super/prop-expr-cls-val.js	pass	ok	0	
-04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(237)
-04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(235)
-04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-increment.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(235)
-04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(239)
+04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(239)
+04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(237)
+04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-increment.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(237)
+04-language-expressions	test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(241)
 04-language-expressions	test/language/expressions/super/prop-expr-obj-err.js	pass	ok	0	
-04-language-expressions	test/language/expressions/super/prop-expr-obj-key-err.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(230)
+04-language-expressions	test/language/expressions/super/prop-expr-obj-key-err.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(232)
 04-language-expressions	test/language/expressions/super/prop-expr-obj-null-proto.js	fail	exit:1	1	bang error: プロパティアクセス不可: Null
 04-language-expressions	test/language/expressions/super/prop-expr-obj-ref-non-strict.js	fail	exit:1	1	bang error: assert failed: y is not defined as an own property after the object is frozen
 04-language-expressions	test/language/expressions/super/prop-expr-obj-ref-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== object ()
@@ -10224,7 +10224,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/tagged-template/cache-same-site.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/call-expression-argument-list-evaluation.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/call-expression-context-no-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/tagged-template/call-expression-context-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
+04-language-expressions	test/language/expressions/tagged-template/call-expression-context-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/chained-application.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/constructor-invocation.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/invalid-escape-sequences.js	pass	ok	0	
@@ -10404,7 +10404,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/yield/arguments-object-attributes.js	pass	ok	0	
 04-language-expressions	test/language/expressions/yield/captured-free-vars.js	pass	ok	0	
 04-language-expressions	test/language/expressions/yield/formal-parameters-after-reassignment-non-strict.js	pass	ok	0	
-04-language-expressions	test/language/expressions/yield/formal-parameters-after-reassignment-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: 32 !== 23 (First result `value`)
+04-language-expressions	test/language/expressions/yield/formal-parameters-after-reassignment-strict.js	pass	ok	0	
 04-language-expressions	test/language/expressions/yield/formal-parameters.js	pass	ok	0	
 04-language-expressions	test/language/expressions/yield/from-catch.js	pass	ok	0	
 04-language-expressions	test/language/expressions/yield/from-try.js	pass	ok	0	

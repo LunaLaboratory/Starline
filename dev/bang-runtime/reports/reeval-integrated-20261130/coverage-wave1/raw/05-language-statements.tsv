@@ -18,15 +18,15 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/async-function/dflt-params-rest.js	pass	negative:any-error	1	bang error: A rest parameter cannot have an initializer.
 05-language-statements	test/language/statements/async-function/dflt-params-trailing-comma.js	skip	flag:async		
 05-language-statements	test/language/statements/async-function/early-errors-declaration-NSPL-with-USD.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/async-function/early-errors-declaration-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/async-function/early-errors-declaration-arguments-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/async-function/early-errors-declaration-await-in-formals-default.js	pass	negative:any-error	1	bang error: Unexpected token
 05-language-statements	test/language/statements/async-function/early-errors-declaration-await-in-formals.js	pass	negative:any-error	1	bang error: Cannot use `await` as an identifier in an async context
-05-language-statements	test/language/statements/async-function/early-errors-declaration-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/async-function/early-errors-declaration-binding-identifier-eval.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/async-function/early-errors-declaration-binding-identifier-arguments.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/async-function/early-errors-declaration-binding-identifier-eval.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/async-function/early-errors-declaration-body-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/async-function/early-errors-declaration-body-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/async-function/early-errors-declaration-duplicate-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/async-function/early-errors-declaration-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/async-function/early-errors-declaration-duplicate-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'a' in strict mode code
+05-language-statements	test/language/statements/async-function/early-errors-declaration-eval-in-formal-parameters.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/async-function/early-errors-declaration-formals-body-duplicate.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/async-function/early-errors-declaration-formals-contains-super-call.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/async-function/early-errors-declaration-formals-contains-super-property.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
@@ -299,8 +299,8 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/async-generator/yield-as-label-identifier.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 05-language-statements	test/language/statements/async-generator/yield-identifier-non-strict.js	skip	flag:async		
 05-language-statements	test/language/statements/async-generator/yield-identifier-spread-non-strict.js	skip	flag:async		
-05-language-statements	test/language/statements/async-generator/yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/async-generator/yield-identifier-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/async-generator/yield-identifier-spread-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+05-language-statements	test/language/statements/async-generator/yield-identifier-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 05-language-statements	test/language/statements/async-generator/yield-promise-reject-next-catch.js	skip	flag:async		
 05-language-statements	test/language/statements/async-generator/yield-promise-reject-next-for-await-of-async-iterator.js	skip	flag:async		
 05-language-statements	test/language/statements/async-generator/yield-promise-reject-next-for-await-of-sync-iterator.js	skip	flag:async		
@@ -3791,8 +3791,8 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-3.js	pass	ok	0	
 05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-4.js	pass	ok	0	
 05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-5.js	pass	ok	0	
-05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-6.js	fail	exit:1	1	bang error: for Headsの未対応形式: PrivateFieldExpression(PrivateFieldExpression { span: Span { start: 4828, end: 4839 }, node_id: Cell { value: NodeId(0) }, optional: false, object: ThisExpression(ThisExpression { span: Span { start: 4828, end: 4832 }, node_id: Cell { value: NodeId(0) } }), field: PrivateIdentifier { span: Span { start: 4833, end: 4839 }, node_id: Cell { value: NodeId(0) }, name: "field" } })
-05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-7.js	fail	exit:1	1	bang error: for Headsの未対応形式: PrivateFieldExpression(PrivateFieldExpression { span: Span { start: 4828, end: 4839 }, node_id: Cell { value: NodeId(0) }, optional: false, object: ThisExpression(ThisExpression { span: Span { start: 4828, end: 4832 }, node_id: Cell { value: NodeId(0) } }), field: PrivateIdentifier { span: Span { start: 4833, end: 4839 }, node_id: Cell { value: NodeId(0) }, name: "field" } })
+05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-6.js	fail	exit:1	1	bang error: for Headsの未対応形式: PrivateFieldExpression(PrivateFieldExpression { span: Span { start: 4972, end: 4983 }, node_id: Cell { value: NodeId(0) }, optional: false, object: ThisExpression(ThisExpression { span: Span { start: 4972, end: 4976 }, node_id: Cell { value: NodeId(0) } }), field: PrivateIdentifier { span: Span { start: 4977, end: 4983 }, node_id: Cell { value: NodeId(0) }, name: "field" } })
+05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-7.js	fail	exit:1	1	bang error: for Headsの未対応形式: PrivateFieldExpression(PrivateFieldExpression { span: Span { start: 4972, end: 4983 }, node_id: Cell { value: NodeId(0) }, optional: false, object: ThisExpression(ThisExpression { span: Span { start: 4972, end: 4976 }, node_id: Cell { value: NodeId(0) } }), field: PrivateIdentifier { span: Span { start: 4977, end: 4983 }, node_id: Cell { value: NodeId(0) }, name: "field" } })
 05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-8.js	pass	ok	0	
 05-language-statements	test/language/statements/class/elements/privatefieldset-typeerror-9.js	pass	ok	0	
 05-language-statements	test/language/statements/class/elements/privategetter-on-proxy.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot add private member #f to a non-object
@@ -4373,7 +4373,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/class/subclass-builtins/subclass-WeakMap.js	pass	ok	0	
 05-language-statements	test/language/statements/class/subclass-builtins/subclass-WeakRef.js	pass	ok	0	
 05-language-statements	test/language/statements/class/subclass-builtins/subclass-WeakSet.js	pass	ok	0	
-05-language-statements	test/language/statements/class/super/in-constructor-superproperty-evaluation.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(239)
+05-language-statements	test/language/statements/class/super/in-constructor-superproperty-evaluation.js	fail	exit:1	1	bang error: プロパティキーが不正: Obj(241)
 05-language-statements	test/language/statements/class/super/in-constructor.js	pass	ok	0	
 05-language-statements	test/language/statements/class/super/in-getter.js	pass	ok	0	
 05-language-statements	test/language/statements/class/super/in-methods.js	pass	ok	0	
@@ -4508,7 +4508,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/const/syntax/block-scope-syntax-const-declarations-without-initialiser.js	pass	negative:any-error	1	bang error: Missing initializer in const declaration
 05-language-statements	test/language/statements/const/syntax/const-declaring-let-split-across-two-lines.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/const/syntax/const-invalid-assignment-next-expression-for.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-in.js	fail	exit:1	1	bang error: 数値変換できません: Str(242)
+05-language-statements	test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-in.js	fail	exit:1	1	bang error: 数値変換できません: Str(244)
 05-language-statements	test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-of.js	pass	ok	0	
 05-language-statements	test/language/statements/const/syntax/const-outer-inner-let-bindings.js	fail	exit:1	1	bang error: assert.sameValue failed: inner_x !== outer_x ()
 05-language-statements	test/language/statements/const/syntax/const.js	pass	ok	0	
@@ -4553,7 +4553,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/continue/static-init-with-label.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/continue/static-init-without-label.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/debugger/expression.js	pass	negative:any-error	1	bang error: Unexpected token
-05-language-statements	test/language/statements/debugger/statement.js	fail	exit:1	1	bang error: 未対応の文: DebuggerStatement(DebuggerStatement { span: Span { start: 4072, end: 4081 }, node_id: Cell { value: NodeId(0) } })
+05-language-statements	test/language/statements/debugger/statement.js	fail	exit:1	1	bang error: 未対応の文: DebuggerStatement(DebuggerStatement { span: Span { start: 4216, end: 4225 }, node_id: Cell { value: NodeId(0) } })
 05-language-statements	test/language/statements/do-while/S12.6.1_A1.js	pass	ok	0	
 05-language-statements	test/language/statements/do-while/S12.6.1_A10.js	pass	ok	0	
 05-language-statements	test/language/statements/do-while/S12.6.1_A11.js	pass	ok	0	
@@ -4632,7 +4632,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-put-unresolvable-no-strict.js	skip	flag:async		
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-put-unresolvable-strict.js	skip	flag:async		
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-target-identifier.js	skip	flag:async		
-05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-target-yield-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-target-yield-valid.js	skip	flag:async		
 05-language-statements	test/language/statements/for-await-of/async-func-decl-dstr-array-elem-trlg-iter-elision-iter-nrml-close-null.js	skip	flag:async		
@@ -5928,10 +5928,10 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-of/dstr/array-elem-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Number
 05-language-statements	test/language/statements/for-of/dstr/array-elem-put-prop-ref.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-elem-put-unresolvable-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/array-elem-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/for-of/dstr/array-elem-put-unresolvable-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-elem-target-identifier.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-elem-target-simple-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/for-of/dstr/array-elem-target-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/for-of/dstr/array-elem-target-yield-expr.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-elem-target-yield-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/for-of/dstr/array-elem-target-yield-valid.js	pass	ok	0	
@@ -6028,7 +6028,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-of/dstr/array-rest-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Array
 05-language-statements	test/language/statements/for-of/dstr/array-rest-put-prop-ref.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-rest-put-unresolvable-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/array-rest-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/for-of/dstr/array-rest-put-unresolvable-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-rest-yield-expr.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/array-rest-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/for-of/dstr/array-rest-yield-ident-valid.js	pass	ok	0	
@@ -6239,7 +6239,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-resolution-middle.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-resolution-trlng.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-yield-expr.js	pass	negative:any-error	1	bang error: Expected `:` but found `}`
-05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-yield-ident-invalid.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 05-language-statements	test/language/statements/for-of/dstr/obj-id-identifier-yield-ident-valid.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-assignment-missing.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-assignment-null.js	pass	ok	0	
@@ -6255,16 +6255,16 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-let.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-order.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-simple-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/obj-id-init-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/for-of/dstr/obj-id-init-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-yield-expr.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-yield-ident-invalid.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/for-of/dstr/obj-id-init-yield-ident-valid.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-put-const.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-put-let.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-put-unresolvable-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/obj-id-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/for-of/dstr/obj-id-put-unresolvable-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-id-simple-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/obj-id-simple-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/for-of/dstr/obj-id-simple-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-elem-init-assignment-missing.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-elem-init-assignment-null.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-elem-init-assignment-truthy.js	pass	ok	0	
@@ -6318,7 +6318,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-put-prop-ref-user-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Number
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-put-prop-ref.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-prop-put-unresolvable-no-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/for-of/dstr/obj-prop-put-unresolvable-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/for-of/dstr/obj-prop-put-unresolvable-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/for-of/dstr/obj-rest-before-comma-invalid.js	pass	negative:any-error	1	bang error: A rest parameter or binding pattern may not have a trailing comma.
 05-language-statements	test/language/statements/for-of/dstr/obj-rest-computed-property-no-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
 05-language-statements	test/language/statements/for-of/dstr/obj-rest-computed-property.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined ()
@@ -6589,16 +6589,16 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/for/S12.6.3_A10.1_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A10_T1.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A10_T2.js	pass	ok	0	
-05-language-statements	test/language/statements/for/S12.6.3_A11.1_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+05-language-statements	test/language/statements/for/S12.6.3_A11.1_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 05-language-statements	test/language/statements/for/S12.6.3_A11.1_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A11.1_T3.js	pass	negative:any-error	1	bang error: 未定義のラベル: nonexist
-05-language-statements	test/language/statements/for/S12.6.3_A11_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+05-language-statements	test/language/statements/for/S12.6.3_A11_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 05-language-statements	test/language/statements/for/S12.6.3_A11_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A11_T3.js	pass	negative:any-error	1	bang error: 未定義のラベル: nonexist
-05-language-statements	test/language/statements/for/S12.6.3_A12.1_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+05-language-statements	test/language/statements/for/S12.6.3_A12.1_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 05-language-statements	test/language/statements/for/S12.6.3_A12.1_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A12.1_T3.js	pass	negative:any-error	1	bang error: 未定義のラベル: nonexist
-05-language-statements	test/language/statements/for/S12.6.3_A12_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+05-language-statements	test/language/statements/for/S12.6.3_A12_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 05-language-statements	test/language/statements/for/S12.6.3_A12_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/for/S12.6.3_A12_T3.js	pass	negative:any-error	1	bang error: 未定義のラベル: nonexist
 05-language-statements	test/language/statements/for/S12.6.3_A13.js	pass	ok	0	
@@ -6955,13 +6955,13 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/13.0-16-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.0-17-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.0-7-s.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.0-8-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.0-8-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.0_4-17gs.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.0_4-5gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/13.1-13gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/13.0_4-5gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/function/13.1-13gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/function/13.1-19-s.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.1-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/13.1-2-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.1-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/function/13.1-2-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-21-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-22-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-23-s.js	pass	ok	0	
@@ -6971,11 +6971,11 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/13.1-31-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-33-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-39-s.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.1-4-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.1-4-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.1-41-s.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.1-4gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/13.1-5gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/13.1-8gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/13.1-4gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/function/13.1-5gs.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
+05-language-statements	test/language/statements/function/13.1-8gs.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 05-language-statements	test/language/statements/function/13.2-1-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-10-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 05-language-statements	test/language/statements/function/13.2-11-s.js	pass	ok	0	
@@ -6989,9 +6989,9 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/13.2-17-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 05-language-statements	test/language/statements/function/13.2-18-1.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-18-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/function/13.2-19-b-3gs.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.2-19-b-3gs.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-19-s.js	pass	ok	0	
-05-language-statements	test/language/statements/function/13.2-2-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.2-2-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-20-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-21-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-22-s.js	pass	ok	0	
@@ -7003,7 +7003,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/13.2-28-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-3-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-30-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/function/13.2-4-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/function/13.2-4-s.js	pass	ok	0	
 05-language-statements	test/language/statements/function/13.2-5-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 05-language-statements	test/language/statements/function/13.2-6-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 05-language-statements	test/language/statements/function/13.2-7-s.js	pass	ok	0	
@@ -7047,12 +7047,12 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/S13.2.2_A17_T3.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A18_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: callee === 0. Actual: callee ===1
 05-language-statements	test/language/statements/function/S13.2.2_A18_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: callee === 0. Actual: callee ===1
-05-language-statements	test/language/statements/function/S13.2.2_A19_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: result is not defined
-05-language-statements	test/language/statements/function/S13.2.2_A19_T2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: result is not defined
+05-language-statements	test/language/statements/function/S13.2.2_A19_T1.js	pass	ok	0	
+05-language-statements	test/language/statements/function/S13.2.2_A19_T2.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A19_T3.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A19_T4.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A19_T5.js	pass	ok	0	
-05-language-statements	test/language/statements/function/S13.2.2_A19_T6.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: result is not defined
+05-language-statements	test/language/statements/function/S13.2.2_A19_T6.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A19_T7.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #2: this.hasOwnProperty('__func') === true
 05-language-statements	test/language/statements/function/S13.2.2_A19_T8.js	pass	ok	0	
 05-language-statements	test/language/statements/function/S13.2.2_A1_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
@@ -7338,7 +7338,7 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/early-params-super-prop.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/function/enable-strict-via-body.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/function/enable-strict-via-outer-body.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
-05-language-statements	test/language/statements/function/enable-strict-via-outer-script.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/enable-strict-via-outer-script.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/function/eval-var-scope-syntax-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
 05-language-statements	test/language/statements/function/forbidden-ext/b1/cls-expr-meth-forbidden-ext-direct-access-prop-arguments.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 05-language-statements	test/language/statements/function/forbidden-ext/b1/cls-expr-meth-forbidden-ext-direct-access-prop-caller.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
@@ -7356,30 +7356,30 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/function/line-terminator.js	pass	ok	0	
 05-language-statements	test/language/statements/function/name-arguments-non-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/function/name-arguments-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/name-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/name-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/function/name-eval-non-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/function/name-eval-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/name-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/name-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/function/name-eval-stricteval.js	pass	ok	0	
 05-language-statements	test/language/statements/function/name-unicode.js	pass	ok	0	
 05-language-statements	test/language/statements/function/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 05-language-statements	test/language/statements/function/object-destructuring-param-strict-body.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/function/param-arguments-non-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/function/param-arguments-strict-body.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
-05-language-statements	test/language/statements/function/param-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/param-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/function/param-dflt-yield-non-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/function/param-dflt-yield-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 05-language-statements	test/language/statements/function/param-duplicated-non-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/function/param-duplicated-strict-1.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/param-duplicated-strict-2.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/function/param-duplicated-strict-3.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/param-duplicated-strict-1.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
+05-language-statements	test/language/statements/function/param-duplicated-strict-2.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param1' in strict mode code
+05-language-statements	test/language/statements/function/param-duplicated-strict-3.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 05-language-statements	test/language/statements/function/param-duplicated-strict-body-1.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 05-language-statements	test/language/statements/function/param-duplicated-strict-body-2.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param1' in strict mode code
 05-language-statements	test/language/statements/function/param-duplicated-strict-body-3.js	pass	negative:any-error	1	bang error: SyntaxError: Duplicate parameter name 'param' in strict mode code
 05-language-statements	test/language/statements/function/param-eval-non-strict-is-correct-value.js	pass	ok	0	
 05-language-statements	test/language/statements/function/param-eval-non-strict.js	pass	ok	0	
 05-language-statements	test/language/statements/function/param-eval-strict-body.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
-05-language-statements	test/language/statements/function/param-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/function/param-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/function/param-eval-stricteval.js	pass	ok	0	
 05-language-statements	test/language/statements/function/params-dflt-args-unmapped.js	pass	ok	0	
 05-language-statements	test/language/statements/function/params-dflt-ref-arguments.js	pass	ok	0	
@@ -7703,10 +7703,10 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/try/S12.14_A9_T3.js	pass	ok	0	
 05-language-statements	test/language/statements/try/S12.14_A9_T4.js	pass	ok	0	
 05-language-statements	test/language/statements/try/S12.14_A9_T5.js	pass	ok	0	
-05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-arguments-eval-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-arguments-negative-early.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-eval-eval-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-eval-negative-early.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-arguments-eval-throws.js	pass	ok	0	
+05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-arguments-negative-early.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-eval-eval-throws.js	pass	ok	0	
+05-language-statements	test/language/statements/try/catch-parameter-boundnames-restriction-eval-negative-early.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/try/completion-values-fn-finally-abrupt.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: 1: try Abrupt, catch Abrupt, finally Abrupt; Completion: finally Expected a Test262Error but got a String
 05-language-statements	test/language/statements/try/completion-values-fn-finally-normal.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 (1)
 05-language-statements	test/language/statements/try/completion-values-fn-finally-return.js	fail	exit:1	1	bang error: assert.sameValue failed: try !== finally (1: try Return, catch Return, finally Return; Completion: finally)
@@ -7839,20 +7839,20 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/variable/12.2.1-11.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-16-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-17-s.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/12.2.1-18-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/variable/12.2.1-19-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/variable/12.2.1-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/12.2.1-2-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/variable/12.2.1-18-s.js	pass	ok	0	
+05-language-statements	test/language/statements/variable/12.2.1-19-s.js	pass	ok	0	
+05-language-statements	test/language/statements/variable/12.2.1-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/12.2.1-2-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-20-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-21-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-22-s.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/12.2.1-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/variable/12.2.1-4-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/variable/12.2.1-4gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/variable/12.2.1-3-s.js	pass	ok	0	
+05-language-statements	test/language/statements/variable/12.2.1-4-s.js	pass	ok	0	
+05-language-statements	test/language/statements/variable/12.2.1-4gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/variable/12.2.1-5-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-6-s.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/12.2.1-7-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-05-language-statements	test/language/statements/variable/12.2.1-8-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+05-language-statements	test/language/statements/variable/12.2.1-7-s.js	pass	ok	0	
+05-language-statements	test/language/statements/variable/12.2.1-8-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/12.2.1-9-s.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/S12.2_A1.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/S12.2_A10.js	pass	ok	0	
@@ -7876,25 +7876,25 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/variable/S12.2_A9.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: When using property attributes, {DontEnum} not used
 05-language-statements	test/language/statements/variable/S14_A1.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/arguments-fn-non-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-final-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-final.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-first-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-first.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-middle-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-middle.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-list-repeated.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-single-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-fn-strict-single.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-final-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-final.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-first-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-first.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-middle-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-middle.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-list-repeated.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-single-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-fn-strict-single.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/variable/arguments-non-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/arguments-strict-list-final-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-final.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-first-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-first.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-middle-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-middle.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-list-repeated.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-single-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/arguments-strict-single.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/variable/arguments-strict-list-final-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-final.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-first-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-first.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-middle-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-middle.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-list-repeated.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-single-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/arguments-strict-single.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
 05-language-statements	test/language/statements/variable/binding-resolution.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== true ()
 05-language-statements	test/language/statements/variable/cptn-value.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/dstr/ary-init-iter-close.js	pass	ok	0	
@@ -7995,22 +7995,22 @@ category	path	status	reason	rc	detail
 05-language-statements	test/language/statements/variable/dstr/obj-ptrn-rest-skip-non-enumerable.js	fail	exit:1	1	bang error: assert.sameValue failed: 4 !== undefined ()
 05-language-statements	test/language/statements/variable/dstr/obj-ptrn-rest-val-obj.js	pass	ok	0	
 05-language-statements	test/language/statements/variable/eval-non-strict.js	pass	ok	0	
-05-language-statements	test/language/statements/variable/eval-strict-list-final-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-final.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-first-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-first.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-middle-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-middle.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-list-repeated.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-single-init.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/eval-strict-single.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/variable/eval-strict-list-final-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-final.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-first-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-first.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-middle-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-middle.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-list-repeated.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-single-init.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+05-language-statements	test/language/statements/variable/eval-strict-single.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/variable/fn-name-arrow.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 05-language-statements	test/language/statements/variable/fn-name-class.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 05-language-statements	test/language/statements/variable/fn-name-cover.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 05-language-statements	test/language/statements/variable/fn-name-fn.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
 05-language-statements	test/language/statements/variable/fn-name-gen.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
-05-language-statements	test/language/statements/variable/id-arguments-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-05-language-statements	test/language/statements/variable/id-eval-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+05-language-statements	test/language/statements/variable/id-arguments-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+05-language-statements	test/language/statements/variable/id-eval-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
 05-language-statements	test/language/statements/variable/static-init-await-binding-invalid.js	pass	negative:any-error	1	bang error: Cannot use `await` as an identifier in an async context
 05-language-statements	test/language/statements/variable/static-init-await-binding-valid.js	pass	ok	0	
 05-language-statements	test/language/statements/while/S12.6.2_A1.js	pass	ok	0	

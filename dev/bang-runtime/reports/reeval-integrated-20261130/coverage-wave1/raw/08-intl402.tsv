@@ -1,11 +1,11 @@
 category	path	status	reason	rc	detail
 08-intl402	test/intl402/Array/prototype/toLocaleString/calls-toLocaleString-number-elements.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 0 ()
 08-intl402	test/intl402/Array/prototype/toLocaleString/invoke-element-tolocalestring.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== ok ()
-08-intl402	test/intl402/BigInt/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/BigInt/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/de-DE.js	fail	exit:1	1	bang error: assert.sameValue failed: 88776655 !== 88.780.000 ()
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/default-options-object-prototype.js	fail	exit:1	1	bang error: assert.sameValue failed: 12345 !== 12,345 ()
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/en-US.js	fail	exit:1	1	bang error: assert.sameValue failed: 88776655 !== 88,780,000 ()
-08-intl402	test/intl402/BigInt/prototype/toLocaleString/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/BigInt/prototype/toLocaleString/length.js	pass	ok	0	
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/BigInt/prototype/toLocaleString/returns-same-results-as-NumberFormat.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== NaN ((Testing with locales undefined; options undefined.))
@@ -26,15 +26,15 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] (newTarget.prototype is undefined)
 08-intl402	test/intl402/Collator/prototype/builtin.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/compare/bound-to-collator-instance.js	pass	ok	0	
-08-intl402	test/intl402/Collator/prototype/compare/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Collator/prototype/compare/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Collator/prototype/compare/canonically-equivalent-strings.js	fail	exit:1	1	bang error: assert.sameValue failed: -1 !== 0 (Collator.compare considers ö (\u006f\u0308) ≠ ö (\u00f6).)
-08-intl402	test/intl402/Collator/prototype/compare/compare-function-builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Collator/prototype/compare/compare-function-builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Collator/prototype/compare/compare-function-length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
 08-intl402	test/intl402/Collator/prototype/compare/compare-function-name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 08-intl402	test/intl402/Collator/prototype/compare/compare-function-property-order.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/compare/ignorePunctuation.js	fail	exit:1	1	bang error: assert.sameValue failed: -1 !== 0 (Compare to space)
-08-intl402	test/intl402/Collator/prototype/compare/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/Collator/prototype/compare/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/Collator/prototype/compare/length.js	pass	ok	0	
+08-intl402	test/intl402/Collator/prototype/compare/name.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/compare/non-normative-basic.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["A", "C", "E", "H", "J", "L", "N", "V", "X", "Z", "b", "d", "f", "g", "i", "k", "m", "w", "y"] and expected ["A", "b", "C", "d", "E", "f", "g", "H", "i", "J", "k", "L", "m", "N", "V", "w", "X", "y", "Z"] should have the same contents
 08-intl402	test/intl402/Collator/prototype/compare/non-normative-phonebook.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/prototype/compare/non-normative-sensitivity.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["Aa", "aA"] and expected ["Aa", "aA", "áÁ", "Aã"] should have the same contents
@@ -43,11 +43,11 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/prototype/constructor/value.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/basic.js	skip	harness:unsupported-include:testIntl.js		
-08-intl402	test/intl402/Collator/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Collator/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/ignorePunctuation-default.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (Thai default ignorePunctuation to true)
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/ignorePunctuation-not-default.js	pass	ok	0	
-08-intl402	test/intl402/Collator/prototype/resolvedOptions/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/Collator/prototype/resolvedOptions/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/Collator/prototype/resolvedOptions/length.js	pass	ok	0	
+08-intl402	test/intl402/Collator/prototype/resolvedOptions/name.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/order.js	fail	exit:1	1	bang error: assert failed: "usage" precedes "sensitivity"
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/Collator/prototype/resolvedOptions/resolved-case-first-unicode-extensions-and-options.js	fail	exit:1	1	bang error: assert.sameValue failed: en-u-kf-lower !== en (Resolved locale for locale=en-u-kf-lower with caseFirst=upper)
@@ -61,9 +61,9 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/prototype/toStringTag/toStringTag.js	fail	exit:1	1	bang error: assert failed: Symbol(Symbol.toStringTag) should be an own property
 08-intl402	test/intl402/Collator/subclassing.js	pass	ok	0	
 08-intl402	test/intl402/Collator/supportedLocalesOf/basic.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 (The length of supported locales list is not 1.)
-08-intl402	test/intl402/Collator/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Collator/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Collator/supportedLocalesOf/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
-08-intl402	test/intl402/Collator/supportedLocalesOf/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/Collator/supportedLocalesOf/name.js	pass	ok	0	
 08-intl402	test/intl402/Collator/supportedLocalesOf/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/Collator/supportedLocalesOf/taint-Object-prototype.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/Collator/taint-Object-prototype.js	skip	harness:unsupported-include:testIntl.js		
@@ -77,17 +77,17 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/unicode-ext-seq-with-attribute.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/unicode-ext-value-collation.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/usage-de.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: sort Actual ["AE", "Ä"] and expected ["Ä", "AE"] should have the same contents
-08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Mon Nov 30 2026 16:06:19 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
+08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Mon Nov 30 2026 21:15:03 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
 08-intl402	test/intl402/Date/prototype/taint-Intl-DateTimeFormat.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/Date/prototype/this-value-invalid-date.js	pass	ok	0	
 08-intl402	test/intl402/Date/prototype/this-value-non-date.js	pass	ok	0	
 08-intl402	test/intl402/Date/prototype/throws-same-exceptions-as-DateTimeFormat.js	fail	exit:1	1	bang error: assert.notSameValue failed: both undefined (Internal error: Expected exception was not thrown by Intl.DateTimeFormat for locales null.)
-08-intl402	test/intl402/Date/prototype/toLocaleDateString/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Date/prototype/toLocaleDateString/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Date/prototype/toLocaleDateString/length.js	fail	exit:1	1	bang error: assert failed: length configurability mismatch
-08-intl402	test/intl402/Date/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Date/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Date/prototype/toLocaleString/default-options-object-prototype.js	pass	ok	0	
 08-intl402	test/intl402/Date/prototype/toLocaleString/length.js	fail	exit:1	1	bang error: assert failed: length configurability mismatch
-08-intl402	test/intl402/Date/prototype/toLocaleTimeString/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Date/prototype/toLocaleTimeString/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Date/prototype/toLocaleTimeString/length.js	fail	exit:1	1	bang error: assert failed: length configurability mismatch
 08-intl402	test/intl402/DateTimeFormat/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Function] (The [[Class]] internal property of a built-in function must be "Function".)
 08-intl402	test/intl402/DateTimeFormat/canonicalize-calendar.js	fail	exit:1	1	bang error: assert.sameValue failed: islamicc !== islamic-civil (calendar ID is canonicalized (option))
@@ -116,16 +116,16 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/DateTimeFormat/prototype/constructor/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/constructor/value.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/format/bound-to-datetimeformat-instance.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
-08-intl402	test/intl402/DateTimeFormat/prototype/format/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/DateTimeFormat/prototype/format/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/DateTimeFormat/prototype/format/date-constructor-not-called.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
 08-intl402	test/intl402/DateTimeFormat/prototype/format/exotic-options.js	fail	exit:1	1	bang error: assert.sameValue failed: numeric !== long (inherited options: month option)
-08-intl402	test/intl402/DateTimeFormat/prototype/format/format-function-builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/DateTimeFormat/prototype/format/format-function-builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/DateTimeFormat/prototype/format/format-function-length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
 08-intl402	test/intl402/DateTimeFormat/prototype/format/format-function-name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 08-intl402	test/intl402/DateTimeFormat/prototype/format/format-function-property-order.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/format/german-weekday-no-year.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (German weekday without year)
-08-intl402	test/intl402/DateTimeFormat/prototype/format/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/DateTimeFormat/prototype/format/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/DateTimeFormat/prototype/format/length.js	pass	ok	0	
+08-intl402	test/intl402/DateTimeFormat/prototype/format/name.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/format/no-instanceof.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/format/numbering-system.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (en-US: display without fractionalSecondDigits)
 08-intl402	test/intl402/DateTimeFormat/prototype/format/offset-timezone-gmt-same.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Invalid time zone
@@ -194,7 +194,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/formatToParts.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/main.js	pass	ok	0	
-08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/name.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/offset-timezone-correct.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Invalid time zone
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/pattern-on-calendar.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/related-year-zh.js	fail	exit:1	1	bang error: assert.sameValue failed: literal !== yearName (actual[0].type should be yearName)
@@ -218,11 +218,11 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/DateTimeFormat/prototype/formatToParts/time-clip-to-integer.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/basic.js	skip	harness:unsupported-include:testIntl.js		
-08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-default.js	fail	exit:1	1	bang error: assert failed: hcDefault is one of [h11, h12, h23, h24]
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== h11 ()
-08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/length.js	pass	ok	0	
+08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/name.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/no-instanceof.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-basic.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Invalid time zone
 08-intl402	test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-change.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Invalid time zone
@@ -241,9 +241,9 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/DateTimeFormat/required-date-time-formats.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/DateTimeFormat/subclassing.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/basic.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 (The length of supported locales list is not 1.)
-08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
-08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/name.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/DateTimeFormat/supportedLocalesOf/taint-Object-prototype.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/DateTimeFormat/taint-Object-prototype-date-time-components.js	skip	harness:unsupported-include:testIntl.js		
@@ -297,9 +297,9 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Intl/getCanonicalLocales/weird-cases.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 08-intl402	test/intl402/Intl/toStringTag/toString.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Intl] ()
 08-intl402	test/intl402/Intl/toStringTag/toStringTag.js	fail	exit:1	1	bang error: assert failed: Symbol(Symbol.toStringTag) should be an own property
-08-intl402	test/intl402/Number/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/Number/prototype/toLocaleString/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/Number/prototype/toLocaleString/default-options-object-prototype.js	fail	exit:1	1	bang error: assert.sameValue failed: 1.23 !== 1.23 ()
-08-intl402	test/intl402/Number/prototype/toLocaleString/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/Number/prototype/toLocaleString/length.js	pass	ok	0	
 08-intl402	test/intl402/Number/prototype/toLocaleString/returns-same-results-as-NumberFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual [0, -0, 1, -1, 5.5, 123, -123, -123.45, 123.44501, 0.001234, -1.23e-9, 1.23e-30, 1.2, 1.2344501e-9, 123445.01, 1.2344501e+34, -1.2344501e+34, Infinity, -Infinity, NaN] and expected ["0", "0", "1", "-1", "5.5", "123", "-123", "-123.45", "123.445", "0.001", "-0", "0", "1.2", "0", "123,445.01", "12,344,501,000,000,000,487,815,444,678,311,936", "-12,344,501,000,000,000,487,815,444,678,311,936", "∞", "-∞", "NaN"] should have the same contents
 08-intl402	test/intl402/Number/prototype/toLocaleString/taint-Intl-NumberFormat.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/Number/prototype/toLocaleString/this-number-value.js	pass	ok	0	
@@ -335,11 +335,11 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/NumberFormat/prototype/constructor/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/constructor/value.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/format/bound-to-numberformat-instance.js	pass	ok	0	
-08-intl402	test/intl402/NumberFormat/prototype/format/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/NumberFormat/prototype/format/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/NumberFormat/prototype/format/default-value.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/format/format-fraction-digits-precision.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/NumberFormat/prototype/format/format-fraction-digits.js	skip	harness:unsupported-include:testIntl.js		
-08-intl402	test/intl402/NumberFormat/prototype/format/format-function-builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/NumberFormat/prototype/format/format-function-builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/NumberFormat/prototype/format/format-function-length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
 08-intl402	test/intl402/NumberFormat/prototype/format/format-function-name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 08-intl402	test/intl402/NumberFormat/prototype/format/format-function-property-order.js	pass	ok	0	
@@ -348,8 +348,8 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/NumberFormat/prototype/format/format-significant-digits-precision.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/NumberFormat/prototype/format/format-significant-digits-rounding-magnitude.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/NumberFormat/prototype/format/format-significant-digits.js	skip	harness:unsupported-include:testIntl.js		
-08-intl402	test/intl402/NumberFormat/prototype/format/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/NumberFormat/prototype/format/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/NumberFormat/prototype/format/length.js	pass	ok	0	
+08-intl402	test/intl402/NumberFormat/prototype/format/name.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/format/no-instanceof.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/format/numbering-systems.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/NumberFormat/prototype/format/percent-formatter.js	pass	ok	0	
@@ -363,15 +363,15 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/default-parameter.js	fail	exit:1	1	bang error: assert failed: Both implicit and explicit calls should have the correct result
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/main.js	pass	ok	0	
-08-intl402	test/intl402/NumberFormat/prototype/formatToParts/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/NumberFormat/prototype/formatToParts/name.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/significant-digits-rounding-magnitude-en-US.js	skip	harness:unsupported-include:deepEqual.js		
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/this-value-not-numberformat.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/formatToParts/value-tonumber.js	fail	exit:1	1	bang error: assert.sameValue failed: literal !== integer ()
 08-intl402	test/intl402/NumberFormat/prototype/prop-desc.js	pass	ok	0	
-08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
-08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/length.js	pass	ok	0	
+08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/name.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/no-instanceof.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js	fail	exit:1	1	bang error: assert.sameValue failed: invalid !== arab (Resolved numberingSystem for locale=en-u-nu-arab with numberingSystem=invalid)
@@ -382,9 +382,9 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/NumberFormat/significant-digits-options-get-sequence.js	fail	exit:1	1	bang error: assert failed: minimumSignificantDigits getter was called once
 08-intl402	test/intl402/NumberFormat/subclassing.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/supportedLocalesOf/basic.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 (The length of supported locales list is not 1.)
-08-intl402	test/intl402/NumberFormat/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/NumberFormat/supportedLocalesOf/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/NumberFormat/supportedLocalesOf/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
-08-intl402	test/intl402/NumberFormat/supportedLocalesOf/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/NumberFormat/supportedLocalesOf/name.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/supportedLocalesOf/prop-desc.js	pass	ok	0	
 08-intl402	test/intl402/NumberFormat/supportedLocalesOf/taint-Object-prototype.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/NumberFormat/taint-Object-prototype.js	skip	harness:unsupported-include:testIntl.js		
@@ -441,9 +441,9 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/PluralRules/undefined-newtarget-throws.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/RelativeTimeFormat/prototype/format/en-us-numbering-systems.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
 08-intl402	test/intl402/RelativeTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
-08-intl402	test/intl402/String/prototype/localeCompare/builtin.js	fail	exit:1	1	bang error: assert failed: Built-in objects must be extensible.
+08-intl402	test/intl402/String/prototype/localeCompare/builtin.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 08-intl402	test/intl402/String/prototype/localeCompare/default-options-object-prototype.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== -1 ()
-08-intl402	test/intl402/String/prototype/localeCompare/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+08-intl402	test/intl402/String/prototype/localeCompare/length.js	pass	ok	0	
 08-intl402	test/intl402/String/prototype/localeCompare/missing-arguments-coerced-to-undefined.js	pass	ok	0	
 08-intl402	test/intl402/String/prototype/localeCompare/return-abrupt-this-value.js	pass	ok	0	
 08-intl402	test/intl402/String/prototype/localeCompare/returns-same-results-as-Collator.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options {"sensitivity":"base","ignorePunctuation":true}.) Actual ["!A", "A", "C", "O", "X", "Z", "Z.", "b", "d", "od", "oe", "of", "ö", "y", "ö", "吉野家", "𠮷野家"] and expected ["!A", "A", "b", "C", "d", "O", "ö", "od", "oe", "of", "X", "y", "Z", "Z.", "ö", "吉野家", "𠮷野家"] should have the same contents

@@ -17340,3 +17340,4 @@
 | 2026/12/01/(utc+9)/01/10/30 | [amane-perf](agents/list/amane-perf.md) | git add (scoped files) + git commit | staged 7 files; commit pending |
 - [2026/12/01/(utc+9)/04/59/04] [amane](agents/list/amane.md) integrate es2022-performance (Wave 1) -> vm.rs/gc.rs reconciled; logs union
 - [2026/12/01/(utc+9)/05/07/18] [amane](agents/list/amane.md) full Cargo regression after Wave 1 integration -> 0 failed (exit 0)\n
+- [2026/12/01/(utc+9)/06/21/52] [amane](agents/list/amane.md) fresh same-policy Test262 coverage wave1 rerun after Wave 1 integration -> pass=12806 fail=9556 skip=7524 total=29886, union=47463 (100% coverage)\n

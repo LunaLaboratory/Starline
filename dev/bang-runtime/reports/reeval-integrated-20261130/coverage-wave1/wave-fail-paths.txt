@@ -20,7 +20,6 @@ test/annexB/built-ins/Date/prototype/setYear/year-nan.js
 test/annexB/built-ins/Date/prototype/setYear/year-number-absolute.js
 test/annexB/built-ins/Date/prototype/setYear/year-number-relative.js
 test/annexB/built-ins/Date/prototype/setYear/year-to-number-err.js
-test/annexB/built-ins/Date/prototype/toGMTString/prop-desc.js
 test/annexB/built-ins/Date/prototype/toGMTString/value.js
 test/annexB/built-ins/Function/createdynfn-html-close-comment-body.js
 test/annexB/built-ins/Function/createdynfn-html-close-comment-params.js
@@ -39,7 +38,6 @@ test/annexB/built-ins/RegExp/prototype/compile/duplicate-named-capturing-groups-
 test/annexB/built-ins/RegExp/prototype/compile/flags-string-invalid.js
 test/annexB/built-ins/RegExp/prototype/compile/flags-to-string-err.js
 test/annexB/built-ins/RegExp/prototype/compile/flags-undefined.js
-test/annexB/built-ins/RegExp/prototype/compile/length.js
 test/annexB/built-ins/RegExp/prototype/compile/name.js
 test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-distinct.js
 test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-immutable-lastindex.js
@@ -131,8 +129,6 @@ test/annexB/built-ins/String/prototype/sub/not-a-constructor.js
 test/annexB/built-ins/String/prototype/sub/prop-desc.js
 test/annexB/built-ins/String/prototype/sub/this-val-tostring-err.js
 test/annexB/built-ins/String/prototype/substr/length-to-int-err.js
-test/annexB/built-ins/String/prototype/substr/length.js
-test/annexB/built-ins/String/prototype/substr/name.js
 test/annexB/built-ins/String/prototype/substr/start-and-length-as-numbers.js
 test/annexB/built-ins/String/prototype/substr/start-to-int-err.js
 test/annexB/built-ins/String/prototype/substr/this-to-str-err.js
@@ -143,9 +139,7 @@ test/annexB/built-ins/String/prototype/sup/not-a-constructor.js
 test/annexB/built-ins/String/prototype/sup/prop-desc.js
 test/annexB/built-ins/String/prototype/sup/this-val-tostring-err.js
 test/annexB/built-ins/String/prototype/trimLeft/length.js
-test/annexB/built-ins/String/prototype/trimLeft/name.js
 test/annexB/built-ins/String/prototype/trimRight/length.js
-test/annexB/built-ins/String/prototype/trimRight/name.js
 test/annexB/built-ins/escape/argument_bigint.js
 test/annexB/built-ins/escape/argument_types.js
 test/annexB/built-ins/escape/empty-string.js
@@ -522,6 +516,7 @@ test/annexB/language/statements/function/default-parameters-emulates-undefined.j
 test/annexB/language/statements/switch/emulates-undefined.js
 test/built-ins/AggregateError/errors-iterabletolist-failures.js
 test/built-ins/AggregateError/errors-iterabletolist.js
+test/built-ins/AggregateError/is-a-constructor.js
 test/built-ins/AggregateError/length.js
 test/built-ins/AggregateError/message-method-prop-cast.js
 test/built-ins/AggregateError/message-tostring-abrupt-symbol.js
@@ -588,16 +583,12 @@ test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T2.js
 test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T3.js
 test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T4.js
 test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T5.js
-test/built-ins/Boolean/prototype/toString/length.js
-test/built-ins/Boolean/prototype/toString/name.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A1_T1.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A1_T2.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T2.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T3.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T4.js
 test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T5.js
-test/built-ins/Boolean/prototype/valueOf/length.js
-test/built-ins/Boolean/prototype/valueOf/name.js
 test/built-ins/Boolean/symbol-coercion.js
 test/built-ins/Error/cause_abrupt.js
 test/built-ins/Error/constructor.js
@@ -605,6 +596,7 @@ test/built-ins/Error/error-message-tostring-symbol.js
 test/built-ins/Error/error-message-tostring-toprimitive.js
 test/built-ins/Error/instance-prototype.js
 test/built-ins/Error/internal-prototype.js
+test/built-ins/Error/is-a-constructor.js
 test/built-ins/Error/length.js
 test/built-ins/Error/prop-desc.js
 test/built-ins/Error/proto-from-ctor-realm.js
@@ -613,8 +605,6 @@ test/built-ins/Error/prototype/S15.11.3.1_A2_T1.js
 test/built-ins/Error/prototype/S15.11.3.1_A3_T1.js
 test/built-ins/Error/prototype/constructor/S15.11.4.1_A1_T2.js
 test/built-ins/Error/prototype/toString/15.11.4.4-8-2.js
-test/built-ins/Error/prototype/toString/length.js
-test/built-ins/Error/prototype/toString/name.js
 test/built-ins/Error/prototype/toString/tostring-get-throws.js
 test/built-ins/Error/prototype/toString/tostring-message-throws-symbol.js
 test/built-ins/Error/prototype/toString/tostring-message-throws-toprimitive.js
@@ -669,9 +659,7 @@ test/built-ins/JSON/Symbol.toStringTag.js
 test/built-ins/JSON/parse/S15.12.2_A1.js
 test/built-ins/JSON/parse/builtin.js
 test/built-ins/JSON/parse/length.js
-test/built-ins/JSON/parse/name.js
 test/built-ins/JSON/parse/prop-desc.js
-test/built-ins/JSON/parse/revived-proxy.js
 test/built-ins/JSON/parse/reviver-array-define-prop-err.js
 test/built-ins/JSON/parse/reviver-array-delete-err.js
 test/built-ins/JSON/parse/reviver-array-length-coerce-err.js
@@ -689,8 +677,6 @@ test/built-ins/JSON/parse/text-object-abrupt.js
 test/built-ins/JSON/parse/text-object.js
 test/built-ins/JSON/prop-desc.js
 test/built-ins/JSON/stringify/builtin.js
-test/built-ins/JSON/stringify/length.js
-test/built-ins/JSON/stringify/name.js
 test/built-ins/JSON/stringify/prop-desc.js
 test/built-ins/JSON/stringify/replacer-array-abrupt.js
 test/built-ins/JSON/stringify/replacer-array-number-object.js
@@ -719,12 +705,11 @@ test/built-ins/JSON/stringify/value-tojson-array-circular.js
 test/built-ins/JSON/stringify/value-tojson-not-function.js
 test/built-ins/JSON/stringify/value-tojson-result.js
 test/built-ins/MapIteratorPrototype/next/iteration-mutable.js
-test/built-ins/MapIteratorPrototype/next/length.js
-test/built-ins/MapIteratorPrototype/next/name.js
 test/built-ins/NaN/15.1.1.1-0.js
 test/built-ins/NaN/S15.1.1.1_A2_T2.js
 test/built-ins/NaN/S15.1.1.1_A4.js
 test/built-ins/NaN/prop-desc.js
+test/built-ins/NativeErrors/EvalError/is-a-constructor.js
 test/built-ins/NativeErrors/EvalError/is-error-object.js
 test/built-ins/NativeErrors/EvalError/length.js
 test/built-ins/NativeErrors/EvalError/name.js
@@ -732,6 +717,7 @@ test/built-ins/NativeErrors/EvalError/prop-desc.js
 test/built-ins/NativeErrors/EvalError/proto-from-ctor-realm.js
 test/built-ins/NativeErrors/EvalError/proto.js
 test/built-ins/NativeErrors/EvalError/prototype.js
+test/built-ins/NativeErrors/RangeError/is-a-constructor.js
 test/built-ins/NativeErrors/RangeError/is-error-object.js
 test/built-ins/NativeErrors/RangeError/length.js
 test/built-ins/NativeErrors/RangeError/name.js
@@ -739,6 +725,7 @@ test/built-ins/NativeErrors/RangeError/prop-desc.js
 test/built-ins/NativeErrors/RangeError/proto-from-ctor-realm.js
 test/built-ins/NativeErrors/RangeError/proto.js
 test/built-ins/NativeErrors/RangeError/prototype.js
+test/built-ins/NativeErrors/ReferenceError/is-a-constructor.js
 test/built-ins/NativeErrors/ReferenceError/is-error-object.js
 test/built-ins/NativeErrors/ReferenceError/length.js
 test/built-ins/NativeErrors/ReferenceError/name.js
@@ -746,6 +733,7 @@ test/built-ins/NativeErrors/ReferenceError/prop-desc.js
 test/built-ins/NativeErrors/ReferenceError/proto-from-ctor-realm.js
 test/built-ins/NativeErrors/ReferenceError/proto.js
 test/built-ins/NativeErrors/ReferenceError/prototype.js
+test/built-ins/NativeErrors/SyntaxError/is-a-constructor.js
 test/built-ins/NativeErrors/SyntaxError/is-error-object.js
 test/built-ins/NativeErrors/SyntaxError/length.js
 test/built-ins/NativeErrors/SyntaxError/name.js
@@ -753,6 +741,7 @@ test/built-ins/NativeErrors/SyntaxError/prop-desc.js
 test/built-ins/NativeErrors/SyntaxError/proto-from-ctor-realm.js
 test/built-ins/NativeErrors/SyntaxError/proto.js
 test/built-ins/NativeErrors/SyntaxError/prototype.js
+test/built-ins/NativeErrors/TypeError/is-a-constructor.js
 test/built-ins/NativeErrors/TypeError/is-error-object.js
 test/built-ins/NativeErrors/TypeError/length.js
 test/built-ins/NativeErrors/TypeError/name.js
@@ -760,6 +749,7 @@ test/built-ins/NativeErrors/TypeError/prop-desc.js
 test/built-ins/NativeErrors/TypeError/proto-from-ctor-realm.js
 test/built-ins/NativeErrors/TypeError/proto.js
 test/built-ins/NativeErrors/TypeError/prototype.js
+test/built-ins/NativeErrors/URIError/is-a-constructor.js
 test/built-ins/NativeErrors/URIError/is-error-object.js
 test/built-ins/NativeErrors/URIError/length.js
 test/built-ins/NativeErrors/URIError/name.js
@@ -782,8 +772,6 @@ test/built-ins/RegExpStringIteratorPrototype/next/next-missing-internal-slots.js
 test/built-ins/RegExpStringIteratorPrototype/next/prop-desc.js
 test/built-ins/RegExpStringIteratorPrototype/next/regexp-tolength-lastindex-throws.js
 test/built-ins/SetIteratorPrototype/next/iteration-mutable.js
-test/built-ins/SetIteratorPrototype/next/length.js
-test/built-ins/SetIteratorPrototype/next/name.js
 test/built-ins/ShadowRealm/prototype/importValue/import-value_syntax_error_FIXTURE.js
 test/built-ins/ShadowRealm/prototype/importValue/import-value_throws_FIXTURE.js
 test/built-ins/StringIteratorPrototype/Symbol.toStringTag.js
@@ -4067,7 +4055,6 @@ test/built-ins/encodeURIComponent/not-a-constructor.js
 test/built-ins/encodeURIComponent/prop-desc.js
 test/built-ins/eval/length-enumerable.js
 test/built-ins/eval/length-non-configurable.js
-test/built-ins/eval/name.js
 test/built-ins/eval/prop-desc.js
 test/built-ins/global/10.2.1.1.3-4-16-s.js
 test/built-ins/global/10.2.1.1.3-4-18-s.js
@@ -4129,7 +4116,6 @@ test/harness/compare-array-arraylike.js
 test/harness/compare-array-falsy-arguments.js
 test/harness/compare-array-symbol.js
 test/harness/detachArrayBuffer-host-detachArrayBuffer.js
-test/harness/isConstructor.js
 test/harness/propertyhelper-verifyconfigurable-configurable-object.js
 test/harness/propertyhelper-verifyconfigurable-not-configurable.js
 test/harness/propertyhelper-verifyenumerable-not-enumerable-symbol.js
@@ -4157,7 +4143,6 @@ test/intl402/BigInt/prototype/toLocaleString/builtin.js
 test/intl402/BigInt/prototype/toLocaleString/de-DE.js
 test/intl402/BigInt/prototype/toLocaleString/default-options-object-prototype.js
 test/intl402/BigInt/prototype/toLocaleString/en-US.js
-test/intl402/BigInt/prototype/toLocaleString/length.js
 test/intl402/BigInt/prototype/toLocaleString/name.js
 test/intl402/BigInt/prototype/toLocaleString/returns-same-results-as-NumberFormat.js
 test/intl402/BigInt/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js
@@ -4173,15 +4158,11 @@ test/intl402/Collator/prototype/compare/compare-function-builtin.js
 test/intl402/Collator/prototype/compare/compare-function-length.js
 test/intl402/Collator/prototype/compare/compare-function-name.js
 test/intl402/Collator/prototype/compare/ignorePunctuation.js
-test/intl402/Collator/prototype/compare/length.js
-test/intl402/Collator/prototype/compare/name.js
 test/intl402/Collator/prototype/compare/non-normative-basic.js
 test/intl402/Collator/prototype/compare/non-normative-phonebook.js
 test/intl402/Collator/prototype/compare/non-normative-sensitivity.js
 test/intl402/Collator/prototype/resolvedOptions/builtin.js
 test/intl402/Collator/prototype/resolvedOptions/ignorePunctuation-default.js
-test/intl402/Collator/prototype/resolvedOptions/length.js
-test/intl402/Collator/prototype/resolvedOptions/name.js
 test/intl402/Collator/prototype/resolvedOptions/order.js
 test/intl402/Collator/prototype/resolvedOptions/resolved-case-first-unicode-extensions-and-options.js
 test/intl402/Collator/prototype/resolvedOptions/resolved-collation-unicode-extensions-and-options.js
@@ -4191,7 +4172,6 @@ test/intl402/Collator/prototype/toStringTag/toStringTag.js
 test/intl402/Collator/supportedLocalesOf/basic.js
 test/intl402/Collator/supportedLocalesOf/builtin.js
 test/intl402/Collator/supportedLocalesOf/length.js
-test/intl402/Collator/supportedLocalesOf/name.js
 test/intl402/Collator/unicode-ext-seq-in-private-tag.js
 test/intl402/Collator/unicode-ext-seq-with-attribute.js
 test/intl402/Collator/unicode-ext-value-collation.js
@@ -4223,8 +4203,6 @@ test/intl402/DateTimeFormat/prototype/format/format-function-builtin.js
 test/intl402/DateTimeFormat/prototype/format/format-function-length.js
 test/intl402/DateTimeFormat/prototype/format/format-function-name.js
 test/intl402/DateTimeFormat/prototype/format/german-weekday-no-year.js
-test/intl402/DateTimeFormat/prototype/format/length.js
-test/intl402/DateTimeFormat/prototype/format/name.js
 test/intl402/DateTimeFormat/prototype/format/numbering-system.js
 test/intl402/DateTimeFormat/prototype/format/offset-timezone-gmt-same.js
 test/intl402/DateTimeFormat/prototype/format/proleptic-gregorian-calendar.js
@@ -4286,7 +4264,6 @@ test/intl402/DateTimeFormat/prototype/formatToParts/date-constructor-not-called.
 test/intl402/DateTimeFormat/prototype/formatToParts/date-is-infinity-throws.js
 test/intl402/DateTimeFormat/prototype/formatToParts/date-is-nan-throws.js
 test/intl402/DateTimeFormat/prototype/formatToParts/length.js
-test/intl402/DateTimeFormat/prototype/formatToParts/name.js
 test/intl402/DateTimeFormat/prototype/formatToParts/offset-timezone-correct.js
 test/intl402/DateTimeFormat/prototype/formatToParts/related-year-zh.js
 test/intl402/DateTimeFormat/prototype/formatToParts/related-year.js
@@ -4305,8 +4282,6 @@ test/intl402/DateTimeFormat/prototype/formatToParts/temporal-zoneddatetime-not-s
 test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js
 test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle-default.js
 test/intl402/DateTimeFormat/prototype/resolvedOptions/hourCycle.js
-test/intl402/DateTimeFormat/prototype/resolvedOptions/length.js
-test/intl402/DateTimeFormat/prototype/resolvedOptions/name.js
 test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-basic.js
 test/intl402/DateTimeFormat/prototype/resolvedOptions/offset-timezone-change.js
 test/intl402/DateTimeFormat/prototype/resolvedOptions/order.js
@@ -4318,7 +4293,6 @@ test/intl402/DateTimeFormat/prototype/toStringTag/toStringTag.js
 test/intl402/DateTimeFormat/supportedLocalesOf/basic.js
 test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js
 test/intl402/DateTimeFormat/supportedLocalesOf/length.js
-test/intl402/DateTimeFormat/supportedLocalesOf/name.js
 test/intl402/DateTimeFormat/timezone-utc.js
 test/intl402/DurationFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js
 test/intl402/Intl/getCanonicalLocales/canonicalized-unicode-ext-seq.js
@@ -4345,7 +4319,6 @@ test/intl402/Intl/toStringTag/toString.js
 test/intl402/Intl/toStringTag/toStringTag.js
 test/intl402/Number/prototype/toLocaleString/builtin.js
 test/intl402/Number/prototype/toLocaleString/default-options-object-prototype.js
-test/intl402/Number/prototype/toLocaleString/length.js
 test/intl402/Number/prototype/toLocaleString/returns-same-results-as-NumberFormat.js
 test/intl402/Number/prototype/toLocaleString/throws-same-exceptions-as-NumberFormat.js
 test/intl402/NumberFormat/builtin.js
@@ -4367,18 +4340,13 @@ test/intl402/NumberFormat/prototype/format/format-function-builtin.js
 test/intl402/NumberFormat/prototype/format/format-function-length.js
 test/intl402/NumberFormat/prototype/format/format-function-name.js
 test/intl402/NumberFormat/prototype/format/format-negative-numbers.js
-test/intl402/NumberFormat/prototype/format/length.js
-test/intl402/NumberFormat/prototype/format/name.js
 test/intl402/NumberFormat/prototype/format/useGrouping-de-DE.js
 test/intl402/NumberFormat/prototype/format/useGrouping-en-IN.js
 test/intl402/NumberFormat/prototype/format/value-tonumber.js
 test/intl402/NumberFormat/prototype/formatToParts/default-parameter.js
 test/intl402/NumberFormat/prototype/formatToParts/length.js
-test/intl402/NumberFormat/prototype/formatToParts/name.js
 test/intl402/NumberFormat/prototype/formatToParts/value-tonumber.js
 test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js
-test/intl402/NumberFormat/prototype/resolvedOptions/length.js
-test/intl402/NumberFormat/prototype/resolvedOptions/name.js
 test/intl402/NumberFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js
 test/intl402/NumberFormat/prototype/toStringTag/configurable.js
 test/intl402/NumberFormat/prototype/toStringTag/prop-desc.js
@@ -4386,7 +4354,6 @@ test/intl402/NumberFormat/significant-digits-options-get-sequence.js
 test/intl402/NumberFormat/supportedLocalesOf/basic.js
 test/intl402/NumberFormat/supportedLocalesOf/builtin.js
 test/intl402/NumberFormat/supportedLocalesOf/length.js
-test/intl402/NumberFormat/supportedLocalesOf/name.js
 test/intl402/NumberFormat/throws-for-maximumFractionDigits-over-limit.js
 test/intl402/NumberFormat/throws-for-minimumFractionDigits-over-limit.js
 test/intl402/PluralRules/builtin.js
@@ -4429,7 +4396,6 @@ test/intl402/RelativeTimeFormat/prototype/format/en-us-numbering-systems.js
 test/intl402/RelativeTimeFormat/prototype/resolvedOptions/resolved-numbering-system-unicode-extensions-and-options.js
 test/intl402/String/prototype/localeCompare/builtin.js
 test/intl402/String/prototype/localeCompare/default-options-object-prototype.js
-test/intl402/String/prototype/localeCompare/length.js
 test/intl402/String/prototype/localeCompare/returns-same-results-as-Collator.js
 test/intl402/String/prototype/localeCompare/that-arg-coerced-to-string.js
 test/intl402/String/prototype/localeCompare/throws-same-exceptions-as-Collator.js
@@ -4759,18 +4725,13 @@ test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/canonicalize-calendar
 test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/preserves-instant.js
 test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/preserves-time-zone.js
 test/intl402/Temporal/ZonedDateTime/prototype/withTimeZone/preserves-calendar.js
-test/language/arguments-object/10.5-1-s.js
-test/language/arguments-object/10.5-7-b-1-s.js
-test/language/arguments-object/10.6-10-c-ii-1-s.js
 test/language/arguments-object/10.6-11-b-1.js
 test/language/arguments-object/10.6-12-2.js
 test/language/arguments-object/10.6-13-a-1.js
-test/language/arguments-object/10.6-13-c-1-s.js
 test/language/arguments-object/10.6-13-c-2-s.js
 test/language/arguments-object/10.6-13-c-3-s.js
 test/language/arguments-object/10.6-14-c-1-s.js
 test/language/arguments-object/10.6-14-c-4-s.js
-test/language/arguments-object/10.6-2gs.js
 test/language/arguments-object/10.6-6-2.js
 test/language/arguments-object/10.6-7-1.js
 test/language/arguments-object/S10.6_A2.js
@@ -4815,7 +4776,6 @@ test/language/arguments-object/mapped/nonwritable-nonenumerable-nonconfigurable-
 test/language/arguments-object/mapped/writable-enumerable-configurable-descriptor.js
 test/language/arguments-object/unmapped/Symbol.iterator.js
 test/language/arguments-object/unmapped/via-params-dstr.js
-test/language/arguments-object/unmapped/via-strict.js
 test/language/asi/S7.9_A10_T1.js
 test/language/asi/S7.9_A10_T3.js
 test/language/asi/S7.9_A10_T5.js
@@ -4935,20 +4895,12 @@ test/language/expressions/arrow-function/prototype-rules.js
 test/language/expressions/arrow-function/scope-body-lex-distinct.js
 test/language/expressions/arrow-function/scope-paramsbody-var-close.js
 test/language/expressions/arrow-function/scope-paramsbody-var-open.js
-test/language/expressions/arrow-function/strict.js
 test/language/expressions/arrow-function/throw-new.js
 test/language/expressions/arrow-function/unscopables-with-in-nested-fn.js
 test/language/expressions/arrow-function/unscopables-with.js
-test/language/expressions/assignment/11.13.1-1-s.js
-test/language/expressions/assignment/11.13.1-2-s.js
-test/language/expressions/assignment/11.13.1-3-s.js
 test/language/expressions/assignment/11.13.1-4-1.js
-test/language/expressions/assignment/11.13.1-4-14-s.js
 test/language/expressions/assignment/11.13.1-4-27-s.js
-test/language/expressions/assignment/11.13.1-4-28gs.js
-test/language/expressions/assignment/11.13.1-4-29gs.js
 test/language/expressions/assignment/11.13.1-4-3-s.js
-test/language/expressions/assignment/11.13.1-4-6-s.js
 test/language/expressions/assignment/8.14.4-8-b_1.js
 test/language/expressions/assignment/8.14.4-8-b_2.js
 test/language/expressions/assignment/S11.13.1_A5_T1.js
@@ -4984,7 +4936,6 @@ test/language/expressions/assignment/dstr/array-elem-nested-obj-undefined-hole.j
 test/language/expressions/assignment/dstr/array-elem-nested-obj-undefined-own.js
 test/language/expressions/assignment/dstr/array-elem-nested-obj-undefined.js
 test/language/expressions/assignment/dstr/array-elem-put-prop-ref-user-err.js
-test/language/expressions/assignment/dstr/array-elem-put-unresolvable-strict.js
 test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-abpt.js
 test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-err.js
 test/language/expressions/assignment/dstr/array-elem-trlg-iter-get-err.js
@@ -5022,7 +4973,6 @@ test/language/expressions/assignment/dstr/array-rest-lref-err.js
 test/language/expressions/assignment/dstr/array-rest-nested-array-undefined-hole.js
 test/language/expressions/assignment/dstr/array-rest-put-prop-ref-user-err-iter-close-skip.js
 test/language/expressions/assignment/dstr/array-rest-put-prop-ref-user-err.js
-test/language/expressions/assignment/dstr/array-rest-put-unresolvable-strict.js
 test/language/expressions/assignment/dstr/obj-empty-null.js
 test/language/expressions/assignment/dstr/obj-empty-undef.js
 test/language/expressions/assignment/dstr/obj-id-init-fn-name-arrow.js
@@ -5030,7 +4980,6 @@ test/language/expressions/assignment/dstr/obj-id-init-fn-name-class.js
 test/language/expressions/assignment/dstr/obj-id-init-fn-name-cover.js
 test/language/expressions/assignment/dstr/obj-id-init-fn-name-fn.js
 test/language/expressions/assignment/dstr/obj-id-init-fn-name-gen.js
-test/language/expressions/assignment/dstr/obj-id-put-unresolvable-strict.js
 test/language/expressions/assignment/dstr/obj-prop-elem-init-fn-name-arrow.js
 test/language/expressions/assignment/dstr/obj-prop-elem-init-fn-name-class.js
 test/language/expressions/assignment/dstr/obj-prop-elem-init-fn-name-cover.js
@@ -5043,7 +4992,6 @@ test/language/expressions/assignment/dstr/obj-prop-nested-obj-null.js
 test/language/expressions/assignment/dstr/obj-prop-nested-obj-undefined-own.js
 test/language/expressions/assignment/dstr/obj-prop-nested-obj-undefined.js
 test/language/expressions/assignment/dstr/obj-prop-put-prop-ref-user-err.js
-test/language/expressions/assignment/dstr/obj-prop-put-unresolvable-strict.js
 test/language/expressions/assignment/dstr/obj-rest-computed-property-no-strict.js
 test/language/expressions/assignment/dstr/obj-rest-computed-property.js
 test/language/expressions/assignment/dstr/obj-rest-descriptors.js
@@ -5242,7 +5190,6 @@ test/language/expressions/call/eval-realm-indirect.js
 test/language/expressions/call/eval-spread-empty-leading.js
 test/language/expressions/call/eval-spread-empty-trailing.js
 test/language/expressions/call/eval-spread.js
-test/language/expressions/call/eval-strictness-inherit-strict.js
 test/language/expressions/call/scope-var-close.js
 test/language/expressions/call/scope-var-open.js
 test/language/expressions/call/spread-err-mult-err-expr-throws.js
@@ -6203,22 +6150,12 @@ test/language/expressions/compound-assignment/11.13.2-18-s.js
 test/language/expressions/compound-assignment/11.13.2-20-s.js
 test/language/expressions/compound-assignment/11.13.2-21-s.js
 test/language/expressions/compound-assignment/11.13.2-22-s.js
-test/language/expressions/compound-assignment/11.13.2-23-s.js
-test/language/expressions/compound-assignment/11.13.2-24-s.js
-test/language/expressions/compound-assignment/11.13.2-25-s.js
-test/language/expressions/compound-assignment/11.13.2-26-s.js
-test/language/expressions/compound-assignment/11.13.2-27-s.js
 test/language/expressions/compound-assignment/11.13.2-28-s.js
 test/language/expressions/compound-assignment/11.13.2-29-s.js
 test/language/expressions/compound-assignment/11.13.2-30-s.js
 test/language/expressions/compound-assignment/11.13.2-31-s.js
 test/language/expressions/compound-assignment/11.13.2-32-s.js
 test/language/expressions/compound-assignment/11.13.2-33-s.js
-test/language/expressions/compound-assignment/11.13.2-34-s.js
-test/language/expressions/compound-assignment/11.13.2-35-s.js
-test/language/expressions/compound-assignment/11.13.2-36-s.js
-test/language/expressions/compound-assignment/11.13.2-37-s.js
-test/language/expressions/compound-assignment/11.13.2-38-s.js
 test/language/expressions/compound-assignment/11.13.2-39-s.js
 test/language/expressions/compound-assignment/11.13.2-40-s.js
 test/language/expressions/compound-assignment/11.13.2-41-s.js
@@ -6536,7 +6473,6 @@ test/language/expressions/delete/11.4.1-4.a-3-s.js
 test/language/expressions/delete/11.4.1-4.a-8-s.js
 test/language/expressions/delete/11.4.1-4.a-8.js
 test/language/expressions/delete/11.4.1-4.a-9-s.js
-test/language/expressions/delete/11.4.1-5-a-27-s.js
 test/language/expressions/delete/11.4.4-4.a-3-s.js
 test/language/expressions/delete/S11.4.1_A3.1.js
 test/language/expressions/delete/S11.4.1_A3.2_T1.js
@@ -7324,7 +7260,6 @@ test/language/expressions/super/prop-expr-uninitialized-this-putvalue-compound-a
 test/language/expressions/super/prop-expr-uninitialized-this-putvalue-increment.js
 test/language/expressions/super/prop-expr-uninitialized-this-putvalue.js
 test/language/expressions/super/realm.js
-test/language/expressions/tagged-template/call-expression-context-strict.js
 test/language/expressions/tagged-template/template-object-frozen-strict.js
 test/language/expressions/tagged-template/template-object.js
 test/language/expressions/template-literal/literal-expr-obj.js
@@ -7372,7 +7307,6 @@ test/language/expressions/unsigned-right-shift/bigint-toprimitive.js
 test/language/expressions/unsigned-right-shift/bigint-wrapped-values.js
 test/language/expressions/unsigned-right-shift/bigint.js
 test/language/expressions/unsigned-right-shift/order-of-evaluation.js
-test/language/expressions/yield/formal-parameters-after-reassignment-strict.js
 test/language/expressions/yield/star-in-rltn-expr.js
 test/language/expressions/yield/star-iterable.js
 test/language/expressions/yield/star-rhs-iter-get-call-err.js
@@ -8595,7 +8529,6 @@ test/language/statements/for-of/dstr/array-elem-nested-obj-undefined-hole.js
 test/language/statements/for-of/dstr/array-elem-nested-obj-undefined-own.js
 test/language/statements/for-of/dstr/array-elem-nested-obj-undefined.js
 test/language/statements/for-of/dstr/array-elem-put-prop-ref-user-err.js
-test/language/statements/for-of/dstr/array-elem-put-unresolvable-strict.js
 test/language/statements/for-of/dstr/array-elem-trlg-iter-elision-iter-abpt.js
 test/language/statements/for-of/dstr/array-elem-trlg-iter-elision-iter-nrml-close-err.js
 test/language/statements/for-of/dstr/array-elem-trlg-iter-get-err.js
@@ -8633,7 +8566,6 @@ test/language/statements/for-of/dstr/array-rest-lref-err.js
 test/language/statements/for-of/dstr/array-rest-nested-array-undefined-hole.js
 test/language/statements/for-of/dstr/array-rest-put-prop-ref-user-err-iter-close-skip.js
 test/language/statements/for-of/dstr/array-rest-put-prop-ref-user-err.js
-test/language/statements/for-of/dstr/array-rest-put-unresolvable-strict.js
 test/language/statements/for-of/dstr/const-ary-init-iter-get-err-array-prototype.js
 test/language/statements/for-of/dstr/const-ary-init-iter-get-err.js
 test/language/statements/for-of/dstr/const-ary-ptrn-elem-ary-val-null.js
@@ -8685,7 +8617,6 @@ test/language/statements/for-of/dstr/obj-id-init-fn-name-class.js
 test/language/statements/for-of/dstr/obj-id-init-fn-name-cover.js
 test/language/statements/for-of/dstr/obj-id-init-fn-name-fn.js
 test/language/statements/for-of/dstr/obj-id-init-fn-name-gen.js
-test/language/statements/for-of/dstr/obj-id-put-unresolvable-strict.js
 test/language/statements/for-of/dstr/obj-prop-elem-init-fn-name-arrow.js
 test/language/statements/for-of/dstr/obj-prop-elem-init-fn-name-class.js
 test/language/statements/for-of/dstr/obj-prop-elem-init-fn-name-cover.js
@@ -8698,7 +8629,6 @@ test/language/statements/for-of/dstr/obj-prop-nested-obj-null.js
 test/language/statements/for-of/dstr/obj-prop-nested-obj-undefined-own.js
 test/language/statements/for-of/dstr/obj-prop-nested-obj-undefined.js
 test/language/statements/for-of/dstr/obj-prop-put-prop-ref-user-err.js
-test/language/statements/for-of/dstr/obj-prop-put-unresolvable-strict.js
 test/language/statements/for-of/dstr/obj-rest-computed-property-no-strict.js
 test/language/statements/for-of/dstr/obj-rest-computed-property.js
 test/language/statements/for-of/dstr/obj-rest-getter-abrupt-get-error.js
@@ -8835,9 +8765,6 @@ test/language/statements/for/scope-head-lex-close.js
 test/language/statements/for/scope-head-lex-open.js
 test/language/statements/function/13.0-13-s.js
 test/language/statements/function/13.0-14-s.js
-test/language/statements/function/13.0-8-s.js
-test/language/statements/function/13.1-2-s.js
-test/language/statements/function/13.1-4-s.js
 test/language/statements/function/13.2-10-s.js
 test/language/statements/function/13.2-13-s.js
 test/language/statements/function/13.2-14-s.js
@@ -8845,10 +8772,7 @@ test/language/statements/function/13.2-15-1.js
 test/language/statements/function/13.2-17-1.js
 test/language/statements/function/13.2-17-s.js
 test/language/statements/function/13.2-18-s.js
-test/language/statements/function/13.2-19-b-3gs.js
-test/language/statements/function/13.2-2-s.js
 test/language/statements/function/13.2-30-s.js
-test/language/statements/function/13.2-4-s.js
 test/language/statements/function/13.2-5-s.js
 test/language/statements/function/13.2-6-s.js
 test/language/statements/function/13.2-9-s.js
@@ -8859,9 +8783,6 @@ test/language/statements/function/S13.2.2_A11.js
 test/language/statements/function/S13.2.2_A13.js
 test/language/statements/function/S13.2.2_A18_T1.js
 test/language/statements/function/S13.2.2_A18_T2.js
-test/language/statements/function/S13.2.2_A19_T1.js
-test/language/statements/function/S13.2.2_A19_T2.js
-test/language/statements/function/S13.2.2_A19_T6.js
 test/language/statements/function/S13.2.2_A19_T7.js
 test/language/statements/function/S13.2.2_A1_T1.js
 test/language/statements/function/S13.2.2_A1_T2.js
@@ -8959,8 +8880,6 @@ test/language/statements/try/S12.14_A13_T3.js
 test/language/statements/try/S12.14_A7_T1.js
 test/language/statements/try/S12.14_A7_T2.js
 test/language/statements/try/S12.14_A7_T3.js
-test/language/statements/try/catch-parameter-boundnames-restriction-arguments-eval-throws.js
-test/language/statements/try/catch-parameter-boundnames-restriction-eval-eval-throws.js
 test/language/statements/try/completion-values-fn-finally-abrupt.js
 test/language/statements/try/completion-values-fn-finally-normal.js
 test/language/statements/try/completion-values-fn-finally-return.js
@@ -8991,13 +8910,6 @@ test/language/statements/try/scope-catch-block-lex-close.js
 test/language/statements/try/scope-catch-block-lex-open.js
 test/language/statements/try/scope-catch-param-lex-open.js
 test/language/statements/using/initializer-disposed-at-end-of-imported-module_FIXTURE.js
-test/language/statements/variable/12.2.1-18-s.js
-test/language/statements/variable/12.2.1-19-s.js
-test/language/statements/variable/12.2.1-2-s.js
-test/language/statements/variable/12.2.1-3-s.js
-test/language/statements/variable/12.2.1-4-s.js
-test/language/statements/variable/12.2.1-7-s.js
-test/language/statements/variable/12.2.1-8-s.js
 test/language/statements/variable/S12.2_A11.js
 test/language/statements/variable/S12.2_A2.js
 test/language/statements/variable/S12.2_A3.js
@@ -9039,11 +8951,6 @@ test/language/types/object/S8.6_A2_T1.js
 test/language/types/object/S8.6_A2_T2.js
 test/language/types/object/S8.6_A3_T1.js
 test/language/types/object/S8.6_A3_T2.js
-test/language/types/reference/8.7.2-1-s.js
-test/language/types/reference/8.7.2-3-a-1gs.js
-test/language/types/reference/8.7.2-3-s.js
-test/language/types/reference/8.7.2-4-s.js
-test/language/types/reference/8.7.2-5-s.js
 test/language/types/reference/S8.7.2_A2.js
 test/language/types/reference/S8.7.2_A3.js
 test/language/types/reference/S8.7_A5_T2.js
@@ -9343,7 +9250,6 @@ test/staging/sm/TypedArray/from_typedarray_fastpath_detached.js
 test/staging/sm/TypedArray/getter-name.js
 test/staging/sm/TypedArray/iterator.js
 test/staging/sm/TypedArray/seal-and-freeze.js
-test/staging/sm/TypedArray/set-detached-bigint.js
 test/staging/sm/TypedArray/set-detached.js
 test/staging/sm/TypedArray/set-negative-offset.js
 test/staging/sm/TypedArray/set-tointeger.js
@@ -9354,9 +9260,6 @@ test/staging/sm/TypedArray/sort_errors.js
 test/staging/sm/TypedArray/sort_modifications.js
 test/staging/sm/TypedArray/test-integrity-level-detached.js
 test/staging/sm/TypedArray/test-integrity-level.js
-test/staging/sm/TypedArray/toReversed-detached.js
-test/staging/sm/TypedArray/toSorted-detached.js
-test/staging/sm/TypedArray/with-detached.js
 test/staging/sm/TypedArray/with.js
 test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js
 test/staging/sm/WeakMap/symbols.js
@@ -9405,7 +9308,6 @@ test/staging/sm/class/subclassedArrayUnboxed.js
 test/staging/sm/class/superCallBadDynamicSuperClass.js
 test/staging/sm/class/superCallBadNewTargetPrototype.js
 test/staging/sm/class/superCallIllegal.js
-test/staging/sm/class/superCallOrder.js
 test/staging/sm/class/superCallProperBase.js
 test/staging/sm/class/superElemDelete.js
 test/staging/sm/class/superPropDelete.js
@@ -9468,7 +9370,6 @@ test/staging/sm/extensions/ArrayBuffer-slice-arguments-detaching.js
 test/staging/sm/extensions/DataView-construct-arguments-detaching.js
 test/staging/sm/extensions/DataView-set-arguments-detaching.js
 test/staging/sm/extensions/RegExp-error-message-skip-selfhosted-frames.js
-test/staging/sm/extensions/TypedArray-set-object-funky-length-detaches.js
 test/staging/sm/extensions/TypedArray-subarray-arguments-detaching.js
 test/staging/sm/extensions/__proto__.js
 test/staging/sm/extensions/arguments-property-access-in-function.js
@@ -9479,7 +9380,6 @@ test/staging/sm/extensions/cross-global-eval-is-indirect.js
 test/staging/sm/extensions/dataview.js
 test/staging/sm/extensions/decompile-for-of.js
 test/staging/sm/extensions/destructuring-for-inof-__proto__.js
-test/staging/sm/extensions/element-setting-ToNumber-detaches.js
 test/staging/sm/extensions/error-tostring-function.js
 test/staging/sm/extensions/es5ish-defineGetter-defineSetter.js
 test/staging/sm/extensions/function-caller-skips-eval-frames.js
@@ -9535,21 +9435,12 @@ test/staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable
 test/staging/sm/lexical-environment/block-scoped-functions-annex-b-parameter.js
 test/staging/sm/lexical-environment/block-scoped-functions-annex-b-with.js
 test/staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js
-test/staging/sm/lexical-environment/block-scoped-functions-strict.js
 test/staging/sm/lexical-environment/bug-1216623.js
 test/staging/sm/lexical-environment/catch-body.js
 test/staging/sm/lexical-environment/eval-has-lexical-environment.js
 test/staging/sm/lexical-environment/for-loop.js
-test/staging/sm/lexical-environment/unscopables-basics.js
-test/staging/sm/lexical-environment/unscopables-closures.js
-test/staging/sm/lexical-environment/unscopables-const.js
 test/staging/sm/lexical-environment/unscopables-delete.js
 test/staging/sm/lexical-environment/unscopables-getters.js
-test/staging/sm/lexical-environment/unscopables-global.js
-test/staging/sm/lexical-environment/unscopables-miss.js
-test/staging/sm/lexical-environment/unscopables-mutation-frozen.js
-test/staging/sm/lexical-environment/unscopables-proto.js
-test/staging/sm/lexical-environment/unscopables-tdz.js
 test/staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js
 test/staging/sm/misc/builtin-methods-reject-null-undefined-this.js
 test/staging/sm/misc/enumerate-undefined.js

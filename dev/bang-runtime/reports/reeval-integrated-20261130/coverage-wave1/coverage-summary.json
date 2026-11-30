@@ -1,9 +1,9 @@
 {
-  "generated": "2026/12/01/(utc+9)/01/14/59",
-  "head": "e8d8f94fe118a8fb63a8e00b5a915403f5101a3e",
+  "generated": "2026/12/01/(utc+9)/06/21/35",
+  "head": "b76774faf31f52ffacd3f44687cca57bd1c8af25",
   "baseline_report_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
   "binary": "E:\\starail-target-es2022-coverage\\debug\\examples\\run_file",
-  "binary_sha256": "f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55",
+  "binary_sha256": "e4bcda6f1a5402050d20242da65a1268e19777219b0945b62979247e57496719",
   "corpus": "D:\\test262",
   "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
   "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
@@ -24,8 +24,8 @@
   "baseline_negative_failed": 5,
   "wave_evaluated": 29886,
   "wave_raw_status": {
-    "pass": 12697,
-    "fail": 9665,
+    "pass": 12806,
+    "fail": 9556,
     "skip": 7524
   },
   "wave_skip_reasons": {
@@ -62,13 +62,13 @@
     "harness:unsupported-include:wellKnownIntrinsicObjects.js": 5
   },
   "wave_failure_reasons": {
-    "exit:1": 9626,
+    "exit:1": 9518,
     "exit:134": 1,
     "negative:expected-error": 5,
-    "timeout": 33
+    "timeout": 32
   },
   "wave_negative_approximate_passes": 3357,
-  "wave_timeouts": 33,
+  "wave_timeouts": 32,
   "union_evaluated": 47463,
   "union_coverage_percent": 100.0,
   "remaining_uncovered": 0,
@@ -100,8 +100,8 @@
     "03-builtins-remaining": {
       "planned": 1009,
       "raw": 1009,
-      "pass": 421,
-      "fail": 420,
+      "pass": 428,
+      "fail": 413,
       "skip": 168,
       "skip_reasons": {
         "flag:async": 60,
@@ -117,8 +117,8 @@
     "04-language-expressions": {
       "planned": 10465,
       "raw": 10465,
-      "pass": 5736,
-      "fail": 2558,
+      "pass": 5762,
+      "fail": 2532,
       "skip": 2171,
       "skip_reasons": {
         "flag:async": 2018,
@@ -133,8 +133,8 @@
     "05-language-statements": {
       "planned": 8052,
       "raw": 8052,
-      "pass": 4054,
-      "fail": 1541,
+      "pass": 4076,
+      "fail": 1519,
       "skip": 2457,
       "skip_reasons": {
         "flag:async": 2429,
@@ -147,8 +147,8 @@
     "06-language-other": {
       "planned": 1675,
       "raw": 1675,
-      "pass": 1410,
-      "fail": 196,
+      "pass": 1421,
+      "fail": 185,
       "skip": 69,
       "skip_reasons": {
         "flag:async": 60,
@@ -159,8 +159,8 @@
     "07-annexb": {
       "planned": 1060,
       "raw": 1060,
-      "pass": 448,
-      "fail": 522,
+      "pass": 454,
+      "fail": 516,
       "skip": 90,
       "skip_reasons": {
         "flag:async": 1,
@@ -171,8 +171,8 @@
     "08-intl402": {
       "planned": 932,
       "raw": 932,
-      "pass": 96,
-      "fail": 608,
+      "pass": 116,
+      "fail": 588,
       "skip": 228,
       "skip_reasons": {
         "harness:unsupported-include:dateConstants.js": 2,
@@ -185,8 +185,8 @@
     "09-staging": {
       "planned": 1242,
       "raw": 1242,
-      "pass": 430,
-      "fail": 609,
+      "pass": 446,
+      "fail": 593,
       "skip": 203,
       "skip_reasons": {
         "flag:module;async": 1,
@@ -209,8 +209,8 @@
     "10-harness": {
       "planned": 117,
       "raw": 117,
-      "pass": 29,
-      "fail": 44,
+      "pass": 30,
+      "fail": 43,
       "skip": 44,
       "skip_reasons": {
         "harness:unsupported-include:assertRelativeDateMs.js": 1,

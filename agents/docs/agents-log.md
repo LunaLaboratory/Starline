@@ -46327,3 +46327,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - `es2022-coverage` / `skip-harness` / `fail-classify` / `performance` を統合後、`cargo test -j 1` を実行。0 failed (exit 0)。
 - fresh same-policy Test262 rerun は次ステップ。
+
+## 2026/11/30/(utc)/21/21/52 [amane](agents/list/amane.md) fresh Test262 再評価完了
+
+- Wave 1 統合後の fresh same-policy Test262 coverage wave1 を実行・集計。
+- wave: pass=12,806 / fail=9,556 / skip=7,524 / total=29,886。
+- union: 47,463 (100% coverage)。
+- ES2022 は依然 claim しない（negative validation approximate、harness blockers remains）。

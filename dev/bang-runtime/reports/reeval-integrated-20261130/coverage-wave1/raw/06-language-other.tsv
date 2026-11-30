@@ -1,11 +1,11 @@
 category	path	status	reason	rc	detail
-06-language-other	test/language/arguments-object/10.5-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
-06-language-other	test/language/arguments-object/10.5-1gs.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/arguments-object/10.5-7-b-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+06-language-other	test/language/arguments-object/10.5-1-s.js	pass	ok	0	
+06-language-other	test/language/arguments-object/10.5-1gs.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'arguments' in strict mode code
+06-language-other	test/language/arguments-object/10.5-7-b-1-s.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.5-7-b-2-s.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.5-7-b-3-s.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.5-7-b-4-s.js	pass	ok	0	
-06-language-other	test/language/arguments-object/10.6-10-c-ii-1-s.js	fail	exit:1	1	bang error: assert failed: foo(10, "sss", 1) !== true
+06-language-other	test/language/arguments-object/10.6-10-c-ii-1-s.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-10-c-ii-1.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-10-c-ii-2.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-11-b-1.js	fail	exit:1	1	bang error: assert failed: 0 writability mismatch
@@ -14,12 +14,12 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/arguments-object/10.6-13-a-1.js	fail	exit:1	1	bang error: assert failed: callee should be an own property
 06-language-other	test/language/arguments-object/10.6-13-a-2.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-13-a-3.js	pass	ok	0	
-06-language-other	test/language/arguments-object/10.6-13-c-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+06-language-other	test/language/arguments-object/10.6-13-c-1-s.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-13-c-2-s.js	fail	exit:1	1	bang error: assert.notSameValue failed: both undefined ()
 06-language-other	test/language/arguments-object/10.6-13-c-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'configurable')
 06-language-other	test/language/arguments-object/10.6-14-c-1-s.js	fail	exit:1	1	bang error: assert failed: callee should be an own property
 06-language-other	test/language/arguments-object/10.6-14-c-4-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-06-language-other	test/language/arguments-object/10.6-2gs.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+06-language-other	test/language/arguments-object/10.6-2gs.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-5-1.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-6-1.js	pass	ok	0	
 06-language-other	test/language/arguments-object/10.6-6-2.js	fail	exit:1	1	bang error: assert failed: length descriptor should be configurable=true
@@ -261,7 +261,7 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/arguments-object/unmapped/via-params-dflt.js	pass	ok	0	
 06-language-other	test/language/arguments-object/unmapped/via-params-dstr.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 ()
 06-language-other	test/language/arguments-object/unmapped/via-params-rest.js	pass	ok	0	
-06-language-other	test/language/arguments-object/unmapped/via-strict.js	fail	exit:1	1	bang error: assert failed: foo(10,"sss",1) !== true
+06-language-other	test/language/arguments-object/unmapped/via-strict.js	pass	ok	0	
 06-language-other	test/language/asi/S7.9.2_A1_T1.js	pass	negative:any-error	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 06-language-other	test/language/asi/S7.9.2_A1_T2.js	pass	ok	0	
 06-language-other	test/language/asi/S7.9.2_A1_T3.js	pass	negative:any-error	1	bang error: Expected `;` but found `)`
@@ -472,8 +472,8 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/future-reserved-words/float.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/goto.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/implement.js	pass	ok	0	
-06-language-other	test/language/future-reserved-words/implements-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/implements-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/implements-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'implements' in strict mode code
+06-language-other	test/language/future-reserved-words/implements-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'implements' in strict mode code
 06-language-other	test/language/future-reserved-words/implements-titlecase.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/implements-uppercase.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/implements.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'implements' has already been declared
@@ -481,36 +481,36 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/future-reserved-words/implementss.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/import.js	pass	negative:any-error	1	bang error: Identifier expected. 'import' is a reserved word that cannot be used here.
 06-language-other	test/language/future-reserved-words/int.js	pass	ok	0	
-06-language-other	test/language/future-reserved-words/interface-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/interface-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/interface-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'interface' in strict mode code
+06-language-other	test/language/future-reserved-words/interface-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'interface' in strict mode code
 06-language-other	test/language/future-reserved-words/interface.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'interface' has already been declared
-06-language-other	test/language/future-reserved-words/let-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/let-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/let-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'let' in strict mode code
+06-language-other	test/language/future-reserved-words/let-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'let' in strict mode code
 06-language-other	test/language/future-reserved-words/long.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/native.js	pass	ok	0	
-06-language-other	test/language/future-reserved-words/package-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/package-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/package-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'package' in strict mode code
+06-language-other	test/language/future-reserved-words/package-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'package' in strict mode code
 06-language-other	test/language/future-reserved-words/package.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'package' has already been declared
-06-language-other	test/language/future-reserved-words/private-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/private-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/private-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'private' in strict mode code
+06-language-other	test/language/future-reserved-words/private-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'private' in strict mode code
 06-language-other	test/language/future-reserved-words/private.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'private' has already been declared
-06-language-other	test/language/future-reserved-words/protected-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/protected-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/protected-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'protected' in strict mode code
+06-language-other	test/language/future-reserved-words/protected-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'protected' in strict mode code
 06-language-other	test/language/future-reserved-words/protected.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'protected' has already been declared
-06-language-other	test/language/future-reserved-words/public-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/public-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/public-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
+06-language-other	test/language/future-reserved-words/public-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'public' in strict mode code
 06-language-other	test/language/future-reserved-words/public.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'public' has already been declared
 06-language-other	test/language/future-reserved-words/short.js	pass	ok	0	
-06-language-other	test/language/future-reserved-words/static-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/static-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/static-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'static' in strict mode code
+06-language-other	test/language/future-reserved-words/static-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'static' in strict mode code
 06-language-other	test/language/future-reserved-words/static.js	fail	exit:1	1	bang error: SyntaxError: Identifier 'static' has already been declared
 06-language-other	test/language/future-reserved-words/super.js	pass	negative:any-error	1	bang error: Identifier expected. 'super' is a reserved word that cannot be used here.
 06-language-other	test/language/future-reserved-words/synchronized.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/throws.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/transient.js	pass	ok	0	
 06-language-other	test/language/future-reserved-words/volatile.js	pass	ok	0	
-06-language-other	test/language/future-reserved-words/yield-strict-escaped.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-06-language-other	test/language/future-reserved-words/yield-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/future-reserved-words/yield-strict-escaped.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
+06-language-other	test/language/future-reserved-words/yield-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 06-language-other	test/language/identifiers/other_id_continue-escaped.js	pass	ok	0	
 06-language-other	test/language/identifiers/other_id_continue.js	pass	ok	0	
 06-language-other	test/language/identifiers/other_id_start-escaped.js	pass	ok	0	
@@ -760,7 +760,7 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/identifiers/val-with-via-escape-hex.js	pass	negative:any-error	1	bang error: Identifier expected. 'with' is a reserved word that cannot be used here.
 06-language-other	test/language/identifiers/val-with-via-escape-hex4.js	pass	negative:any-error	1	bang error: Identifier expected. 'with' is a reserved word that cannot be used here.
 06-language-other	test/language/identifiers/val-with.js	pass	negative:any-error	1	bang error: Identifier expected. 'with' is a reserved word that cannot be used here.
-06-language-other	test/language/identifiers/val-yield-strict.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+06-language-other	test/language/identifiers/val-yield-strict.js	pass	negative:any-error	1	bang error: SyntaxError: Unexpected identifier 'yield' in strict mode code
 06-language-other	test/language/identifiers/vals-cjk-escaped.js	pass	ok	0	
 06-language-other	test/language/identifiers/vals-cjk.js	pass	ok	0	
 06-language-other	test/language/identifiers/vals-eng-alpha-lower-via-escape-hex.js	pass	ok	0	
@@ -1541,19 +1541,19 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/types/object/S8.6.2_A6.js	pass	ok	0	
 06-language-other	test/language/types/object/S8.6.2_A7.js	pass	ok	0	
 06-language-other	test/language/types/object/S8.6.2_A8.js	pass	ok	0	
-06-language-other	test/language/types/object/S8.6_A2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+06-language-other	test/language/types/object/S8.6_A2_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 06-language-other	test/language/types/object/S8.6_A2_T2.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
-06-language-other	test/language/types/object/S8.6_A3_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(228)
+06-language-other	test/language/types/object/S8.6_A3_T1.js	fail	exit:1	1	bang error: 数値変換できません: Str(230)
 06-language-other	test/language/types/object/S8.6_A3_T2.js	fail	exit:1	1	bang error: 数値変換できません: Undefined
 06-language-other	test/language/types/object/S8.6_A4_T1.js	pass	ok	0	
-06-language-other	test/language/types/reference/8.7.2-1-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+06-language-other	test/language/types/reference/8.7.2-1-s.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-2-s.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-3-1-s.js	pass	ok	0	
-06-language-other	test/language/types/reference/8.7.2-3-a-1gs.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+06-language-other	test/language/types/reference/8.7.2-3-a-1gs.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-3-a-2gs.js	pass	ok	0	
-06-language-other	test/language/types/reference/8.7.2-3-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-06-language-other	test/language/types/reference/8.7.2-4-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-06-language-other	test/language/types/reference/8.7.2-5-s.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+06-language-other	test/language/types/reference/8.7.2-3-s.js	pass	ok	0	
+06-language-other	test/language/types/reference/8.7.2-4-s.js	pass	ok	0	
+06-language-other	test/language/types/reference/8.7.2-5-s.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-6-s.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-7-s.js	pass	ok	0	
 06-language-other	test/language/types/reference/8.7.2-8-s.js	pass	ok	0	

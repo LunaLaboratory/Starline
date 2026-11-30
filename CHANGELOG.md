@@ -5752,3 +5752,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/01/08/53: [amane-perf](agents/list/amane-perf.md) verified perf worktree optimization: GC free-index reuse + borrowed array length/get accessors in starail-engine; focused regressions 3/3 pass; full cargo regression 70 suites/1275 passed/0 failed; measurements and rollback documented in agents/docs/es2022-performance.md. No ES2022 claim, no push.
 - 2026/12/01/(utc+9)/04/59/04: [amane](agents/list/amane.md)(v1) `es2022-performance` を統合。\\n
 - 2026/12/01/(utc+9)/05/07/18: [amane](agents/list/amane.md)(v1) Wave 1 統合後の full Cargo regression 0 failed。\\n
+- 2026/12/01/(utc+9)/06/21/52: [amane](agents/list/amane.md)(v1) fresh same-policy Test262 coverage wave1 再評価を記録。\\n

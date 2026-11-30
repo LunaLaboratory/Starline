@@ -68,10 +68,10 @@ category	path	status	reason	rc	detail
 10-harness	test/harness/deepEqual-object.js	skip	harness:unsupported-include:deepEqual.js		
 10-harness	test/harness/deepEqual-primitives-bigint.js	skip	harness:unsupported-include:deepEqual.js		
 10-harness	test/harness/deepEqual-primitives.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/detachArrayBuffer-host-detachArrayBuffer.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Error: Expected a Test262Error, but a "ReferenceError" was thrown.
+10-harness	test/harness/detachArrayBuffer-host-detachArrayBuffer.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Error: Expected a Test262Error, but a "String" was thrown.
 10-harness	test/harness/detachArrayBuffer.js	pass	ok	0	
 10-harness	test/harness/fnGlobalObject.js	skip	harness:unsupported-include:fnGlobalObject.js		
-10-harness	test/harness/isConstructor.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
+10-harness	test/harness/isConstructor.js	pass	ok	0	
 10-harness	test/harness/nans.js	skip	harness:unsupported-include:nans.js		
 10-harness	test/harness/nativeFunctionMatcher.js	skip	harness:unsupported-include:nativeFunctionMatcher.js		
 10-harness	test/harness/promiseHelper.js	skip	harness:unsupported-include:promiseHelper.js		

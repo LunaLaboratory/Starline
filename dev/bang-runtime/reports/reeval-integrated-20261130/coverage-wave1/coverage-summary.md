@@ -1,9 +1,9 @@
 # ES2022 Test262 coverage wave1
 
-- generated: 2026/12/01/(utc+9)/01/14/59
-- branch-local head: `e8d8f94fe118a8fb63a8e00b5a915403f5101a3e`
+- generated: 2026/12/01/(utc+9)/06/21/35
+- branch-local head: `b76774faf31f52ffacd3f44687cca57bd1c8af25`
 - published integrated baseline head: `e6b30c1c51887bb693eff40621c21f8c5ebbfe39`
-- run_file SHA-256: `f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55`
+- run_file SHA-256: `e4bcda6f1a5402050d20242da65a1268e19777219b0945b62979247e57496719`
 - corpus: `D:\test262` @ `2a1ade303f72d3de80565c921d685222405c32ce`
 - manifest SHA-256: `f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e`
 - harness policy: `starail-test262-prelude-v1`
@@ -32,7 +32,7 @@
 | run | pass | fail | skip | total |
 |---|---:|---:|---:|---:|
 | integrated baseline | 9562 | 5682 | 2333 | 17577 |
-| branch-local wave1 | 12697 | 9665 | 7524 | 29886 |
+| branch-local wave1 | 12806 | 9556 | 7524 | 29886 |
 
 ## Wave1 categories
 
@@ -40,14 +40,14 @@
 |---|---:|---:|---:|---:|
 | 01-temporal | 0 | 3130 | 1476 | 4606 |
 | 02-typedarray-constructors | 73 | 37 | 618 | 728 |
-| 03-builtins-remaining | 421 | 420 | 168 | 1009 |
-| 04-language-expressions | 5736 | 2558 | 2171 | 10465 |
-| 05-language-statements | 4054 | 1541 | 2457 | 8052 |
-| 06-language-other | 1410 | 196 | 69 | 1675 |
-| 07-annexb | 448 | 522 | 90 | 1060 |
-| 08-intl402 | 96 | 608 | 228 | 932 |
-| 09-staging | 430 | 609 | 203 | 1242 |
-| 10-harness | 29 | 44 | 44 | 117 |
+| 03-builtins-remaining | 428 | 413 | 168 | 1009 |
+| 04-language-expressions | 5762 | 2532 | 2171 | 10465 |
+| 05-language-statements | 4076 | 1519 | 2457 | 8052 |
+| 06-language-other | 1421 | 185 | 69 | 1675 |
+| 07-annexb | 454 | 516 | 90 | 1060 |
+| 08-intl402 | 116 | 588 | 228 | 932 |
+| 09-staging | 446 | 593 | 203 | 1242 |
+| 10-harness | 30 | 43 | 44 | 117 |
 
 ## Wave1 skip reasons
 
@@ -99,7 +99,7 @@
 ## Policy and blockers
 
 - Negative approximate passes in wave1: 3357.
-- Executed-file timeouts in wave1 (including approximate negative passes): 33.
+- Executed-file timeouts in wave1 (including approximate negative passes): 32.
 - Published baseline fixture failures: 55.
 - Published baseline runner artifacts: 22.
 - Published baseline negative passes without strict validation: 884.

@@ -22,7 +22,7 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/Date/prototype/setYear/year-number-relative.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 07-annexb	test/annexB/built-ins/Date/prototype/setYear/year-to-number-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
 07-annexb	test/annexB/built-ins/Date/prototype/toGMTString/not-a-constructor.js	pass	ok	0	
-07-annexb	test/annexB/built-ins/Date/prototype/toGMTString/prop-desc.js	fail	exit:1	1	bang error: assert failed: toGMTString descriptor should be enumerable=false
+07-annexb	test/annexB/built-ins/Date/prototype/toGMTString/prop-desc.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/Date/prototype/toGMTString/value.js	fail	exit:1	1	bang error: assert.sameValue failed: function !== function ()
 07-annexb	test/annexB/built-ins/Function/createdynfn-html-close-comment-body.js	fail	exit:1	1	bang error: Unexpected token
 07-annexb	test/annexB/built-ins/Function/createdynfn-html-close-comment-params.js	fail	exit:1	1	bang error: Unexpected token
@@ -51,7 +51,7 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/flags-to-string-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a SyntaxError
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/flags-to-string.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/flags-undefined.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== [object Object] (method return value (unspecified))
-07-annexb	test/annexB/built-ins/RegExp/prototype/compile/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+07-annexb	test/annexB/built-ins/RegExp/prototype/compile/length.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-distinct.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== [object Object] (method return value)
 07-annexb	test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-flags-defined.js	pass	ok	0	
@@ -155,8 +155,8 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/String/prototype/substr/length-positive.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/substr/length-to-int-err.js	fail	exit:1	1	bang error: stack underflow
 07-annexb	test/annexB/built-ins/String/prototype/substr/length-undef.js	pass	ok	0	
-07-annexb	test/annexB/built-ins/String/prototype/substr/length.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
-07-annexb	test/annexB/built-ins/String/prototype/substr/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+07-annexb	test/annexB/built-ins/String/prototype/substr/length.js	pass	ok	0	
+07-annexb	test/annexB/built-ins/String/prototype/substr/name.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/substr/not-a-constructor.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/substr/start-and-length-as-numbers.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: string is not defined
 07-annexb	test/annexB/built-ins/String/prototype/substr/start-negative.js	pass	ok	0	
@@ -171,11 +171,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/String/prototype/sup/prop-desc.js	fail	exit:1	1	bang error: assert failed: sup should be an own property
 07-annexb	test/annexB/built-ins/String/prototype/sup/this-val-tostring-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
 07-annexb	test/annexB/built-ins/String/prototype/trimLeft/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
-07-annexb	test/annexB/built-ins/String/prototype/trimLeft/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+07-annexb	test/annexB/built-ins/String/prototype/trimLeft/name.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimLeft/prop-desc.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimLeft/reference-trimStart.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/length.js	fail	exit:1	1	bang error: assert failed: length descriptor value mismatch
-07-annexb	test/annexB/built-ins/String/prototype/trimRight/name.js	fail	exit:1	1	bang error: 対象がオブジェクトでない
+07-annexb	test/annexB/built-ins/String/prototype/trimRight/name.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/prop-desc.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/reference-trimEnd.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js	skip	harness:unsupported-include:testTypedArray.js		
