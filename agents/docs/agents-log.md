@@ -42255,3 +42255,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31/18-typedarray-subclass を merge。SetSize と TypedArray.from/of の prototype dispatch を双方保持。
 - ViewMeta の track_len/track_length conflict は track_length に統一し、既存 resizable tracking と growable SAB tracking を併合。
 - TypedArray.from/of subclass constructor、ta_create_from_ctor、SAB grow view sync と TypedArray03/Date/Object/Collection 変更の併存を確認して commit。統合 subclass suites は後続検証。
+
+## 2026/11/30/(utc+9)/13/02/50 [amane](agents/list/amane.md) TypedArray18 統合検証キュー
+
+- crash31-18 TypedArray subclass を merge commit ffd7743b として作成。track_length と subclass constructor/SAB grow tracking を併合済み。
+- typedarray_subclass_residual、typedarray_es2022_residual、typedarray_conformance、typed_arrays、date、gc_stress を共有 cargo slot・integration target で実行予定。

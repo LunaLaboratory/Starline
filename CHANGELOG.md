@@ -1118,3 +1118,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - focused `typedarray_subclass_residual` 8/8 PASS、full crate は従来の Date 8件のみ失敗。
 - SAB grow の戻り値変更は既存 unit test との互換のため取り消し (view tracking は維持)。
 - 2026/11/30/(utc+9)/13/02/09: [amane](agents/list/amane.md)(v1) crash31-18 TypedArray subclass を serial merge。track_length に統一し、subclass constructor と SAB grow view tracking を併合。統合 suites は後続。
+- 2026/11/30/(utc+9)/13/02/50: [amane](agents/list/amane.md)(v1) crash31-18 を統合 (ffd7743b)。subclass/TypedArray/Date/GC 6 suites を検証予定。
