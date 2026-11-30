@@ -1105,3 +1105,16 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/12/58/22: [amane](agents/list/amane.md)(v1) crash31-03 TypedArray/DataView conformance を serial merge。prototype-method 一覧を TypedArray/ArrayBuffer と Date/Intl 併存で統合。misslog 両側報告を保持。統合 suites は後続。
 - 2026/11/30/(utc+9)/12/58/55: [amane](agents/list/amane.md)(v1) crash31-03 を統合 (236de7da)。TypedArray/DataView/Date/GC 7 suites を検証予定。
 - 2026/11/30/(utc+9)/13/00/08: [amane](agents/list/amane.md)(v1) TypedArray03 の統合7 suites が70/70で完了。Date/GC/prototype dispatch の回帰なし、TypedArray18 統合へ進む。
+
+## 2026/11/30/(utc+9)/07/20/00 [crash31-18](agents/list/crash31-18.md)
+
+- TypedArray.from/of: subclass receiver を func_super / [[Prototype]] で解決し、`new C(len)` (TypedArrayCreate) で生成するように変更。
+- growable SharedArrayBuffer: length 引数なしの view を length-tracking とし、grow 時に length/byteLength と Atomics 用 SharedView.elements を追従。grow の戻り値を undefined に修正。Float16 は対象外。
+- 回帰テスト `tests/typedarray_subclass_residual.rs` (8 tests) と記録を追加。
+
+## 2026/11/30/(utc+9)/09/15/00 [crash31-18](agents/list/crash31-18.md)
+
+- fix: gc.rs `is_proto_method` に `TypedArrayFrom` / `TypedArrayOf` を追加し、receiver 付き経路へ流す (全 from/of 回帰テスト green)。
+- focused `typedarray_subclass_residual` 8/8 PASS、full crate は従来の Date 8件のみ失敗。
+- SAB grow の戻り値変更は既存 unit test との互換のため取り消し (view tracking は維持)。
+- 2026/11/30/(utc+9)/13/02/09: [amane](agents/list/amane.md)(v1) crash31-18 TypedArray subclass を serial merge。track_length に統一し、subclass constructor と SAB grow view tracking を併合。統合 suites は後続。

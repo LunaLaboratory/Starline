@@ -42244,3 +42244,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - integration-round2 merge commit 236de7da に対し、typedarray_conformance 12/12、typedarray_es2022_residual 7/7、typedarray_remaining 11/11、typed_array_methods 5/5、typed_arrays 17/17、gc_stress 17/17、date 10/10、合計70/70が成功。
 - prototype-method 一覧と Date/GC dispatch の併合で新規回転なし。次は crash31-18 TypedArray subclass/SAB view tracking を統合する。
+## 2026/11/30/(utc+9)/06/39/53 [crash31-18](agents/list/crash31-18.md)
+
+- [crash31-18](agents/list/crash31-18.md)(v1) start: TypedArray.from/of subclass receiver + SAB grow view tracking residuals; exclude Float16. worktree crash31-18-typedarray-subclass, branch crash31/18-typedarray-subclass, base fa1d97c3.
+- [crash31-18](agents/list/crash31-18.md) MISS: queued `cargo build --example run_file` used workdir `dev/bang-runtime` (no Cargo.toml there; manifest is at `crates/starail-engine/Cargo.toml`). Slot returned `could not find Cargo.toml`. Reporting before correction; will rerun with `--manifest-path`.
+- [crash31-18](agents/list/crash31-18.md) done: TypedArray.from/of subclass receiver (func_super/proto + TypedArrayCreate) and growable SAB length-tracking views (ViewMeta.track_length + ta_sync_grow_views + shared view elements). Dispatch fix: TypedArrayFrom/Of added to gc.rs is_proto_method. Float16 excluded. Tests: focused 8/8, lib 424/424; full crate only pre-existing Date 8 failures. Commits 98e42bde, 25ed8095; no push.
+
+## 2026/11/30/(utc+9)/13/02/09 [amane](agents/list/amane.md) crash31-18 TypedArray subclass serial merge 解決
+
+- crash31/18-typedarray-subclass を merge。SetSize と TypedArray.from/of の prototype dispatch を双方保持。
+- ViewMeta の track_len/track_length conflict は track_length に統一し、既存 resizable tracking と growable SAB tracking を併合。
+- TypedArray.from/of subclass constructor、ta_create_from_ctor、SAB grow view sync と TypedArray03/Date/Object/Collection 変更の併存を確認して commit。統合 subclass suites は後続検証。

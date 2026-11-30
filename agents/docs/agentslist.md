@@ -509,3 +509,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/39/33 [crash31-03](agents/list/crash31-03.md) new
 
 - [crash31-03](agents/list/crash31-03.md)(v1): Starail runtime Test262 TypedArray/ArrayBuffer/DataView 再評価・ES2022 b8bり意味论 (receiver/descriptor/species/detach) 修正担当 (subagent). worktree `E:/starail/worktrees/crash31-03-typedarray-t262`, branch `crash31/03-typedarray-t262`, base `crash30/09-typedarray-remaining` @ 8d68420f. 以降この名で記録する.
+
+## 2026/11/30/(utc+9)/06/39/53 [crash31-18](agents/list/crash31-18.md) new
+
+- [crash31-18](agents/list/crash31-18.md)(v1): Starail runtime TypedArray subclass receiver / SAB grow view tracking residual (subagent). worktree `E:/starail/worktrees/crash31-18-typedarray-subclass`, branch `crash31/18-typedarray-subclass`, base `fa1d97c3`. Float16 excluded. Use this name for subsequent logs.
