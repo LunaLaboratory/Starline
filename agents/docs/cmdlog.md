@@ -3223,3 +3223,28 @@
 - [2026/11/30/(utc+9)/13/07/11] [amane](agents/list/amane.md) git commit -m "amane: record manifest20 integration and verification queue" -> exit=0, commit=567b06b6
 - [2026/11/30/(utc+9)/13/07/11] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/07/11] [amane](agents/list/amane.md) git commit -m "amane: record verified manifest20 integration" -> START
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git rev-parse crash30/07-class-private -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git log --oneline -4 crash30/07-class-private -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git diff --stat f986fe23..crash30/07-class-private -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git rev-parse crash30/15-regexp-residual -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git log --oneline -4 crash30/15-regexp-residual -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git diff --stat f986fe23..crash30/15-regexp-residual -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git rev-parse crash30/18-async-generator -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git log --oneline -4 crash30/18-async-generator -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git diff --stat f986fe23..crash30/18-async-generator -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git rev-parse crash30/21-vm-property-split -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git log --oneline -4 crash30/21-vm-property-split -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git diff --stat f986fe23..crash30/21-vm-property-split -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git rev-parse crash31/17-gc-builtin-split -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git log --oneline -4 crash31/17-gc-builtin-split -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git diff --stat f986fe23..crash31/17-gc-builtin-split -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/13/07/49] [amane](agents/list/amane.md) remaining audit: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/08/06] [amane](agents/list/amane.md) git branch --list crash30/* -> 30 branches
+- [2026/11/30/(utc+9)/13/08/06] [amane](agents/list/amane.md) git worktree list -> integration-round2 dd0a8293
+- [2026/11/30/(utc+9)/13/08/06] [amane](agents/list/amane.md) git commit -m "amane: record verified manifest20 integration" -> exit=0, commit=dd0a8293
+- [2026/11/30/(utc+9)/13/08/06] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/08/06] [amane](agents/list/amane.md) git commit -m "amane: audit remaining crash30 integration candidates" -> START

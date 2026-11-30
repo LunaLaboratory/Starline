@@ -42330,3 +42330,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - integration-round2 merge commit c3808f30 に対し、test262_manifest unit 17/17、t262_manifest/run_file examples build が成功。
 - artifact hash/JSON と module/negative usage を確認。残りの crash30 統合候補を洗い出して full regression へ進む。
+
+## 2026/11/30/(utc+9)/13/08/06 [amane](agents/list/amane.md) remaining crash30 candidates audit
+
+- crash30-07 class-private (15831dce)、crash30-15 RegExp (fa75a2e8)、crash30-18 async-generator (7c32a5aa)、crash30-21 property split (e5a225bc) は worktree clean。
+- 統合順は class-private -> async-generator -> RegExp -> property split。property split は vm.rs を大幅に移動するため最後に実施。
+- crash31-17 GC Builtin split (3dce8109) も clean だが gc.rs を大幅に移動するため、property split 後に別途統合判断。
+- crash30-14/17 は既知の未 commit/overlap blocker、crash31-16 は shared slot bypass のため引き続き保留。

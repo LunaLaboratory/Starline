@@ -1133,3 +1133,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/05/27: [amane](agents/list/amane.md)(v1) crash31-20 Test262 manifest を serial merge。run_file module/negative usage を併存し、manifest generator/observation/strict validation を統合。engine semantics 変更なし。
 - 2026/11/30/(utc+9)/13/06/05: [amane](agents/list/amane.md)(v1) crash31-20 を統合 (c3808f30)。manifest unit と t262_manifest/run_file build を検証予定。
 - 2026/11/30/(utc+9)/13/07/11: [amane](agents/list/amane.md)(v1) manifest20 の unit 17/17 と examples build が完了。残り crash30 候補の洗い出しへ進む。
+- 2026/11/30/(utc+9)/13/08/06: [amane](agents/list/amane.md)(v1) 残り crash30-07/15/18/21 と crash31-17 を audit。class-private->async-generator->RegExp->property split の順で統合し、GC split は最後に判断。
