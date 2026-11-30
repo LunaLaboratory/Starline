@@ -30290,3 +30290,8 @@ c-list :lang=ja = 81件 /
 - crash31/02-array-t262 を merge。crash30-06 base/identity と Array residual/Test262 reports/scripts を統合。追記4 file conflict は両側本文保持。
 - gc.rs/vm.rs は auto-merge。Array.of、length Hole 成長、includes/find hole Get、ArraySpeciesCreate intrinsic fallback を確認。BigInt/Function/Object/Date/Iterator 変更との併存を確認して commit。
 - Array.of の this-constructor 未対応と length 安全弁は残存として記録。統合 Array/Object suites は後続検証。
+
+## 2026/11/30/(utc+9)/11/47/54 [amane](agents/list/amane.md) Array02 統合検証キュー
+
+- crash31-02 Array conformance を merge commit 5b18f142 として作成。BigInt/Function/Object/Iterator 変更との併存を確認済み。
+- array_conformance、array_conformance_remaining、array_t262_regressions、object_es2022_conformance、object_reflect_conformance、iterator_conformance を共有 cargo slot・integration target で実行予定。
