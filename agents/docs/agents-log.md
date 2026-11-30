@@ -42320,3 +42320,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31/20-t262-manifest-negative を merge。run_file の usage conflict は --test262-module と --test262-negative を双方保持。
 - ES2022 manifest generator、negative observation mode、opt-in strict validation、frozen manifest/report を統合。engine semantics の変更はなし。
 - manifest artifact の SHA-256/JSON root と prior runtime features を確認して commit。manifest unit/build verification は後続。
+
+## 2026/11/30/(utc+9)/13/06/05 [amane](agents/list/amane.md) manifest20 統合検証キュー
+
+- crash31-20 Test262 manifest を merge commit c3808f30 として作成。artifact hash/JSON と run_file module/negative usage を確認済み。
+- cargo test --lib test262_manifest と cargo build --example t262_manifest --example run_file を共有 cargo slot・integration target で実行予定。

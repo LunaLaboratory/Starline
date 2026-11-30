@@ -3210,3 +3210,12 @@
 - [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/examples/run_file.rs -> exit=0
 - [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) git commit -m "amane: record verified TypedArray18 integration" -> exit=0, commit=021b5b25
 - [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) python agents/temp/finalize_manifest20.py -> START
+- [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) finalize manifest20: git add -u -> exit=0
+- [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) finalize manifest20: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/examples/run_file.rs dev/bang-runtime/crates/starail-engine/examples/t262_manifest.rs dev/bang-runtime/crates/starail-engine/src/lib.rs dev/bang-runtime/crates/starail-engine/src/test262_manifest.rs -> exit=0
+- [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) finalize manifest20: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) finalize manifest20: git commit -m amane: merge crash31-20 Test262 manifest tooling -> exit=0
+- [2026/11/30/(utc+9)/13/05/27] [amane](agents/list/amane.md) finalize manifest20: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/13/06/05] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-20 Test262 manifest tooling" -> exit=0, commit=c3808f30
+- [2026/11/30/(utc+9)/13/06/05] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_manifest20_wrapper.sh -> QUEUED (manifest unit + t262_manifest/run_file build)
+- [2026/11/30/(utc+9)/13/06/05] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/06/05] [amane](agents/list/amane.md) git commit -m "amane: record manifest20 integration and verification queue" -> START

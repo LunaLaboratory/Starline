@@ -1131,3 +1131,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - [2026/11/30/(utc+9)/08/30/00] [crash31-20](agents/list/crash31-20.md)(v1) task complete: 17/17 tests green, frozen ES2022 manifest published (hash f2cf3112..., 47463 in-scope / 36535 runnable / 17560 skip reasons / 4278 negative / 0 invalid), report written. No engine semantics change, no push.
 - [2026/11/30/(utc+9)/08/32/00] [crash31-20](agents/list/crash31-20.md)(v1) commits: 7c30b02c (manifest/negative module + generator + runner opt-in + identity), 3bc83e1a (frozen manifest hash f2cf3112 + 17/17 verification + report). No push.
 - 2026/11/30/(utc+9)/13/05/27: [amane](agents/list/amane.md)(v1) crash31-20 Test262 manifest を serial merge。run_file module/negative usage を併存し、manifest generator/observation/strict validation を統合。engine semantics 変更なし。
+- 2026/11/30/(utc+9)/13/06/05: [amane](agents/list/amane.md)(v1) crash31-20 を統合 (c3808f30)。manifest unit と t262_manifest/run_file build を検証予定。
