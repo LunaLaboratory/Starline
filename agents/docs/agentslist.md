@@ -197,7 +197,8 @@ untime)。以降この名で記録する。
 - [tsuyu](agents/list/tsuyu.md): Bang! runtime WeakMap / WeakSet 実装担当 (subagent)。worktree `weak-collections` / branch `weak-collections` (起点 fix/function-hoisting @ 18ce317d)。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/52/17 [kumiko](v1) 新規
 
-- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 ix/function-hoisting @ 18ce317d。以降この名で記録する。
+- [kumiko](v1): Starail runtime TypedArray (ArrayBuffer / DataView / Uint8Array / Int32Array / Float64Array) foundation 実装担当。worktree D:/Workspace/worktree/typed-arrays、branch 	yped-arrays、起点 
+ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/29/(utc+9)/17/55/00 [suzaku](v1) 新規
 
 - [suzaku](v1): Starail runtime SharedArrayBuffer/Atomics 基盤担当。worktree `D:/Workspace/worktree/atomics`、branch `atomics`。以降この名で記録する。
@@ -358,3 +359,23 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/45/49 [crash31-13](agents/list/crash31-13.md) new
 
 - [crash31-13](agents/list/crash31-13.md)(v1): Starail runtime Date canonical subagent. worktree `E:/starail/worktrees/crash31-13-date-canonical`, branch `crash31/13-date-canonical`, base `fa1d97c3`. Unique target `/mnt/e/starail-target-crash31-13-date-canonical`; all cargo/rustc/go via `crash30_cargo_slot.sh`; no push. E
+
+## 2026/11/30/(utc+9)/04/54/36 [crash30-02](v1) 新規
+
+- [crash30-02](v1): task 02 object-remaining。object-remaining-conformance の merge-preview / 競合解消 / object・descriptor テスト担当。以降この名で記録する。
+
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md)(v1) 新規
+
+- [shinonome](agents/list/shinonome.md)(v1): Starail runtime Object ES2022 残セマンティクス (getOwnPropertyDescriptors / fromEntries / Object コンストラクタ強制 / プロトタイプ・ディスクリプタ edge / Proxy ownKeys 不変条件) 担当 (subagent)。worktree `E:/starail/worktrees/object-remaining-conformance`、branch `object-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/51/31 [shinonome](agents/list/shinonome.md)(v1) → [tsukihana](agents/list/tsukihana.md)(v1) 訂正
+
+- 既存の [shinonome](agents/list/shinonome.md)(v1) (OSS3 Supervisor) と重複していたため、
+  Object ES2022 担当セッションは [tsukihana](agents/list/tsukihana.md)(v1) に改名。
+  上書きした `agents/list/shinonome.md` / `.agents/memory/shinonome.md` は HEAD に復旧済み。
+  以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/39/30 [crash31-01](agents/list/crash31-01.md) 新規
+
+- [crash31-01](agents/list/crash31-01.md)(v1): Starail runtime Test262 Object/Reflect 適合 (subagent)。worktree `E:/starail/worktrees/crash31-01-object-t262`、branch `crash31/01-object-t262`、base `crash30/02-object-remaining` @ 1bd4c394。低メモリランナーで Object/Reflect を再実行し ES2022 失敗を分類、記述子/プロトタイプ/Object 意味論を修正、Rust 回帰を追加。以降この名で記録する。

@@ -1995,3 +1995,69 @@
 - [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git commit -m "amane: record crash31-02 Array runtime review" -> exit=0, commit=9979e2eb
 - [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git commit -m "amane: record verified merge13 Date integration" -> START
+- [2026/11/30/(utc+9)/04/48/02] [crash30-02](agents/list/crash30-02.md) `Get-Date -Format "yyyy/MM/dd/(utc+9)/HH/mm/ss"` -> OK
+- [2026/11/30/(utc+9)/04/48/20] [crash30-02](agents/list/crash30-02.md) `Get-Content agents/docs/cmdlog.md -Tail 25` -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) worktree 状態確認 (branch=crash30/02-object-remaining, HEAD=f986fe23, cmdlog 部分変更 2 行を確認・保持) -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) git merge-tree preview: object-remaining-conformance を preview。競合は CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md の 4 ログのみ、vm.rs 等コードは自動マージ -> OK
+- [2026/11/30/(utc+9)/04/54/36] [crash30-02](agents/list/crash30-02.md) identity crash30-02 セットアップ (agents/list/crash30-02.md 作成, agentslist.md 追記, 専用 memory 準備) -> OK
+
+
+- [2026/11/30/(utc+9)/03/25/13] [shinonome](agents/list/shinonome.md) `git worktree add -b object-remaining-conformance E:/starail/worktrees/object-remaining-conformance a3720572` -> OK
+- [2026/11/30/(utc+9)/03/25/13] [shinonome](agents/list/shinonome.md) agents/list/shinonome.md 作成 + agentslist.md 追記 -> OK
+- [2026/11/30/(utc+9)/03/30/24] [shinonome](agents/list/shinonome.md) baseline `cargo test -j 1` (object_create_prototypes + object_reflect_conformance + proxy_conformance): object_create 17/17 OK, proxy 7/7 OK, object_reflect 19/20 with 1 PRE-EXISTING failure `proxy_own_keys_trap_drives_keys_values_entries_and_forin` (for-in over proxy yields empty key). Recorded as pre-existing, not introduced by this work.
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) implement Object.getOwnPropertyDescriptors / Object.fromEntries / ObjectCtor coercion / descriptor + prototype edges / Proxy invariants in gc.rs + vm.rs -> cargo check OK
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) add tests/object_es2022_conformance.rs (19 tests) -> 19/19 green after expectation fixes
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) full `cargo test -j 1 --no-fail-fast`: compare with baseline worktree a3720572 -> only pre-existing failures remain (date 8, gc_stress 1, test262_harness 2, typedarray 1); baseline `object_reflect_conformance` proxy for-in failure fixed
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) update 3 pre-existing test expectations to match ES2022 spec (Reflect.defineProperty mixed descriptor TypeError, Object.isExtensible(1)=false) -> OK
+- [2026/11/30/(utc+9)/03/50/18] [shinonome](agents/list/shinonome.md) write dev/bang-runtime/docs/object-es2022-conformance.md (groupBy ES2024 / toSorted ES2023 skipped as out of ES2022 scope) -> OK
+
+- [2026/11/30/(utc+9)/03/51/31] [tsukihana](agents/list/tsukihana.md) MISSTEP: セッション名 `shinonome` が既存 Supervisor (OSS3) と重複。agents/list/shinonome.md と .agents/memory/shinonome.md を上書きしたため HEAD から復旧し、`tsukihana` に改名。agentslist/cmdlog/agents-log/CHANGELOG に訂正追記。
+- [2026/11/30/(utc+9)/03/53/00] [shinonome](agents/list/shinonome.md) encoding check: all changed/new files UTF-8 no BOM no U+FFFD; agents-log.md U+FFFD x5 and CHANGELOG.md BOM are pre-existing at HEAD -> OK
+- [2026/11/30/(utc+9)/03/53/00] [shinonome](agents/list/shinonome.md) restore shinonome identity files from HEAD + create tsukihana identity/memory -> OK (MISSTEP reported in agents-log)
+- [2026/11/30/(utc+9)/03/53/28] [shinonome](agents/list/shinonome.md) commit 81700231 (12 files, Object ES2022 conformance + identity rename) -> OK, no push
+- [2026/11/30/(utc+9)/04/56/09] [crash30-02](agents/list/crash30-02.md) `git merge --no-commit --no-ff object-remaining-conformance`: 競合は CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md の 4 共有ログのみ、vm.rs/gc.rs/descriptor テスト等は自動マージ -> CONFLICT(4)
+- [2026/11/30/(utc+9)/04/56/09] [crash30-02](agents/list/crash30-02.md) 4 ログの競合を両側保持で解消 (CHANGELOG/agents-log は ours 全体 + theirs 新規末尾、agentslist/cmdlog は base + 両側追加分) -> OK
+- [2026/11/30/(utc+9)/05/10/13] [crash30-02](agents/list/crash30-02.md) merge commit 7984edba を作成 (2 親: 33ba6ead + a804411c, 12 files, +932/-30) -> OK
+- [2026/11/30/(utc+9)/05/10/13] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --test object_es2022_conformance` (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-02-object-remaining): 19 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/22/16] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --test object_reflect_conformance --test descriptor_validation --test descriptor_flags --test object_create_prototypes --test builtin_prototype_exposure --test proxy_conformance`: 20+13+11+17+10+7 = 78 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/22/16] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1` (全スイート) をキュー投入 -> WAITING
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1` (全スイート): lib 424 passed、date 8 FAILED (assertion 不一致)、cargo は date で停止 -> BASELINEKNOWN
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) `dev/bang-runtime/docs/object-es2022-conformance.md` と agents-log.md を確認: date 8 / gc_stress 1 / test262_harness 2 / typedarray_conformance 1 は起点 a3720572 の既存失敗、新規回帰なし -> OK
+- [2026/11/30/(utc+9)/06/00/49] [crash30-02](agents/list/crash30-02.md) slot 経由 `cargo test -j 1 --no-fail-fast`: 44 targets, 898 passed / 12 failed (date 8, gc_stress 1, test262_harness 2, typedarray_conformance 1) = 起点 a3720572 の既存失敗のみ、新規回帰なし -> OK
+- [2026/11/30/(utc+9)/06/39/00] [crash31-01](agents/list/crash31-01.md) `git status --short` / `git branch --show-current` / `git log --oneline -5`: worktree clean、branch crash31/01-object-t262、HEAD 1bd4c394 -> OK
+- [2026/11/30/(utc+9)/06/39/20] [crash31-01](agents/list/crash31-01.md) WSL 確認: `bash -lc` で x86_64、/mnt/e 175G 空き、`~/test262` と `/mnt/d/test262` 両方あり、slot スクリプト実行可 -> OK
+- [2026/11/30/(utc+9)/06/39/30] [crash31-01](agents/list/crash31-01.md) identity セットアップ: agentslist.md 追記、`agents/list/crash31-01.md` 作成、`tools memory crash31-01 write` (初回作成) -> OK
+- [2026/11/30/(utc+9)/06/39/45] [crash31-01](agents/list/crash31-01.md) Test262 ランナー調査: `scripts/test262-object.sh` / `test262-reflect.sh` / `test262-common.sh` / `README-test262.md` を読み、Object/Reflect カテゴリは `t262_run_category` 経由で低メモリビルド可能と確認 -> OK
+- [2026/11/30/(utc+9)/06/45/00] [crash31-01](agents/list/crash31-01.md) slot 経由 `cargo build -j 1 --example run_file` (CARGO_TARGET_DIR=/mnt/e/starail-target-crash31-01-object-t262): 2m41s、warnings のみ、ビルド成功 -> OK
+- [2026/11/30/(utc+9)/06:52/00] [crash31-01](agents/list/crash31-01.md) 低メモリランナー ベースライン実行 (`agents/temp/crash31-01-run-t262.sh baseline`, TEST262_DIR=/mnt/d/test262, T262_NO_BUILD=1): Reflect 41 pass / 49 fail / 63 skip -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-01](agents/list/crash31-01.md) 失敗分類: Reflect は (a) 引数 TypeError 欠落 14件、(b) Reflect.set receiver 意味論 6件、(c) setPrototypeOf 同一 proto が false を返す 1件、(d) Proxy trap 例外/harness 部分 と分類 -> OK
+- [2026/11/30/(utc+9)/07/08/00] [crash31-01](agents/list/crash31-01.md) プローブで通常オブジェクトが Object.prototype を継承していないことを確認 (`o.hasOwnProperty` / `o.toString` / `in` すべて失敗、`Object.getPrototypeOf(o) === Object.prototype` は true) -> OK
+- [2026/11/30/(utc+9)/07/12/00] [crash31-01](agents/list/crash31-01.md) vm.rs 修正: `lookup_proto` 追加 (declared proto が無ければ組込み Object.prototype)、get_member_recv / has_property / set_member の初回ホップを差し替え、set_prototype_of に SameValue(current)->true を追加、Reflect 各 builtin の TypeError / ToPropertyKey / receiver 意味論 (`reflect_set_value`) を実装 -> OK (未ビルド)
+- [2026/11/30/(utc+9)/07/14/00] [crash31-01](agents/list/crash31-01.md) `tests/object_t262_semantics.rs` に回帰 8 件を追加 -> OK (未ビルド)
+- [2026/11/30/(utc+9)/07/25/00] [crash31-01](agents/list/crash31-01.md) ベースライン完了: Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip (reports は agents/temp/t262-baseline/) -> OK
+- [2026/11/30/(utc+9)/07/28/00] [crash31-01](agents/list/crash31-01.md) slot 経由の再ビルドをキュー投入 -> WAITING (他エージェントのキューが多数)
+- [2026/11/30/(utc+9)/07/31/00] [crash31-01](agents/list/crash31-01.md) commit 768aa36a (9 files, +555/-29): identity + 分類レポート + Object/Reflect 意味論修正 + 回帰 9 件 -> OK, no push
+- [2026/11/30/(utc+9)/07/32/00] [crash31-01](agents/list/crash31-01.md) 文字化け検査: 追加/変更ファイルは BOM なし・U+FFFD なし (agents-log.md の U+FFFD 1 件は既存履歴) -> OK
+- [2026/11/30/(utc+9)/07/45/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド完了: E0382 (`has_property` の Array 分岐で `name` を move 後再利用) -> コンパイルエラー、`name.clone()` に修正して再キュー -> FIXED
+- [2026/11/30/(utc+9)/07/50/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド: コンパイルは通ったが zig のリンク時に `~/.cache/zig/tmp` が ReadOnlyFileSystem -> BUILD_RC=101、ZIG_GLOBAL_CACHE_DIR / ZIG_LOCAL_CACHE_DIR を /tmp 配下に設定して再キュー -> FIXED
+- [2026/11/30/(utc+9)/08/20/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド成功 (BUILD_RC=0)。プローブ 5 件 (Object.prototype 継承 / Object.create / Reflect.set / setPrototypeOf / 引数 TypeError) すべて通る -> OK
+- [2026/11/30/(utc+9)/08/30/00] [crash31-01](agents/list/crash31-01.md) 最終 Test262 (`agents/temp/t262-final/`): Reflect 68 pass / 22 fail / 63 skip (基底 41/49/63、+27)、Object 1987 pass / 1340 fail / 84 skip (基底 1567/1760/84、+420)。差分: Reflect fixed 27 / new 0、Object fixed 421 / new 1 -> OK
+- [2026/11/30/(utc+9)/08/32/00] [crash31-01](agents/list/crash31-01.md) 新規回帰 1 件 (`Object/prototype/setPrototypeOf-with-different-values.js`): `raw_proto(Object.prototype)` が自身を返し SameValue(current) 判定が誤っていた。Object.prototype の [[Prototype]] を null とする修正を適用、再ビルド＋テストをキュー -> FIXED(未検証)
+- [2026/11/30/(utc+9)/09/10/00] [crash31-01](agents/list/crash31-01.md) slot 経由再ビルド BUILD_RC=0。回帰テスト直接実行で `setPrototypeOf-with-different-values.js` PASS -> OK
+- [2026/11/30/(utc+9)/09/12/00] [crash31-01](agents/list/crash31-01.md) 確認実行 (Object/prototype + Reflect): Reflect 68/22/63 (不変)、Object/prototype 136 fail (修正前 138)。raw_proto 修正で `proto.js` と `setPrototypeOf-with-different-values.js` の 2 件が pass、新規回帰 0 -> OK. 最終 delta: Object +422 pass / -422 fail、Reflect +27 pass / -27 fail、skip 不変
+- [2026/11/30/(utc+9)/09/15/00] [crash31-01](agents/list/crash31-01.md) Rust 回帰テストの borrow エラー (E0597) を `let out = lines.borrow().clone(); out` に修正、テスト再キュー -> FIXED(未検証)
+- [2026/11/30/(utc+9)/10/05/00] [crash31-01](agents/list/crash31-01.md) slot 経由フォーカステスト: object_t262_semantics 8/9 (property-key 期待値不符) + 既存 90 件 green。property-key 回帰を `try_run` + "boom" 検出に修正 -> OK
+- [2026/11/30/(utc+9)/10/20/00] [crash31-01](agents/list/crash31-01.md) slot 経由最終テスト: object_create_prototypes 17 + object_t262_semantics 9 = 26 passed / 0 failed、TEST_RC=0 -> OK
+- [2026/11/30/(utc+9)/10/22/00] [crash31-01](agents/list/crash31-01.md) 最終確認完了: Test262 Object +422 / Reflect +27、Rust 99 passed / 0 failed。commit 群 768aa36a / a3ece1df / 7cbe0310 / 9a92f300 / a0207c49 / 76576bef / 58d19678。push せず -> OK
+- [2026/11/30/(utc+9)/11/16/50] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/16/50] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/16/50] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/01-object-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/16/50] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/16/55] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/16/55] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/16/55] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/17/19] [amane](agents/list/amane.md) git commit -m "amane: record verified merge13 Date integration" -> exit=0, commit=0a957025
+- [2026/11/30/(utc+9)/11/17/19] [amane](agents/list/amane.md) python agents/temp/finalize_merge01.py -> START
+- [2026/11/30/(utc+9)/11/17/37] [amane](agents/list/amane.md) git commit -m "amane: record verified merge13 Date integration" -> exit=0, commit=0a957025
+- [2026/11/30/(utc+9)/11/17/37] [amane](agents/list/amane.md) python agents/temp/finalize_merge01.py first attempt -> exit=1 (historical trailing whitespace in imported append logs; no commit)
+- [2026/11/30/(utc+9)/11/17/37] [amane](agents/list/amane.md) python agents/temp/finalize_merge01.py -> START

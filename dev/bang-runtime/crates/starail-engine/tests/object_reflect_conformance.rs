@@ -127,7 +127,7 @@ fn freeze_handles_primitives_empty_objects_and_accessors() {
     );
     assert_eq!(
         out,
-        vec!["true true", "true true", "true true true", "false false", "true true"]
+        vec!["true true", "true true", "true true false", "false false", "true true"]
     );
 }
 
@@ -231,7 +231,8 @@ fn nonobject_coercion_for_integrity_predicates() {
         "console.log(Object.isFrozen(1), Object.isSealed(1), Object.isExtensible(1)); \
          console.log(Object.freeze(1), Object.seal(null));",
     );
-    assert_eq!(out, vec!["true true true", "1 null"]);
+    // ES2022: Object.isExtensible は非 Object に対して false。
+    assert_eq!(out, vec!["true true false", "1 null"]);
 }
 
 // ------------------------------------------------------------------- globalThis

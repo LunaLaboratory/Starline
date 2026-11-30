@@ -122,9 +122,11 @@ fn get_and_set_prototype_of_return_contract() {
          console.log(Reflect.setPrototypeOf(o, null) === true); \
          console.log(Object.getPrototypeOf(o) === null, Reflect.getPrototypeOf(o) === null); \
          let name = ''; try { Object.setPrototypeOf(o, 1); } catch (e) { name = e.name; } \
-         console.log(name, Reflect.setPrototypeOf(o, 1));",
+         let rname = ''; try { Reflect.setPrototypeOf(o, 1); } catch (e) { rname = e.name; } \
+         console.log(name, rname);",
     );
-    assert_eq!(out, vec!["true", "true", "true true", "TypeError false"]);
+    // ES2022: Reflect.setPrototypeOf も不正な proto に対して TypeError を投げる。
+    assert_eq!(out, vec!["true", "true", "true true", "TypeError TypeError"]);
 }
 
 #[test]

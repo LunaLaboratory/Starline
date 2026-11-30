@@ -1468,7 +1468,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   2. 配列リテラルの spread [...x] と穴 [, , 1] (NewArray(0) + ArrayAppend/ArraySpread)。
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
-  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と
@@ -1477,7 +1478,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. JS 意味論エラー (非関数呼出・非コンストラクタ new・nullish のプロパティ参照) を
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
-     .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -2424,7 +2427,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 **SE-EARLY 着手 (branch modules-early-errors)**
 
-- 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を 
+ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
 
 ## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
@@ -4029,3 +4033,86 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - integration-round2 merge commit 4d28d232 の date suite は10 passed / 0 failed。merge14 の DateMethod dispatch と merge13 の receiver binding が統合環境で協調。
 - 次は crash31-01 Object/Reflect を merge。focused Object/Reflect suites と Test262 delta は統合後に再確認する。
+
+## 2026/11/30/(utc+9)/03/25/13 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス担当として起動
+
+- subagent として起動。worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.create` / per-instance prototype は統合済み (d70bd66b, 67c851aa)。重複せず拡張する方針。
+- Proxy ownKeys/descriptor invariants は他エージェント (yozora/akane/suzu) の担当と重複しないよう、Object 側の呼び出し・不変条件整合に注力する。
+
+## 2026/11/30/(utc+9)/03/50/37 [shinonome](agents/list/shinonome.md) Object ES2022 残セマンティクス実装・検証完了
+
+- worktree `object-remaining-conformance` (branch 同名)、起点 `integration-round2` @ `a3720572`。
+- `Object.getOwnPropertyDescriptors` / `Object.fromEntries` / ObjectCtor 型強制 /
+  descriptor・prototype edge / Proxy ownKeys・descriptor 不変条件を実装。
+- `Object.groupBy` は ES2024、`Array.prototype.toSorted` は ES2023 のため ES2022 対象外でスキップ。
+- 新規テスト 19 件すべて green。全テストはベースライン (a3720572) と同一の失敗のみで新規回帰なし。
+- ベースラインで失敗していた `object_reflect_conformance::proxy_own_keys_trap_drives_keys_values_entries_and_forin` は解消。
+- ES2022 と不一致だった既存テスト期待値 3 箇所を仕様どおりに修正。
+- 詳細: `dev/bang-runtime/docs/object-es2022-conformance.md`。次は commit。
+
+## 2026/11/30/(utc+9)/03/51/31 [tsukihana](agents/list/tsukihana.md) MISSTEP 報告: エージェント名重複
+
+- 事実: 起動時に `agents/docs/agentslist.md` のみを確認して `shinonome` を名乗ったが、
+  既存の `agents/list/shinonome.md` (2026-10-10 の OSS3 Supervisor) が存在した。
+  自己紹介ファイルと専用記憶 `.agents/memory/shinonome.md` を上書きした。
+- 影響: 既存 Supervisor の自己紹介・専用記憶 (HEAD の内容) が一時的に失われた。
+  コード・テストへの影響なし。
+- 対処: 両ファイルを `git checkout --` で HEAD から復旧。新名 `tsukihana` を採番し、
+  以降のログ表記を `tsukihana` に統一。agentslist に `[shinonome](v1) → [tsukihana](v1)` を追記。
+- 再発防止: 名前の確認は agentslist.md だけでなく `agents/list/*.md` と
+  `.agents/memory/*.md` の存在も確認する。
+
+## 2026/11/30/(utc+9)/06/00/49 [crash30-02](agents/list/crash30-02.md) task02 object-remaining merge-preview 完了
+
+- worktree/branch: `crash30-02-object-remaining` / `crash30/02-object-remaining`、base `f986fe23`。
+- `object-remaining-conformance` (a804411c) を `git merge --no-commit --no-ff` で merge-preview。マージベース a3720572。
+- 競合は共有ログ 4 ファイル (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md) のみ。
+  解消方針は両側保持: CHANGELOG/agents-log は ours 全体 + theirs の新規末尾 (4 行 / 29 行)、
+  agentslist/cmdlog は base + ours 追加分 + theirs 追加分。コード (vm.rs +429 / gc.rs / descriptor 系) は自動マージ。
+- commit: 33ba6ead (identity + 部分 cmdlog 保持)、7984edba (merge-preview, 2 親, 12 files +932/-30)。
+- テスト (全て slot スクリプト + 固有 target /mnt/e/starail-target-crash30-02-object-remaining):
+  object_es2022_conformance 19、object_reflect_conformance 20、descriptor_validation 13、descriptor_flags 11、
+  object_create_prototypes 17、builtin_prototype_exposure 10、proxy_conformance 7 = 97 passed / 0 failed。
+  全 cargo test は lib 424 passed、date 8 failed (既存ベースライン失敗)。--no-fail-fast の結果は cmdlog 参照。
+- push せず。他 worktree 未編集。文字化け検査: 追加した cmdlog/agentslist は OK
+  (CHANGELOG.md の U+0080 と agents-log.md の U+FFFD はマージ前から存在する履歴内容)。
+
+## 2026/11/30/(utc+9)/07/25/00 [crash31-01](agents/list/crash31-01.md) Test262 Object/Reflect サブセット適合
+
+- worktree/branch: `crash31-01-object-t262` / `crash31/01-object-t262` (base `crash30/02-object-remaining` @ 1bd4c394)。
+- 低メモリランナー (`T262_NO_BUILD=1`, `/mnt/d/test262`) でベースライン取得:
+  Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip。
+- 最大レバレッジは暗黙の Object.prototype 継承欠落。`o.hasOwnProperty` / `o.toString` /
+  `in` がすべて失敗する一方 `Object.getPrototypeOf(o) === Object.prototype` は真だった。
+  `get_member_recv` / `has_property` / `set_member` が `declared_proto()` のみを見ていたため、
+  未設定時に組み込み Object.prototype へフォールバックする `lookup_proto()` を追加。
+- その他: Reflect.set の receiver 意味論 (`reflect_set_value`)、
+  OrdinarySetPrototypeOf の SameValue(current)->true、Reflect 各メソッドの TypeError /
+  ToPropertyKey、Object.assign の ToObject(target) を修正。
+- 未修正 (担当外/ブロッカー): Proxy trap 内の例外が `false` に化ける問題、
+  ハーネス `assert.throws` の Test262Error 判定 (横断的)。詳細は
+  `dev/bang-runtime/docs/object-reflect-t262-crash31-01.md`。
+- Rust 回帰: `tests/object_t262_semantics.rs` 9 件を追加。
+- push しない。検証結果は追記で更新する。
+
+## 2026/11/30/(utc+9)/10/22/00 [crash31-01](agents/list/crash31-01.md) 最終検証完了
+
+- 成果: Test262 Object +422 pass (1567→1989) / Reflect +27 pass (41→68)、skip 84/63 不変。
+  Reflect は fixed 27 / new 0、Object は new 0 (途中の 1 件は raw_proto 修正で解消)。
+- 最大レバレッジ: `get_member_recv` / `has_property` / `set_member` の初回ホップを
+  `declared_proto()` から `lookup_proto()` (未設定なら組み込み Object.prototype) へ。
+- 他: Reflect.set receiver、`set_prototype_of` の SameValue(current)、Reflect 引数
+  TypeError + ToPropertyKey、Object.assign の ToObject、Object.prototype の
+  [[Prototype]]=null。
+- Rust: `object_t262_semantics.rs` 9 件 green + 既存 object/descriptor 系 90 件 green。
+  既存 `get_and_set_prototype_of_return_contract` の ES2022 に反する期待値を修正。
+- ブロッカー (担当外): Proxy trap 内の例外が boolean false に化ける、
+  prelude の `__t262_ctorName` が Test262Error を StringCtor と誤判定する。
+- コミット: 768aa36a, a3ece1df, 7cbe0310, 9a92f300, a0207c49, 76576bef, 58d19678。push なし。
+
+## 2026/11/30/(utc+9)/11/17/19 [amane](agents/list/amane.md) crash31-01 serial merge 解決
+
+- crash31/01-object-t262 を merge。crash30-02 base と identity ファイルも取り込み、CHANGELOG/agents-log/agentslist/cmdlog の append conflict を両側本文保持で解決。
+- vm.rs/gc.rs は auto-merge。Date receiver binding/dispatch、lookup_proto、wrapper side table、reflect_set_value、Object/Reflect regression の併存を確認して commit。
+- 統合後は Object/Reflect focused suites を実行し、primitive coercion 2点と Reflect.set 実装を監視する。

@@ -341,7 +341,8 @@ not-09: add Notion formula engine research report
 - 新規 focused test 8 件追加。cargo test 307 unit + 109 integration = 416 passed / 0 failed。
 - 制限の詳細は `agents/docs/weak-collections.md` に記録。
 ## 2026/11/29/(utc+9)/18/11/25 [kumiko](agents/list/kumiko.md) - TypedArray foundation (typed-arrays)
-- worktree 	yped-arrays / branch 	yped-arrays を ix/function-hoisting @ 18ce317d から作成。
+- worktree 	yped-arrays / branch 	yped-arrays を 
+ix/function-hoisting @ 18ce317d から作成。
 - ArrayBuffer (byteLength / slice / isView), DataView (8型 get/set + littleEndian), 8 種の数値 TypedArray (Uint8/Int32/Float64 含む) を実装。
 - length / 添字 read-write / get / set / fill / subarray / at / for-of / spread をサポート。型変換は mod 2^N、DataView は BE 既定、TypedArray は LE 固定。
 - side table を GC ルート・クリーンアップに統合 (heap idx 再利用対策)。1 buffer あたり 64 MiB 上限。
@@ -537,8 +538,10 @@ not-09: add Notion formula engine research report
 - worktree promise-error-conformance / branch promise-error-conformance (起点 392f7f30)。
 - Host: HostPromiseRejectionTracker 相当の on_unhandled_rejection / on_rejection_handled 既定フックを追加 (既存 embedder は非破壊)。
 - AggregateError: Promise.any 生成時の errors を非列挙 own データプロパティとして定義 (define_error_prop)。
-- thenable: Get(then) が投げた値で reject / 同一 thenable の再採用を検出して TypeError (無限マイクロタスク防止) / inally の cb 戻り値も同じ分類で adopt。
-- async iterator: Symbol.asyncIterator を優先する or await...of を実装 (next 結果と要素値の両方を await、break で return を呼ぶ)。
+- thenable: Get(then) が投げた値で reject / 同一 thenable の再採用を検出して TypeError (無限マイクロタスク防止) / 
+inally の cb 戻り値も同じ分類で adopt。
+- async iterator: Symbol.asyncIterator を優先する 
+or await...of を実装 (next 結果と要素値の両方を await、break で return を呼ぶ)。
 - GC: Promise の確定値・反応・マイクロタスク・例外保留値をルートに追加 (確定値の heap idx 再利用による化けを修正)。
 - sync_call_value: 呼出前スタックを基準に結果を取り、トップフレーム Return のスタッククリアで spurious rejection が出ないようにした。
 - tests: 	ests/promise_error_conformance.rs 10 件追加。cargo test 381 unit + 全 integration green。
@@ -872,3 +875,15 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/44/46: [amane](agents/list/amane.md)(v1) crash31-01 runtime diff を事前 review。prototype/wrapper GC/descriptor を確認し、Reflect.set は crash31-10 実装を優先する統合方針、primitive coercion 2点を残存監査項目として記録。
 - 2026/11/30/(utc+9)/11/14/32: [amane](agents/list/amane.md)(v1) crash31-02 Array runtime diff を review。species/hole/length を確認し、Array.of の this-constructor 未対応と length 安全弁を残存項目として記録。
 - 2026/11/30/(utc+9)/11/16/41: [amane](agents/list/amane.md)(v1) merge13 の統合 date suite が10/10で完了。Date dispatch/receiver binding の併存を確認し、crash31-01 Object/Reflect 統合へ進む。
+
+
+- 2026/11/30/(utc+9)/03/50/37: [shinonome](agents/list/shinonome.md)(v1) Starail runtime Object ES2022 残セマンティクス (branch object-remaining-conformance from a3720572): `Object.getOwnPropertyDescriptors` / `Object.fromEntries` を追加、ObjectCtor の ToObject ラッパ (side table + 各組み込み prototype)、ToPropertyDescriptor 検証、defineProperties の Symbol/非列挙対応、Object/Reflect の境界差、Proxy descriptor 完全化と不変条件を実装。`tests/object_es2022_conformance.rs` (19 tests, all green) 追加。ES2022 外の Object.groupBy (ES2024) / toSorted (ES2023) はスキップ。全テストで新規回帰なし (既存失敗のみ)。詳細: dev/bang-runtime/docs/object-es2022-conformance.md。
+
+- 2026/11/30/(utc+9)/03/51/31: 訂正: Object ES2022 担当セッション名を [shinonome](agents/list/shinonome.md)(v1) から [tsukihana](agents/list/tsukihana.md)(v1) に改名 (既存 Supervisor と重複)。上書きした既存ファイルは HEAD から復旧。コード変更はなし。
+
+- 2026/11/30/(utc+9)/06/00/49: [crash30-02](agents/list/crash30-02.md) object-remaining-conformance の merge-preview (7984edba) と両側保持の競合解消。object/descriptor 系 97 tests green、全 cargo は既存 date 8 失敗のみ。
+
+- 2026/11/30/(utc+9)/07/25/00: [crash31-01](agents/list/crash31-01.md)(v1) Test262 Object/Reflect ES2022 適合。ベースライン Object 1567 pass / 1760 fail / 84 skip、Reflect 41 pass / 49 fail / 63 skip。暗黙の Object.prototype 継承 (`lookup_proto`) / Reflect.set receiver / OrdinarySetPrototypeOf SameValue / Reflect 引数 TypeError / ToPropertyKey / Object.assign ToObject を修正。`tests/object_t262_semantics.rs` (9 tests) と分類レポートを追加。
+
+- 2026/11/30/(utc+9)/10/22/00: [crash31-01](agents/list/crash31-01.md)(v1) Test262 Object/Reflect 最終検証完了。低メモリランナー同条件で Object 1567→1989 pass (1760→1338 fail、+422)、Reflect 41→68 pass (49→22 fail、+27)、skip 不変。暗黙の Object.prototype 継承 (`lookup_proto`) が最大レバレッジ (旧 Object 失敗の 684 件が `undefined is not a function`)。Reflect.set receiver / setPrototypeOf SameValue / 引数 TypeError / ToPropertyKey / Object.assign ToObject / Object.prototype の [[Prototype]]=null を修正。`tests/object_t262_semantics.rs` 9 件追加、focused Rust 99 passed / 0 failed。未修正ブロッカー: Proxy trap 例外の `false` 化とハーネス assert.throws の Test262Error 判定。詳細: dev/bang-runtime/docs/object-reflect-t262-crash31-01.md。push せず。
+- 2026/11/30/(utc+9)/11/17/19: [amane](agents/list/amane.md)(v1) crash31-01 Object/Reflect conformance を serial merge。crash30-02 base/identity を含み、追記4 file conflict は両側保持。Date 修正との併存を確認、統合 Object/Reflect 検証は後続。
