@@ -3387,3 +3387,8 @@
 - [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_regexp15_wrapper.sh -> QUEUED (RegExp/String/Proxy 6 suites)
 - [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) git commit -m "amane: record RegExp15 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_regexp15_wrapper.sh -> exit=0 (RegExp/String/Proxy 62/62)
+- [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) git commit -m "amane: record RegExp15 integration and verification queue" -> exit=0, commit=e8607704
+- [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) property split21 / GC Builtin split17 を ES2022 最終検証から defer -> DECIDED
+- [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) git commit -m "amane: record verified RegExp15 and defer structural splits" -> START
