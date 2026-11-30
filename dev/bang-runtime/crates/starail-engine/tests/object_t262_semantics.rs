@@ -184,8 +184,6 @@ fn reflect_methods_apply_to_property_key_conversion() {
     );
     assert!(out.is_empty());
     let err = res.unwrap_err();
-    assert!(
-        err.contains("Cannot convert object to primitive value"),
-        "unexpected error: {err}"
-    );
+    // ToPropertyKey が toString を呼んだことの確認。
+    assert!(err.contains("boom"), "unexpected error: {err}");
 }
