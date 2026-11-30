@@ -30354,3 +30354,8 @@ c-list :lang=ja = 81件 /
 
 - crash31-04 strict-language を merge commit 703ce251 として作成。Function/eval conflict を両側保持で解決済み。
 - strict_language、strict_eval_with、function_prototype、iterator_conformance、generator_async_conformance を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/11/53/49 [amane](agents/list/amane.md) strict04 統合検証完了
+
+- integration-round2 merge commit 703ce251 に対し、strict_eval_with 7/7、strict_language 8/8、function_prototype 17/17、iterator_conformance 23/23、generator_async_conformance 14/14、合計69/69が成功。
+- Function/eval conflict 解決後も新規回転なし。次は crash31-07 Object fallback を統合する。

@@ -970,3 +970,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/35/00: [crash31-04](agents/list/crash31-04.md)(v1) strict-language lane 実装: compiler.rs に strict early error validator (予約名/eval・arguments 束縛・重複仮引数、strict 継承)、with/eval 完了値、for-in/of per-iteration env の後始末を追加。tests/strict_language.rs (14 tests) と Test262 language 6 subsets の baseline/after レポート・分類を追加。pass 1465→1474 (+9)、新規 regression なし。
 - 2026/11/30/(utc+9)/11/51/41: [amane](agents/list/amane.md)(v1) crash31-04 strict-language conformance を serial merge。Function/eval conflict を両側保持で解決し、strict early-error/completion を統合。統合 strict suites は後続。
 - 2026/11/30/(utc+9)/11/52/37: [amane](agents/list/amane.md)(v1) crash31-04 を統合 (703ce251)。strict/eval/Function/Iterator 5 suites を検証予定。
+- 2026/11/30/(utc+9)/11/53/49: [amane](agents/list/amane.md)(v1) strict04 の統合5 suites が69/69で完了。Function/eval/Iterator との回帰なし、fallback07 統合へ進む。
