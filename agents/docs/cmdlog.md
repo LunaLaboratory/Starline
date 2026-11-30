@@ -1862,3 +1862,11 @@
 - [2026/11/30/(utc+9)/10/25/24] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=1
 - [2026/11/30/(utc+9)/10/25/24] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> START
 - [2026/11/30/(utc+9)/10/25/24] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -- . :(exclude)agents/docs/cmdlog.md -> START
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -- . :(exclude)agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -- . :(exclude)agents/docs/cmdlog.md -> START
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -- . :(exclude)agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/14-gc-date-regression -> START
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/14-gc-date-regression -> exit=2
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> START
+- [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0

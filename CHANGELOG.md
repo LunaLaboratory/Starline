@@ -844,3 +844,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/24/35: [amane](agents/list/amane.md)(v1) crash31 統合候補の branch tip/runtime commit/overlap を audit。Date/GC、Iterator、Atomics から serial integration を開始する方針を記録。
 - 2026/11/30/(utc+9)/10/25/19: [amane](agents/list/amane.md)(v1) merge guard が untracked temp を dirty と誤判定したため merge を拒否。source 変更なし。tracked diff のみを見る判定へ修正。
 - 2026/11/30/(utc+9)/10/25/42: [amane](agents/list/amane.md)(v1) merge guard の自己 cmdlog 追記を dirty 判定から除外。source 変更なし。
+- 2026/11/30/(utc+9)/10/26/08: [amane](agents/list/amane.md)(v1) merge helper のログを試行後書きへ変更。crash31-05 Promise 完了を記録 (Test262 +21 pass、新規11件 green)。

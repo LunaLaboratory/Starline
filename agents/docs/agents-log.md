@@ -3913,3 +3913,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 修正後の guard も、自身が先行追記する cmdlog.md を dirty と見て merge を拒否した。runtime/source 変更なし。
 - clean 判定から cmdlog.md のみ除外し、merge を再実行する。
+
+## 2026/11/30/(utc+9)/10/26/08 [amane](agents/list/amane.md) merge ログ後書き化 / crash31-05 完了
+
+- merge_candidate.py はコマンド前の cmdlog 追記が Git merge の local-change チェックに抵触するため、まだ merge を実行できていなかった。source 変更なし。全記録を merge 試行後にまとめて追記する方式へ修正。
+- crash31-05 は Promise capability/combinator/thenable ordering を実装 (0c1af151)。新規11件 green、full suite は既知5 target のみ。Test262 Promise は56/208/468 から77/187/468 へ +21 pass / -21 fail、回帰0。統合候補。
