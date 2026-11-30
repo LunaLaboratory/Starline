@@ -42505,3 +42505,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - A read-only Python inspection command failed with re.PatternError because PowerShell consumed backtick characters inside the double-quoted inline regex.
 - Impact: none. No files were modified, no Cargo or Test262 was run, and all source reports remain unchanged.
 - Work is stopped pending user instruction. The planned correction is to place the analysis in a UTF-8 Python file instead of embedding backticks in a PowerShell command.
+
+## 2026/11/30/(utc)/11/45/00 [amane-classify](agents/list/amane-classify.md) continuation authorized
+
+- User authorized the planned correction: move read-only analysis into a UTF-8 Python script instead of using PowerShell inline regex quoting.
+- Resume from commit a53ee553. Runtime/report inputs remain read-only; Cargo/Test262 and push remain prohibited; only the assigned worktree may be changed.
+
+## 2026/11/30/(utc)/11/58/00 [amane-classify](agents/list/amane-classify.md) mistake report: cmdlog timestamp separator typo
+
+- While appending a new command-log entry, one existing timestamp was accidentally changed from 2026/11/30/(utc+9)/20/55/00 to 2026/11/30/(utc+9)/20:55/00.
+- This violates the append-only/log-format rule. The historical line will not be rewritten.
+- Impact: classification analysis and runtime/report inputs are unaffected. Work is stopped pending user instruction.

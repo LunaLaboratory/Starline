@@ -3471,3 +3471,31 @@
 - [2026/11/30/(utc+9)/20/41/00] [amane-classify](agents/list/amane-classify.md) git -c core.whitespace=cr-at-eol diff --check -> OK (CRLF-aware validation clean)
 - [2026/11/30/(utc+9)/20/41/00] [amane-classify](agents/list/amane-classify.md) git add owned setup/log files -> OK (LF-to-CRLF warning only)
 - [2026/11/30/(utc+9)/20/41/00] [amane-classify](agents/list/amane-classify.md) git commit -m "amane-classify: initialize session and report quoting mistake" -> START
+- [2026/11/30/(utc+9)/20/45/00] [amane-classify](agents/list/amane-classify.md) user continuation authorization -> RESUMED with UTF-8 Python script correction
+- [2026/11/30/(utc+9)/20/45/00] [amane-classify](agents/list/amane-classify.md) append continuation agents-log -> OK
+- [2026/11/30/(utc+9)/20/45/00] [amane-classify](agents/list/amane-classify.md) git status --short --branch -> CLEAN on es2022-fail-classify
+- [2026/11/30/(utc+9)/20/45/00] [amane-classify](agents/list/amane-classify.md) glob agents/temp/classify_es2022_failures.py -> NOT FOUND (safe to create)
+- [2026/11/30/(utc+9)/20/45/00] [amane-classify](agents/list/amane-classify.md) read cmdlog header -> OK (append-only mixed historical format confirmed)
+- [2026/11/30/(utc+9)/20/46/00] [amane-classify](agents/list/amane-classify.md) write agents/temp/classify_es2022_failures.py -> OK (UTF-8 read-only parser/classifier created)
+- [2026/11/30/(utc+9)/20/47/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py -> VALIDATION FAIL (runner artifact raw/in-scope assumption; inputs unchanged)
+- [2026/11/30/(utc+9)/20/48/00] [amane-classify](agents/list/amane-classify.md) read-only runpy artifact diagnostic -> Modules raw 22 / in-scope 19; 3 out-of-scope
+- [2026/11/30/(utc+9)/20/48/00] [amane-classify](agents/list/amane-classify.md) edit classifier raw/in-scope artifact validation and report wording -> FIXED
+- [2026/11/30/(utc+9)/20/48/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py -> OK (5682 deduplicated; 19 in-scope runner artifacts)
+- [2026/11/30/(utc+9)/20/50/00] [amane-classify](agents/list/amane-classify.md) read-only family/path distribution inspection -> OK (generic RegExp/Array/Eval/Generator buckets identified)
+- [2026/11/30/(utc+9)/20/52/00] [amane-classify](agents/list/amane-classify.md) edit classifier taxonomy and rules -> OK (method-level Array/RegExp/Date/String/Promise families; eval/generator/destructuring split)
+- [2026/11/30/(utc+9)/20/52/00] [amane-classify](agents/list/amane-classify.md) edit Wave 2 family lists -> OK
+- [2026/11/30/(utc+9)/20/52/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py -> OK (low confidence reduced 1357 -> 51)
+- [2026/11/30/(utc+9)/20/54/00] [amane-classify](agents/list/amane-classify.md) read-only all-family/low-confidence audit -> OK (51 residuals = Atomics + function-code this binding)
+- [2026/11/30/(utc+9)/20/54/00] [amane-classify](agents/list/amane-classify.md) edit Atomics/function-this families and Wave 2 -> OK
+- [2026/11/30/(utc+9)/20/54/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py -> OK (low confidence 51 -> 1)
+- [2026/11/30/(utc+9)/20/55/00] [amane-classify](agents/list/amane-classify.md) inspect final low-confidence record -> identifier-resolution/S10.2.2_A1_T3.js
+- [2026/11/30/(utc+9)/20/55/00] [amane-classify](agents/list/amane-classify.md) edit identifier-resolution family/feature/Wave 3 -> OK
+- [2026/11/30/(utc+9)/20:55/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py -> START
+- [2026/11/30/(utc+9)/20/58/00] [amane-classify](agents/list/amane-classify.md) Get-Content cmdlog tail -> OK (timestamp separator typo discovered)
+- [2026/11/30/(utc+9)/20/58/00] [amane-classify](agents/list/amane-classify.md) mistake report append agents-log -> OK (stopped awaiting instruction; historical line preserved)
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) edit CHANGELOG.md Unreleased -> OK (WIP and pause recorded)
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) UTF-8/BOM validation cmdlog/agents-log/CHANGELOG/classifier -> OK
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git -c core.whitespace=cr-at-eol diff --check -> OK
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git status --short -> OK (owned logs plus temporary classifier only)
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git add CHANGELOG agents-log cmdlog -> OK
+- [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git commit -m "amane-classify: record classifier progress and log typo" -> START
