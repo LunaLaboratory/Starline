@@ -42555,3 +42555,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc)/16/13/59 [amane](agents/list/amane.md) amane-cov retry (Iceman Contributor Free)
 
 - `opencode-go/hy4-flash-free` が unavailable だったため、`opencode-go/iceman-contributor-free` で coverage wave を再起動。reported progress を継承。
+
+## 2026/11/30/(utc)/16/14/51 [amane](agents/list/amane.md) Wave 1 amane-skip 完了
+
+- es2022-skip-harness: commits `fb57ee4b`, `24d28f8c`, `ad024d4c`。Rust 31/31、integration 20/20、shell 17/17 green。
+- v1: 47,463 entries / 17,560 skips / 29,903 runnable。v2 candidate: 47,169 entries / 14,533 skips / 32,636 runnable、fixture 294件除外、skip -3,027、runnable +2,733。
+- v1 hash `F2CF3112654E1953761C5E33667BD612D10BBB4F324683F5D39F8E7935269E9E`、v2 hash `22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29`。
+- ブロッカー: strict-mode assignment enforcement 未実装、`$262.detachArrayBuffer` は marker-only、`decimalToHexString.js` の unhandled `UShr`、`nativeFunctionMatcher.js` の `[native code]` 要求、async/module flags、proposal/Intl/shell helpers は未対応。

@@ -3502,3 +3502,7 @@
 - [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git commit -m "amane: retry coverage with fallback model" -> START
+- [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) background result: amane-skip completed in worktree es2022-skip-harness; commits fb57ee4b, 24d28f8c, ad024d4c; Rust 31/31, harness 20/20, shell 17/17; v2 candidate hash 22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29
+- [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git commit -m "amane: record skip harness completion" -> START
