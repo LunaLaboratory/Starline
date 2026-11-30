@@ -30392,3 +30392,8 @@ c-list :lang=ja = 81件 /
 - crash31/07-object-fallback-t262 を merge。crash30-12 base/identity と builtin own-property fallback tests/docs/scripts を統合。追記4 file conflict は両側本文保持。
 - vm.rs の8 conflict を解決し、Object01 wrapper_primitives と fallback07 builtin_own_props を併存。prototype 解決は effective_proto に統一し、Builtin/Method property access は builtin_function_member を採用。
 - Date/Reflect/BigInt/Function/Array/Iterator/strict 変更との併存を確認して commit。統合 Object/Function suites は後続検証。
+
+## 2026/11/30/(utc+9)/11/56/32 [amane](agents/list/amane.md) fallback07 統合検証キュー
+
+- crash31-07 builtin own-property fallback を merge commit 573c2a22 として作成。wrapper_primitives/builtin_own_props/effective_proto/builtin_function_member を併合済み。
+- object_prototype_fallback、object_es2022_conformance、object_reflect_conformance、function_prototype、builtin_prototype_exposure、descriptor_validation を共有 cargo slot・integration target で実行予定。

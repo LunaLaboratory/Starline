@@ -2627,3 +2627,12 @@
 - [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) git commit -m "amane: record verified strict04 integration" -> exit=0, commit=3c05bb3a
 - [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) python agents/temp/finalize_fallback07.py -> START
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) finalize fallback07: git add -u -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) finalize fallback07: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/object_prototype_fallback.rs -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) finalize fallback07: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) finalize fallback07: git commit -m amane: merge crash31-07 builtin own-property fallback -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) finalize fallback07: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-07 builtin own-property fallback" -> exit=0, commit=573c2a22
+- [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh -> QUEUED (Object/Function/builtin 6 suites)
+- [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) git commit -m "amane: record fallback07 integration and verification queue" -> START

@@ -977,3 +977,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/40/00: [crash31-07](agents/list/crash31-07.md)(v1) crash31 task 07 (object-fallback-t262) 着手。base crash30/12 @ 01b11b7d。
 - commit a0fa2388: crash31-07 builtin function own-property fallback + Test262 Object/Function subset (自領域のみ、push なし)。
 - 2026/11/30/(utc+9)/11/55/55: [amane](agents/list/amane.md)(v1) crash31-07 builtin own-property fallback を serial merge。wrapper/builtin own side table を併存、effective_proto/builtin_function_member を統合。統合 Object/Function suites は後続。
+- 2026/11/30/(utc+9)/11/56/32: [amane](agents/list/amane.md)(v1) crash31-07 を統合 (573c2a22)。Object/Function/builtin 6 suites を検証予定。
