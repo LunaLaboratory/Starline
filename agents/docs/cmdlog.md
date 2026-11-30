@@ -3418,3 +3418,10 @@
 - [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) UTF-8 validation agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) git commit -m "amane: record resumed Test262 audits" -> START
+- [2026/11/30/(utc+9)/14/29/33] [amane](agents/list/amane.md) python agents/temp/validate_scope_audit_script.py -> exit=0 (syntax import + 250 frontmatter entries matched)
+- [2026/11/30/(utc+9)/14/30/03] [amane](agents/list/amane.md) python agents/temp/preflight_completed_t262_reports.py -> exit=0 (10 completed reports matched corpus totals/failure/skip derivation)
+- [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) python agents/temp/analyze_fresh_t262_failures.py -> exit=0 but temporary Modules raw failure count undercounted (175 vs report 205); STOPPED pending user instruction
+- [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) mistake report append agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git commit -m "amane: report temporary triage regex misstep" -> START

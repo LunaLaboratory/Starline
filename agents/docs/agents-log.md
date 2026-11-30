@@ -42482,3 +42482,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - fresh Test262 は corpus 2a1ade303f72d3de80565c921d685222405c32ce と統合 run_file で実行中。core11 は TypedArray まで完了、Object と追加 categories は pending。
 - frozen manifest policy と ES2022 checklist の read-only audit を2体起動。Cargo/Test262 の並列実行は禁止した。
 - summary は core11 と追加 categories を分離し、branch-local delta を合算しない。ES2022 claim は fresh 結果、skip/negative policy、最終監査まで保留。
+
+## 2026/11/30/(utc)/05/31/26 [amane](agents/list/amane.md) ミス報告: temporary failure triage の Modules raw failure 過少集計
+
+- agents/temp/analyze_fresh_t262_failures.py の failure detail 正規表現は backtick path 後のコロンを必須としており、Modules report の `- FAIL(negative expected) path` 30行を拾えていなかった。
+- 一時 triage の Modules raw failures は175件と表示されたが、report の fail は205件。scope audit / preflight 側の正規表現はコロンを必須にしていないため、そちらは Modules 205件を正常に検証済み。
+- 影響範囲は agents/temp の一時分析スクリプトと未確定の triage report のみ。runtime コード、fresh Test262 の実行中 report、full regression 結果、ES2022 claim には影響なし。
+- 発覚後は集計スクリプトの修正を停止し、ユーザー指示を待つ。最終 summary にはこの一時 triage を使用しない。

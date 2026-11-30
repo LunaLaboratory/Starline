@@ -1159,4 +1159,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/43/11: [amane](agents/list/amane.md)(v1) 統合 full regression の6失敗を修正。Array.fromAsync GC root、Bound Method 期待、GC 閾値、SAB ToIndex 期待、harness Symbol/Test262Error を訂正し focused 4/4。full retry 予定。
 - 2026/11/30/(utc+9)/13/43/52: [amane](agents/list/amane.md)(v1) full regression retry をキュー。harness 12件と full suite を d8852899 で再検証する。
 - 2026/11/30/(utc+9)/13/49/41: [amane](agents/list/amane.md)(v1) 統合 full regression が0 failure (harness 12/12、lib 449/449、全 integrations green)。fresh Test262 core11+追加 categories をキュー。
-- 2026/11/30/(utc+9)/14/26/38: [amane](agents/list/amane.md)(v1) fresh Test262 の継続状態を記録し、frozen policy と ES2022 evidence checklist の read-only audit を2体起動。ES2022 claim は保留。\n
+- 2026/11/30/(utc+9)/14/26/38: [amane](agents/list/amane.md)(v1) fresh Test262 の継続状態を記録し、frozen policy と ES2022 evidence checklist の read-only audit を2体起動。ES2022 claim は保留。\n- 2026/11/30/(utc+9)/14/31/26: [amane](agents/list/amane.md)(v1) 一時 failure triage の Modules raw failure 過少集計を報告。runtime/fresh Test262/full regression への影響なし。修正は指示待ち。\n
