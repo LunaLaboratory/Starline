@@ -857,3 +857,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/20/36/12 [amane-cov](agents/list/amane-cov.md) 新規登録
 
 - [amane-cov](agents/list/amane-cov.md)(v1): Starail ES2022 Test262 manifest coverage wave1 担当 (subagent)。worktree `E:/starail/worktrees/es2022-coverage`、branch `es2022-coverage`、起点 `integration-round2` @ `0116944e`。凍結 manifest の未評価路径を順次実行し、runtime 意味論を変更せず再現可能な runner・raw report・union coverage を作成する。専用 target `/mnt/e/starail-target-es2022-coverage`、cargo/Test262 は共通 slot 経由。push 禁止。以降この名で記録する。
+## 2026/11/30/(utc+9)/20/37/00 [amane-skip](agents/list/amane-skip.md)(v1) new
+
+- [amane-skip](agents/list/amane-skip.md)(v1): Starail Test262 skip / runner-attributable false-failure reduction subagent. worktree `E:/starail/worktrees/es2022-skip-harness`, branch `es2022-skip-harness`, base `integration-round2` @ `0116944e`. Scope: strict/prelude policy, onlyStrict, frontmatter parsing, fixture exclusion, skip accounting, safe harness includes, reproducible v2 candidate artifacts. No push; no ES2022 claim.

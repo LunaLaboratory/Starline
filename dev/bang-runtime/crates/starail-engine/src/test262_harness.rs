@@ -10,7 +10,19 @@
 //! prelude is only injected by the Test262 entry point.  Runtime semantics are
 //! therefore untouched -- this is strictly runner/harness compatibility.
 
-/// Harness files that the generated prelude can satisfy.
+/// Harness files satisfied by the frozen v1 policy. `isConstructor.js` was
+/// added after that manifest was frozen, so reproducing v1 deliberately keeps
+/// it unsupported here.
+pub const SUPPORTED_INCLUDES_V1: &[&str] = &[
+    "assert.js",
+    "sta.js",
+    "compareArray.js",
+    "propertyHelper.js",
+    "detachArrayBuffer.js",
+];
+
+/// Harness files satisfied by the v2 candidate. The larger helpers are vendored
+/// byte-for-byte from the pinned Test262 corpus; no engine semantics are faked.
 pub const SUPPORTED_INCLUDES: &[&str] = &[
     "assert.js",
     "sta.js",
@@ -18,11 +30,31 @@ pub const SUPPORTED_INCLUDES: &[&str] = &[
     "propertyHelper.js",
     "detachArrayBuffer.js",
     "isConstructor.js",
+    // decimalToHexString.js and nativeFunctionMatcher.js are vendored but NOT
+    // enabled: the former uses `>>>=` (the engine's apply_bin has no UShr arm)
+    // and the latter requires native function source text. Embedding either
+    // would create runner-attributable failures rather than remove skips, so
+    // they stay explicit blockers. See dev/bang-runtime/docs/test262-skip-v2.md.
+    "fnGlobalObject.js",
+    "nans.js",
+    "compareIterator.js",
+    "nativeErrors.js",
+    "testAtomics.js",
+    "proxyTrapsHelper.js",
+    "regExpUtils.js",
+    "deepEqual.js",
+    "testTypedArray.js",
+    "byteConversionValues.js",
 ];
 
-/// Is this `includes:` entry handled by the generated prelude?
+/// Is this `includes:` entry handled by the v2 candidate prelude?
 pub fn is_supported_include(name: &str) -> bool {
     SUPPORTED_INCLUDES.contains(&name.trim())
+}
+
+/// Is this `includes:` entry handled by the frozen v1 prelude policy?
+pub fn is_supported_include_v1(name: &str) -> bool {
+    SUPPORTED_INCLUDES_V1.contains(&name.trim())
 }
 
 /// Extract the frontmatter block (`/*--- ... ---*/`) of a Test262 file.
@@ -37,18 +69,75 @@ pub fn frontmatter(src: &str) -> &str {
     &body[..end]
 }
 
-/// Collect the `includes:` entries from the frontmatter.
-///
-/// Both the one-line (`includes: [assert.js, sta.js]`) and the multi-line YAML
-/// form are accepted.  We deliberately scan for `*.js` tokens rather than
-/// writing a full YAML parser -- only the include list matters here.
+/// Normalize all frontmatter line endings. Rust's `str::lines` accepts LF and
+/// CRLF but not a corpus file whose frontmatter uses bare CR separators.
+pub fn normalized_frontmatter(src: &str) -> std::borrow::Cow<'_, str> {
+    let fm = frontmatter(src);
+    if fm.contains('\r') {
+        std::borrow::Cow::Owned(fm.replace("\r\n", "\n").replace('\r', "\n"))
+    } else {
+        std::borrow::Cow::Borrowed(fm)
+    }
+}
+
+fn list_values(src: &str, key: &str) -> Vec<String> {
+    let fm = normalized_frontmatter(src);
+    let mut out = Vec::new();
+    let mut active = false;
+    for line in fm.lines() {
+        if !line.starts_with(char::is_whitespace) {
+            if let Some((found_key, inline)) = line.split_once(':') {
+                if found_key.trim() == key {
+                    active = true;
+                    for token in inline.split(|c: char| {
+                        c == ',' || c.is_whitespace() || c == '[' || c == ']'
+                    }) {
+                        let token = token.trim().trim_matches(|c| c == '\'' || c == '"');
+                        if !token.is_empty() && !out.iter().any(|x| x == token) {
+                            out.push(token.to_string());
+                        }
+                    }
+                } else if active {
+                    break;
+                }
+            }
+            continue;
+        }
+        if !active {
+            continue;
+        }
+        let Some(value) = line.trim().strip_prefix('-') else {
+            continue;
+        };
+        let value = value.trim().trim_matches(|c| c == '\'' || c == '"');
+        if !value.is_empty() && !out.iter().any(|x| x == value) {
+            out.push(value.to_string());
+        }
+    }
+    out
+}
+
+/// Collect the `includes:` entries from LF, CRLF, or CR-only frontmatter.
 pub fn includes(src: &str) -> Vec<String> {
+    list_values(src, "includes")
+        .into_iter()
+        .filter(|value| value.ends_with(".js"))
+        .collect()
+}
+
+/// Collect frontmatter flags. Only `onlyStrict` and `noStrict` affect prelude
+/// placement; module/async remain explicit runner skips.
+pub fn flags(src: &str) -> Vec<String> {
+    list_values(src, "flags")
+}
+
+/// Frozen v1 include parser. It intentionally retains the old CR-only blind
+/// spot so the published v1 manifest remains byte-reproducible.
+pub fn includes_v1(src: &str) -> Vec<String> {
     let fm = frontmatter(src);
     let Some(pos) = fm.find("includes:") else {
         return Vec::new();
     };
-    // Keep the `includes:` line plus any following YAML list items. Stop as
-    // soon as another top-level frontmatter key appears.
     let mut section = String::new();
     for line in fm[pos..].lines() {
         let trimmed = line.trim_start();
@@ -340,6 +429,24 @@ const DETACH_PRELUDE: &str = r#"
 var detachArrayBuffer = $262.detachArrayBuffer;
 "#;
 
+/// Upstream-compatible v2 wrapper. The frozen v1 alias above is retained for
+/// replay, but upstream tests call `$DETACHBUFFER`.
+const DETACH_PRELUDE_V2: &str = r#"
+/* starail-engine test262 prelude: detachArrayBuffer.js */
+function $DETACHBUFFER(buffer) {
+  if (!$262 || typeof $262.detachArrayBuffer !== 'function') {
+    throw new Test262Error('No method available to detach an ArrayBuffer');
+  }
+  $262.detachArrayBuffer(buffer);
+}
+var detachArrayBuffer = $262.detachArrayBuffer;
+"#;
+
+const V2_BASE_ADDITIONS: &str = r#"
+/* starail-engine test262 prelude v2: sta.js static thrower */
+Test262Error.thrower = function (message) { throw new Test262Error(message); };
+"#;
+
 /// `isConstructor.js` prelude. The harness helper probes constructibility with
 /// `Reflect.construct(fn, [], newTarget)`, which the runtime already supports.
 const IS_CONSTRUCTOR_PRELUDE: &str = r#"
@@ -357,19 +464,162 @@ function isConstructor(f) {
 }
 "#;
 
-/// Build the generated prelude for a source file.
-///
-/// The prologue is inserted before the test body.  A leading directive
-/// prologue (`'use strict'`) is preserved by emitting the same directive first.
+/// Return the byte offset after the leading directive prologue and whether it
+/// contains an unescaped `use strict` directive. Leading comments (including
+/// Test262 frontmatter) are part of the preserved prefix.
+fn directive_prologue(src: &str) -> Option<(usize, bool)> {
+    fn skip_trivia(src: &str, mut pos: usize) -> usize {
+        loop {
+            while pos < src.len() && src.as_bytes()[pos].is_ascii_whitespace() {
+                pos += 1;
+            }
+            if src[pos..].starts_with("//") {
+                pos += 2;
+                while pos < src.len() && !matches!(src.as_bytes()[pos], b'\n' | b'\r') {
+                    pos += 1;
+                }
+                continue;
+            }
+            if src[pos..].starts_with("/*") {
+                let Some(end) = src[pos + 2..].find("*/") else {
+                    return src.len();
+                };
+                pos += end + 4;
+                continue;
+            }
+            return pos;
+        }
+    }
+
+    let mut pos = skip_trivia(src, 0);
+    let mut end = pos;
+    let mut strict = false;
+    let mut found = false;
+    while pos < src.len() && matches!(src.as_bytes()[pos], b'\'' | b'"') {
+        let quote = src.as_bytes()[pos];
+        let start = pos;
+        pos += 1;
+        let mut escaped = false;
+        let mut closed = false;
+        while pos < src.len() {
+            let byte = src.as_bytes()[pos];
+            if escaped {
+                escaped = false;
+            } else if byte == b'\\' {
+                escaped = true;
+            } else if byte == quote {
+                pos += 1;
+                closed = true;
+                break;
+            } else if matches!(byte, b'\n' | b'\r') {
+                break;
+            }
+            pos += 1;
+        }
+        if !closed {
+            break;
+        }
+        let literal = &src[start..pos];
+        let after_literal = skip_trivia(src, pos);
+        let line_break_before_trivia = src[pos..after_literal]
+            .bytes()
+            .any(|byte| matches!(byte, b'\n' | b'\r'));
+        let statement_end = if src.as_bytes().get(after_literal) == Some(&b';') {
+            after_literal + 1
+        } else if line_break_before_trivia
+            || after_literal == src.len()
+            || matches!(src.as_bytes()[after_literal], b'\n' | b'\r')
+        {
+            after_literal
+        } else {
+            // Not a standalone directive expression statement.
+            break;
+        };
+        found = true;
+        strict |= literal == "'use strict'" || literal == "\"use strict\"";
+        end = statement_end;
+        pos = skip_trivia(src, end);
+    }
+    found.then_some((end, strict))
+}
+
+fn push_helper_preludes(out: &mut String, inc: &[String]) {
+    const HELPERS: &[(&str, &str)] = &[
+        ("fnGlobalObject.js", include_str!("../test262-harness/fnGlobalObject.js")),
+        ("nans.js", include_str!("../test262-harness/nans.js")),
+        ("compareIterator.js", include_str!("../test262-harness/compareIterator.js")),
+        ("nativeErrors.js", include_str!("../test262-harness/nativeErrors.js")),
+        ("testAtomics.js", include_str!("../test262-harness/testAtomics.js")),
+        ("proxyTrapsHelper.js", include_str!("../test262-harness/proxyTrapsHelper.js")),
+        ("regExpUtils.js", include_str!("../test262-harness/regExpUtils.js")),
+        ("deepEqual.js", include_str!("../test262-harness/deepEqual.js")),
+        ("testTypedArray.js", include_str!("../test262-harness/testTypedArray.js")),
+        ("byteConversionValues.js", include_str!("../test262-harness/byteConversionValues.js")),
+    ];
+    for (name, source) in HELPERS {
+        if inc.iter().any(|include| include == name) {
+            out.push_str(source);
+            out.push('\n');
+        }
+    }
+}
+
+/// Build the v2 candidate prelude. The original directive prologue stays ahead
+/// of generated helpers; `onlyStrict` injects one only when `noStrict` is absent.
 pub fn preprocess(src: &str) -> String {
     let inc = includes(src);
+    let flags = flags(src);
     let mut out = String::new();
 
+    if let Some((end, strict)) = directive_prologue(src) {
+        if strict {
+            out.push_str(&src[..end]);
+            out.push('\n');
+        } else if flags.iter().any(|flag| flag == "onlyStrict")
+            && !flags.iter().any(|flag| flag == "noStrict")
+        {
+            out.push_str("\"use strict\";\n");
+            out.push_str(&src[..end]);
+            out.push('\n');
+        } else {
+            out.push_str(&src[..end]);
+            out.push('\n');
+        }
+    } else if flags.iter().any(|flag| flag == "onlyStrict")
+        && !flags.iter().any(|flag| flag == "noStrict")
+    {
+        out.push_str("\"use strict\";\n");
+    }
+
+    out.push_str(BASE_PRELUDE);
+    out.push_str(V2_BASE_ADDITIONS);
+    if inc.iter().any(|x| x == "propertyHelper.js") {
+        out.push_str(PROPERTY_HELPER_PRELUDE);
+    }
+    if inc.iter().any(|x| x == "detachArrayBuffer.js") {
+        out.push_str(DETACH_PRELUDE_V2);
+    }
+    if inc.iter().any(|x| x == "isConstructor.js") {
+        out.push_str(IS_CONSTRUCTOR_PRELUDE);
+    }
+    push_helper_preludes(&mut out, &inc);
+    out.push('\n');
+    if let Some((end, _)) = directive_prologue(src) {
+        out.push_str(&src[end..]);
+    } else {
+        out.push_str(src);
+    }
+    out
+}
+
+/// Frozen v1 preprocessing, retained only for explicit before/after replay.
+pub fn preprocess_v1(src: &str) -> String {
+    let inc = includes_v1(src);
+    let mut out = String::new();
     let trimmed = src.trim_start();
     if trimmed.starts_with("'use strict'") || trimmed.starts_with("\"use strict\"") {
         out.push_str("\"use strict\";\n");
     }
-
     out.push_str(BASE_PRELUDE);
     if inc.iter().any(|x| x == "propertyHelper.js") {
         out.push_str(PROPERTY_HELPER_PRELUDE);
@@ -422,8 +672,48 @@ mod tests {
 
     #[test]
     fn preserves_strict_directive() {
+        // v2 preserves the test's original directive verbatim ahead of the
+        // generated prelude instead of rewriting it to a canonical form.
         let out = preprocess("'use strict';\nassert(true);");
-        assert!(out.starts_with("\"use strict\";"));
+        let marker = out.find("/* starail-engine test262 prelude:").expect("prelude");
+        let directive = out.find("'use strict';").expect("original directive");
+        assert!(directive < marker, "directive must precede the prelude");
+        assert_eq!(out.matches("use strict").count(), 1, "directive must not be duplicated");
+    }
+
+    #[test]
+    fn strict_directive_after_frontmatter_precedes_prelude_once() {
+        let src = "/*---\ndescription: strict directive after frontmatter\n---*/\n\
+                   'use strict';\nassert(true);";
+        let out = preprocess(src);
+        let marker = out.find("/* starail-engine test262 prelude:").expect("prelude");
+        let directive = out.find("'use strict';").expect("original directive");
+        assert!(directive < marker, "directive was displaced by the prelude");
+        assert_eq!(out.matches("use strict").count(), 1, "directive must not be duplicated");
+    }
+
+    #[test]
+    fn only_strict_multiline_flag_injects_directive_before_prelude() {
+        let src = "/*---\nflags:\n  - onlyStrict\n---*/\nassert(true);";
+        let out = preprocess(src);
+        assert!(out.starts_with("\"use strict\";\n"));
+        assert_eq!(out.matches("use strict").count(), 1);
+    }
+
+    #[test]
+    fn no_strict_wins_over_conflicting_only_strict_flag() {
+        let src = "/*---\nflags: [onlyStrict, noStrict]\n---*/\nassert(true);";
+        let out = preprocess(src);
+        assert!(!out.starts_with("\"use strict\";\n"));
+    }
+
+    #[test]
+    fn cr_only_frontmatter_parses_includes_and_flags() {
+        let src = "/*---\rincludes:\r  - propertyHelper.js\rflags:\r  - onlyStrict\r---*/\rassert(true);";
+        assert_eq!(includes(src), vec!["propertyHelper.js"]);
+        let out = preprocess(src);
+        assert!(out.starts_with("\"use strict\";\n"));
+        assert!(out.contains("function verifyProperty"));
     }
 
     #[test]

@@ -1,11 +1,7 @@
 #!/bin/bash
-# Test262 category runner: Modules (Starail / starail-engine).
-#
-# Unlike the shared category runner, this one evaluates module-code tests as
-# modules and registers sibling fixture files so relative specifiers
-# (`./helper_FIXTURE.js`) resolve.  It also splits failures into runner
-# artifacts (missing harness builtin / unresolved virtual specifier) and
-# genuine engine failures so report deltas are actionable.
+# Test262 module-code runner. Module files are evaluated as modules and sibling
+# fixtures are registered by the engine entry point. Failures are separated into
+# engine failures and runner artifacts; *_FIXTURE.js is never a standalone test.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/test262-common.sh"
@@ -28,8 +24,7 @@ t262_classify_failure() {
       echo "engine:parse-await" ;;
     *"Cannot assign to this expression"*|*"Unexpected token"*|*"SyntaxError"*|*"parse error"*)
       echo "engine:parse" ;;
-    *)
-      echo "engine:other" ;;
+    *) echo "engine:other" ;;
   esac
 }
 
@@ -47,51 +42,59 @@ t262_run_modules_category() {
 
   local timeout_secs="${T262_TIMEOUT:-10}"
   mkdir -p "$(dirname "$report")"
-  local detail_engine detail_artifact detail_negative
+  local detail_engine detail_artifact detail_negative skip_reasons
   detail_engine="$(mktemp)"
   detail_artifact="$(mktemp)"
   detail_negative="$(mktemp)"
+  skip_reasons="$(mktemp)"
 
-  local pass=0 fail=0 skip=0 skip_harness=0 skip_flag=0 n=0
+  local pass=0 fail=0 skip=0 skip_harness=0 skip_flag=0 n=0 fixtures_excluded=0
   local fail_engine=0 fail_artifact=0 fail_negative=0 module_mode=0
-  local dir f name front includes inc need_skip out rc cls is_module
+  local dir f name front includes inc need_skip out rc cls is_module run_flag module_run_flag
+  run_flag="$(t262_run_flag)"
+  module_run_flag="$(t262_module_run_flag)"
   for dir in $dirs; do
-    # test262 is organised per subdirectory; walk recursively.
     while IFS= read -r f; do
       [ -e "$f" ] || continue
+      if t262_is_fixture "$f"; then
+        fixtures_excluded=$((fixtures_excluded+1)); continue
+      fi
       n=$((n+1))
       if [ $((n % 200)) -eq 0 ]; then
         echo "progress: $n files (pass=$pass fail=$fail skip=$skip)" >&2
       fi
       name="${f#$TEST262_DIR/}"
-      front=$(t262_frontmatter "$f")
+      front="$(t262_frontmatter "$f")"
 
-      # Unknown harness includes are a runner limitation, not an engine failure.
-      includes=$(printf '%s\n' "$front" | tr '\n' ' ' | sed -n 's/.*includes:[[:space:]]*\[\(.*\)\].*/\1/p')
+      includes="$(printf '%s\n' "$front" | t262_list_values includes)"
       need_skip=0
-      for inc in $(printf '%s\n' "$includes" | tr ',' ' ' | tr -d "'\""); do
-        case "$inc" in
-          assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|"") ;;
-          *) need_skip=1; skip_harness=$((skip_harness+1)); break ;;
-        esac
-      done
+      while IFS= read -r inc; do
+        [ -n "$inc" ] || continue
+        if ! t262_include_supported "$inc"; then
+          need_skip=1
+          skip_harness=$((skip_harness+1))
+          printf '%s\n' "harness:unsupported-include:$inc" >> "$skip_reasons"
+          break
+        fi
+      done <<< "$includes"
       if [ "$need_skip" -eq 1 ]; then skip=$((skip+1)); continue; fi
 
-      # The generated prelude has no async harness; skip async-flagged tests.
-      if printf '%s\n' "$front" | grep -qE 'flags:.*async'; then
-        skip=$((skip+1)); skip_flag=$((skip_flag+1)); continue;
+      if t262_has_flag "$front" async; then
+        skip=$((skip+1)); skip_flag=$((skip_flag+1))
+        printf '%s\n' 'flag:async' >> "$skip_reasons"
+        continue
       fi
 
       # Module flag OR module syntax => evaluate as a module with fixture
-      # resolution.  Plain script fixtures keep the ordinary Test262 path.
+      # resolution. Plain script fixtures keep the ordinary Test262 path.
       is_module=0
-      if printf '%s\n' "$front" | grep -qE 'flags:.*module'; then is_module=1; fi
+      if t262_has_flag "$front" module; then is_module=1; fi
       if grep -qE '(^|[^[:alnum:]_$])(import|export)([[:space:]]|[{(*])' "$f"; then is_module=1; fi
       if [ "$is_module" -eq 1 ]; then
         module_mode=$((module_mode+1))
-        out=$(timeout "$timeout_secs" "$T262_RUN" --test262-module "$f" 2>&1); rc=$?
+        out=$(timeout "$timeout_secs" "$T262_RUN" "$module_run_flag" "$f" 2>&1); rc=$?
       else
-        out=$(timeout "$timeout_secs" "$T262_RUN" --test262 "$f" 2>&1); rc=$?
+        out=$(timeout "$timeout_secs" "$T262_RUN" "$run_flag" "$f" 2>&1); rc=$?
       fi
 
       if printf '%s\n' "$front" | grep -qE '^negative:'; then
@@ -126,8 +129,9 @@ t262_run_modules_category() {
     echo "- test262: \`$TEST262_DIR\`"
     echo "- dirs: $dirs"
     echo "- timeout per file: ${timeout_secs}s"
+    echo "- harness policy: \`$T262_HARNESS_POLICY\`"
     echo "- module-mode files: $module_mode"
-    echo "- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + \$262 + assert.throws + \$DONOTEVALUATE); module-code files evaluated as modules with sibling fixture registration; skip unsupported includes / async"
+    echo "- policy: normalized frontmatter; inline/multiline lists; fixtures excluded; generated prelude; module-aware execution with sibling fixture registration; skip unsupported includes / async; negative = error expected (phase approx)"
     echo
     echo "| result | count |"
     echo "|--------|-------|"
@@ -137,8 +141,18 @@ t262_run_modules_category() {
     echo "| fail / runner artifact | $fail_artifact |"
     echo "| fail / negative-expected-but-passed | $fail_negative |"
     echo "| skip | $skip (harness=$skip_harness async-flag=$skip_flag) |"
+    echo "| fixtures excluded | $fixtures_excluded |"
+    echo "| tests discovered | $n |"
     echo
-    echo "Runner artifacts are harness/fixture limitations of this runner, not ES module engine regressions. Engine failures are grouped below so the namespace / live-binding / early-error delta is visible."
+    echo "## skip reasons"
+    echo
+    if [ -s "$skip_reasons" ]; then
+      sort "$skip_reasons" | uniq -c | sort -nr | awk '{printf "- [%s] %s\n", $2, $1}'
+    else
+      echo "(none)"
+    fi
+    echo
+    echo "Runner artifacts are harness/fixture limitations of this runner, not ES module engine regressions."
     echo
     echo "## engine failures"
     echo
@@ -152,9 +166,9 @@ t262_run_modules_category() {
     echo
     if [ -s "$detail_negative" ]; then cat "$detail_negative"; else echo "(none)"; fi
   } > "$report"
-  rm -f "$detail_engine" "$detail_artifact" "$detail_negative"
+  rm -f "$detail_engine" "$detail_artifact" "$detail_negative" "$skip_reasons"
 
-  echo "[$category] pass=$pass fail=$fail (engine=$fail_engine artifact=$fail_artifact negative=$fail_negative) skip=$skip module_mode=$module_mode"
+  echo "[$category] pass=$pass fail=$fail (engine=$fail_engine artifact=$fail_artifact negative=$fail_negative) skip=$skip fixtures=$fixtures_excluded module_mode=$module_mode"
   echo "report: $report"
   return 0
 }

@@ -16,13 +16,21 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::test262_harness::{frontmatter, is_supported_include};
+use crate::test262_harness::{
+    frontmatter, is_supported_include, is_supported_include_v1, normalized_frontmatter,
+};
 
-/// Manifest format version. Bump only with an audited policy change.
+/// Frozen manifest format version.
 pub const SCHEMA_VERSION: u32 = 1;
+
+/// Candidate format version. v2 adds explicit fixture-exclusion accounting.
+pub const CANDIDATE_SCHEMA_VERSION: u32 = 2;
 
 /// Default harness policy identifier published in the frozen manifest.
 pub const HARNESS_POLICY: &str = "starail-test262-prelude-v1";
+
+/// Opt-in candidate policy. It is never written over the frozen v1 artifact.
+pub const HARNESS_POLICY_V2: &str = "starail-test262-prelude-v2-candidate";
 
 /// Legal values of a Test262 `negative: phase:` field.
 pub const NEGATIVE_PHASES: &[&str] = &["parse", "early", "resolution", "runtime"];
@@ -337,9 +345,24 @@ fn parse_negative(inline: &str, lines: &[&str], i: &mut usize) -> NegativeExpect
     NegativeExpectation { phase, error_class }
 }
 
-/// Parse the frontmatter fields relevant to the ES2022 manifest.
+/// Parse frontmatter fields relevant to the manifest, accepting LF, CRLF and
+/// CR-only line endings.
 pub fn parse_frontmatter(src: &str) -> Frontmatter {
-    let fm = frontmatter(src);
+    parse_frontmatter_impl(src, true)
+}
+
+/// Frozen v1 parser. Its CR-only blind spot is retained solely to reproduce the
+/// published v1 manifest hash; new runs use `parse_frontmatter`.
+pub fn parse_frontmatter_v1(src: &str) -> Frontmatter {
+    parse_frontmatter_impl(src, false)
+}
+
+fn parse_frontmatter_impl(src: &str, normalize_line_endings: bool) -> Frontmatter {
+    let fm = if normalize_line_endings {
+        normalized_frontmatter(src)
+    } else {
+        std::borrow::Cow::Borrowed(frontmatter(src))
+    };
     let lines: Vec<&str> = fm.lines().collect();
     let mut out = Frontmatter::default();
     let mut i = 0;
@@ -536,6 +559,8 @@ pub struct Manifest {
     pub es2022_features: Vec<String>,
     /// Tests excluded because they declare a post-ES2022 / Intl feature.
     pub excluded_post_es2022: usize,
+    /// Candidate-only: `*_FIXTURE.js` files are support files, not tests.
+    pub excluded_fixtures: usize,
     pub entries: Vec<ManifestEntry>,
     pub skip_reasons: Vec<SkipReason>,
 }
@@ -575,18 +600,28 @@ pub fn generate(
     let mut paths = Vec::new();
     collect_js(&test_root, &mut paths)?;
 
+    let candidate = harness_policy == HARNESS_POLICY_V2;
     let mut entries = Vec::new();
     let mut skip_reasons = Vec::new();
     let mut excluded = 0usize;
+    let mut excluded_fixtures = 0usize;
     let mut seen_features = BTreeSet::new();
 
     for path in paths {
         let relative = clean_path(path.strip_prefix(corpus_root).unwrap_or(&path));
+        if candidate && relative.ends_with("_FIXTURE.js") {
+            excluded_fixtures += 1;
+            continue;
+        }
         let source = match fs::read_to_string(&path) {
             Ok(source) => source,
             Err(_) => continue,
         };
-        let fm = parse_frontmatter(&source);
+        let fm = if candidate {
+            parse_frontmatter(&source)
+        } else {
+            parse_frontmatter_v1(&source)
+        };
 
         let mut out_of_scope = None;
         for feature in &fm.features {
@@ -609,7 +644,12 @@ pub fn generate(
 
         let mut reasons = Vec::new();
         for include in &fm.includes {
-            if !is_supported_include(include) {
+            let supported = if candidate {
+                is_supported_include(include)
+            } else {
+                is_supported_include_v1(include)
+            };
+            if !supported {
                 reasons.push(format!("harness:unsupported-include:{}", include));
             }
         }
@@ -651,13 +691,18 @@ pub fn generate(
     skip_reasons.sort_by(|a, b| a.path.cmp(&b.path));
 
     Ok(Manifest {
-        schema_version: SCHEMA_VERSION,
+        schema_version: if candidate {
+            CANDIDATE_SCHEMA_VERSION
+        } else {
+            SCHEMA_VERSION
+        },
         corpus: clean_path(corpus_root),
         corpus_commit: corpus_commit.to_string(),
         harness_policy: harness_policy.to_string(),
         feature_config: config.source,
         es2022_features: seen_features.into_iter().collect(),
         excluded_post_es2022: excluded,
+        excluded_fixtures,
         entries,
         skip_reasons,
     })
@@ -710,6 +755,9 @@ impl Manifest {
             "excluded_post_es2022={}\n",
             self.excluded_post_es2022
         ));
+        if self.schema_version >= CANDIDATE_SCHEMA_VERSION {
+            out.push_str(&format!("excluded_fixtures={}\n", self.excluded_fixtures));
+        }
         out.push_str(&format!("skip_reasons={}\n", self.skip_reasons.len()));
         out.push_str(&format!("negative_tests={}\n", self.negative_tests()));
         out.push_str(&format!("negative_invalid={}\n", self.negative_invalid()));
@@ -782,6 +830,12 @@ pub fn canonical_json(manifest: &Manifest) -> String {
         ",\"excluded_post_es2022\":{}",
         manifest.excluded_post_es2022
     ));
+    if manifest.schema_version >= CANDIDATE_SCHEMA_VERSION {
+        out.push_str(&format!(
+            ",\"excluded_fixtures\":{}",
+            manifest.excluded_fixtures
+        ));
+    }
     out.push_str(",\"es2022_features\":");
     json_array(&mut out, &manifest.es2022_features);
     out.push_str(",\"entries\":[");
@@ -937,6 +991,24 @@ mod tests {
     }
 
     #[test]
+    fn parses_multiline_flags() {
+        let src = "/*---\nflags:\n  - onlyStrict\n  - generated\nincludes: [assert.js]\n---*/\n";
+        let fm = parse_frontmatter(src);
+        assert_eq!(fm.flags, vec!["onlyStrict", "generated"]);
+        assert_eq!(fm.includes, vec!["assert.js"]);
+    }
+
+    #[test]
+    fn parses_cr_only_frontmatter() {
+        let src = "/*---\rflags:\r  - onlyStrict\r  - async\rnegative:\r  phase: parse\r  type: SyntaxError\r---*/\r";
+        let fm = parse_frontmatter(src);
+        assert_eq!(fm.flags, vec!["onlyStrict", "async"]);
+        let negative = fm.negative.expect("negative expectation");
+        assert_eq!(negative.phase, "parse");
+        assert_eq!(negative.error_class, "SyntaxError");
+    }
+
+    #[test]
     fn parses_multiline_negative() {
         let src = "/*---\nnegative:\n  phase: parse\n  type: SyntaxError\nflags: [onlyStrict]\n---*/\n";
         let fm = parse_frontmatter(src);
@@ -1064,6 +1136,7 @@ mod tests {
             feature_config: "features.txt".to_string(),
             es2022_features: vec!["error-cause".to_string()],
             excluded_post_es2022: 1,
+            excluded_fixtures: 0,
             entries: vec![ManifestEntry {
                 path: "test/built-ins/Error/cause.js".to_string(),
                 esid: "sec-error-constructor".to_string(),
