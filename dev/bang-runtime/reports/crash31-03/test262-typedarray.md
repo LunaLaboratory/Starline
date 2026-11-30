@@ -1,0 +1,430 @@
+# Test262 Report: TypedArray
+
+- date: 2026/11/30/11:19
+- engine: starail-engine (`/mnt/e/starail-target-crash31-03-typedarray-t262/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/TypedArray test/built-ins/ArrayBuffer test/built-ins/DataView test/built-ins/SharedArrayBuffer test/built-ins/Atomics
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 461 |
+| fail | 413 |
+| skip | 1853 (throws=0 harness=1841 flag=12) |
+
+## failure detail
+
+- FAIL `test/built-ins/TypedArray/from/from-array-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: TypedArray.from: incompatible receiver
+- FAIL `test/built-ins/TypedArray/from/from-typedarray-into-itself-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: TypedArray.from: incompatible receiver
+- FAIL `test/built-ins/TypedArray/from/from-typedarray-mapper-makes-result-out-of-bounds.js`: bang error: 捕捉されなかった例外: TypeError: TypedArray.from: incompatible receiver
+- FAIL `test/built-ins/TypedArray/from/iterated-array-changed-by-tonumber.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/TypedArray/of/resized-with-out-of-bounds-and-in-bounds-indices.js`: bang error: 捕捉されなかった例外: TypeError: TypedArray.of: incompatible receiver
+- FAIL `test/built-ins/TypedArray/prototype/join/separator-tostring-once-after-resized.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/TypedArray/prototype/subarray/result-byteOffset-from-out-of-bounds.js`: bang error: assert.sameValue failed: 0 !== 6 ()
+- FAIL `test/built-ins/TypedArray/prototype/values/make-in-bounds-after-exhausted.js`: bang error: assert.sameValue failed: false !== true ()
+- FAIL `test/built-ins/TypedArray/prototype/values/make-out-of-bounds-after-exhausted.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/TypedArray/prototype/with/index-validated-against-current-length.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/data-allocation-after-object-creation.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a DummyError but got a RangeError
+- FAIL `test/built-ins/ArrayBuffer/isView/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/ArrayBuffer/isView/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/isView/prop-desc.js`: bang error: assert failed: isView descriptor should be enumerable=false
+- FAIL `test/built-ins/ArrayBuffer/name.js`: bang error: assert.sameValue failed: undefined !== ArrayBuffer ()
+- FAIL `test/built-ins/ArrayBuffer/options-maxbytelength-data-allocation-after-object-creation.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a DummyError but got a 
+- FAIL `test/built-ins/ArrayBuffer/options-maxbytelength-poisoned.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a 
+- FAIL `test/built-ins/ArrayBuffer/prop-desc.js`: bang error: assert failed: ArrayBuffer should be an own property
+- FAIL `test/built-ins/ArrayBuffer/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
+- FAIL `test/built-ins/ArrayBuffer/prototype/byteLength/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/byteLength/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/immutable/prop-desc.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/ArrayBuffer/prototype/immutable/return-immutable.js`: bang error: assert.sameValue failed: undefined !== false ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/immutable/this-has-no-arraybufferdata-internal.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/ArrayBuffer/prototype/immutable/this-is-not-object.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/ArrayBuffer/prototype/immutable/this-is-sharedarraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/resize/this-is-immutable-arraybuffer-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/negative-end.js`: bang error: assert.sameValue failed: 2 !== 0 (slice(2, -10))
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-constructor-is-not-object.js`: bang error: 捕捉されなかった例外: Test262Error: `constructor` value is null Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-is-not-constructor.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-returns-immutable-arraybuffer.js`: bang error: stack underflow
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-returns-not-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-returns-same-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/species-returns-smaller-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/start-exceeds-end.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/ArrayBuffer/prototype/slice/start-exceeds-length.js`: bang error: assert.sameValue failed: 1 !== 0 (slice(0x100000000, 7))
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/argument-coercion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/modify-source-after-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function (value should be a function)
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-becomes-detached.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-grows.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-has-no-arraybufferdata-internal.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-detached.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-object.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-sharedarraybuffer.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-shrinks.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-larger.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-smaller.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-zero.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/new-length-excessive.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/new-length-non-number.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/transfer/this-is-immutable-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero-no-resizable.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-larger.js`: bang error: assert.sameValue failed: 4 !== 5 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-smaller.js`: bang error: assert.sameValue failed: 4 !== 3 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-zero.js`: bang error: assert.sameValue failed: 4 !== 0 (dest.byteLength)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/new-length-excessive.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/new-length-non-number.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-immutable-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/new-length-coercion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function (value should be a function)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-has-no-arraybufferdata-internal.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-detachable.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-not-object.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/this-is-sharedarraybuffer.js`: bang error: assert.sameValue failed: undefined !== function (Method must exist.)
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-larger.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-same-or-smaller.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/ArrayBuffer/return-abrupt-from-length-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: `length` parameter is a Symbol Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/ArrayBuffer/return-abrupt-from-length.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a 
+- FAIL `test/built-ins/ArrayBuffer/Symbol.species/symbol-species-name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/ArrayBuffer/undefined-newtarget-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-invalid-by-length.js`: bang error: assert.sameValue failed: null !== [object Object] ()
+- FAIL `test/built-ins/DataView/custom-proto-access-resizes-buffer-invalid-by-offset.js`: bang error: assert.sameValue failed: null !== [object Object] ()
+- FAIL `test/built-ins/DataView/custom-proto-access-throws-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a String
+- FAIL `test/built-ins/DataView/custom-proto-access-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a String
+- FAIL `test/built-ins/DataView/custom-proto-if-object-is-used-sab.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/custom-proto-if-object-is-used.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/DataView/dataview.js`: bang error: assert failed: DataView should be an own property
+- FAIL `test/built-ins/DataView/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/newtarget-undefined-throws-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a 
+- FAIL `test/built-ins/DataView/newtarget-undefined-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a 
+- FAIL `test/built-ins/DataView/proto-from-ctor-realm-sab.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
+- FAIL `test/built-ins/DataView/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
+- FAIL `test/built-ins/DataView/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/DataView/prototype/buffer/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/buffer/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/buffer/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/buffer/this-has-no-dataview-internal-sab.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/buffer/this-has-no-dataview-internal.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/byteLength/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/byteLength/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/byteLength/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js`: bang error: assert.sameValue failed: 3 !== 4 (following grow)
+- FAIL `test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-fixed.js`: bang error: assert.sameValue failed: 0 !== 2 (following grow (back into bounds))
+- FAIL `test/built-ins/DataView/prototype/byteLength/this-has-no-dataview-internal-sab.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/byteLength/this-has-no-dataview-internal.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/byteOffset/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/byteOffset/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/byteOffset/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js`: bang error: assert.sameValue failed: 1 !== 0 (following shrink (out of bounds))
+- FAIL `test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js`: bang error: assert.sameValue failed: 1 !== 0 (following shrink (out of bounds))
+- FAIL `test/built-ins/DataView/prototype/byteOffset/this-has-no-dataview-internal-sab.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/byteOffset/this-has-no-dataview-internal.js`: bang error: 捕捉されなかった例外: Test262Error: TypedArray Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset-errors.js`: bang error: 捕捉されなかった例外: Test262Error: ToIndex: @@toPrimitive => BigInt => TypeError Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset-toprimitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset-wrapped-values.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getBigInt64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset-errors.js`: bang error: 捕捉されなかった例外: Test262Error: ToIndex: @@toPrimitive => BigInt => TypeError Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset-toprimitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset-wrapped-values.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getBigUint64/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/DataView/prototype/getFloat16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat16/index-is-out-of-range.js`: bang error: 捕捉されなかった例外: Test262Error: getIndex == Infinity Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/getFloat16/length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/DataView/prototype/getFloat16/minus-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/DataView/prototype/getFloat16/negative-byteoffset-throws.js`: bang error: 捕捉されなかった例外: Test262Error: -1 Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/getFloat16/resizable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-infinity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-nan.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-value-clean-arraybuffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-values-custom-offset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/return-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/getFloat32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getFloat32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getFloat32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getFloat32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getFloat32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getFloat64/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat64/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat64/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getFloat64/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getFloat64/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getFloat64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getFloat64/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getFloat64/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt16/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt16/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt16/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt16/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-abrupt-from-tonumber-byteoffset-sab.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-abrupt-from-tonumber-byteoffset-symbol-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getInt8/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt8/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt8/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getInt8/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt8/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getInt8/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getInt8/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/getInt8/return-abrupt-from-tonumber-byteoffset.js`: bang error: stack underflow
+- FAIL `test/built-ins/DataView/prototype/getUint16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint16/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint16/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint16/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getUint16/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getUint16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getUint32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getUint32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getUint32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/getUint8/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint8/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint8/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/getUint8/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint8/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/getUint8/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/getUint8/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/getUint8/return-abrupt-from-tonumber-byteoffset.js`: bang error: stack underflow
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setBigInt64(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/return-abrupt-from-tobigint-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setBigInt64/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setBigUint64/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setBigUint64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat16/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/index-check-before-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setFloat16(-1.5, poisoned) Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/index-is-out-of-range.js`: bang error: 捕捉されなかった例外: Test262Error: getIndex == Infinity Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/DataView/prototype/setFloat16/name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/DataView/prototype/setFloat16/negative-byteoffset-throws.js`: bang error: 捕捉されなかった例外: Test262Error: -1 Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/no-value-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setFloat16(100, poisoned) Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/resizable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/DataView/prototype/setFloat16/set-values-little-endian-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/to-boolean-littleendian.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat16/toindex-byteoffset.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat32/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat32/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setFloat32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setFloat32/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setFloat32(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setFloat32/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setFloat32/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setFloat64/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat64/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat64/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat64/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setFloat64/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setFloat64/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setFloat64/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setFloat64/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setFloat64(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat64/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat64/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setFloat64/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setFloat64/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setFloat64/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt16/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt16/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setInt16/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt16/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt16/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setInt16(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt16/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt16/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setInt16/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt16/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt32/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt32/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setInt32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt32/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setInt32(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setInt32/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt32/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt8/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt8/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt8/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt8/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setInt8/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setInt8/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt8/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setInt8/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setInt8(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt8/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setInt8/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt8/return-abrupt-from-tonumber-byteoffset.js`: bang error: stack underflow
+- FAIL `test/built-ins/DataView/prototype/setInt8/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setInt8/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint16/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint16/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint16/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint16/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint16/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setUint16/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint16/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint16/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setUint16(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint16/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint16/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint16/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setUint16/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint16/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint32/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint32/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint32/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint32/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint32/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setUint32/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint32/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint32/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setUint32(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint32/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint32/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint32/return-abrupt-from-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: RangeError: DataView offset out of bounds
+- FAIL `test/built-ins/DataView/prototype/setUint32/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint32/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint8/detached-buffer-after-number-value.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint8/detached-buffer-after-toindex-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint8/detached-buffer-before-outofrange-byteoffset.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint8/detached-buffer.js`: bang error: 捕捉されなかった例外: ReferenceError: $DETACHBUFFER is not defined
+- FAIL `test/built-ins/DataView/prototype/setUint8/immutable-buffer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/DataView/prototype/setUint8/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint8/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/DataView/prototype/setUint8/range-check-after-value-conversion.js`: bang error: 捕捉されなかった例外: Test262Error: setUint8(100, poisoned) Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint8/resizable-buffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/DataView/prototype/setUint8/return-abrupt-from-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint8/return-abrupt-from-tonumber-byteoffset.js`: bang error: stack underflow
+- FAIL `test/built-ins/DataView/prototype/setUint8/return-abrupt-from-tonumber-value-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype/setUint8/return-abrupt-from-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/prototype.js`: bang error: assert failed: prototype descriptor should be enumerable=false
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-bytelength-sab.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a 
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-bytelength-symbol-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-bytelength-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-bytelength.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a 
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-byteoffset-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a 
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-byteoffset-symbol-sab.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-byteoffset-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/DataView/return-abrupt-tonumber-byteoffset.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a 
+- FAIL `test/built-ins/SharedArrayBuffer/data-allocation-after-object-creation.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a DummyError but got a RangeError
+- FAIL `test/built-ins/SharedArrayBuffer/options-maxbytelength-data-allocation-after-object-creation.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a DummyError but got a SharedArrayBuffer
+- FAIL `test/built-ins/SharedArrayBuffer/options-maxbytelength-poisoned.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a SharedArrayBuffer
+- FAIL `test/built-ins/SharedArrayBuffer/options-non-object.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/SharedArrayBuffer/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/grow/new-length-non-number.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/maxByteLength/this-is-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: `this` cannot be an ArrayBuffer Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/end-default-if-undefined.js`: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/number-conversion.js`: bang error: assert.sameValue failed:  !== start-end ()
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-constructor-is-not-object.js`: bang error: 捕捉されなかった例外: Test262Error: `constructor` value is null Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-is-not-constructor.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-returns-not-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-returns-same-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/prototype/slice/species-returns-smaller-arraybuffer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/return-abrupt-from-length-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: `length` parameter is a Symbol Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/SharedArrayBuffer/return-abrupt-from-length.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a SharedArrayBuffer
+- FAIL `test/built-ins/SharedArrayBuffer/undefined-newtarget-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/isLockFree/corner-cases.js`: bang error: assert.sameValue failed: true !== false (Atomics.isLockFree(1) returns Atomics.isLockFree({valueOf: () => 1}))
+- FAIL `test/built-ins/Atomics/notify/bigint/non-bigint64-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-count-evaluation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-index-evaluation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-returns-0.js`: bang error: 捕捉されなかった例外: TypeError: Atomics target must be a typed array or a SharedArrayBuffer
+- FAIL `test/built-ins/Atomics/notify/count-symbol-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/notify/count-tointeger-throws-then-wake-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/notify/non-int32-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/notify/non-shared-bufferdata-count-evaluation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Atomics/notify/non-shared-bufferdata-index-evaluation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Atomics/notify/non-shared-bufferdata-returns-0.js`: bang error: 捕捉されなかった例外: TypeError: Atomics target must be a typed array or a SharedArrayBuffer
+- FAIL `test/built-ins/Atomics/notify/non-shared-int-views.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js`: bang error: 捕捉されなかった例外: TypeError: Atomics target must be a typed array or a SharedArrayBuffer
+- FAIL `test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js`: bang error: 捕捉されなかった例外: TypeError: Atomics target must be a typed array or a SharedArrayBuffer
+- FAIL `test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL `test/built-ins/Atomics/notify/symbol-for-index-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/Atomics/pause/returns-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Atomics/wait/bigint/cannot-suspend-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/wait/bigint/non-bigint64-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/wait/cannot-suspend-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/wait/non-int32-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/wait/poisoned-object-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL `test/built-ins/Atomics/wait/symbol-for-index-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/Atomics/wait/symbol-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/wait/symbol-for-value-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/non-bigint64-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `const view = new BigUint64Array(new SharedArrayBuffer(BigUint64Array.BYTES_PER_ELEMENT * 8)); Atomics.waitAsync(view, poisoned, poisoned, poisoned)` throws a TypeError exception Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i64a, 0, 0n, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i64a, poisonedValueOf, poisonedValueOf, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i64a, 0, 0n, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i64a, 0, poisonedValueOf, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Atomics/waitAsync/non-int32-typedarray-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `const view = new Int16Array( new SharedArrayBuffer(Int16Array.BYTES_PER_ELEMENT * 2) ); Atomics.waitAsync(view, poisoned, poisoned, poisoned)` throws a TypeError exception Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i32a, 0, 0, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL `test/built-ins/Atomics/waitAsync/symbol-for-index-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i32a, poisonedValueOf, poisonedValueOf, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i32a, 0, 0, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/symbol-for-value-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(i32a, 0, poisonedValueOf, poisonedValueOf)` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js`: bang error: 捕捉されなかった例外: Test262Error: `Atomics.waitAsync(typedArray, 0, 0, timeout)` throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
