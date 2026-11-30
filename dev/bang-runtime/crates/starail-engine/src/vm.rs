@@ -8165,16 +8165,6 @@ impl<H: Host> Vm<H> {
                 }
                 None
             }
-            // 組込み関数 (`Value::Builtin`) の own name/length。
-            // ディスクリプタは {W:false, E:false, C:true} (ES2022)。
-            Value::Builtin(b) | Value::Method(b, _) => match k.as_str() {
-                "name" => Some((
-                    Value::StrHost(b.function_name().to_string()),
-                    false, false, true,
-                )),
-                "length" => Some((Value::Number(builtin_length(*b)), false, false, true)),
-                _ => None,
-            },
             _ => None,
         }
     }

@@ -2973,3 +2973,14 @@
 - [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_collection08_wrapper.sh -> QUEUED (Collection/MapSet/builtin/Function/Promise + isConstructor)
 - [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) git commit -m "amane: record Collection08 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_collection08_wrapper.sh first run -> exit=1 (unexpected closing delimiter in gc arity)
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) arity 併合で残った余分な closing brace を除去し、indent を修正 -> FIXED
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_collection08_wrapper.sh second run -> exit=1 (collection method arity 2 fail)
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) MapSet/WeakMapSet を function_length の1引数リストから2引数リストへ移動 -> FIXED
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_collection08_wrapper.sh final run -> exit=0 (Collection/MapSet/builtin/Function/Promise 50/50)
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) cargo test --test test262_harness isConstructor -> exit=0 (0 tests, filter mismatch)
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) cargo test --test test262_harness is_constructor -> exit=0 (1/1)
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) builtin_own_data の重複 Builtin/Method arm を除去 -> CLEANUP
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) git commit -m "amane: record Collection08 integration and verification queue" -> exit=0, commit=0b9722cf
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/gc.rs -> START
+- [2026/11/30/(utc+9)/12/53/22] [amane](agents/list/amane.md) git commit -m "amane: fix Collection08 arity merge braces" -> START

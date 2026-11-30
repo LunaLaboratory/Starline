@@ -30677,3 +30677,10 @@ c-list :lang=ja = 81件 /
 
 - crash31-08 Collection conformance を merge commit baedfdee として作成。String/共通/Collection arity と統合 helper を併合済み。
 - collection_es2022_conformance、map_set、builtin_prototype_exposure、function_prototype、promise_es2022_t262、test262_harness の isConstructor filter を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/53/22 [amane](agents/list/amane.md) Collection08 arity brace ミス報告
+
+- Collection08 初回検証は gc.rs の unexpected closing delimiter でコンパイル停止。arity 併合時に余分な closing brace が残っていた。
+- semantic 変更はなく、余分 brace の除去と indent 修正のみ。
+- 第2次失敗: Map.prototype.set.length が1。function_length の1引数リストに MapSet が残り、combined arity の2を上書き。MapSet/WeakMapSet を2引数リストへ移動。
+- Collection/MapSet/builtin/Function/Promise は50/50、is_constructor は1/1。builtin_own_data の重複 arm も除去して完了。

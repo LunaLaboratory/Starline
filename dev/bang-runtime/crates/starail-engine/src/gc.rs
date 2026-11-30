@@ -596,7 +596,7 @@ impl Builtin {
             | ReflectSetPrototypeOf | RegExpCtor => 2.0,
             ObjectDefineProperty | ReflectDefineProperty | ReflectApply
             | ReflectConstruct => 3.0,
-                        MapCtor | SetCtor | WeakMapCtor | WeakSetCtor | MapClear | MapKeys
+            MapCtor | SetCtor | WeakMapCtor | WeakSetCtor | MapClear | MapKeys
             | MapValues | MapEntries | MapSize | SetClear | SetKeys | SetValues
             | SetEntries | SetSize | WeakRefDeref | FinalizationCleanupSome
             | IterNext | IterSelf => 0.0,
@@ -606,9 +606,7 @@ impl Builtin {
             | WeakSetDelete | FinalizationUnregister => 1.0,
             MapSet | WeakMapSet => 2.0,
             FinalizationRegister => 3.0,
-                        _ => 0.0,
-        }
-    }
+            _ => 0.0,
         }
     }
 
@@ -1463,7 +1461,6 @@ impl Builtin {
                 | Builtin::RegExpExec
                 | Builtin::MapHas
                 | Builtin::MapGet
-                | Builtin::MapSet
                 | Builtin::SetHas
                 | Builtin::SetAdd
         ) {
@@ -1474,6 +1471,8 @@ impl Builtin {
             self,
             Builtin::FunctionProtoApply
                 | Builtin::FuncApply
+                | Builtin::MapSet
+                | Builtin::WeakMapSet
                 | Builtin::ObjectAssign
                 | Builtin::ObjectCreate
                 | Builtin::ObjectDefineProperties
