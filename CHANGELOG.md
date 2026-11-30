@@ -1068,3 +1068,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 
 - 2026/11/30/(utc+9)/08/40/00: [crash31-05](agents/list/crash31-05.md)(v1) 数値訂正: Test262 Promise は同一ハーネス baseline 56/208/468 -> 77/187/468 (+21 pass / -21 fail、FAIL->PASS 21 件、回帰 0)。
 - 2026/11/30/(utc+9)/12/39/31: [amane](agents/list/amane.md)(v1) crash31-05 Promise conformance を serial merge。Builtin/Method property を統合 helper へ統一し、Promise capability/combinator/thenable を併合。統合 Promise suites は後続。
+- 2026/11/30/(utc+9)/12/40/09: [amane](agents/list/amane.md)(v1) crash31-05 を統合 (2271788b)。Promise/async/Function 6 suites を検証予定。

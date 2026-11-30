@@ -30605,3 +30605,8 @@ c-list :lang=ja = 81件 /
 - crash31/05-async-promise-t262 を merge。crash30-08 base/identity と Promise capability/combinator/thenable tests/reports を統合。追記4 file conflict は両側本文保持。
 - vm.rs の Builtin property conflict は統合済み builtin_function_member を採用。Promise05 が復活させた重複 Method arm は除去し、既存の fallback arm 1本へ統一。
 - NewPromiseCapability、combinator Invoke(then)、Thenable job capture、Promise own-property shadowing と BigInt/Function/Object/String 変更の併存を確認して commit。統合 Promise suites は後続検証。
+
+## 2026/11/30/(utc+9)/12/40/09 [amane](agents/list/amane.md) Promise05 統合検証キュー
+
+- crash31-05 Promise conformance を merge commit 2271788b として作成。Builtin/Method property を統合 helper へ統一済み。
+- promise_es2022_t262、promise_rejections、promise_error_conformance、async_await_remaining、function_prototype、generator_async_conformance を共有 cargo slot・integration target で実行予定。

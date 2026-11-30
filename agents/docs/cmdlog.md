@@ -2899,3 +2899,12 @@
 - [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) git commit -m "amane: fix String06 helper merge brace" -> exit=0, commit=cd6a9092
 - [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) python agents/temp/finalize_promise05.py -> START
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) finalize promise05: git add -u -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) finalize promise05: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/async_await_remaining.rs dev/bang-runtime/crates/starail-engine/tests/promise_es2022_t262.rs -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) finalize promise05: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) finalize promise05: git commit -m amane: merge crash31-05 Promise conformance -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) finalize promise05: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-05 Promise conformance" -> exit=0, commit=2271788b
+- [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_promise05_wrapper.sh -> QUEUED (Promise/async/Function 6 suites)
+- [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) git commit -m "amane: record Promise05 integration and verification queue" -> START
