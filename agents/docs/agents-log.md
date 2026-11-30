@@ -42260,3 +42260,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-18 TypedArray subclass を merge commit ffd7743b として作成。track_length と subclass constructor/SAB grow tracking を併合済み。
 - typedarray_subclass_residual、typedarray_es2022_residual、typedarray_conformance、typed_arrays、date、gc_stress を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/13/04/03 [amane](agents/list/amane.md) TypedArray18 統合検証完了
+
+- integration-round2 merge commit ffd7743b に対し、typedarray_subclass_residual 8/8、typedarray_es2022_residual 7/7、typedarray_conformance 12/12、typed_arrays 17/17、gc_stress 17/17、date 10/10、合計65/65が成功。
+- track_length/subclass/SAB grow tracking と TypedArray03/Date/GC の併合で新規回転なし。次は crash31-20 Test262 manifest を統合する。
