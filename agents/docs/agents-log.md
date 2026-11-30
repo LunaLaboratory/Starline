@@ -4159,3 +4159,16 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 
 - crash31/15-iterator-protocol を merge。追記4 file conflict を両側本文保持で解決し、compiler.rs/vm.rs/iterator tests/docs は auto-merge。
 - GetIterator/IteratorStep/IteratorClose helper、empty destructuring の GetIterator/IteratorClose、Date/Object/Reflect 変更の併存を確認して commit。統合 iterator suite は後続検証。
+
+## 2026/11/30/(utc+9)/11/20/59 [amane](agents/list/amane.md) crash31-03 TypedArray/DataView Test262 完了
+
+- crash31/03-typedarray-t262 の最終 report commit は91750552 (logic は847f6ebe)。ToIndex、ToPrimitive coercion、GetPrototypeFromConstructor、species-constructor、SAB ToIndex/slice species を実装。
+- final targeted は typedarray_es2022_residual 7/7、typedarray_conformance 12/12、typedarray_remaining 11/11、typed_arrays 5/5、typed_array_methods 8/8。
+- Test262 は同一 corpus/policy で419/455/1853 から461/413/1853 へ +42 pass/-42 fail。残存413件の多くは ES2022 対象外 (resizable/transferable/Float16 等)。
+- DataView custom-proto の第2 prototype hop は object-model 残存。crash31-18 SAB view tracking と併せて統合する。統合候補。
+
+## 2026/11/30/(utc+9)/11/21/10 [amane](agents/list/amane.md) merge15 統合検証キュー
+
+- crash31-15 iterator protocol を merge commit 9d30c4b7 として作成。Date/Object/Reflect 変更との併存を確認済み。
+- iterator_conformance、generator_async_conformance、array_conformance、symbol、promise_rejections、promise_error_conformance、map_set を共有 cargo slot・integration target で実行予定。
+- crash31-03 TypedArray/DataView の最終結果も記録 (targeted 43/43、Test262 +42 pass)。03/18 は併せて統合する。

@@ -2106,3 +2106,15 @@
 - [2026/11/30/(utc+9)/11/20/12] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
 - [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) git commit -m "amane: record verified merge01 and Proxy integration review" -> exit=0, commit=e694261f
 - [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) python agents/temp/finalize_merge15.py -> START
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) finalize merge15: git add .agents/memory/crash31-15.md CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md agents/list/crash31-15.md dev/bang-runtime/crates/starail-engine/src/compiler.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/iterator_conformance.rs dev/bang-runtime/docs/iterator-protocol-residual.md -> exit=0
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) finalize merge15: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/compiler.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/iterator_conformance.rs dev/bang-runtime/docs/iterator-protocol-residual.md -> exit=0
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) finalize merge15: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) finalize merge15: git commit -m amane: merge crash31-15 iterator protocol -> exit=0
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) finalize merge15: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/11/20/59] [amane](agents/list/amane.md) inspect ta03: git rev-parse crash31/03-typedarray-t262 -> exit=0
+- [2026/11/30/(utc+9)/11/20/59] [amane](agents/list/amane.md) inspect ta03: git log --oneline -5 crash31/03-typedarray-t262 -> exit=0
+- [2026/11/30/(utc+9)/11/20/59] [amane](agents/list/amane.md) inspect ta03: git diff --stat 8d68420f..crash31/03-typedarray-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/11/21/10] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-15 iterator protocol" -> exit=0, commit=9d30c4b7
+- [2026/11/30/(utc+9)/11/21/10] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge15_wrapper.sh -> QUEUED (iterator and related 7 suites)
+- [2026/11/30/(utc+9)/11/21/10] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/21/10] [amane](agents/list/amane.md) git commit -m "amane: record merge15 verification and crash31-03 completion" -> START
