@@ -3839,3 +3839,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 の最終 Rust test rerun と Test262 rerun を並列実行中。両方 green 後に commit/report を確定予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/51/43 [amane](agents/list/amane.md) crash31-11 final spec fixes / verification 待機
+
+- crash31-11 は最終2件の spec fix を verification 待ち。現行 best Test262 は43 pass / 11 fail / 23 skip。Symbol/@@toPrimitive 系6件の解消を狙い、期待値は約48/7/23。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
