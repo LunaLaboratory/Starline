@@ -858,3 +858,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/31/25: [amane](agents/list/amane.md)(v1) crash31-20 の ES2022 Test262 manifest/negative validation が完了 (1e34c31e)。17/17、examples build OK、artifact hash/JSON を確認。engine semantics 変更なし。
 - 2026/11/30/(utc+9)/10/31/40: [amane](agents/list/amane.md)(v1) crash31-06 の String ES2022 conformance が完了 (e1e0a705)。Test262 +185 pass/-185 fail、新規7/7・既存8/8、full は branch baseline 13失敗のみ。
 - 2026/11/30/(utc+9)/10/32/04: [amane](agents/list/amane.md)(v1) crash31-20 manifest と crash31-06 String の最終検証/artifact 確認を記録するための commit。
+- 2026/11/30/(utc+9)/10/32/41: [amane](agents/list/amane.md)(v1) crash31-20 の run_file negative observation と opt-in strict validation を review。既定 Test262 policy は不変、manifest hash/JSON 確認済み。

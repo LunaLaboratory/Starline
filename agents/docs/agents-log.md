@@ -3961,3 +3961,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 新規 string_t262_semantics 7/7、string_utf16_residual 8/8。full Rust suite は branch baseline の13失敗のみで新規回帰なし。
 - Test262 String は521 pass / 619 fail / 83 skip から706 / 434 / 83 へ +185 pass / -185 fail。ES2024 isWellFormed/toWellFormed は対象外として未変更。
 - crash30/16-string-utf16 を base に内包するため、統合時は String base の先行依存を確認する。統合候補。
+
+## 2026/11/30/(utc+9)/10/32/41 [amane](agents/list/amane.md) crash31-20 tooling review
+
+- run_file の --test262-negative は staged observation を追加するだけで通常実行経路を変更しない。t262_manifest example は corpus commit/policy を埋め込み canonical JSON を生成。
+- test262-common.sh の strict phase/error-class validation は T262_STRICT_NEGATIVE=1 の opt-in。既定の negative pass 判定と既存 baseline は不変。
+- manifest artifact の hash/JSON は確認済み。fresh Test262 では既定 policy を維持し、strict negative は別途監査する。

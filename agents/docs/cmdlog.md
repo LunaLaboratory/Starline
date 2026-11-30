@@ -1925,3 +1925,7 @@
 - [2026/11/30/(utc+9)/10/31/40] [amane](agents/list/amane.md) inspect string06: git diff --stat 9a179c62..crash31/06-string-t262 -- dev/bang-runtime -> exit=0
 - [2026/11/30/(utc+9)/10/32/04] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/32/04] [amane](agents/list/amane.md) git commit -m "amane: record crash31-20 manifest and crash31-06 String completion" -> START
+- [2026/11/30/(utc+9)/10/32/22] [amane](agents/list/amane.md) review manifest20 tooling: git diff fa1d97c3..crash31/20-t262-manifest-negative -- dev/bang-runtime/crates/starail-engine/examples/run_file.rs dev/bang-runtime/crates/starail-engine/examples/t262_manifest.rs dev/bang-runtime/crates/starail-engine/src/lib.rs dev/bang-runtime/scripts/test262-common.sh dev/bang-runtime/scripts/README-test262.md -> exit=0
+- [2026/11/30/(utc+9)/10/32/41] [amane](agents/list/amane.md) git commit -m "amane: record crash31-20 manifest and crash31-06 String completion" -> exit=0, commit=81328009
+- [2026/11/30/(utc+9)/10/32/41] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/32/41] [amane](agents/list/amane.md) git commit -m "amane: review crash31-20 Test262 tooling" -> START
