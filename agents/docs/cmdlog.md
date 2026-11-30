@@ -1517,3 +1517,4 @@
 - 2026/11/30/(utc+9)/08/52/53 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined slot verification after argument-ToString fix (build + focused + full + Test262 after) => PID 38208
 - 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) CMD: probe run_file P.at.call('abc',1) => undefined; traced to Builtin::is_proto_method() missing StrAt/StrConcat (do_call_with_this fell through)
 - 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) CMD: edit gc.rs is_proto_method() add StrAt + StrConcat => OK
+- 2026/11/30/(utc+9)/09/33/15 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined verification after is_proto_method fix (build + focused + full + Test262 after) => PID 17300
