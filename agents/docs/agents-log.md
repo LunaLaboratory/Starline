@@ -42499,3 +42499,32 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc)/11/36/12 [amane-cov](agents/list/amane-cov.md) cmdlog/agents-log 追記 edit 不一致を報告
+
+- cmdlog 最終行、および agents-log 最終段落を oldString にした edit がそれぞれ完全一致で失敗した。grep/Python では文字列を確認できたが edit は一致と判定しなかった。
+- 発覚時に操作を止め、ユーザーへ報告した。既存ログへの追記はまだ入っておらず、runner・レポート・runtime への影響はない。
+- 既存ログを上書き・削除しない。以降該当ログは UTF-8 追記モードで扱い、失敗操作も cmdlog に記録する。
+
+## 2026/11/30/(utc)/11/57/14 [amane-cov](agents/list/amane-cov.md) coverage wave1 操作ミス報告
+
+- WSL distro を Ubuntu-24.04 と決め打ちし、WSL_E_DISTRO_NOT_FOUND で失敗。利用可能な Ubuntu-26.04 を確認して再実行した。Test262/Build は開始前。
+- Cargo を cargo -j 1 build とし、unexpected argument -j で失敗。cargo build -j 1 に修正し、指定 cargo slot・専用 target・低メモリ設定で成功。
+- planner が baseline の存在しない空ディレクトリをエラー化し停止。既存 runner の find 2>/dev/null 動作を維持して修正。
+- planner が NumberMath と Number/Math の表示名差を照合できず停止。明示的対応を追加して修正。
+- ログ用時刻フォーマットに余分な H を書き、生成直前に気づいて修正。最終成果物は正しい形式で生成する。
+- sha256sum 後の stat コマンドが WSL で引数を受け取れず exit 1。sha256sum 自体は成功しており、hash を採用した。
+- いずれも runtime・凍結 manifest・既存ログ・他 worktree を変更していない。各失敗をユーザーへ報告し、該当操作を止めてから修正した。
+
+## 2026/11/30/(utc)/12/00/00 [amane-cov](agents/list/amane-cov.md) 文字化け検査と既存行保持
+
+- tools check で、自分の cmdlog 追記による混合改行を検出。自分の追記 suffix のみ CRLF に揃え、過去行は変更していない。
+- agents-log U+FFFD は既存の 1374 行、CHANGELOG C1 文字は既存の旧 mojibake 行と確認。追記専用規約により修正しない。
+- 既存問題行を表示する cp932 出力診断を2回失敗し、さらに引用符エラーを1回発生。読み取りのみでファイル変更はなく、ASCII escape 出力の一時スクリプトで確認した。
+
+## 2026/11/30/(utc)/12/00/30 [amane-cov](agents/list/amane-cov.md) coverage wave1 中間 checkpoint
+
+- frozen manifest 47,463件、23カテゴリ baseline の重複除去 union 17,577件、残り29,886件を再構築・検証。10個の disjoint category lists を生成。
+- run_file build 成功 (SHA-256 f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55)。cargo slot、専用 target、jobs=1、debug=0、incremental=0 を使用。
+- harness smoke 117件は29 pass/44 fail/44 skip。全29,886件の逐次実行を per-category verify slot で開始し、raw TSV は resume 対応。
+- runtime 意味論・凍結 manifest・integration-round2・他 worktree は変更しない。branch-local wave を integrated baseline と合算した pass/fail delta として扱わない。ES2022 は claim しない。

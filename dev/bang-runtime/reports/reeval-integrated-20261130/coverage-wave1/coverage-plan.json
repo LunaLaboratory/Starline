@@ -1,0 +1,310 @@
+{
+  "generated": "2026/11/30/(utc+9)/20/57/37",
+  "manifest": "dev\\bang-runtime\\test262-es2022-manifest.json",
+  "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
+  "corpus": "D:\\test262",
+  "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
+  "harness_policy": "starail-test262-prelude-v1",
+  "negative_policy": "approximate: any nonzero exit is a pass",
+  "manifest_total": 47463,
+  "baseline_category_count": 23,
+  "baseline_evaluated": 17577,
+  "remaining_before_wave": 29886,
+  "baseline_categories": [
+    {
+      "name": "LanguageClass",
+      "report": "integrated-language-class.md",
+      "dirs": [
+        "test/language/statements/class/strict-mode",
+        "test/language/statements/class/syntax/early-errors",
+        "test/language/statements/class/definition",
+        "test/language/statements/class/subclass",
+        "test/language/statements/class/elements/syntax",
+        "test/language/expressions/class/definition"
+      ],
+      "raw_total": 430,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 428
+    },
+    {
+      "name": "LanguageEval",
+      "report": "integrated-language-eval.md",
+      "dirs": [
+        "test/language/eval-code"
+      ],
+      "raw_total": 347,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 347
+    },
+    {
+      "name": "LanguageGenerator",
+      "report": "integrated-language-generators.md",
+      "dirs": [
+        "test/language/statements/generators",
+        "test/language/expressions/generators"
+      ],
+      "raw_total": 556,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 556
+    },
+    {
+      "name": "LanguageIterationEnv",
+      "report": "integrated-language-iteration-env.md",
+      "dirs": [
+        "test/language/statements/for-in",
+        "test/language/statements/let",
+        "test/language/block-scope"
+      ],
+      "raw_total": 409,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 408
+    },
+    {
+      "name": "LanguageStrict",
+      "report": "integrated-language-strict.md",
+      "dirs": [
+        "test/language/directive-prologue",
+        "test/language/global-code",
+        "test/language/function-code",
+        "test/language/identifier-resolution"
+      ],
+      "raw_total": 335,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 335
+    },
+    {
+      "name": "LanguageWith",
+      "report": "integrated-language-with.md",
+      "dirs": [
+        "test/language/statements/with"
+      ],
+      "raw_total": 181,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 181
+    },
+    {
+      "name": "Array",
+      "report": "test262-array.md",
+      "dirs": [
+        "test/built-ins/Array",
+        "test/built-ins/ArrayIteratorPrototype"
+      ],
+      "raw_total": 3110,
+      "explicit_exclusions": 89,
+      "evaluated_in_scope": 2802
+    },
+    {
+      "name": "Atomics",
+      "report": "test262-Atomics.md",
+      "dirs": [
+        "test/built-ins/Atomics"
+      ],
+      "raw_total": 389,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 270
+    },
+    {
+      "name": "BigInt",
+      "report": "test262-bigint.md",
+      "dirs": [
+        "test/built-ins/BigInt"
+      ],
+      "raw_total": 77,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 77
+    },
+    {
+      "name": "Collection",
+      "report": "test262-collection.md",
+      "dirs": [
+        "test/built-ins/Map",
+        "test/built-ins/Set",
+        "test/built-ins/WeakMap",
+        "test/built-ins/WeakSet",
+        "test/built-ins/WeakRef",
+        "test/built-ins/FinalizationRegistry"
+      ],
+      "raw_total": 889,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 617
+    },
+    {
+      "name": "Date",
+      "report": "test262-Date.md",
+      "dirs": [
+        "test/built-ins/Date"
+      ],
+      "raw_total": 610,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 610
+    },
+    {
+      "name": "Function",
+      "report": "test262-function.md",
+      "dirs": [
+        "test/built-ins/Function"
+      ],
+      "raw_total": 509,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 508
+    },
+    {
+      "name": "Iterator",
+      "report": "test262-iterator.md",
+      "dirs": [
+        "test/built-ins/Iterator"
+      ],
+      "raw_total": 684,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 5
+    },
+    {
+      "name": "Modules",
+      "report": "test262-modules.md",
+      "dirs": [
+        "test/language/module-code"
+      ],
+      "raw_total": 755,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 735
+    },
+    {
+      "name": "NumberMath",
+      "report": "test262-number-math.md",
+      "dirs": [
+        "test/built-ins/Number",
+        "test/built-ins/Math"
+      ],
+      "raw_total": 667,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 652
+    },
+    {
+      "name": "Object",
+      "report": "test262-object.md",
+      "dirs": [
+        "test/built-ins/Object"
+      ],
+      "raw_total": 3411,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 3388
+    },
+    {
+      "name": "Promise",
+      "report": "test262-promise.md",
+      "dirs": [
+        "test/built-ins/Promise"
+      ],
+      "raw_total": 732,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 622
+    },
+    {
+      "name": "Proxy",
+      "report": "test262-proxy.md",
+      "dirs": [
+        "test/built-ins/Proxy"
+      ],
+      "raw_total": 311,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 311
+    },
+    {
+      "name": "Reflect",
+      "report": "test262-reflect.md",
+      "dirs": [
+        "test/built-ins/Reflect"
+      ],
+      "raw_total": 153,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 153
+    },
+    {
+      "name": "RegExp",
+      "report": "test262-regexp.md",
+      "dirs": [
+        "test/built-ins/RegExp"
+      ],
+      "raw_total": 1879,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 1530
+    },
+    {
+      "name": "String",
+      "report": "test262-string.md",
+      "dirs": [
+        "test/built-ins/String"
+      ],
+      "raw_total": 1223,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 1202
+    },
+    {
+      "name": "Symbol",
+      "report": "test262-symbol.md",
+      "dirs": [
+        "test/built-ins/Symbol"
+      ],
+      "raw_total": 98,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 92
+    },
+    {
+      "name": "TypedArray",
+      "report": "test262-typedarray.md",
+      "dirs": [
+        "test/built-ins/TypedArray",
+        "test/built-ins/ArrayBuffer",
+        "test/built-ins/DataView",
+        "test/built-ins/SharedArrayBuffer",
+        "test/built-ins/Atomics"
+      ],
+      "raw_total": 2727,
+      "explicit_exclusions": 0,
+      "evaluated_in_scope": 2018
+    }
+  ],
+  "wave_categories": [
+    {
+      "name": "01-temporal",
+      "count": 4606
+    },
+    {
+      "name": "02-typedarray-constructors",
+      "count": 728
+    },
+    {
+      "name": "03-builtins-remaining",
+      "count": 1009
+    },
+    {
+      "name": "04-language-expressions",
+      "count": 10465
+    },
+    {
+      "name": "05-language-statements",
+      "count": 8052
+    },
+    {
+      "name": "06-language-other",
+      "count": 1675
+    },
+    {
+      "name": "07-annexb",
+      "count": 1060
+    },
+    {
+      "name": "08-intl402",
+      "count": 932
+    },
+    {
+      "name": "09-staging",
+      "count": 1242
+    },
+    {
+      "name": "10-harness",
+      "count": 117
+    }
+  ],
+  "partition_note": "first matching prefix wins; every remaining path occurs exactly once"
+}

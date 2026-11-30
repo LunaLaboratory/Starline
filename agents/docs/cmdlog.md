@@ -3443,3 +3443,45 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | read AGENTS.md, agentslist, cmdlog, CHANGELOG, tools registry, Test262 reports/runners, cargo/Test262 slot scripts | ok (base HEAD 0116944e; worktree clean; no amane-cov duplicate)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | git status --short --branch; git rev-parse HEAD; git rev-parse integration-round2; git ls-files identity/memory | ok (HEAD 0116944e; integration-round2 ref d2f95df; clean; identity/memory untracked)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | append mdlog; register amane-cov; write agents/list/amane-cov.md; append CHANGELOG | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | edit cmdlog final line | FAIL (oldString not found; no content change)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | grep cmdlog; read agents-log; python repr final log lines | ok (confirmed existing UTF-8/CRLF content)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | edit agents-log final paragraph | FAIL (oldString not found; no content change)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | python repr log tails; append agents-log mistake report | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | append cmdlog initialization and mistake entries | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | tools memory amane-cov write | ok (dedicated memory initialized)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | python inspect frozen manifest schema/entry counts | ok (47,463 unique entries; corpus/policy matched)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | wsl -d Ubuntu-24.04 corpus/slot preflight | FAIL (distro not found; no build/Test262 started)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | wsl --list --quiet | ok (Ubuntu-26.04 available)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | wsl Ubuntu-26.04 corpus rev-parse + slot executable checks | ok (2a1ade3; slots executable)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | cargo -j 1 build via crash30_cargo_slot.sh | FAIL (unexpected -j; no binary)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | cargo build -j 1 via crash30_cargo_slot.sh with required target/env | ok (run_file built; 27 existing warnings)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | python reconstruct 23-category baseline union | ok (17,577 evaluated; 29,886 remaining)
+- 2026/11/30/(utc+9)/20:36:12 | [amane-cov](agents/list/amane-cov.md) | write test262-coverage-plan.py | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | run coverage planner | FAIL (absent baseline class dir treated as error; fixed to preserve find behavior)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | run coverage planner | FAIL (NumberMath vs Number/Math name mismatch; explicit mapping added)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | run coverage planner | ok (10 disjoint categories; 29,886 paths)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | write test262-coverage-run.sh | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | es2022_verify_slot.sh test262-coverage-run.sh 10-harness | ok (117 planned; 29 pass/44 fail/44 skip)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | write test262-coverage-wave1.sh | ok
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | start sequential coverage-wave1 via per-category es2022_verify_slot.sh | START (background; run.log)
+- 2026/11/30/(utc+9)/20/36/12 | [amane-cov](agents/list/amane-cov.md) | write test262-coverage-report.py | ok
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | bash -n coverage runners; ast.parse coverage Python scripts | ok
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | fix timestamp format in planner/report | ok
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | sha256sum run_file | ok (f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55)
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | stat run_file | FAIL (WSL argument handling; hash command had succeeded)
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | rerun coverage planner after timestamp fix | ok (same 17,577/29,886 partition)
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | append README-test262 reproducibility section | ok
+- 2026/11/30/(utc+9)/20/57/14 | [amane-cov](agents/list/amane-cov.md) | append agents-log mistake report | ok
+- 2026/11/30/(utc+9)/20:57:14 | [amane-cov](agents/list/amane-cov.md) | append cmdlog operations | ok
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | tools check identity/memory/scripts/README/logs/CHANGELOG | NG (cmdlog mixed EOL from own append; agents-log U+FFFD line 1374 and CHANGELOG C1 chars are pre-existing)
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | normalize only own cmdlog suffix LF to CRLF | ok (past bytes unchanged)
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | python -c print pre-existing encoding lines | FAIL x2 (cp932 cannot print U+FFFD; read-only)
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | quoted python -c encoding diagnostic | FAIL (syntax error; read-only)
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | write/run agents/temp/amane-cov-check-existing-encoding.py | ok (confirmed pre-existing agents-log line 1374; CHANGELOG legacy C1 lines)
+- 2026/11/30/(utc+9)/21/00/00 | [amane-cov](agents/list/amane-cov.md) | append CHANGELOG runner/planner entry | ok
+- 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | edit report native /mnt path handling; append agents-log checkpoint | ok
+- 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | git diff --check; tools check new artifacts; bash -n runners; ast.parse Python | ok (new files clean; pre-existing legacy log issues excluded)
+- 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | tools commit checkpoint paths | START
