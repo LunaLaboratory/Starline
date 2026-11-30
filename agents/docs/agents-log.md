@@ -42170,3 +42170,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 Modules conformance を merge commit 5ee664ff として作成。namespace exotic descriptor/define と Builtin/wrapper 経路を併合済み。
 - test262_module_fixtures、modules_namespace_conformance、modules、dynamic_import、strict_language を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/56/47 [amane](agents/list/amane.md) Modules09 統合検証完了
+
+- integration-round2 merge commit 5ee664ff に対し、dynamic_import 13/13、modules 60/60、modules_namespace_conformance 18/18、strict_language 14/14、test262_module_fixtures 6/6、合計111/111が成功。
+- namespace exotic と Builtin/wrapper 経路の併合で新規回転なし。次は crash31-03 TypedArray/DataView を統合する。
