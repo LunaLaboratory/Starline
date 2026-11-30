@@ -1770,3 +1770,5 @@
 - [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) crash31-12 interim: builtin hasOwnProperty の最終失敗を修正、number_math_conformance を cargo slot で再実行中 -> OK
 - [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) crash31-18 interim: full focused suite を cargo slot で待機中 -> OK
 - [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/47/09] [amane](agents/list/amane.md) crash31-09 interim: 最終 Rust test rerun と Test262 rerun を並列実行中、両方 green 後に commit/report 予定 -> OK
+- [2026/11/30/(utc+9)/09/47/09] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

@@ -3834,3 +3834,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-12 は builtin hasOwnProperty の最終 regression 失敗を修正し、number_math_conformance を共有 cargo slot で再実行中。
 - crash31-18 は full focused suite を共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミしで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/47/09 [amane](agents/list/amane.md) crash31-09 final reruns 実行中
+
+- crash31-09 の最終 Rust test rerun と Test262 rerun を並列実行中。両方 green 後に commit/report を確定予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
