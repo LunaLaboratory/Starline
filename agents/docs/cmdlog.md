@@ -3472,3 +3472,8 @@
 - [2026/11/30/(utc+9)/20/45/31] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/20/45/31] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/20/45/31] [amane](agents/list/amane.md) git commit -m "amane: authorize failure classification continuation" -> START
+- [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) inspect amane-classify mistake tail -> timestamp separator typo only; classification intact; child commit 49860fc1
+- [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) subagent ses_dd3c37e86ffeQZ9FmWRhN4fd3I output continuation -> AUTHORIZED; historical cmdlog line unchanged, append correction only, UTF-8 Python append-only logs
+- [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git commit -m "amane: authorize classifier output continuation" -> START

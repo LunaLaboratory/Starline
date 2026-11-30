@@ -42518,3 +42518,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - amane-classify が PowerShell inline-regex quoting の mistake を自己報告。影響なし、worktree 内で停止、mistake/identity/log のみ commit a53ee553。
 - coordinator は read-only 分析を UTF-8 Python スクリプトへ移す計画を許可。runtime/report input は変更せず、分類 Markdown/JSON を生成する。
+
+## 2026/11/30/(utc)/12/08/19 [amane](agents/list/amane.md) amane-classify output continuation permission
+
+- amane-classify が cmdlog の既存 timestamp separator を誤って変更したことを自己報告。分類分析5,682件は intact、runtime/report input は無変更、child commit 49860fc1。
+- coordinator は過去行を書き換えず、新規 cmdlog エントリで訂正を追記することを条件に続行を許可。以後のログ追加は UTF-8 Python append-only とし、Markdown/JSON 出力へ進む。
