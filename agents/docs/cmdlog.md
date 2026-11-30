@@ -1587,3 +1587,7 @@
 - [2026/11/30/(utc+9)/07/10/00] [crash31-14](agents/list/crash31-14.md) unit test を強化 (live Date の保持と参照切除後の消去を検証)、gc_stress に GC 跨ぎの Date 値回帰 test を追加 -> OK
 - [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) slot 取得後 cargo test --test gc_stress: 17 passed / 0 failed (旧 regression 含む全 Date 回帰 green) -> OK
 - [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) 追加検証 (unit test + date suite) を slot へキューイング -> RUNNING
+- [2026/11/30/(utc+9)/07/43/00] [crash31-14](agents/list/crash31-14.md) 追加検証 1回目 -> 失敗: zig cc の ~/.cache/zig/tmp が ReadOnlyFileSystem (コード起因ではない)、ソース変更なし
+- [2026/11/30/(utc+9)/07/43/00] [crash31-14](agents/list/crash31-14.md) ZIG_GLOBAL_CACHE_DIR を /tmp へ設定して追加検証を再キューイング -> RUNNING
+- [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 追加検証 2回目: unit `gc_prunes_stale_date_value_idxs` 1/1 pass、date suite 8/8 pass (旧 8 failed が解消) -> OK
+- [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 全 suite 回帰確認 (cargo test -j 1) を slot へキューイング -> RUNNING

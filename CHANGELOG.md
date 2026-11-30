@@ -728,3 +728,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/05/00: [crash31-14](agents/list/crash31-14.md)(v1) DateMethod を is_proto_method() に追加し、Date.prototype.* の receiver 経路を復旧。gc_stress に決定論的回帰 2件、vm.rs に date_values stale idx 直接検証 1件を追加。slot 待ちで検証は継続。
 - 2026/11/30/(utc+9)/07/10/00: [crash31-14](agents/list/crash31-14.md)(v1) 回帰 test を強化 (GC 跨ぎの Date 値、live/dead side table エントリ)。cargo slot は他 agent で渋滞中、検証待ち。
 - 2026/11/30/(utc+9)/07/20/00: [crash31-14](agents/list/crash31-14.md)(v1) cargo test --test gc_stress が 17 passed / 0 failed。`regression_date_value_does_not_leak_across_reused_idx` を含む全 Date 回帰が green。unit test + date suite の追加検証は slot 待ち。
+- 2026/11/30/(utc+9)/07/50/00: [crash31-14](agents/list/crash31-14.md)(v1) unit `gc_prunes_stale_date_value_idxs` 1/1、canonical `date` suite 8/8 pass (旧 8 failed を解消)。全 suite 回帰確認は slot 待ち。zig キャッシュは ReadOnlyFileSystem 回避のため ZIG_GLOBAL_CACHE_DIR=/tmp を使用。
