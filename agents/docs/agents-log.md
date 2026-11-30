@@ -30300,3 +30300,52 @@ c-list :lang=ja = 81件 /
 
 - integration-round2 merge commit 5b18f142 に対し、array_conformance 9/9、array_conformance_remaining 8/8、array_t262_regressions 5/5、object_es2022_conformance 17/17、object_reflect_conformance 19/19、iterator_conformance 20/20、合計78/78が成功。
 - BigInt/Function/Object/Iterator との併合で新規回転なし。次は crash31-04 strict-language を統合する。
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) strict-eval-with worktree 開宬
+
+- 視点ὓf: direct/indirect eval、strict arguments.callee、delete 識別子、with environment、eval 完了値、early errorsを改善し、Rust統合テストを追加。低メモリ設定で build/test。
+
+## 2026/11/30/(utc+9)/02/46/00 [mizuho](agents/list/mizuho.md) ミス報告: 修標が主ワークツリーへ
+
+- 享作用ディレクトリ E:/starail (branch fix/function-hoisting) の src/ast.rs, compiler.rs, parser.rs, vm.rs を修標してしまった。自分の作業頗域ではないため规則第7条違反。すぐてて登録し、修標を自ワークツリー (strict-eval-with) へ移し、主ワークツリーは HEAD に帰元する (commit 前の亢修標のみで他エージェントの作業に干涉していない)。
+
+
+## 2026/11/30/(utc+9)/03/25/00 [mizuho](agents/list/mizuho.md) commit strict-eval-with
+
+- commit 78855384: with オブジェクト環境 / strict early errors / strict arguments.callee / eval strict・完了値 / 23 tests。23 green、既知先行失敗3件はベース確認済み。
+
+
+## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
+
+- 本 branch は mizuho を登録していたが既存担当と重複したため、shizuru へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
+
+## 2026/11/30/(utc+9)/05/41/01 [crash30-10](agents/list/crash30-10.md) crash30 strict-eval merge preview 完了
+
+- `strict-eval-with` (shizuru / 7c7c98f2) を `f986fe23` へ merge preview。merge commit `c311a534` (parents 8ff83ecc + 7c7c98f2)。
+- 競合4件 (CHANGELOG/agents-log/agentslist/cmdlog) は追記専用で解消。現行 base の Symbol/Iterator/Object.create/Generator 変更を保持しつつ、先方の固有 section のみ追記。old-base の重複 snapshot 断片20行は意図的に破棄 (現行 base に正規形あり)。
+- `cargo test -j 1 --test strict_eval_with`: 23 passed / 0 failed。full cargo: 933 passed / 13 failed (既知 baseline 13 件のみ、新規失敗なし)。
+- 全 cargo/rustc は共通 flock slot 経由、target `/mnt/e/starail-target-crash30-10-strict-eval`。push なし、他 worktree 未変更。
+## 2026/11/30/(utc+9)/06/41/00 [crash31-04](agents/list/crash31-04.md) strict-language lane 開始
+
+- 担当: Test262 language/strict・eval-code・with・class・generator subsets の実行と ES2022 失敗分類。early errors / strict 継承 / with・eval 完了値 / per-iteration environment の修正と Rust 回帰テスト追加。
+- 作業領域は自 worktree `E:/starail/worktrees/crash31-04-strict-language-t262` のみ。全 cargo/rustc/go は共通 flock slot (`crash30_cargo_slot.sh`) 経由、固有 target を使用。push なし、他 worktree 未変更。
+- ベース `crash30/10-strict-eval` (e3e2a36b) には strict-eval-with の 23 tests が統合済み。まず現行の Test262 対象 subset を計測し、差分を取る。
+## 2026/11/30/(utc+9)/07/10/00 [crash31-04](agents/list/crash31-04.md) strict-language 実装・検証待ち
+
+- Test262 6 subsets のベースラインを取得: 1465 pass / 691 fail / 102 skip。失敗を early-error / completion / per-iteration / builtin-gap に分類 (`reports/crash31-04-language-classification.md`)。
+- `compiler.rs` に strict early error validator (予約名・eval/arguments 束縛・重複仮引数) を追加。strict は入れ子関数・class body へ継承。
+- `with` の空本体完了値と `for` init の完了値リークを修正、`for-in`/`for-of` の lexical 環境を反復ごとに後始末するよう修正。
+- `tests/strict_language.rs` (回帰 13 tests) と `docs/strict-language.md` を追加。
+- 全 cargo は共通 flock slot 経由、固有 target を使用。slot が他エージェントで混雑しているため、build + test + post-fix Test262 を 1 回の slot 取得にまとめてキュー中。push なし、他 worktree 未変更。検証結果は次エントリで追記する。
+## 2026/11/30/(utc+9)/08/35/00 [crash31-04](agents/list/crash31-04.md) strict-language lane 完了
+
+- 実装: `compiler.rs` に AST レベルの strict early error validator を追加 (strict 予約名・`eval`/`arguments` の束縛/代入・重複仮引数。strict は入れ子関数/class body へ継承)。`with` 空本体と `for` init の完了値リークを修正、`for-in`/`for-of` の lexical 環境を各反復で `ExitBlock` し `continue` もそこを通すよう修正。
+- 検証: `tests/strict_language.rs` 14 tests green (slot + 固有 target)。Test262 language 6 subsets は baseline 1465 pass / 691 fail / 102 skip → 1474 pass / 682 fail / 102 skip。改善 9 件 (strict 4、eval 3、with 2)、新規 failure なし。generator/iteration-env の初回 after-run に 5s timeout による偽陰性 9 件が出たが 20s 再実行で baseline と完全一致。
+- 既知ブロッカー: full `cargo test --no-fail-fast` はビルドスクリプト生成テスト `object_create_prototypes` の zig 一時ディレクトリ作成 (`ReadOnlyFileSystem`) で link 失敗。本 lane の変更とは無関係。
+- 全 cargo/rustc は共通 flock slot 経由、固有 target `/mnt/e/starail-target-crash31-04-strict-language-t262`。push なし、他 worktree 未変更。
+
+## 2026/11/30/(utc+9)/11/51/41 [amane](agents/list/amane.md) crash31-04 strict-language serial merge 解決
+
+- crash31/04-strict-language-t262 を merge。crash30-10 base/identity と strict/eval/with reports/scripts を統合。追記4 file conflict は両側本文保持。
+- vm.rs の2 conflict は FunctionCtor/Function.prototype handlers と eval indirect/T262Eval handlers、function_constructor と throw_eval_syntax_error が同領域に追加されたもの。両方を保持して解決。
+- strict early-error validator、completion/per-iteration env、BigInt/Function/Object/Array/Iterator 変更の併存を確認して commit。統合 strict suites は後続検証。

@@ -1,0 +1,239 @@
+# Test262 Report: LanguageEval
+
+- date: 2026/11/30/06:45
+- engine: starail-engine (`/mnt/e/starail-target-crash30-10-strict-eval/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/language/eval-code
+- timeout per file: 5s
+- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 73 |
+| fail | 222 |
+| skip | 52 (throws=0 harness=0 flag=52) |
+
+## failure detail
+
+- FAIL `test/language/eval-code/direct/non-definable-global-function.js`: bang error: assert failed:
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-call-method.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/async-gen-meth-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-var-init-global-exstng.js`: bang error: assert failed: x should be an own property
+- FAIL `test/language/eval-code/direct/arrow-fn-body-cntns-arguments-lex-bind-arrow-func-declare-arguments-assign.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'arguments' before initialization
+- FAIL `test/language/eval-code/direct/func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-prop-arrow.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/direct/var-env-var-strict-caller-3.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-call-fn.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/block-decl-onlystrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/non-definable-global-generator.js`: bang error: assert failed:
+- FAIL `test/language/eval-code/direct/lex-env-distinct-let.js`: bang error: assert.sameValue failed: number !== undefined ()
+- FAIL `test/language/eval-code/direct/gen-meth-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/cptn-nrml-empty-for.js`: bang error: 捕捉されなかった例外: Test262Error: #1: eval("for(false;false;false);") === undefined. Actual: false
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-meth-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/arrow-fn-a-following-parameter-is-named-arguments-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/arrow-fn-body-cntns-arguments-func-decl-arrow-func-declare-arguments-assign.js`: bang error: assert.sameValue failed: string !== function ()
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-func-init-global-update-non-configurable.js`: bang error: assert failed: f configurability mismatch
+- FAIL `test/language/eval-code/direct/var-env-func-strict-source.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/direct/gen-meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-meth-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-var-strict-caller-2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-func-strict-caller.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/this-value-func-strict-caller.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/strictness-override.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/lex-env-distinct-cls.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/direct/arrow-fn-body-cntns-arguments-lex-bind-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'arguments' before initialization
+- FAIL `test/language/eval-code/direct/super-call.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/strict-caller-function-context.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/arrow-fn-body-cntns-arguments-func-decl-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js`: bang error: assert.sameValue failed: string !== function ()
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-prop-dot-no-home.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-onlystrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-nostrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/async-gen-meth-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/parse-failure-3.js`:
+- FAIL `test/language/eval-code/direct/new.target-fn.js`: bang error: 捕捉されなかった例外: SyntaxError: Unexpected new.target expression
+- FAIL `test/language/eval-code/direct/async-gen-meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/arrow-fn-a-preceding-parameter-is-named-arguments-arrow-func-declare-arguments-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-var-strict-source.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/language/eval-code/direct/arrow-fn-body-cntns-arguments-var-bind-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js`: bang error: assert.sameValue failed: local !== param ()
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/lex-env-distinct-const.js`: bang error: assert.sameValue failed: object !== undefined ()
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-func-strict-caller-2.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-var-init-global-new.js`: bang error: assert failed: x should be an own property
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-prop.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/direct/func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-func-init-local-new-delete.js`: bang error: 捕捉されなかった例外: Test262Error: binding may be deleted Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/parse-failure-4.js`:
+- FAIL `test/language/eval-code/direct/arrow-fn-a-following-parameter-is-named-arguments-arrow-func-declare-arguments-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL(negative expected) `test/language/eval-code/direct/strict-caller-global.js`
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/arrow-fn-a-preceding-parameter-is-named-arguments-arrow-func-declare-arguments-assign-incl-def-param-arrow-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-func-init-global-new.js`: bang error: assert failed: f should be an own property
+- FAIL `test/language/eval-code/direct/meth-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/non-string-object.js`: bang error: 捕捉されなかった例外: Test262Error: #4: x = new String("1"); eval(x) === x. Actual: 2
+- FAIL `test/language/eval-code/direct/switch-case-decl-onlystrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/non-definable-global-var.js`: bang error: assert failed:
+- FAIL `test/language/eval-code/direct/func-decl-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-var-init-local-new-delete.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/meth-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-func-decl-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-a-following-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-onlystrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/var-env-var-strict-caller.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL(negative expected) `test/language/eval-code/direct/var-env-global-lex-non-strict.js`
+- FAIL `test/language/eval-code/direct/gen-func-expr-nameless-a-preceding-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/var-env-lower-lex-non-strict.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-nostrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-prop-expr-no-home.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-prop-expr-no-home-no-eval.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/direct/func-expr-a-preceding-parameter-is-named-arguments-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/super-call-arrow.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/language/eval-code/direct/var-env-func-init-global-update-configurable.js`: bang error: assert failed: f descriptor should be enumerable=true
+- FAIL `test/language/eval-code/direct/async-gen-named-func-expr-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-decl-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-expr-a-following-parameter-is-named-arguments-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-func-decl-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-meth-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-var-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/async-gen-meth-fn-body-cntns-arguments-lex-bind-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/switch-dflt-decl-onlystrict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/direct/func-decl-fn-body-cntns-arguments-lex-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a ReferenceError
+- FAIL `test/language/eval-code/direct/async-gen-meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/func-expr-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/direct/gen-func-expr-named-fn-body-cntns-arguments-var-bind-declare-arguments-and-assign.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/indirect/non-definable-global-function.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/indirect/global-env-rec-fun.js`: bang error: 捕捉されなかった例外: ReferenceError: __10_4_2_1_2 is not defined
+- FAIL `test/language/eval-code/indirect/var-env-var-init-global-exstng.js`: bang error: assert failed: x should be an own property
+- FAIL `test/language/eval-code/indirect/non-definable-global-generator.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/indirect/lex-env-distinct-let.js`: bang error: assert.sameValue failed: number !== undefined ()
+- FAIL `test/language/eval-code/indirect/cptn-nrml-empty-for.js`: bang error: assert.sameValue failed: false !== undefined ()
+- FAIL `test/language/eval-code/indirect/lex-env-heritage.js`: bang error: 捕捉されなかった例外: ReferenceError: x is not defined
+- FAIL `test/language/eval-code/indirect/cptn-nrml-empty-empty.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/indirect/var-env-func-init-global-update-non-configurable.js`: bang error: assert failed: f configurability mismatch
+- FAIL `test/language/eval-code/indirect/global-env-rec-eval.js`: bang error: 捕捉されなかった例外: ReferenceError: __10_4_2_1_5 is not defined
+- FAIL `test/language/eval-code/indirect/switch-case-decl-strict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/indirect/realm.js`: bang error: assert.sameValue failed: number !== undefined ()
+- FAIL `test/language/eval-code/indirect/lex-env-distinct-cls.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/indirect/var-env-func-init-multi.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/eval-code/indirect/super-call.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (SyntaxError thrown (global code))
+- FAIL `test/language/eval-code/indirect/switch-dflt-decl-strict.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'constructor')
+- FAIL `test/language/eval-code/indirect/global-env-rec.js`: bang error: 捕捉されなかった例外: ReferenceError: __10_4_2_1_1_1 is not defined
+- FAIL `test/language/eval-code/indirect/global-env-rec-with.js`: bang error: 捕捉されなかった例外: ReferenceError: __10_4_2_1_4 is not defined
+- FAIL `test/language/eval-code/indirect/global-env-rec-catch.js`: bang error: 捕捉されなかった例外: ReferenceError: __10_4_2_1_3 is not defined
+- FAIL `test/language/eval-code/indirect/parse-failure-3.js`:
+- FAIL `test/language/eval-code/indirect/cptn-nrml-empty-var.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/indirect/lex-env-distinct-const.js`: bang error: assert.sameValue failed: object !== undefined ()
+- FAIL `test/language/eval-code/indirect/var-env-var-init-global-new.js`: bang error: assert failed: x should be an own property
+- FAIL `test/language/eval-code/indirect/super-prop.js`: bang error: super はメソッド内でのみ使用可能
+- FAIL `test/language/eval-code/indirect/parse-failure-4.js`:
+- FAIL `test/language/eval-code/indirect/var-env-func-init-global-new.js`: bang error: assert failed: f should be an own property
+- FAIL `test/language/eval-code/indirect/non-string-object.js`: bang error: assert.sameValue failed: 2 !== 1+1 (String object)
+- FAIL `test/language/eval-code/indirect/cptn-nrml-empty-block.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/indirect/non-definable-global-var.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/eval-code/indirect/cptn-nrml-expr-obj.js`: bang error: 捕捉されなかった例外: ReferenceError: x is not defined
+- FAIL `test/language/eval-code/indirect/var-env-global-lex-non-strict.js`: bang error: assert.notSameValue failed: both undefined ()
+- FAIL `test/language/eval-code/indirect/var-env-func-init-global-update-configurable.js`: bang error: assert failed: f descriptor should be enumerable=true
+- FAIL `test/language/eval-code/indirect/var-env-func-strict.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/language/eval-code/indirect/always-non-strict.js`: bang error: 捕捉されなかった例外: ReferenceError: count is not defined

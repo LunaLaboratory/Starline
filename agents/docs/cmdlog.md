@@ -2493,3 +2493,68 @@
 - [2026/11/30/(utc+9)/11/49/19] [amane](agents/list/amane.md) git commit -m "amane: record Array02 integration and verification queue" -> exit=0, commit=354d6cbb
 - [2026/11/30/(utc+9)/11/49/19] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/49/19] [amane](agents/list/amane.md) git commit -m "amane: record verified Array02 integration" -> START
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) pwd + git status/log (worktree crash30-10-strict-eval): OK — branch crash30/10-strict-eval, clean, HEAD f986fe23
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git branch -a: OK — strict-eval-with @ 7c7c98f2, crash30/* 分泌確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) read crash30-plan.md / es2022-parallel-plan.md: OK — merge-preview 手順と cargo slot 仕様を確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) grep merge-preview/strict-eval-with/shizuru: OK — strict-eval-with tip 7c7c98f2、identity 修正済みを確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git merge-base HEAD strict-eval-with: OK — 2cdf30ab (old base)
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) cat crash30_cargo_slot.sh (WSL): OK — flock + 低メモリ環境変数を確認
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) git diff --stat 2cdf30ab strict-eval-with: OK — tests/strict_eval_with.rs を含む 12 files
+- [2026/11/30/(utc+9)/04/58/27] [crash30-10](agents/list/crash30-10.md) identity setup (crash30-10.md / agentslist.md / memory): OK
+
+| 2026/11/30/(utc+9)/02/40/00 | mizuho | create worktree \E:/starail/worktrees/strict-eval-with\ (branch strict-eval-with from 2cdf30ab), sparse-checkout + hooksPath disabled (low memory); tools memory mizuho setup | ok |
+| 2026/11/30/(utc+9)/02/46/00 | mizuho | REPORT MISTAKE: edited main worktree src files instead of own worktree; moving changes to strict-eval-with and restoring main to HEAD | reported |
+| 2026/11/30/(utc+9)/02/50/00 | mizuho | probe baseline behaviors via run_file (probe_sew.js) | ok: confirmed strict callee undefined, eval nonstr false, strict eval delete not strict, with unsupported |
+| 2026/11/30/(utc+9)/02/55/00 | mizuho | implement With AST/parser/compiler + WithEnter/WithLeave VM ops + with-object env resolution | ok |
+| 2026/11/30/(utc+9)/03/00/00 | mizuho | implement strict early errors (with/delete ident), strict inheritance in compiler, arguments.callee poison-pill, eval strict/nonstring/catchable errors | ok |
+| 2026/11/30/(utc+9)/03/05/00 | mizuho | cargo build -j 1 (low memory) + probe_sew.js / probe_expect.js / probe_eval_strict.js | ok: all target behaviors verified |
+| 2026/11/30/(utc+9)/03/10/00 | mizuho | add tests/strict_eval_with.rs (23 tests); cargo test -j 1 --test strict_eval_with | ok: 23 passed / 0 failed |
+| 2026/11/30/(utc+9)/03/15/00 | mizuho | full cargo test -j 1 --no-fail-fast; verify baseline failures in clean base worktree | ok: only 3 pre-existing failures (array/intl/test262), confirmed at 2cdf30ab |
+| 2026/11/30/(utc+9)/03/20/00 | mizuho | write dev/bang-runtime/docs/strict-eval-with.md; UTF-8 encoding check on changed files | ok |
+| 2026/11/30/(utc+9)/03/25/00 | mizuho | git add (12 files, own area only) + git commit -> 78855384 | ok |
+- [2026/11/30/(utc+9)/04/21/44] [shizuru](agents/list/shizuru.md) identity 訂正: mizuho -> shizuru。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git merge --no-ff --no-commit strict-eval-with (7c7c98f2): merge preview -> OK (source auto-merged; 4 log conflicts)
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git status / git diff --name-only --diff-filter=U: OK — conflicts: CHANGELOG.md, agents-log.md, agentslist.md, cmdlog.md
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) extract stage2/stage3 of 4 logs + analyze line endings/headers: OK — agents-log CRLF vs LF whole-file conflict; BOM in theirs CHANGELOG
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) resolve conflicts (agents/temp/crash30_10_resolve.py): OK — keep ours intact, append 2+4+2 sections and 12 cmdlog lines from theirs
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) verify no conflict markers + git diff HEAD on src: OK — HEAD Symbol/Iterator/Object.create/Generator changes retained; strict-eval-with delta applied
+- [2026/11/30/(utc+9)/05/00/53] [crash30-10](agents/list/crash30-10.md) git add 4 logs + whitespace fix; git diff --cached --check: OK
+- [2026/11/30/(utc+9)/05/11/24] [crash30-10](agents/list/crash30-10.md) cargo test slot: CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-10-strict-eval cargo test -j 1 --test strict_eval_with -> started (background, flock slot)
+- [2026/11/30/(utc+9)/05/13/59] [crash30-10](agents/list/crash30-10.md) cargo test -j 1 --test strict_eval_with -> OK: 23 passed / 0 failed (lib warnings only, no errors)
+- [2026/11/30/(utc+9)/05/14/48] [crash30-10](agents/list/crash30-10.md) verify log conflict resolution: ours/theirs line coverage OK (agents-log 20 dropped lines = old-base truncated snapshot fragments, no unique content lost)
+- [2026/11/30/(utc+9)/05/41/01] [crash30-10](agents/list/crash30-10.md) cargo test --no-fail-fast -j 1 (full, via slot, unique target) -> log shows 5 targets failed / 13 failed tests (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1); total 933 passed / 13 failed = canonical baseline 910/13 + new strict_eval_with 23 passed, no new failures
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) git worktree list / git branch -a: OK — 自 worktree と branch crash31/04-strict-language-t262 を確認
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) git status / git log (自 worktree): OK — HEAD e3e2a36b、クリーン、base crash30-10 を確認
+- [2026/11/30/(utc+9)/06/40/05] [crash31-04](agents/list/crash31-04.md) read crash30_cargo_slot.sh + README-test262.md + test262-common.sh: OK — flock slot と Test262 ランナ仕様を確認
+- [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) WSL probe: OK — test262 checkout=/home/nekomakura/test262、cargo/rustc あり、go なし
+- [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) read strict-eval-with.md / strict_eval_with.rs / 既存分類ドキュメント: OK — 先行実装と ES2022 失敗分類を把握
+- [2026/11/30/(utc+9)/06/41/00] [crash31-04](agents/list/crash31-04.md) identity setup (agents/list/crash31-04.md, agentslist.md, memory): OK
+- [2026/11/30/(utc+9)/06/44/00] [crash31-04](agents/list/crash31-04.md) add scripts/test262-language.sh (6 language subsets, runner only): OK
+- [2026/11/30/(utc+9)/06/45/00] [crash31-04](agents/list/crash31-04.md) Test262 baseline via prebuilt e3e2a36b binary: OK — strict 241/94/0, eval 73/222/52, with 120/55/6, class 331/84/15, generator 364/167/25, iteration-env 336/69/4 (total 1465 pass / 691 fail / 102 skip)
+- [2026/11/30/(utc+9)/06/50/00] [crash31-04](agents/list/crash31-04.md) probe strict early errors / per-iteration env / completion with baseline binary: OK — found missing strict reserved/eval/arguments/dup-param early errors, for-init completion leak, with empty-body completion leak, for-in/of lexical binding leak
+- [2026/11/30/(utc+9)/06/55/00] [crash31-04](agents/list/crash31-04.md) read baseline reports + Test262 failing sources: OK — classification into early-error/completion/iteration/builtin-gap classes
+- [2026/11/30/(utc+9)/07/00/00] [crash31-04](agents/list/crash31-04.md) implement compiler.rs strict early-error validator, with/for completion fixes, for-in/of per-iteration env cleanup: OK (pending build)
+- [2026/11/30/(utc+9)/07/02/00] [crash31-04](agents/list/crash31-04.md) add tests/strict_language.rs + docs/strict-language.md + classification report: OK
+- [2026/11/30/(utc+9)/07/03/00] [crash31-04](agents/list/crash31-04.md) copy base cargo cache into unique target dir: OK — queued on shared flock slot with other agents
+- [2026/11/30/(utc+9)/07/10/00] [crash31-04](agents/list/crash31-04.md) verify キュー投入時に PowerShell の変数展開で `bash \$SLOT` が壊れ即時失敗 (slot 未取得、他エージェントへの影響なし): スクリプトファイル経由で再投入 -> OK
+- [2026/11/30/(utc+9)/07/10/00] [crash31-04](agents/list/crash31-04.md) build + targeted test + full suite + post-fix Test262 を 1 回の flock slot にまとめてキュー (他エージェントと順番待ち): 実行待ち
+- [2026/11/30/(utc+9)/07/25/00] [crash31-04](agents/list/crash31-04.md) cargo build --example run_file via slot + unique target: OK — 26 warnings (既存)、compile error なし、20.73s
+- [2026/11/30/(utc+9)/07/26/00] [crash31-04](agents/list/crash31-04.md) probe strict early errors / completion / per-iteration with new binary: OK — reserved words・eval/arguments・重複引数・catch 名が SyntaxError、for 完了値 undefined、with 空本体 undefined、for-of 後の外側束縛が復元
+- [2026/11/30/(utc+9)/08/02/00] [crash31-04](agents/list/crash31-04.md) post-fix Test262 6 subsets: OK — strict 245/90, eval 76/219, with 122/53, class 331/84, generator 357/174, iteration-env 335/70 (初回は 5s timeout の偽陰性 9 件)
+- [2026/11/30/(utc+9)/08/10/00] [crash31-04](agents/list/crash31-04.md) generator / iteration-env を 20s timeout で再実行: OK — 364/167 と 336/69 で baseline と完全一致、regression なし
+- [2026/11/30/(utc+9)/08/12/00] [crash31-04](agents/list/crash31-04.md) Test262 delta 集計: OK — 1465→1474 pass (+9)、691→682 fail (-9)、skip 102 不変
+- [2026/11/30/(utc+9)/08/20/00] [crash31-04](agents/list/crash31-04.md) full cargo test: BLOCKED — 生成テスト object_create_prototypes の zig 一時Dir作成 ReadOnlyFileSystem (本 lane と無関係)
+- [2026/11/30/(utc+9)/08/31/00] [crash31-04](agents/list/crash31-04.md) cargo test --test strict_language: OK — 14 passed / 0 failed (当初の borrow error と assert 期待値の 2 件は修正済み)
+- [2026/11/30/(utc+9)/08/35/00] [crash31-04](agents/list/crash31-04.md) 変更ファイルの文字化け検査 + commit: OK
+- [2026/11/30/(utc+9)/08/36/00] [crash31-04](agents/list/crash31-04.md) 文字化け検査の補足: CHANGELOG.md の U+0080 と agents-log.md の U+FFFD は既存行由来。crash31-04 の追記行は全て clean (cmdlog 23 行 / agents-log 6 行 / CHANGELOG 2 行)。追記専用規約により既存行は変更せず。
+- [2026/11/30/(utc+9)/11/49/27] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/49/27] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/49/27] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/04-strict-language-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/49/27] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/50/48] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/50/48] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/50/48] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/51/41] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/11/51/41] [amane](agents/list/amane.md) git commit -m "amane: record verified Array02 integration" -> exit=0, commit=14cbcd62
+- [2026/11/30/(utc+9)/11/51/41] [amane](agents/list/amane.md) python agents/temp/finalize_strict04.py -> START

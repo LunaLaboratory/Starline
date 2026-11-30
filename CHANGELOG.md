@@ -950,3 +950,22 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/47/10: [amane](agents/list/amane.md)(v1) crash31-02 Array conformance を serial merge。Array.of/length/species/hole を統合、追記4 file conflict は両側保持。統合 Array/Object suites は後続。
 - 2026/11/30/(utc+9)/11/47/54: [amane](agents/list/amane.md)(v1) crash31-02 を統合 (5b18f142)。Array/Object/Iterator 6 suites を検証予定。
 - 2026/11/30/(utc+9)/11/49/19: [amane](agents/list/amane.md)(v1) Array02 の統合6 suites が78/78で完了。BigInt/Function/Object/Iterator との回帰なし、strict04 統合へ進む。
+- 2026/11/30/(utc+9)/04/58/50: [crash30-10](agents/list/crash30-10.md)(v1) identity 登録 (agentslist/cmdlog/memory) と初期セットアップ。
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md) - strict/eval/with worktree init
+
+- 新規 worktree \strict-eval-with\ (base 2cdf30ab)。strict/eval/with 信義完善への準備。
+
+
+## 2026/11/30/(utc+9)/03/20/00 [mizuho](agents/list/mizuho.md) - strict/eval/with semantics
+
+- src/ast.rs / src/parser.rs: Stmt::With 追加、oxc WithStatement 変換。
+- src/compiler.rs: with の early error (strict) と WithEnter/WithLeave 生成、delete <識別子> の strict early error、strict 継承 (compile_with_strict / compile_function_body)。
+- src/vm.rs: オブジェクト環境レコード (with_obj) による Load/Store/Delete 解決、strict rguments.callee poison-pill、直接/間接 eval の strict 継承・非文字列 Identity・捕捉可能 SyntaxError。
+- 	ests/strict_eval_with.rs 追加 (23 tests, 23 green)。docs/strict-eval-with.md 追加。
+- 2026/11/30/(utc+9)/04/21/44: [shizuru](agents/list/shizuru.md)(v1) identity 訂正 (mizuho -> shizuru)。strict/eval/with conformance の既存同名登録と衝突したため、本 branch の identity を変更。
+- 2026/11/30/(utc+9)/05/00/53: [crash30-10](agents/list/crash30-10.md)(v1) merge-preview `strict-eval-with` (shizuru / 7c7c98f2) onto `f986fe23`: resolve append-only log conflicts by keeping current base and appending theirs-only sections (Symbol/Iterator/Object.create/Generator retained); add `tests/strict_eval_with.rs`.
+- 2026/11/30/(utc+9)/05/41/01: [crash30-10](agents/list/crash30-10.md)(v1) full cargo (slot, unique target): 933 passed / 13 failed — 13 failures are the known canonical baseline (date x8, gc_stress x1, object_reflect_conformance x1, test262_harness x2, typedarray_conformance x1); strict_eval_with 23/23 green, no regressions from merge.
+- 2026/11/30/(utc+9)/06/41/00: [crash31-04](agents/list/crash31-04.md)(v1) identity 登録 (agentslist/cmdlog/memory) と初期セットアップ。
+- 2026/11/30/(utc+9)/08/35/00: [crash31-04](agents/list/crash31-04.md)(v1) strict-language lane 実装: compiler.rs に strict early error validator (予約名/eval・arguments 束縛・重複仮引数、strict 継承)、with/eval 完了値、for-in/of per-iteration env の後始末を追加。tests/strict_language.rs (14 tests) と Test262 language 6 subsets の baseline/after レポート・分類を追加。pass 1465→1474 (+9)、新規 regression なし。
+- 2026/11/30/(utc+9)/11/51/41: [amane](agents/list/amane.md)(v1) crash31-04 strict-language conformance を serial merge。Function/eval conflict を両側保持で解決し、strict early-error/completion を統合。統合 strict suites は後続。

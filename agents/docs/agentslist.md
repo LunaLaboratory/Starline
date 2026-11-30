@@ -422,3 +422,19 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
   起点 `integration-round2` @ `a3720572`。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/40/00 [crash31-02](agents/list/crash31-02.md) v1 new registration
 - [crash31-02](agents/list/crash31-02.md)(v1): Starail runtime Test262 Array subagent (crash31 parallel trial). worktree `E:/starail/worktrees/crash31-02-array-t262`, branch `crash31/02-array-t262`, base `crash30/06-array-remaining` @ `ebbebda0`. Scope: Test262 Array subset runner + ES2022 failure classification + highest-leverage Array/species/iteration/holes semantics + Rust regressions. ES2023+ (toSorted/toReversed/with) excluded. Unique target `/mnt/e/starail-target-crash31-02-array-t262`; all cargo/rustc/go via crash30_cargo_slot.sh. No push, no other worktrees. Use this name for all records.
+
+## 2026/11/30/(utc+9)/04/58/27 [crash30-10](agents/list/crash30-10.md) new
+
+- [crash30-10](agents/list/crash30-10.md)(v1): crash30 並列試験 strict-eval lane 担当 (subagent)。worktree `E:/starail/worktrees/crash30-10-strict-eval`、branch `crash30/10-strict-eval`、base `f986fe23`。`strict-eval-with` を merge preview し、old-base 競合を解消して対象テスト/full cargo を実行する。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/02/40/00 [mizuho](agents/list/mizuho.md)(v1) 新規
+
+- [mizuho](agents/list/mizuho.md)(v1): Starail runtime strict/eval/with 信義完善 (subagent)。worktree \E:/starail/worktrees/strict-eval-with\u3001ブランチ \strict-eval-with\u3001起点 cdf30ab\u3002直接/間接 eval、strict arguments.callee、delete 識別子、with 環境、eval 完了値、早期エラー。以际この名で記録する。
+
+
+## 2026/11/30/(utc+9)/04/21/44 [shizuru](agents/list/shizuru.md) identity 訂正
+
+- [mizuho](agents/list/mizuho.md)(v1) → [shizuru](agents/list/shizuru.md)(v1): strict/eval/with conformance。既存の同名登録と衝突したため、本 branch の identity ファイルを shizuru へ改名。過去ログは追記規約により変更しない。
+## 2026/11/30/(utc+9)/06/41/00 [crash31-04](agents/list/crash31-04.md) new
+
+- [crash31-04](agents/list/crash31-04.md)(v1): crash31 並列試験の strict-language lane 担当 (subagent)。worktree `E:/starail/worktrees/crash31-04-strict-language-t262`、branch `crash31/04-strict-language-t262`、base `crash30/10-strict-eval` (`e3e2a36b`)。Test262 language/strict・eval・with・class・generator を走らせ ES2022 失敗を分類し、early errors / strict 継承 / with・eval 完了値 / per-iteration env を修正、回帰テストを追加する。固有 target `/mnt/e/starail-target-crash31-04-strict-language-t262`、cargo 共通 slot 経由。以降この名で記録する。
