@@ -42499,3 +42499,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc)/11/34/16 [amane](agents/list/amane.md) ES2022 並列作業の準備 / Wave 1 dispatch
+
+- Orca runtime が停止しており worker-start できなかったため、ユーザーが Orca を指定していないことを確認し、OpenCode subagent で代替する。
+- integration-round2 @ 0116944e から9個の専用 worktree を作成。target は全て /mnt/e/starail-target-<worktree>、D: は空き4.7Gのため使用しない。
+- Cargo slot と Test262 slot は同じ lock を共有し、Cargo/Test262 が並列実行されないようにした。
+- Wave 1 は coverage、skip/harness、fail classification、performance の4体。Wave 2 は機能別 runtime fix 4体と regression 1体。
+- 親は各 branch を integration-round2 へ直列統合し、merge ごとに focused/full regression を実施。branch-local Test262 delta は統合 baseline に合算しない。

@@ -3443,3 +3443,24 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) python agents/temp/create_es2022_worktrees.py -> START (9 dedicated worktrees from integration-round2)
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-coverage E:\starail\worktrees\es2022-coverage integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-coverage')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-skip-harness E:\starail\worktrees\es2022-skip-harness integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-skip-harness')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-fail-classify E:\starail\worktrees\es2022-fail-classify integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-fail-classify')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-object-array E:\starail\worktrees\es2022-object-array integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-object-array')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-regexp-string E:\starail\worktrees\es2022-regexp-string integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-regexp-string')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-typedarray-date E:\starail\worktrees\es2022-typedarray-date integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-typedarray-date')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-promise-language E:\starail\worktrees\es2022-promise-language integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-promise-language')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-regression E:\starail\worktrees\es2022-regression integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-regression')
+- [2026/11/30/(utc+9)/20/31/06] [amane](agents/list/amane.md) git worktree add -b es2022-performance E:\starail\worktrees\es2022-performance integration-round2 -> exit=0 Preparing worktree (new branch 'es2022-performance')
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) wsl df -h /mnt/e /mnt/d -> E free 139G; D free 4.7G (targets must stay on E)
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git branch --list es2022-* -> existing es2022-builtins only
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) orca agent installed / status -> runtime_unavailable; app.running=false
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) orca open -> exit=1 timeout waiting for desktop window; no worker started
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) python agents/temp/create_es2022_worktrees.py -> exit=0 (9 worktrees created from integration-round2)
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) write agents/temp/es2022_verify_slot.sh -> Test262/Cargo shared serialization slot created
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) write agents/docs/es2022-parallel-workstreams.md -> 9 workstreams and dispatch order recorded
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) subagent Wave 1 x4 (coverage / skip-harness / fail-classify / performance) -> START
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md agents/docs/es2022-parallel-workstreams.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md agents/docs/es2022-parallel-workstreams.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git commit -m "amane: prepare ES2022 parallel workstreams" -> START
