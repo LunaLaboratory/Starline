@@ -64,6 +64,11 @@
 4. **Descriptors** — `String.fromCharCode.length` was 3 (spec: 1) and
    `String.prototype.padStart/padEnd.length` were 2 (spec: 1).
    Verified against Node 24 runtime values.
+5. **Prototype dispatch** — `StrAt` and `StrConcat` were absent from
+   `Builtin::is_proto_method()`, so `String.prototype.at.call(s, i)` and
+   `concat.call(s, ...)` fell through to `call_builtin` and returned
+   `undefined` instead of invoking the method with the explicit receiver.
+   Added both to the proto-method set.
 
 ## Out of scope / classified as not-fixable here
 
@@ -85,8 +90,8 @@ built from the fixed source with the unique target
 
 | result | before | after | delta |
 |--------|-------:|------:|------:|
-| pass | 521 | 696 | **+175** |
-| fail | 619 | 444 | **-175** |
+| pass | 521 | 706 | **+185** |
+| fail | 619 | 434 | **-185** |
 | skip | 83 | 83 | 0 |
 
 Notable per-directory improvements (failures before → after):
@@ -106,9 +111,10 @@ Notable per-directory improvements (failures before → after):
 | `prototype/toLocaleLowerCase` | 18 | 12 | -6 |
 | `prototype/includes` | 10 | 5 | -5 |
 | `prototype/repeat` | 9 | 4 | -5 |
-| `prototype/split` | 55 | 41 | -14 |
+| `prototype/split` | 55 | 39 | -16 |
 | `prototype/padStart` / `padEnd` | 7 / 7 | 4 / 4 | -3 / -3 |
-| `prototype/at` | 4 | 2 | -2 |
+| `prototype/at` | 4 | 1 | -3 |
+| `prototype/concat` | 13 | 10 | -3 |
 
 Remaining failures are dominated by out-of-scope areas: ES2024
 `isWellFormed` / `toWellFormed` (8), RegExp-backed `match` / `replace` /
