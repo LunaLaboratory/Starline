@@ -1,0 +1,1252 @@
+# Test262 Report: Object
+
+- date: 2026/11/30/14:31
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Object
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 2164 |
+| fail | 1235 |
+| skip | 12 (throws=0 harness=12 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Object/assign/assign-length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/assign/assignment-to-readonly-property-of-target-must-throw-a-typeerror-exception.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/assign/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/assign/source-get-attr-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
+- FAIL `test/built-ins/Object/assign/source-own-prop-desc-missing.js`: bang error: assert.sameValue failed: 2 !== 1 (Proxy trap was invoked exactly once)
+- FAIL `test/built-ins/Object/assign/source-own-prop-error.js`: bang error: 捕捉されなかった例外: TypeError: Proxy getOwnPropertyDescriptor trap must return an object or undefined
+- FAIL `test/built-ins/Object/assign/source-own-prop-keys-error.js`: bang error: 捕捉されなかった例外: TypeError: Proxy ownKeys trap must return an array
+- FAIL `test/built-ins/Object/assign/strings-and-symbol-order-proxy.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["foo", "0", Symbol()] and expected [Symbol(), "foo", "0"] should have the same contents
+- FAIL `test/built-ins/Object/assign/target-Array.js`: bang error: 捕捉されなかった例外: Test262Error: holes in a sparse array source must not be copied Actual [undefined, undefined, 3] and expected [1, 8, 3] should have the same contents
+- FAIL `test/built-ins/Object/assign/target-is-frozen-data-property-set-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/assign/target-is-non-extensible-property-creation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/assign/target-is-sealed-property-creation-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/assign/target-set-not-writable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/assign/target-set-user-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
+- FAIL `test/built-ins/Object/bigint.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-102.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-105.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-106.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-112.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-113.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-114.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-115.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-12.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-122.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-13.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-15.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-151.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-155.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-157.js`: bang error: assert.sameValue failed: undefined !== ownDataProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-158.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-159.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-160.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-161.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-166.js`: bang error: assert.sameValue failed: undefined !== ArrValue (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-167.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-168.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-175.js`: bang error: assert.sameValue failed: undefined !== ArgValue (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-181.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-184.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-185.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-186.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-187.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-190.js`: bang error: assert failed: prop descriptor value mismatch
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-192.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-193.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-194.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-201.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-218.js`: bang error: assert.sameValue failed: undefined !== 121 (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-219.js`: bang error: assert.sameValue failed: undefined !== 121 (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-230.js`: bang error: assert.sameValue failed: undefined !== 121 (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-234.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-237.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-238.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-239.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-240.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-244.js`: bang error: assert.sameValue failed: undefined !== VerifyFunctionObject (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-245.js`: bang error: assert.sameValue failed: undefined !== VerifyArrayObject (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-246.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-247.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-254.js`: bang error: assert.sameValue failed: undefined !== VerifyArgumentsObject (newObj.prop)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-257.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-263.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-266.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-267.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-268.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-269.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-270.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-271.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-272.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-273.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-274.js`: bang error: assert.sameValue failed: data !== overrideData (data1)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-275.js`: bang error: assert.sameValue failed: data !== overrideData (data1)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-279.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-280.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-281.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-282.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-283.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-284.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-285.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-286.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-287.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-288.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-289.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-29.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-291.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-292.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-298.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-30.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-31.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-310.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-312.js`: bang error: assert failed: hasProperty !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-35.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-36.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-38.js`: bang error: assert failed: newObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-40.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a Object
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-49.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-5.js`: bang error: assert failed: result !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-52.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-53.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-59.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-60.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-61.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-62.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-69.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-7.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-8.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-86.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/15.2.3.5-4-98.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/create/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/create/properties-arg-to-object-bigint.js`: bang error: 捕捉されなかった例外: TypeError: Object.create properties argument must be an object
+- FAIL `test/built-ins/Object/create/properties-arg-to-object.js`: bang error: 捕捉されなかった例外: TypeError: Object.create properties argument must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-10.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-11.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-13.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-14.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-15.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-16.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-4.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-8.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-2-9.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-2.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("prop"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-5.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("prop"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-7.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("prop1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-3-8.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("prop1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-10.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-12.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-14.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-15.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-16.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-17.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-5.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-6.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-7.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-8.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-a-9.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-111.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("property"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-115.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-118.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-119.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-12.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-120.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-121.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-125.js`: bang error: assert.sameValue failed: undefined !== Function (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-126.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-127.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(230)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-128.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-13.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-135.js`: bang error: assert failed: func() !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-145.js`: bang error: assert.sameValue failed: undefined !== isWritable (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-153.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(140)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-154.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-19.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-190.js`: bang error: assert.sameValue failed: undefined !== isWritable (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-192.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-194.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-197.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-198.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-199.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-20.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-200.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-204.js`: bang error: assert.sameValue failed: undefined !== Function (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-205.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-206.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(230)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-207.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-21.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-214.js`: bang error: assert failed: func() !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-217.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-22.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-226.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-227.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-228.js`: bang error: assert failed: obj.hasOwnProperty("descObj") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-229.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-230.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-231.js`: bang error: assert.sameValue failed: data !== overrideData (data1)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-232.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-233.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-234.js`: bang error: assert.sameValue failed: data !== overrideData (data2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-235.js`: bang error: assert.sameValue failed: data !== overrideData (data2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-236.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-237.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-238.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-239.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-240.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-241.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-242.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-243.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-244.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-245.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-246.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-247.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-248.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-249.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-252.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-258.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-29.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-46.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-58.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-62.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-65.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-66.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-72.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-73.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-74.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-75.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-82.js`: bang error: assert.sameValue failed: true !== false (result2)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-5-b-9.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-11.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-112.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-113.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-116.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-117.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-119.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-120.js`: bang error: assert failed: length descriptor should be enumerable=false
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-121.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-122.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-123.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-124.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-129.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-13.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-130.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-131.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-132.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-133.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-134.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-135.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-136.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-137.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-138.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-139.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-14.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-140.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-141.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-142.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-143.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-144.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-145.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-146.js`: bang error: assert failed: toStringAccessed !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-147.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-148.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-149.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-15.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-150.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-151.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-152.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-153.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-155.js`: bang error: assert.sameValue failed: true !== false (arr.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-156.js`: bang error: assert.sameValue failed: true !== false (arr.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-158.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-160.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-161.js`: bang error: assert.sameValue failed: true !== false (arr.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-162.js`: bang error: assert.sameValue failed: true !== false (arr.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-164.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-165.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-166.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-168.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-169.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-172.js`: bang error: assert.sameValue failed: 1 !== 2 (arr[1])
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-173.js`: bang error: assert.sameValue failed: undefined !== 2 (Array.prototype[1])
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-175.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-176.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-179.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-180.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-181.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-182.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-184.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-185.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-190.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-191.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-192.js`: bang error: assert.sameValue failed: 11 !== 12 (arr[0])
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-193.js`: bang error: assert.sameValue failed: 11 !== 12 (arr[0])
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-198.js`: bang error: assert.sameValue failed: true !== false (canEnumerable)
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-201.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-202.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-204.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-205.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-206.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-207.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-208.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-209.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-212.js`: bang error: assert failed: 0 writability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-22.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-220.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-221.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-222.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-224.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-225.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-229.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-231.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-232.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-241.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-242.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-243.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-244.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-245.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-246.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-247.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-248.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-249.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-250.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-251.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-254.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-255.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-256.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-257.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-258.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-259.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-260.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-261.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-262.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-266.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-267.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-268.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-269.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-270.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-271.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-272.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-273.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-274.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-275.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-276.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-277.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-278.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-279.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-280.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-286.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-287.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-288.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-289.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-291.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-292.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-298.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-299.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-300.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-301.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-302.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-303.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-304.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-305.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-306.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-307.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-308.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-309.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-310.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-311.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-312.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-313.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-314.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperties failed
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-34.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-44.js`: bang error: assert failed: foo writability mismatch
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-6.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperties/15.2.3.7-6-a-75.js`: bang error: assert failed: foo writability mismatch
+- FAIL `test/built-ins/Object/defineProperties/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Object/defineProperties/proxy-no-ownkeys-returned-keys-order.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-1-1.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-1-2.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-1-3.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-1-4.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-1.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-42.js`: bang error: assert failed: obj.hasOwnProperty("123") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-43.js`: bang error: assert failed: obj.hasOwnProperty("abc") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-44.js`: bang error: assert failed: obj.hasOwnProperty("abc") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-45.js`: bang error: assert failed: obj.hasOwnProperty("abc") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-46.js`: bang error: assert failed: obj.hasOwnProperty("abc") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-47.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-2-48.js`: bang error: assert failed: obj.hasOwnProperty("test") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-125.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-129.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-132.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-133.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-134.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-135.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-138.js`: bang error: assert.sameValue failed: number !== undefined (typeof (obj.property))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-139-1.js`: bang error: assert.sameValue failed: undefined !== Function (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-139.js`: bang error: assert.sameValue failed: undefined !== Function (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-140-1.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-140.js`: bang error: assert.sameValue failed: undefined !== Array (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-141-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-141.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(230)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-142-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-142.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-143-1.js`: bang error: assert.sameValue failed: undefined !== Number (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-144-1.js`: bang error: assert.sameValue failed: undefined !== Math (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-145-1.js`: bang error: assert.sameValue failed: undefined !== Date (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-146-1.js`: bang error: assert.sameValue failed: undefined !== RegExp (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-147-1.js`: bang error: assert.sameValue failed: undefined !== JSON (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-148-1.js`: bang error: assert.sameValue failed: undefined !== Error (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-149-1.js`: bang error: assert.sameValue failed: undefined !== arguments (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-149.js`: bang error: assert.sameValue failed: undefined !== arguments (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-155.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-158.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-159.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-160.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-161.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-165-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-165.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-166-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-166.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-167-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-167.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(230)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-168-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-168.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-169-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-170-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-171-1.js`: bang error: assert failed: property descriptor should be writable=true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-172-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-173-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-174-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-175-1.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-175.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-204.js`: bang error: assert.sameValue failed: false !== true (afterWrite)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-206.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-208.js`: bang error: assert.sameValue failed: undefined !== inheritedDataProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-211.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-212.js`: bang error: assert.sameValue failed: undefined !== inheritedAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-213.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-214.js`: bang error: assert.sameValue failed: undefined !== ownAccessorProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-218-1.js`: bang error: assert.sameValue failed: undefined !== functionGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-218.js`: bang error: assert.sameValue failed: undefined !== functionGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-219-1.js`: bang error: assert.sameValue failed: undefined !== arrayGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-219.js`: bang error: assert.sameValue failed: undefined !== arrayGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-220-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-220.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-221-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-221.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-222-1.js`: bang error: assert.sameValue failed: undefined !== numberGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-223-1.js`: bang error: assert.sameValue failed: undefined !== mathGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-224-1.js`: bang error: assert.sameValue failed: undefined !== dateGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-225-1.js`: bang error: assert.sameValue failed: undefined !== regExpGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-226-1.js`: bang error: assert.sameValue failed: undefined !== jsonGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-227-1.js`: bang error: assert.sameValue failed: undefined !== errorGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-228-1.js`: bang error: assert.sameValue failed: undefined !== argumentGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-228.js`: bang error: assert.sameValue failed: undefined !== argumentGetProperty (obj.property)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-23.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-231.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-232.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-235.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-236.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-237.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-238.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-239.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-240.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-241.js`: bang error: assert.sameValue failed: data !== ownAccessorProperty (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-242.js`: bang error: assert.sameValue failed: data !== inheritedAccessorProperty (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-243.js`: bang error: assert.sameValue failed: data !== ownAccessorProperty (data2)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-244.js`: bang error: assert.sameValue failed: data !== ownAccessorProperty (data2)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-248-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-248.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-249-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-249.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-250-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-250.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-251-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-251.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-252-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-252.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-253-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-253.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-254-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-254.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-255-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-255.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-256-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-256.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-257-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-257.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-258-1.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-258.js`: bang error: assert.sameValue failed: data !== overrideData (data)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-26.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-260.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-261.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-262.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-27.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-28.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-29.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-33-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-33.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-34-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-34.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-35-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-35.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-36-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-36.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-37-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-38-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-39-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-40-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-41-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-42-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-43-1.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-43.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-60.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-61.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-72.js`: bang error: assert failed: accessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-79.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-80.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-81.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-82.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-86-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-86.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-87-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-87.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-88-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-88.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(230)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-89-1.js`: bang error: 捕捉されなかった例外: TypeError: Property description must be an object
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-89.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-90-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-91-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-92-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-93-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-94-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-95-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-96-1.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-3-96.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-111.js`: bang error: assert failed: obj.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-116.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-117.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-120.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-121.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-123.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-124.js`: bang error: assert failed: length descriptor should be enumerable=false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-125.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-126.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-127.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-128.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-133.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-134.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-135.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-136.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-137.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-138.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-139.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-140.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-141.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-142.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-143.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-144.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-145.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-146.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-147.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-148.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-149.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-150.js`: bang error: assert failed: toStringAccessed !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-151.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-152.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-153.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-154.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-155.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-156.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-157.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-159.js`: bang error: assert.sameValue failed: true !== false (arrObj.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-160.js`: bang error: assert.sameValue failed: true !== false (arrObj.hasOwnProperty("1"))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-162.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-164.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-168.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-169.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-170.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-172.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-173.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-183.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-184.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-185.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-186.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-188.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-189.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-194.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-195.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-202.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-205.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-206.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-207.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-208.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-209.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-210.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-211.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-212.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-213.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-217.js`: bang error: assert failed: 0 writability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-229.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-230.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-231.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-232.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-233.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-235.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-240.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-242-1.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-242.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-243-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-243-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-243.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-252.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-253.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-254.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-255.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-256.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-257.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-258.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-259.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-260.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-261.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-262.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-265.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-266.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-267.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-268.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-269.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-27.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-270.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-271.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-272.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-273.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-277.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-278.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-279.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-280.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-281.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-282.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-283.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-284.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-285.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-286.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-287.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-288.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-289-1.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-289.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-290-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-290.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-291-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-291.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-292-1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a === 20, actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-293-1.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-293-2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected "a === 10", actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-293-3.js`: bang error: 捕捉されなかった例外: Test262Error: Expected "a === 10", actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-293-4.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-294-1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected "a === 10", actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-295-1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected "a === 10", actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-296-1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected "a === 10", actually 0
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-297-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-297.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-298-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-298.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-299-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-299.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-300-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-300.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-302-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-302.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-303.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-309.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-310.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-311.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-312.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-313-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-313.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-314-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-314.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-315-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-315.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-316-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-316.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-317-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-317.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-318-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-318.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-319-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-319.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-320-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-320.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-321-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-321.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-322-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-322.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-323-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-323.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-324-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-324.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-325-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-325.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-7.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-333-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-339-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-339-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-34.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-35.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-12.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-15.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-2.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-354-7.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-36.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-360-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-403.js`: bang error: assert failed: arrObj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-404.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-406.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-410.js`: bang error: assert.sameValue failed: 1000 !== 1001 ()
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-415.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-417.js`: bang error: assert.sameValue failed: undefined !== 1001 (obj.prop)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-419.js`: bang error: assert failed: verifyEnumerable !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-422.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-423.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-424.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-425.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-427.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-43.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-431.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-432.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-433.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-440.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-441.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-442.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-443.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-445.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-449.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-450.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-451.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-458.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-459.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-460.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-461.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-467.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-468.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-469.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-470.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-476.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-477.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-478.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-479.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-485.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-486.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-487.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-494.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-495.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-496.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-497.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-501.js`: bang error: assert failed: expected writable:false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-503.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-504.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-505.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-512.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-513.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-514.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-515.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-517.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-521.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-522.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-523.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-530.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-12.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-15.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-16.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531-7.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-531.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-532.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-533.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-538-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-538-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-538-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-538-6.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-539.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected result to be true, actually false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-10.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-4.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-5.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-6.js`: bang error: 捕捉されなかった例外: Test262Error: Expected result to be true, actually false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-7.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-8.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-540.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-541.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-547-1.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-547-2.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-547-3.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-547-4.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-548.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-549.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-550.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-551.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-557.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-558.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-559.js`: bang error: assert failed: propertyDefineCorrect !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-566.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-567.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-568.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-569.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-570.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-571.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-572.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-573.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-574.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-575.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-576.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-577.js`: bang error: assert failed: obj.hasOwnProperty("prop") !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-579.js`: bang error: assert.sameValue failed: data !== myOwnProperty (arrObj.prop)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-580.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-582.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-589.js`: bang error: assert failed: hasOwnProperty !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-591.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-593.js`: bang error: assert.sameValue failed: undefined !== data (obj.prop)
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-594.js`: bang error: assert.sameValue failed: true !== false (obj.hasOwnProperty("prop"))
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-595.js`: bang error: assert failed: verifyEnumerable !== true
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-596.js`: bang error: assert.sameValue failed: unlikelyValue !== data ()
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-599.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-602.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-613.js`: bang error: assert failed: lastIndexOf should be an own property
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-622.js`: bang error: assert failed: now descriptor should be enumerable=false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-623.js`: bang error: assert failed: toISOString descriptor should be enumerable=false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-624.js`: bang error: assert failed: toJSON descriptor should be enumerable=false
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-625gs.js`: bang error: 捕捉されなかった例外: this.prop should take precedence over Object.prototype.prop
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-63.js`: bang error: assert failed: foo writability mismatch
+- FAIL `test/built-ins/Object/defineProperty/15.2.3.6-4-85.js`: bang error: assert failed: foo writability mismatch
+- FAIL `test/built-ins/Object/defineProperty/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/defineProperty/symbol-data-property-default-strict.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/entries/exception-during-enumeration.js`: bang error: 捕捉されなかった例外: Test262Error: Should not try to get the second element
+- FAIL `test/built-ins/Object/entries/function-length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/entries/function-name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/entries/getter-making-future-key-nonenumerable.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/entries/getter-removing-future-key.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/entries/primitive-strings.js`: bang error: assert.sameValue failed: 0 !== 3 (result has 3 items)
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-3.js`: bang error: assert failed: beforeDeleted !== true
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-a-10.js`: bang error: assert failed: foo should be an own property
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-a-12.js`: bang error: assert failed: 0 descriptor should be writable=false
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-a-7.js`: bang error: assert failed: foo should be an own property
+- FAIL `test/built-ins/Object/freeze/15.2.3.9-2-a-8.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(139)
+- FAIL `test/built-ins/Object/freeze/abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Proxy preventExtensions trap violates invariant
+- FAIL `test/built-ins/Object/freeze/frozen-object-contains-symbol-properties-strict.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/freeze/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/freeze/proxy-with-defineProperty-handler.js`: bang error: 捕捉されなかった例外: TypeError: Proxy defineProperty trap violates non-extensible invariant
+- FAIL `test/built-ins/Object/fromEntries/evaluation-order.js`: bang error: 捕捉されなかった例外: Test262Error: Object.fromEntries evaluation order Actual ["get Symbol.iterator", "next 0", "next 1", "next 2", "access property \"0\" of first entry", "access property \"1\" of first entry", "toString of first key", "access property \"0\" of second entry", "access property \"1\" of second entry", "toString of second key"] and expected ["get Symbol.iterator", "next 0", "access property \"0\" of first entry", "access property \"1\" of first entry", "toString of first key", "next 1", "access property \"0\" of second entry", "access property \"1\" of second entry", "toString of second key", "next 2"] should have the same contents
+- FAIL `test/built-ins/Object/fromEntries/iterator-closed-for-null-entry.js`: bang error: 捕捉されなかった例外: Test262Error: should only advance once
+- FAIL `test/built-ins/Object/fromEntries/iterator-closed-for-string-entry.js`: bang error: 捕捉されなかった例外: Test262Error: should only advance once
+- FAIL `test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-key-accessor.js`: bang error: 捕捉されなかった例外: Test262Error: should only advance once
+- FAIL `test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-key-tostring.js`: bang error: 捕捉されなかった例外: Test262Error: should only advance once
+- FAIL `test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-value-accessor.js`: bang error: 捕捉されなかった例外: Test262Error: should only advance once
+- FAIL `test/built-ins/Object/fromEntries/iterator-not-closed-for-next-returning-non-object.js`: 
+- FAIL `test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-done-accessor.js`: 
+- FAIL `test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-next.js`: bang error: 捕捉されなかった例外: [object Object]
+- FAIL `test/built-ins/Object/fromEntries/iterator-not-closed-for-uncallable-next.js`: bang error: iterator に next がない
+- FAIL `test/built-ins/Object/fromEntries/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Object/fromEntries/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/fromEntries/string-entry-string-object-succeeds.js`: bang error: 捕捉されなかった例外: TypeError: Object.fromEntries: entry must be an object
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-41.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-42.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-44.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-46.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-10.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-11.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-114.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-115.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-117.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-118.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-120.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-121.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-122.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-123.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-124.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-125.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-126.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-127.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-128.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-129.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-130.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-131.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-132.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-133.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-134.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-135.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-136.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-138.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-139.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-140.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-141.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-142.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-143.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-144.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-145.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-146.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-147.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-148.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-149.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-150.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-151.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-152.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-153.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-154.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-156.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-157.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-158.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-159.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-160.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-161.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-162.js`: bang error: assert.sameValue failed: function !== function (desc.value)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-176.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-177.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-178.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-179.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-180.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'writable')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-191.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-192.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-194.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-201.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-210.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-216.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-217.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-218.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-219.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-220.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-221.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-222.js`: bang error: assert.sameValue failed: true !== false (desc.writable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-35.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-49.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-53.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-61.js`: bang error: assert.sameValue failed: true !== false (desc.enumerable)
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-7.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-8.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-85.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-86.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-9.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptor/primitive-string.js`: bang error: assert.sameValue failed: true !== false ([[Writable]])
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/function-length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/function-name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["a", "lastIndex"] and expected ["lastIndex", "a"] should have the same contents
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-booleans.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptors requires an object
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-numbers.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptors requires an object
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-strings.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptors requires an object
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/primitive-symbols.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptors requires an object
+- FAIL `test/built-ins/Object/getOwnPropertyDescriptors/tamper-with-global-object.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptors requires an object
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js`: bang error: assert failed: result1[expResult[p1]] !== true
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-42.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-43.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-44.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-47.js`: bang error: assert failed: Property not found
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-48.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-b-6.js`: bang error: assert.sameValue failed: true !== false (afterDeleted)
+- FAIL `test/built-ins/Object/getOwnPropertyNames/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertyNames/non-object-argument-valid.js`: bang error: 捕捉されなかった例外: Test262Error: Object.getOwnPropertyNames("") must return ["length"] Actual [] and expected ["length"] should have the same contents
+- FAIL `test/built-ins/Object/getOwnPropertyNames/order-after-define-property.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["length"] and expected ["length", "a"] should have the same contents
+- FAIL `test/built-ins/Object/getOwnPropertyNames/S15.2.3.4_A1_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/getOwnPropertySymbols/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertySymbols/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/getOwnPropertySymbols/order-after-define-property.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-0-3.js`: bang error: getPrototypeOf の対象不足
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-1.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Boolean))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-10.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(RegExp))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-11.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Error))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-12.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(EvalError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-13.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(RangeError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-14.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(ReferenceError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-15.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(SyntaxError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-16.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(TypeError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-17.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(URIError))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-20.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(obj))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-21.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(arr))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-3.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Object))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-4.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Function))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-5.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Array))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-6.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(String))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-7.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Number))
+- FAIL `test/built-ins/Object/getPrototypeOf/15.2.3.2-2-9.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Date))
+- FAIL `test/built-ins/Object/getPrototypeOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/groupBy/callback-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/callback-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/groupBy/emptyList.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/evenOdd.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/groupLength.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/invalid-property-key.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/groupBy/iterator-next-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/groupBy/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/groupBy/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/groupBy/null-prototype.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/string.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/groupBy/toPropertyKey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_and_setter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_getter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_configurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_configurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_nonconfigurable_enumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/hasown_own_setter_nonconfigurable_nonenumerable.js`: bang error: assert.sameValue failed: false !== true (Object.hasOwn(o, "foo") !== true)
+- FAIL `test/built-ins/Object/hasOwn/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/hasOwn/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_toPrimitive.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_toString.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/hasOwn/symbol_property_valueOf.js`: bang error: assert.sameValue failed: false !== true (Returns true if symbol own property found)
+- FAIL `test/built-ins/Object/is/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/is/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Object/isExtensible/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/isFrozen/15.2.3.12-2-a-12.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/isFrozen/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/isSealed/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/keys/15.2.3.14-1-3.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["0", "1", "2"] should have the same contents
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-12.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-13.js`: bang error: assert.sameValue failed: 9999 !== 4 (arr.length)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-14.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-15.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/keys/15.2.3.14-5-16.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Object/keys/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/keys/proxy-keys.js`: bang error: 捕捉されなかった例外: TypeError: Proxy ownKeys trap must return an array
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-11.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-13.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-15.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-16.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-4.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-5-1.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-5.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/preventExtensions/15.2.3.10-3-6.js`: bang error: assert failed: 
+- FAIL `test/built-ins/Object/preventExtensions/abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Proxy preventExtensions trap violates invariant
+- FAIL `test/built-ins/Object/preventExtensions/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/preventExtensions/symbol-object-contains-symbol-properties-strict.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prop-desc.js`: bang error: assert failed: Object should be an own property
+- FAIL `test/built-ins/Object/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_20.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_21.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_22.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_26.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_27.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_28.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_29.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_30.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_31.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_32.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_33.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_34.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_35.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_36.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/8.12.1-1_37.js`: bang error: assert failed: o.hasOwnProperty("foo") !== true
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A12.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.hasOwnProperty.call(undefined, "foo") throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A13.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.hasOwnProperty.call(null, "foo") throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_toPrimitive.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_toString.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/symbol_property_valueOf.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/hasOwnProperty/topropertykey_before_toobject.js`: bang error: stack underflow
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/builtin.js`: bang error: assert failed: Object.isExtensible(Object.prototype.isPrototypeOf) must return true
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/null-this-and-object-arg-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/isPrototypeOf/undefined-this-and-object-arg-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A11.js`: bang error: assert.sameValue failed: 0 !== 1 (The value of Object.prototype.propertyIsEnumerable.length is expected to be 1)
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A12.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.propertyIsEnumerable.call(undefined, "foo") throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A13.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.propertyIsEnumerable.call(null, "foo") throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A8.js`: bang error: assert failed: The value of !Object.prototype.propertyIsEnumerable.propertyIsEnumerable("length") is expected to be true
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_toPrimitive.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_toString.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/propertyIsEnumerable/symbol_property_valueOf.js`: bang error: ToPropertyKey: non-primitive Symbol(100)
+- FAIL `test/built-ins/Object/prototype/S15.2.3.1_A1.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values-__proto__.js`: bang error: 捕捉されなかった例外: Test262Error: Object.setPrototypeOf(ObjProto, { __proto__: null }) throws a TypeError Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values.js`: bang error: 捕捉されなかった例外: Test262Error: Object.setPrototypeOf(ObjProto, Object.create(null)) throws a TypeError Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/toLocaleString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/toLocaleString/primitive_this_value.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/Object/prototype/toLocaleString/primitive_this_value_getter.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A12.js`: bang error: プロパティアクセス不可: Undefined
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A13.js`: bang error: プロパティアクセス不可: Null
+- FAIL `test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A8.js`: bang error: assert failed: The value of !Object.prototype.toLocaleString.propertyIsEnumerable("length") is expected to be true
+- FAIL `test/built-ins/Object/prototype/toString/get-symbol-tag-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/toString/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/toString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-arguments.js`: bang error: assert.sameValue failed: [object Array] !== [object Arguments] (Object.prototype.toString.call(function() { return arguments; }()) returns [object Arguments])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-date.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(0)) returns [object Date])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-error.js`: bang error: assert.sameValue failed: [object Object] !== [object Error] (Object.prototype.toString.call(Error()) returns [object Error])
+- FAIL `test/built-ins/Object/prototype/toString/Object.prototype.toString.call-function.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (Object.prototype.toString.call(Function()) returns [object Function])
+- FAIL `test/built-ins/Object/prototype/toString/proxy-array.js`: bang error: assert.sameValue failed: [object Object] !== [object Array] (array proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-function-async.js`: bang error: assert.sameValue failed: [object Object] !== [object AsyncFunction] (async function proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-function.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (function proxy)
+- FAIL `test/built-ins/Object/prototype/toString/proxy-revoked-during-get-call.js`: bang error: assert.sameValue failed: [object Object] !== [object Array] ()
+- FAIL `test/built-ins/Object/prototype/toString/proxy-revoked.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-array-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Array Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-generators-builtin.js`: bang error: assert.sameValue failed: [object Function] !== [object GeneratorFunction] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-map-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js`: bang error: assert.sameValue failed: [object BigInt] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-builtin.js`: bang error: assert.sameValue failed: [object Symbol] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str-proxy-function.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-non-str.js`: bang error: assert.sameValue failed: [object test262] !== [object Object] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-bigint.js`: bang error: assert.sameValue failed: [object BigInt] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-instances.js`: bang error: assert.sameValue failed: [object Array] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-override-primitives.js`: bang error: assert.sameValue failed: [object Boolean] !== [object test262] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-set-builtin.js`: bang error: assert.sameValue failed: [object Object] !== [object Iterator] ()
+- FAIL `test/built-ins/Object/prototype/toString/symbol-tag-string-builtin.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/valueOf/15.2.4.4-1.js`: bang error: assert.sameValue failed: boolean !== object (typeof Object.prototype.valueOf.call(true))
+- FAIL `test/built-ins/Object/prototype/valueOf/15.2.4.4-2.js`: bang error: assert.sameValue failed: boolean !== object (typeof Object.prototype.valueOf.call(false))
+- FAIL `test/built-ins/Object/prototype/valueOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A12.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.valueOf.call(undefined) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A13.js`: bang error: 捕捉されなかった例外: Test262Error: Object.prototype.valueOf.call(null) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A14.js`: bang error: 捕捉されなかった例外: Test262Error: (1, Object.prototype.valueOf)() throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A15.js`: bang error: 捕捉されなかった例外: Test262Error: `const valueOf = Object.prototype.valueOf; valueOf()` throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/valueOf/S15.2.4.4_A8.js`: bang error: assert failed: The value of !Object.prototype.valueOf.propertyIsEnumerable("length") is expected to be true
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/define-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/define-existing.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/define-new.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/define-non-configurable.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/define-non-extensible.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/getter-non-callable.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/key-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/prop-desc.js`: bang error: assert failed: __defineGetter__ should be an own property
+- FAIL `test/built-ins/Object/prototype/__defineGetter__/this-non-obj.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/define-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/define-existing.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/define-new.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/define-non-configurable.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/define-non-extensible.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/key-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/prop-desc.js`: bang error: assert failed: __defineSetter__ should be an own property
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/setter-non-callable.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__defineSetter__/this-non-obj.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/key-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-not-found.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-acsr-w-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-acsr-wo-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-own-proto-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-acsr-w-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-acsr-wo-getter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/lookup-proto-proto-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/prop-desc.js`: bang error: assert failed: __lookupGetter__ should be an own property
+- FAIL `test/built-ins/Object/prototype/__lookupGetter__/this-non-obj.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/key-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-not-found.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-acsr-w-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-acsr-wo-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-own-proto-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-acsr-w-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-acsr-wo-setter.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-data.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/lookup-proto-proto-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/prop-desc.js`: bang error: assert failed: __lookupSetter__ should be an own property
+- FAIL `test/built-ins/Object/prototype/__lookupSetter__/this-non-obj.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Object/prototype/__proto__/get-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Object/prototype/__proto__/get-fn-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Object/prototype/__proto__/get-ordinary-obj.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Object/prototype/__proto__/get-to-obj-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Object/prototype/__proto__/prop-desc.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'value')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/__proto__/set-cycle.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/__proto__/set-fn-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-immutable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/__proto__/set-invalid-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-non-extensible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/prototype/__proto__/set-non-obj-coercible.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/prototype/__proto__/set-ordinary-obj.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T11.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Function)
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T12.js`: bang error: assert failed: The result of evaluating (obj == 1.1) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T14.js`: bang error: assert failed: The result of evaluating (obj == "1") is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T2.js`: bang error: assert failed: The result of evaluating (obj == 1.1) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T3.js`: bang error: assert failed: The result of evaluating (obj == "Luke Skywalker") is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T6.js`: bang error: assert failed: The result of evaluating (obj == Infinity) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A2_T7.js`: bang error: assert failed: The result of evaluating (obj == "") is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A3_T1.js`: bang error: assert failed: The result of evaluating (obj == 1) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.1.1_A3_T3.js`: bang error: assert failed: The result of evaluating (obj == 3) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A2_T5.js`: bang error: assert.sameValue failed: 2 !== 3 (n_obj.getMonth() must return 3)
+- FAIL `test/built-ins/Object/S15.2.2.1_A2_T7.js`: bang error: assert.sameValue failed: undefined !== [object Object] (The value of n_obj.constructor is expected to equal the value of Function)
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T1.js`: bang error: assert failed: The result of evaluating (n_obj == str) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T2.js`: bang error: assert failed: The result of evaluating (n_obj == str) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A3_T3.js`: bang error: assert failed: The result of evaluating (n_obj == "1") is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T1.js`: bang error: assert failed: The result of evaluating (n_obj == bool) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T2.js`: bang error: assert failed: The result of evaluating (n_obj == bool) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A4_T3.js`: bang error: assert failed: The result of evaluating (n_obj == true) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T1.js`: bang error: assert failed: The result of evaluating (n_obj == num) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T3.js`: bang error: assert failed: The result of evaluating (n_obj == num) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A5_T4.js`: bang error: assert failed: The result of evaluating (n_obj == 2) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A6_T1.js`: bang error: assert failed: The result of evaluating (obj == 1) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.2.1_A6_T3.js`: bang error: assert failed: The result of evaluating (obj == 3) is expected to be true
+- FAIL `test/built-ins/Object/S15.2.3_A2.js`: bang error: assert failed: The value of !!Function.prototype.isPrototypeOf(Object) is expected to be true
+- FAIL `test/built-ins/Object/seal/abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Proxy preventExtensions trap violates invariant
+- FAIL `test/built-ins/Object/seal/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/seal/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/seal/object-seal-inherited-accessor-properties-are-ignored.js`: bang error: assert failed: beforeDeleted !== true
+- FAIL `test/built-ins/Object/seal/object-seal-o-is-a-boolean-object.js`: bang error: assert failed: preCheck !== true
+- FAIL `test/built-ins/Object/seal/object-seal-o-is-a-string-object.js`: bang error: assert failed: preCheck !== true
+- FAIL `test/built-ins/Object/seal/object-seal-p-is-own-property-of-a-boolean-object-that-uses-object-s-get-own-property.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/Object/seal/object-seal-p-is-own-property-of-a-string-object-which-implements-its-own-get-own-property.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(139)
+- FAIL `test/built-ins/Object/seal/object-seal-p-is-own-property-of-an-arguments-object-which-implements-its-own-get-own-property.js`: bang error: assert failed: foo should be an own property
+- FAIL `test/built-ins/Object/seal/object-seal-p-is-own-property-of-an-array-object-that-uses-object-s-get-own-property.js`: bang error: assert failed: foo should be an own property
+- FAIL `test/built-ins/Object/seal/proxy-with-defineProperty-handler.js`: bang error: 捕捉されなかった例外: TypeError: Proxy defineProperty trap violates non-extensible invariant
+- FAIL `test/built-ins/Object/seal/symbol-object-contains-symbol-properties-strict.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Object/setPrototypeOf/bigint.js`: bang error: 捕捉されなかった例外: TypeError: setPrototypeOf called on non-object
+- FAIL `test/built-ins/Object/setPrototypeOf/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/setPrototypeOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/setPrototypeOf/o-not-obj-coercible.js`: bang error: setPrototypeOf の prototype 不足
+- FAIL `test/built-ins/Object/setPrototypeOf/o-not-obj.js`: bang error: 捕捉されなかった例外: TypeError: setPrototypeOf called on non-object
+- FAIL `test/built-ins/Object/setPrototypeOf/proto-not-obj.js`: bang error: setPrototypeOf の prototype 不足
+- FAIL `test/built-ins/Object/setPrototypeOf/set-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
+- FAIL `test/built-ins/Object/subclass-object-arg.js`: bang error: assert.sameValue failed: 1 !== undefined ()
+- FAIL `test/built-ins/Object/values/exception-during-enumeration.js`: bang error: 捕捉されなかった例外: Test262Error: Should not try to get the second element
+- FAIL `test/built-ins/Object/values/function-length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/values/function-name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Object/values/getter-making-future-key-nonenumerable.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/values/getter-removing-future-key.js`: bang error: assert.sameValue failed: 3 !== 2 (result has 2 items)
+- FAIL `test/built-ins/Object/values/primitive-strings.js`: bang error: assert.sameValue failed: 0 !== 3 (result has 3 items)

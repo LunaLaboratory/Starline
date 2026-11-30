@@ -1,0 +1,212 @@
+# Test262 Report: Function
+
+- date: 2026/11/30/14:42
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Function
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 244 |
+| fail | 195 |
+| skip | 70 (throws=0 harness=70 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Function/15.3.2.1-10-6gs.js`: bang error: SyntaxError: Duplicate parameter name 'param_1' in strict mode code
+- FAIL `test/built-ins/Function/15.3.2.1-11-1-s.js`: bang error: SyntaxError: Duplicate parameter name 'a' in strict mode code
+- FAIL `test/built-ins/Function/15.3.2.1-11-3-s.js`: bang error: SyntaxError: Unexpected identifier 'eval' in strict mode code
+- FAIL `test/built-ins/Function/15.3.2.1-11-5-s.js`: bang error: SyntaxError: Duplicate parameter name 'a' in strict mode code
+- FAIL `test/built-ins/Function/15.3.5-1gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5-2gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-10gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-11gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-13gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-14gs.js`: bang error: 捕捉されなかった例外: ReferenceError: gNonStrict is not defined
+- FAIL `test/built-ins/Function/15.3.5.4_2-15gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-17gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-19gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-1gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-21gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-22gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-23gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-24gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-25gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-26gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-27gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-28gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-29gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-3gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-48gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-50gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-51gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Number
+- FAIL `test/built-ins/Function/15.3.5.4_2-52gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-54gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-55gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Number
+- FAIL `test/built-ins/Function/15.3.5.4_2-58gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-59gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-5gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/15.3.5.4_2-77gs.js`: bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+- FAIL `test/built-ins/Function/15.3.5.4_2-78gs.js`: bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+- FAIL `test/built-ins/Function/15.3.5.4_2-7gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-8gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-95gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/15.3.5.4_2-9gs.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/call-bind-this-realm-undef.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (implicit undefined)
+- FAIL `test/built-ins/Function/call-bind-this-realm-value.js`: bang error: プロパティアクセス不可: Bool(true)
+- FAIL `test/built-ins/Function/instance-name.js`: bang error: assert failed: expected writable:false
+- FAIL `test/built-ins/Function/internals/Call/class-ctor-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/internals/Call/class-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/internals/Construct/base-ctor-revoked-proxy-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/internals/Construct/base-ctor-revoked-proxy.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/internals/Construct/derived-return-val-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/internals/Construct/derived-return-val.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A2_T1.js`: bang error: assert failed: The value of !f.hasOwnProperty('length') is expected to be true
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A2_T2.js`: bang error: assert failed: The value of !f.hasOwnProperty('length') is expected to be true
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A2_T3.js`: bang error: assert failed: The value of !f.hasOwnProperty('length') is expected to be true
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A3_T1.js`: bang error: assert failed: expected writable:false
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A3_T2.js`: bang error: assert failed: expected writable:false
+- FAIL `test/built-ins/Function/length/S15.3.5.1_A3_T3.js`: bang error: assert failed: expected writable:false
+- FAIL `test/built-ins/Function/private-identifiers-not-empty.js`: bang error: private name #f はこの class で宣言されていない
+- FAIL `test/built-ins/Function/prop-desc.js`: bang error: assert failed: Function should be an own property
+- FAIL `test/built-ins/Function/proto-from-ctor-realm-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: calls is not defined
+- FAIL `test/built-ins/Function/prototype/apply/argarray-not-object-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/apply/argarray-not-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/apply/get-index-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/apply/get-length-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/apply/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/apply/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A5_T1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(1.0)
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A5_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A5_T3.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A5_T6.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A7_T3.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/prototype/apply/S15.3.4.3_A7_T4.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-10-1.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (Object.prototype.toString.call(obj))
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-11-1.js`: bang error: assert.sameValue failed: undefined !== 12 (obj.property)
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-2-9.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-20-2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-20-3.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-21-2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-21-3.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-6-2.js`: bang error: assert.sameValue failed: undefined !== 12 (obj.property)
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-6-6.js`: bang error: assert.sameValue failed: undefined !== 12 (obj.property)
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-6-9.js`: bang error: assert failed: obj.hasOwnProperty("property") !== true
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-8-2.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (s)
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-9-1.js`: bang error: assert failed: Function.prototype.isPrototypeOf(bf) !== true
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5-9-2.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(bf))
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-1.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-10.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-11.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-12.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-13.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-14.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-15.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-2.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-3.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-4.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-5.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-7.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-8.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.1-4-9.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-1.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-10.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-11.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-12.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-13.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-14.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-2.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-3.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-4.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-5.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-6.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-7.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-8.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/15.3.4.5.2-4-9.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/BoundFunction_restricted-properties.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/get-fn-realm-recursive.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/get-fn-realm.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget-bound.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-new.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-reflect.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/instance-length-default-value.js`: bang error: assert.sameValue failed: undefined !== 0 (undefined)
+- FAIL `test/built-ins/Function/prototype/bind/instance-length-exceeds-int32.js`: bang error: assert.sameValue failed: undefined !== 2147483648 ()
+- FAIL `test/built-ins/Function/prototype/bind/instance-length-prop-desc.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Function/prototype/bind/instance-length-remaining-args.js`: bang error: assert.sameValue failed: undefined !== 0 (0/0)
+- FAIL `test/built-ins/Function/prototype/bind/instance-length-tointeger.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/Function/prototype/bind/instance-name-chained.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/bind/instance-name-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/instance-name-non-string.js`: bang error: assert.sameValue failed: undefined !== bound  ()
+- FAIL `test/built-ins/Function/prototype/bind/instance-name.js`: bang error: assert.sameValue failed: undefined !== bound target ()
+- FAIL `test/built-ins/Function/prototype/bind/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/bind/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/bind/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: null !== [object Object] ()
+- FAIL `test/built-ins/Function/prototype/bind/S15.3.4.5_A1.js`: bang error: 捕捉されなかった例外: Test262Error: baz() throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/S15.3.4.5_A2.js`: bang error: 捕捉されなかった例外: Test262Error: baz() throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/bind/S15.3.4.5_A5.js`: bang error: 捕捉されなかった例外: TypeError: Function.prototype method called on a non-callable
+- FAIL `test/built-ins/Function/prototype/call/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A11.js`: bang error: assert failed: The value of !Function.prototype.call.propertyIsEnumerable('length') is expected to be true
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A5_T1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Number(1.0)
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A5_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(true)
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A5_T3.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(228)
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A5_T6.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A6_T3.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/prototype/call/S15.3.4.4_A6_T4.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/prototype/caller-arguments/accessor-properties.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Function/prototype/S15.3.4_A5.js`: bang error: 捕捉されなかった例外: Test262Error: `new Function.prototype` throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/S15.3.5.2_A1_T1.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Function/prototype/S15.3.5.2_A1_T2.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/this-val-bound-target.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/this-val-not-callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/this-val-poisoned-prototype.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/value-get-prototype-of-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/value-negative.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/value-non-obj.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/Symbol.hasInstance/value-positive.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/prototype/toString/line-terminator-normalisation-CR.js`: bang error: 捕捉されなかった例外: ReferenceError: assertToStringOrNativeFunction is not defined
+- FAIL `test/built-ins/Function/prototype/toString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Function/prototype/toString/proxy-non-callable-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/toString/S15.3.4.2_A12.js`: bang error: 捕捉されなかった例外: Test262Error: Function.prototype.toString.call(undefined) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/toString/S15.3.4.2_A13.js`: bang error: 捕捉されなかった例外: Test262Error: Function.prototype.toString.call(null) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/toString/S15.3.4.2_A14.js`: bang error: 捕捉されなかった例外: Test262Error: Function.prototype.toString.call({}) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/toString/S15.3.4.2_A16.js`: bang error: 捕捉されなかった例外: Test262Error: String(obj) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Function/prototype/toString/S15.3.4.2_A8.js`: bang error: assert failed: The value of !Function.prototype.toString.propertyIsEnumerable('length') is expected to be true
+- FAIL `test/built-ins/Function/S15.3.2.1_A1_T1.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A1_T13.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A1_T2.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A1_T8.js`: bang error: Unexpected token
+- FAIL `test/built-ins/Function/S15.3.2.1_A2_T4.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A2_T5.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A2_T6.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T1.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T10.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T2.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T3.js`: bang error: Expected `,` or `]` but found `Identifier`
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T6.js`: bang error: Identifier expected. 'null' is a reserved word that cannot be used here.
+- FAIL `test/built-ins/Function/S15.3.2.1_A3_T9.js`: bang error: Unexpected token
+- FAIL `test/built-ins/Function/S15.3.3_A2_T1.js`: bang error: assert failed: Function.prototype.isPrototypeOf(Function) must return true
+- FAIL `test/built-ins/Function/S15.3.3_A2_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of Function.indicator is expected to be 1)
+- FAIL `test/built-ins/Function/S15.3.5_A1_T1.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (Object.prototype.toString.call(new Function) must return "[object Function]")
+- FAIL `test/built-ins/Function/S15.3.5_A1_T2.js`: bang error: assert.sameValue failed: [object Object] !== [object Function] (Object.prototype.toString.call(Function()) must return "[object Function]")
+- FAIL `test/built-ins/Function/S15.3_A2_T1.js`: bang error: assert failed: The result of evaluating (e instanceof SyntaxError) is expected to be true
+- FAIL `test/built-ins/Function/S15.3_A2_T2.js`: bang error: assert failed: The result of evaluating (e instanceof SyntaxError) is expected to be true
+- FAIL `test/built-ins/Function/S15.3_A3_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/S15.3_A3_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/S15.3_A3_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/S15.3_A3_T4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/S15.3_A3_T5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/S15.3_A3_T6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Function/StrictFunction_reservedwords_with.js`: bang error: SyntaxError: 'with' in strict mode code
+- FAIL `test/built-ins/Function/StrictFunction_restricted-properties.js`: bang error: 捕捉されなかった例外: Test262Error: return func.caller throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all

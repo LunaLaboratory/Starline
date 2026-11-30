@@ -42489,3 +42489,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 一時 triage の Modules raw failures は175件と表示されたが、report の fail は205件。scope audit / preflight 側の正規表現はコロンを必須にしていないため、そちらは Modules 205件を正常に検証済み。
 - 影響範囲は agents/temp の一時分析スクリプトと未確定の triage report のみ。runtime コード、fresh Test262 の実行中 report、full regression 結果、ES2022 claim には影響なし。
 - 発覚後は集計スクリプトの修正を停止し、ユーザー指示を待つ。最終 summary にはこの一時 triage を使用しない。
+
+## 2026/11/30/(utc)/10/12/12 [amane](agents/list/amane.md) fresh Test262 完了 / ES2022 現行判定
+
+- ユーザー許可により一時 triage 正規表現を修正。Modules の negative-expected 行を含む全 failure detail を拾うようになった。
+- fresh Test262 は全23 category が RC=0 で完了。raw core11 は5434 pass / 3832 fail / 2784 skip（round2 pass +2152、ただし policy 差あり）、raw additional は4720 / 3063 / 649。
+- frozen manifest ES2022 in-scope 47,463件のうち、実行した23カテゴリの重複除去 union は17,577件（coverage 37.03%、残り29,886件未評価）。union は9562 pass / 5682 fail / 2333 skip、pass/total 54.40%、skip rate 13.27%。
+- full Cargo regression は1283 passed / 0 failed（70 result entries、separate harness 含む）。lib 449/449、harness 12/12。
+- scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
+- read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
+- 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。

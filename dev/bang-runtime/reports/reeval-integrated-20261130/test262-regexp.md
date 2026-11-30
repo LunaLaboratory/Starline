@@ -1,0 +1,567 @@
+# Test262 Report: RegExp
+
+- date: 2026/11/30/14:17
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/RegExp
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 745 |
+| fail | 550 |
+| skip | 584 (throws=0 harness=584 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/RegExp/duplicate-named-capturing-groups-syntax.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid regular expression: Duplicate capture group name
+- FAIL `test/built-ins/RegExp/escape/cross-realm.js`: bang error: assert.sameValue failed: undefined !== function (other.RegExp.escape is a function)
+- FAIL `test/built-ins/RegExp/escape/escaped-control-characters.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-lineterminator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-otherpunctuators.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-solidus-character-mixed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-solidus-character-simple.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-surrogates.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-syntax-characters-mixed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-syntax-characters-simple.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-utf16encodecodepoint.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/escaped-whitespace.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/initial-char-escape.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/is-function.js`: bang error: assert.sameValue failed: undefined !== function (RegExp.escape is a function)
+- FAIL `test/built-ins/RegExp/escape/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/RegExp/escape/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/RegExp/escape/non-string-inputs.js`: bang error: assert.sameValue failed: undefined !== function (RegExp.escape is a function)
+- FAIL `test/built-ins/RegExp/escape/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/RegExp/escape/not-escaped-underscore.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/not-escaped.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/RegExp/escape/prop-desc.js`: bang error: assert failed: escape should be an own property
+- FAIL `test/built-ins/RegExp/from-regexp-like-get-ctor-err.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/from-regexp-like-get-flags-err.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'T'
+- FAIL `test/built-ins/RegExp/from-regexp-like-get-source-err.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/match-indices/indices-array-element.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/match-indices/indices-array-properties.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/RegExp/match-indices/indices-array.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/match-indices/indices-groups-object-undefined.js`: bang error: assert failed: groups should be an own property
+- FAIL `test/built-ins/RegExp/match-indices/indices-groups-object.js`: bang error: assert failed: groups should be an own property
+- FAIL `test/built-ins/RegExp/match-indices/indices-groups-properties.js`: bang error: assert failed: x writability mismatch
+- FAIL `test/built-ins/RegExp/match-indices/indices-property.js`: bang error: assert failed: indices descriptor should be enumerable=true
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-exec.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'length')
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-group-property-enumeration-order.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'groups')
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-match-indices.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'indices')
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-match.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'length')
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-replace.js`: bang error: assert.sameValue failed: ab !== [a]b ()
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-replaceall.js`: bang error: assert.sameValue failed: abxab !== [a][b]x[a][b] ()
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-search.js`: bang error: assert.sameValue failed: -1 !== 1 ()
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-split.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["xab"] and expected ["x", "a", undefined, "", undefined, "b", ""] should have the same contents
+- FAIL `test/built-ins/RegExp/named-groups/duplicate-names-test.js`: bang error: assert failed: 
+- FAIL `test/built-ins/RegExp/named-groups/functional-replace-global.js`: bang error: assert.sameValue failed: badc !== bacd ()
+- FAIL `test/built-ins/RegExp/named-groups/groups-object-subclass-sans.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/named-groups/groups-object-subclass.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/named-groups/groups-object-undefined.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/named-groups/groups-object-unmatched.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/RegExp/named-groups/groups-object.js`: bang error: assert failed: groups descriptor should be enumerable=true
+- FAIL `test/built-ins/RegExp/named-groups/groups-properties.js`: bang error: assert failed: x writability mismatch
+- FAIL `test/built-ins/RegExp/named-groups/string-replace-nocaptures.js`: bang error: assert.sameValue failed: $<snd>$<fst>cd !== cd ()
+- FAIL `test/built-ins/RegExp/prop-desc.js`: bang error: assert failed: RegExp should be an own property
+- FAIL `test/built-ins/RegExp/prototype/15.10.6.js`: bang error: assert.sameValue failed: [object RegExp] !== [object Object] (s)
+- FAIL `test/built-ins/RegExp/prototype/dotAll/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/dotAll/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/dotAll/name.js`: bang error: assert.sameValue failed: Promise !== get dotAll ()
+- FAIL `test/built-ins/RegExp/prototype/exec/duplicate-named-groups-properties.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'groups')
+- FAIL `test/built-ins/RegExp/prototype/exec/duplicate-named-indices-groups-properties.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'indices')
+- FAIL `test/built-ins/RegExp/prototype/exec/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A12.js`: bang error: assert.sameValue failed:  !== undefined (The value of match is expected to be "undefined")
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T10.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T11.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T12.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T13.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T14.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T15.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T16.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading '0')
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T17.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T18.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T19.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T20.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T21.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T3.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T4.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (__executed instanceof Array) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T7.js`: bang error: assert.sameValue failed: Test262Error: #1.1: /[a-z]/.exec({toString:function(){throw "intostr"}}) throw "intostr". Actual: null !== intostr (The value of e is expected to be "intostr")
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T8.js`: bang error: assert.sameValue failed: Test262Error: #1.1: /[a-z]/.exec({toString:void 0, valueOf:function(){throw "invalof"}}) throw "invalof". Actual: null !== invalof (The value of e is expected to be "invalof")
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T1.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T10.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T2.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T3.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T6.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T7.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T8.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T9.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T1.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T10.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T11.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T12.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T2.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T3.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T4.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T5.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T6.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T7.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T8.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T9.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T1.js`: bang error: assert.sameValue failed: 21 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/prototype/exec/S15.10.6.2_A8.js`: bang error: assert.sameValue failed: true !== false (RegExp.prototype.exec.propertyIsEnumerable('length') must return false)
+- FAIL `test/built-ins/RegExp/prototype/exec/y-fail-lastindex-no-write.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/flags/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/flags/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/flags/rethrow.js`: bang error: stack underflow
+- FAIL `test/built-ins/RegExp/prototype/flags/this-val-regexp.js`: bang error: assert.sameValue failed:  !== v (unicodeSets)
+- FAIL `test/built-ins/RegExp/prototype/global/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/global/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/global/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/global/S15.10.7.2_A10.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('global') must return true)
+- FAIL `test/built-ins/RegExp/prototype/global/S15.10.7.2_A8.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('global') must return true)
+- FAIL `test/built-ins/RegExp/prototype/global/S15.10.7.2_A9.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('global') must return true)
+- FAIL `test/built-ins/RegExp/prototype/hasIndices/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/hasIndices/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/hasIndices/name.js`: bang error: assert.sameValue failed: Promise !== get hasIndices ()
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A10.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('ignoreCase') must return true)
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A8.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('ignoreCase') must return true)
+- FAIL `test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A9.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('ignoreCase') must return true)
+- FAIL `test/built-ins/RegExp/prototype/multiline/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/multiline/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/multiline/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A10.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('multiline') must return true)
+- FAIL `test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A8.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('multiline') must return true)
+- FAIL `test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A9.js`: bang error: assert.sameValue failed: false !== true (__re.hasOwnProperty('multiline') must return true)
+- FAIL `test/built-ins/RegExp/prototype/no-regexp-matcher.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/source/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/source/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/source/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/source/this-val-invalid-obj.js`: bang error: TypeError: source getter requires RegExp
+- FAIL `test/built-ins/RegExp/prototype/source/this-val-non-obj.js`: bang error: TypeError: source getter requires RegExp
+- FAIL `test/built-ins/RegExp/prototype/source/value-line-terminator.js`: bang error: 捕捉されなかった例外: SyntaxError: Unterminated regular expression
+- FAIL `test/built-ins/RegExp/prototype/source/value-slash.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'test')
+- FAIL `test/built-ins/RegExp/prototype/sticky/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/sticky/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/sticky/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-coerce-lastindex.js`: bang error: assert.sameValue failed: a !== b ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-success-g-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-success-g-set-lastindex.js`: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/builtin-y-coerce-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/coerce-arg-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/coerce-arg.js`: bang error: assert.notSameValue failed: both null ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/coerce-global.js`: bang error: assert.sameValue failed: 0 !== 1 (value: undefined)
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/exec-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/exec-invocation.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/exec-return-type-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/exec-return-type-valid.js`: bang error: assert.sameValue failed: null !== [object Object] ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/flags-tostring-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a CustomError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-coerce-result-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-get-exec-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-get-result-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-init-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-coerce-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/get-exec-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/get-flags-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a CustomError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/get-global-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/get-unicode-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/prop-desc.js`: bang error: assert failed: Symbol(Symbol.match) descriptor should be enumerable=false
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/this-val-non-obj.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/this-val-non-regexp.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex-no-write.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/y-init-lastindex.js`: bang error: assert.sameValue failed: a !== b ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.match/y-set-lastindex.js`: bang error: assert.sameValue failed: 0 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/isregexp-called-once.js`: bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a RegExp
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/isregexp-this-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/prop-desc.js`: bang error: assert failed: Symbol(Symbol.matchAll) descriptor should be enumerable=false
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/regexpcreate-this-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-get-constructor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-get-species-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-is-not-object-throws.js`: bang error: 捕捉されなかった例外: Test262Error: `constructor` value is null Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-species-is-not-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: `constructor[Symbol.species]` value is Boolean Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-species-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/string-tostring-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/this-get-flags-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/this-tolength-lastindex-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.matchAll/this-tostring-flags-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce.js`: bang error: assert.sameValue failed: xobject Object] !== xoString value ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce.js`: bang error: assert.sameValue failed: [object Object]tring !== toString valuetring ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/coerce-global.js`: bang error: 捕捉されなかった例外: ReferenceError: print is not defined
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex.js`: bang error: assert.sameValue failed: 0 !== 9007199254740992 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/coerce-unicode.js`: bang error: assert.sameValue failed: XXX<U+FFFD>XXX !== XXX𝌆 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/exec-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/exec-invocation.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/flags-tostring-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a CustomError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/fn-coerce-replacement-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/fn-coerce-replacement.js`: bang error: assert.sameValue failed: [[object Object]] !== [toString value] ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/fn-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-args-empty-result.js`: bang error: assert.sameValue failed: f !== undefined ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/g-init-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/g-pos-decrement.js`: bang error: assert.sameValue failed: XXXXX !== abcXe ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/g-pos-increment.js`: bang error: assert.sameValue failed: XXXXX !== aXcXe ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/get-exec-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/get-flags-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a CustomError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/get-global-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/get-unicode-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/named-groups-fn.js`: bang error: assert.sameValue failed: a !== null ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/named-groups.js`: bang error: assert.sameValue failed: cdcd !== c$<foo>dc$<foo>d ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/prop-desc.js`: bang error: assert failed: Symbol(Symbol.replace) descriptor should be enumerable=false
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-capture-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-capture.js`: bang error: assert.sameValue failed:  !== foo[toString value]bar ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-groups-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-groups-prop-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-groups-prop.js`: bang error: assert.sameValue failed: []b !== [toString value]b ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-groups.js`: bang error: assert.sameValue failed: []b !== a[3] ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-index-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-index-undefined.js`: bang error: assert.sameValue failed: undefined !== number ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-index.js`: bang error: assert.sameValue failed: 0bcd !== ab2cd ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-length-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-length.js`: bang error: assert.sameValue failed:  !== foobar$3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-matched-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-matched-global.js`: bang error: assert.sameValue failed:  !== foo ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-matched.js`: bang error: assert.sameValue failed:  !== foo[toString value]bar ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-capture-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-groups-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-groups-prop-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-index-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-length-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/result-get-matched-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/this-val-non-obj.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/y-fail-lastindex-no-write.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/y-init-lastindex.js`: bang error: assert.sameValue failed: xaa !== axa ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.replace/y-set-lastindex.js`: bang error: assert.sameValue failed: 0 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/coerce-string-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/coerce-string.js`: bang error: assert.sameValue failed: -1 !== 4 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/cstm-exec-return-index.js`: bang error: assert.sameValue failed: -1 !== 86 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/cstm-exec-return-invalid.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/get-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/lastindex-no-restore.js`: bang error: assert.sameValue failed: 0 !== 2 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/match-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/prop-desc.js`: bang error: assert failed: Symbol(Symbol.search) descriptor should be enumerable=false
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init-samevalue.js`: bang error: assert.sameValue failed: 0 !== -1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init.js`: bang error: assert.sameValue failed: undefined !== 0 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore-samevalue.js`: bang error: assert.sameValue failed: 0 !== -1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/success-get-index-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.search/this-val-non-obj.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-flags-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-flags.js`: bang error: assert.sameValue failed: undefined !== toString valuey ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-limit-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-limit.js`: bang error: assert.sameValue failed: 4 !== 1 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-string-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/coerce-string.js`: bang error: assert.sameValue failed: [object !== toString ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/get-flags-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/last-index-exceeds-str-size.js`: bang error: assert.sameValue failed: 1 !== 2 (result.length)
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/limit-0-bail.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/prop-desc.js`: bang error: assert failed: Symbol(Symbol.split) descriptor should be enumerable=false
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-ctor-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-ctor-non-obj.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-species-get-err.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-species-non-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor-y.js`: bang error: assert.sameValue failed: undefined !== y ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/species-ctor.js`: bang error: assert.sameValue failed: 1 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/splitter-proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-adv-thru-empty-match.js`: bang error: assert.sameValue failed: 5 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-coerce-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-coerce-lastindex.js`: bang error: assert.sameValue failed: 1 !== 2 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-empty-match-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-empty-match.js`: bang error: assert.sameValue failed: 2 !== 0 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-get-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-limit-capturing.js`: bang error: assert.sameValue failed: fg !== d ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-limit.js`: bang error: assert.sameValue failed: 5 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-match-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-result-coerce-length-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-result-coerce-length.js`: bang error: assert.sameValue failed: 1 !== 3 ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-result-get-capture-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-result-get-length-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-match.js`: bang error: assert.sameValue failed:  !== 0,1,2,3, ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-no-match.js`: bang error: assert.sameValue failed:  !== 0,1,2,3, ()
+- FAIL `test/built-ins/RegExp/prototype/Symbol.split/this-val-non-obj.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/test/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T7.js`: bang error: assert.sameValue failed: Test262Error: #1.1: /[a-z]/.test({toString:function(){throw "intostr";}}) throw "intostr". Actual: false !== intostr (The value of e is expected to be "intostr")
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T8.js`: bang error: assert.sameValue failed: Test262Error: #1.1: /[a-z]/.test({toString:void 0, valueOf:function(){throw "invalof";}}) throw "invalof". Actual: false !== invalof (The value of e is expected to be "invalof")
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T1.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T10.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T2.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T3.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T6.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof TypeError) is expected to be true)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T7.js`: bang error: プロパティアクセス不可: Bool(false)
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T8.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T9.js`: bang error: RegExp expected
+- FAIL `test/built-ins/RegExp/prototype/test/S15.10.6.3_A8.js`: bang error: assert.sameValue failed: true !== false (RegExp.prototype.test.propertyIsEnumerable('length') must return false)
+- FAIL `test/built-ins/RegExp/prototype/test/y-fail-lastindex-no-write.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/toString/called-as-function.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/toString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/toString/S15.10.6.4_A8.js`: bang error: assert.sameValue failed: true !== false (RegExp.prototype.toString.propertyIsEnumerable('length') must return false)
+- FAIL `test/built-ins/RegExp/prototype/unicode/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/unicode/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/unicode/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/RegExp/prototype/unicodeSets/cross-realm.js`: bang error: 捕捉されなかった例外: Test262Error: cross-realm RegExp.prototype Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/RegExp/prototype/unicodeSets/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/RegExp/prototype/unicodeSets/name.js`: bang error: assert.sameValue failed: Promise !== get unicodeSets ()
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-backreferences.js`: bang error: assert failed: a matches a, so \1 should match A (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-b.js`: bang error: assert failed: \b should match after ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-p.js`: bang error: assert failed: \p{Lu} should match a (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-lower-w.js`: bang error: assert failed: \w should match ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-b.js`: bang error: assert failed: \B should match between Z and ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-p.js`: bang error: assert failed: \P{Lu} should match A (ignores case)
+- FAIL `test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-slash-upper-w.js`: bang error: assert failed: \W should not match ſ
+- FAIL `test/built-ins/RegExp/regexp-modifiers/remove-ignoreCase-affects-backreferences.js`: bang error: assert failed: a matches a, so \1 should not match A (preserves case)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T10.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T12.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T13.js`: bang error: assert.sameValue failed: 15 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T14.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T15.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T3.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T4.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T5.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T8.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A1_T9.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T1.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T2.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T3.js`: bang error: assert.sameValue failed: 9 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T7.js`: bang error: assert.sameValue failed: 9 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A2_T8.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T1.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T2.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.13_A3_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T10.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T12.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T13.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T14.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T15.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T16.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T17.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T3.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T4.js`: bang error: assert.sameValue failed: 10 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T6.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T8.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.3_A1_T9.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.5_A1_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T2.js`: bang error: assert.sameValue failed: 17 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T3.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T4.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A1_T5.js`: bang error: assert.sameValue failed: 17 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T10.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T2.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T4.js`: bang error: assert.sameValue failed: 19 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T5.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A2_T9.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T10.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T12.js`: bang error: assert.sameValue failed: 19 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T14.js`: bang error: assert.sameValue failed: 28 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T2.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T4.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T6.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T7.js`: bang error: assert.sameValue failed: 10 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A3_T8.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T1.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T2.js`: bang error: assert.sameValue failed: 17 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T3.js`: bang error: assert.sameValue failed: 14 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T4.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T6.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T7.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A4_T8.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A5_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A5_T2.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.6_A6_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T1.js`: bang error: assert.sameValue failed: 14 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T10.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T11.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T12.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T3.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T4.js`: bang error: assert.sameValue failed: 15 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T5.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T6.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T7.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A1_T8.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A2_T1.js`: bang error: assert.sameValue failed: 5 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A2_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A2_T3.js`: bang error: assert.sameValue failed: 5 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T1.js`: bang error: assert.sameValue failed: 8 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T11.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T12.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T13.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T14.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T5.js`: bang error: assert.sameValue failed: 10 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T6.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T7.js`: bang error: assert.sameValue failed: 10 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T8.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A3_T9.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T10.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T11.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T12.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T13.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T14.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T15.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T16.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T17.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T18.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T19.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T20.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T6.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T7.js`: bang error: assert.sameValue failed: 17 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A4_T9.js`: bang error: assert.sameValue failed: 16 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T1.js`: bang error: assert.sameValue failed: 7 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T10.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T12.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T2.js`: bang error: assert.sameValue failed: 7 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T4.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T5.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T7.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T8.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A5_T9.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T1.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T3.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.7_A6_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T1.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T2.js`: bang error: assert.sameValue failed: 3 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T3.js`: bang error: assert.sameValue failed: 5 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A1_T4.js`: bang error: assert.sameValue failed: 9 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T10.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T2.js`: bang error: assert.sameValue failed: 9 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T6.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T7.js`: bang error: assert.sameValue failed: 2 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A2_T9.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T1.js`: bang error: assert.sameValue failed: 9 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T10.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T11.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T12.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T13.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T14.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T15.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T16.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T17.js`: bang error: assert.sameValue failed: 7 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T19.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T2.js`: bang error: assert.sameValue failed: 16 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T20.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T21.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T22.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T23.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T24.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T25.js`: bang error: assert.sameValue failed: 13 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T26.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T27.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T28.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T29.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T30.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T31.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T32.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T33.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T7.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T8.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A3_T9.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T2.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T3.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T4.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T6.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T7.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T8.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A4_T9.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A5_T1.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.8_A5_T2.js`: bang error: assert.sameValue failed: 4 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T1.js`: bang error: assert.sameValue failed: 14 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T2.js`: bang error: assert.sameValue failed: 6 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T3.js`: bang error: assert.sameValue failed: 12 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.2.9_A1_T5.js`: bang error: assert.sameValue failed: 0 !== undefined (The value of __executed.index is expected to equal the value of __expected.index)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T1.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of __instance.indicator is expected to be 1)
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T2.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T3.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A1_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.3.1_A3_T2.js`: bang error: assert.sameValue failed: undefined !== [a-c]* (The value of __instance.source is expected to be "[a-c]*")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T2.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T3.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A1_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T1.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T2.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T3.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A4_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag 'n'
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A6_T1.js`: bang error: assert.sameValue failed: /(?:)/ !== [object RegExp] (__re.toString() must return "[object "+"RegExp"+"]")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T12.js`: bang error: assert.sameValue failed: SyntaxError: Invalid flag '[' !== invalof (The value of e is expected to be "invalof")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T13.js`: bang error: assert.sameValue failed: SyntaxError: Invalid flag '[' !== intostr (The value of e is expected to be "intostr")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T4.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag '['
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T5.js`: bang error: 捕捉されなかった例外: SyntaxError: Invalid flag '['
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T6.js`: bang error: assert.sameValue failed: Test262Error: #1.1: new RegExp({toString:function(){throw "intostr";}}, "i") throw "intostr". Actual: [object Object] !== intostr (The value of e is expected to be "intostr")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T7.js`: bang error: assert.sameValue failed: SyntaxError: Invalid flag 'n' !== invalof (The value of e is expected to be "invalof")
+- FAIL `test/built-ins/RegExp/S15.10.4.1_A8_T8.js`: bang error: assert.sameValue failed: SyntaxError: Invalid flag 'e' !== intostr (The value of e is expected to be "intostr")
+- FAIL `test/built-ins/RegExp/S15.10.5_A2_T1.js`: bang error: assert.sameValue failed: false !== true (Function.prototype.isPrototypeOf(RegExp) must return true)
+- FAIL `test/built-ins/RegExp/S15.10.5_A2_T2.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of RegExp.indicator is expected to be 1)
+- FAIL `test/built-ins/RegExp/Symbol.species/length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/RegExp/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/RegExp/Symbol.species/symbol-species-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/RegExp/Symbol.species/symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')

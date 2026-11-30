@@ -1,0 +1,583 @@
+# Test262 Report: Iterator
+
+- date: 2026/11/30/14:10
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Iterator
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 102 |
+| fail | 566 |
+| skip | 16 (throws=0 harness=16 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Iterator/concat/arguments-checked-in-order.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/concat/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/Iterator/concat/fresh-iterator-result.js`: bang error: assert.notSameValue failed: both [object Object] ()
+- FAIL `test/built-ins/Iterator/concat/get-iterator-method-only-once.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/Iterator/concat/get-iterator-method-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/concat/inner-iterator-created-in-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["iterable1", "iterable2"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/concat/iterable-primitive-wrapper-objects.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/concat/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/concat/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/concat/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/concat/non-constructible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/concat/prop-desc.js`: bang error: assert failed: concat configurability mismatch
+- FAIL `test/built-ins/Iterator/concat/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Iterator.concat) must return the value of Function.prototype)
+- FAIL `test/built-ins/Iterator/concat/result-is-iterator-helper.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/concat/return-is-not-forwarded-before-initial-start.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/Iterator/concat/return-method-called-with-zero-arguments.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/built-ins/Iterator/concat/return-method-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/concat/return-method-returns-non-object.js`: bang error: assert.sameValue failed: false !== true ()
+- FAIL `test/built-ins/Iterator/concat/return-method-throws.js`: bang error: assert.sameValue failed: false !== true ()
+- FAIL `test/built-ins/Iterator/concat/return-result-is-fresh-iterator-result.js`: bang error: assert.sameValue failed: argument !== undefined ()
+- FAIL `test/built-ins/Iterator/concat/throws-typeerror-when-generator-is-running-next.js`: 
+- FAIL `test/built-ins/Iterator/concat/throws-typeerror-when-generator-is-running-return.js`: 
+- FAIL `test/built-ins/Iterator/concat/throws-typeerror-when-iterator-not-an-object.js`: bang error: 捕捉されなかった例外: TypeError: iterator is not an object
+- FAIL `test/built-ins/Iterator/concat/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/from/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/from/get-next-method-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/from/iterable-primitives.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected [0, 1, 2, 3, 4] should have the same contents
+- FAIL `test/built-ins/Iterator/from/iterable-to-iterator-fallback.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/from/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/from/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/from/non-constructible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/from/primitives.js`: bang error: 捕捉されなかった例外: TypeError: Iterator.from called on non-object
+- FAIL `test/built-ins/Iterator/from/prop-desc.js`: bang error: assert failed: from configurability mismatch
+- FAIL `test/built-ins/Iterator/from/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Iterator.from) must return the value of Function.prototype)
+- FAIL `test/built-ins/Iterator/from/result-proto.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/from/return-method-returns-iterator-result.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/from/supports-iterable.js`: bang error: 捕捉されなかった例外: TypeError: Iterator.from called on non-object
+- FAIL `test/built-ins/Iterator/from/supports-iterator.js`: bang error: 捕捉されなかった例外: TypeError: value is not iterable
+- FAIL `test/built-ins/Iterator/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prop-desc.js`: bang error: assert failed: Iterator descriptor should be enumerable=false
+- FAIL `test/built-ins/Iterator/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(Iterator) must return the value of Function.prototype)
+- FAIL `test/built-ins/Iterator/prototype/chunks/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/chunks/argument-validation-failure-close-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/chunks/argument-validation-failure-closes-underlying.js`: bang error: assert.sameValue failed: false !== true (iterator closed when chunkSize is undefined)
+- FAIL `test/built-ins/Iterator/prototype/chunks/callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/chunks/chunks-evenly-divisible.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/chunks-last-chunk-partial.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/chunks-size-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/chunks-size-larger-than-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/chunkSize-out-of-range.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/chunks/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/is-function.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/chunks/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/chunks/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/prop-desc.js`: bang error: assert failed: chunks should be an own property
+- FAIL `test/built-ins/Iterator/prototype/chunks/proto.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/chunks/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/chunks/this-plain-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/chunks/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/chunks/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/chunks/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/chunks/yields-distinct-arrays.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/constructor/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/constructor/weird-setter.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/drop/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next", "ToNumber limit"] and expected ["ToNumber limit", "get next"] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/drop/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/drop/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-equals-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-greater-than-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-less-than-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-rangeerror.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-tonumber-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/drop/limit-tonumber.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/drop/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/return-is-forwarded.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: next is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/this-plain-iterator.js`: bang error: assert.sameValue failed: 2 !== 1 ()
+- FAIL `test/built-ins/Iterator/prototype/drop/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/drop/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/every/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/every/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/every/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/every/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-truthy-then-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/predicate-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/every/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/every/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/every/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/every/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/filter/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/filter/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/filter/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-filters.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/predicate-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/filter/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/return-is-forwarded.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/filter/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: next is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/filter/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/filter/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/find/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/find/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/find/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/find/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-falsey-then-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/predicate-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/find/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/find/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/find/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/flatMap/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/flatMap/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/flattens-iterable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/flattens-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/flattens-only-depth-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/inner-iterator-not-closed-when-inner-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/iterable-primitives-are-not-flattened.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected [0, 1, 2, 3, 4] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/flatMap/iterable-to-iterator-fallback.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-returns-closed-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/mapper-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/flatMap/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/return-is-forwarded-to-mapper-result.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/flatMap/strings-are-not-flattened.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: next is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/flatMap/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/flatMap/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/forEach/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/forEach/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-called-for-each-yielded-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/fn-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/forEach/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/forEach/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/forEach/result-is-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/forEach/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/forEach/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/includes/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["return"] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/includes/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/basic-match-and-miss.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/includes/closes-on-match.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/get-next-method-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/infinite-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/is-function.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/includes/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/includes/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/includes/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/next-method-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/object-identity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/prop-desc.js`: bang error: assert failed: includes should be an own property
+- FAIL `test/built-ins/Iterator/prototype/includes/proto.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/includes/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/samevaluezero-nan.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/samevaluezero-zeroes.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-default.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-max-safe-integer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-nan-typeerror.js`: bang error: assert.sameValue failed: false !== true ()
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-negative-infinity-rangeerror.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-negative-integral-rangeerror.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-no-coercion.js`: bang error: assert.sameValue failed: false !== true (iterator closed when skippedElements validation fails)
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-non-integral-typeerror.js`: bang error: assert.sameValue failed: false !== true (closed on -0.1)
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-not-a-number.js`: bang error: assert.sameValue failed: false !== true (boolean: iterator closed)
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-positive-infinity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-positive-integral.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-too-large-rangeerror.js`: bang error: 捕捉されなかった例外: Test262Error: Number.MAX_SAFE_INTEGER + 1: throws RangeError Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/includes/skipped-elements-zero-and-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/symbol-identity.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/includes/this-plain-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/initial-value.js`: bang error: assert failed: prototype descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/join/closes-on-contents-coercion-exception.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Iterator/prototype/join/closes-on-separator-coercion-exception.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/join/contents-nullish.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/contents-tostring.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/join/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/join/next-lookup-after-separator-tostring.js`: bang error: assert.sameValue failed: one[object Object]two !== one&&two ()
+- FAIL `test/built-ins/Iterator/prototype/join/not-a-constructor.js`: bang error: assert failed: Iterator.prototype.join should not be a constructor
+- FAIL `test/built-ins/Iterator/prototype/join/results-empty-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/results-no-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/results-nonempty-separator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/join/separator-tostring.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/map/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/map/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/mapper-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/map/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/map/returned-iterator-yields-mapper-return-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: next is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/map/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/map/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/reduce/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/reduce/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/empty-iterator-not-closed-without-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-already-exhausted-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-already-exhausted-no-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-yields-once-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/iterator-yields-once-no-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/reduce/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/non-callable-reducer.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-args-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-args-no-initial-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-memo-can-be-any-type.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/reducer-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/reduce/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/reduce/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next"] and expected [] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/some/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/some/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/iterator-has-no-return.js`: bang error: assert.sameValue failed: function !== undefined ()
+- FAIL `test/built-ins/Iterator/prototype/some/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/some/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-falsey-then-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-falsey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-non-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-returns-truthy.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-this.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-throws-then-closing-iterator-also-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/predicate-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/some/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/some/result-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/some/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/some/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/invokes-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/is-function.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.dispose)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.dispose)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.dispose)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/prop-desc.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/Symbol.dispose/return-val.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.dispose)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/is-function.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.iterator)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.iterator)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.iterator)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/prop-desc.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/Symbol.iterator/return-val.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'Symbol(Symbol.iterator)')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.toStringTag/prop-desc.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Iterator/prototype/Symbol.toStringTag/weird-setter.js`: bang error: プロパティアクセス不可: Undefined
+- FAIL `test/built-ins/Iterator/prototype/take/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual ["get next", "ToNumber limit"] and expected ["ToNumber limit", "get next"] should have the same contents
+- FAIL `test/built-ins/Iterator/prototype/take/argument-validation-failure-closes-underlying.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a Test262Error
+- FAIL `test/built-ins/Iterator/prototype/take/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/exhaustion-calls-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/take/limit-greater-than-or-equal-to-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/limit-less-than-total.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/limit-rangeerror.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/limit-tonumber-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/take/limit-tonumber.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/take/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/take/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/return-is-forwarded.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: next is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-closed.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/take/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/callable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/toArray/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/toArray/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/toArray/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/toArray/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Iterator/prototype/toArray/this-plain-iterator.js`: 
+- FAIL `test/built-ins/Iterator/prototype/toArray/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/argument-effect-order.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/windows/argument-validation-failure-close-throws.js`: bang error: assert.sameValue failed: 0 !== 1 (return getter is still consulted)
+- FAIL `test/built-ins/Iterator/prototype/windows/argument-validation-failure-closes-underlying.js`: bang error: assert.sameValue failed: false !== true (iterator closed when windowSize is undefined)
+- FAIL `test/built-ins/Iterator/prototype/windows/callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/windows/completed-after-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/get-next-method-only-once.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/get-next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/get-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/is-function.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Iterator/prototype/windows/iterator-already-exhausted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/iterator-return-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/windows/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-returns-non-object.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/next-method-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/prop-desc.js`: bang error: assert failed: windows should be an own property
+- FAIL `test/built-ins/Iterator/prototype/windows/proto.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/prototype/windows/result-is-iterator.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/return-is-forwarded-to-underlying-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/return-is-not-forwarded-after-exhaustion.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/this-non-callable-next.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/windows/this-plain-iterator.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Iterator/prototype/windows/underlying-iterator-advanced-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/underlying-iterator-closed-in-parallel.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/prototype/windows/undersized-default.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/windows-allow-partial.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/windows-basic.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/windows-size-1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/windows-size-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/prototype/windows/windowSize-out-of-range.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Iterator/prototype/windows/yields-distinct-arrays.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/subclassable.js`: bang error: 捕捉されなかった例外: TypeError: Iterator is not a constructor
+- FAIL `test/built-ins/Iterator/zip/is-function.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Iterator.zip` is 'function')
+- FAIL `test/built-ins/Iterator/zip/iterables-containing-string-objects.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterables-iteration-after-reading-options.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterables-iteration-get-iterator-flattenable-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["call next", "call next", "call next", "close second iterator", "close first iterator", "close iterables iterator"] should have the same contents
+- FAIL `test/built-ins/Iterator/zip/iterables-iteration-iterator-step-value-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-iterator-step-value-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-longest-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-shortest-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-strict-checks-remaining-done.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-strict-iterator-close-i-is-not-zero-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-strict-iterator-close-i-is-zero-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/iterator-zip-iteration.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zip/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zip/options-mode.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/options-padding.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/options.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/padding-iteration-get-iterator-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zip/padding-iteration-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zip/padding-iteration-iterator-step-value-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zip/prop-desc.js`: bang error: assert failed: zip should be an own property
+- FAIL `test/built-ins/Iterator/zip/proto.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zip/result-arrays-are-fresh.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/suspended-start-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/suspended-start-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/suspended-yield-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zip/suspended-yield-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/is-function.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof Iterator.zipKeyed` is 'function')
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-containing-string-objects.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-deleted.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-enumerable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-get-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-get-iterator-flattenable-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["close second iterator", "close first iterator"] should have the same contents
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-get-own-property-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-inherited.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-symbol-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterables-iteration-undefined.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-iterator-step-value-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-longest-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-shortest-iterator-close-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-checks-remaining-done.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-not-zero-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-zero-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/iterator-zip-iteration.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zipKeyed/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zipKeyed/options-mode.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/options-padding.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/options.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/padding-iteration-get-abrupt-completion.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ExpectedError but got a TypeError
+- FAIL `test/built-ins/Iterator/zipKeyed/prop-desc.js`: bang error: assert failed: zipKeyed should be an own property
+- FAIL `test/built-ins/Iterator/zipKeyed/proto.js`: bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Iterator/zipKeyed/result-objects-are-fresh.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/results-object-from-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/results-object-has-default-attributes.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/results-object-has-no-undefined-iterables-properties.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-start-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-start-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-yield-iterator-close-calls-next.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Iterator/zipKeyed/suspended-yield-iterator-close-calls-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function

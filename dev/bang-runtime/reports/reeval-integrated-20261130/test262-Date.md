@@ -1,0 +1,341 @@
+# Test262 Report: Date
+
+- date: 2026/11/30/14:53
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Date
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 276 |
+| fail | 324 |
+| skip | 10 (throws=0 harness=10 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Date/15.9.1.15-1.js`: bang error: assert failed: result !== true
+- FAIL `test/built-ins/Date/coercion-errors.js`: bang error: 捕捉されなかった例外: Test262Error: year Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/coercion-order.js`: bang error: assert.sameValue failed:  !== yearmonthdatehoursminutessecondsms ()
+- FAIL `test/built-ins/Date/length.js`: bang error: assert failed: length descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/name.js`: bang error: assert failed: name descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/now/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Date/parse/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/parse/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Date/parse/prop-desc.js`: bang error: assert failed: parse descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/parse/year-zero.js`: bang error: assert.sameValue failed: -2201296500000 !== NaN (reject minus zero as extended year)
+- FAIL `test/built-ins/Date/prop-desc.js`: bang error: assert failed: Date should be an own property
+- FAIL `test/built-ins/Date/proto-from-ctor-realm-one.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/Date/proto-from-ctor-realm-two.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/Date/proto-from-ctor-realm-zero.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/Date/prototype/getDate/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getDate/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getDate/prop-desc.js`: bang error: assert failed: getDate descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getDay/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getDay/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getDay/prop-desc.js`: bang error: assert failed: getDay descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getFullYear/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getFullYear/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getFullYear/prop-desc.js`: bang error: assert failed: getFullYear descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getFullYear/this-value-valid-date.js`: bang error: assert.sameValue failed: 2015 !== 2016 (first millisecond)
+- FAIL `test/built-ins/Date/prototype/getHours/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getHours/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getHours/prop-desc.js`: bang error: assert failed: getHours descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getMilliseconds/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getMilliseconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getMilliseconds/prop-desc.js`: bang error: assert failed: getMilliseconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getMinutes/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getMinutes/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getMinutes/prop-desc.js`: bang error: assert failed: getMinutes descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getMonth/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getMonth/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getMonth/prop-desc.js`: bang error: assert failed: getMonth descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getMonth/this-value-valid-date.js`: bang error: assert.sameValue failed: 5 !== 6 (first millisecond)
+- FAIL `test/built-ins/Date/prototype/getSeconds/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getSeconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getSeconds/prop-desc.js`: bang error: assert failed: getSeconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getTime/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getTime/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getTime/prop-desc.js`: bang error: assert failed: getTime descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getTime/this-value-valid-date.js`: bang error: assert.sameValue failed: 0 !== 0 (-0)
+- FAIL `test/built-ins/Date/prototype/getTimezoneOffset/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getTimezoneOffset/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getTimezoneOffset/prop-desc.js`: bang error: assert failed: getTimezoneOffset descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCDate/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCDate/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCDate/prop-desc.js`: bang error: assert failed: getUTCDate descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCDay/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCDay/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCDay/prop-desc.js`: bang error: assert failed: getUTCDay descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCFullYear/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCFullYear/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCFullYear/prop-desc.js`: bang error: assert failed: getUTCFullYear descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCHours/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCHours/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCHours/prop-desc.js`: bang error: assert failed: getUTCHours descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCMilliseconds/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMilliseconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMilliseconds/prop-desc.js`: bang error: assert failed: getUTCMilliseconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCMinutes/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMinutes/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMinutes/prop-desc.js`: bang error: assert failed: getUTCMinutes descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCMonth/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMonth/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCMonth/prop-desc.js`: bang error: assert failed: getUTCMonth descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/getUTCSeconds/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCSeconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/getUTCSeconds/prop-desc.js`: bang error: assert failed: getUTCSeconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/prop-desc.js`: bang error: assert failed: prototype descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setDate/arg-coercion-order.js`: bang error: assert.sameValue failed: 0 !== 1 (ToNumber invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setDate/arg-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setDate/arg-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setDate/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setDate/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setDate/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setDate/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setDate/prop-desc.js`: bang error: assert failed: setDate descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setDate/this-value-invalid-date.js`: bang error: assert.sameValue failed: -86400000 !== NaN (return value)
+- FAIL `test/built-ins/Date/prototype/setDate/this-value-valid-date.js`: bang error: assert.sameValue failed: 1465171200000 !== 1467763200000 (within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-date-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-date-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-month-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-month-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-year-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setFullYear/arg-year-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setFullYear/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setFullYear/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setFullYear/prop-desc.js`: bang error: assert failed: setFullYear descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setFullYear/this-value-invalid-date.js`: bang error: assert.sameValue failed: 1451606400000 !== 1451520000000 (return value (year))
+- FAIL `test/built-ins/Date/prototype/setFullYear/this-value-valid-date-month.js`: bang error: assert.sameValue failed: 1461974400000 !== 1459382400000 (month within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setHours/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf hour", "valueOf min", "valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setHours/arg-hour-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setHours/arg-hour-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/arg-min-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setHours/arg-min-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/arg-ms-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setHours/arg-ms-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/arg-sec-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setHours/arg-sec-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setHours/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setHours/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setHours/prop-desc.js`: bang error: assert failed: setHours descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setHours/this-value-invalid-date.js`: bang error: assert.sameValue failed: 0 !== NaN (return value (hour))
+- FAIL `test/built-ins/Date/prototype/setHours/this-value-valid-date-hour.js`: bang error: assert.sameValue failed: 1467266400000 !== 1467352800000 (hour within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setHours/this-value-valid-date-min.js`: bang error: assert.sameValue failed: 1467246180000 !== 1467332580000 (minute within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setHours/this-value-valid-date-ms.js`: bang error: assert.sameValue failed: 1467244800543 !== 1467331200543 (millisecond within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setHours/this-value-valid-date-sec.js`: bang error: assert.sameValue failed: 1467244845000 !== 1467331245000 (second within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/arg-coercion-order.js`: bang error: assert.sameValue failed: 0 !== 1 (ToNumber invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/arg-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/arg-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/prop-desc.js`: bang error: assert failed: setMilliseconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/this-value-invalid-date.js`: bang error: assert.sameValue failed: 0 !== NaN (return value)
+- FAIL `test/built-ins/Date/prototype/setMilliseconds/this-value-valid-date.js`: bang error: assert.sameValue failed: 1467244800333 !== 1467331200333 (within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf min", "valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-min-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-min-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-ms-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-ms-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-sec-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMinutes/arg-sec-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMinutes/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMinutes/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMinutes/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMinutes/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMinutes/prop-desc.js`: bang error: assert failed: setMinutes descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setMinutes/this-value-invalid-date.js`: bang error: assert.sameValue failed: 0 !== NaN (return value (hour))
+- FAIL `test/built-ins/Date/prototype/setMonth/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf month", "valueOf date"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setMonth/arg-date-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMonth/arg-date-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMonth/arg-month-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setMonth/arg-month-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setMonth/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMonth/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setMonth/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMonth/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setMonth/prop-desc.js`: bang error: assert failed: setMonth descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setMonth/this-value-invalid-date.js`: bang error: assert.sameValue failed: 15638400000 !== NaN (return value (month))
+- FAIL `test/built-ins/Date/prototype/setMonth/this-value-valid-date-month.js`: bang error: assert.sameValue failed: 1461974400000 !== 1459382400000 (month within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setSeconds/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setSeconds/arg-ms-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setSeconds/arg-ms-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setSeconds/arg-sec-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setSeconds/arg-sec-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setSeconds/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setSeconds/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setSeconds/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setSeconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setSeconds/prop-desc.js`: bang error: assert failed: setSeconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setSeconds/this-value-invalid-date.js`: bang error: assert.sameValue failed: 0 !== NaN (return value (second))
+- FAIL `test/built-ins/Date/prototype/setSeconds/this-value-valid-date-ms.js`: bang error: assert.sameValue failed: 1467244800543 !== 1467331200543 (millisecond within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setSeconds/this-value-valid-date-sec.js`: bang error: assert.sameValue failed: 1467244845000 !== 1467331245000 (second within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setTime/arg-to-number-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/setTime/arg-to-number.js`: bang error: assert.sameValue failed: 0 !== 1 (invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setTime/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setTime/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setTime/prop-desc.js`: bang error: assert failed: setTime descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCDate/arg-coercion-order.js`: bang error: assert.sameValue failed: 0 !== 1 (ToNumber invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCDate/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCDate/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCDate/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCDate/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCDate/prop-desc.js`: bang error: assert failed: setUTCDate descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCFullYear/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCFullYear/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCFullYear/prop-desc.js`: bang error: assert failed: setUTCFullYear descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCHours/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf hour", "valueOf min", "valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setUTCHours/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCHours/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCHours/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCHours/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCHours/prop-desc.js`: bang error: assert failed: setUTCHours descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/arg-coercion-order.js`: bang error: assert.sameValue failed: 0 !== 1 (ToNumber invoked exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/prop-desc.js`: bang error: assert failed: setUTCMilliseconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCMilliseconds/this-value-valid-date.js`: bang error: assert.sameValue failed: 1467244800333 !== 1467331200333 (within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf min", "valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMinutes/prop-desc.js`: bang error: assert failed: setUTCMinutes descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf month", "valueOf date"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/prop-desc.js`: bang error: assert failed: setUTCMonth descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCMonth/this-value-valid-date-month.js`: bang error: assert.sameValue failed: 1461974400000 !== 1459382400000 (month within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/arg-coercion-order.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["valueOf sec", "valueOf ms"] should have the same contents
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/date-value-read-before-tonumber-when-date-is-invalid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/date-value-read-before-tonumber-when-date-is-valid.js`: bang error: assert.sameValue failed: 0 !== 1 (valueOf called exactly once)
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/prop-desc.js`: bang error: assert failed: setUTCSeconds descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-ms.js`: bang error: assert.sameValue failed: 1467244800543 !== 1467331200543 (millisecond within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-sec.js`: bang error: assert.sameValue failed: 1467244845000 !== 1467331245000 (second within unit boundary (return value))
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-invalid.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/prop-desc.js`: bang error: assert failed: Symbol(Symbol.toPrimitive) should be an own property
+- FAIL `test/built-ins/Date/prototype/Symbol.toPrimitive/this-val-non-obj.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Date/prototype/toDateString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toDateString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toDateString/negative-year.js`: bang error: assert.sameValue failed: -000001 !== -0001 (Date.prototype.toDateString serializes year -1 to "-0001")
+- FAIL `test/built-ins/Date/prototype/toDateString/prop-desc.js`: bang error: assert failed: toDateString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toISOString/15.9.5.43-0-13.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/toISOString/15.9.5.43-0-14.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/toISOString/15.9.5.43-0-15.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/toISOString/15.9.5.43-0-8.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/prototype/toISOString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toJSON/builtin.js`: bang error: assert failed: Object.isExtensible(Date.prototype.toJSON) must return true
+- FAIL `test/built-ins/Date/prototype/toJSON/invoke-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Date/prototype/toJSON/invoke-arguments.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toJSON/invoke-result.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toJSON/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toJSON/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toJSON/non-finite.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toJSON/to-object.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toJSON/to-primitive-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js`: bang error: 捕捉されなかった例外: TypeError: Date.prototype.toJSON called on incompatible receiver
+- FAIL `test/built-ins/Date/prototype/toLocaleDateString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleDateString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleDateString/prop-desc.js`: bang error: assert failed: toLocaleDateString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toLocaleString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleString/prop-desc.js`: bang error: assert failed: toLocaleString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toLocaleTimeString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleTimeString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toLocaleTimeString/prop-desc.js`: bang error: assert failed: toLocaleTimeString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toString/negative-year.js`: bang error: assert.sameValue failed: -000001 !== -0001 (Date.prototype.toString serializes year -1 to "-0001")
+- FAIL `test/built-ins/Date/prototype/toString/prop-desc.js`: bang error: assert failed: toString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/prop-desc.js`: bang error: assert failed: toTemporalInstant should be an own property
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Date/prototype/toTimeString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toTimeString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toTimeString/prop-desc.js`: bang error: assert failed: toTimeString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/toUTCString/format.js`: bang error: assert.notSameValue failed: both null ()
+- FAIL `test/built-ins/Date/prototype/toUTCString/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/toUTCString/month-names.js`: bang error: assert.sameValue failed: Wed, 01 Jan 2014 00:00:00 GMT !== Wed, 1 Jan 2014 00:00:00 GMT ()
+- FAIL `test/built-ins/Date/prototype/toUTCString/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/toUTCString/negative-year.js`: bang error: assert.sameValue failed: -000001 !== -0001 (Date.prototype.toUTCString serializes year -1 to "-0001")
+- FAIL `test/built-ins/Date/prototype/toUTCString/prop-desc.js`: bang error: assert failed: toUTCString descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/valueOf/length.js`: bang error: assert failed: length configurability mismatch
+- FAIL `test/built-ins/Date/prototype/valueOf/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/Date/prototype/valueOf/prop-desc.js`: bang error: assert failed: valueOf descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/prototype/valueOf/S9.4_A3_T1.js`: bang error: assert.sameValue failed: 0 !== 0 (d12.valueOf() must return 0)
+- FAIL `test/built-ins/Date/prototype/valueOf/S9.4_A3_T2.js`: bang error: assert.sameValue failed: 0 !== 0 (d5.valueOf() must return 0)
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T1.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T1.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T2.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11, 31)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T2.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T3.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11, 31, 23)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T3.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T4.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11, 31, 23, 59)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T4.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T5.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11, 31, 23, 59, 59)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T5.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T6.1.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (Object.prototype.toString.call(new Date(1899, 11, 31, 23, 59, 59, 999)) must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A3_T6.2.js`: bang error: assert.sameValue failed: [object Object] !== [object Date] (x1.toString() must return "[object Date]")
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T0.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T1.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T2.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2), new PoisonedValueOf(3))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T3.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2), new PoisonedValueOf(3), new PoisonedValueOf(4))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T4.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2), new PoisonedValueOf(3), new PoisonedValueOf(4), new PoisonedValueOf(5))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T5.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2), new PoisonedValueOf(3), new PoisonedValueOf(4), new PoisonedValueOf(5), new PoisonedValueOf(6))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.3.1_A4_T6.js`: bang error: 捕捉されなかった例外: Test262Error: `new Date(new PoisonedValueOf(1), new PoisonedValueOf(2), new PoisonedValueOf(3), new PoisonedValueOf(4), new PoisonedValueOf(5), new PoisonedValueOf(6), new PoisonedValueOf(7))` throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/S15.9.4_A4.js`: bang error: assert failed: Function.prototype.isPrototypeOf(Date) must return true
+- FAIL `test/built-ins/Date/subclassing.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (constructor does not defines an object `prototype` property)
+- FAIL `test/built-ins/Date/TimeClip_negative_zero.js`: bang error: assert.sameValue failed: 0 !== 0 (TimeClip does not return negative zero)
+- FAIL `test/built-ins/Date/UTC/coercion-errors.js`: bang error: 捕捉されなかった例外: Test262Error: year Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/UTC/coercion-order.js`: bang error: assert.sameValue failed:  !== yearmonthdatehoursminutessecondsms ()
+- FAIL `test/built-ins/Date/UTC/fp-evaluation-order.js`: bang error: assert.sameValue failed: 29256 !== 29312 (order of operations / precision in MakeTime)
+- FAIL `test/built-ins/Date/UTC/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/Date/UTC/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Date/UTC/no-arg.js`: bang error: assert.sameValue failed: -2209075200000 !== NaN (missing non-optional year argument)
+- FAIL `test/built-ins/Date/UTC/overflow-make-day.js`: bang error: assert.sameValue failed: 1483142400000 !== 1483228800000 (month: 12)
+- FAIL `test/built-ins/Date/UTC/prop-desc.js`: bang error: assert failed: UTC descriptor should be enumerable=false
+- FAIL `test/built-ins/Date/UTC/return-value.js`: bang error: assert.sameValue failed: -86400000 !== 0 (1970)
+- FAIL `test/built-ins/Date/UTC/year-offset.js`: bang error: assert.sameValue failed: -62198841600000 !== -62198755200000 (-1 (no offset))
+- FAIL `test/built-ins/Date/value-get-symbol-to-prim-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-symbol-to-prim-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-symbol-to-prim-invocation.js`: bang error: assert.sameValue failed: 0 !== 1 (method invoked exactly once)
+- FAIL `test/built-ins/Date/value-symbol-to-prim-return-obj.js`: bang error: 捕捉されなかった例外: Test262Error: ordinary object Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-symbol-to-prim-return-prim.js`: bang error: assert.sameValue failed: NaN !== 1234 ()
+- FAIL `test/built-ins/Date/value-to-primitive-call-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-to-primitive-call.js`: bang error: assert.sameValue failed: 0 !== 1 (function invoked exactly once)
+- FAIL `test/built-ins/Date/value-to-primitive-get-meth-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-to-primitive-result-faulty.js`: bang error: 捕捉されなかった例外: Test262Error: ordinary object Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Date/value-to-primitive-result-non-string-prim.js`: bang error: assert.sameValue failed: NaN !== 8 (number)
+- FAIL `test/built-ins/Date/value-to-primitive-result-string.js`: bang error: assert.sameValue failed: NaN !== 1465152000000 ()

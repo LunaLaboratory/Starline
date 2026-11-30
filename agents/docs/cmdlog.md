@@ -3425,3 +3425,21 @@
 - [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/14/31/26] [amane](agents/list/amane.md) git commit -m "amane: report temporary triage regex misstep" -> START
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) user correction permission -> triage regex fix resumed
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) edit agents/temp/analyze_fresh_t262_failures.py failure-detail regex -> FIXED (colon optional, horizontal whitespace only)
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/analyze_fresh_t262_failures.py -> exit=0 (23 categories; heuristic triage generated)
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) grep fresh run-all.log BEGIN/END/ALL_DONE -> BUILD_RC=0, ALL 23 categories RC=0, ALL_DONE
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/aggregate_fresh_t262.py -> core11 5434/3832/2784; extras 4720/3063/649
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/audit_fresh_t262_scope.py initial -> Function skip 71 vs report 70; STOPPED aggregate for diagnosis
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/diagnose_function_skip_delta.py + shell reproduction -> CR-only line-terminator-normalisation-CR.js runner skip mismatch
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) edit scope audit to reproduce shell awk/sed/grep behavior and report runner/spec skip mismatches -> FIXED
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/audit_fresh_t262_scope.py -> exit=0 (manifest 47463; evaluated union 17577; pass 9562; fail 5682; skip 2333)
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/summarize_verification_artifacts.py -> reports 1286763 bytes; full regression 1283 passed / 0 failed / 70 result entries
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) read-only subagent audits x2 -> completed; gate blockers confirmed (strict-mode harness, negative policy, stale checklist)
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) write dev/bang-runtime/ES2022.md + agents/docs/es2022-audit.md; edit docs/es2022-parallel-plan.md -> UPDATED
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/aggregate_fresh_t262.py after scope JSON update -> exit=0
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) python agents/temp/verify_final_t262_artifacts.py -> exit=0 (23 reports, scope audit, summary, 29 UTF-8 Markdown files)
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git diff --check -- dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
+- [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START

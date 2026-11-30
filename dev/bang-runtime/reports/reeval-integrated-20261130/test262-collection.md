@@ -1,0 +1,382 @@
+# Test262 Report: Collection
+
+- date: 2026/11/30/14:46
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Map test/built-ins/Set test/built-ins/WeakMap test/built-ins/WeakSet test/built-ins/WeakRef test/built-ins/FinalizationRegistry
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 524 |
+| fail | 365 |
+| skip | 0 (throws=0 harness=0 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/Map/get-set-method-failure.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Map/groupBy/callback-arg.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/callback-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Map/groupBy/emptyList.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/evenOdd.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/groupLength.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/iterator-next-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Map/groupBy/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Map/groupBy/map-instance.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Map/groupBy/negativeZero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/string.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/groupBy/toPropertyKey.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/iterable-calls-set.js`: bang error: assert.sameValue failed: 0 !== 2 (`Map.prototype.set` called twice.)
+- FAIL `test/built-ins/Map/iterator-close-after-set-failure.js`: 
+- FAIL `test/built-ins/Map/iterator-close-failure-after-set-failure.js`: 
+- FAIL `test/built-ins/Map/iterator-item-first-entry-returns-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Map/iterator-item-second-entry-returns-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Map/iterator-items-are-not-object-close-iterator.js`: 
+- FAIL `test/built-ins/Map/iterator-items-are-not-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Map/iterator-next-failure.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/Map/iterator-value-failure.js`: 
+- FAIL `test/built-ins/Map/map-iterable-throws-when-set-is-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Map/map.js`: bang error: assert failed: Map should be an own property
+- FAIL `test/built-ins/Map/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Map/prototype/clear/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/clear/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/delete/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/delete/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/entries/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/entries/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/forEach/callback-result-is-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/Map/prototype/forEach/callback-this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/built-ins/Map/prototype/forEach/iterates-values-deleted-then-readded.js`: bang error: assert.sameValue failed: 2 !== 3 ()
+- FAIL `test/built-ins/Map/prototype/forEach/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/forEach/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/get/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/get/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/getOrInsert/append-new-values-normalizes-zero-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsert/append-new-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsert/append-value-if-key-is-not-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsert/getOrInsert.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Map.prototype.getOrInsert` is `function`)
+- FAIL `test/built-ins/Map/prototype/getOrInsert/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Map/prototype/getOrInsert/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Map/prototype/getOrInsert/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Map/prototype/getOrInsert/returns-value-if-key-is-not-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsert/returns-value-if-key-is-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsert/returns-value-normalized-zero-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/append-new-values-normalizes-zero-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/append-new-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/append-value-if-key-is-not-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/callbackfn-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Error but got a TypeError
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/canonical-key-passed-to-callback.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/check-callback-fn-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/check-state-after-callback-fn-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Error but got a TypeError
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/different-types-function-callbackfn-does-not-throw.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/does-not-evaluate-callbackfn-if-key-present.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/getOrInsertComputed.js`: bang error: assert.sameValue failed: undefined !== function (value should be a function)
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/overwrites-mutation-from-callbackfn.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/returns-value-if-key-is-present-different-key-types.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/getOrInsertComputed/returns-value-normalized-zero-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Map/prototype/has/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/has/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/keys/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/keys/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/set/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/set/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/size/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/size/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/values/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype/values/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Map/prototype-of-map.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (`Object.getPrototypeOf(Map)` returns `Function.prototype`)
+- FAIL `test/built-ins/Map/Symbol.species/length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Map/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Map/Symbol.species/symbol-species-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Map/Symbol.species/symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/Map/undefined-newtarget.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Set/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/Set/prototype/add/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/add/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/clear/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/clear/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/delete/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/delete/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/difference/add-not-called.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/difference/combines-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/combines-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/combines-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/combines-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/combines-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/difference.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.difference` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/difference/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/difference/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/difference/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/difference/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/difference/result-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/difference/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/subclass-symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/difference/subclass.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/entries/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/entries/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/forEach/iterates-values-revisits-after-delete-re-add.js`: bang error: assert.sameValue failed: 2 !== 0 (The value of `expects.length` is `0`)
+- FAIL `test/built-ins/Set/prototype/forEach/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/forEach/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/forEach/this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined (`this` is `undefined` in strict mode code)
+- FAIL `test/built-ins/Set/prototype/forEach/throws-when-callback-throws.js`: bang error: stack underflow
+- FAIL `test/built-ins/Set/prototype/has/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/has/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/intersection/add-not-called.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/intersection/combines-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/combines-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/combines-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/combines-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/combines-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/intersection.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.intersection` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/intersection/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/intersection/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/intersection/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/intersection/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/intersection/result-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/intersection/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/subclass-symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/intersection/subclass.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/compares-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/compares-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/compares-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/compares-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/compares-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/isDisjointFrom.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.isDisjointFrom` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/set-like-iter-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/isDisjointFrom/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/compares-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/compares-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/compares-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/compares-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/compares-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/isSubsetOf.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.isSubsetOf` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/isSubsetOf/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/compares-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/compares-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/compares-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/compares-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/compares-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/isSupersetOf.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.isSupersetOf` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/set-like-iter-return.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/isSupersetOf/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/keys/keys.js`: bang error: assert.sameValue failed: function !== function (The value of `Set.prototype.keys` is `Set.prototype.values`)
+- FAIL `test/built-ins/Set/prototype/size/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/size/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/add-not-called.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/combines-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/combines-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/combines-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/combines-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/combines-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/result-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/subclass-symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/subclass.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/symmetricDifference/symmetricDifference.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.symmetricDifference` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/union/add-not-called.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/allows-set-like-class.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/allows-set-like-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/appends-new-values.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/builtins.js`: bang error: assert.sameValue failed: false !== true (Built-in objects must be extensible.)
+- FAIL `test/built-ins/Set/prototype/union/combines-empty-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/combines-itself.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/combines-Map.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/combines-same-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/combines-sets.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/converts-negative-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/length.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/union/name.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/union/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/Set/prototype/union/require-internal-slot.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/Set/prototype/union/result-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/set-like-array.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/set-like-class-mutation.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/set-like-class-order.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/size-is-a-number.js`: bang error: assert.sameValue failed: 0 !== 1 (GetSetRecord coerces size)
+- FAIL `test/built-ins/Set/prototype/union/subclass-receiver-methods.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/subclass-symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/subclass.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Set/prototype/union/union.js`: bang error: assert.sameValue failed: undefined !== function (`typeof Set.prototype.union` is `'function'`)
+- FAIL `test/built-ins/Set/prototype/values/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/values/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Set/prototype/values/values-iteration-mutable.js`: bang error: assert.sameValue failed: 4 !== undefined (Exhausted result `value` (repeated request))
+- FAIL `test/built-ins/Set/prototype-of-set.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (`Object.getPrototypeOf(Set)` returns `Function.prototype`)
+- FAIL `test/built-ins/Set/set-get-add-method-failure.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a MyError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Set/set-iterable-calls-add.js`: bang error: assert.sameValue failed: 0 !== 2 (`Set.prototype.add` called twice.)
+- FAIL `test/built-ins/Set/set-iterable-throws-when-add-is-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Set/set-iterator-close-after-add-failure.js`: 
+- FAIL `test/built-ins/Set/set-iterator-next-failure.js`: bang error: 捕捉されなかった例外: [object Object]
+- FAIL `test/built-ins/Set/set-iterator-value-failure.js`: 
+- FAIL `test/built-ins/Set/set-undefined-newtarget.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Set/set.js`: bang error: assert failed: Set should be an own property
+- FAIL `test/built-ins/Set/Symbol.species/length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Set/Symbol.species/return-value.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Set/Symbol.species/symbol-species-name.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
+- FAIL `test/built-ins/Set/Symbol.species/symbol-species.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
+- FAIL `test/built-ins/WeakMap/get-set-method-failure.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakMap/iterable-with-object-keys.js`: bang error: assert.sameValue failed: 0 !== 2 (Called WeakMap#set for each object)
+- FAIL `test/built-ins/WeakMap/iterable-with-symbol-keys.js`: bang error: assert.sameValue failed: 0 !== 2 (Called set() for each entry)
+- FAIL `test/built-ins/WeakMap/iterator-close-after-set-failure.js`: 
+- FAIL `test/built-ins/WeakMap/iterator-item-first-entry-returns-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/WeakMap/iterator-item-second-entry-returns-abrupt.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/WeakMap/iterator-items-are-not-object-close-iterator.js`: 
+- FAIL `test/built-ins/WeakMap/iterator-items-keys-cannot-be-held-weakly.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakMap/iterator-next-failure.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/WeakMap/iterator-value-failure.js`: 
+- FAIL `test/built-ins/WeakMap/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/WeakMap/prototype/delete/delete-entry-with-symbol-key-initial-iterable.js`: bang error: assert failed: Symbols with the same description don't alias to each other
+- FAIL `test/built-ins/WeakMap/prototype/delete/delete-entry-with-symbol-key.js`: bang error: assert failed: Symbols with the same description don't alias each other
+- FAIL `test/built-ins/WeakMap/prototype/delete/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/delete/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/get/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/get/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/get/returns-value-with-symbol-key.js`: bang error: assert.sameValue failed: undefined !== 0 (Regular symbol as key, added in constructor)
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/adds-object-element.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/adds-symbol-element.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/getOrInsert.js`: bang error: assert.sameValue failed: undefined !== function (typeof WeakMap.prototype.getOrInsert is "function")
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-not-present-object-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-not-present-symbol-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-present-object-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-present-symbol-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-object-element.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-symbol-element.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-value-different-callbackfn.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/callbackfn-throws.js`: bang error: 捕捉されなかった例外: Test262Error: [object Object] Expected a Error but got a TypeError
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/check-callback-fn-args.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/check-state-after-callback-fn-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Error but got a TypeError
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-evaluate-callbackfn-if-key-present.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/getOrInsertComputed.js`: bang error: assert.sameValue failed: undefined !== function (value should be a function)
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/overwrites-mutation-from-callbackfn.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-object-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-symbol-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-present-object-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-present-symbol-key.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/WeakMap/prototype/has/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/has/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/has/returns-true-when-symbol-key-present.js`: bang error: assert.sameValue failed: false !== true (Regular symbol as key)
+- FAIL `test/built-ins/WeakMap/prototype/set/adds-symbol-element.js`: bang error: assert failed: Regular symbol as key
+- FAIL `test/built-ins/WeakMap/prototype/set/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/set/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakMap/prototype/set/throw-if-key-cannot-be-held-weakly.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakMap/prototype-of-weakmap.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (`Object.getPrototypeOf(WeakMap)` returns `Function.prototype`)
+- FAIL `test/built-ins/WeakMap/set-not-callable-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakMap/undefined-newtarget.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakMap/weakmap.js`: bang error: assert failed: WeakMap should be an own property
+- FAIL `test/built-ins/WeakSet/add-not-callable-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakSet/get-add-method-failure.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakSet/iterable-with-object-values.js`: bang error: assert.sameValue failed: 0 !== 2 (Called WeakSet#add for each object)
+- FAIL `test/built-ins/WeakSet/iterable-with-symbol-values.js`: bang error: 捕捉されなかった例外: Test262Error: add() was called 3 times, on the two unregistered and one well-known symbols in order Actual [] and expected [Symbol(a description), Symbol(a description), Symbol(Symbol.hasInstance)] should have the same contents
+- FAIL `test/built-ins/WeakSet/iterator-close-after-add-failure.js`: 
+- FAIL `test/built-ins/WeakSet/iterator-next-failure.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/WeakSet/iterator-value-failure.js`: 
+- FAIL `test/built-ins/WeakSet/proto-from-ctor-realm.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/WeakSet/prototype/add/adds-symbol-element.js`: bang error: assert failed: Regular symbol
+- FAIL `test/built-ins/WeakSet/prototype/add/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/add/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/add/throw-when-value-cannot-be-held-weakly.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakSet/prototype/delete/delete-symbol-entry.js`: bang error: assert.sameValue failed: false !== true (Returns true for regular symbol)
+- FAIL `test/built-ins/WeakSet/prototype/delete/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/delete/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/has/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/has/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakSet/prototype/has/returns-true-when-symbol-value-present.js`: bang error: assert.sameValue failed: false !== true (Regular symbol as value)
+- FAIL `test/built-ins/WeakSet/prototype-of-weakset.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (`Object.getPrototypeOf(WeakSet)` returns `Function.prototype`)
+- FAIL `test/built-ins/WeakSet/undefined-newtarget.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakSet/weakset.js`: bang error: assert failed: WeakSet should be an own property
+- FAIL `test/built-ins/WeakRef/newtarget-prototype-is-not-object.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (newTarget.prototype is undefined)
+- FAIL `test/built-ins/WeakRef/prop-desc.js`: bang error: assert failed: WeakRef should be an own property
+- FAIL `test/built-ins/WeakRef/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/WeakRef/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(WeakRef) returns the value of `Function.prototype`)
+- FAIL `test/built-ins/WeakRef/prototype/deref/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakRef/prototype/deref/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/WeakRef/prototype/deref/return-symbol-target.js`: bang error: 捕捉されなかった例外: TypeError: WeakRef target must be an object
+- FAIL `test/built-ins/WeakRef/prototype-from-newtarget-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/WeakRef/prototype-from-newtarget-custom.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (NewTarget is built-in Object constructor)
+- FAIL `test/built-ins/WeakRef/returns-new-object-from-constructor-with-symbol-target.js`: bang error: 捕捉されなかった例外: TypeError: WeakRef target must be an object
+- FAIL `test/built-ins/WeakRef/undefined-newtarget-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/FinalizationRegistry/newtarget-prototype-is-not-object.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (newTarget.prototype is undefined)
+- FAIL `test/built-ins/FinalizationRegistry/prop-desc.js`: bang error: assert failed: FinalizationRegistry should be an own property
+- FAIL `test/built-ins/FinalizationRegistry/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
+- FAIL `test/built-ins/FinalizationRegistry/proto.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Object.getPrototypeOf(FinalizationRegistry) returns the value of `Function.prototype`)
+- FAIL `test/built-ins/FinalizationRegistry/prototype/register/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/FinalizationRegistry/prototype/register/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/FinalizationRegistry/prototype/register/return-undefined-register-symbol.js`: bang error: 捕捉されなかった例外: TypeError: FinalizationRegistry target must be an object
+- FAIL `test/built-ins/FinalizationRegistry/prototype/register/throws-when-unregisterToken-not-undefined-and-cannot-be-held-weakly.js`: bang error: 捕捉されなかった例外: Test262Error: null Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/FinalizationRegistry/prototype/unregister/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/FinalizationRegistry/prototype/unregister/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/FinalizationRegistry/prototype/unregister/throws-when-unregisterToken-cannot-be-held-weakly.js`: bang error: 捕捉されなかった例外: Test262Error: undefined Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/FinalizationRegistry/prototype/unregister/unregister-symbol-token.js`: bang error: assert.sameValue failed: false !== true (unregistering regular symbol from finalization registry)
+- FAIL `test/built-ins/FinalizationRegistry/prototype-from-newtarget-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/FinalizationRegistry/prototype-from-newtarget-custom.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (NewTarget is built-in Object constructor)
+- FAIL `test/built-ins/FinalizationRegistry/undefined-newtarget-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all

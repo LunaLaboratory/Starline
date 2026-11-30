@@ -1,0 +1,365 @@
+# Test262 Report: String
+
+- date: 2026/11/30/14:20
+- engine: starail-engine (`/mnt/e/starail-target-integration-round2/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/String
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 873 |
+| fail | 348 |
+| skip | 2 (throws=0 harness=2 flag=0 exclude=0) |
+
+## failure detail
+
+- FAIL `test/built-ins/String/15.5.5.5.2-1-1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/String/fromCharCode/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/fromCharCode/S15.5.3.2_A4.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/fromCharCode/S9.7_A3.1_T4.js`: bang error: 捕捉されなかった例外: Test262Error: #7.2: var object = {valueOf: function() {throw "error"}, toString: function() {return 1}}; object throw "error". Actual: Test262Error: #7.1: var object = {valueOf: function() {throw "error"}, toString: function() {return 1}}; object throw "error". Actual: 0
+- FAIL `test/built-ins/String/fromCharCode/touint16-tonumber-throws-valueof.js`: bang error: 捕捉されなかった例外: Test262Error: ToNumber throws when its argument's ToPrimitive step calls a throwing valueOf, and String.fromCharCode must propagate it. Expected a Test262Error but got a String
+- FAIL `test/built-ins/String/fromCodePoint/argument-is-not-integer.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/fromCodePoint/argument-not-coercible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a String
+- FAIL `test/built-ins/String/fromCodePoint/fromCodePoint.js`: bang error: assert failed: fromCodePoint descriptor should be enumerable=false
+- FAIL `test/built-ins/String/fromCodePoint/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/fromCodePoint/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/length.js`: bang error: assert failed: length descriptor should be enumerable=false
+- FAIL `test/built-ins/String/numeric-properties.js`: bang error: assert failed: 0 descriptor should be writable=false
+- FAIL `test/built-ins/String/prop-desc.js`: bang error: assert failed: String should be an own property
+- FAIL `test/built-ins/String/prototype/at/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/at/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/charAt/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/charAt/pos-coerce-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/charAt/S15.5.4.4_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/charAt/S15.5.4.4_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.charAt.propertyIsEnumerable('length') return false. Actual: true
+- FAIL `test/built-ins/String/prototype/charCodeAt/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/charCodeAt/pos-coerce-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A7.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.charCodeAt.propertyIsEnumerable('length') return false. Actual: true
+- FAIL `test/built-ins/String/prototype/codePointAt/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/codePointAt/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/codePointAt/return-abrupt-from-object-pos-to-integer.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/codePointAt/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/concat/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/concat/S15.5.4.6_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/concat/S15.5.4.6_A4_T2.js`: bang error: 捕捉されなかった例外: infirstarg
+- FAIL `test/built-ins/String/prototype/concat/S15.5.4.6_A7.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/concat/S15.5.4.6_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.concat.propertyIsEnumerable('length') return false. Actual: true
+- FAIL `test/built-ins/String/prototype/constructor/S15.5.4.1_A1_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #2: __constr = String.prototype.constructor; __instance = new __constr("choosing one"); String.prototype.isPrototypeOf(__instance) return true. Actual: false
+- FAIL `test/built-ins/String/prototype/endsWith/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/endsWith/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/endsWith/return-abrupt-from-position.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/endsWith/return-abrupt-from-searchstring-regexp-test.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/endsWith/return-abrupt-from-searchstring.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/endsWith/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/endsWith/searchstring-is-regexp-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/includes/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/includes/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/includes/return-abrupt-from-position.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/includes/return-abrupt-from-searchstring-regexp-test.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/includes/return-abrupt-from-searchstring.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/includes/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/includes/searchstring-is-regexp-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/indexOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/indexOf/position-tointeger-toprimitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).indexOf(void 0) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; new String(__obj).indexOf(function(){}()) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T4.js`: bang error: 捕捉されなかった例外: intoint
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T5.js`: bang error: 捕捉されなかった例外: intointeger
+- FAIL `test/built-ins/String/prototype/indexOf/S15.5.4.7_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.indexOf.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/indexOf/searchstring-tostring-toprimitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/isWellFormed/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/isWellFormed/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/isWellFormed/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/String/prototype/isWellFormed/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof String.prototype.isWellFormed` is "function")
+- FAIL `test/built-ins/String/prototype/isWellFormed/return-abrupt-from-this.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/String/prototype/isWellFormed/returns-boolean.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/String/prototype/isWellFormed/to-string-primitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/String/prototype/isWellFormed/to-string.js`: bang error: 捕捉されなかった例外: Test262Error: coerces the receiver to a string Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/String/prototype/lastIndexOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T10.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var x; var __obj = {toString:function(){return "AB";}}; var __obj2 = {valueOf:function(){return NaN;}}; var __str = "ABBABABAB";lastIndexOf(__obj, __obj2) === 7. Actual: 0
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T12.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).lastIndexOf(void 0) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; new String(__obj).lastIndexOf(function(){}()) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T3.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __obj = {toString:function(){return "AB";}}; var __obj2 = {valueOf:function(){return {};},toString:function(){}}; "ABB\u0041BABAB".lastIndexOf(__obj, __obj2)===7. Actual: 0
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T4.js`: bang error: 捕捉されなかった例外: intoint
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T5.js`: bang error: 捕捉されなかった例外: intointeger
+- FAIL `test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.lastIndexOf.propertyIsEnumerable('length') return false. Actual: true
+- FAIL `test/built-ins/String/prototype/localeCompare/15.5.4.9_CE.js`: bang error: 捕捉されなかった例外: Test262Error: String.prototype.localeCompare considers ö (\u006f\u0308) ≠ ö (\u00f6).
+- FAIL `test/built-ins/String/prototype/localeCompare/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/localeCompare/S15.5.4.9_A7.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/localeCompare/S15.5.4.9_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.localeCompare.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-is-null.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading '0')
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["1"] should have the same contents
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-on-boolean-primitive.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["true"] should have the same contents
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-on-number-primitive.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["1"] should have the same contents
+- FAIL `test/built-ins/String/prototype/match/cstm-matcher-on-string-primitive.js`: bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected [","] should have the same contents
+- FAIL `test/built-ins/String/prototype/match/duplicate-named-groups-properties.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'groups')
+- FAIL `test/built-ins/String/prototype/match/duplicate-named-indices-groups-properties.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'indices')
+- FAIL `test/built-ins/String/prototype/match/invoke-builtin-match.js`: bang error: assert failed: 
+- FAIL `test/built-ins/String/prototype/match/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/match/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T10.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading '0')
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T11.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "intostr". Actual: Test262Error: #1: "var x = __str.match(__obj)" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T12.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "intostr". Actual: Test262Error: #1: "var x = __str.match(__obj)" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T13.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading '0')
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'length')
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T6.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __matched = new String("undefined").match(x); __expected = RegExp(x).exec("undefined"); __matched.length === __expected.length. Actual: undefined
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T7.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __matched = String("undefined").match(undefined); __expected = RegExp(undefined).exec("undefined"); __matched.length === __expected.length. Actual: undefined
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T8.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'length')
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A1_T9.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of null (reading 'length')
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #2: __string = "1234567890"; __string.match(3).length ===1. Actual: undefined
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A7.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/match/S15.5.4.10_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.match.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/match/this-val-bool.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/matchAll/cstm-matchall-on-boolean-primitive.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/matchAll/cstm-matchall-on-number-primitive.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/matchAll/cstm-matchall-on-string-primitive.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/matchAll/flags-undefined-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/matchAll/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/matchAll/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-get-matchAll-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-is-undefined-or-null-invokes-matchAll.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-matchAll-is-undefined-or-null.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-matchAll-throws.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-prototype-get-matchAll-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-prototype-has-no-matchAll.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-invocation.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
+- FAIL `test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/matchAll/toString-this-val.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.matchAll requires a global RegExp
+- FAIL `test/built-ins/String/prototype/normalize/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/String/prototype/normalize/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/normalize/return-abrupt-from-form-as-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
+- FAIL `test/built-ins/String/prototype/normalize/return-abrupt-from-form.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a RangeError
+- FAIL `test/built-ins/String/prototype/normalize/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/normalize/return-normalized-string-from-coerced-form.js`: bang error: assert.sameValue failed: Å⫝̸क़Ω̈́ !== Å⫝̸क़Ω̈́ (coerced array - NFC)
+- FAIL `test/built-ins/String/prototype/normalize/return-normalized-string-using-default-parameter.js`: bang error: assert.sameValue failed: Å⫝̸क़Ω̈́ !== Å⫝̸क़Ω̈́ (Use NFC as the default form)
+- FAIL `test/built-ins/String/prototype/normalize/return-normalized-string.js`: bang error: assert.sameValue failed: ẛ̣ !== ẛ̣ (Normalized on NFD)
+- FAIL `test/built-ins/String/prototype/padEnd/exception-not-object-coercible.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/padEnd/function-length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/padEnd/function-name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/padStart/exception-not-object-coercible.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/padStart/function-length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/padStart/function-name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/repeat/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/repeat/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/repeat/return-abrupt-from-count.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/repeat/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replace/cstm-replace-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/replace/cstm-replace-is-null.js`: bang error: assert.sameValue failed: ab3c !== ab<foo>c ()
+- FAIL `test/built-ins/String/prototype/replace/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/replace/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/replace/replaceValue-evaluation-order-regexp-object.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/String/prototype/replace/replaceValue-evaluation-order.js`: bang error: assert.sameValue failed: 0 !== 1 ()
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T10.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var x; var __obj = {toString:function(){return "AB";}}; var __str = "ABBABABAB"; replace(__obj, function(){return x;}) === "undefinedBABABAB". Actual: ABBABABAB
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T11.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "insearchValue". Actual: Test262Error: #1: "var x = __str.replace(__obj,__obj2)" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T12.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "insearchValue". Actual: Test262Error: #1: "var x = __str.replace(__obj,__obj2)" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T13.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "inreplaceValue". Actual: Test262Error: #1: var x = "ABB\u0041BABAB\u0031BBAA".replace(__obj,__obj2) lead to throwing exception
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T15.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception is instance of TypeError. Actual: Test262Error: #1.0: x = __instance.replace(__obj, 1) === "1100.0017001" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T16.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception is instance of TypeError. Actual: Test262Error: #1.0: x = __instance.replace(__obj, 1) === "1100.007z7001" lead to throwing exception
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).replace(/e/g,void 0) === "undundefinedfinundefinedd". Actual: [objundefinedct Objundefinedct]
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; function __func(a1,a2,a3){return a1+a2+a3;}; new String(__obj).replace(function(){}(),__func) === "undefined0undefined". Actual: [object Object]
+- FAIL `test/built-ins/String/prototype/replace/S15.5.4.11_A7.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x003C.js`: bang error: assert.sameValue failed: a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<)a($<$<) !== ------------------- a($<$<) -------a($<$<) ()
+- FAIL `test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024N.js`: bang error: assert.sameValue failed: a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1)a($1$1) !== --- a($1$1) --- /a/g --- a($1$1) --- ()
+- FAIL `test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024NN.js`: bang error: assert.sameValue failed: a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11)a($12$11) !== ------------------- a($12$11) -------a($12$11) ()
+- FAIL `test/built-ins/String/prototype/replaceAll/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/replaceAll/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/replaceAll/replaceValue-call-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/replaceValue-call-tostring-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/replaceAll/replaceValue-tostring-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: custom Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/replaceAll/replaceValue-value-tostring.js`: bang error: assert.sameValue failed: [object Object][object Object] !== zz (object @@toPrimitive)
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-flags-no-g-throws.js`: bang error: 捕捉されなかった例外: TypeError: String.prototype.replaceAll requires a global regular expression
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-flags-null-undefined-throws.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-flags-toString-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-get-flags-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-isRegExp-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-before-tostring.js`: bang error: 捕捉されなかった例外: Should not call toString on this/replaceValue
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-call-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: 
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-is-null.js`: bang error: assert.sameValue failed: a2b2c !== a<foo>b<foo>c ()
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-method-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call-fn.js`: bang error: assert.sameValue failed: 0 !== 1 (called -- sample 0: 'aaa abc'.replaceAll(/(a)/g, () => 'z'))
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call.js`: bang error: assert.sameValue failed: 0 !== 1 (sample 0: 'abc abc abc'.replaceAll(/b/g, 'z'))
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-tostring-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: custom Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/replaceAll/searchValue-tostring-regexp.js`: bang error: assert.sameValue failed: zzzzzzzzzzzzzzz !== aa z z aa (/./g)
+- FAIL `test/built-ins/String/prototype/replaceAll/this-tostring-abrupt.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/S15.5.4_A2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype =="". Actual: String.prototype ==[object Object]
+- FAIL `test/built-ins/String/prototype/search/cstm-search-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/search/cstm-search-is-null.js`: bang error: assert.sameValue failed: -1 !== 2 ()
+- FAIL `test/built-ins/String/prototype/search/invoke-builtin-search-searcher-undef.js`: bang error: assert failed: 
+- FAIL `test/built-ins/String/prototype/search/invoke-builtin-search.js`: bang error: assert failed: 
+- FAIL `test/built-ins/String/prototype/search/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T10.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __obj = {toString:function(){return "AB";}}; var __str = "ssABBABABAB"; __str.search(__obj) ===2. Actual: -1
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T11.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "intostr". Actual: Test262Error: #1: var x = __str.search(__obj) lead to throwing exception
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T12.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: Exception === "intostr". Actual: Test262Error: #1: var x = __str.search(__obj) lead to throwing exception
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T13.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __obj = {toString:function(){return {};},valueOf:function(){return 1;}}; "ABB\u0041B\u0031ABAB\u0031BBAA".search(__obj) ===5. Actual: -1
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T4.js`: bang error: 捕捉されなかった例外: Test262Error: #1: "".search() === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).search(void 0) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; new String(__obj).search(function(){}()) === 0. Actual: -1
+- FAIL `test/built-ins/String/prototype/search/S15.5.4.12_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.search.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/slice/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A1_T11.js`: bang error: 捕捉されなかった例外: inend
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A1_T12.js`: bang error: 捕捉されなかった例外: inend
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A1_T5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).slice(-4,void 0) === "ined". Actual: ect]
+- FAIL `test/built-ins/String/prototype/slice/S15.5.4.13_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.slice.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/split/argument-is-void-0-and-instance-is-string-object-object-have-overrided-to-string-function.js`: bang error: assert.sameValue failed: [object Object] !== undefined (The value of __split[0] is "undefined")
+- FAIL `test/built-ins/String/prototype/split/arguments-are-boolean-expression-function-call-and-null-and-instance-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/split/checking-if-creating-the-string-prototype-split-object-fails.js`: bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
+- FAIL `test/built-ins/String/prototype/split/checking-if-enumerating-the-string-prototype-split-length-property-fails.js`: bang error: assert failed: The value of `!String.prototype.split.propertyIsEnumerable('length')` is true
+- FAIL `test/built-ins/String/prototype/split/cstm-split-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/split/instance-is-array-1-2-3-4-5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/split/instance-is-boolean.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/split/limit-touint32-error.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/split/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/split/separator-override-tostring-throws-limit-override-valueof-throws.js`: bang error: 捕捉されなかった例外: intostr
+- FAIL `test/built-ins/String/prototype/split/separator-override-valueof.js`: bang error: assert.sameValue failed: [object Object] !== undefined (The value of __split[0] is "undefined")
+- FAIL `test/built-ins/String/prototype/split/separator-string-instance-is-empty-string-object.js`: bang error: assert.sameValue failed: 1 !== 0 (The value of __split.length is 0)
+- FAIL `test/built-ins/String/prototype/split/separator-tostring-error.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/split/this-value-tostring-error.js`: bang error: assert.sameValue failed: Error: receiver.toString !== undefined (ToString should not be called on the receiver when the separator has a @@split method.)
+- FAIL `test/built-ins/String/prototype/split/valueOf-is-called-for-limit-argument.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/startsWith/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/startsWith/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/startsWith/return-abrupt-from-position.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/startsWith/return-abrupt-from-searchstring-regexp-test.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/startsWith/return-abrupt-from-searchstring.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/startsWith/return-abrupt-from-this.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/startsWith/searchstring-is-regexp-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/substring/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T11.js`: bang error: 捕捉されなかった例外: inend
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T12.js`: bang error: 捕捉されなかった例外: inend
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {toString:function(){}}; String(__obj).substring(-4,void 0) === "undefined". Actual: [object Object]
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; new String(__obj).substring(/*(function(){})()*/undefined,undefined) === "undefined". Actual: [object Object]
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A3_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A3_T11.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A3_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A3_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A3_T4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/String/prototype/substring/S15.5.4.15_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.substring.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/Symbol.iterator/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/Symbol.iterator/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/Symbol.iterator/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/String/prototype/Symbol.iterator/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/String/prototype/Symbol.iterator/this-val-to-str-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A11.js`: bang error: 捕捉されなかった例外: Test262Error: #2: String.prototype.toLocaleLowerCase.length === 0. Actual: 1
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; __lowerCase = new String(__obj).toLocaleLowerCase(); __expected ="undefined"; __lowerCase.length === __expected.length. Actual: 15
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #3: "Hello, WoRlD!".toLocaleLowerCase() !== new String("hello, world!")
+- FAIL `test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.toLocaleLowerCase.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/name.js`: bang error: assert failed: name descriptor value mismatch
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A11.js`: bang error: 捕捉されなかった例外: Test262Error: #2: String.prototype.toLocaleUpperCase.length === 0. Actual: 1
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; __lowerCase = new String(__obj).toLocaleUpperCase(); __expected ="UNDEFINED"; __lowerCase.length === __expected.length. Actual: 15
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #3: "Hello, WoRlD!".toLocaleUpperCase() !== new String("HELLO, WORLD!"
+- FAIL `test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.toLocaleUpperCase.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/toLowerCase/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A11.js`: bang error: 捕捉されなかった例外: Test262Error: #2: String.prototype.toLowerCase.length === 0. Actual: 1
+- FAIL `test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; __lowerCase = new String(__obj).toLowerCase(); __expected ="undefined"; __lowerCase.length === __expected.length. Actual: 15
+- FAIL `test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #3: "Hello, WoRlD!".toLowerCase() !== new String("hello, world!")
+- FAIL `test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.toLowerCase.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/toString/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/toString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/toString/non-generic-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/toString/non-generic.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/toUpperCase/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A11.js`: bang error: 捕捉されなかった例外: Test262Error: #2: String.prototype.toUpperCase.length === 0. Actual: 1
+- FAIL `test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Bool(false)
+- FAIL `test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __obj = {valueOf:function(){}, toString:void 0}; __upperCase = new String(__obj).toUpperCase(); __expected ="UNDEFINED"; __upperCase.length === __expected.length. Actual: 15
+- FAIL `test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #3: "Hello, WoRlD!".toUpperCase() !== new String("HELLO, WORLD!")
+- FAIL `test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String.prototype.toUpperCase.propertyIsEnumerable('length') return false
+- FAIL `test/built-ins/String/prototype/toWellFormed/length.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/toWellFormed/name.js`: bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/String/prototype/toWellFormed/not-a-constructor.js`: bang error: 捕捉されなかった例外: Test262Error: isConstructor invoked with a non-function value
+- FAIL `test/built-ins/String/prototype/toWellFormed/prop-desc.js`: bang error: assert.sameValue failed: undefined !== function (The value of `typeof String.prototype.toWellFormed` is "function")
+- FAIL `test/built-ins/String/prototype/toWellFormed/return-abrupt-from-this.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/String/prototype/toWellFormed/returns-well-formed-string.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL `test/built-ins/String/prototype/toWellFormed/to-string-primitive.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/String/prototype/toWellFormed/to-string.js`: bang error: 捕捉されなかった例外: Test262Error: coerces the receiver to a string Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/String/prototype/trim/15.5.4.20-0-2.js`: bang error: assert.sameValue failed: 1 !== 0 (String.prototype.trim.length)
+- FAIL `test/built-ins/String/prototype/trim/15.5.4.20-2-51.js`: bang error: assert.sameValue failed: 1,2,true !== [object Arguments] (String.prototype.trim.call(argObj))
+- FAIL `test/built-ins/String/prototype/trim/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/trimEnd/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/String/prototype/trimEnd/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-toprimitive-call-err.js`: bang error: 捕捉されなかった例外: TypeError: ToPrimitive: @@toPrimitive is not callable
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-toprimitive-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-tostring-call-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-tostring-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-valueof-call-err.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-valueof-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimEnd/this-value-object-valueof-meth-priority.js`: bang error: assert.sameValue failed: 0 !== 1 (thisVal.toString expected to have been accessed.)
+- FAIL `test/built-ins/String/prototype/trimStart/length.js`: bang error: assert failed: length descriptor value mismatch
+- FAIL `test/built-ins/String/prototype/trimStart/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-toprimitive-call-err.js`: bang error: 捕捉されなかった例外: TypeError: ToPrimitive: @@toPrimitive is not callable
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-toprimitive-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-tostring-call-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-tostring-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-valueof-call-err.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-valueof-meth-err.js`: bang error: stack underflow
+- FAIL `test/built-ins/String/prototype/trimStart/this-value-object-valueof-meth-priority.js`: bang error: assert.sameValue failed: 0 !== 1 (thisVal.toString expected to have been accessed.)
+- FAIL `test/built-ins/String/prototype/valueOf/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/valueOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/prototype/valueOf/non-generic-realm.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/prototype/valueOf/non-generic.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/raw/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/String/raw/nextkey-is-symbol-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/raw.js`: bang error: assert failed: raw descriptor should be enumerable=false
+- FAIL `test/built-ins/String/raw/return-the-string-value.js`: bang error: assert.sameValue failed:  !== enullundefined123 ()
+- FAIL `test/built-ins/String/raw/returns-abrupt-from-next-key-toString.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/returns-abrupt-from-next-key.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/returns-abrupt-from-substitution-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/returns-abrupt-from-substitution.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/substitutions-are-limited-to-template-raw-length.js`: bang error: assert.sameValue failed: abcde[object Object] !== abcde ()
+- FAIL `test/built-ins/String/raw/template-length-is-symbol-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/template-length-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/template-not-object-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/template-raw-not-object-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/String/raw/template-raw-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a String
+- FAIL `test/built-ins/String/S15.5.1.1_A1_T12.js`: bang error: 数値以外の算術演算
+- FAIL `test/built-ins/String/S15.5.1.1_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #2: Array.prototype.toString=function(){return "__ARRAY__";}; __str = String(new Array); __str === "__ARRAY__". Actual: __str ===
+- FAIL `test/built-ins/String/S15.5.1.1_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #2: toString=function(){return "__THIS__";}; __str = String(this); __str === "__THIS__". Actual: __str ===[object Object]
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String; typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T10.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(__obj); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T11.js`: bang error: 捕捉されなかった例外: Test262Error: #1: function __obj(){}; __str = new String(__obj); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T12.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: e==="intostr". Actual: e===Test262Error: #1: var __obj = {toString:function(){throw "intostr"}}; __str = new String(__obj) lead throwing exception
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T13.js`: bang error: 捕捉されなかった例外: Test262Error: #1.1: e==="invalueof". Actual: e===Test262Error: #1: __obj.valueOf=function(){throw "invalueof"}; __str = new String(__obj) lead throwing exception
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T16.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str =new String(.12345); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T17.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(1.2345); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T18.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(1000000000000000000000); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T19.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(new Array(1,2,3)); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T3.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(""); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T4.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(1.0); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T5.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(NaN); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T6.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(false); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T7.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String({}); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T8.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(function(){}); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A1_T9.js`: bang error: 捕捉されなかった例外: Test262Error: #1: __str = new String(function(){return [1,2,3]}()); typeof __str === "object". Actual: typeof __str ===string
+- FAIL `test/built-ins/String/S15.5.2.1_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __str__obj = new String("abba"); String.prototype.isPrototypeOf(__str__obj)===true
+- FAIL `test/built-ins/String/S15.5.2.1_A3.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/String/S15.5.3_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: Function.prototype.isPrototypeOf(String) return true. Actual: false
+- FAIL `test/built-ins/String/S15.5.3_A2_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: Function.prototype.indicator = 1; String.indicator === 1. Actual: String.indicator ===undefined
+- FAIL `test/built-ins/String/S15.5.5.1_A2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __str__instance = new String("globglob"); __str__instance.hasOwnProperty("length") return true. Actual: false
+- FAIL `test/built-ins/String/S15.5.5.1_A3.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __str__instance = new String("globglob"); __str__instance.hasOwnProperty("length") return true. Actual: false
+- FAIL `test/built-ins/String/S15.5.5.1_A4_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __str__instance = new String("globglob"); __str__instance.hasOwnProperty("length") return true. Actual: false
+- FAIL `test/built-ins/String/S15.5.5.1_A4_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var __str__instance = new String("globglob"); __str__instance.hasOwnProperty("length") return true. Actual: false
+- FAIL `test/built-ins/String/S15.5.5.1_A5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(229)
+- FAIL `test/built-ins/String/S8.12.8_A1.js`: bang error: 捕捉されなかった例外: Test262Error: #1.2: var __obj = {toString: function() {return new Object();}}; String(__obj) throw TypeError. Actual: Test262Error: #1.1: var __obj = {toString: function() {return new Object();}}; String(__obj) throw TypeError. Actual: [object Object]
+- FAIL `test/built-ins/String/S8.12.8_A2.js`: bang error: 捕捉されなかった例外: Test262Error: #1.2: var __obj = {toString: function() {return new Object();}, valueOf: function() {return 1;}}; String(__obj) === "1". Actual: Test262Error: #1.1: var __obj = {toString: function() {return new Object();}, valueOf: function() {return 1;}}; String(__obj) === "1". Actual: [object Object]
+- FAIL `test/built-ins/String/S9.1_A1_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var object = {valueOf: function() {return 0}, toString: function() {return 1}}; String(object) === "1". Actual: [object Object]
+- FAIL `test/built-ins/String/S9.8_A5_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: String(new Number()) === "0". Actual: [object Object]
+- FAIL `test/built-ins/String/symbol-wrapping.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all

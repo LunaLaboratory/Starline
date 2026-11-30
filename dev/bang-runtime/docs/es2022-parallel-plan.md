@@ -1,12 +1,15 @@
 # Starail ES2022 並列実装計画（改訂版）
 
 - 作成: 2026/11/30 [amane](agents/list/amane.md)(v1)
-- 基準: runtime の最終意味統合は `5b520dae`。`df52fd6` 以降は plan/bookkeeping のみ。
-- canonical cargo: **910 passed / 13 failed / 43 targets**
-- Test262 round2: **3282 pass / 4805 fail / 3963 skip**
-  - これは `a3720572` の engine snapshot を測った歴史的値で、現行 HEAD の再評価ではない。
-  - 旧 run と corpus/harness policy が異なるため、40.6% は **比較可能な baseline ではない**。
-  - `ES2022 ~3990 / ES2023+ 709 / runner 106` の分類は再現可能な manifest がないため、現時点では参考値として扱わない。
+- 基準: runtime の最終意味統合は `5b520dae`。full regression fixes は `d8852899`、以降は report/bookkeeping のみ。
+- 現行 full Cargo regression: **1,283 passed / 0 failed / 70 test-result entries**（separate harness run を含む。lib 449/449、harness 12/12）。
+- fresh Test262 raw core11: **5,434 pass / 3,832 fail / 2,784 skip**。
+- fresh Test262 raw additional categories: **4,720 pass / 3,063 fail / 649 skip**。
+- ES2022 in-scope の実行済み23カテゴリ重複除去: **9,562 pass / 5,682 fail / 2,333 skip / 17,577 total**。
+  - pass/total **54.40%**、skip rate **13.27%**、manifest coverage **37.03%**（47,463件中）。
+  - corpus `2a1ade303f72d3de80565c921d685222405c32ce`、manifest hash `f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e`。
+  - negative は近似 policy、strict phase/error-class は未検証。runner artifact・fixture・strict-mode harness に blocker あり。
+- 歴史的 Test262 round2: **3282 pass / 4805 fail / 3963 skip**（`a3720572` snapshot、policy 差あり。現行値と厳密比較しない）。
 - 判定: **ES2022 未達成**。
 
 ## 1. 完了済みの障害修正
