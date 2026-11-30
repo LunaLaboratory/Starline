@@ -4125,7 +4125,13 @@ impl<H: Host> Vm<H> {
         let ops = if let Some(ops) = self.module_ops.get(name) {
             ops.clone()
         } else {
-            let ast = match parser::parse(&source) {
+            // Module code is strict even without a directive.  Injecting the
+            // directive before parsing also propagates strictness to every
+            // function compiled from this module (parser/compiler track it
+            // via the directive prologue), so `delete ns.x` and assignments
+            // to immutable bindings throw inside those functions as required.
+            let parse_source = format!("\"use strict\";\n{source}");
+            let ast = match parser::parse(&parse_source) {
                 Ok(a) => a,
                 Err(e) => {
                     self.module_errors.insert(name.to_string(), e.clone());
@@ -7776,7 +7782,7 @@ impl<H: Host> Vm<H> {
         // the namespace uses accessors to keep the binding live, so the raw
         // path would otherwise report a getter descriptor instead.
         if self.is_module_namespace(obj) && !matches!(key, Value::Symbol(_)) {
-            let name = self.to_js_string(key)?.to_lossy_string();
+            let name = self.to_js_string(key)?;
             let is_export = self
                 .heap
                 .get_obj(obj)
@@ -8260,7 +8266,7 @@ impl<H: Host> Vm<H> {
                         (false, Value::Undefined, false, false, false)
                     }
                 } else {
-                    let name = self.to_js_string(key)?.to_lossy_string();
+                    let name = self.to_js_string(key)?;
                     let has = self
                         .heap
                         .get_obj(obj)
@@ -15356,6 +15362,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if !self.require_object_coercible(target, "getOwnPropertyDescriptor")? {
                     return Ok(Some(Value::Undefined));
                 }
+                // The inlined descriptor logic below would report the internal
+                // live-binding accessors for a module namespace; route those
+                // through the exotic [[GetOwnProperty]] implementation.
+                if self.is_module_namespace(target) {
+                    return Ok(Some(self.get_own_property_descriptor(target, key)?));
+                }
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
@@ -19483,12 +19495,27 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
     }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
-        // Module namespace exotic: プロパティは削除できない ([[Delete]] -> false)。
+        // Module namespace exotic [[Delete]]: export names and the immutable
+        // @@toStringTag are non-configurable (false), every other key is
+        // absent and therefore deletable (true).
         if self.is_module_namespace(obj) {
-            if strict {
-                self.throw_error("TypeError", "Cannot delete module namespace property")?;
+            let is_export = match key {
+                Value::Symbol(sym) => *sym == SYMBOL_TO_STRING_TAG,
+                _ => {
+                    let name = self.to_js_string(key)?;
+                    self.heap
+                        .get_obj(obj)
+                        .map(|fields| fields.contains_key(&name))
+                        .unwrap_or(false)
+                }
+            };
+            if is_export {
+                if strict {
+                    self.throw_error("TypeError", "Cannot delete module namespace property")?;
+                }
+                return Ok(false);
             }
-            return Ok(false);
+            return Ok(true);
         }
         // Proxy: deleteProperty trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {

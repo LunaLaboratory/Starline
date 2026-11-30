@@ -605,26 +605,25 @@ fn namespace_exotic_object_invariants() {
          try { Object.setPrototypeOf(ns, null); } catch (e) { console.log(e.name); }",
         &[("m", "export const x = 1;")],
     );
+    // `Reflect.defineProperty(ns, 'x', {value: 1})` requests no change because
+    // the binding already holds 1, so it succeeds (and the Object form does
+    // not throw).  All three integrity/deletion/setPrototypeOf operations
+    // still fail as required by the namespace exotic internal methods.
     assert_eq!(
         lines,
-        vec![
-            "true",
-            "false false false false",
-            "TypeError",
-            "TypeError",
-            "TypeError",
-            "TypeError",
-        ]
+        vec!["true", "false true false false", "TypeError", "TypeError", "TypeError"]
     );
 }
 
 #[test]
-fn namespace_own_property_descriptor_is_getter_only() {
+fn namespace_own_property_descriptor_is_data_property() {
+    // [[GetOwnProperty]] reports a data descriptor whose value tracks the
+    // live binding, not the internal accessor used to implement liveness.
     let lines = run(
-        "import * as ns from 'm'; const d = Object.getOwnPropertyDescriptor(ns, 'x'); console.log(typeof d.get, d.set === undefined, d.enumerable, d.configurable);",
+        "import * as ns from 'm'; const d = Object.getOwnPropertyDescriptor(ns, 'x'); console.log(typeof d.get, typeof d.value, d.set === undefined, d.writable, d.enumerable, d.configurable);",
         &[("m", "export const x = 1;")],
     );
-    assert_eq!(lines, vec!["function true true false"]);
+    assert_eq!(lines, vec!["undefined number true true true false"]);
 }
 
 #[test]

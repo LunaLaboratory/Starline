@@ -85,3 +85,32 @@ fn module_early_error_duplicate_export_is_rejected() {
     let entry = write(&dir, "main.js", "export const x = 1; export const x = 2;");
     assert!(starail_engine::capi::run_module_test262_file(entry.to_str().unwrap()).is_err());
 }
+
+#[test]
+fn module_early_errors_duplicate_import_and_forbidden_binding() {
+    let dir = fixture_dir("early-import");
+    for (label, source) in [
+        ("dup-local", "import { a, b as a } from 'm';"),
+        ("eval-binding", "import eval from 'm';"),
+        ("arguments-binding", "import * as arguments from 'm';"),
+        ("dup-default", "export default 1; export default 2;"),
+        (
+            "dup-reexport",
+            "export { x as v } from 'a'; export { y as v } from 'b';",
+        ),
+    ] {
+        let entry = write(&dir, &format!("{label}.js"), source);
+        let err = starail_engine::capi::run_module_test262_file(entry.to_str().unwrap())
+            .expect_err("{label} should be a module early error");
+        // oxc surfaces some of these early errors itself with its own wording;
+        // accept either the oxc diagnostic or the parser-postcheck diagnostic.
+        let ok = match label {
+            "dup-local" => err.contains("Duplicate import binding: a"),
+            "eval-binding" => err.contains("Invalid import binding: eval"),
+            "arguments-binding" => err.contains("Invalid import binding: arguments"),
+            "dup-default" => err.contains("default"),
+            _ => err.contains("Duplicate export name: v") || err.contains("Duplicated export 'v'"),
+        };
+        assert!(ok, "{label}: {err}");
+    }
+}

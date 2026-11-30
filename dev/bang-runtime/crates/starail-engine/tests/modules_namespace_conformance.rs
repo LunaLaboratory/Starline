@@ -248,7 +248,7 @@ fn namespace_own_property_is_writable_data_descriptor_with_live_value() {
         "import * as ns from 'm';
          var d = Object.getOwnPropertyDescriptor(ns, 'x');
          console.log(typeof d.value, d.value, d.writable, d.enumerable, d.configurable, typeof d.get);
-         bump();
+         ns.bump();
          console.log(Object.getOwnPropertyDescriptor(ns, 'x').value);",
         &[(
             "m",
@@ -265,6 +265,18 @@ fn namespace_is_not_extensible() {
         &[("m", "export const x = 1;")],
     );
     assert_eq!(lines, vec!["false false"]);
+}
+
+#[test]
+fn namespace_delete_rejects_exports_but_allows_absent_keys() {
+    let lines = run(
+        "import * as ns from 'm';
+         console.log(Reflect.deleteProperty(ns, 'x'));
+         try { delete ns.x; console.log('no-throw'); } catch (e) { console.log(e.name); }
+         console.log(ns.x, Reflect.deleteProperty(ns, 'missing'));",
+        &[("m", "export const x = 7;")],
+    );
+    assert_eq!(lines, vec!["false", "TypeError", "7 true"]);
 }
 
 #[test]

@@ -14428,3 +14428,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 検証: modules_namespace_conformance 14/14、modules 60/60、dynamic_import 13/13、全体 924 passed / 13 failed / 5 binaries。
 - 失敗13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) は base 141fc537 の既存失敗と完全一致。新規回帰なし。親910件からの+14は本件の新規テスト。
 - 全て低メモリ build slot (`crash30_cargo_slot.sh`) 経由、一意 target を使用。push なし、他 worktree 未編集。
+- [2026/11/30/(utc+9)/10/27/00] [crash31-09](agents/list/crash31-09.md)(v1) crash31/09-modules-t262 complete: Test262 module-code 485 pass / 218 fail (engine 182, artifact 35, negative 1) / 52 skip vs baseline 50/107/598; ES2022 namespace exotic + early-error fixes, fixture-resolution runner, regressions; targeted 97 green, full suite 13 known pre-existing failures; commit pending, no push.

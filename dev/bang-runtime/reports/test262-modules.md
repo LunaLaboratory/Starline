@@ -1,124 +1,247 @@
 # Test262 Report: Modules
 
-- date: 2026/11/29/18:52
-- engine: starail-engine (`/home/nekomakura/starail-t262/bang-runtime/crates/starail-engine/target/debug/examples/run_file`)
-- test262: `/home/nekomakura/test262`
+- date: 2026/11/30/11:31
+- engine: starail-engine (`/mnt/e/starail-target-crash31-09-modules-t262/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
 - dirs: test/language/module-code
 - timeout per file: 10s
-- policy: negative = error expected (phase approx); harness assert.js/sta.js builtin; skip assert.throws / module / async
+- module-mode files: 673
+- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws + $DONOTEVALUATE); module-code files evaluated as modules with sibling fixture registration; skip unsupported includes / async
 
 | result | count |
 |--------|-------|
-| pass | 50 |
-| fail | 107 |
-| skip | 598 (throws=35 harness=27 flag=536) |
+| pass | 485 |
+| fail | 218 |
+| fail / engine | 182 |
+| fail / runner artifact | 35 |
+| fail / negative-expected-but-passed | 1 |
+| skip | 52 (harness=23 async-flag=29) |
 
-## failure detail
+Runner artifacts are harness/fixture limitations of this runner, not ES module engine regressions. Engine failures are grouped below so the namespace / live-binding / early-error delta is visible.
 
-- FAIL `test/language/module-code/eval-gtbndng-indirect-update-as_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-resolve-err-syntax-1_FIXTURE.js`: 
-- FAIL `test/language/module-code/instn-star-props-circular-b_FIXTURE.js`: bang error: Module not found: ./instn-star-props-circular-a_FIXTURE.js
-- FAIL `test/language/module-code/instn-named-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-named-star-cycle-2_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-err-not-found-faulty_FIXTURE.js`: bang error: Module not found: ./instn-star-err-not-found-empty_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-props-dflt-keep-indirect-reexport_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-keep-indirect-def_FIXTURE.js
-- FAIL `test/language/module-code/instn-iee-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-iee-star-cycle-2_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-as-named_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-star-as-named-end_FIXTURE.js
-- FAIL `test/language/module-code/source-phase-import/ensure-linking-error_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
-- FAIL `test/language/module-code/source-phase-import/reexport-source-binding_FIXTURE.js`: bang error: Module not found: <module source>
-- FAIL `test/language/module-code/source-phase-import/import-source-binding-name_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
-- FAIL `test/language/module-code/source-phase-import/import-source-binding-name-2_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
-- FAIL `test/language/module-code/source-phase-import/import-source-newlines_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
-- FAIL `test/language/module-code/eval-rqstd-order-6_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/import-attributes/ensure-linking-error_FIXTURE.js`: bang error: Module not found: ./ensure-linking-error_FIXTURE.js
-- FAIL `test/language/module-code/eval-gtbndng-indirect-update_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-export-star-as-from-1_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding_import-and-export_FIXTURE.js`: bang error: Module not found: ./import-and-export-propagates-binding_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding_export-from_FIXTURE.js`: bang error: Module not found: ./import-and-export-propagates-binding_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/error-export-from-named_FIXTURE.js`: bang error: Module not found: ./error-export-from-named-1_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-2_FIXTURE.js`: bang error: Module not found: <module source>
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-star-as-and-export-2_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-1_FIXTURE.js`: bang error: Module not found: <module source>
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-star-as-and-export-1_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-export-star-as-from-2_FIXTURE.js`: bang error: Module not found: ./namespace-empty-module_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/omitted-from-namespace_FIXTURE.js`: bang error: Module not found: ./omitted-from-namespace-1_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/error-import-named_FIXTURE.js`: bang error: Module not found: ./error-import-named-1_FIXTURE.js
-- FAIL `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-reexport_FIXTURE.js`: bang error: Module not found: ./namespace-import-source-and-export-1_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/rejection-order_b_FIXTURE.js`: bang error: Module not found: ./rejection-order_b-sentinel_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/dfs-invariant-direct-1_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-async_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/language/module-code/top-level-await/fulfillment-order_a_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_a-sentinel_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-a_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/dfs-invariant-direct-2_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-async_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/module-graphs-parent-tla_FIXTURE.js`: bang error: Module not found: ./tla_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_cycle-root_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/fulfillment-order_a-sentinel_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/rejection-order_a-sentinel_FIXTURE.js`: bang error: Module not found: ./rejection-order_setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-root_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/fulfillment-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/language/module-code/top-level-await/pending-async-dep-from-cycle_import-cycle-leaf_FIXTURE.js`: bang error: Module not found: ./pending-async-dep-from-cycle_cycle-leaf_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-e_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/rejection-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/language/module-code/top-level-await/rejection-order_a_FIXTURE.js`: bang error: Module not found: ./rejection-order_a-sentinel_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/fulfillment-order_b_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_b-sentinel_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/rejection-order_b-sentinel_FIXTURE.js`: bang error: Module not found: ./rejection-order_setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/new-await-script-code.js`: bang error: Cannot use `await` as an identifier in an async context
-- FAIL `test/language/module-code/top-level-await/module-graphs-grandparent-tla_FIXTURE.js`: bang error: Module not found: ./module-graphs-parent-tla_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-b_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/fulfillment-order_b-sentinel_FIXTURE.js`: bang error: Module not found: ./fulfillment-order_setup_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/dfs-invariant-indirect_FIXTURE.js`: bang error: Module not found: ./dfs-invariant-direct-1_FIXTURE.js
-- FAIL `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-d_FIXTURE.js`: bang error: Module not found: ./unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js
-- FAIL `test/language/module-code/instn-iee-bndng-gen_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-gen.js
-- FAIL `test/language/module-code/eval-rqstd-order-9_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-dflt-skip-named_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-dflt-skip-named-end_FIXTURE.js
-- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-props-nrml-2_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-props-nrml-3_FIXTURE.js
-- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-props-nrml-1_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-props-nrml-2_FIXTURE.js
-- FAIL `test/language/module-code/namespace/internals/get-nested-namespace-dflt-skip-prod_FIXTURE.js`: bang error: Module not found: ./get-nested-namespace-dflt-skip-prod-end_FIXTURE.js
-- FAIL `test/language/module-code/namespace/internals/own-property-keys-binding-types_FIXTURE.js`: bang error: Module not found: ./own-property-keys-binding-types.js
-- FAIL `test/language/module-code/eval-rqstd-abrupt-err-type_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError
-- FAIL `test/language/module-code/instn-iee-err-circular_FIXTURE.js`: bang error: Module not found: ./instn-iee-err-circular.js
-- FAIL `test/language/module-code/instn-star-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-cycle.js
-- FAIL `test/language/module-code/eval-rqstd-order-1_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-star-iee-single-cycle-same-name-b_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-single-cycle-same-name-a_FIXTURE.js
-- FAIL `test/language/module-code/instn-resolve-order-src-reference_FIXTURE.js`: bang error: Cannot assign to this expression
-- FAIL `test/language/module-code/instn-iee-bndng-cls_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-cls.js
-- FAIL `test/language/module-code/instn-named-err-dflt-thru-star-int_FIXTURE.js`: bang error: Module not found: ./instn-named-err-dflt-thru-star-dflt_FIXTURE.js
-- FAIL `test/language/module-code/instn-named-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-named-star-cycle-indirect-x_FIXTURE.js
-- FAIL `test/language/module-code/eval-rqstd-order-4_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-a_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-b_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-star-cycle-indirect-x_FIXTURE.js`: bang error: Module not found: ./instn-star-star-cycle-2_FIXTURE.js
-- FAIL `test/language/module-code/instn-iee-bndng-var_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-var.js
-- FAIL `test/language/module-code/instn-star-props-circular-a_FIXTURE.js`: bang error: Module not found: ./instn-star-props-circular-b_FIXTURE.js
-- FAIL `test/language/module-code/instn-iee-bndng-const_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-const.js
-- FAIL `test/language/module-code/eval-rqstd-order-7_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/eval-rqstd-order-8_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-iee-bndng-let_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-let.js
-- FAIL `test/language/module-code/instn-star-props-nrml-star_FIXTURE.js`: bang error: Module not found: ./instn-star-props-nrml-indirect_FIXTURE.js
-- FAIL `test/language/module-code/verify-dfs-a_FIXTURE.js`: bang error: Module not found: ./verify-dfs.js
-- FAIL `test/language/module-code/instn-iee-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-iee-star-cycle-indirect-x_FIXTURE.js
-- FAIL `test/language/module-code/instn-resolve-order-depth-reference_FIXTURE.js`: bang error: Cannot assign to this expression
-- FAIL `test/language/module-code/eval-rqstd-order-3_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/verify-dfs-b_FIXTURE.js`: bang error: Module not found: ./verify-dfs.js
-- FAIL `test/language/module-code/instn-resolve-order-src-syntax_FIXTURE.js`: 
-- FAIL `test/language/module-code/instn-same-global-set_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-resolve-order-depth-syntax_FIXTURE.js`: 
-- FAIL `test/language/module-code/instn-iee-err-dflt-thru-star-int_FIXTURE.js`: bang error: Module not found: ./instn-iee-err-dflt-thru-star-dflt_FIXTURE.js
-- FAIL `test/language/module-code/eval-rqstd-abrupt-err-uri_FIXTURE.js`: bang error: 捕捉されなかった例外: Error
-- FAIL `test/language/module-code/instn-iee-bndng-fun_FIXTURE.js`: bang error: Module not found: ./instn-iee-bndng-fun.js
-- FAIL `test/language/module-code/instn-star-iee-single-cycle-same-name-a_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-single-cycle-same-name-b_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-star-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-star-star-cycle-indirect-x_FIXTURE.js
-- FAIL `test/language/module-code/instn-resolve-order-depth-child_FIXTURE.js`: bang error: Module not found: ./instn-resolve-order-depth-reference_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-as-prod_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-star-as-prod-end_FIXTURE.js
-- FAIL `test/language/module-code/instn-named-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-named-iee-cycle.js
-- FAIL `test/language/module-code/instn-resolve-err-syntax-2_FIXTURE.js`: bang error: Cannot assign to this expression
-- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-prod_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-prod_FIXTURE.js
-- FAIL `test/language/module-code/instn-iee-iee-cycle-2_FIXTURE.js`: bang error: Module not found: ./instn-iee-iee-cycle.js
-- FAIL `test/language/module-code/eval-rqstd-order-5_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/eval-rqstd-order-2_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-b_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-a_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-props-nrml-1_FIXTURE.js`: bang error: Module not found: ./instn-star-props-nrml-indirect_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-iee-multi-cycle-same-name-d_FIXTURE.js`: bang error: Module not found: ./instn-star-iee-multi-cycle-same-name-a_FIXTURE.js
-- FAIL `test/language/module-code/instn-star-equality-other_FIXTURE.js`: bang error: Module not found: ./instn-star-equality.js
-- FAIL `test/language/module-code/instn-resolve-empty-export_FIXTURE.js`: bang error: Cannot assign to this expression
-- FAIL `test/language/module-code/instn-star-props-dflt-skip-star-named_FIXTURE.js`: bang error: Module not found: ./instn-star-props-dflt-skip-named_FIXTURE.js
-- FAIL `test/language/module-code/eval-rqstd-once_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/language/module-code/instn-resolve-empty-import_FIXTURE.js`: bang error: Cannot assign to this expression
+## engine failures
+
+- FAIL [engine:tdz] `test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'foo' before initialization
+- FAIL [engine:tdz] `test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'foo' before initialization
+- FAIL [engine:tdz] `test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'foo' before initialization
+- FAIL [engine:tdz] `test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'foo' before initialization
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-cls-anon.js`: bang error: assert.sameValue failed:  !== default (correct name is assigned)
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-cls-name-meth.js`: bang error: 捕捉されなかった例外: TypeError:  is not a function
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-expr-cls-anon.js`: bang error: assert.sameValue failed:  !== default (correct name is assigned)
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-expr-cls-name-meth.js`: bang error: 捕捉されなかった例外: TypeError:  is not a function
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-expr-fn-anon.js`: bang error: assert.sameValue failed:  !== default (correct name is assigned)
+- FAIL [engine:other] `test/language/module-code/eval-export-dflt-expr-gen-anon.js`: bang error: assert.sameValue failed:  !== default (correct name is assigned)
+- FAIL [engine:other] `test/language/module-code/eval-gtbndng-local-bndng-cls.js`: bang error: 捕捉されなかった例外: TypeError: Assignment to constant variable 'classBinding'
+- FAIL [engine:other] `test/language/module-code/eval-rqstd-abrupt-err-type_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError
+- FAIL [engine:other] `test/language/module-code/eval-rqstd-abrupt-err-uri_FIXTURE.js`: bang error: 捕捉されなかった例外: Error
+- FAIL [engine:other] `test/language/module-code/eval-this.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL [engine:other] `test/language/module-code/export-expname-binding-index.js`: bang error: 捕捉されなかった例外: TypeError: Cannot set property '1' which has only a getter
+- FAIL [engine:other] `test/language/module-code/export-expname-from-binding-string.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL [engine:other] `test/language/module-code/export-expname-from-star-string.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading '☿')
+- FAIL [engine:other] `test/language/module-code/export-expname-from-star.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL [engine:other] `test/language/module-code/export-expname-from-string-binding.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL [engine:other] `test/language/module-code/export-expname-from-string-string.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL [engine:other] `test/language/module-code/export-expname-from-string.js`: bang error: assert.sameValue failed: undefined !== function ()
+- FAIL [engine:export-resolution] `test/language/module-code/import-attributes/ensure-linking-error_FIXTURE.js`: bang error: Module './ensure-linking-error_FIXTURE.js' does not provide an export named 'nonExistent'
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-cls.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'results' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-iee-bndng-cls_FIXTURE.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-const.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'results' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-iee-bndng-const_FIXTURE.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-fun.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'B' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-fun_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'A' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-gen.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'B' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-gen_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'A' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-let.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'results' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-iee-bndng-let_FIXTURE.js`: bang error: assert.sameValue failed: 0 !== 4 ()
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-var.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'B' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-iee-bndng-var_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'A' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-iee-err-circular_FIXTURE.js`: bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+- FAIL [engine:export-resolution] `test/language/module-code/instn-iee-star-cycle-2_FIXTURE.js`: bang error: Module './instn-iee-star-cycle-2_FIXTURE.js' does not provide an export named 'y'
+- FAIL [engine:other] `test/language/module-code/instn-local-bndng-for-dup.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-cls.js`: bang error: 捕捉されなかった例外: Test262Error: binding is created but not initialized Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-const.js`: bang error: 捕捉されなかった例外: Test262Error: binding is created but not initialized Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-dflt-cls.js`: bang error: 捕捉されなかった例外: Test262Error: Binding is created but not initialized. Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-dflt-expr.js`: bang error: 捕捉されなかった例外: Test262Error: binding is created but not initialized Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-dflt-fun-anon.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'default' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-dflt-fun-named.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'default' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-dflt-gen-anon.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'default' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-dflt-gen-named.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'default' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-dflt-named.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'attr' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-dflt-star.js`: bang error: assert failed: 
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-fun.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'f' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-gen.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'g' before initialization
+- FAIL [engine:other] `test/language/module-code/instn-named-bndng-let.js`: bang error: 捕捉されなかった例外: Test262Error: binding is created but not initialized Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-trlng-comma.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'x' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-bndng-var.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'x' before initialization
+- FAIL [engine:tdz] `test/language/module-code/instn-named-iee-cycle.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'a' before initialization
+- FAIL [engine:export-resolution] `test/language/module-code/instn-named-star-cycle-2_FIXTURE.js`: bang error: Module './instn-named-star-cycle-2_FIXTURE.js' does not provide an export named 'y'
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-empty-export_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-empty-import_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:other] `test/language/module-code/instn-resolve-err-syntax-1_FIXTURE.js`: 
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-err-syntax-2_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-order-depth-child_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-order-depth-reference_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:other] `test/language/module-code/instn-resolve-order-depth-syntax_FIXTURE.js`: 
+- FAIL [engine:parse] `test/language/module-code/instn-resolve-order-src-reference_FIXTURE.js`: bang error: Cannot assign to this expression
+- FAIL [engine:other] `test/language/module-code/instn-resolve-order-src-syntax_FIXTURE.js`: 
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-err-not-found-faulty_FIXTURE.js`: bang error: Module './instn-star-err-not-found-empty_FIXTURE.js' does not provide an export named 'x'
+- FAIL [engine:other] `test/language/module-code/instn-star-id-name.js`: bang error: assert failed: property name: if
+- FAIL [engine:other] `test/language/module-code/instn-star-iee-cycle.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-multi-cycle-same-name-a_FIXTURE.js`: bang error: Module './instn-star-iee-multi-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-multi-cycle-same-name-b_FIXTURE.js`: bang error: Module './instn-star-iee-multi-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-multi-cycle-same-name-d_FIXTURE.js`: bang error: Module './instn-star-iee-multi-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-multi-cycle-same-name.js`: bang error: Module './instn-star-iee-multi-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-single-cycle-same-name-b_FIXTURE.js`: bang error: Module './instn-star-iee-single-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-iee-single-cycle-same-name.js`: bang error: Module './instn-star-iee-single-cycle-same-name-a_FIXTURE.js' does not provide an export named 'foo'
+- FAIL [engine:other] `test/language/module-code/instn-star-props-circular.js`: bang error: assert failed: entry for binding from "a" in namespace of module B
+- FAIL [engine:export-resolution] `test/language/module-code/instn-star-star-cycle-2_FIXTURE.js`: bang error: Module './instn-star-star-cycle-2_FIXTURE.js' does not provide an export named 'y'
+- FAIL [engine:other] `test/language/module-code/namespace/internals/define-own-property.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/namespace/internals/delete-exported-init.js`: bang error: 捕捉されなかった例外: Test262Error: delete: local1 Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/delete-exported-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: delete: local1 Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/enumerate-binding-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-own-property-str-found-init.js`: bang error: assert.sameValue failed: false !== true ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-own-property-str-found-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: hasOwnProperty: local1 Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-prototype-of.js`: bang error: assert.sameValue failed: true !== false ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-str-found-init.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-str-found-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-str-initialize.js`: bang error: assert.sameValue failed: undefined !== 111 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/get-str-update.js`: bang error: assert.sameValue failed: undefined !== 333 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/has-property-str-found-init.js`: bang error: assert failed: in: local1
+- FAIL [engine:other] `test/language/module-code/namespace/internals/has-property-str-found-uninit.js`: bang error: assert failed: in: local1
+- FAIL [engine:other] `test/language/module-code/namespace/internals/object-hasOwnProperty-binding-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/object-keys-binding-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/object-propertyIsEnumerable-binding-uninit.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/namespace/internals/own-property-keys-binding-types.js`: bang error: assert.sameValue failed: 0 !== 10 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/own-property-keys-binding-types_FIXTURE.js`: bang error: assert.sameValue failed: 0 !== 10 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/own-property-keys-sort.js`: bang error: assert.sameValue failed: 0 !== 16 ()
+- FAIL [engine:other] `test/language/module-code/namespace/internals/prevent-extensions.js`: bang error: 捕捉されなかった例外: TypeError: Object.preventExtensions failed
+- FAIL [engine:other] `test/language/module-code/namespace/internals/set-prototype-of-null.js`: bang error: 捕捉されなかった例外: TypeError: Object.setPrototypeOf failed
+- FAIL [engine:other] `test/language/module-code/namespace/internals/set.js`: bang error: assert.sameValue failed: true !== false (Reflect.set: local1)
+- FAIL [engine:other] `test/language/module-code/namespace/internals/super-access-to-tdz-binding.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL [engine:other] `test/language/module-code/privatename-valid-no-earlyerr.js`: bang error: 捕捉されなかった例外: ReferenceError: '%pn0$#x' is not defined
+- FAIL [engine:export-resolution] `test/language/module-code/source-phase-import/ensure-linking-error_FIXTURE.js`: bang error: Module './ensure-linking-error_FIXTURE.js' does not provide an export named 'nonExistent'
+- FAIL [engine:export-resolution] `test/language/module-code/top-level-await/fulfillment-order_b_FIXTURE.js`: bang error: Module './fulfillment-order_setup_FIXTURE.js' does not provide an export named 'pB_start'
+- FAIL [engine:parse-await] `test/language/module-code/top-level-await/new-await-script-code.js`: bang error: Cannot use `await` as an identifier in an async context
+- FAIL [engine:other] `test/language/module-code/top-level-await/pending-async-dep-from-cycle_import-cycle-leaf_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'push')
+- FAIL [engine:export-resolution] `test/language/module-code/top-level-await/rejection-order_b_FIXTURE.js`: bang error: Module './rejection-order_setup_FIXTURE.js' does not provide an export named 'pB_start'
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-array-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-func-expression.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-identifier.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-literal-number.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-literal-string.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-nested.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-new-expr.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-null.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-obj-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-regexp.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-template-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-await-await-expr-this.js`: 
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-array-literal.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-func-expression.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-identifier.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-literal-number.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-literal-string.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-nested.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-new-expr.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-null.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-obj-literal.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-regexp.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-template-literal.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:parse] `test/language/module-code/top-level-await/syntax/for-await-expr-this.js`: bang error: SyntaxError: Identifier 'binding' has already been declared
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-array-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-func-expression.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-identifier.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-literal-number.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-literal-string.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-nested.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-new-expr.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-null.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-obj-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-regexp.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-template-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-in-await-expr-this.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-array-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-func-expression.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-identifier.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-literal-number.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-literal-string.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-nested.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-new-expr.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-null.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-obj-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-regexp.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-template-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/for-of-await-expr-this.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/if-expr-await-expr-literal-string.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/if-expr-await-expr-null.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/if-expr-await-expr-template-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/if-expr-await-expr-this.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-array-literal.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-func-expression.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-identifier.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-literal-number.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-literal-string.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-nested.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-new-expr.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-null.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-obj-literal.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-regexp.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-template-literal.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/try-await-expr-this.js`: bang error: スタック不足
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-array-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-func-expression.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-identifier.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-literal-number.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-literal-string.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-nested.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-new-expr.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-null.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-obj-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-regexp.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-template-literal.js`: 
+- FAIL [engine:other] `test/language/module-code/top-level-await/syntax/while-await-expr-this.js`: 
+- FAIL [engine:export-resolution] `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-b_FIXTURE.js`: bang error: Module './unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js' does not provide an export named 'pB'
+- FAIL [engine:tdz] `test/language/module-code/verify-dfs-a_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'check' before initialization
+- FAIL [engine:tdz] `test/language/module-code/verify-dfs-b_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'check' before initialization
+
+## runner artifacts
+
+- FAIL [artifact:virtual-specifier] `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-1_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-2_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/ambiguous-export-bindings/namespace-import-source-and-export-reexport_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-source-and-export.js`: bang error: Module not found: <module source>
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-gtbndng-indirect-update-as_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-gtbndng-indirect-update_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-once_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-1_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-2_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-3_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-4_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-5_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-6_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-7_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-8_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/eval-rqstd-order-9_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:host-builtin] `test/language/module-code/instn-same-global-set_FIXTURE.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/import-source-binding-name-2_FIXTURE.js`: bang error: Module not found: <do not resolve>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/import-source-binding-name_FIXTURE.js`: bang error: Module not found: <do not resolve>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/import-source-newlines_FIXTURE.js`: bang error: Module not found: <do not resolve>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/reexport-source-binding-named-import.js`: bang error: Module not found: <module source>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/reexport-source-binding-namespace-get.js`: bang error: Module not found: <module source>
+- FAIL [artifact:virtual-specifier] `test/language/module-code/source-phase-import/reexport-source-binding_FIXTURE.js`: bang error: Module not found: <module source>
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/fulfillment-order_a-sentinel_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/fulfillment-order_a_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/fulfillment-order_b-sentinel_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/fulfillment-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/rejection-order_a-sentinel_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/rejection-order_a_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/rejection-order_b-sentinel_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/rejection-order_setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-a_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-d_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-e_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL [artifact:host-builtin] `test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset-setup_FIXTURE.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+
+## negative failures
+
+- FAIL(negative expected) `test/language/module-code/top-level-await/await-dynamic-import-rejection.js`

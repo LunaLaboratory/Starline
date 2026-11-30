@@ -18,7 +18,7 @@ t262_classify_failure() {
       echo "artifact:virtual-specifier" ;;
     *"Module not found:"*)
       echo "artifact:fixture-resolution" ;;
-    *"Function is not defined"*|*"is not defined"*|*"undefined is not a function"*)
+    *"Function is not defined"*|*"assert is not defined"*|*"Test262Error is not defined"*|*"\$262 is not defined"*|*"undefined is not a function"*)
       echo "artifact:host-builtin" ;;
     *"does not provide an export named"*|*"does not provide a default export"*)
       echo "engine:export-resolution" ;;
@@ -138,9 +138,7 @@ t262_run_modules_category() {
     echo "| fail / negative-expected-but-passed | $fail_negative |"
     echo "| skip | $skip (harness=$skip_harness async-flag=$skip_flag) |"
     echo
-    echo "Runner artifacts are harness/fixture limitations of this runner, not ES
-    module engine regressions.  Engine failures are grouped below so the
-    namespace / live-binding / early-error delta is visible."
+    echo "Runner artifacts are harness/fixture limitations of this runner, not ES module engine regressions. Engine failures are grouped below so the namespace / live-binding / early-error delta is visible."
     echo
     echo "## engine failures"
     echo
