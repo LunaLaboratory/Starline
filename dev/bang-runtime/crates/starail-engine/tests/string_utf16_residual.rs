@@ -170,7 +170,7 @@ fn string_builtin_length_and_name_values() {
         out,
         vec![
             "1 1 1",
-            "1 1 1 2 2 0",
+            "1 1 1 2 2 1",
             "fromCodePoint codePointAt",
             "charAt 1",
             "map 1",

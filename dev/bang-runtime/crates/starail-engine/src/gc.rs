@@ -1407,6 +1407,8 @@ impl Builtin {
                 | Builtin::StrNormalize
                 | Builtin::StrLocaleCompare
                 | Builtin::StrAt
+                | Builtin::StrPadStart
+                | Builtin::StrPadEnd
                 | Builtin::ArrayPush
                 | Builtin::ArrayJoin
                 | Builtin::ArrayIndexOf

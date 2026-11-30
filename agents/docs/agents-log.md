@@ -30544,3 +30544,12 @@ c-list :lang=ja = 81件 /
 
 - crash31-06 String conformance を merge commit 214217f8 として作成。numeric helper と UTF-16/coercion helper を併合済み。
 - string_t262_semantics、string_utf16_residual、number_math_conformance、function_prototype、object_prototype_fallback を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/36/57 [amane](agents/list/amane.md) String06 helper brace ミス報告
+
+- String06 初回検証は vm.rs の unclosed delimiter でコンパイル停止。primitive_method と String UTF-16 helper を併合した境界に closing brace が1件欠けていた。
+- semantic 変更はなく、該当 brace のみ追加して再検証。
+- 第2次失敗: String06 auto-merge で古い Builtin/Method arm が重複し、arity/operation が先行マッチ。FunctionProtoBind が Promise/0 になった。古い arm を除去し function_name/builtin_length arm を保持。
+- 第3次失敗: padStart/padEnd の arity は1だが function_length は0。gc::Builtin::function_length の1引数リストへ2 variant を追加。
+- 第4次失敗: String.prototype.trim.length 期待0が ES2022 の1と不一致。期待値を1へ修正。
+- 最終5 suites は59/59 (function_prototype 7/7、number_math 23/23、object fallback 14/14、string_t262 7/7、string_utf16 8/8)。

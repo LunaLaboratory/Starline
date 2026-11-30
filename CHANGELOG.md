@@ -1055,3 +1055,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - Full Rust suite: only the 13 pre-existing baseline failures remain (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1).
 - 2026/11/30/(utc+9)/12/27/14: [amane](agents/list/amane.md)(v1) crash31-06 String conformance を serial merge。numeric helper と UTF-16/coercion helper を併合し、Builtin/Method surface を保持。統合 String suites は後続。
 - 2026/11/30/(utc+9)/12/27/53: [amane](agents/list/amane.md)(v1) crash31-06 を統合 (214217f8)。String/Number/Function/Object 5 suites を検証予定。
+- 2026/11/30/(utc+9)/12/36/57: [amane](agents/list/amane.md)(v1) String06 primitive_method brace と重複 Builtin/Method arm を修正し、padStart/padEnd を function_length の1引数リストへ追加。trim.length 期待をES2022の1へ修正し、5 suites 59/59で確認。

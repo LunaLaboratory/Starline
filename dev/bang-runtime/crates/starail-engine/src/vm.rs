@@ -7855,13 +7855,6 @@ impl<H: Host> Vm<H> {
                 }
                 _ => None,
             },
-            // 組込み関数値 (prototype から取り出したメソッド / 静的メソッド / bound method)。
-            // ES2022 の name / length は {writable: false, enumerable: false, configurable: true}。
-            Value::Builtin(b) | Value::Method(b, _) => match k.as_str() {
-                "length" => Some((Value::Number(b.arity() as f64), false, false, true)),
-                "name" => Some((Value::StrHost(b.operation().to_string()), false, false, true)),
-                _ => None,
-            },
             Value::Arr(_) => {
                 if k == "length" {
                     Some((
@@ -11357,6 +11350,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
         }
         Ok(m)
+    }
+
     /// String.prototype 系メソッドの receiver を ToString して UTF-16 コードユニット列にする。
     /// RequireObjectCoercible (null/undefined) と ToString(Symbol) は TypeError。
     /// オブジェクトは `to_primitive(..., "string")` を通すため独自 toString も尊重する。
