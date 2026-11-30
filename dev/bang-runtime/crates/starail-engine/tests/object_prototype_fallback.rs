@@ -161,7 +161,7 @@ fn bound_method_values_reach_prototypes_without_throwing() {
             "function map",
             "[object Function]",
             "false function function",
-            "2,4",
+            "6,8",
         ]
     );
 }

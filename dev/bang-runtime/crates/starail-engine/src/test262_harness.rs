@@ -116,9 +116,9 @@ function __t262_ctorName(value) {
   return '';
 }
 function __t262_errorName(thrown) {
+  if (typeof thrown === 'string' && thrown.indexOf('Test262Error:') === 0) return 'Test262Error';
   var name = __t262_ctorName(thrown);
   if (name !== '') return name;
-  if (typeof thrown === 'string' && thrown.indexOf('Test262Error:') === 0) return 'Test262Error';
   return '';
 }
 function __t262_fail(message) { throw new Test262Error(message); }

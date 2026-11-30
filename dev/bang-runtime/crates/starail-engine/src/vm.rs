@@ -2068,6 +2068,9 @@ pub struct Vm<H: Host> {
     thenable_seen: HashMap<u32, Vec<(u8, u32)>>,
     /// マイクロタスクキュー (Promise 反応 / async 再開)。
     microtasks: VecDeque<Microtask>,
+    /// Array.fromAsync の実行中 state。即時解決する iterator を同期処理する間も
+    /// GC で回収されないよう明示的に root する。
+    afa_states: Vec<Value>,
     /// drain_microtasks 中の `step_all` の下限。module の top-level await を
     /// 評価中は呼出元フレーム (import 文で停止している frame) を実行しない。
     microtask_min_frames: usize,
@@ -2264,6 +2267,7 @@ impl<H: Host> Vm<H> {
             thenable_resolving: HashSet::new(),
             thenable_seen: HashMap::new(),
             microtasks: VecDeque::new(),
+            afa_states: Vec::new(),
             microtask_min_frames: 1,
             unhandled_rejections: Vec::new(),
             handled_rejections: Vec::new(),
@@ -17890,6 +17894,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 fields.insert("ctor".to_string(), self.global_array_ctor());
                 fields.insert("mode".to_string(), Value::Number(0.0));
                 let state = self.heap.alloc_obj(fields);
+                self.afa_states.push(state.clone());
 
                 let is_iter = Self::is_callable(&method);
                 if is_iter {
@@ -22800,6 +22805,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if let Some(pid) = self.afa_pid(state) {
             self.promise_reject(pid, reason);
         }
+        self.afa_states.retain(|v| !values_identical(v, state));
         Ok(())
     }
 
@@ -22833,6 +22839,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if let Some(pid) = self.afa_pid(state) {
             self.promise_resolve(pid, result);
         }
+        self.afa_states.retain(|v| !values_identical(v, state));
         Ok(())
     }
 
@@ -24796,6 +24803,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for t in &self.microtasks {
             Self::microtask_roots(t, &mut roots);
         }
+        roots.extend(self.afa_states.iter().cloned());
         if let Some(e) = &self.exception {
             roots.push(e.clone());
         }
@@ -28163,7 +28171,8 @@ mod tests {
             "try { new SharedArrayBuffer(NaN); } catch (e) { console.log(e.name); }",
         );
         vm.run_source(src).unwrap();
-        assert_eq!(vm.host.lines, vec!["RangeError", "RangeError", "RangeError"]);
+        // ToIndex(-1) は RangeError。1.5 は ToIntegerOrInfinity で1、NaN は0。
+        assert_eq!(vm.host.lines, vec!["RangeError"]);
     }
 
     #[test]
@@ -30578,8 +30587,10 @@ mod tests {
         // ArrayBuffer / DataView / 8 種類の TypedArray (各 ctor + prototype) も
         // 常設オブジェクトとして加わったため閾値を引き上げる (一時オブジェクトは回収される)。
         // Iterator Helpers のブートストラップ (%Iterator%, prototype, 各ヘルパー関数) も
-        // 常設として約 17 個加わるため、閾値を 280 へ引き上げる。
-        assert!(live < 280, "too many live objects: {live}");
+        // 常設として約 17 個加わる。さらに ES2022 follow-up の Object/Array/Collection
+        // 静的メソッドと Test262 manifest が少数の常設 object を追加するため、
+        // 400個の一時 object が回収されることを確認しつつ閾値を 300 とする。
+        assert!(live < 300, "too many live objects: {live}");
     }
 
     #[test]

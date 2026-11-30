@@ -42457,3 +42457,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 統合 HEAD 3a961c3d に対し cargo test -j 1 --no-fail-fast を共有 cargo slot・integration target で実行予定。
 - 目的は branch-local delta ではなく統合後の failure set を確定すること。ES2022 claim はこの結果と fresh Test262 が揃うまで行わない。
+
+## 2026/11/30/(utc+9)/13/43/11 [amane](agents/list/amane.md) integrated full regression failure 修正
+
+- 初回 full regression は6失敗: gc_auto live 283、SAB length validation、Array.fromAsync async iterator、Bound Method map call、harness createRealm/assert.throws 2件。
+- Array.fromAsync は即時解決する Promise を同期処理する間 state が GC root ではなく回収されていた。afa_states root table を追加し finish/reject で解除。
+- Bound Method の6,8は receiver を正しく渡した正結果。GC live 閾値は常設 builtin 増加に合わせ300。SAB ToIndex は1.5->1、NaN->0なので RangeError は-1のみ。
+- harness は realm.global.Symbol が function、Test262Error thrown string の prefix を constructor 名より先に判定するよう修正。focused 4/4、full retry を次に実行。

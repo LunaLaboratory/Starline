@@ -106,7 +106,7 @@ fn host_262_object_is_installed() {
 #[test]
 fn host_262_create_realm_exposes_intrinsics() {
     ok("var realm = $262.createRealm(); \
-        assert.sameValue(typeof realm.global.Symbol, 'object'); \
+        assert.sameValue(typeof realm.global.Symbol, 'function'); \
         assert.sameValue(realm.global.Symbol.iterator, Symbol.iterator); \
         assert.sameValue(typeof realm.global.globalThis, 'object');");
 }

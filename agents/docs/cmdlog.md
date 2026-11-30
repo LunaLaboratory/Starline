@@ -3396,3 +3396,8 @@
 - [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/full_regression_wrapper.sh -> QUEUED (cargo test --no-fail-fast)
 - [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) git commit -m "amane: record integrated full regression queue" -> START
+- [2026/11/30/(utc+9)/13/43/11] [amane](agents/list/amane.md) full_regression_wrapper.sh first run -> exit=1 (lib 2, array_from_async 1, bound-method 1, harness 2)
+- [2026/11/30/(utc+9)/13/43/11] [amane](agents/list/amane.md) Array.fromAsync state GC root 化、Bound Method 期待6,8、GC live 閾値300、SAB ToIndex 期待1件、harness Symbol function/Test262Error prefix 修正 -> FIXED
+- [2026/11/30/(utc+9)/13/43/11] [amane](agents/list/amane.md) verify_full_regression_fixes_wrapper.sh -> exit=0 (focused 4/4)
+- [2026/11/30/(utc+9)/13/43/11] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/src/test262_harness.rs dev/bang-runtime/crates/starail-engine/tests/object_prototype_fallback.rs dev/bang-runtime/crates/starail-engine/tests/test262_harness.rs -> START
+- [2026/11/30/(utc+9)/13/43/11] [amane](agents/list/amane.md) git commit -m "amane: fix integrated full regression failures" -> START
