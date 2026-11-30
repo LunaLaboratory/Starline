@@ -3410,3 +3410,11 @@
 - [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/run_fresh_t262.sh -> QUEUED (core11 + Array/Function/Collection/Number-Math/Language/Date/Atomics)
 - [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) git commit -m "amane: record full green regression and fresh Test262 queue" -> START
+- [2026/11/30/(utc+9)/14/25/07] [amane](agents/list/amane.md) git status --short --branch -> tracked changes none; untracked agents/temp and fresh reports only
+- [2026/11/30/(utc+9)/14/25/07] [amane](agents/list/amane.md) git log -8 --oneline -> HEAD=7f0066a7; full regression fixes=d8852899
+- [2026/11/30/(utc+9)/14/25/07] [amane](agents/list/amane.md) fresh Test262 report inspection -> core11 reports through TypedArray present; Object/extras pending; no ES2022 claim
+- [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) subagent x2 (frozen Test262 policy / ES2022 evidence checklist) -> STARTED read-only; no cargo or Test262
+- [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) UTF-8 validation agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/14/26/38] [amane](agents/list/amane.md) git commit -m "amane: record resumed Test262 audits" -> START
