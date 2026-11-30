@@ -3473,3 +3473,14 @@
 | 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | perf_bench --samples 9 --warmup 2 | baseline JSONL captured; medians 0.738/1777.398/1835.292/2632.712/144.086/161.119/407.135 ms |
 | 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | perf_test262_startup.py via es2022_verify_slot | baseline binary 100.877 ms; runner 659.725 ms |
 | 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | command -v perf/valgrind/hyperfine | none installed; timing and code-path evidence will be used |
+| 2026/12/01/(utc+9)/00/21/02 | [amane-perf](agents/list/amane-perf.md) | session resume: read AGENTS.md, agentslist, cmdlog/CHANGELOG tail, baseline JSONL, perf harnesses, and uncommitted gc.rs/vm.rs/performance_regressions.rs diff | ok |
+| 2026/12/01/(utc+9)/00/21/42 | [amane-perf](agents/list/amane-perf.md) | verify script first attempt cargo -j 1 failed (invalid CLI order); corrected to cargo build/test -j 1 with CARGO_BUILD_JOBS=1 | ok |
+| 2026/12/01/(utc+9)/00/23/19 | [amane-perf](agents/list/amane-perf.md) | focused test compile error E0597 in new performance_regressions.rs helper; fixed by binding borrow result to local before return | ok |
+| 2026/12/01/(utc+9)/00/34/15 | [amane-perf](agents/list/amane-perf.md) | draft agents/docs/es2022-performance.md with environment, commands, baseline table; prepared measure_after.sh; audited GC sweep/alloc and array hot-path call sites | ok |
+| 2026/12/01/(utc+9)/00/34/48 | [amane-perf](agents/list/amane-perf.md) | prepared full_regression.sh, compare.py and check_encoding.py; build+focused test still queued on shared cargo slot | ok |
+| 2026/12/01/(utc+9)/00/55/15 | [amane-perf](agents/list/amane-perf.md) | post-change measurements captured: arrays_strings 2632.712->1875.534 ms, gc 407.135->359.012 ms, startup 100.877->82.967 / 659.725->598.583 ms; focused tests 3/3 green | ok |
+| 2026/12/01/(utc+9)/00/55/40 | [amane-perf](agents/list/amane-perf.md) | updated es2022-performance.md with after table, change attribution and rollback; prepared control_measure.sh for same-window baseline A/B check | ok |
+| 2026/12/01/(utc+9)/01/08/53 | [amane-perf](agents/list/amane-perf.md) | verify focused-after.log + full-regression.log (grep FAILED/failures) | focused 3/3 pass; full regression 70 suites, 1275 passed, 0 failed, 0 ignored |
+| 2026/12/01/(utc+9)/01/08/53 | [amane-perf](agents/list/amane-perf.md) | wsl python3 compare.py (baseline vs after JSONL) | medians match perf doc; arrays_strings -28.76%, gc -11.82%, others within/noise as documented |
+| 2026/12/01/(utc+9)/01/08/53 | [amane-perf](agents/list/amane-perf.md) | update agents/docs/es2022-performance.md | added Verification section with exact commands and full-regression totals; no ES2022 claim |
+| 2026/12/01/(utc+9)/01/10/30 | [amane-perf](agents/list/amane-perf.md) | git add (scoped files) + git commit | staged 7 files; commit pending |

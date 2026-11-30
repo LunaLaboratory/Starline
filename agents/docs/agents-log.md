@@ -42520,3 +42520,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Targeted edits changed those bytes to CRLF only. git diff --ignore-space-at-eol shows additions only; no historical line was removed or rewritten.
 - cmdlog now passes check-encoding. CHANGELOG has zero bare LF and only the pre-existing U+0080 warning; pre-existing corruption was not touched.
 - Resuming the original performance baseline and scoped optimization task.
+
+## 2026/12/01/(utc+9)/01/08/53 [amane-perf](agents/list/amane-perf.md) performance optimization verified and documented
+
+- Resumed from existing worktree state: GC free-list + borrowed array accessors were already implemented with 3 focused regressions; after-measurement JSONL and logs existed in agents/temp/amane-perf.
+- Verified focused regressions: cargo test -j 1 --test performance_regressions via crash30_cargo_slot.sh — 3 passed, 0 failed.
+- Verified full Cargo regression: cargo test -j 1 --no-fail-fast via crash30_cargo_slot.sh — 70 suites, 1275 passed, 0 failed, 0 ignored (log: agents/temp/amane-perf/full-regression.log).
+- Verified after measurements match baseline comparison: parse_compile -14.09%, property_access -4.80%, function_calls -7.57%, arrays_strings -28.76%, regexp +1.74%, promise_microtasks -33.91%, gc -11.82%, binary startup -17.75%, runner startup -9.27%. Load-sensitive/no-code-path deltas are not claimed as optimization wins.
+- Updated agents/docs/es2022-performance.md with verification, limitations, and rollback. No ES2022 conformance claim. No push.

@@ -1167,3 +1167,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/20:45:00: [amane-perf](agents/list/amane-perf.md)(v1) committed performance-session initialization as 8518dcd. No push. Existing benchmark/profiling support was absent; controlled corpus creation started.
 
 - 2026/11/30/(utc+9)/20:50:00: [amane-perf](agents/list/amane-perf.md)(v1) added a deterministic performance corpus and JSONL harnesses for parse/compile, property access, calls, arrays/strings, RegExp, Promise/microtasks, GC, Test262 binary startup, and shell-runner startup. Controlled baseline medians: 0.738 / 1777.398 / 1835.292 / 2632.712 / 144.086 / 161.119 / 407.135 ms; Test262 startup 100.877 ms (binary) and 659.725 ms (runner).
+
+- 2026/12/01/(utc+9)/01/08/53: [amane-perf](agents/list/amane-perf.md) verified perf worktree optimization: GC free-index reuse + borrowed array length/get accessors in starail-engine; focused regressions 3/3 pass; full cargo regression 70 suites/1275 passed/0 failed; measurements and rollback documented in agents/docs/es2022-performance.md. No ES2022 claim, no push.

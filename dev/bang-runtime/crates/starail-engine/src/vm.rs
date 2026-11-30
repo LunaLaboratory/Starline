@@ -8087,7 +8087,7 @@ impl<H: Host> Vm<H> {
         }
         match v {
             Value::Arr(_) => {
-                let len = self.heap.as_array(v).map(|a| a.len()).unwrap_or(0);
+                let len = self.heap.array_len(v).unwrap_or(0);
                 let mut out = Vec::with_capacity(len);
                 for i in 0..len {
                     out.push(self.array_get_index(v, i)?);
@@ -8406,13 +8406,13 @@ impl<H: Host> Vm<H> {
             Value::Arr(_) => {
                 if k == "length" {
                     Some((
-                        Value::Number(self.heap.as_array(target).map(|a| a.len()).unwrap_or(0) as f64),
+                        Value::Number(self.heap.array_len(target).unwrap_or(0) as f64),
                         true, false, false,
                     ))
                 } else {
                     k.parse::<usize>()
                         .ok()
-                        .and_then(|idx| self.heap.as_array(target).and_then(|a| a.get(idx).cloned()))
+                        .and_then(|idx| self.heap.array_get(target, idx))
                         .map(|v| (v, true, true, true))
                 }
             }
@@ -8556,9 +8556,10 @@ impl<H: Host> Vm<H> {
                         || self.func_accessors.get(i).map(|m| m.contains_key(&k)).unwrap_or(false),
                     Value::Arr(_) => {
                         k == "length"
-                            || self.heap.as_array(target).map(|a| {
-                                k.parse::<usize>().map(|n| n < a.len()).unwrap_or(false)
-                            }).unwrap_or(false)
+                            || k.parse::<usize>()
+                                .ok()
+                                .and_then(|idx| self.heap.array_get(target, idx))
+                                .is_some()
                     }
                     _ => false,
                 }
@@ -10575,7 +10576,7 @@ let name = match key {
                 }
                 if name == "length" {
                     return Ok(Value::Number(
-                        self.heap.as_array(obj).map(|a| a.len()).unwrap_or(0) as f64,
+                        self.heap.array_len(obj).unwrap_or(0) as f64,
                     ));
                 }
                 if let Some(idx) = name.parse::<usize>().ok() {
@@ -22536,18 +22537,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     /// 配列添字の Get。内部センチネル `Hole` は決してユーザーへ見せず、
     /// プロトタイプ連鎖を辿って解決する。
     fn array_get_index(&mut self, arr: &Value, idx: usize) -> Result<Value, String> {
-        let items = self.heap.as_array(arr).unwrap_or_default();
-        match items.get(idx) {
+        match self.heap.array_get(arr, idx) {
             Some(Value::Hole) | None => self.array_proto_get_index(idx, arr),
-            Some(v) => Ok(v.clone()),
+            Some(v) => Ok(v),
         }
     }
 
     /// 配列添字の HasProperty。自分の要素が `Hole` でも
     /// プロトタイプに同名プロパティがあれば真を返す。
     fn array_has_index(&mut self, arr: &Value, idx: usize) -> Result<bool, String> {
-        let items = self.heap.as_array(arr).unwrap_or_default();
-        if let Some(v) = items.get(idx) {
+        if let Some(v) = self.heap.array_get(arr, idx) {
             if !matches!(v, Value::Hole) {
                 return Ok(true);
             }
@@ -22560,8 +22559,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     /// LengthOfArrayLike: 配列はそのまま、それ以外は `length` を ToLength する。
     /// array-conformance-remaining: 汎用レシーバ (`Function.prototype.call` 等) 対応。
     fn array_length(&mut self, v: &Value) -> Result<usize, String> {
-        if let Some(items) = self.heap.as_array(v) {
-            return Ok(items.len());
+        if let Some(len) = self.heap.array_len(v) {
+            return Ok(len);
         }
         let raw = self.get_member(v, &Value::StrHost("length".into()))?;
         if self.exception.is_some() {
