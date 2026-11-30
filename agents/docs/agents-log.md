@@ -14432,3 +14432,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 担当: Test262 	est/built-ins/BigInt 部分集合の ES2022 失敗分類と、coercion/arithmetic/comparison/asIntN/prototype/descriptor の修正・回 regression 追加。
 - 規約: 全 cargo/rustc/go は crash30_cargo_slot.sh 経由、専用 target /mnt/e/starail-target-crash31-11-bigint-t262、push なし。
 
+## 2026/11/30/(utc+9)/10:12/00 [crash31-11](agents/list/crash31-11.md) BigInt Test262 適合性 完了報告
+
+- worktree E:/starail/worktrees/crash31-11-bigint-t262 / branch crash31/11-bigint-t262 / 起点 0ed4905。
+- Test262 	est/built-ins/BigInt (77件): 起点 23 pass / 31 fail / 23 skip → 最終 46 pass / 8 fail / 23 skip (pass +23、fail -23)。
+- 修正: StringToBigInt (空=0n・非10進の符号禁止)、ToBigInt と BigInt() の分離、asIntN/asUintN の ToIndex/ToBigInt、Object(primitives) ラッパー、BigInt.prototype の unbox/descriptor、Number(bigint)、BigInt の ++/-- (NumericOne)、ToPrimitive の Object.prototype フォールバックと @@toPrimitive  validation、Function global。
+- 回帰: tests/bigint_t262.rs 12件追加、tests/bigint_conformance.rs の2件を仕様どおり訂正 + 空文字1件追加。
+- 検証: bigint 9/9・bigint_conformance 20/20・bigint_t262 12/12 green。全体回帰は起点と同じ既知5ターゲットのみ (typed_arrays は旧変換保持で解消)。
+- 残存8件: ToPrimitive の例外伝播4・prop-desc (delete 非構成) 1・BigInt() 内例外上書き2・wrapper getter 追跡1。詳細は dev/bang-runtime/docs/bigint-t262-conformance.md。
+- 全 cargo/rustc は crash30_cargo_slot.sh 経由、専用 target /mnt/e/starail-target-crash31-11-bigint-t262。push なし。
+

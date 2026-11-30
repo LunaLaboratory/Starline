@@ -423,6 +423,8 @@ fn canonical_index(s: &str) -> Option<usize> {
 #[derive(Debug, Clone)]
 pub enum Op {
     ConstNumber(f64),
+    /// `x++` / `x--` 用の 1。スタック頂の値が BigInt なら 1n、そうでなければ 1.0。
+    NumericOne,
     /// BigInt リテラル (十進文字列)。
     ConstBigInt(String),
     ConstString(JsString),
@@ -1160,10 +1162,15 @@ fn to_int32(n: f64) -> i32 {
 /// 数値リテラルと異なり数値区切り `_` は一切認められない。
 fn bigint_from_string(s: &str) -> Option<BigInt> {
     let t = s.trim();
-    let (negative, body) = match t.as_bytes().first() {
-        Some(b'-') => (true, &t[1..]),
-        Some(b'+') => (false, &t[1..]),
-        _ => (false, t),
+    // ES2022 StringToBigInt: an empty string (or one containing only
+    // whitespace) converts to 0n, not a SyntaxError.
+    if t.is_empty() {
+        return Some(BigInt::from(0u8));
+    }
+    let (sign, body) = match t.as_bytes().first() {
+        Some(b'-') => (-1i8, &t[1..]),
+        Some(b'+') => (1i8, &t[1..]),
+        _ => (0i8, t),
     };
     let (radix, digits) = if let Some(d) = body.strip_prefix("0x").or_else(|| body.strip_prefix("0X")) {
         (16, d)
@@ -1174,6 +1181,12 @@ fn bigint_from_string(s: &str) -> Option<BigInt> {
     } else {
         (10, body)
     };
+    // A leading sign is only allowed for decimal literals. Non-decimal
+    // literals (0x/0b/0o) are `NonDecimalIntegerLiteral` and carry no sign:
+    // `BigInt("-0x1")` / `BigInt("+0x10")` are SyntaxError.
+    if sign != 0 && radix != 10 {
+        return None;
+    }
     // num-bigint の parse_bytes は '_' を無視し '+'/'-' も再解釈するため、
     // StringToBigInt の文法に合致するかを明示的に検証する (区切りは禁止)。
     if digits.is_empty()
@@ -1184,7 +1197,7 @@ fn bigint_from_string(s: &str) -> Option<BigInt> {
         return None;
     }
     let n = BigInt::parse_bytes(digits.as_bytes(), radix)?;
-    Some(if negative { -n } else { n })
+    Some(if sign < 0 { -n } else { n })
 }
 
 /// 有限の整数 f64 を BigInt に変換する。
@@ -1193,6 +1206,12 @@ fn bigint_from_f64(n: f64) -> Option<BigInt> {
         return None;
     }
     BigInt::parse_bytes(format!("{:.0}", n).as_bytes(), 10)
+}
+
+/// `Number(bigint)`: BigInt を数学的な値として f64 へ丸める。
+/// 絶対値が f64 の範囲を超える場合は ±Infinity になる。
+fn bigint_to_f64(n: &BigInt) -> f64 {
+    n.to_string().parse::<f64>().unwrap_or(f64::INFINITY)
 }
 
 /// BigInt のべき乗 (指数は呼出側で非負を保証)。2 乗法で計算する。
@@ -2826,6 +2845,14 @@ impl<H: Host> Vm<H> {
             let ctor = self.heap.alloc_obj(ctor);
             self.set_prototype_descriptor(&ctor);
             self.set_non_enum(&ctor, &["name", "length"]);
+            if name == "BigInt" {
+                // Give the constructor an explicit [[Prototype]] = Object.prototype
+                // so inherited Object.prototype methods (hasOwnProperty, ...) are
+                // reachable via BigInt.method lookup.
+                if let Some(op) = self.builtin_protos.get("Object").cloned() {
+                    self.set_proto_field(&ctor, op);
+                }
+            }
             if let Value::Obj(i) = &proto {
                 if let Some(cell) = self.heap.cell_mut_obj(*i) {
                     cell.insert("constructor".to_string(), ctor.clone());
@@ -2838,6 +2865,16 @@ impl<H: Host> Vm<H> {
             );
             self.globals.borrow_mut().bindings.insert(name.to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ctor), mutable: true });
         }
+        // Minimal `Function` global. Builtin constructors use Object.prototype as
+        // their [[Prototype]], so `Function.prototype` aliases the same intrinsic;
+        // this makes `Object.getPrototypeOf(BigInt) === Function.prototype` hold.
+        let function_proto = self.builtin_protos.get("Object").cloned().unwrap_or(Value::Null);
+        let mut fn_fields = BTreeMap::new();
+        fn_fields.insert("prototype".to_string(), function_proto);
+        fn_fields.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
+        let function_ctor = self.heap.alloc_obj(fn_fields);
+        self.set_non_enum(&function_ctor, &["prototype"]);
+        self.globals.borrow_mut().bindings.insert("Function".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(function_ctor), mutable: true });
         // String.raw: タグ付きテンプレートの生文字列を連結する。
         if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("String").cloned() {
             if let Some(fields) = self.heap.cell_mut_obj(i) {
@@ -4669,6 +4706,14 @@ impl<H: Host> Vm<H> {
             self.frames[fi].ip += 1;
             match op {
                 Op::ConstNumber(n) => self.stack.push(Value::Number(n)),
+                Op::NumericOne => {
+                    let one = if matches!(self.stack.last(), Some(Value::BigInt(_))) {
+                        Value::BigInt(Rc::new(BigInt::from(1i32)))
+                    } else {
+                        Value::Number(1.0)
+                    };
+                    self.stack.push(one);
+                }
                 Op::ConstBigInt(s) => {
                     let n = BigInt::parse_bytes(s.as_bytes(), 10)
                         .ok_or_else(|| format!("不正な BigInt リテラル: {s}"))?;
@@ -10304,6 +10349,27 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    /// OrdinaryToPrimitive のメソッド検索。自前の `__proto__` が未設定の
+    /// オブジェクトリテラルでも Object.prototype の toString/valueOf を使えるようにする。
+    fn primitive_method(&mut self, v: &Value, name: &str) -> Result<Value, String> {
+        let key = Value::StrHost(name.to_string());
+        let mut m = self.get_member(v, &key)?;
+        // An own property (even `undefined`) shadows Object.prototype — only
+        // fall back when the name is genuinely absent on the receiver.
+        let shadowed = self.raw_has_own(v, &key);
+        if !shadowed
+            && !matches!(m, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _))
+        {
+            if let Some(op) = self.builtin_protos.get("Object").cloned() {
+                let fallback = self.get_member(&op, &key)?;
+                if matches!(fallback, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)) {
+                    m = fallback;
+                }
+            }
+        }
+        Ok(m)
+    }
+
     #[allow(clippy::wrong_self_convention)]
     fn to_primitive(&mut self, v: Value, hint: &str) -> Result<Value, String> {
         match v {
@@ -10333,8 +10399,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     }
                     return Ok(res);
                 }
+                // `@@toPrimitive` present but not callable is a TypeError (spec
+                // GetMethod), not something to silently skip.
+                if !matches!(to_prim, Value::Undefined | Value::Null) {
+                    self.throw_error("TypeError", "ToPrimitive: @@toPrimitive is not callable")?;
+                    return Ok(Value::Undefined);
+                }
                 if hint == "string" {
-                    let ts = self.get_member(&v, &Value::StrHost("toString".to_string()))?;
+                    let ts = self.primitive_method(&v, "toString")?;
                     if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = ts {
                         let res = self.sync_call_value(ts, v.clone(), Vec::new())?;
                         if self.exception.is_some() {
@@ -10347,7 +10419,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                             return Ok(res);
                         }
                     }
-                    let vo = self.get_member(&v, &Value::StrHost("valueOf".to_string()))?;
+                    let vo = self.primitive_method(&v, "valueOf")?;
                     if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = vo {
                         let res = self.sync_call_value(vo, v.clone(), Vec::new())?;
                         if self.exception.is_some() {
@@ -10363,7 +10435,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     self.throw_error("TypeError", "Cannot convert object to primitive value")?;
                     Ok(Value::Undefined)
                 } else {
-                    let vo = self.get_member(&v, &Value::StrHost("valueOf".to_string()))?;
+                    let vo = self.primitive_method(&v, "valueOf")?;
                     if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = vo {
                         let res = self.sync_call_value(vo, v.clone(), Vec::new())?;
                         if self.exception.is_some() {
@@ -10376,7 +10448,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                             return Ok(res);
                         }
                     }
-                    let ts = self.get_member(&v, &Value::StrHost("toString".to_string()))?;
+                    let ts = self.primitive_method(&v, "toString")?;
                     if let Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) = ts {
                         let res = self.sync_call_value(ts, v.clone(), Vec::new())?;
                         if self.exception.is_some() {
@@ -11200,7 +11272,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 return Ok(Some(Value::Symbol(id)));
             }
             Builtin::NumberCtor => {
+                // Number(bigint) は ToNumber ではなく BigInt → Number の丸め。
+                // (単項 +bigint は TypeError のまま。)
                 let n = match args.first() {
+                    Some(Value::BigInt(b)) => bigint_to_f64(b),
                     Some(v) => self.to_number(v)?,
                     None => 0.0,
                 };
@@ -11223,7 +11298,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Builtin::BigIntCtor => {
                 let v = match args.first() {
                     None => Rc::new(BigInt::from(0i32)),
-                    Some(arg) => match self.to_bigint(arg) {
+                    Some(arg) => match self.bigint_ctor_to_bigint(arg) {
                         Some(n) => n,
                         None => return Ok(Some(Value::Undefined)),
                     },
@@ -11320,6 +11395,35 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Builtin::ObjectCtor => {
                 let v = match args.first() {
                     Some(x @ (Value::Obj(_) | Value::Arr(_) | Value::Func(_))) => x.clone(),
+                    Some(p @ (Value::BigInt(_)
+                    | Value::Number(_)
+                    | Value::Bool(_)
+                    | Value::Str(_)
+                    | Value::StrHost(_)
+                    | Value::Symbol(_))) => {
+                        // Primitive wrapper object: keep the value in a non-enumerable
+                        // internal field and link to the matching builtin prototype so
+                        // BigInt.prototype.valueOf/toString (and BigInt()) can unbox it.
+                        let mut fields = BTreeMap::new();
+                        fields.insert("__WrappedPrimitive__".to_string(), p.clone());
+                        let obj = self.heap.alloc_obj(fields);
+                        let proto_name = match p {
+                            Value::BigInt(_) => "BigInt",
+                            Value::Number(_) => "Number",
+                            Value::Bool(_) => "Boolean",
+                            Value::Symbol(_) => "Symbol",
+                            _ => "String",
+                        };
+                        if let Some(proto) = self.builtin_protos.get(proto_name).cloned() {
+                            self.set_proto_field(&obj, proto);
+                        }
+                        self.set_prop_flags(
+                            &obj,
+                            &Value::StrHost("__WrappedPrimitive__".to_string()),
+                            DataFlags { writable: false, enumerable: false, configurable: false },
+                        );
+                        obj
+                    }
                     _ => self.heap.alloc_obj(BTreeMap::new()),
                 };
                 Ok(Some(v))
@@ -15300,14 +15404,35 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     )?;
                     return Ok(Some(Value::Undefined));
                 }
-                let bits_prim = if matches!(
+                // ToIndex: unwrap primitive wrappers, then ToPrimitive(number).
+                let bits_wrapped = self.wrapped_primitive(&bits_val);
+                let bits_prim = if let Some(w) = bits_wrapped {
+                    w
+                } else if matches!(
                     bits_val,
-                    Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)
+                    Value::Obj(_)
+                        | Value::Arr(_)
+                        | Value::Func(_)
+                        | Value::Proxy(_)
+                        | Value::Builtin(_)
+                        | Value::Method(_, _)
                 ) {
-                    self.to_primitive(bits_val, "number")?
+                    let p = self.to_primitive(bits_val, "number")?;
+                    if self.exception.is_some() {
+                        return Ok(Some(Value::Undefined));
+                    }
+                    p
                 } else {
                     bits_val
                 };
+                // ToNumber on a BigInt/Symbol primitive is a TypeError, not NaN.
+                if matches!(bits_prim, Value::BigInt(_) | Value::Symbol(_)) {
+                    self.throw_error(
+                        "TypeError",
+                        &format!("{label}: bits cannot be converted to an integer index"),
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                }
                 let bits_f = self.to_number(&bits_prim)?;
                 let bits_i = if bits_f.is_nan() { 0.0 } else { bits_f.trunc() };
                 if bits_f.is_infinite()
@@ -15318,13 +15443,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     return Ok(Some(Value::Undefined));
                 }
                 let bits = bits_i as usize;
+                // Step 2: ToBigInt(value) — accepts booleans, strings and
+                // objects whose ToPrimitive yields a BigInt/string/boolean.
                 let value = args.get(1).cloned().unwrap_or(Value::Undefined);
-                let big = match value {
-                    Value::BigInt(i) => (*i).clone(),
-                    _ => {
-                        self.throw_error("TypeError", &format!("{label}: value must be a BigInt"))?;
-                        return Ok(Some(Value::Undefined));
-                    }
+                let big = match self.to_bigint(&value) {
+                    Some(n) => (*n).clone(),
+                    None => return Ok(Some(Value::Undefined)),
                 };
                 let result = if bits == 0 {
                     BigInt::from(0u8)
@@ -16788,9 +16912,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // BigInt.prototype.toString([radix]) / toLocaleString() / valueOf()。
             Builtin::BigIntToString | Builtin::BigIntToLocaleString => {
-                let big = match &recv {
-                    Value::BigInt(n) => n.as_ref().clone(),
-                    _ => {
+                let big = match self.this_bigint_value(&recv) {
+                    Some(n) => (*n).clone(),
+                    None => {
                         self.throw_error(
                             "TypeError",
                             "BigInt.prototype.toString requires a BigInt value",
@@ -16805,14 +16929,33 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     10u32
                 } else {
                     let r = args.first().unwrap();
-                    if matches!(r, Value::BigInt(_) | Value::Symbol(_)) {
+                    // ToIntegerOrInfinity starts with ToNumber, which calls
+                    // ToPrimitive(number) on objects and rejects BigInt/Symbol.
+                    let rprim = if matches!(
+                        r,
+                        Value::Obj(_)
+                            | Value::Arr(_)
+                            | Value::Proxy(_)
+                            | Value::Func(_)
+                            | Value::Builtin(_)
+                            | Value::Method(_, _)
+                    ) {
+                        let rp = self.to_primitive(r.clone(), "number")?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                        rp
+                    } else {
+                        r.clone()
+                    };
+                    if matches!(rprim, Value::BigInt(_) | Value::Symbol(_)) {
                         self.throw_error(
                             "TypeError",
                             "BigInt.prototype.toString: radix must be a number",
                         )?;
                         return Ok(Value::Undefined);
                     }
-                    let rf = self.to_number(r)?;
+                    let rf = self.to_number(&rprim)?;
                     // ToIntegerOrInfinity: NaN => 0, 小数部は切捨て。
                     let ri = if rf.is_nan() { 0.0 } else { rf.trunc() };
                     if rf.is_infinite() || ri < 2.0 || ri > 36.0 {
@@ -16832,14 +16975,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(s))
             }
             Builtin::BigIntValueOf => {
-                if !matches!(recv, Value::BigInt(_)) {
-                    self.throw_error(
-                        "TypeError",
-                        "BigInt.prototype.valueOf requires a BigInt value",
-                    )?;
-                    return Ok(Value::Undefined);
+                match self.this_bigint_value(&recv) {
+                    Some(n) => Ok(Value::BigInt(n)),
+                    None => {
+                        self.throw_error(
+                            "TypeError",
+                            "BigInt.prototype.valueOf requires a BigInt value",
+                        )?;
+                        Ok(Value::Undefined)
+                    }
                 }
-                Ok(recv)
             }
             // ここには来ないが、網羅性のため (this 付き呼出は do_call が扱う)。
             Builtin::FuncCall | Builtin::FuncApply => Ok(Value::Undefined),
@@ -19064,11 +19209,46 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         Ok(())
     }
 
+    /// `Object(primitive)` が内部スロットに保持するプリミティブ値。
+    /// BigInt/Boolean/Number/String のラッパーに設定される。
+    fn wrapped_primitive(&self, v: &Value) -> Option<Value> {
+        if let Value::Obj(_) = v {
+            return self.heap.get_obj(v)?.get("__WrappedPrimitive__").cloned();
+        }
+        None
+    }
+
+    /// `thisBigIntValue`: BigInt プリミティブまたは BigInt ラッパーから値を取り出す。
+    fn this_bigint_value(&self, v: &Value) -> Option<Rc<BigInt>> {
+        match v {
+            Value::BigInt(n) => Some(n.clone()),
+            other => match self.wrapped_primitive(other) {
+                Some(Value::BigInt(n)) => Some(n),
+                _ => None,
+            },
+        }
+    }
+
     /// `ToBigInt(x)` の本体。失敗時は JS 例外を投げて None を返す。
+    /// `allow_number` は `BigInt()` コンストラクタだけが true にする
+    /// (NumberToBigInt)。抽象操作 ToBigInt は Number を TypeError にする。
     /// オブジェクトは ToPrimitive(number) で開示し、その結果を変換する
     /// (`BigInt({valueOf(){return 5n}})` は 5n、`BigInt([1])` は 1n)。
     fn to_bigint(&mut self, v: &Value) -> Option<Rc<BigInt>> {
-        let prim = if matches!(
+        self.to_bigint_inner(v, false)
+    }
+
+    /// `BigInt(value)` コンストラクタ専用 (Number を整数なら BigInt に変換する)。
+    fn bigint_ctor_to_bigint(&mut self, v: &Value) -> Option<Rc<BigInt>> {
+        self.to_bigint_inner(v, true)
+    }
+
+    fn to_bigint_inner(&mut self, v: &Value, allow_number: bool) -> Option<Rc<BigInt>> {
+        // Wrapper objects expose their [[PrimitiveValue]]/[[BigIntData]] directly.
+        let wrapped = self.wrapped_primitive(v);
+        let prim = if let Some(w) = wrapped {
+            w
+        } else if matches!(
             v,
             Value::Obj(_)
                 | Value::Arr(_)
@@ -19088,16 +19268,22 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         match &prim {
             Value::BigInt(n) => Some(n.clone()),
             Value::Bool(b) => Some(Rc::new(BigInt::from(if *b { 1i32 } else { 0i32 }))),
-            Value::Number(n) => match bigint_from_f64(*n) {
-                Some(b) => Some(Rc::new(b)),
-                None => {
-                    let _ = self.throw_error(
-                        "RangeError",
-                        "The number cannot be converted to a BigInt because it is not an integer",
-                    );
-                    None
+            Value::Number(n) => {
+                if !allow_number {
+                    let _ = self.throw_error("TypeError", "Cannot convert Number to a BigInt");
+                    return None;
                 }
-            },
+                match bigint_from_f64(*n) {
+                    Some(b) => Some(Rc::new(b)),
+                    None => {
+                        let _ = self.throw_error(
+                            "RangeError",
+                            "The number cannot be converted to a BigInt because it is not an integer",
+                        );
+                        None
+                    }
+                }
+            }
             Value::Str(_) | Value::StrHost(_) => {
                 let s = self.to_js_string(&prim).unwrap_or_default();
                 match bigint_from_string(&s) {
@@ -21259,7 +21445,7 @@ impl<H: Host> Vm<H> {
         }
         // BigInt 型は ToNumber すると TypeError になるため専用変換を使う。
         let big = if kind.is_bigint() {
-            let Some(b) = self.to_bigint(&value) else {
+            let Some(b) = self.bigint_ctor_to_bigint(&value) else {
                 return Ok(());
             };
             Some(b)
@@ -21357,7 +21543,7 @@ impl<H: Host> Vm<H> {
         let mut bigs = Vec::with_capacity(if kind.is_bigint() { vals.len() } else { 0 });
         for v in vals {
             if kind.is_bigint() {
-                match self.to_bigint(v) {
+                match self.bigint_ctor_to_bigint(v) {
                     Some(b) => bigs.push(b),
                     None => return Ok(Some(Value::Undefined)),
                 }
@@ -21588,7 +21774,7 @@ impl<H: Host> Vm<H> {
                         for i in 0..n {
                             let v = self.get_member(&source, &Value::Number(i as f64))?;
                             if kind.is_bigint() {
-                                let Some(b) = self.to_bigint(&v) else {
+                                let Some(b) = self.bigint_ctor_to_bigint(&v) else {
                                     return Ok(Some(Value::Undefined));
                                 };
                                 big_vals.push(b);
@@ -21844,7 +22030,7 @@ impl<H: Host> Vm<H> {
                             for i in 0..count {
                                 let v = self.get_member(&first, &Value::Number(i as f64))?;
                                 let big = if kind.is_bigint() {
-                                    let Some(b) = self.to_bigint(&v) else {
+                                    let Some(b) = self.bigint_ctor_to_bigint(&v) else {
                                         return Ok(Some(Value::Undefined));
                                     };
                                     Some(b)
@@ -21873,7 +22059,7 @@ impl<H: Host> Vm<H> {
                     TA_FILL => {
                         let big = if kind.is_bigint() {
                             match args.first() {
-                                Some(v) => match self.to_bigint(v) {
+                                Some(v) => match self.bigint_ctor_to_bigint(v) {
                                     Some(b) => Some(b),
                                     None => return Ok(Some(Value::Undefined)),
                                 },
@@ -22315,7 +22501,7 @@ impl<H: Host> Vm<H> {
                 } else {
                     let val = args.get(1).cloned().unwrap_or(Value::Undefined);
                     let big = if kind.is_bigint() {
-                        match self.to_bigint(&val) {
+                        match self.bigint_ctor_to_bigint(&val) {
                             Some(b) => Some(b),
                             None => return Ok(Some(Value::Undefined)),
                         }

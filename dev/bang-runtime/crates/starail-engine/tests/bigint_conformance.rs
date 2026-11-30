@@ -41,20 +41,31 @@ fn literal_separators_and_radix_prefixes() {
 
 #[test]
 fn string_to_bigint_grammar() {
+    // A leading sign is only valid for decimal literals; non-decimal literals
+    // (0x/0b/0o) cannot carry one (ES2022 StringToBigInt).
     let out = run(
-        "console.log(BigInt('  -42  '), BigInt('+0x10'), BigInt('0b11'), BigInt('0o7'), BigInt('01'));",
+        "console.log(BigInt('  -42  '), BigInt('0x10'), BigInt('0b11'), BigInt('0o7'), BigInt('01')); \
+         for (const s of ['+0x10', '-0x1']) { \
+           try { BigInt(s); console.log('bad'); } catch (e) { console.log(e.name); } \
+         }",
     );
-    assert_eq!(out, vec!["-42 16 3 7 1"]);
+    assert_eq!(out, vec!["-42 16 3 7 1", "SyntaxError", "SyntaxError"]);
 }
 
 #[test]
 fn string_to_bigint_rejects_separators_and_fragments() {
     let out = run(
-        "for (const s of ['1_0', '', '  ', '1.5', '0x', '12abc', 'Infinity', 'NaN', '++1', '+']) { \
+        "for (const s of ['1_0', '1.5', '0x', '12abc', 'Infinity', 'NaN', '++1', '+', '-0XFFab', '00o']) { \
            try { BigInt(s); console.log('bad'); } catch (e) { console.log(e.name); } \
          }",
     );
     assert_eq!(out, vec!["SyntaxError"; 10]);
+}
+
+#[test]
+fn string_to_bigint_empty_and_whitespace() {
+    let out = run("console.log(BigInt(''), BigInt('   '), BigInt('\\t\\n'));");
+    assert_eq!(out, vec!["0 0 0"]);
 }
 
 #[test]
