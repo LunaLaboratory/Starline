@@ -3812,3 +3812,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は build、targeted tests、full regression を最終 verification としてキューイング済み。binary rebuild 完了後に Test262 を再実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/33/51 [amane](agents/list/amane.md) crash31-06 at/concat dispatch 修正 / re-verification 待機
+
+- crash31-06 は at/concat dispatch 修正を commit dee310ac として作成済み。再検証は共有 cargo slot で待機中。完了後に最終 report を確定予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

@@ -826,3 +826,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/09/19/29: [amane](agents/list/amane.md)(v1) crash31-14 の targeted suites green を記録。full-suite regression は slot 待ち。
 - 2026/11/30/(utc+9)/09/21/07: [amane](agents/list/amane.md)(v1) crash31-02 の Array Test262 +30 net を記録。最終 Rust confirmation は slot 待ち。
 - 2026/11/30/(utc+9)/09/25/18: [amane](agents/list/amane.md)(v1) crash31-11 の最終 verification キューを記録。rebuild 後に Test262 を再実行。
+- 2026/11/30/(utc+9)/09/33/51: [amane](agents/list/amane.md)(v1) crash31-06 の at/concat dispatch 修正を記録 (dee310ac)。再検証は slot 待ち。

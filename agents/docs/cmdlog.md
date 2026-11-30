@@ -1762,3 +1762,5 @@
 - [2026/11/30/(utc+9)/09/21/07] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/25/18] [amane](agents/list/amane.md) crash31-11 interim: build+targeted+full regression を最終 verification としてキュー、rebuild 後に Test262 再実行予定 -> OK
 - [2026/11/30/(utc+9)/09/25/18] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/33/51] [amane](agents/list/amane.md) crash31-06 interim: at/concat dispatch 修正 dee310ac をコミット済み、再検証は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/09/33/51] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
