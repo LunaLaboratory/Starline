@@ -1175,3 +1175,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/01/42/14: [amane](agents/list/amane.md)(v1) Wave 2 の amane-regex が完了。commit f611b8a7、focused RegExp tests green。Test262 未実行、ES2022 未達成。
 - 2026/12/01/(utc+9)/01/45/07: [amane](agents/list/amane.md)(v1) Wave 2 の amane-promise が完了。commit 178777d9、Promise capability/species/with-binding fixes。Test262 未実行、ES2022 未達成。
 - 2026/12/01/(utc+9)/01/51/44: [amane](agents/list/amane.md)(v1) Wave 2 の amane-obj が完了。commit 0000620d、focused 21/21、Test262 spot checks 5/5。ES2022 未達成。
+- 2026/12/01/(utc+9)/02/03/02: [amane](agents/list/amane.md)(v1) Wave 2 の amane-ta が完了。commit d08ad4d7、lib date 16/16、spot checks 12 PASS。Date setter arg coercion throw に stack underflow blocker。

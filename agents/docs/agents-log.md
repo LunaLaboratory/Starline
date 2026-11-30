@@ -42595,3 +42595,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused tests: array_t262_regressions 8/8、descriptor_flags 13/13、cargo check/build OK。Test262 spot checks 5/5 PASS。
 - 残 blocker: descriptor validation/flags 714/507、function metadata 406、species 168、iterator close 219、object prototype fallback 167、array holes 2。Test262 full category sweeps 未実施。
 - ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
+
+## 2026/11/30/(utc)/17/03/02 [amane](agents/list/amane.md) Wave 2 amane-ta 完了
+
+- es2022-typedarray-date @ d08ad4d7。Date `TimeClip` の `-0 -> +0`、Date setter semantics、missing-arg coercion、Atomics method descriptors/lengths、`isLockFree`、`@@toStringTag` configurable を修正。
+- lib date 16/16、Test262 spot checks 12 PASS。Date setter arg coercion throw で VM stack underflow が残る。DataView/TypedArray/Atomics の多くは未対応または documented deviations。
+- ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。

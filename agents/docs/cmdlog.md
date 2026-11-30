@@ -3526,3 +3526,7 @@
 - [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git commit -m "amane: record object/array common-fix completion" -> START
+- [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) background result: amane-ta completed in worktree es2022-typedarray-date; commit d08ad4d7; Date/Atomics descriptor and coercion fixes; lib date 16/16; Test262 spot checks 12 PASS; Date setter arg coercion throw causes VM stack underflow blocker
+- [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git commit -m "amane: record typedarray/date completion" -> START
