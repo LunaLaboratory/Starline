@@ -3942,3 +3942,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-13 は vm.rs の DateMethod receiver binding と Date regression 2件を追加。merge14 の gc dispatch 修正と非重複で、次に統合する。
 - crash31-15 は iterator helper 群と compiler の empty destructuring GetIterator/IteratorClose 修正。vm.rs の広範囲 iterator 変更のため、Date 次に統合し targeted suite で検証する。
 - crash31-19 は runtime behavior ではなく Atomics deviation docs と7 tests。low risk として Iterator 後に統合する。
+
+## 2026/11/30/(utc+9)/10/31/17 [amane](agents/list/amane.md) merge14 verification timeout 報告
+
+- 初回 verification wrapper は cargo slot 待機中に OpenCode shell の120秒 timeout で SIGTERM (exit 143)。テストは実行開始/結果未取得、source 変更なし。
+- 再実行は shell timeout を3600秒へ延ばし、同じ共有 slot・integration target・log path を使用する。

@@ -1914,3 +1914,5 @@
 - [2026/11/30/(utc+9)/10/29/28] [amane](agents/list/amane.md) inspect atomics19: git diff --stat fa1d97c3..crash31/19-atomics-deviation -- dev/bang-runtime -> exit=0
 - [2026/11/30/(utc+9)/10/29/28] [amane](agents/list/amane.md) inspect atomics19: git diff fa1d97c3..crash31/19-atomics-deviation -- dev/bang-runtime/crates/starail-engine/src/shared_memory.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/10/29/46] [amane](agents/list/amane.md) merge14 equivalence: git diff --name-only crash31/14-gc-date-regression..HEAD -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/31/17] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge14_wrapper.sh -> exit=143 (tool timeout 120s, SIGTERM while queued; no test result)
+- [2026/11/30/(utc+9)/10/31/17] [amane](agents/list/amane.md) merge14 verification を timeout 3600s で再キュー予定 -> QUEUED

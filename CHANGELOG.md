@@ -854,3 +854,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/27/07: [amane](agents/list/amane.md)(v1) crash31-14 の DateMethod receiver dispatch/GC Date regression を serial merge。追記ログ conflict は両側保持で解決、統合ツリー検証は後続。
 - 2026/11/30/(utc+9)/10/28/48: [amane](agents/list/amane.md)(v1) merge14 統合ツリーの GC/Date targeted verification を共有 cargo slot へキュー。2aa5f20 の検証結果は後続。
 - 2026/11/30/(utc+9)/10/30/12: [amane](agents/list/amane.md)(v1) merge14 の runtime 一致を確認。crash31-13/15/19 の diff を review し、Date receiver binding -> Iterator -> Atomics の順で統合予定。
+- 2026/11/30/(utc+9)/10/31/17: [amane](agents/list/amane.md)(v1) merge14 verification 初回ジョブが120秒 tool timeout で SIGTERM。source 変更なし、3600秒 timeout で再キュー。
