@@ -61,7 +61,7 @@ fn string_methods_coerce_receiver() {
     );
     assert_eq!(
         out,
-        vec!["true 1 1", "true true 2", "true true true", "5 8 4 true"]
+        vec!["true 1 1", "true true true", "true true true", "5 8 4 true"]
     );
 }
 

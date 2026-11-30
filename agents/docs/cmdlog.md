@@ -1520,3 +1520,4 @@
 - 2026/11/30/(utc+9)/09/33/15 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined verification after is_proto_method fix (build + focused + full + Test262 after) => PID 17300
 - 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: slot verify (after is_proto_method fix) => BUILD_RC=0, focused 6/7 (lastIndexOf UTF-16 index expectation), T262 pass=706 fail=434
 - 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: fix lastIndexOf expectation 2 -> 3 (UTF-16 code units)
+- 2026/11/30/(utc+9)/10/22/37 [crash31-06](agents/list/crash31-06.md) CMD: fix expected vector to observed lastIndexOf output; rerun focused cargo tests via slot

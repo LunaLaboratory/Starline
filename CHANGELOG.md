@@ -679,3 +679,8 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 ## 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) - String.prototype at/concat call dispatch
 
 - Added `StrAt` and `StrConcat` to `Builtin::is_proto_method()` so `String.prototype.at.call(s, i)` / `concat.call(s, ...)` route through `invoke_method` with an explicit receiver instead of falling through to `call_builtin` (which returned `undefined`).
+
+## 2026/11/30/(utc+9)/10/22/37 [crash31-06](agents/list/crash31-06.md) - final verification
+
+- Test262 String (final): 706 pass / 434 fail / 83 skip vs baseline 521 / 619 / 83 => +185 pass, -185 fail. Engine changes: receiver ToString coercion, UTF-16 code units, ToIntegerOrInfinity/ToUint32 argument coercion, ES2022 length descriptors, StrAt/StrConcat prototype-method dispatch. ES2024 isWellFormed/toWellFormed untouched.
+- Full Rust suite: only the 13 pre-existing baseline failures remain (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1).
