@@ -2636,3 +2636,15 @@
 - [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh -> QUEUED (Object/Function/builtin 6 suites)
 - [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/56/32] [amane](agents/list/amane.md) git commit -m "amane: record fallback07 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh first run -> exit=1 (function_prototype 4 pass / 3 fail)
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) builtin_own_data の早期 return を user property がある場合だけ限定し、builtin_function_member の name/length/constructor を Function 仕様へ修正 -> FIXED
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh second run -> exit=1 (object_prototype_fallback 11 pass / 3 fail)
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) Object.create.length 期待値を ES2022 の2へ修正し、Object.prototype fallback の Builtin を元の Method へ束縛 -> FIXED
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh third run -> exit=1 (object_prototype_fallback 13 pass / 1 bound-method fail)
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) 既存 Value::Method arm の未知プロパティ早期 undefined を builtin_function_member へ委譲し、重複 Method arm と一時 debug 出力を除去 -> FIXED
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_fallback07_wrapper.sh final run -> exit=0 (Object/Function/builtin 83/83)
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/build_run_file_wrapper.sh -> exit=0
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) wsl -e bash -lc run_file agents/temp/debug_bound_method.js -> exit=0 (before final binding fix: toString/hasOwnProperty undefined)
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git commit -m "amane: record fallback07 integration and verification queue" -> exit=0, commit=60038f99
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
+- [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git commit -m "amane: fix fallback07 builtin Function surface" -> START

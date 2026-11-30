@@ -7290,12 +7290,14 @@ impl<H: Host> Vm<H> {
         // ordinary data properties: writable, non-enumerable, configurable.
         // They take precedence over the synthesised Function/Object surface.
         if let Value::Builtin(b) = target {
-            return self
+            if let Some(v) = self
                 .builtin_own_props
                 .get(b)
                 .and_then(|m| m.get(&k))
                 .cloned()
-                .map(|v| (v, true, false, true));
+            {
+                return Some((v, true, false, true));
+            }
         }
         match target {
             Value::Func(i) => match k.as_str() {
@@ -9763,26 +9765,9 @@ let name = match key {
                     Ok(Value::Undefined)
                 }
             },
-            // プロトタイプから取り出した組込みメソッドにも Function.prototype 由来の
-            // call / apply / bind を提供する (`BigInt.prototype.toString.call(0n)` 等)。
-            Value::Method(b, recv) => match name.as_str() {
-                "call" => Ok(Value::Method(
-                    Builtin::FuncCall,
-                    Box::new(Value::Method(*b, recv.clone())),
-                )),
-                "apply" => Ok(Value::Method(
-                    Builtin::FuncApply,
-                    Box::new(Value::Method(*b, recv.clone())),
-                )),
-                "bind" => Ok(Value::Method(
-                    Builtin::FuncBind,
-                    Box::new(Value::Method(*b, recv.clone())),
-                )),
-                "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
-                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
-                _ => Ok(Value::Undefined),
-            },
+            // プロトタイプから取り出した組込みメソッドにも Function/Object の
+            // prototype surface を提供する (`BigInt.prototype.toString.call(0n)` 等)。
+            Value::Method(b, _) => self.builtin_function_member(b, obj, &name),
             Value::Func(_) => {
                 // 関数オブジェクトの name / length / prototype を読めるようにする。
                 match name.as_str() {
@@ -9877,7 +9862,6 @@ let name = match key {
             // Function.prototype 由来の call/apply/bind を提供し、その他の名前は
             // Object.prototype へ委譲する (継承メンバが例外や undefined で終わらない)。
             Value::Builtin(b) => self.builtin_function_member(b, obj, &name),
-            Value::Method(b, _) => self.builtin_function_member(b, obj, &name),
             other => Err(format!("プロパティアクセス不可: {other:?}")),
         }
     }
@@ -9902,14 +9886,26 @@ let name = match key {
             "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
             "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
             "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
-            "name" => Ok(Value::StrHost(b.operation().to_string())),
-            "length" => Ok(Value::Number(0.0)),
-            "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+            "name" => Ok(Value::StrHost(b.function_name().to_string())),
+            "length" => Ok(Value::Number(b.function_length())),
+            "constructor" => Ok(self
+                .globals
+                .borrow()
+                .bindings
+                .get("Function")
+                .and_then(|binding| match &binding.state {
+                    BindingState::Initialized(v) => Some(v.clone()),
+                    _ => None,
+                })
+                .unwrap_or(Value::Builtin(Builtin::ObjectCtor))),
             _ => {
                 if let Some(proto) = self.builtin_protos.get("Object").cloned() {
                     let v = self.get_member_recv(&proto, &Value::StrHost(name.to_string()), obj)?;
                     if !matches!(v, Value::Undefined) {
-                        return Ok(v);
+                        return Ok(match v {
+                            Value::Builtin(b) => Value::Method(b, Box::new(obj.clone())),
+                            other => other,
+                        });
                     }
                 }
                 Ok(Value::Undefined)

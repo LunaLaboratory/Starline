@@ -978,3 +978,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - commit a0fa2388: crash31-07 builtin function own-property fallback + Test262 Object/Function subset (自領域のみ、push なし)。
 - 2026/11/30/(utc+9)/11/55/55: [amane](agents/list/amane.md)(v1) crash31-07 builtin own-property fallback を serial merge。wrapper/builtin own side table を併存、effective_proto/builtin_function_member を統合。統合 Object/Function suites は後続。
 - 2026/11/30/(utc+9)/11/56/32: [amane](agents/list/amane.md)(v1) crash31-07 を統合 (573c2a22)。Object/Function/builtin 6 suites を検証予定。
+- 2026/11/30/(utc+9)/12/12/58: [amane](agents/list/amane.md)(v1) fallback07 の Builtin/Method Function surface を修正。user own property 限定早期 return、name/length/constructor、Object.prototype Method 束縛、既存 Method arm の fallback 委譲を復元し、Object.create.length 期待をES2022の2へ修正。6 suites 83/83で確認。

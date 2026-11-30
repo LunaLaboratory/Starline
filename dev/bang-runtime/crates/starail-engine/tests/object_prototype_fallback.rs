@@ -130,7 +130,7 @@ fn builtin_function_values_have_function_prototype_members() {
     );
     assert_eq!(
         out,
-        vec!["function function function", "create 0", "function map"]
+        vec!["function function function", "create 2", "function map"]
     );
 }
 
@@ -217,7 +217,7 @@ fn builtin_function_reserved_properties_are_read_only() {
          f.call = 1; \
          console.log(f.name, f.length, typeof f.call, typeof f.apply, typeof f.bind);",
     );
-    assert_eq!(out, vec!["create 0 function function function"]);
+    assert_eq!(out, vec!["create 2 function function function"]);
 }
 
 #[test]

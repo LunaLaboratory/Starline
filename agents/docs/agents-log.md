@@ -30397,3 +30397,12 @@ c-list :lang=ja = 81件 /
 
 - crash31-07 builtin own-property fallback を merge commit 573c2a22 として作成。wrapper_primitives/builtin_own_props/effective_proto/builtin_function_member を併合済み。
 - object_prototype_fallback、object_es2022_conformance、object_reflect_conformance、function_prototype、builtin_prototype_exposure、descriptor_validation を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/12/58 [amane](agents/list/amane.md) fallback07 Function surface 統合失敗3件
+
+- 初回 function_prototype は4 pass / 3 fail。Builtin constructor が false、name/length descriptor が undefined、Function.prototype call/apply/bind の name/length が0。
+- 原因: builtin_own_data が user own property 未設定でも None を早期 return し、synthetic Builtin/Method name/length へ到達しない。builtin_function_member も operation/0/ObjectCtor を返していた。
+- 修正1: user own property がある場合だけ早期 return。name/length は function_name/function_length、constructor は global Function。Function suites は解消。
+- 第2次失敗: fallback tests の Object.create.length 期待0が ES2022 の2と不一致、Bound Method の Object.prototype fallback が receiver 束縛されず undefined。期待値を2へ修正し、fallback の Builtin を Value::Method として元の obj へ束縛。
+- 第3次失敗: Bound Method の未知プロパティが既存の先方 Value::Method arm で早期 undefined になり、builtin_function_member へ到達しないことを debug 出力で確認。当該 arm を builtin_function_member へ委譲し、重複 arm/一時 debug を除去。
+- 最終6 suites は83/83 (object_prototype_fallback 14/14、object_es2022 13/13、object_reflect 19/19、function_prototype 7/7、builtin exposure 10/10、descriptor_validation 20/20)。
