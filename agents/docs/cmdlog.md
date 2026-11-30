@@ -3498,3 +3498,7 @@
 - [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git commit -m "amane: record performance completion" -> START
+- [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) subagent retry amane-cov with opencode-go/iceman-contributor-free -> START; Hy4 flash Free unavailable
+- [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/13/59] [amane](agents/list/amane.md) git commit -m "amane: retry coverage with fallback model" -> START
