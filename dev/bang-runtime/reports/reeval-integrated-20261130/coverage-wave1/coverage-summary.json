@@ -1,0 +1,242 @@
+{
+  "generated": "2026/12/01/(utc+9)/01/14/59",
+  "head": "e8d8f94fe118a8fb63a8e00b5a915403f5101a3e",
+  "baseline_report_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
+  "binary": "E:\\starail-target-es2022-coverage\\debug\\examples\\run_file",
+  "binary_sha256": "f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55",
+  "corpus": "D:\\test262",
+  "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
+  "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
+  "harness_policy": "starail-test262-prelude-v1",
+  "negative_policy": "approximate: any nonzero exit is a pass",
+  "timeout_seconds": 10,
+  "manifest_total": 47463,
+  "baseline_evaluated": 17577,
+  "baseline_raw_status": {
+    "pass": 9562,
+    "fail": 5682,
+    "skip": 2333
+  },
+  "baseline_coverage_percent": 37.0331,
+  "baseline_fixture_failures": 55,
+  "baseline_runner_artifacts": 22,
+  "baseline_negative_unvalidated_passes": 884,
+  "baseline_negative_failed": 5,
+  "wave_evaluated": 29886,
+  "wave_raw_status": {
+    "pass": 12697,
+    "fail": 9665,
+    "skip": 7524
+  },
+  "wave_skip_reasons": {
+    "flag:async": 4568,
+    "flag:module": 34,
+    "flag:module;async": 42,
+    "harness:unsupported-include:assertRelativeDateMs.js": 1,
+    "harness:unsupported-include:asyncHelpers.js": 96,
+    "harness:unsupported-include:byteConversionValues.js": 4,
+    "harness:unsupported-include:compareIterator.js": 3,
+    "harness:unsupported-include:dateConstants.js": 3,
+    "harness:unsupported-include:decimalToHexString.js": 82,
+    "harness:unsupported-include:deepEqual.js": 44,
+    "harness:unsupported-include:fnGlobalObject.js": 111,
+    "harness:unsupported-include:nans.js": 5,
+    "harness:unsupported-include:nativeErrors.js": 4,
+    "harness:unsupported-include:nativeFunctionMatcher.js": 3,
+    "harness:unsupported-include:promiseHelper.js": 2,
+    "harness:unsupported-include:proxyTrapsHelper.js": 2,
+    "harness:unsupported-include:sm/assertThrowsValue.js": 25,
+    "harness:unsupported-include:sm/non262-Date-shell.js": 8,
+    "harness:unsupported-include:sm/non262-JSON-shell.js": 7,
+    "harness:unsupported-include:sm/non262-Math-shell.js": 15,
+    "harness:unsupported-include:sm/non262-Reflect-shell.js": 2,
+    "harness:unsupported-include:sm/non262-Set-shell.js": 7,
+    "harness:unsupported-include:sm/non262-TypedArray-shell.js": 52,
+    "harness:unsupported-include:sm/non262-expressions-shell.js": 6,
+    "harness:unsupported-include:sm/non262-generators-shell.js": 5,
+    "harness:unsupported-include:sm/non262-strict-shell.js": 35,
+    "harness:unsupported-include:tcoHelper.js": 35,
+    "harness:unsupported-include:temporalHelpers.js": 1606,
+    "harness:unsupported-include:testIntl.js": 94,
+    "harness:unsupported-include:testTypedArray.js": 618,
+    "harness:unsupported-include:wellKnownIntrinsicObjects.js": 5
+  },
+  "wave_failure_reasons": {
+    "exit:1": 9626,
+    "exit:134": 1,
+    "negative:expected-error": 5,
+    "timeout": 33
+  },
+  "wave_negative_approximate_passes": 3357,
+  "wave_timeouts": 33,
+  "union_evaluated": 47463,
+  "union_coverage_percent": 100.0,
+  "remaining_uncovered": 0,
+  "wave_paths_sha256": "ae1c480c6f83d24e524bb841efebfaef12e09fec106c26865ee1e65e15137c2f",
+  "union_paths_sha256": "ce575555b6f64905ee1250cb3fc7a4765b1d198fb7bd7a29ae868b7ccaf51886",
+  "categories": {
+    "01-temporal": {
+      "planned": 4606,
+      "raw": 4606,
+      "pass": 0,
+      "fail": 3130,
+      "skip": 1476,
+      "skip_reasons": {
+        "harness:unsupported-include:temporalHelpers.js": 1476
+      }
+    },
+    "02-typedarray-constructors": {
+      "planned": 728,
+      "raw": 728,
+      "pass": 73,
+      "fail": 37,
+      "skip": 618,
+      "skip_reasons": {
+        "harness:unsupported-include:byteConversionValues.js": 3,
+        "harness:unsupported-include:nans.js": 3,
+        "harness:unsupported-include:testTypedArray.js": 612
+      }
+    },
+    "03-builtins-remaining": {
+      "planned": 1009,
+      "raw": 1009,
+      "pass": 421,
+      "fail": 420,
+      "skip": 168,
+      "skip_reasons": {
+        "flag:async": 60,
+        "harness:unsupported-include:asyncHelpers.js": 18,
+        "harness:unsupported-include:compareIterator.js": 3,
+        "harness:unsupported-include:decimalToHexString.js": 80,
+        "harness:unsupported-include:nans.js": 1,
+        "harness:unsupported-include:nativeErrors.js": 2,
+        "harness:unsupported-include:promiseHelper.js": 1,
+        "harness:unsupported-include:wellKnownIntrinsicObjects.js": 3
+      }
+    },
+    "04-language-expressions": {
+      "planned": 10465,
+      "raw": 10465,
+      "pass": 5736,
+      "fail": 2558,
+      "skip": 2171,
+      "skip_reasons": {
+        "flag:async": 2018,
+        "flag:module": 22,
+        "flag:module;async": 37,
+        "harness:unsupported-include:asyncHelpers.js": 55,
+        "harness:unsupported-include:fnGlobalObject.js": 22,
+        "harness:unsupported-include:tcoHelper.js": 16,
+        "harness:unsupported-include:wellKnownIntrinsicObjects.js": 1
+      }
+    },
+    "05-language-statements": {
+      "planned": 8052,
+      "raw": 8052,
+      "pass": 4054,
+      "fail": 1541,
+      "skip": 2457,
+      "skip_reasons": {
+        "flag:async": 2429,
+        "flag:module": 4,
+        "flag:module;async": 4,
+        "harness:unsupported-include:asyncHelpers.js": 2,
+        "harness:unsupported-include:tcoHelper.js": 18
+      }
+    },
+    "06-language-other": {
+      "planned": 1675,
+      "raw": 1675,
+      "pass": 1410,
+      "fail": 196,
+      "skip": 69,
+      "skip_reasons": {
+        "flag:async": 60,
+        "flag:module": 8,
+        "harness:unsupported-include:decimalToHexString.js": 1
+      }
+    },
+    "07-annexb": {
+      "planned": 1060,
+      "raw": 1060,
+      "pass": 448,
+      "fail": 522,
+      "skip": 90,
+      "skip_reasons": {
+        "flag:async": 1,
+        "harness:unsupported-include:fnGlobalObject.js": 88,
+        "harness:unsupported-include:testTypedArray.js": 1
+      }
+    },
+    "08-intl402": {
+      "planned": 932,
+      "raw": 932,
+      "pass": 96,
+      "fail": 608,
+      "skip": 228,
+      "skip_reasons": {
+        "harness:unsupported-include:dateConstants.js": 2,
+        "harness:unsupported-include:deepEqual.js": 2,
+        "harness:unsupported-include:temporalHelpers.js": 130,
+        "harness:unsupported-include:testIntl.js": 93,
+        "harness:unsupported-include:testTypedArray.js": 1
+      }
+    },
+    "09-staging": {
+      "planned": 1242,
+      "raw": 1242,
+      "pass": 430,
+      "fail": 609,
+      "skip": 203,
+      "skip_reasons": {
+        "flag:module;async": 1,
+        "harness:unsupported-include:deepEqual.js": 35,
+        "harness:unsupported-include:nativeErrors.js": 2,
+        "harness:unsupported-include:nativeFunctionMatcher.js": 2,
+        "harness:unsupported-include:sm/assertThrowsValue.js": 25,
+        "harness:unsupported-include:sm/non262-Date-shell.js": 8,
+        "harness:unsupported-include:sm/non262-JSON-shell.js": 7,
+        "harness:unsupported-include:sm/non262-Math-shell.js": 15,
+        "harness:unsupported-include:sm/non262-Reflect-shell.js": 2,
+        "harness:unsupported-include:sm/non262-Set-shell.js": 7,
+        "harness:unsupported-include:sm/non262-TypedArray-shell.js": 52,
+        "harness:unsupported-include:sm/non262-expressions-shell.js": 6,
+        "harness:unsupported-include:sm/non262-generators-shell.js": 5,
+        "harness:unsupported-include:sm/non262-strict-shell.js": 35,
+        "harness:unsupported-include:testTypedArray.js": 1
+      }
+    },
+    "10-harness": {
+      "planned": 117,
+      "raw": 117,
+      "pass": 29,
+      "fail": 44,
+      "skip": 44,
+      "skip_reasons": {
+        "harness:unsupported-include:assertRelativeDateMs.js": 1,
+        "harness:unsupported-include:asyncHelpers.js": 21,
+        "harness:unsupported-include:byteConversionValues.js": 1,
+        "harness:unsupported-include:dateConstants.js": 1,
+        "harness:unsupported-include:decimalToHexString.js": 1,
+        "harness:unsupported-include:deepEqual.js": 7,
+        "harness:unsupported-include:fnGlobalObject.js": 1,
+        "harness:unsupported-include:nans.js": 1,
+        "harness:unsupported-include:nativeFunctionMatcher.js": 1,
+        "harness:unsupported-include:promiseHelper.js": 1,
+        "harness:unsupported-include:proxyTrapsHelper.js": 2,
+        "harness:unsupported-include:tcoHelper.js": 1,
+        "harness:unsupported-include:testIntl.js": 1,
+        "harness:unsupported-include:testTypedArray.js": 3,
+        "harness:unsupported-include:wellKnownIntrinsicObjects.js": 1
+      }
+    }
+  },
+  "comparison_caveat": "Coverage union is an inventory across the published integrated baseline and this branch-local wave. It is not a merged-branch result or a same-binary pass/fail delta.",
+  "es2022_claimed": false,
+  "blockers": [
+    "Approximate negative policy: any nonzero exit passes a negative test.",
+    "Unsupported includes and module/async flags remain policy skips.",
+    "Raw failures and skips remain; evaluated coverage is not conformance.",
+    "Branch-local wave has not been merged into integration-round2."
+  ]
+}
