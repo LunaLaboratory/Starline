@@ -59,7 +59,19 @@ pub fn run_source_ts_argv_stdhost(src: &str, argv: &[String]) -> Result<(), Stri
 /// harness の assert.js / sta.js を読む代わりに、frontmatter の `includes:` に
 /// 応じた生成プリュードを前置し、Rust 組込みと合わせて同等の検査を行う。
 pub fn run_source_test262(src: &str) -> Result<(), String> {
-    let src = crate::test262_harness::preprocess(src);
+    run_source_test262_with_preprocessor(src, crate::test262_harness::preprocess)
+}
+
+/// Explicit frozen-v1 replay entry point. New runner invocations use v2.
+pub fn run_source_test262_v1(src: &str) -> Result<(), String> {
+    run_source_test262_with_preprocessor(src, crate::test262_harness::preprocess_v1)
+}
+
+fn run_source_test262_with_preprocessor(
+    src: &str,
+    preprocess: fn(&str) -> String,
+) -> Result<(), String> {
+    let src = preprocess(src);
     let ast = crate::parser::parse(&src)?;
     let ops = crate::compiler::compile(&ast)?;
     let mut vm = Vm::new(StdHost);
@@ -77,6 +89,18 @@ pub fn run_source_test262(src: &str) -> Result<(), String> {
 /// keys removes the runner artifact "Module not found: ./..._FIXTURE.js"
 /// without changing normal (non-Test262) module semantics.
 pub fn run_module_test262_file(path: &str) -> Result<(), String> {
+    run_module_test262_file_with_preprocessor(path, crate::test262_harness::preprocess)
+}
+
+/// Explicit frozen-v1 module replay entry point.
+pub fn run_module_test262_file_v1(path: &str) -> Result<(), String> {
+    run_module_test262_file_with_preprocessor(path, crate::test262_harness::preprocess_v1)
+}
+
+fn run_module_test262_file_with_preprocessor(
+    path: &str,
+    preprocess: fn(&str) -> String,
+) -> Result<(), String> {
     use std::path::Path;
 
     let path = Path::new(path);
@@ -106,14 +130,14 @@ pub fn run_module_test262_file(path: &str) -> Result<(), String> {
         let sibling = entry.file_name().to_string_lossy().into_owned();
         let source = std::fs::read_to_string(entry.path())
             .map_err(|e| format!("cannot read fixture {sibling}: {e}"))?;
-        let source = crate::test262_harness::preprocess(&source);
+        let source = preprocess(&source);
         vm.register_module(&format!("./{sibling}"), &source);
         vm.register_module(&sibling, &source);
     }
 
     let source = std::fs::read_to_string(path)
         .map_err(|e| format!("cannot read module {path:?}: {e}"))?;
-    let source = crate::test262_harness::preprocess(&source);
+    let source = preprocess(&source);
     vm.register_module(&name, &source);
     vm.eval_module(&name)
 }

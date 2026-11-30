@@ -5,6 +5,7 @@
 //! the harness preprocessing step itself.
 
 use starail_engine::capi::run_source_test262;
+use starail_engine::test262_harness::preprocess;
 
 fn ok(src: &str) {
     if let Err(e) = run_source_test262(src) {
@@ -119,8 +120,90 @@ fn host_262_eval_script_returns_completion_value() {
 #[test]
 fn strict_directive_is_preserved_by_prelude() {
     // The generated prelude must not consume the test's directive prologue.
-    // (Strict-mode assignments are still an engine-level gap, so only
-    // parsing/execution of a strict test is asserted here.)
     ok("'use strict'; assert(true); assert.sameValue(1, 1);");
     ok("\"use strict\"; assert.throws(TypeError, function () { null.x; });");
+}
+
+#[test]
+fn strict_directive_after_frontmatter_is_ahead_of_prelude() {
+    // Strict-mode assignment enforcement is an engine-level gap; the runner
+    // guarantee is that the original directive stays ahead of the prelude.
+    let src = "/*---\ndescription: strict assignment\n---*/\n'use strict';\nassert(true);";
+    let out = preprocess(src);
+    let marker = out.find("/* starail-engine test262 prelude:").expect("prelude");
+    assert!(out.find("'use strict';").unwrap() < marker);
+    assert_eq!(out.matches("use strict").count(), 1);
+    ok(src);
+}
+
+#[test]
+fn only_strict_flag_injects_directive_before_prelude() {
+    // We assert injection/placement, not strict semantics: unbound assignment
+    // in strict mode is still an engine gap (see docs/test262-skip-v2.md).
+    let src = "/*---\nflags:\n  - onlyStrict\n---*/\nassert(true);";
+    assert!(preprocess(src).starts_with("\"use strict\";\n"));
+    ok(src);
+    let cr = "/*---\rflags: [onlyStrict]\r---*/\rassert(true);";
+    assert!(preprocess(cr).starts_with("\"use strict\";\n"));
+    ok(cr);
+}
+
+#[test]
+fn no_strict_flag_does_not_inject_strict_mode() {
+    ok("/*---\nflags: [noStrict]\n---*/\n__amane_sloppy_unbound = 1;");
+}
+
+#[test]
+fn v2_detach_helper_matches_upstream_name() {
+    // Upstream tests call $DETACHBUFFER; the v2 prelude now exposes that name.
+    // Real detach semantics (byteLength -> 0) remain an engine gap, so only
+    // naming/availability is asserted here.
+    let src = "/*---\nincludes: [detachArrayBuffer.js]\n---*/\n\
+               assert.sameValue(typeof $DETACHBUFFER, 'function'); \
+               assert.sameValue(typeof detachArrayBuffer, 'function');";
+    ok(src);
+}
+
+#[test]
+fn v2_small_harness_helpers_are_embedded() {
+    // decimalToHexString.js is vendored but intentionally not embedded: its
+    // `>>>=` hits an unhandled UShr arm in the engine. That remains a blocker.
+    ok("/*---\nincludes: [fnGlobalObject.js]\n---*/\n\
+        assert.sameValue(fnGlobalObject(), globalThis);");
+    ok("/*---\nincludes: [nans.js]\n---*/\n\
+        assert.sameValue(NaNs.length, 9); assert(NaNs.every(function(v) { return v !== v; }));");
+    ok("/*---\nincludes: [compareIterator.js]\n---*/\n\
+        assert.compareIterator([1, 2][Symbol.iterator](), [\
+          function(v) { assert.sameValue(v, 1); },\
+          function(v) { assert.sameValue(v, 2); }\
+        ]);");
+    ok("/*---\nincludes: [nativeErrors.js]\n---*/\n\
+        assert.sameValue(nativeErrors.length, 7); assert(makeNativeError(TypeError) instanceof TypeError);");
+}
+
+#[test]
+fn v2_atomics_and_proxy_helpers_are_embedded() {
+    ok("/*---\nincludes: [testAtomics.js]\n---*/\n\
+        var calls = 0; testWithAtomicsOutOfBoundsIndices(function() { calls++; }); assert.sameValue(calls, 7);");
+    ok("/*---\nincludes: [proxyTrapsHelper.js]\n---*/\n\
+        var traps = allowProxyTraps(); assert.throws(Test262Error, traps.get);");
+}
+
+#[test]
+fn v2_regexp_helper_is_embedded() {
+    ok("/*---\nincludes: [regExpUtils.js]\n---*/\n\
+        assert.sameValue(buildString({loneCodePoints: [65], ranges: [[66, 67]]}), 'ABC');");
+    // nativeFunctionMatcher.js is vendored but not embedded: the engine does
+    // not produce `[native code]` function source text. Explicit blocker.
+}
+
+#[test]
+fn v2_deep_equal_and_typed_array_helpers_are_embedded() {
+    ok("/*---\nincludes: [deepEqual.js]\n---*/\n\
+        assert.deepEqual({a: [1, 2]}, {a: [1, 2]});");
+    fails("/*---\nincludes: [deepEqual.js]\n---*/\n\
+           assert.deepEqual({a: 1}, {a: 2});");
+    ok("/*---\nincludes: [testTypedArray.js, byteConversionValues.js]\n---*/\n\
+        var calls = 0; testWithTypedArrayConstructors(function(TA) { calls++; }); assert(calls > 0);\
+        assert.sameValue(byteConversionValues.values.length, byteConversionValues.expected.Uint8.length);");
 }

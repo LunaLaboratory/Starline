@@ -1161,3 +1161,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/43/52: [amane](agents/list/amane.md)(v1) full regression retry をキュー。harness 12件と full suite を d8852899 で再検証する。
 - 2026/11/30/(utc+9)/13/49/41: [amane](agents/list/amane.md)(v1) 統合 full regression が0 failure (harness 12/12、lib 449/449、全 integrations green)。fresh Test262 core11+追加 categories をキュー。
 - 2026/11/30/(utc+9)/14/26/38: [amane](agents/list/amane.md)(v1) fresh Test262 の継続状態を記録し、frozen policy と ES2022 evidence checklist の read-only audit を2体起動。ES2022 claim は保留。\n- 2026/11/30/(utc+9)/14/31/26: [amane](agents/list/amane.md)(v1) 一時 failure triage の Modules raw failure 過少集計を報告。runtime/fresh Test262/full regression への影響なし。修正は指示待ち。\n- 2026/11/30/(utc+9)/19/12/12: [amane](agents/list/amane.md)(v1) fresh Test262 全23カテゴリを公開。ES2022 in-scope evaluated union は9562 pass / 5682 fail / 2333 skip（54.40%、skip 13.27%、manifest coverage 37.03%）。full Cargo 0 failed。runner/strict-negative/coverage blocker により ES2022 は未達成。ES2022.md と監査文書を更新。\n
+## 2026/12/01/(utc+9)/01/11/49 [amane-skip](agents/list/amane-skip.md)
+
+- Finalized Test262 skip-harness v2 candidate artifacts (no engine semantics, no ES2022 claim).
+- Generated/verified `dev/bang-runtime/test262-es2022-manifest-v2-candidate.json` (schema 2, policy starail-test262-prelude-v2-candidate, corpus 2a1ade303f72d3de80565c921d685222405c32ce, SHA-256 22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29).
+- Counts: v1 frozen 47463/17560 skip/29903 runnable vs v2 candidate 47169/14533 skip/32636 runnable, excluded_fixtures 294; delta skip -3027, runnable +2733, entries -294.
+- Docs/tests: updated `dev/bang-runtime/docs/test262-skip-v2.md`; `python tests/test262_skip_policy_test.py` PASS; `bash scripts/test262-common.test.sh` PASS.
+- Focused cargo re-run via mandated slot was blocked by shared lock this session; prior recorded green remains lib 31/31, integration 20/20 (2026/12/01/(utc+9)/00/52/00). Blockers: strict assignment, detachArrayBuffer marker-only, UShr decimalToHexString, nativeFunctionMatcher source, async/module flags, Temporal/Intl/proposal helpers.

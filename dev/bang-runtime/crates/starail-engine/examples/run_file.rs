@@ -57,6 +57,38 @@ fn main() {
         return;
     }
 
+    // Explicit frozen-v1 replay; normal `--test262` uses the v2 candidate.
+    if args.get(1).map(|s| s.as_str()) == Some("--test262-v1") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --test262-v1 <file.js>");
+            std::process::exit(2);
+        };
+        let src = match std::fs::read_to_string(path) {
+            Ok(src) => src,
+            Err(e) => {
+                eprintln!("read error: {e}");
+                std::process::exit(2);
+            }
+        };
+        if let Err(e) = starail_engine::capi::run_source_test262_v1(&src) {
+            eprintln!("bang error: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    if args.get(1).map(|s| s.as_str()) == Some("--test262-module-v1") {
+        let Some(path) = args.get(2) else {
+            eprintln!("usage: run_file --test262-module-v1 <file.js>");
+            std::process::exit(2);
+        };
+        if let Err(e) = starail_engine::capi::run_module_test262_file_v1(path) {
+            eprintln!("bang error: {e}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
     // `--test262 <file>`: Test262 用の assert/Test262Error を導入して実行する、E
     if args.get(1).map(|s| s.as_str()) == Some("--test262") {
         let Some(path) = args.get(2) else {

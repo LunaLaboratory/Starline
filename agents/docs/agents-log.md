@@ -42505,3 +42505,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Worktree E:/starail/worktrees/es2022-skip-harness, branch es2022-skip-harness, base integration-round2 0116944e.
 - Scope: quantify skips; fix strict/prelude, onlyStrict, multiline flags, CR-only frontmatter, fixture exclusion; safe includes; explicit v2 candidate.
 - Constraints: mandated cargo/Test262 slots, dedicated target, no push, no engine semantic fakery, no ES2022 claim.
+
+## 2026/12/01/(utc+9)/00/40/00 [amane-skip](agents/list/amane-skip.md)
+
+- Resumed uncommitted v2 work: fixed stale strict-directive assertion; rewrote integration tests to assert runner guarantees (strict directive placement, onlyStrict injection, upstream helper names) instead of missing engine semantics; dropped decimalToHexString.js (UShr) and nativeFunctionMatcher.js (native function source) from enabled helpers, kept vendored with blockers documented.
+- Added shell regression test scripts/test262-common.test.sh (LF/CRLF/CR frontmatter, inline/multiline lists, flags, fixtures, policy selection), Python artifact regression dev/bang-runtime/tests/test262_skip_policy_test.py, and doc docs/test262-skip-v2.md.
+- Frozen v1 audit: 47463 entries / 17560 skips / 29903 runnable; unsupported-include 5355, async 4923, module 580, fixtures 294; v2 include-based newly-runnable >=2936. Queued cargo verification behind another agent's shared slot holder.
+
+## 2026/12/01/(utc+9)/01/11/49 [amane-skip](agents/list/amane-skip.md) resume: finalize v2 candidate artifacts
+
+- Resumed on existing worktree state (no new engine semantics). Verified v2 candidate manifest exists and computed SHA-256/counts.
+- v1 frozen: entries 47463, skips 17560, runnable 29903, excluded_fixtures n/a, SHA-256 F2CF3112654E1953761C5E33667BD612D10BBB4F324683F5D39F8E7935269E9E.
+- v2 candidate: entries 47169, skips 14533, runnable 32636, excluded_fixtures 294, SHA-256 22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29, policy starail-test262-prelude-v2-candidate, corpus 2a1ade303f72d3de80565c921d685222405c32ce.
+- Delta: skip rows -3027, runnable +2733, entries -294 (fixtures moved to excluded_fixtures). No ES2022 claim.
+- Tests: python tests/test262_skip_policy_test.py PASS; bash scripts/test262-common.test.sh PASS (17 checks). Focused cargo test re-run attempted via mandated slot but slot was held by another agent during this session; prior recorded green: lib 31/31, integration 20/20 (2026/12/01/(utc+9)/00/52/00).
+- Blockers unchanged: strict assignment engine gap; $262.detachArrayBuffer marker-only; decimalToHexString.js UShr; nativeFunctionMatcher.js native-source; async/module flags; Temporal/Intl/proposal helpers.

@@ -3453,3 +3453,17 @@
 | 2026/11/30/(utc+9)/20/50/45 | amane-skip | add failing Rust regressions for strict prologue, onlyStrict/noStrict, CR-only frontmatter and multiline flags | ok (red run pending) |
 | 2026/11/30/(utc+9)/20/52/22 | amane-skip | cargo test --lib test262_ --test test262_harness via mandated slot/target | exit=101 (expected red baseline) |
 | 2026/11/30/(utc+9)/20/54/46 | amane-skip | git diff --check and UTF-8/BOM validation for identity/memory/logs/CHANGELOG | start |
+| 2026/11/30/(utc+9)/20/54/47 | amane-skip | git add identity/memory/logs/CHANGELOG and commit setup | exit=0 |
+| 2026/11/30/(utc+9)/21/05/54 | amane-skip | vendor 12 pinned Test262 BSD helpers + LICENSE with SHA-256 verification | ok (corpus 2a1ade3) |
+| 2026/11/30/(utc+9)/21/15/14 | amane-skip | implement v2 strict prologue/onlyStrict/CR normalization, policy-aware manifest, vendored helpers, v1 replay and shell parsing/fixture exclusion | ok (tests pending) |
+| 2026/11/30/(utc+9)/21/32/05 | amane-skip | cargo test --lib test262_ --test test262_harness after v2 implementation | exit=101 |
+| 2026/12/01/(utc+9)/00/31/28 | amane-skip | resume uncommitted v2 work; re-run focused tests via mandated cargo slot/target | ok (1 unit + 5 integration failures found) |
+| 2026/12/01/(utc+9)/00/31/28 | amane-skip | fix outdated preserves_strict_directive assertion; rewrite integration tests to assert runner guarantees not engine gaps; drop UShr/native-fn helpers from v2 support and shell allow-list | ok (tests pending) |
+| 2026/12/01/(utc+9)/00/31/28 | amane-skip | read-only frozen-v1 skip audit via agents/temp/amane_skip_audit.py | ok (entries 47463 skips 17560 runnable 29903; unsupported-include 5355; async 4923; module 580; fixtures 294; v2 include-based newly-runnable >=2936) |
+| 2026/12/01/(utc+9)/00/45/00 | amane-skip | run scripts/test262-common.test.sh (pure parser test, no slot contention) | ok (17/17 checks) |
+| 2026/12/01/(utc+9)/00/52/00 | amane-skip | re-run focused cargo tests via mandated slot/target after helper drop | exit=0 (lib 31/31, integration full 20/20 from prior queued run) |
+| 2026/12/01/(utc+9)/00/53/00 | amane-skip | generate v2 candidate manifest via t262_manifest example through mandated cargo slot | queued (shared lock held by other agent) |
+| 2026/12/01/(utc+9)/01/11/49 | amane-skip | python compute v2 manifest sha256/counts | ok (entries 47169, skips 14533, runnable 32636, excluded_fixtures 294, sha256 22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29) |
+| 2026/12/01/(utc+9)/01/11/49 | amane-skip | python tests/test262_skip_policy_test.py (dev/bang-runtime) | ok (all manifest policy regression checks passed) |
+| 2026/12/01/(utc+9)/01/11/49 | amane-skip | bash scripts/test262-common.test.sh (WSL) | ok (all shell regression checks passed) |
+| 2026/12/01/(utc+9)/01/11/49 | amane-skip | cargo slot focused test: --lib test262_ --test test262_harness (WSL, mandated slot/target) | slot-blocked during this resume; prior recorded result 2026/12/01/(utc+9)/00/52/00 exit=0 lib 31/31, integration 20/20; no code changes since |
