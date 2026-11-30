@@ -122,15 +122,16 @@ Reflect のキー引数を `ToPropertyKey` せず生のまま渡していたた�
 | category | baseline pass/fail/skip | final pass/fail/skip | delta pass |
 |----------|-------------------------|----------------------|------------|
 | Reflect | 41 / 49 / 63 | 68 / 22 / 63 | **+27** |
-| Object | 1567 / 1760 / 84 | 1987 / 1340 / 84 | **+420** |
+| Object | 1567 / 1760 / 84 | 1989 / 1338 / 84 | **+422** |
 
 - Reflect: fixed 27 / new fail 0。主な解消は引数 TypeError (13)、
   Reflect.set receiver (6)、setPrototypeOf (5)、return-boolean / delete 等。
-- Object: fixed 421 / new fail 1。新規回帰は
+- Object: 中間計測では fixed 421 / new fail 1 だった。新規回帰は
   `Object/prototype/setPrototypeOf-with-different-values.js` で、
   `raw_proto(Object.prototype)` が自身を返していたため
   SameValue(current) 判定が誤っていた。Object.prototype 自身の [[Prototype]] を
-  null とする修正を適用済み (最終再検証はcmdlog参照)。
+  null とする修正で解消し、追加で `Object/prototype/proto.js` も pass に。
+  修正後の確認実行 (Object/prototype + Reflect) は fixed 2 / new fail 0。
 - skip 数は不変 (harness 84 / 63)。
 
 ### Rust 回帰

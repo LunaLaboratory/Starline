@@ -7036,6 +7036,12 @@ impl<H: Host> Vm<H> {
         if self.is_module_namespace(obj) {
             return Value::Null;
         }
+        // Object.prototype 自身の [[Prototype]] は null (immutable prototype exotic)。
+        if let (Some(Value::Obj(i)), Some(j)) = (self.builtin_protos.get("Object"), self.obj_idx(obj)) {
+            if *i == j {
+                return Value::Null;
+            }
+        }
         if let Some(p) = self.declared_proto(obj) {
             return p;
         }
@@ -20172,7 +20178,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 // 既定の Object.prototype も暗黙に継承する。
                 if let Some(proto) = self.lookup_proto(obj) {
-                    if self.has_property(&proto, &Value::StrHost(name))? {
+                    if self.has_property(&proto, &Value::StrHost(name.clone()))? {
                         return Ok(true);
                     }
                 }

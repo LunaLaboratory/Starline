@@ -32,7 +32,8 @@ fn run(src: &str) -> Vec<String> {
     vm.run_source(src)
         .unwrap_or_else(|e| panic!("実行エラー: {e}\n--- source ---\n{src}"));
     drop(vm);
-    lines.borrow().clone()
+    let out = lines.borrow().clone();
+    out
 }
 
 #[test]
