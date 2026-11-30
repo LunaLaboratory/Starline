@@ -8562,8 +8562,9 @@ impl<H: Host> Vm<H> {
                     Value::Obj(_) => self.heap.get_obj(target).map(|m| m.contains_key(&k)).unwrap_or(false),
                     Value::Func(i) => self.func_props.get(i).map(|m| m.contains_key(&k)).unwrap_or(false)
                         || self.func_accessors.get(i).map(|m| m.contains_key(&k)).unwrap_or(false),
-                    Value::Arr(_) => {
+                    Value::Arr(i) => {
                         k == "length"
+                            || self.match_array_fields.get(i).map(|m| m.contains_key(&k)).unwrap_or(false)
                             || self.heap.as_array(target).map(|a| {
                                 k.parse::<usize>().map(|n| n < a.len()).unwrap_or(false)
                             }).unwrap_or(false)
@@ -9106,12 +9107,13 @@ impl<H: Host> Vm<H> {
             return Ok(Value::Undefined);
         }
         let k = self.to_js_string(key)?;
-        // RegExp exec マッチ配列の名前付きプロパティは非列挙の own data property。
+        // RegExp exec マッチ配列の index/input/groups/indices は
+        // CreateDataPropertyOrThrow で writable/enumerable/configurable 全て true。
         if let Value::Arr(i) = target {
             if let Some(v) = self.match_array_fields.get(i).and_then(|m| m.get(&k)).cloned() {
                 m.insert("value".to_string(), v);
                 m.insert("writable".to_string(), Value::Bool(true));
-                m.insert("enumerable".to_string(), Value::Bool(false));
+                m.insert("enumerable".to_string(), Value::Bool(true));
                 m.insert("configurable".to_string(), Value::Bool(true));
                 return Ok(self.heap.alloc_obj(m));
             }
@@ -10079,7 +10081,7 @@ impl<H: Host> Vm<H> {
                 keys.extend(syms.into_iter().map(Value::Symbol));
                 keys
             }
-            Value::Arr(_) => {
+            Value::Arr(i) => {
                 let items = self.heap.as_array(obj).unwrap_or_default();
                 // 穴 (delete で削除した要素) は own property ではないため除外する。
                 let mut keys: Vec<Value> = items
@@ -10089,6 +10091,14 @@ impl<H: Host> Vm<H> {
                     .map(|(i, _)| Value::StrHost(i.to_string()))
                     .collect();
                 keys.push(Value::StrHost("length".into()));
+                // RegExp exec マッチ配列の index/input/groups/indices も own keys に含める。
+                if let Some(fields) = self.match_array_fields.get(i) {
+                    for k in fields.keys() {
+                        if k != "length" {
+                            keys.push(Value::StrHost(k.clone()));
+                        }
+                    }
+                }
                 keys
             }
             // 組込み関数にも own name/length がある (ディスクリプタと同じ順序)。
@@ -10106,14 +10116,22 @@ impl<H: Host> Vm<H> {
     fn own_enumerable_string_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         // 配列は Cell::Arr に値を保持するため own_keys では取得できない。
         // ただし穴は own property ではないので keys/values/entries から除く。
-        if let Value::Arr(_) = obj {
+        if let Value::Arr(i) = obj {
             let items = self.heap.as_array(obj).unwrap_or_default();
-            return Ok(items
+            let mut keys: Vec<String> = items
                 .iter()
                 .enumerate()
                 .filter(|(_, v)| !matches!(v, Value::Hole))
                 .map(|(i, _)| i.to_string())
-                .collect());
+                .collect();
+            if let Some(fields) = self.match_array_fields.get(i) {
+                for k in fields.keys() {
+                    if k != "length" {
+                        keys.push(k.clone());
+                    }
+                }
+            }
+            return Ok(keys);
         }
         let mut out = Vec::new();
         for k in self.own_keys(obj)? {
@@ -18487,7 +18505,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
                 let key = args.get(1).cloned().ok_or("defineProperty のキー不足")?;
                 let desc = args.get(2).cloned().ok_or("defineProperty のディスクリプタ不足")?;
-                if !Self::is_object_value(&target) {
+                if !Self::is_object_value(&target)
+                    && !matches!(target, Value::Builtin(_) | Value::Method(_, _))
+                {
                     return Err("対象がオブジェクトでない".into());
                 }
                 let ok = self.define_property(&target, &key, &desc)?;
@@ -21707,8 +21727,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // RegExp.prototype.compile (Annex B): 既存インスタンスを再初期化し this を返す。
             Builtin::RegExpTest => {
-                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let idx = match &recv {
+                    Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "RegExp.prototype.test called on incompatible receiver")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
@@ -21746,8 +21774,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Bool(result))
             }
             Builtin::RegExpExec => {
-                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let idx = match &recv {
+                    Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "RegExp.prototype.exec called on incompatible receiver")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
@@ -22307,7 +22343,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::RegExpSymbolMatch => {
-                let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let is_global = flags.contains('g');
@@ -22353,7 +22392,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }
             Builtin::RegExpSymbolSearch => {
-                let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let utf16: Vec<u16> = input.encode_utf16().collect();
@@ -22367,7 +22409,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(result))
             }
             Builtin::RegExpSymbolReplace => {
-                let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let input = String::from_utf16_lossy(&s_units);
                 // callables は文字列化せず Value のまま渡す。
                 let replace = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
@@ -22382,7 +22427,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::RegExpSymbolSplit => {
-                let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
                 let utf16: Vec<u16> = input.encode_utf16().collect();
@@ -22418,7 +22466,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(self.heap.alloc_arr(result))
             }
             Builtin::RegExpSymbolMatchAll => {
-                let input = args.get(0).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
+                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
+                let s_units = self.to_string_arg_units(&arg)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv {
                     Value::Obj(i) if self.reg_exp_data.contains_key(i) => *i,
                     _ => {
