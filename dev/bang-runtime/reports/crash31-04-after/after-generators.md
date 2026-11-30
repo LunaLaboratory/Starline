@@ -1,0 +1,191 @@
+# Test262 Report: LanguageGenerator
+
+- date: 2026/11/30/07:58
+- engine: starail-engine (`/mnt/e/starail-target-crash31-04-strict-language-t262/debug/examples/run_file`)
+- test262: `/home/nekomakura/test262`
+- dirs: test/language/statements/generators test/language/expressions/generators
+- timeout per file: 5s
+- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 357 |
+| fail | 174 |
+| skip | 25 (throws=0 harness=25 flag=0) |
+
+## failure detail
+
+- FAIL `test/language/statements/generators/invoke-as-constructor.js`: bang error: generator 関数への new は未対応
+- FAIL `test/language/statements/generators/dflt-params-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dflt-params-ref-later.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/scope-paramsbody-var-open.js`: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL `test/language/statements/generators/length-dflt.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/language/statements/generators/eval-var-scope-syntax-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/arguments-with-arguments-lex.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'arguments' before initialization
+- FAIL `test/language/statements/generators/scope-body-lex-distinct.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/prototype-value.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] (Instance created via function invocation)
+- FAIL `test/language/statements/generators/unscopables-with.js`: bang error: assert.sameValue failed: 1 !== undefined (The value of `v` is expected to equal `undefined`)
+- FAIL `test/language/statements/generators/unscopables-with-in-nested-fn.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of globalThis.v is 1)
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-obj-val-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-rest-id-elision-next-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-ary-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-list-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-init-hole.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-obj-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-rest-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-init-undefined.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-list-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-init-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-ary-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-eval-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-rest-id-elision-next-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-eval-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-init-iter-get-err-array-prototype.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-obj-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-rest-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elision-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-init-iter-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js`: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elision-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-init-undefined.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-obj-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-obj-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-init-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-rest-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-obj-value-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-init-iter-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-init-hole.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-rest-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-prop-ary-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-obj-value-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-obj-ptrn-prop-ary-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-id-iter-val-array-prototype.js`: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL `test/language/statements/generators/dstr/obj-ptrn-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-init-iter-get-err-array-prototype.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/ary-ptrn-elem-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/dstr/dflt-ary-ptrn-elem-obj-val-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/statements/generators/prototype-own-properties.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/language/statements/generators/default-proto.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/language/statements/generators/arguments-with-arguments-fn.js`: bang error: assert.sameValue failed: function !== object ()
+- FAIL `test/language/statements/generators/has-instance.js`: bang error: assert failed: Instance created via function invocation
+- FAIL `test/language/statements/generators/restricted-properties.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/scope-paramsbody-var-close.js`: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL `test/language/statements/generators/forbidden-ext/b1/gen-func-decl-forbidden-ext-direct-access-prop-caller.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/forbidden-ext/b1/gen-func-decl-forbidden-ext-direct-access-prop-arguments.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/forbidden-ext/b2/gen-func-decl-forbidden-ext-indirect-access-own-prop-caller-get.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/forbidden-ext/b2/gen-func-decl-forbidden-ext-indirect-access-own-prop-caller-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/forbidden-ext/b2/gen-func-decl-forbidden-ext-indirect-access-prop-caller.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/statements/generators/dflt-params-ref-self.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body-in-arrow.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a ReferenceError
+- FAIL `test/language/expressions/generators/invoke-as-constructor.js`: bang error: generator 関数への new は未対応
+- FAIL `test/language/expressions/generators/scope-name-var-close.js`: bang error: assert.sameValue failed: outside !== function ()
+- FAIL `test/language/expressions/generators/dflt-params-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dflt-params-ref-later.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/scope-paramsbody-var-open.js`: bang error: assert.sameValue failed: inside !== outside ()
+- FAIL `test/language/expressions/generators/length-dflt.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body-in-eval.js`: bang error: assert.sameValue failed: 1 !== function ()
+- FAIL `test/language/expressions/generators/scope-name-var-open-strict.js`: bang error: assert.sameValue failed: null !== function (inner binding value (from parameters))
+- FAIL `test/language/expressions/generators/eval-var-scope-syntax-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/scope-name-var-open-non-strict.js`: bang error: assert.sameValue failed: null !== function (inner binding value (from parameters))
+- FAIL `test/language/expressions/generators/arguments-with-arguments-lex.js`: bang error: 捕捉されなかった例外: ReferenceError: Cannot access 'arguments' before initialization
+- FAIL `test/language/expressions/generators/no-name.js`:
+- FAIL `test/language/expressions/generators/scope-body-lex-distinct.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body.js`: bang error: assert.sameValue failed: 1 !== function ()
+- FAIL `test/language/expressions/generators/yield-spread-arr-single.js`:
+- FAIL `test/language/expressions/generators/dflt-params-trailing-comma.js`:
+- FAIL `test/language/expressions/generators/prototype-value.js`:
+- FAIL `test/language/expressions/generators/unscopables-with.js`:
+- FAIL `test/language/expressions/generators/unscopables-with-in-nested-fn.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of globalThis.v is 1)
+- FAIL `test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-obj-val-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-rest-id-elision-next-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-ary-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-list-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-init-hole.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-obj-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-rest-ary-rest.js`:
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-rest-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-init-undefined.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-list-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-init-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-ary-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-eval-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-rest-id-elision-next-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-eval-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-init-iter-get-err-array-prototype.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-ary.js`:
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-id-init-throws.js`:
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-rest-ary-elision.js`:
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-obj-val-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-rest-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-ary-elision-init.js`:
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elision-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-init-iter-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-iter-val-array-prototype.js`: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elision-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-init-undefined.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-obj-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-obj-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-init-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-rest-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-obj-value-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-init-iter-get-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-init-hole.js`: bang error: assert.sameValue failed: undefined !== 23 ()
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-id-init-unresolvable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-id-init-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-rest-id-iter-val-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-prop-ary-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-obj-value-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-obj-ptrn-prop-ary-value-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-id-iter-val-array-prototype.js`: bang error: assert.sameValue failed: 3 !== 42 ()
+- FAIL `test/language/expressions/generators/dstr/obj-ptrn-id-get-value-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-init-iter-get-err-array-prototype.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/ary-ptrn-elem-id-iter-step-err.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/dstr/dflt-ary-ptrn-elem-obj-val-undef.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/prototype-own-properties.js`: bang error: assert.sameValue failed: 1 !== 0 ()
+- FAIL `test/language/expressions/generators/default-proto.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/language/expressions/generators/arguments-with-arguments-fn.js`: bang error: assert.sameValue failed: function !== object ()
+- FAIL `test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body-in-arrow.js`: bang error: 捕捉されなかった例外: ReferenceError: BindingIdentifier is not defined
+- FAIL `test/language/expressions/generators/has-instance.js`: bang error: assert failed: Instance created via function invocation
+- FAIL `test/language/expressions/generators/scope-paramsbody-var-close.js`: bang error: assert.sameValue failed: outside !== inside ()
+- FAIL `test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body-in-eval.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/language/expressions/generators/static-init-await-reference.js`: bang error: Cannot use `await` as an identifier in an async context
+- FAIL `test/language/expressions/generators/forbidden-ext/b1/gen-func-expr-forbidden-ext-direct-access-prop-arguments.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/expressions/generators/forbidden-ext/b1/gen-func-expr-forbidden-ext-direct-access-prop-caller.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/expressions/generators/forbidden-ext/b2/gen-func-expr-forbidden-ext-indirect-access-prop-caller.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/expressions/generators/forbidden-ext/b2/gen-func-expr-forbidden-ext-indirect-access-own-prop-caller-get.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/expressions/generators/forbidden-ext/b2/gen-func-expr-forbidden-ext-indirect-access-own-prop-caller-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/language/expressions/generators/dflt-params-ref-self.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all

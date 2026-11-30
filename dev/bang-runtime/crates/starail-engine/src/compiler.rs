@@ -513,6 +513,349 @@ fn module_top_level_declarations(stmts: &[Stmt], out: &mut HashSet<String>) {
     }
 }
 
+// ES2022 strict-mode early errors that oxc does not surface through the
+// simplified Bang AST.  The parser keeps only binding/assignment names, so the
+// source-text-only rules (octal literals/escapes) cannot be checked here.
+const STRICT_RESERVED_NAMES: &[&str] = &[
+    "eval", "arguments", "implements", "interface", "let", "package", "private",
+    "protected", "public", "static", "yield",
+];
+
+fn strict_name_error(name: &str) -> Result<(), String> {
+    if STRICT_RESERVED_NAMES.contains(&name) {
+        Err(format!(
+            "SyntaxError: Unexpected identifier '{}' in strict mode code",
+            name
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+fn validate_strict_pattern(p: &crate::ast::BindPattern, strict: bool) -> Result<(), String> {
+    use crate::ast::BindPattern::*;
+    match p {
+        Ident(n) | ArrayRest(n) => {
+            if strict {
+                strict_name_error(n)?;
+            }
+        }
+        ArrayRestPat(p) => validate_strict_pattern(p, strict)?,
+        Array(items) => {
+            for item in items.iter().flatten() {
+                validate_strict_pattern(item, strict)?;
+            }
+        }
+        Object(members) => {
+            for m in members {
+                if let Some(e) = &m.computed {
+                    validate_strict_expr(e, strict)?;
+                }
+                validate_strict_pattern(&m.target, strict)?;
+            }
+        }
+        Default(p, e) => {
+            validate_strict_pattern(p, strict)?;
+            validate_strict_expr(e, strict)?;
+        }
+        Assign(target) => validate_strict_target(target, strict)?,
+    }
+    Ok(())
+}
+
+fn validate_strict_target(t: &crate::ast::AssignTarget, strict: bool) -> Result<(), String> {
+    match t {
+        crate::ast::AssignTarget::Var(n) => {
+            if strict {
+                strict_name_error(n)?;
+            }
+        }
+        crate::ast::AssignTarget::Destructure(p) => validate_strict_pattern(p, strict)?,
+        crate::ast::AssignTarget::Member { object, .. }
+        | crate::ast::AssignTarget::PrivateMember { object, .. } => {
+            validate_strict_expr(object, strict)?
+        }
+        crate::ast::AssignTarget::Index { object, index } => {
+            validate_strict_expr(object, strict)?;
+            validate_strict_expr(index, strict)?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_strict_params(params: &[String], strict: bool) -> Result<(), String> {
+    if !strict {
+        return Ok(());
+    }
+    let mut seen = std::collections::HashSet::new();
+    for p in params {
+        strict_name_error(p)?;
+        if !seen.insert(p.as_str()) {
+            return Err(format!(
+                "SyntaxError: Duplicate parameter name '{}' in strict mode code",
+                p
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Recursively validate strict-mode early errors. `strict` is the strictness of
+/// the enclosing code (strict program, strict eval or strict function).
+fn validate_strict_stmts(stmts: &[Stmt], strict: bool) -> Result<(), String> {
+    for s in stmts {
+        validate_strict_stmt(s, strict)?;
+    }
+    Ok(())
+}
+
+fn validate_strict_stmt(s: &Stmt, strict: bool) -> Result<(), String> {
+    use crate::ast::Stmt::*;
+    match s {
+        Expression(e) | Throw(e) => validate_strict_expr(e, strict)?,
+        VarDecl { target, init, .. } => {
+            if let Some(e) = init {
+                validate_strict_expr(e, strict)?;
+            }
+            validate_strict_pattern(target, strict)?;
+        }
+        ClassDecl { name, class } => {
+            if strict {
+                strict_name_error(name)?;
+            }
+            validate_strict_expr(class, strict)?;
+        }
+        Assign { target, value, .. } => {
+            validate_strict_target(target, strict)?;
+            validate_strict_expr(value, strict)?;
+        }
+        CollectRest { pattern, .. } | BindParam { pattern, source: _ } => {
+            validate_strict_pattern(pattern, strict)?;
+            if let BindParam { source, .. } = s {
+                validate_strict_expr(source, strict)?;
+            }
+        }
+        Block { body, .. } => validate_strict_stmts(body, strict)?,
+        With { object, body } => {
+            // `with` itself is rejected in compile_stmt; only walk its parts.
+            validate_strict_expr(object, strict)?;
+            validate_strict_stmts(body, strict)?;
+        }
+        If { test, cons, alt } => {
+            validate_strict_expr(test, strict)?;
+            validate_strict_stmts(cons, strict)?;
+            validate_strict_stmts(alt, strict)?;
+        }
+        While { test, body } => {
+            validate_strict_expr(test, strict)?;
+            validate_strict_stmts(body, strict)?;
+        }
+        DoWhile { body, test } => {
+            validate_strict_stmts(body, strict)?;
+            validate_strict_expr(test, strict)?;
+        }
+        Labeled { body, .. } => validate_strict_stmt(body, strict)?,
+        For { init, test, update, body } => {
+            if let Some(i) = init {
+                validate_strict_stmt(i, strict)?;
+            }
+            if let Some(t) = test {
+                validate_strict_expr(t, strict)?;
+            }
+            if let Some(u) = update {
+                validate_strict_expr(u, strict)?;
+            }
+            validate_strict_stmts(body, strict)?;
+        }
+        ForIn { target, object, body, .. } | ForOf { target, iterable: object, body, .. } => {
+            validate_strict_expr(object, strict)?;
+            validate_strict_pattern(target, strict)?;
+            validate_strict_stmts(body, strict)?;
+        }
+        Switch { discriminant, cases } => {
+            validate_strict_expr(discriminant, strict)?;
+            for c in cases {
+                let body = match c {
+                    crate::ast::SwitchCase::Case(_, b) | crate::ast::SwitchCase::Default(b) => b,
+                };
+                validate_strict_stmts(body, strict)?;
+            }
+        }
+        Function { name, params, body, is_strict, .. } => {
+            if strict {
+                strict_name_error(name)?;
+            }
+            let inner = strict || *is_strict;
+            validate_strict_params(params, inner)?;
+            validate_strict_stmts(body, inner)?;
+        }
+        Return(Some(e)) => validate_strict_expr(e, strict)?,
+        Try { body, param, handler, finally, .. } => {
+            validate_strict_stmts(body, strict)?;
+            if let Some(p) = param {
+                if strict {
+                    strict_name_error(p)?;
+                }
+            }
+            validate_strict_stmts(handler, strict)?;
+            validate_strict_stmts(finally, strict)?;
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn validate_strict_expr(e: &Expr, strict: bool) -> Result<(), String> {
+    use crate::ast::Expr::*;
+    match e {
+        Identifier(n) => {
+            // A bare reference is legal in strict code; only bindings and
+            // assignment targets are checked.
+            let _ = n;
+        }
+        Assign { target, value, .. } => {
+            validate_strict_target(target, strict)?;
+            validate_strict_expr(value, strict)?;
+        }
+        Update { target, .. } => validate_strict_target(target, strict)?,
+        Unary { expr, .. } | Await(expr) | Spread(expr) => validate_strict_expr(expr, strict)?,
+        Binary { left, right, .. }
+        | Logical { left, right, .. } => {
+            validate_strict_expr(left, strict)?;
+            validate_strict_expr(right, strict)?;
+        }
+        Member { object, .. } | OptionalMember { object, .. } | PrivateMember { object, .. }
+        | PrivateIn { object, .. } => validate_strict_expr(object, strict)?,
+        Index { object, index } => {
+            validate_strict_expr(object, strict)?;
+            validate_strict_expr(index, strict)?;
+        }
+        Conditional { test, cons, alt } => {
+            validate_strict_expr(test, strict)?;
+            validate_strict_expr(cons, strict)?;
+            validate_strict_expr(alt, strict)?;
+        }
+        Sequence(items) => {
+            for item in items {
+                validate_strict_expr(item, strict)?;
+            }
+        }
+        Call { callee, args } | New { callee, args } => {
+            validate_strict_expr(callee, strict)?;
+            for a in args {
+                validate_strict_expr(a, strict)?;
+            }
+        }
+        Array(elems) => {
+            for el in elems {
+                match el {
+                    crate::ast::ArrayElem::Elem(e) | crate::ast::ArrayElem::Spread(e) => {
+                        validate_strict_expr(e, strict)?
+                    }
+                    crate::ast::ArrayElem::Hole => {}
+                }
+            }
+        }
+        Object(props) => {
+            for p in props {
+                match p {
+                    crate::ast::ObjectProp::KeyValue(_, v)
+                    | crate::ast::ObjectProp::Spread(v) => validate_strict_expr(v, strict)?,
+                    crate::ast::ObjectProp::Computed(k, v) => {
+                        validate_strict_expr(k, strict)?;
+                        validate_strict_expr(v, strict)?;
+                    }
+                    crate::ast::ObjectProp::Accessor { key_expr, value, .. } => {
+                        if let Some(e) = key_expr {
+                            validate_strict_expr(e, strict)?;
+                        }
+                        validate_strict_expr(value, strict)?;
+                    }
+                }
+            }
+        }
+        Template(parts) => {
+            for p in parts {
+                if let crate::ast::TemplatePart::Expr(e) = p {
+                    validate_strict_expr(e, strict)?;
+                }
+            }
+        }
+        TaggedTemplate { tag, substs, .. } => {
+            validate_strict_expr(tag, strict)?;
+            for e in substs {
+                validate_strict_expr(e, strict)?;
+            }
+        }
+        Yield { value, .. } => {
+            if let Some(e) = value {
+                validate_strict_expr(e, strict)?;
+            }
+        }
+        Function { name, params, body, is_strict, .. } => {
+            if strict {
+                strict_name_error(name)?;
+            }
+            let inner = strict || *is_strict;
+            validate_strict_params(params, inner)?;
+            validate_strict_stmts(body, inner)?;
+        }
+        Arrow { params, body, .. } => {
+            validate_strict_params(params, strict)?;
+            validate_strict_stmts(body, strict)?;
+        }
+        Class {
+            name,
+            heritage,
+            constructor_params,
+            constructor_body,
+            methods,
+            instance_fields,
+            static_elements,
+            ..
+        } => {
+            if strict {
+                strict_name_error(name)?;
+            }
+            if let Some(h) = heritage {
+                validate_strict_expr(h, strict)?;
+            }
+            // Class bodies are always strict code.
+            validate_strict_params(constructor_params, true)?;
+            validate_strict_stmts(constructor_body, true)?;
+            for m in methods {
+                if let Some(e) = &m.key_expr {
+                    validate_strict_expr(e, true)?;
+                }
+                validate_strict_expr(&m.function, true)?;
+            }
+            for f in instance_fields {
+                if let Some(e) = &f.key_expr {
+                    validate_strict_expr(e, true)?;
+                }
+                if let Some(e) = &f.initializer {
+                    validate_strict_expr(e, true)?;
+                }
+            }
+            for el in static_elements {
+                match el {
+                    crate::ast::StaticElement::Field(f) => {
+                        if let Some(e) = &f.key_expr {
+                            validate_strict_expr(e, true)?;
+                        }
+                        if let Some(e) = &f.initializer {
+                            validate_strict_expr(e, true)?;
+                        }
+                    }
+                    crate::ast::StaticElement::Block(b) => validate_strict_stmts(b, true)?,
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
     compile_with_strict(stmts, crate::parser::detect_strict_program(stmts))
 }
@@ -520,6 +863,7 @@ pub fn compile(stmts: &[Stmt]) -> Result<Vec<Op>, String> {
 /// 呼出元が strict かどうかを明示してコンパイルする (直接 eval 用)。
 /// strict プログラム自身のディレクティブも strict として扱う。
 pub fn compile_with_strict(stmts: &[Stmt], strict: bool) -> Result<Vec<Op>, String> {
+    validate_strict_stmts(stmts, strict)?;
     let prev = ENCLOSING_STRICT.get();
     // strict プログラム (directive / module) や strict 呼出元の eval は
     // with / delete 識別子 などの early error 判定に効かせる。
@@ -915,12 +1259,17 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             if ENCLOSING_STRICT.get() {
                 return Err("SyntaxError: 'with' in strict mode code".into());
             }
+            // `with` 本体が空なら完了値は undefined (直前の文の値を引き継がない)。
+            // abrupt な break/continue は RequireCompletion を飛び越えるため、
+            // 既存の完了値はそのまま保たれる。
+            ops.push(Op::ClearCompletion);
             compile_expr(object, ops, loop_ctx)?;
             ops.push(Op::WithEnter);
             for s2 in body {
                 compile_stmt(s2, ops, loop_ctx)?;
             }
             ops.push(Op::WithLeave);
+            ops.push(Op::RequireCompletion);
         }
         Stmt::Block { body, scoped } => {
             // 同一スコープ内での let/const/class の重複宣言を検出 (SyntaxError 相当)。
@@ -1097,6 +1446,10 @@ fn compile_stmt(s: &Stmt, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             if let Some(i) = init {
                 compile_stmt(i, ops, loop_ctx)?;
             }
+            // `for` の完了値は本体のみから取る。init の式文が値を残すと
+            // 空本体のループ (`for(false;false;false);`) で誤ってその値が
+            // eval の戻り値になるため、ここで明示的にクリアする。
+            ops.push(Op::ClearCompletion);
             // First per-iteration env for lexical loops
             if has_per_iter {
                 ops.push(Op::CreateIterationEnv { names: per_iter_names.clone() });
@@ -1177,7 +1530,13 @@ Stmt::ForIn {
                 compile_stmt(s2, ops, &mut inner)?;
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
-            patch(ops, &cont, top);
+            // 各反復で作った lexical 環境は、継続/通常終了のどちらでも
+            // 次の反復の前に戻す (これを欠くとループ後の名前解決が壊れる)。
+            let cont_cleanup = ops.len();
+            if is_lexical {
+                ops.push(Op::ExitBlock);
+            }
+            patch(ops, &cont, cont_cleanup);
             ops.push(Op::Jump(top));
             let end = ops.len();
             patch(ops, &[jf], end);
@@ -1253,7 +1612,12 @@ Stmt::ForIn {
                 compile_stmt(s2, ops, &mut inner)?;
             }
             let (cont, brk) = (inner.continues.clone(), inner.breaks.clone());
-            patch(ops, &cont, top);
+            // for-in と同じく、lexical 束縛の環境を各反復で片付ける。
+            let cont_cleanup = ops.len();
+            if is_lexical {
+                ops.push(Op::ExitBlock);
+            }
+            patch(ops, &cont, cont_cleanup);
             ops.push(Op::Jump(top));
             let end = ops.len();
             patch(ops, &[jf], end);
@@ -1655,7 +2019,9 @@ fn compile_function_body(body: &[Stmt], is_strict: bool) -> Result<Vec<Op>, Stri
     let prev = ENCLOSING_STRICT.get();
     // strict は継承する: strict プログラム / strict eval / strict 外側関数
     // の中で宣言された関数は、自前の directive が無くても strict。
-    ENCLOSING_STRICT.set(is_strict || prev);
+    let effective_strict = is_strict || prev;
+    validate_strict_stmts(body, effective_strict)?;
+    ENCLOSING_STRICT.set(effective_strict);
     let result = compile_function_body_inner(body);
     ENCLOSING_STRICT.set(prev);
     result

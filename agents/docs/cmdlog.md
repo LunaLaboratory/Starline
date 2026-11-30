@@ -1498,3 +1498,21 @@
 - [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) WSL probe: OK — test262 checkout=/home/nekomakura/test262、cargo/rustc あり、go なし
 - [2026/11/30/(utc+9)/06/40/11] [crash31-04](agents/list/crash31-04.md) read strict-eval-with.md / strict_eval_with.rs / 既存分類ドキュメント: OK — 先行実装と ES2022 失敗分類を把握
 - [2026/11/30/(utc+9)/06/41/00] [crash31-04](agents/list/crash31-04.md) identity setup (agents/list/crash31-04.md, agentslist.md, memory): OK
+- [2026/11/30/(utc+9)/06/44/00] [crash31-04](agents/list/crash31-04.md) add scripts/test262-language.sh (6 language subsets, runner only): OK
+- [2026/11/30/(utc+9)/06/45/00] [crash31-04](agents/list/crash31-04.md) Test262 baseline via prebuilt e3e2a36b binary: OK — strict 241/94/0, eval 73/222/52, with 120/55/6, class 331/84/15, generator 364/167/25, iteration-env 336/69/4 (total 1465 pass / 691 fail / 102 skip)
+- [2026/11/30/(utc+9)/06/50/00] [crash31-04](agents/list/crash31-04.md) probe strict early errors / per-iteration env / completion with baseline binary: OK — found missing strict reserved/eval/arguments/dup-param early errors, for-init completion leak, with empty-body completion leak, for-in/of lexical binding leak
+- [2026/11/30/(utc+9)/06/55/00] [crash31-04](agents/list/crash31-04.md) read baseline reports + Test262 failing sources: OK — classification into early-error/completion/iteration/builtin-gap classes
+- [2026/11/30/(utc+9)/07/00/00] [crash31-04](agents/list/crash31-04.md) implement compiler.rs strict early-error validator, with/for completion fixes, for-in/of per-iteration env cleanup: OK (pending build)
+- [2026/11/30/(utc+9)/07/02/00] [crash31-04](agents/list/crash31-04.md) add tests/strict_language.rs + docs/strict-language.md + classification report: OK
+- [2026/11/30/(utc+9)/07/03/00] [crash31-04](agents/list/crash31-04.md) copy base cargo cache into unique target dir: OK — queued on shared flock slot with other agents
+- [2026/11/30/(utc+9)/07/10/00] [crash31-04](agents/list/crash31-04.md) verify キュー投入時に PowerShell の変数展開で `bash \$SLOT` が壊れ即時失敗 (slot 未取得、他エージェントへの影響なし): スクリプトファイル経由で再投入 -> OK
+- [2026/11/30/(utc+9)/07/10/00] [crash31-04](agents/list/crash31-04.md) build + targeted test + full suite + post-fix Test262 を 1 回の flock slot にまとめてキュー (他エージェントと順番待ち): 実行待ち
+- [2026/11/30/(utc+9)/07/25/00] [crash31-04](agents/list/crash31-04.md) cargo build --example run_file via slot + unique target: OK — 26 warnings (既存)、compile error なし、20.73s
+- [2026/11/30/(utc+9)/07/26/00] [crash31-04](agents/list/crash31-04.md) probe strict early errors / completion / per-iteration with new binary: OK — reserved words・eval/arguments・重複引数・catch 名が SyntaxError、for 完了値 undefined、with 空本体 undefined、for-of 後の外側束縛が復元
+- [2026/11/30/(utc+9)/08/02/00] [crash31-04](agents/list/crash31-04.md) post-fix Test262 6 subsets: OK — strict 245/90, eval 76/219, with 122/53, class 331/84, generator 357/174, iteration-env 335/70 (初回は 5s timeout の偽陰性 9 件)
+- [2026/11/30/(utc+9)/08/10/00] [crash31-04](agents/list/crash31-04.md) generator / iteration-env を 20s timeout で再実行: OK — 364/167 と 336/69 で baseline と完全一致、regression なし
+- [2026/11/30/(utc+9)/08/12/00] [crash31-04](agents/list/crash31-04.md) Test262 delta 集計: OK — 1465→1474 pass (+9)、691→682 fail (-9)、skip 102 不変
+- [2026/11/30/(utc+9)/08/20/00] [crash31-04](agents/list/crash31-04.md) full cargo test: BLOCKED — 生成テスト object_create_prototypes の zig 一時Dir作成 ReadOnlyFileSystem (本 lane と無関係)
+- [2026/11/30/(utc+9)/08/31/00] [crash31-04](agents/list/crash31-04.md) cargo test --test strict_language: OK — 14 passed / 0 failed (当初の borrow error と assert 期待値の 2 件は修正済み)
+- [2026/11/30/(utc+9)/08/35/00] [crash31-04](agents/list/crash31-04.md) 変更ファイルの文字化け検査 + commit: OK
+- [2026/11/30/(utc+9)/08/36/00] [crash31-04](agents/list/crash31-04.md) 文字化け検査の補足: CHANGELOG.md の U+0080 と agents-log.md の U+FFFD は既存行由来。crash31-04 の追記行は全て clean (cmdlog 23 行 / agents-log 6 行 / CHANGELOG 2 行)。追記専用規約により既存行は変更せず。

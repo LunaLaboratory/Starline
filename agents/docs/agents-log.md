@@ -2984,3 +2984,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 担当: Test262 language/strict・eval-code・with・class・generator subsets の実行と ES2022 失敗分類。early errors / strict 継承 / with・eval 完了値 / per-iteration environment の修正と Rust 回帰テスト追加。
 - 作業領域は自 worktree `E:/starail/worktrees/crash31-04-strict-language-t262` のみ。全 cargo/rustc/go は共通 flock slot (`crash30_cargo_slot.sh`) 経由、固有 target を使用。push なし、他 worktree 未変更。
 - ベース `crash30/10-strict-eval` (e3e2a36b) には strict-eval-with の 23 tests が統合済み。まず現行の Test262 対象 subset を計測し、差分を取る。
+## 2026/11/30/(utc+9)/07/10/00 [crash31-04](agents/list/crash31-04.md) strict-language 実装・検証待ち
+
+- Test262 6 subsets のベースラインを取得: 1465 pass / 691 fail / 102 skip。失敗を early-error / completion / per-iteration / builtin-gap に分類 (`reports/crash31-04-language-classification.md`)。
+- `compiler.rs` に strict early error validator (予約名・eval/arguments 束縛・重複仮引数) を追加。strict は入れ子関数・class body へ継承。
+- `with` の空本体完了値と `for` init の完了値リークを修正、`for-in`/`for-of` の lexical 環境を反復ごとに後始末するよう修正。
+- `tests/strict_language.rs` (回帰 13 tests) と `docs/strict-language.md` を追加。
+- 全 cargo は共通 flock slot 経由、固有 target を使用。slot が他エージェントで混雑しているため、build + test + post-fix Test262 を 1 回の slot 取得にまとめてキュー中。push なし、他 worktree 未変更。検証結果は次エントリで追記する。
+## 2026/11/30/(utc+9)/08/35/00 [crash31-04](agents/list/crash31-04.md) strict-language lane 完了
+
+- 実装: `compiler.rs` に AST レベルの strict early error validator を追加 (strict 予約名・`eval`/`arguments` の束縛/代入・重複仮引数。strict は入れ子関数/class body へ継承)。`with` 空本体と `for` init の完了値リークを修正、`for-in`/`for-of` の lexical 環境を各反復で `ExitBlock` し `continue` もそこを通すよう修正。
+- 検証: `tests/strict_language.rs` 14 tests green (slot + 固有 target)。Test262 language 6 subsets は baseline 1465 pass / 691 fail / 102 skip → 1474 pass / 682 fail / 102 skip。改善 9 件 (strict 4、eval 3、with 2)、新規 failure なし。generator/iteration-env の初回 after-run に 5s timeout による偽陰性 9 件が出たが 20s 再実行で baseline と完全一致。
+- 既知ブロッカー: full `cargo test --no-fail-fast` はビルドスクリプト生成テスト `object_create_prototypes` の zig 一時ディレクトリ作成 (`ReadOnlyFileSystem`) で link 失敗。本 lane の変更とは無関係。
+- 全 cargo/rustc は共通 flock slot 経由、固有 target `/mnt/e/starail-target-crash31-04-strict-language-t262`。push なし、他 worktree 未変更。
