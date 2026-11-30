@@ -3467,3 +3467,4 @@
 | 2026/12/01/(utc+9)/01/11/49 | amane-skip | python tests/test262_skip_policy_test.py (dev/bang-runtime) | ok (all manifest policy regression checks passed) |
 | 2026/12/01/(utc+9)/01/11/49 | amane-skip | bash scripts/test262-common.test.sh (WSL) | ok (all shell regression checks passed) |
 | 2026/12/01/(utc+9)/01/11/49 | amane-skip | cargo slot focused test: --lib test262_ --test test262_harness (WSL, mandated slot/target) | slot-blocked during this resume; prior recorded result 2026/12/01/(utc+9)/00/52/00 exit=0 lib 31/31, integration 20/20; no code changes since |
+| 2026/12/01/(utc+9)/01/12/56 | amane-skip | cargo slot focused tests completed: --lib test262_ (31/31) and --test test262_harness (20/20) via mandated slot/target | ok |

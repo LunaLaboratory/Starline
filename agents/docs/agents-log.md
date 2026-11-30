@@ -42520,3 +42520,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Delta: skip rows -3027, runnable +2733, entries -294 (fixtures moved to excluded_fixtures). No ES2022 claim.
 - Tests: python tests/test262_skip_policy_test.py PASS; bash scripts/test262-common.test.sh PASS (17 checks). Focused cargo test re-run attempted via mandated slot but slot was held by another agent during this session; prior recorded green: lib 31/31, integration 20/20 (2026/12/01/(utc+9)/00/52/00).
 - Blockers unchanged: strict assignment engine gap; $262.detachArrayBuffer marker-only; decimalToHexString.js UShr; nativeFunctionMatcher.js native-source; async/module flags; Temporal/Intl/proposal helpers.
+
+## 2026/12/01/(utc+9)/01/12/56 [amane-skip](agents/list/amane-skip.md) focused cargo confirmation
+
+- Focused cargo tests confirmed green via mandated slot: --lib test262_ 31 passed, 0 failed; --test test262_harness 20 passed, 0 failed. No engine semantics changed.
