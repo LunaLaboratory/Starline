@@ -616,6 +616,9 @@ impl Builtin {
                 | SetValues
                 | SetEntries
                 | SetForEach
+                // TypedArray.from / of は this をコンストラクタとして使う。
+                | TypedArrayFrom
+                | TypedArrayOf
                 | WeakMapGet
                 | WeakMapSet
                 | WeakMapHas

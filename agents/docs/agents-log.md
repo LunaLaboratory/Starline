@@ -3297,3 +3297,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/06/39/53 [crash31-18](agents/list/crash31-18.md)
 
 - [crash31-18](agents/list/crash31-18.md)(v1) start: TypedArray.from/of subclass receiver + SAB grow view tracking residuals; exclude Float16. worktree crash31-18-typedarray-subclass, branch crash31/18-typedarray-subclass, base fa1d97c3.
+- [crash31-18](agents/list/crash31-18.md) MISS: queued `cargo build --example run_file` used workdir `dev/bang-runtime` (no Cargo.toml there; manifest is at `crates/starail-engine/Cargo.toml`). Slot returned `could not find Cargo.toml`. Reporting before correction; will rerun with `--manifest-path`.

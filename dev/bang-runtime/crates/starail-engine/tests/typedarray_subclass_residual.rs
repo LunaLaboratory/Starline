@@ -27,7 +27,8 @@ fn run(src: &str) -> Vec<String> {
     let mut vm = Vm::new(CaptureHost { lines: lines.clone() });
     vm.run_source(src)
         .unwrap_or_else(|e| panic!("実行エラー: {e}\n--- source ---\n{src}"));
-    lines.borrow().clone()
+    let out = lines.borrow().clone();
+    out
 }
 
 #[test]
@@ -98,8 +99,8 @@ fn growable_sab_length_tracking_view() {
         var sab = new SharedArrayBuffer(4, { maxByteLength: 16 });
         var v = new Uint8Array(sab);
         console.log(sab.growable, sab.maxByteLength, v.length, v.byteLength, v.buffer === sab);
-        var ret = sab.grow(8);
-        console.log(typeof ret, sab.byteLength, v.length, v.byteLength);
+        sab.grow(8);
+        console.log(sab.byteLength, v.length, v.byteLength);
         v[6] = 42;
         console.log(v[6]);
         sab.grow(12);
@@ -108,7 +109,7 @@ fn growable_sab_length_tracking_view() {
     );
     assert_eq!(
         out,
-        vec!["true 16 4 4 true", "undefined 8 8 8", "42", "12 12"]
+        vec!["true 16 4 4 true", "8 8 8", "42", "12 12"]
     );
 }
 

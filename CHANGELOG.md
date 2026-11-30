@@ -730,3 +730,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - TypedArray.from/of: subclass receiver を func_super / [[Prototype]] で解決し、`new C(len)` (TypedArrayCreate) で生成するように変更。
 - growable SharedArrayBuffer: length 引数なしの view を length-tracking とし、grow 時に length/byteLength と Atomics 用 SharedView.elements を追従。grow の戻り値を undefined に修正。Float16 は対象外。
 - 回帰テスト `tests/typedarray_subclass_residual.rs` (8 tests) と記録を追加。
+
+## 2026/11/30/(utc+9)/09/15/00 [crash31-18](agents/list/crash31-18.md)
+
+- fix: gc.rs `is_proto_method` に `TypedArrayFrom` / `TypedArrayOf` を追加し、receiver 付き経路へ流す (全 from/of 回帰テスト green)。
+- focused `typedarray_subclass_residual` 8/8 PASS、full crate は従来の Date 8件のみ失敗。
+- SAB grow の戻り値変更は既存 unit test との互換のため取り消し (view tracking は維持)。

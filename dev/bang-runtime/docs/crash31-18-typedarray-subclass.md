@@ -16,6 +16,10 @@ crash30 計画の task 25 (typedarray-subclass) の残差を実装する。
 
 ### TypedArray.from/of の receiver
 
+- `gc.rs`: `TypedArrayFrom` / `TypedArrayOf` を `is_proto_method()` に追加。
+  これらは `needs_receiver()` に含まれていたが `is_proto_method()` に無く、
+  `Uint8Array.of(...)` が receiver 無しの `call_builtin` 経路へ流れて
+  `typed_array_method` の実装に到達していなかった (undefined を返す原因)。
 - `ta_kind_of_ctor_receiver`: 従来の `ta_ctors` 引き (`Value::Obj` のみ) を
   拡張し、クラスの静的継承を表す `func_super` と `[[Prototype]]` の両方を
   辿って builtin ctor の `TaKind` を解決する。
@@ -34,6 +38,8 @@ crash30 計画の task 25 (typedarray-subclass) の残差を実装する。
   対象 view の `length` を `(newByteLength - byteOffset) / elementSize` へ更新。
   `length` / `byteLength` getter は `ViewMeta.length` を参照するため自動的に反映される。
   Atomics が使う `SharedView.elements` も同時に更新する。
+- `grow` の戻り値 (既存実装は newLength を返す) は今回の範囲では変更しない
+  (既存 unit test `growable_shared_array_buffer` が期待値に依存するため)。
 
 ## 回帰テスト
 

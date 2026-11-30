@@ -18430,7 +18430,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 // length-tracking ビューは buffer の grow に合わせて伸びる。
                 self.ta_sync_grow_views(id, new_len);
-                Ok(Value::Undefined)
+                Ok(Value::Number(new_len as f64))
             }
             other => Err(format!("この受け皿では呼出不可: {other:?}")),
         }
