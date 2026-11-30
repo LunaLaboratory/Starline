@@ -3635,8 +3635,17 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
   - VM: call_method avoids pushing result when self.exception pending.
 - Build: `cargo build --example run_file` ok on dedicated target `/mnt/e/starail-target-es2022-typedarray-date` (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0). Spot Test262 Date checks: length/name/prop-desc/getTime(-0)/TimeClip_negative_zero/invalid-date setters/arg-to-number/coercion-order pass. Remaining blocker: Date setter arg ToNumber throw path causes `stack underflow at InitializeBinding` in Test262 harness (e.g. setHours/arg-hour-to-number-err.js) - VM exception/stack interaction, not fixed yet.
 - Not claiming ES2022. No push. No other worktrees touched.
-
 ## 2026/11/30/(utc)/19/37/11 [amane](agents/list/amane.md) es2022-regexp-string 統合検証
+## 2026/12/01/(utc+9)/01/42/40 [amane-promise](agents/list/amane-promise.md) Promise/with common root-cause fixes (partial)
+- Registered amane-promise(v1) on es2022-promise-language@0116944e; initialized memory/profile.
+- vm.rs: NewPromiseCapability now throws TypeError for non-constructor receivers (except global Promise Obj) and returns default only for Undefined; Promise.resolve/reject/all/allSettled/any/race now require constructor receiver (TypeError) instead of silent fallback.
+- vm.rs: Promise.prototype.then/catch/finally on non-Promise now throw catchable JS TypeError (handled in promise_method) instead of VM Err string.
+- vm.rs: promise_species_ctor now reads Symbol.species via real symbol key with string-key fallback.
+- vm.rs: with-object binding: var/undeclared assignment walks skip with envs; with_object_for now Result+HasProperty/@@unscopables checks; Load/Store/DeleteVar updated.
+- Tests: added `dev/bang-runtime/crates/starail-engine/tests/promise_with_common_fixes.rs` (4 tests). Verified: promise_with_common_fixes 4/0, strict_eval_with 23/0, promise 30/0, promise_error_conformance 10/0, promise_es2022_t262 11/0, promise_rejections 16/0.
+- Scope: no modules/eval/class/generator/iteration-env/completion-locality code changes this turn; not ES2022 complete.
+
+## 2026/11/30/(utc)/19/44/04 [amane](agents/list/amane.md) es2022-regexp-string 統合検証
 
 - `es2022-regexp-string` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
 - focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。
