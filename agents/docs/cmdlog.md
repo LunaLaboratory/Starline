@@ -1976,3 +1976,10 @@
 - [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge13_wrapper.sh -> QUEUED (date suite, shared cargo slot)
 - [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) git commit -m "amane: record merge13 Date integration and verification queue" -> START
+- [2026/11/30/(utc+9)/10/39/55] [amane](agents/list/amane.md) next merge-tree: git merge-tree --write-tree --name-only HEAD crash31/01-object-t262 -> exit=1
+- [2026/11/30/(utc+9)/10/39/55] [amane](agents/list/amane.md) next merge-tree: git merge-tree --write-tree --name-only HEAD crash31/15-iterator-protocol -> exit=1
+- [2026/11/30/(utc+9)/10/39/55] [amane](agents/list/amane.md) next merge-tree: git merge-tree --write-tree --name-only HEAD crash31/19-atomics-deviation -> exit=1
+- [2026/11/30/(utc+9)/10/39/55] [amane](agents/list/amane.md) next merge-tree: git merge-tree --write-tree --name-only HEAD crash31/10-proxy-reflect-t262 -> exit=1
+- [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git commit -m "amane: record merge13 Date integration and verification queue" -> exit=0, commit=c01c534f
+- [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git commit -m "amane: record post-date merge predictions" -> START

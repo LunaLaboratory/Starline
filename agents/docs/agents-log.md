@@ -4005,3 +4005,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-13 Date receiver binding を merge commit 4d28d232 として作成。merge14 dispatch と receiver binding の併存を確認済み。
 - 統合ツリーで date suite を共有 cargo slot・integration target で実行予定。結果は agents/temp/verify_merge13.log。
+
+## 2026/11/30/(utc+9)/10/40/40 [amane](agents/list/amane.md) post-date merge prediction / Reflect implementation plan
+
+- merge13 後の HEAD に対し crash31-01/15/19/10 を merge-tree 予測。runtime はすべて auto-merge、conflict は追記4 file のみ。
+- crash31-01 は reflect_set_value、crash31-10 は reflect_set(depth) と reflect_create_data_property を追加。auto-merge でも両関数が残る可能性があるため、dispatch と unused function を統合後に必ず確認する。
+- crash31-10 の reflect_set は receiver descriptor fall-through と Proxy trap callability/exception を含むため、01 の Object.prototype/raw_proto 修正と併用する方向で review する。
