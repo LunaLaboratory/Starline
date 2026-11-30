@@ -67,6 +67,57 @@ pub fn run_source_test262(src: &str) -> Result<(), String> {
     vm.run(&ops)
 }
 
+/// Test262 module entry point.  Unlike `run_source_test262`, this evaluates the
+/// file as a *module* and pre-registers every sibling `.js` file as a module so
+/// that relative specifiers such as `./helper_FIXTURE.js` resolve.
+///
+/// Test262 stores module fixtures next to the test file, while the engine's
+/// module registry is a flat specifier -> source map with no filesystem
+/// loader.  Registering the siblings under both `./name.js` and `name.js`
+/// keys removes the runner artifact "Module not found: ./..._FIXTURE.js"
+/// without changing normal (non-Test262) module semantics.
+pub fn run_module_test262_file(path: &str) -> Result<(), String> {
+    use std::path::Path;
+
+    let path = Path::new(path);
+    let name = path
+        .file_name()
+        .map(|s| s.to_string_lossy().into_owned())
+        .ok_or_else(|| format!("invalid module path: {path:?}"))?;
+    let dir = path.parent().filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+
+    let mut vm = Vm::new(StdHost);
+    vm.install_test262();
+
+    // Fixture discovery is intentionally limited to the test's own directory:
+    // every relative specifier used by `test/language/module-code` is `./name.js`
+    // and the referenced helper lives next to the test file.
+    let mut siblings: Vec<_> = std::fs::read_dir(dir)
+        .map_err(|e| format!("cannot read fixture directory {dir:?}: {e}"))?
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| {
+            entry.path().is_file()
+                && entry.file_name().to_string_lossy().ends_with(".js")
+        })
+        .collect();
+    siblings.sort_by_key(|e| e.file_name());
+    for entry in &siblings {
+        let sibling = entry.file_name().to_string_lossy().into_owned();
+        let source = std::fs::read_to_string(entry.path())
+            .map_err(|e| format!("cannot read fixture {sibling}: {e}"))?;
+        let source = crate::test262_harness::preprocess(&source);
+        vm.register_module(&format!("./{sibling}"), &source);
+        vm.register_module(&sibling, &source);
+    }
+
+    let source = std::fs::read_to_string(path)
+        .map_err(|e| format!("cannot read module {path:?}: {e}"))?;
+    let source = crate::test262_harness::preprocess(&source);
+    vm.register_module(&name, &source);
+    vm.eval_module(&name)
+}
+
 /// 共通の実行処理 (C ABI 境界から呼ばれるため unsafe)。
 /// # Safety
 /// ptr/len は有効な UTF-8 領域を指すこと。

@@ -426,6 +426,71 @@ fn convert_chain(c: &oxc_ast::ast::ChainElement) -> Result<Expr, String> {
     }
 }
 
+/// Module early errors that are easy to miss in the oxc diagnostic stream:
+/// duplicate exported names, duplicate import-local bindings, and imports
+/// bound to `eval` / `arguments` (all are SyntaxError at parse time).
+fn check_module_early_errors(stmts: &[Stmt]) -> Result<(), String> {
+    use crate::ast::ImportBinding;
+    use std::collections::HashSet;
+    fn collect(
+        stmts: &[Stmt],
+        exported: &mut HashSet<String>,
+        locals: &mut HashSet<String>,
+        errors: &mut Vec<String>,
+    ) {
+        for stmt in stmts {
+            match stmt {
+                // `export const x` is lowered to Block { decl, ExportNamed }.
+                Stmt::Block { body, .. } => collect(body, exported, locals, errors),
+                Stmt::ExportNamed { names, .. } => {
+                    for (_, public) in names {
+                        if !exported.insert(public.clone()) {
+                            errors.push(format!("Duplicate export name: {public}"));
+                        }
+                    }
+                }
+                Stmt::ExportDefault { .. } => {
+                    if !exported.insert("default".to_string()) {
+                        errors.push("Duplicate export name: default".to_string());
+                    }
+                }
+                Stmt::ExportAll { namespace, .. } => {
+                    if let Some(ns) = namespace {
+                        if !exported.insert(ns.clone()) {
+                            errors.push(format!("Duplicate export name: {ns}"));
+                        }
+                    }
+                }
+                Stmt::Import { bindings, .. } => {
+                    for binding in bindings {
+                        let local = match binding {
+                            ImportBinding::Named { local, .. }
+                            | ImportBinding::Default { local }
+                            | ImportBinding::Namespace { local } => local,
+                        };
+                        if local == "eval" || local == "arguments" {
+                            errors.push(format!("Invalid import binding: {local}"));
+                        }
+                        if !locals.insert(local.clone()) {
+                            errors.push(format!("Duplicate import binding: {local}"));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut exported = HashSet::new();
+    let mut locals = HashSet::new();
+    let mut errors = Vec::new();
+    collect(stmts, &mut exported, &mut locals, &mut errors);
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("\n"))
+    }
+}
+
 pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::mjs()).with_options(ParseOptions { parse_regular_expression: true, ..Default::default() }).parse();
@@ -443,6 +508,7 @@ pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
         out.push(convert_stmt(stmt)?);
     }
     STRICT.with(|c| c.set(prev));
+    check_module_early_errors(&out)?;
     Ok(out)
 }
 

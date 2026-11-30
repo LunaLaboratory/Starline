@@ -76,6 +76,8 @@ pub fn includes(src: &str) -> Vec<String> {
 /// JS functions so test262's `assert.throws` / `compareArray` work.
 const BASE_PRELUDE: &str = r#"
 /* starail-engine test262 prelude: assert.js / sta.js / compareArray.js */
+/* Test262 guard used by early-error tests: reaching this call is a failure. */
+function $DONOTEVALUATE() { throw new Test262Error("DONOTEVALUATE"); }
 function isNegativeZero(value) { return value === 0 && 1 / value === -Infinity; }
 function isPrimitive(value) { return !value || (typeof value !== 'object' && typeof value !== 'function'); }
 function formatIdentityFreeValue(value) {

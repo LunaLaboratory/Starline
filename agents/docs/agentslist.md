@@ -488,3 +488,15 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/39/33 [crash31-08](agents/list/crash31-08.md) new
 
 - [crash31-08](agents/list/crash31-08.md)(v1): Starail runtime Test262 collection conformance (subagent). worktree `E:/starail/worktrees/crash31-08-collection-t262`, branch `crash31/08-collection-t262`, base `crash30/13-collection-prototype` @ `2de1c633`. Scope: Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry Test262 subsets, ES2022 failure classification, prototype/descriptor/iteration/weak semantics, regressions. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/04/54/00 [crash30-01](agents/list/crash30-01.md) new
+
+- [crash30-01](agents/list/crash30-01.md)(v1): Starail runtime modules-namespace pending branch (modules-namespace-conformance) を crash30/01-modules-namespace へ merge preview。worktree E:/starail/worktrees/crash30-01-modules-namespace、base f986fe23。低メモリ build slot 経由で検証、push 禁止。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/26/29 [tsukimori](agents/list/tsukimori.md) 新規
+
+- [tsukimori](agents/list/tsukimori.md)(v1): Starail runtime ES2022 module conformance 拡張担当 (subagent)。worktree `E:/starail/worktrees/modules-namespace-conformance`、ブランチ `modules-namespace-conformance`、起点 `integration-round2` @ `a3720572`。namespace exotic object / live bindings / export * 曖昧解決 / default / cyclic TDZ / dynamic import / TLA と Promise 連携。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/09 [crash31-09](agents/list/crash31-09.md) 新規
+
+- [crash31-09](agents/list/crash31-09.md)(v1): crash31 parallel trial agent 09。worktree `E:/starail/worktrees/crash31-09-modules-t262`、branch `crash31/09-modules-t262` (base `crash30/01-modules-namespace` @ 163a00d0)。Test262 module-code サブセットの fixture解決改善・ランナー成果物とエンジン失敗の分離・ES2022 module namespace/live binding/early-error 意味論修正・回帰追加担当。専用 target `/mnt/e/starail-target-crash31-09-modules-t262`、build slot 経由、push 禁止。以降この名で記録する。

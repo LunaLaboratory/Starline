@@ -5051,7 +5051,13 @@ impl<H: Host> Vm<H> {
         let ops = if let Some(ops) = self.module_ops.get(name) {
             ops.clone()
         } else {
-            let ast = match parser::parse(&source) {
+            // Module code is strict even without a directive.  Injecting the
+            // directive before parsing also propagates strictness to every
+            // function compiled from this module (parser/compiler track it
+            // via the directive prologue), so `delete ns.x` and assignments
+            // to immutable bindings throw inside those functions as required.
+            let parse_source = format!("\"use strict\";\n{source}");
+            let ast = match parser::parse(&parse_source) {
                 Ok(a) => a,
                 Err(e) => {
                     self.module_errors.insert(name.to_string(), e.clone());
@@ -5159,8 +5165,10 @@ impl<H: Host> Vm<H> {
             Ok(false) => {}
         }
         // 循環 import 中に生成された namespace へ、評価後に追加された export を反映する。
-        self.refresh_namespace(name);
+        // `export *` の曖昧解決を先に行い、その確定表で namespace を更新しなければ
+        // star export が namespace のキーに現れない (評価中に作成された namespace で顕在化)。
         self.finalize_star_exports(name);
+        self.refresh_namespace(name);
         self.evaluated_modules.insert(name.to_string());
         Ok(())
     }
@@ -5385,7 +5393,14 @@ impl<H: Host> Vm<H> {
             }
             if let Some(symbols) = self.heap.cell_mut_symbol_fields(idx) {
                 // Symbol.toStringTag === "Module" (toStringTag は well-known id 11)。
-                symbols.insert(11, Value::StrHost("Module".to_string()));
+                // spec 上は書込不可・列挙不可・構成不可のデータプロパティ。
+                symbols.insert(SYMBOL_TO_STRING_TAG, Value::StrHost("Module".to_string()));
+                let tag_flags = crate::gc::DataFlags {
+                    writable: false,
+                    enumerable: false,
+                    configurable: false,
+                };
+                self.set_prop_flags(&obj, &Value::Symbol(SYMBOL_TO_STRING_TAG), tag_flags);
             }
             if let Some(accs) = self.heap.cell_mut_accessors(idx) {
                 for name in exports.keys() {
@@ -8676,6 +8691,12 @@ impl<H: Host> Vm<H> {
             }
             return self.is_extensible(&target);
         }
+        // Module namespace exotic objects are never extensible.  This must be
+        // checked before the generic object path (which only consults the
+        // nonextensible set that namespaces never enter).
+        if self.is_module_namespace(obj) {
+            return Ok(false);
+        }
         // 仕様上の [[IsExtensible]] は Object 以外に対して常に true。
         if self.obj_idx(obj).is_none() {
             return Ok(true);
@@ -8825,6 +8846,28 @@ impl<H: Host> Vm<H> {
         obj: &Value,
         key: &Value,
     ) -> Result<Value, String> {
+        // Module namespace exotic [[GetOwnProperty]]: string export names are
+        // reported as writable, enumerable, non-configurable *data*
+        // descriptors whose value is the current binding value.  Internally
+        // the namespace uses accessors to keep the binding live, so the raw
+        // path would otherwise report a getter descriptor instead.
+        if self.is_module_namespace(obj) && !matches!(key, Value::Symbol(_)) {
+            let name = self.to_js_string(key)?;
+            let is_export = self
+                .heap
+                .get_obj(obj)
+                .map(|fields| fields.contains_key(&name))
+                .unwrap_or(false);
+            if is_export {
+                let value = self.get_member(obj, key)?;
+                let mut fields = std::collections::BTreeMap::new();
+                fields.insert("value".to_string(), value);
+                fields.insert("writable".to_string(), Value::Bool(true));
+                fields.insert("enumerable".to_string(), Value::Bool(true));
+                fields.insert("configurable".to_string(), Value::Bool(false));
+                return Ok(self.heap.alloc_obj(fields));
+            }
+        }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
             if self.exception.is_some() { return Ok(Value::Undefined); }
@@ -9337,9 +9380,63 @@ impl<H: Host> Vm<H> {
         if matches!(obj, Value::Builtin(_)) {
             return Ok(true);
         }
-        // Module namespace exotic: [[DefineOwnProperty]] は常に false。
+        // Module namespace exotic [[DefineOwnProperty]] accepts a descriptor
+        // that requests no change to an existing (or @@toStringTag) property
+        // and rejects everything else.
         if self.is_module_namespace(obj) {
-            return Ok(false);
+            let (exists, current, writable, enumerable, configurable) =
+                if let Value::Symbol(sym) = key {
+                    if *sym == SYMBOL_TO_STRING_TAG {
+                        (
+                            true,
+                            Value::StrHost("Module".to_string()),
+                            false,
+                            false,
+                            false,
+                        )
+                    } else {
+                        (false, Value::Undefined, false, false, false)
+                    }
+                } else {
+                    let name = self.to_js_string(key)?;
+                    let has = self
+                        .heap
+                        .get_obj(obj)
+                        .map(|fields| fields.contains_key(&name))
+                        .unwrap_or(false);
+                    let value = if has { self.get_member(obj, key)? } else { Value::Undefined };
+                    (has, value, true, true, false)
+                };
+            if !exists {
+                return Ok(false);
+            }
+            let mut change = false;
+            for field in ["value", "writable", "get", "set", "enumerable", "configurable"] {
+                let fk = Value::StrHost(field.to_string());
+                if !self.has_property(desc, &fk)? {
+                    continue;
+                }
+                let v = self.get_member(desc, &fk)?;
+                match field {
+                    "value" => {
+                        if !self.same_value(&v, &current) { change = true; }
+                    }
+                    "writable" => {
+                        if self.truthy(&v) != writable { change = true; }
+                    }
+                    "enumerable" => {
+                        if self.truthy(&v) != enumerable { change = true; }
+                    }
+                    "configurable" => {
+                        if self.truthy(&v) != configurable { change = true; }
+                    }
+                    "get" | "set" => {
+                        if !matches!(v, Value::Undefined) { change = true; }
+                    }
+                    _ => {}
+                }
+            }
+            return Ok(!change);
         }
         if let Value::Proxy(_) = obj {
             let target = self.proxy_target(obj)?;
@@ -17988,6 +18085,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     coerced = self.to_object_wrapper(&raw_target);
                     &coerced
                 };
+                // The inlined descriptor logic below would report the internal
+                // live-binding accessors for a module namespace; route those
+                // through the exotic [[GetOwnProperty]] implementation.
+                if self.is_module_namespace(target) {
+                    return Ok(Some(self.get_own_property_descriptor(target, key)?));
+                }
                 if let Value::Proxy(_) = target {
                     return Ok(Some(self.get_own_property_descriptor(target, key)?));
                 }
@@ -23474,12 +23577,27 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
     }
     fn delete_member(&mut self, obj: &Value, key: &Value, strict: bool) -> Result<bool, String> {
-        // Module namespace exotic: プロパティは削除できない ([[Delete]] -> false)。
+        // Module namespace exotic [[Delete]]: export names and the immutable
+        // @@toStringTag are non-configurable (false), every other key is
+        // absent and therefore deletable (true).
         if self.is_module_namespace(obj) {
-            if strict {
-                self.throw_error("TypeError", "Cannot delete module namespace property")?;
+            let is_export = match key {
+                Value::Symbol(sym) => *sym == SYMBOL_TO_STRING_TAG,
+                _ => {
+                    let name = self.to_js_string(key)?;
+                    self.heap
+                        .get_obj(obj)
+                        .map(|fields| fields.contains_key(&name))
+                        .unwrap_or(false)
+                }
+            };
+            if is_export {
+                if strict {
+                    self.throw_error("TypeError", "Cannot delete module namespace property")?;
+                }
+                return Ok(false);
             }
-            return Ok(false);
+            return Ok(true);
         }
         // Proxy: deleteProperty trap が無ければ target へ委譲する。
         if let Value::Proxy(_) = obj {
