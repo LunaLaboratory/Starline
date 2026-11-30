@@ -3890,3 +3890,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262 Array は1396 pass / 1336 fail / 378 skip から1426 / 1306 / 378 へ +30 net (31 fixed、1 accidental pass を検出)。
 - Rust targeted は array_conformance 9/9、array_conformance_remaining 8/8、array_t262_regressions 5/5 の22/22。full suite は lib 424/424、既知5 target/13 failures のみで新規回帰なし。
 - Array.of の this-constructor 未対応、named/accessor own properties、Object.prototype fallback は残存分類として文書化。統合候補。
+
+## 2026/11/30/(utc+9)/10/22/07 [amane](agents/list/amane.md) crash31-09 assertion 修正 / final rerun 待機
+
+- crash31-09 の targeted suite にあった1件の assertion を修正。最終 rerun は共有 cargo slot で待機中。通過後に full suite と commit を実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

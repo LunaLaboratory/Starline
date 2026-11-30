@@ -1790,3 +1790,5 @@
 - [2026/11/30/(utc+9)/10/07/57] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/10/08/44] [amane](agents/list/amane.md) crash31-11 完了: BigInt Test262 23/31/23 -> 46/8/23 (+23 pass)、Rust 41/41、full suite は既知5 target のみ -> 統合候補
 - [2026/11/30/(utc+9)/10/10/03] [amane](agents/list/amane.md) crash31-02 完了: Array Test262 1396/1336/378 -> 1426/1306/378 (+30 net)、Rust 22/22、full suite は baseline 13失敗のみ -> 統合候補
+- [2026/11/30/(utc+9)/10/22/07] [amane](agents/list/amane.md) crash31-09 interim: targeted suite の1 assertion を修正、最終 rerun は cargo slot 待ち、通過後に full suite/commit 予定 -> OK
+- [2026/11/30/(utc+9)/10/22/07] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
