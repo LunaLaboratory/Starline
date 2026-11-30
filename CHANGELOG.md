@@ -867,3 +867,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/49/21: [crash31-13](agents/list/crash31-13.md) commit 044d44ee on crash31/13-date-canonical (9 files, +154): receiver binding fix + 2 tests + doc + identity/log registration; no push.
 - 2026/11/30/(utc+9)/08/29/22: [crash31-13](agents/list/crash31-13.md) verification (crash31-13): full crate suite 921 passed / 4 failed (43 targets) via crash30_cargo_slot.sh with isolated Zig cache; date 10/10 pass, canonical 8 fixed, no new regressions; remaining 4 failures are pre-existing canonical baseline targets.
 - 2026/11/30/(utc+9)/10/38/29: [amane](agents/list/amane.md)(v1) crash31-13 の Date receiver binding を serial merge。追記4 file conflict は両側保持、merge14 dispatch との併存を確認。統合 Date suite は後続。
+- 2026/11/30/(utc+9)/10/39/38: [amane](agents/list/amane.md)(v1) crash31-13 Date receiver binding を統合 (4d28d232)。date suite を共有 cargo slot で検証予定。

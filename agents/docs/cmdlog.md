@@ -1967,3 +1967,12 @@
 - [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) git commit -m "amane: record verified merge14 integration" -> exit=0, commit=8ddcaf20
 - [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) python agents/temp/finalize_merge13.py first attempt -> exit=1 (diff-check EOF blank lines in crash31-13 memory/docs; no commit)
 - [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) python agents/temp/finalize_merge13.py -> START
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) finalize merge13: git add .agents/memory/crash31-13.md CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md agents/list/crash31-13.md dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/date.rs dev/bang-runtime/docs/date-time-conformance.md -> exit=0
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) finalize merge13: git diff --cached --check -- .agents/memory/crash31-13.md CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md agents/list/crash31-13.md dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/date.rs dev/bang-runtime/docs/date-time-conformance.md -> exit=2
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) finalize merge13: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) finalize merge13: git commit -m amane: merge crash31-13 Date receiver binding -> exit=0
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) finalize merge13: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-13 Date receiver binding" -> exit=0, commit=4d28d232
+- [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge13_wrapper.sh -> QUEUED (date suite, shared cargo slot)
+- [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/39/38] [amane](agents/list/amane.md) git commit -m "amane: record merge13 Date integration and verification queue" -> START

@@ -4000,3 +4000,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31/13-date-canonical を merge。CHANGELOG/agents-log/agentslist/cmdlog の append conflict を両側本文保持で解決し、vm.rs/date tests/docs は auto-merge。
 - merge14 の DateMethod is_proto_method dispatch と merge13 の own/prototype receiver binding が両方残ることを確認後 commit。統合 Date suite は後続検証。
+
+## 2026/11/30/(utc+9)/10/39/38 [amane](agents/list/amane.md) merge13 統合検証キュー
+
+- crash31-13 Date receiver binding を merge commit 4d28d232 として作成。merge14 dispatch と receiver binding の併存を確認済み。
+- 統合ツリーで date suite を共有 cargo slot・integration target で実行予定。結果は agents/temp/verify_merge13.log。
