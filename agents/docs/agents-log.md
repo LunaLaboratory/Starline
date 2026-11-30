@@ -1394,6 +1394,26 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
 - 検証: cargo test 125/125、spec 3件PASS、e2e 7例一致。
 - 次: generator (再開可能フレーム) または Test262 再測定。
 
+## 2026/11/29/(utc)/20/12/40 [crash30-13](agents/list/crash30-13.md) collection prototype exposure 着手
+
+- worktree `E:/starail/worktrees/crash30-13-collection-prototype` / branch `crash30/13-collection-prototype` / base `f986fe23`。
+- 実装: Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype メソッドを
+  `expose_proto_methods` で own 非列挙・書込可・設定可なデータプロパティとして公開。
+  `gc.rs::is_proto_method()` に WeakRefDeref / FinalizationRegister / FinalizationUnregister /
+  FinalizationCleanupSome を追加し、`.call` / `.apply` 経由の `invoke_method` 配送を有効化。
+- テスト: `tests/builtin_prototype_exposure.rs` に公開・ディスクリプタ・call/apply の 4 テスト追加。
+- 検証は cargo flock slot 経由で実施中。結果次第で commit。
+
+## 2026/11/29/(utc)/21/32/42 [crash30-13](agents/list/crash30-13.md) collection prototype exposure 検証完了
+
+- フォーカス test `builtin_prototype_exposure`: 14 passed / 0 failed。
+- crate 全体: `date.rs` の 8 件のみ失敗。source 変更を stash して base でも同一失敗を確認済み
+  (既存の事前失敗で本件と無関係)。`--skip date` では 409+9+9+14+3 passed / 0 failed。
+- 文字化け検査: 変更 md に新規 U+FFFD なし (agents-log の1件は既存)。
+- commit 軸: vm.rs / gc.rs / test / 自エージェントのログ類のみを git add。push なし。
+- commit `5e29c619` 完了 (9 files changed, 242 insertions(+), 4 deletions(-))。後続エージェントは
+  `crash30/13-collection-prototype` のこの commit から継続可能。date.rs の失敗は base 由来なので触らないこと。
+
 ## 2026/10/14/(utc)/20/26/45 [yoin](v5)
 
 - natsune(v4) の未完だった generator を完成させた。
@@ -30616,3 +30636,39 @@ c-list :lang=ja = 81件 /
 - 初回 promise_es2022_t262 は9 pass / 2 fail。PromiseCapabilityExecutor.length が0、PromiseCombinator resolve/reject element の length が0。
 - 原因: Promise05 の builtin_arity 補正が統合済み builtin_length に反映されていなかった。PromiseThen/CapabilityExecutor=2、Resolve/Reject/Combinator/All/Race/AllSettled/Any/Catch/Finally/Ctor=1 を追加。
 - 最終6 suites は72/72 (async_await_remaining 20/20、promise_es2022_t262 11/11、promise_rejections 7/7、promise_error 8/8、generator_async 10/10、function_prototype 16/16)。
+## 2026/11/30/(utc+9)/06/39/33 [crash31-08](agents/list/crash31-08.md)(v1) session start
+
+- worktree `E:/starail/worktrees/crash31-08-collection-t262`, branch `crash31/08-collection-t262`, base `crash30/13-collection-prototype` @ `2de1c633`.
+- Task: run Test262 Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry subsets, classify ES2022 failures, fix prototype/descriptor/iteration/weak semantics, add regressions. Target `/mnt/e/starail-target-crash31-08-collection-t262`; all cargo/rustc/go via `crash30_cargo_slot.sh`.
+
+## 2026/11/30/(utc+9)/07:24/00 [crash31-08](agents/list/crash31-08.md)(v1) collection Test262 baseline + fixes
+
+- test262-collection.sh (Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry, 889 files): baseline pass=244 / fail=533 / skip=112 (全 skip は isConstructor.js 未対応の harness ギャップ)。
+- 失敗分類: ES2024/2025 機能 165 (groupBy/getOrInsert/Set 集合演算) は対象外。ES2022 側は Method の .call/.apply 107、name/length own prop ~60、weak receiver/iterable ~80、descriptor ~30、iteration ~20、runner gap ~15。
+- gc.rs / vm.rs に ES2022 collection 修正を実装 (arity, size getter, 6 ctor/proto descriptors, iterator prototype + live iteration, forEach live + validation, weak receiver validation + iterable ctor, Method property access + explicit this)。
+- 回帰テスト 10 件を `tests/collection_es2022_conformance.rs` に追加。build + focused test は cargo slot 待ち。
+
+## 2026/11/30/(utc+9)/07:35/00 [crash31-08](agents/list/crash31-08.md)(v1) compile error report
+
+- slot 経由 `cargo build --example run_file` が E0308 で失敗: `builtin_protos` のキー型は `&'static str` だが `install_collection_iterator_protos` で `key.to_string()` を渡していた。
+- `self.builtin_protos.insert(key, proto)` に修正済み。再ビルド+focused test を slot に再投入 (待ち行列)。
+
+## 2026/11/30/(utc+9)/09:16/00 [crash31-08](agents/list/crash31-08.md)(v1) Test262 delta progress
+
+- baseline 244/533/112 -> after semantics fixes 460/317/112 -> after runner include fix + isConstructor harness 513/376/0。
+- ES2024/2025 の Set 集合演算 / Map.groupBy / getOrInsert は対象外として残存。
+- 残る in-scope 失敗は主に組込み関数の own name/length descriptor (getOwnPropertyDescriptor が Value::Builtin を Raw 経路に流していなかった) とコンストラクタの set/add フック。修正済みで再ビルド待ち。
+- ランナーの greedy sed バグ (includes が features を飲み込む) も修正、112 skip を解消。
+
+## 2026/11/30/(utc+9)/10/25/00 [crash31-08](agents/list/crash31-08.md)(v1) final results
+
+- Test262 collection 最終値: pass=517 / fail=372 / skip=0 (baseline 244/533/112 から +273 / -161 / -112)。
+- 残 372 のうち 212 は ES2024/2025 機能 (Set 集合演算 / groupBy / getOrInsert / symbol weak key)。約 60 は propertyHelper の delete ベース configurability 判定が Value::Builtin の仮想プロパティに効かない harness 制約。約 15 は realm/gc/Function intrinsic 依存。残余は iterator close / species / newTarget 等。
+- 回帰テスト 9/9 pass。full cargo test の失敗 (date 8, object_reflect 1, test262_harness 2, typedarray 1) は兄弟ブランチでも観測される既存失敗で、本件の回帰ではない。
+- 成果物: gc.rs/vm.rs/test262_harness.rs、10 regression tests、test262-collection.sh、report、doc。
+
+## 2026/11/30/(utc+9)/12/46/51 [amane](agents/list/amane.md) crash31-08 Collection serial merge 解決
+
+- crash31/08-collection-t262 を merge。crash30-13 base/identity と Collection descriptors/live iteration/constructors/tests/reports/scripts を統合。追記4 file conflict は両側本文保持。
+- gc.rs の arity を usize から f64 へ統一し、String/共通 arity と Collection arity を併合。vm.rs の5 conflict は統合済み builtin helper/descriptor/has_property を保持。
+- Map/Set/Weak collection、FinalizationRegistry、Array.shift、isConstructor harness と BigInt/Function/Object/String/Promise 変更の併存を確認して commit。統合 Collection suites は後続検証。

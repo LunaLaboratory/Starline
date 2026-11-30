@@ -113,11 +113,11 @@ t262_run_category() {
       front=$(t262_frontmatter "$f")
 
       # 生成プリュードが対応する include のみ実行。未知の include は skip。
-      includes=$(echo "$front" | tr '\n' ' ' | sed -n 's/.*includes:[[:space:]]*\[\(.*\)\].*/\1/p')
+      includes=$(echo "$front" | tr '\n' ' ' | sed -n 's/.*includes:[[:space:]]*\[\([^]]*\)\].*/\1/p')
       need_skip=0
       for inc in $(echo "$includes" | tr ',' ' ' | tr -d "'\""); do
         case "$inc" in
-          assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|"") ;;
+          assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|isConstructor.js|"") ;;
           *) need_skip=1; skip_harness=$((skip_harness+1)); break ;;
         esac
       done

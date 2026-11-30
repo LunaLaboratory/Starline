@@ -213,6 +213,127 @@ fn builtin_function_property_access_never_throws() {
     );
 }
 
+// ------------------------------------------------------ collection prototypes
+
+#[test]
+fn collection_prototype_methods_are_exposed() {
+    let out = run(
+        "console.log(typeof Map.prototype.set, typeof Map.prototype.get, typeof Map.prototype.has, typeof Map.prototype.delete, typeof Map.prototype.clear, typeof Map.prototype.keys, typeof Map.prototype.values, typeof Map.prototype.entries, typeof Map.prototype.forEach); \
+         console.log(typeof Set.prototype.add, typeof Set.prototype.has, typeof Set.prototype.delete, typeof Set.prototype.clear, typeof Set.prototype.keys, typeof Set.prototype.values, typeof Set.prototype.entries, typeof Set.prototype.forEach); \
+         console.log(typeof WeakMap.prototype.get, typeof WeakMap.prototype.set, typeof WeakMap.prototype.has, typeof WeakMap.prototype.delete); \
+         console.log(typeof WeakSet.prototype.add, typeof WeakSet.prototype.has, typeof WeakSet.prototype.delete); \
+         console.log(typeof WeakRef.prototype.deref); \
+         console.log(typeof FinalizationRegistry.prototype.register, typeof FinalizationRegistry.prototype.unregister, typeof FinalizationRegistry.prototype.cleanupSome);",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "function function function function function function function function function",
+            "function function function function function function function function",
+            "function function function function",
+            "function function function",
+            "function",
+            "function function function",
+        ]
+    );
+}
+
+#[test]
+fn collection_prototype_method_descriptors_are_correct() {
+    let out = run(
+        "const names = ['Map','Set','WeakMap','WeakSet','WeakRef','FinalizationRegistry']; \
+         const protos = [Map.prototype, Set.prototype, WeakMap.prototype, WeakSet.prototype, WeakRef.prototype, FinalizationRegistry.prototype]; \
+         const keys = ['get','add','get','add','deref','register']; \
+         for (let i = 0; i < names.length; i++) { \
+           const d = Object.getOwnPropertyDescriptor(protos[i], keys[i]); \
+           console.log(names[i], keys[i], d.writable, d.enumerable, d.configurable, typeof d.value, d.value === protos[i][keys[i]]); \
+         } \
+         for (let i = 0; i < protos.length; i++) { \
+           console.log(names[i], Object.keys(protos[i]).indexOf('get'), Object.keys(protos[i]).indexOf('add')); \
+         }",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "Map get true false true function true",
+            "Set add true false true function true",
+            "WeakMap get true false true function true",
+            "WeakSet add true false true function true",
+            "WeakRef deref true false true function true",
+            "FinalizationRegistry register true false true function true",
+            "Map -1 -1",
+            "Set -1 -1",
+            "WeakMap -1 -1",
+            "WeakSet -1 -1",
+            "WeakRef -1 -1",
+            "FinalizationRegistry -1 -1",
+        ]
+    );
+}
+
+#[test]
+fn map_set_prototype_methods_work_with_call_and_apply() {
+    let out = run(
+        "console.log(Map.prototype.get.name, typeof Map.prototype.get.call, typeof Map.prototype.get.apply, typeof Map.prototype.get.bind); \
+         const m = new Map(); \
+         Map.prototype.set.call(m, 'a', 1); \
+         Map.prototype.set.apply(m, ['b', 2]); \
+         console.log(Map.prototype.get.call(m, 'a'), Map.prototype.has.apply(m, ['b'])); \
+         console.log(Map.prototype.delete.call(m, 'a'), Map.prototype.has.call(m, 'a')); \
+         const mk = Map.prototype.keys.call(m); \
+         console.log(mk.next().value, mk.next().done); \
+         const acc = []; \
+         Map.prototype.forEach.apply(m, [function (v, k) { acc.push(k + ':' + v); }]); \
+         console.log(acc.join(',')); \
+         const s = new Set(); \
+         Set.prototype.add.call(s, 1); \
+         Set.prototype.add.apply(s, [2]); \
+         console.log(Set.prototype.has.call(s, 1), Set.prototype.has.apply(s, [2])); \
+         console.log(Set.prototype.delete.call(s, 1), Set.prototype.has.call(s, 1)); \
+         const sv = Set.prototype.values.call(s); \
+         console.log(sv.next().value, sv.next().done);",
+    );
+    assert_eq!(
+        out,
+        vec![
+            "get function function function",
+            "1 true",
+            "true false",
+            "b true",
+            "b:2",
+            "true true",
+            "true false",
+            "2 true",
+        ]
+    );
+}
+
+#[test]
+fn weak_collection_prototype_methods_work_with_call_and_apply() {
+    let out = run(
+        "const key = { id: 1 }; \
+         const wm = new WeakMap(); \
+         WeakMap.prototype.set.call(wm, key, 'v'); \
+         console.log(WeakMap.prototype.get.call(wm, key), WeakMap.prototype.has.apply(wm, [key])); \
+         console.log(WeakMap.prototype.delete.call(wm, key), WeakMap.prototype.has.call(wm, key)); \
+         const ws = new WeakSet(); \
+         WeakSet.prototype.add.call(ws, key); \
+         console.log(WeakSet.prototype.has.call(ws, key), WeakSet.prototype.has.apply(ws, [key])); \
+         console.log(WeakSet.prototype.delete.call(ws, key), WeakSet.prototype.has.call(ws, key)); \
+         const wr = new WeakRef(key); \
+         console.log(WeakRef.prototype.deref.call(wr) === key); \
+         const fr = new FinalizationRegistry(function () {}); \
+         const tok = {}; \
+         FinalizationRegistry.prototype.register.call(fr, key, 'h', tok); \
+         console.log(FinalizationRegistry.prototype.unregister.call(fr, tok)); \
+         console.log(typeof FinalizationRegistry.prototype.cleanupSome.apply(fr, []));",
+    );
+    assert_eq!(
+        out,
+        vec!["v true", "true false", "true true", "true false", "true", "true", "undefined"]
+    );
+}
+
 // --------------------------------------------------------------------- GC
 
 #[test]

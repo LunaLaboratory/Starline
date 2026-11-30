@@ -92,6 +92,8 @@ pub enum Builtin {
     RegExpGetFlags,
     /// `RegExp.prototype.compile` (pattern/flags を検証して再初期化する)。
     ArrayPop,
+    /// `Array.prototype.shift` (ES5; collection Test262 の harness が使用)。
+    ArrayShift,
     ArrayJoin,
     ArrayIndexOf,
     ArrayIncludes,
@@ -416,6 +418,8 @@ pub enum Builtin {
     MapValues,
     MapEntries,
     MapForEach,
+    /// `Map.prototype.size` getter (ES2022 accessor descriptor).
+    MapSize,
     /// `Set.prototype.*` (receiver は Value::Method で保持)。
     SetAdd,
     SetHas,
@@ -425,6 +429,8 @@ pub enum Builtin {
     SetValues,
     SetEntries,
     SetForEach,
+    /// `Set.prototype.size` getter (ES2022 accessor descriptor).
+    SetSize,
     /// Map/Set iterator の `next()` と `Symbol.iterator` (自分を返す)。
     IterNext,
     // ---- WeakMap / WeakSet (object keys only, no enumeration) ----
@@ -556,22 +562,21 @@ pub enum Builtin {
 }
 
 impl Builtin {
-    /// 組込み関数の `length` (仮引数个数)。String 系を中心に ES2022 の値を返す。
-    /// 未知のものは 0 (従来の既定値) を維持する。
-    pub fn arity(&self) -> usize {
+    /// ES2022 `Function.length` for String, common, and Collection builtins.
+    pub fn arity(&self) -> f64 {
         use Builtin::*;
         match self {
             // String コンストラクタと静的メソッド
-            StringCtor | StringFromCodePoint | StringFromCharCode | StringRaw => 1,
+            StringCtor | StringFromCodePoint | StringFromCharCode | StringRaw => 1.0,
             // String.prototype
             StringToString | StringValueOf | StringToLocaleString
             | StrToUpper | StrToLower | StrTrim | StrTrimStart | StrTrimEnd
-            | StrNormalize => 0,
+            | StrNormalize => 0.0,
             StrCharAt | StrCharCodeAt | StrCodePointAt | StrAt
             | StrIndexOf | StrLastIndexOf | StrIncludes | StrStartsWith
             | StrEndsWith | StrLocaleCompare | StrMatch | StrMatchAll
-            | StrSearch | StrRepeat | StrConcat | StrPadStart | StrPadEnd => 1,
-            StrSlice | StrSubstring | StrSubstr | StrSplit | StrReplace | StrReplaceAll => 2,
+            | StrSearch | StrRepeat | StrConcat | StrPadStart | StrPadEnd => 1.0,
+            StrSlice | StrSubstring | StrSubstr | StrSplit | StrReplace | StrReplaceAll => 2.0,
             // 共通の基本メソッド (name/length ディスクリプタの整合性のため)
             ObjectKeys | ObjectValues | ObjectEntries | ObjectGetOwnPropertyNames
             | ObjectGetOwnPropertySymbols | ObjectFreeze | ObjectSeal
@@ -583,15 +588,27 @@ impl Builtin {
             | ArrReduceRight | ArrFill | ArrSort | FuncCall | FuncBind
             | ReflectGet | ReflectHas | ReflectDeleteProperty | ReflectOwnKeys
             | ReflectGetPrototypeOf | ReflectIsExtensible | ReflectPreventExtensions
-            | RegExpTest | RegExpExec | SymbolKeyFor => 1,
+            | RegExpTest | RegExpExec | SymbolKeyFor => 1.0,
             ObjectAssign | ObjectCreate | ObjectIs | ObjectSetPrototypeOf
             | ObjectGetOwnPropertyDescriptor | ObjectHasOwn | ObjectDefineProperties
             | ArrFlatMap | ArrSplice | ArrCopyWithin
             | FuncApply | ReflectSet | ReflectGetOwnPropertyDescriptor
-            | ReflectSetPrototypeOf | RegExpCtor => 2,
+            | ReflectSetPrototypeOf | RegExpCtor => 2.0,
             ObjectDefineProperty | ReflectDefineProperty | ReflectApply
-            | ReflectConstruct => 3,
-            _ => 0,
+            | ReflectConstruct => 3.0,
+                        MapCtor | SetCtor | WeakMapCtor | WeakSetCtor | MapClear | MapKeys
+            | MapValues | MapEntries | MapSize | SetClear | SetKeys | SetValues
+            | SetEntries | SetSize | WeakRefDeref | FinalizationCleanupSome
+            | IterNext | IterSelf => 0.0,
+            WeakRefCtor | FinalizationRegistryCtor | MapGet | MapHas | MapDelete
+            | MapForEach | SetAdd | SetHas | SetDelete | SetForEach
+            | WeakMapGet | WeakMapHas | WeakMapDelete | WeakSetAdd | WeakSetHas
+            | WeakSetDelete | FinalizationUnregister => 1.0,
+            MapSet | WeakMapSet => 2.0,
+            FinalizationRegister => 3.0,
+                        _ => 0.0,
+        }
+    }
         }
     }
 
@@ -639,6 +656,7 @@ impl Builtin {
                 // Array.prototype
                 | ArrayPush
                 | ArrayPop
+                | ArrayShift
                 | ArrayJoin
                 | ArrayIndexOf
                 | ArrayIncludes
@@ -739,6 +757,7 @@ impl Builtin {
                 | MapValues
                 | MapEntries
                 | MapForEach
+                | MapSize
                 | SetAdd
                 | SetHas
                 | SetDelete
@@ -747,6 +766,7 @@ impl Builtin {
                 | SetValues
                 | SetEntries
                 | SetForEach
+                | SetSize
                 | WeakMapGet
                 | WeakMapSet
                 | WeakMapHas
@@ -754,6 +774,10 @@ impl Builtin {
                 | WeakSetAdd
                 | WeakSetHas
                 | WeakSetDelete
+                | WeakRefDeref
+                | FinalizationRegister
+                | FinalizationUnregister
+                | FinalizationCleanupSome
                 | ProxyRevoke
                 // SharedArrayBuffer / Intl / Date (needs_receiver() 由来)
                 | SharedArrayBufferByteLength
@@ -784,6 +808,7 @@ impl Builtin {
             Builtin::ConsoleLog => "console",
             Builtin::ArrayPush
             | Builtin::ArrayPop
+            | Builtin::ArrayShift
             | Builtin::ArrayJoin
             | Builtin::ArrayIndexOf
             | Builtin::ArrayIncludes => "array",
@@ -1003,6 +1028,7 @@ impl Builtin {
             Builtin::ConsoleLog => "log",
             Builtin::ArrayPush => "push",
             Builtin::ArrayPop => "pop",
+            Builtin::ArrayShift => "shift",
             Builtin::ArrayJoin => "join",
             Builtin::ArrayIndexOf => "indexOf",
             Builtin::ArrayIncludes => "includes",
@@ -1170,6 +1196,7 @@ impl Builtin {
             Builtin::MapValues => "values",
             Builtin::MapEntries => "entries",
             Builtin::MapForEach => "forEach",
+            Builtin::MapSize => "get size",
             Builtin::SetCtor => "Set",
             Builtin::SetAdd => "add",
             Builtin::SetHas => "has",
@@ -1179,6 +1206,7 @@ impl Builtin {
             Builtin::SetValues => "values",
             Builtin::SetEntries => "entries",
             Builtin::SetForEach => "forEach",
+            Builtin::SetSize => "get size",
             Builtin::IterNext => "next",
             Builtin::IterSelf => "Symbol.iterator",
             Builtin::ObjectHasOwn => "hasOwn",

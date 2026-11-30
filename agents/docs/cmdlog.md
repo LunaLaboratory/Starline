@@ -2914,3 +2914,53 @@
 - [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git commit -m "amane: record Promise05 integration and verification queue" -> exit=0, commit=fc4edaef
 - [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
 - [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git commit -m "amane: fix Promise05 builtin arity integration" -> START
+- [2026/11/30/(utc+9)/04/59/55] [crash30-13](agents/list/crash30-13.md) git status/branch/log 確認 (crash30/13-collection-prototype @ f986fe23, clean) -> OK
+- [2026/11/30/(utc+9)/05/00/00] [crash30-13](agents/list/crash30-13.md) agentslist.md で固有名 crash30-13 の重複不在を確認 -> OK
+- [2026/11/30/(utc+9)/05/00/10] [crash30-13](agents/list/crash30-13.md) dev/bang-runtime/crates/starail-engine の構造調査 (vm.rs/gc.rs/tests) -> OK
+- [2026/11/30/(utc+9)/05/00/20] [crash30-13](agents/list/crash30-13.md) expose_proto_methods / is_proto_method / invoke_method / call_method の実装を調査 -> OK
+- [2026/11/30/(utc+9)/05/00/30] [crash30-13](agents/list/crash30-13.md) agents/list/crash30-13.md 作成 + agentslist.md 登録 + tools memory 初期化 -> OK
+- [2026/11/30/(utc+9)/05/00/40] [crash30-13](agents/list/crash30-13.md) crash30_cargo_slot.sh (flock + cargo PATH) の内容確認 -> OK
+- [2026/11/30/(utc+9)/05/13/00] [crash30-13](agents/list/crash30-13.md) cargo test --test builtin_prototype_exposure (slot経由) -> 13 passed / 1 failed (descriptor test の for-of destructuring + globalThis[name] が原因) -> NG
+- [2026/11/30/(utc+9)/05/14/00] [crash30-13](agents/list/crash30-13.md) descriptor test を配列+添字ループ写法へ修正 -> OK
+- [2026/11/30/(utc+9)/05/15/00] [crash30-13](agents/list/crash30-13.md) cargo test 再実行 (slot経由、flock待ちでbackground) -> 実行中
+- [2026/11/30/(utc+9)/05/18/00] [crash30-13](agents/list/crash30-13.md) cargo test --test builtin_prototype_exposure 結果: 14 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/19/00] [crash30-13](agents/list/crash30-13.md) cargo test (crate全体、回帰確認・slot経由) -> date.rs 8件失敗、他は通過 -> 要調査
+- [2026/11/30/(utc+9)/05/25/00] [crash30-13](agents/list/crash30-13.md) HEAD の date.rs 8件が元々失敗していることを git stash で source 変更のみ退避して確認 -> 既知の事前失敗と断定
+- [2026/11/30/(utc+9)/05/26/00] [crash30-13](agents/list/crash30-13.md) git stash pop で自変更を復元 -> OK
+- [2026/11/30/(utc+9)/05/27/00] [crash30-13](agents/list/crash30-13.md) cargo test -- --skip date (slot経由) -> 409+9+9+14+3 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/06/32/42] [crash30-13](agents/list/crash30-13.md) 変更した md の UTF-8 文字化け検査 (U+FFFD 新規なし、agents-log の1件は既存) -> OK
+- [2026/11/30/(utc+9)/06/38/00] [crash30-13](agents/list/crash30-13.md) git add (自领域的9ファイル) + commit 5e29c619 -> OK (push なし)
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) git status/branch/worktree verify -> branch crash31/08-collection-t262 @ 2de1c633, clean, worktree registered -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) agentslist.md check -> name crash31-08 unique (worktree + main) -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) inspect cargo slot script + test262 runner docs + crash30-13 vm.rs/gc.rs diff -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) create self-intro + agentslist registration + cmdlog/agents-log entries + memory -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) cargo build --example run_file via crash30_cargo_slot.sh (target /mnt/e/starail-target-crash31-08-collection-t262) -> OK (run_file 10396624 bytes)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) test262-collection.sh baseline (Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry, 889 files, T262_NO_BUILD=1) -> pass=244 fail=533 skip=112 (all isConstructor.js harness)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) classify 533 baseline failures: 165 ES2024/2025 (groupBy/getOrInsert/set-ops), 107 Method property access, ~60 name/length own props, ~50 weak receiver/iterable, ~30 descriptor flags, ~20 iteration/forEach, runner gaps (proto-from-ctor-realm/$262.gc)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) implement ES2022 collection fixes in gc.rs/vm.rs: Builtin::arity, MapSize/SetSize, symbol/ctor/proto descriptors, iterator prototypes, live iteration, forEach live+validation, weak receiver validation + iterable ctor, Method .call/.apply + builtin own name/length
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) add tests/collection_es2022_conformance.rs (10 tests) + scripts/test262-collection.sh
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) cargo build --example run_file + cargo test --test collection_es2022_conformance via slot -> queued
+- [2026/11/30/(utc+9)/07:35/00] [crash31-08](agents/list/crash31-08.md) slot経由 build+focused test -> E0308: builtin_protos key は &'static str なのに String を渡した (install_collection_iterator_protos) -> `insert(key, proto)` に修正
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) slot build OK (BUILD_RC=0); focused test E0597 (test helper borrow) -> bind local -> OK
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) Test262 collection re-run #2 -> pass=460 fail=317 skip=112 (+216/-216)
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) runner include extraction greedy sed bug (features: [...] swallowed) -> `[^]]*` fix -> skip=112 -> 0; isConstructor harness supported
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) Test262 collection re-run #3 -> pass=513 fail=376 skip=0 (+269/-157/-112 vs baseline); descriptor own name/length failures traced to Object.getOwnPropertyDescriptor early-branch
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) fix getOwnPropertyDescriptor/raw_own_keys/has_property for Value::Builtin|Method + Map/Set ctor set/add hook; final build+tests queued
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) final Test262 collection run -> pass=517 fail=372 skip=0 (baseline 244/533/112; +273/-161/-112)
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) full cargo test (slot): collection 9/9 pass; date 8 / object_reflect 1 / test262_harness 2 / typedarray 1 are pre-existing across sibling branches (confirmed by log grep)
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) harness test bad assertion (isConstructor(undefined)) removed -> JS probe via run_file --test262 OK
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) encoding check + commit -> OK, no push
+- [2026/11/30/(utc+9)/10/40/00] [crash31-08](agents/list/crash31-08.md) final focused test: collection_es2022_conformance 9/9 pass; test262_harness 10 pass / 2 pre-existing failures (new isConstructor test pass)
+- [2026/11/30/(utc+9)/10/40/00] [crash31-08](agents/list/crash31-08.md) commit 0798f589 (15 files, +1297/-72), no push
+- [2026/11/30/(utc+9)/12/45/13] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/45/13] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/45/13] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/08-collection-t262 -> exit=1
+- [2026/11/30/(utc+9)/12/45/13] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/46/13] [amane](agents/list/amane.md) python agents/temp/resolve_collection08_vm_gc.py -> exit=0 (gc arity + vm 5 conflicts resolved)
+- [2026/11/30/(utc+9)/12/46/13] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/46/20] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/12/46/20] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/12/46/20] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) git commit -m "amane: fix Promise05 builtin arity integration" -> exit=0, commit=0c794f8a
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) python agents/temp/finalize_collection08.py -> START

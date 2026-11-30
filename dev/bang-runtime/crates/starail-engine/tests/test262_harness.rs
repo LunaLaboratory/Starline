@@ -86,6 +86,15 @@ fn property_helper_detects_descriptor_mismatch() {
 }
 
 #[test]
+fn is_constructor_include_is_preprocessed() {
+    let src = "/*---\nincludes: [assert.js, isConstructor.js]\n---*/\n\
+               assert(isConstructor(Map)); \
+               assert(isConstructor(WeakMap)); \
+               assert(!isConstructor(Map.prototype.get));";
+    ok(src);
+}
+
+#[test]
 fn host_262_object_is_installed() {
     ok("assert.sameValue(typeof $262, 'object'); \
         assert.sameValue(typeof $262.global, 'object'); \

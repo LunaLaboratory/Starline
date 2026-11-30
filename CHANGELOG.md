@@ -1070,3 +1070,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/12/39/31: [amane](agents/list/amane.md)(v1) crash31-05 Promise conformance を serial merge。Builtin/Method property を統合 helper へ統一し、Promise capability/combinator/thenable を併合。統合 Promise suites は後続。
 - 2026/11/30/(utc+9)/12/40/09: [amane](agents/list/amane.md)(v1) crash31-05 を統合 (2271788b)。Promise/async/Function 6 suites を検証予定。
 - 2026/11/30/(utc+9)/12/44/53: [amane](agents/list/amane.md)(v1) Promise05 の内部 Promise arity を builtin_length へ統合。executor/combinator element の length 0 を修正し、6 suites 72/72で確認。
+- 2026/11/30/(utc+9)/06/32/42: [crash30-13](agents/list/crash30-13.md)(v1) Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype メソッドを own 非列挙データプロパティとして公開。WeakRef/Finalization builtin を is_proto_method に追加し .call/.apply を対応。フォーカス14件 + 回帰444件通过 (date.rs 8件は事前失敗)。
+
+- [2026/11/30/(utc+9)/07:24/00] [crash31-08](agents/list/crash31-08.md) collection Test262 baseline (244/533/112) + ES2022 fixes (descriptors/iterator/weak) + 10 regressions (build pending)
+
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) collection Test262 final 517/372/0 (+273/-161/-112); ES2022 descriptors/iterator/weak semantics + 10 regressions + isConstructor harness + runner fix (no push)
+- 2026/11/30/(utc+9)/12/46/51: [amane](agents/list/amane.md)(v1) crash31-08 Collection conformance を serial merge。String/共通/Collection arity を f64 で統合し、統合 helper/descriptor/has_property を保持。統合 Collection suites は後続。

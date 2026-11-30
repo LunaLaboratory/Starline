@@ -283,6 +283,10 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/01/25/55 [yanagi](agents/list/yanagi.md)(v1) 新規
 
 - [yanagi](agents/list/yanagi.md)(v1): Starail runtime Object/Reflect 記述子・列挙セマンティクス担当 (subagent)。worktree `E:/starail/worktrees/object-reflect-conformance`、branch `object-reflect-conformance`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
+## 2026/11/30/(utc+9)/05/00/00 [crash30-13](agents/list/crash30-13.md) new
+
+- [crash30-13](agents/list/crash30-13.md)(v1): Starail runtime collection prototype exposure subagent. worktree `E:/starail/worktrees/crash30-13-collection-prototype`, branch `crash30/13-collection-prototype`, base `f986fe23`. Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry prototype methods as own non-enumerable descriptors with .call/.apply. Use this name for subsequent logs.
+
 ## 2026/11/30/(utc+9)/01/56/00 [konoha](agents/list/konoha.md)(v1) 新規登録
 
 - [konoha](agents/list/konoha.md)(v1): Starail runtime Intl 拡張サブセット担当 (subagent)。worktree `E:/starail/worktrees/intl-conformance`、branch `intl-conformance`、起点 `fix/function-hoisting` @ `392f7f30`。以降この名で記録する。
@@ -480,3 +484,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md) 新規登録
 
 - [crash31-05](agents/list/crash31-05.md)(v1): Starail runtime Test262 Promise/async conformance subagent. worktree `E:/starail/worktrees/crash31-05-async-promise-t262`, branch `crash31/05-async-promise-t262`, base `crash30/08-async-await` @ `0366c15c`. Scope: Test262 Promise/async subset, ES2022 failure classification, capability/combinator/thenable/async ordering fixes + regressions. Exclude ES2024+. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-08](agents/list/crash31-08.md) new
+
+- [crash31-08](agents/list/crash31-08.md)(v1): Starail runtime Test262 collection conformance (subagent). worktree `E:/starail/worktrees/crash31-08-collection-t262`, branch `crash31/08-collection-t262`, base `crash30/13-collection-prototype` @ `2de1c633`. Scope: Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry Test262 subsets, ES2022 failure classification, prototype/descriptor/iteration/weak semantics, regressions. Use this name for subsequent logs.
