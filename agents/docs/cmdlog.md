@@ -1523,3 +1523,7 @@
 - [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) build via slot target crash31-03 -> COMPILE FAIL E0382 (borrow of moved value v at vm.rs:11969); root cause: do_call consumes v
 - [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) fix: capture ta_ctor_default_proto(bi) before do_call, then use Copy Option<&str> after call -> OK
 - [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) queued combined verify via slot (build + 5 typedarray suites + Test262 category, report reports/crash31-03/test262-typedarray.md) -> pending
+
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) verify slot run -> build OK; new test E0597 (lines borrow) + Test262 pass=419 fail=455 skip=1853 (/mnt/d/test262, fresh report crash31-03/test262-typedarray.md)
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) probe run_file: ToNumber(object)=NaN, newTarget null proto=wrong, species from plain-object ctor ignored, dv.constructor undefined -> 4 root causes identified
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) fix: new_target_prototype only accepts Object proto; ta_ctor/ab_species_create read @@species from any Object ctor; add ta_to_number (ToPrimitive) for 35 TA call sites; fix new test borrow -> queued re-verify

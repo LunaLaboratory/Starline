@@ -12972,10 +12972,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     /// それを使い、それ以外なら realm の既定プロトタイプへフォールバックする。
     fn new_target_prototype(&mut self, new_target: &Value, default_proto: &str) -> Value {
         if Self::is_object_value(new_target) {
+            // GetPrototypeFromConstructor: Type(proto) が Object のときだけ採用。
+            // null は Object ではないため既定 intrinsic へフォールバックする。
             match self.get_member(new_target, &Value::StrHost("prototype".to_string())) {
-                Ok(proto) if matches!(proto, Value::Null) || Self::is_object_value(&proto) => {
-                    return proto
-                }
+                Ok(proto) if Self::is_object_value(&proto) => return proto,
                 _ => {}
             }
         }
@@ -20921,6 +20921,22 @@ impl<H: Host> Vm<H> {
         Ok(Some(integer as usize))
     }
 
+    /// TypedArray / DataView の ToNumber: object は ToPrimitive(number) を
+    /// 経由する。共通 `to_number` は object を NaN とする近似なので、
+    /// ToIndex の valueOf / toString 変換テストを満たせない。
+    fn ta_to_number(&mut self, v: &Value) -> Result<f64, String> {
+        if matches!(v, Value::BigInt(_)) {
+            self.throw_error("TypeError", "Cannot convert a BigInt value to a number")?;
+            return Ok(f64::NAN);
+        }
+        let prim = self.to_primitive(v.clone(), "number")?;
+        if self.exception.is_some() {
+            return Ok(f64::NAN);
+        }
+        self.to_number(&prim)
+    }
+
+
     /// start/end 引数の丸め (負は末尾から、範囲外はクランプ)。
     fn ta_clamp(n: f64, len: usize) -> usize {
         let t = if n.is_nan() { 0.0 } else { n.trunc() };
@@ -21160,7 +21176,10 @@ impl<H: Host> Vm<H> {
         if self.exception.is_some() {
             return Ok(None);
         }
-        if self.is_callable_value(&original_ctor) {
+        // SpeciesConstructor は C が Object なら (呼出可能でなくても) C[@@species] を読む。
+        // プレーンオブジェクトを constructor に設定した Test262 の species テストが
+        // これに依存する。
+        if Self::is_object_value(&original_ctor) {
             let species = self.get_member(&original_ctor, &Value::Symbol(SYMBOL_SPECIES))?;
             if self.exception.is_some() {
                 return Ok(None);
@@ -21214,7 +21233,7 @@ impl<H: Host> Vm<H> {
         if self.exception.is_some() {
             return Ok(None);
         }
-        if self.is_callable_value(&original_ctor) {
+        if Self::is_object_value(&original_ctor) {
             let species = self.get_member(&original_ctor, &Value::Symbol(SYMBOL_SPECIES))?;
             if self.exception.is_some() {
                 return Ok(None);
@@ -21410,7 +21429,7 @@ impl<H: Host> Vm<H> {
         } else {
             None
         };
-        let num = if kind.is_bigint() { 0.0 } else { self.to_number(&value)? };
+        let num = if kind.is_bigint() { 0.0 } else { self.ta_to_number(&value)? };
         let pos = meta.byte_offset + idx * kind.size();
         self.ta_with_bytes_mut(meta, |buf| {
             if pos + kind.size() <= buf.len() {
@@ -21506,7 +21525,7 @@ impl<H: Host> Vm<H> {
                     None => return Ok(Some(Value::Undefined)),
                 }
             } else {
-                numbers.push(self.to_number(v)?);
+                numbers.push(self.ta_to_number(v)?);
             }
         }
         for i in 0..vals.len() {
@@ -21560,7 +21579,7 @@ impl<H: Host> Vm<H> {
         match b {
             Builtin::ArrayBufferCtor => {
                 let n = match args.first() {
-                    Some(v) => self.to_number(v)?,
+                    Some(v) => self.ta_to_number(v)?,
                     None => 0.0,
                 };
                 let Some(len) = self.ta_index(n, "ArrayBuffer length")? else {
@@ -21573,7 +21592,7 @@ impl<H: Host> Vm<H> {
                             let maxv =
                                 self.get_member(opts, &Value::StrHost("maxByteLength".into()))?;
                             if !matches!(maxv, Value::Undefined) {
-                                let maxn = self.to_number(&maxv)?;
+                                let maxn = self.ta_to_number(&maxv)?;
                                 let Some(max) = self.ta_index(maxn, "maxByteLength")? else {
                                     return Ok(Some(Value::Undefined));
                                 };
@@ -21618,14 +21637,14 @@ impl<H: Host> Vm<H> {
                     return Ok(Some(Value::Undefined));
                 };
                 let off_num = match args.get(1) {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                    Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                     _ => 0.0,
                 };
                 let Some(off) = self.ta_index(off_num, "byteOffset")? else {
                     return Ok(Some(Value::Undefined));
                 };
                 let len_num = match args.get(2) {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                    Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                     _ => blen.saturating_sub(off) as f64,
                 };
                 let Some(len) = self.ta_index(len_num, "byteLength")? else {
@@ -21669,7 +21688,7 @@ impl<H: Host> Vm<H> {
                 if let Some((blen, shared)) = buffer_info {
                     // new K(buffer, byteOffset, length) — buffer は ArrayBuffer または SAB
                     let off_num = match args.get(1) {
-                        Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                        Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                         _ => 0.0,
                     };
                     let Some(off) = self.ta_index(off_num, "byteOffset")? else {
@@ -21683,7 +21702,7 @@ impl<H: Host> Vm<H> {
                     let len_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
                     let explicit_len = !matches!(len_arg, Value::Undefined);
                     let len_num = if explicit_len {
-                        self.to_number(&len_arg)?
+                        self.ta_to_number(&len_arg)?
                     } else {
                         (blen.saturating_sub(off) / kind.size()) as f64
                     };
@@ -21730,7 +21749,7 @@ impl<H: Host> Vm<H> {
                         Value::Bool(b) => if *b { 1.0 } else { 0.0 },
                         _ => {
                             let lv = self.get_member(&source, &Value::StrHost("length".to_string()))?;
-                            self.to_number(&lv)?
+                            self.ta_to_number(&lv)?
                         }
                     };
                     let Some(n) = self.ta_index(n_num, "length")? else {
@@ -21752,7 +21771,7 @@ impl<H: Host> Vm<H> {
                                 };
                                 big_vals.push(b);
                             } else {
-                                vals.push(self.to_number(&v)?);
+                                vals.push(self.ta_to_number(&v)?);
                             }
                         }
                     }
@@ -21801,11 +21820,11 @@ impl<H: Host> Vm<H> {
                 }
                 let len = self.array_buffers[&bi].len();
                 let start = match args.first() {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                    Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                     _ => 0.0,
                 };
                 let end = match args.get(1) {
-                    Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                    Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                     _ => len as f64,
                 };
                 let a = Self::ta_clamp(start, len);
@@ -21842,7 +21861,7 @@ impl<H: Host> Vm<H> {
                     return Ok(Some(Value::Undefined));
                 }
                 let n = match args.first() {
-                    Some(v) => self.to_number(v)?,
+                    Some(v) => self.ta_to_number(v)?,
                     None => 0.0,
                 };
                 let Some(new_len) = self.ta_index(n, "resized length")? else {
@@ -21921,7 +21940,7 @@ impl<H: Host> Vm<H> {
                     Value::Arr(_) => self.heap.as_array(&mat).unwrap_or_default(),
                     _ => {
                         let lv = self.get_member(&mat, &Value::StrHost("length".into()))?;
-                        let n = self.to_number(&lv)?;
+                        let n = self.ta_to_number(&lv)?;
                         let mut out = Vec::new();
                         if n.is_finite() && n >= 0.0 {
                             let count = (n as usize).min(Self::TA_MAX_BYTES);
@@ -21974,7 +21993,7 @@ impl<H: Host> Vm<H> {
                 match code {
                     TA_GET => {
                         let n = match args.first() {
-                            Some(v) => self.to_number(v)?,
+                            Some(v) => self.ta_to_number(v)?,
                             None => 0.0,
                         };
                         if !n.is_finite() || n.fract() != 0.0 || n < 0.0 {
@@ -21995,7 +22014,7 @@ impl<H: Host> Vm<H> {
                                 | Value::StrHost(_)
                         ) {
                             // ta.set(index, value)
-                            let n = self.to_number(&first)?;
+                            let n = self.ta_to_number(&first)?;
                             if n.is_finite() && n.fract() == 0.0 && n >= 0.0 && (n as usize) < meta.length {
                                 let v = args.get(1).cloned().unwrap_or(Value::Undefined);
                                 self.ta_write_element(&meta, kind, n as usize, v)?;
@@ -22003,9 +22022,9 @@ impl<H: Host> Vm<H> {
                         } else {
                             // ta.set(arrayLike[, offset]) (索引版と同居)
                             let lv = self.get_member(&first, &Value::StrHost("length".to_string()))?;
-                            let cnt = self.to_number(&lv)?;
+                            let cnt = self.ta_to_number(&lv)?;
                             let off_num = match args.get(1) {
-                                Some(v) => self.to_number(v)?,
+                                Some(v) => self.ta_to_number(v)?,
                                 None => 0.0,
                             };
                             let off = Self::ta_clamp(off_num, meta.length);
@@ -22020,7 +22039,7 @@ impl<H: Host> Vm<H> {
                                 } else {
                                     None
                                 };
-                                let num = if kind.is_bigint() { 0.0 } else { self.to_number(&v)? };
+                                let num = if kind.is_bigint() { 0.0 } else { self.ta_to_number(&v)? };
                                 let dst = off + i;
                                 if dst >= meta.length {
                                     break;
@@ -22052,15 +22071,15 @@ impl<H: Host> Vm<H> {
                             None
                         };
                         let num = match args.first() {
-                            Some(v) if !kind.is_bigint() => self.to_number(v)?,
+                            Some(v) if !kind.is_bigint() => self.ta_to_number(v)?,
                             _ => f64::NAN,
                         };
                         let start = match args.get(1) {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => 0.0,
                         };
                         let end = match args.get(2) {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => meta.length as f64,
                         };
                         let a = Self::ta_clamp(start, meta.length);
@@ -22082,11 +22101,11 @@ impl<H: Host> Vm<H> {
                     }
                     TA_SUBARRAY => {
                         let start = match args.first() {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => 0.0,
                         };
                         let end = match args.get(1) {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => meta.length as f64,
                         };
                         let a = Self::ta_clamp(start, meta.length);
@@ -22103,7 +22122,7 @@ impl<H: Host> Vm<H> {
                     }
                     TA_AT => {
                         let n = match args.first() {
-                            Some(v) => self.to_number(v)?,
+                            Some(v) => self.ta_to_number(v)?,
                             None => 0.0,
                         };
                         if !n.is_finite() || n.fract() != 0.0 {
@@ -22247,7 +22266,7 @@ impl<H: Host> Vm<H> {
                             self.ta_read_element(&meta, kind, 0)?
                         };
                         if !kind.is_bigint() {
-                            acc = Value::Number(self.to_number(&acc)?);
+                            acc = Value::Number(self.ta_to_number(&acc)?);
                         }
                         let indices: Vec<usize> = if code == TA_REDUCE_RIGHT {
                             let end = if has_init { len } else { len - 1 };
@@ -22269,7 +22288,7 @@ impl<H: Host> Vm<H> {
                             acc = if kind.is_bigint() {
                                 r
                             } else {
-                                Value::Number(self.to_number(&r)?)
+                                Value::Number(self.ta_to_number(&r)?)
                             };
                         }
                         Ok(Some(acc))
@@ -22297,7 +22316,7 @@ impl<H: Host> Vm<H> {
                                     Value::Undefined,
                                     vec![Value::Number(*a), Value::Number(*b)],
                                 ) {
-                                    Ok(r) => match self.to_number(&r) {
+                                    Ok(r) => match self.ta_to_number(&r) {
                                         Ok(n) if n.is_nan() => Ordering::Equal,
                                         Ok(n) if n > 0.0 => Ordering::Greater,
                                         Ok(n) if n < 0.0 => Ordering::Less,
@@ -22331,15 +22350,15 @@ impl<H: Host> Vm<H> {
                     TA_COPY_WITHIN => {
                         let len = meta.length;
                         let target = match args.first() {
-                            Some(v) => self.to_number(v)?,
+                            Some(v) => self.ta_to_number(v)?,
                             None => 0.0,
                         };
                         let start = match args.get(1) {
-                            Some(v) => self.to_number(v)?,
+                            Some(v) => self.ta_to_number(v)?,
                             None => 0.0,
                         };
                         let end = match args.get(2) {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => len as f64,
                         };
                         let t = Self::ta_relative_index(target, len);
@@ -22358,7 +22377,7 @@ impl<H: Host> Vm<H> {
                         let needle = args.first().cloned().unwrap_or(Value::Undefined);
                         let reverse = code == TA_LAST_INDEX_OF;
                         let from_arg = match args.get(1) {
-                            Some(v) => self.to_number(v)?,
+                            Some(v) => self.ta_to_number(v)?,
                             None => if reverse { meta.length as f64 - 1.0 } else { 0.0 },
                         };
                         let mut from = Self::ta_relative_index(from_arg, meta.length);
@@ -22397,11 +22416,11 @@ impl<H: Host> Vm<H> {
                     }
                     TA_SLICE => {
                         let start = match args.first() {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => 0.0,
                         };
                         let end = match args.get(1) {
-                            Some(v) if !matches!(v, Value::Undefined) => self.to_number(v)?,
+                            Some(v) if !matches!(v, Value::Undefined) => self.ta_to_number(v)?,
                             _ => meta.length as f64,
                         };
                         let a = Self::ta_clamp(start, meta.length);
@@ -22464,7 +22483,7 @@ impl<H: Host> Vm<H> {
                 // GetViewValue / SetViewValue の requestIndex は ToIndex で
                 // 変換する (0.9 -> 0, -0.9 -> 0, 負の整数 -> RangeError)。
                 let off_num = match args.first() {
-                    Some(v) => self.to_number(v)?,
+                    Some(v) => self.ta_to_number(v)?,
                     None => 0.0,
                 };
                 let Some(offset) = self.ta_index(off_num, "DataView offset")? else {

@@ -2995,3 +2995,9 @@ c-list :lang=ja = 81件 /
 
 - First slot build failed E0382 (borrow after move) in the new `do_new_with` NewTarget patch; fixed by capturing the default proto name before `do_call` consumes the builtin value.
 - Combined verification re-queued via slot: build + 5 TypedArray suites + Test262 category with a fresh report under `reports/crash31-03/`.
+
+## 2026/11/30/(utc+9)/08/25/00 [crash31-03](agents/list/crash31-03.md) fix pass 2
+
+- Fresh Test262 (/mnt/d/test262): pass=419 fail=455 skip=1853. Inherited baseline used a different corpus/policy (2456 skip), so only targeted-test deltas are compared.
+- Probes identified 4 residual ES2022 bugs: (1) `to_number` maps objects to NaN so ToIndex valueOf/toString tests fail; (2) `new_target_prototype` wrongly accepted `null` as a prototype; (3) species lookup required the `constructor` value to be callable, but Test262 uses a plain object carrying `@@species`; (4) the new Rust test had a borrow-check error.
+- Applied fixes: TA-local `ta_to_number` (ToPrimitive number) across 35 call sites, NewTarget proto Object-only, SpeciesConstructor object check in both TA and ArrayBuffer paths, test borrow fix. Re-verification queued.
