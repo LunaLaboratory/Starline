@@ -3443,3 +3443,8 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+- [2026/12/01/(utc+9)/01/20/15] [amane-promise](agents/list/amane-promise.md) register session (agentslist/profile/memory init planned) -> OK
+- [2026/12/01/(utc+9)/01/42/40] [amane-promise](agents/list/amane-promise.md) cargo check -p starail-engine (target /mnt/e/starail-target-es2022-promise-language, slot) -> OK
+- [2026/12/01/(utc+9)/01/42/40] [amane-promise](agents/list/amane-promise.md) cargo test -p starail-engine --test promise_with_common_fixes -j 1 -> 4 passed, 0 failed
+- [2026/12/01/(utc+9)/01/42/40] [amane-promise](agents/list/amane-promise.md) cargo test -p starail-engine --test strict_eval_with -j 1 -> 23 passed, 0 failed
+- [2026/12/01/(utc+9)/01/42/40] [amane-promise](agents/list/amane-promise.md) cargo test -p starail-engine --test promise_error_conformance --test promise_es2022_t262 --test promise_rejections --test promise -j 1 -> 30+10+11+16 passed, 0 failed

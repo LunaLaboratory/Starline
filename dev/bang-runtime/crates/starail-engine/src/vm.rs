@@ -5800,7 +5800,7 @@ impl<H: Host> Vm<H> {
                 Op::ConstUndefined => self.stack.push(Value::Undefined),
                 Op::ConstHole => self.stack.push(Value::Hole),
                 Op::LoadVar(name) => {
-                    if let Some(obj) = self.with_object_for(&name) {
+                    if let Some(obj) = self.with_object_for(&name)? {
                         let key = Value::StrHost(name.clone());
                         let v = self.get_member(&obj, &key)?;
                         self.stack.push(v);
@@ -5827,7 +5827,7 @@ impl<H: Host> Vm<H> {
                             }
                         }
                     }
-                    if let Some(obj) = self.with_object_for(&name) {
+                    if let Some(obj) = self.with_object_for(&name)? {
                         let key = Value::StrHost(name.clone());
                         self.set_member(obj, key, v)?;
                         continue;
@@ -5859,8 +5859,11 @@ impl<H: Host> Vm<H> {
                             Some(f) => {
                                 let mut cur = f.env.clone();
                                 loop {
-                                    let is_block = cur.borrow().is_block;
-                                    if !is_block { break; }
+                                    let (is_block, is_with) = {
+                                        let e = cur.borrow();
+                                        (e.is_block, e.with_obj.is_some())
+                                    };
+                                    if !is_block && !is_with { break; }
                                     let parent = cur.borrow().parent.clone();
                                     match parent {
                                         Some(p) => cur = p,
@@ -6916,7 +6919,7 @@ impl<H: Host> Vm<H> {
                     self.direct_eval_pending = true;
                 }
                 Op::DeleteVar(name) => {
-                    if let Some(obj) = self.with_object_for(&name) {
+                    if let Some(obj) = self.with_object_for(&name)? {
                         let key = Value::StrHost(name.clone());
                         let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
                         let res = self.delete_member(&obj, &key, strict)?;
@@ -14753,14 +14756,23 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         if !self.is_constructor_value(&ctor) {
             return Ok(Value::Undefined);
         }
-        let species = self
-            .get_member(&ctor, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+        let mut species = self.get_member(&ctor, &Value::Symbol(SYMBOL_SPECIES))?;
         let exc = self.exception.take();
         if let Some(e) = exc {
             self.exception = Some(e);
             return Ok(Value::Undefined);
         }
-        let mut species = species;
+        if matches!(species, Value::Undefined) {
+            let s2 = self.get_member(&ctor, &Value::StrHost("Symbol(Symbol.species)".into()))?;
+            let exc = self.exception.take();
+            if let Some(e) = exc {
+                self.exception = Some(e);
+                return Ok(Value::Undefined);
+            }
+            if !matches!(s2, Value::Undefined) {
+                species = s2;
+            }
+        }
         if matches!(species, Value::Null | Value::Undefined) {
             // `class P extends Promise {}` は静的 [[Prototype]] をまだ持たないため、
             // 内部の func_super チェーンから既定 species (= P 自身) を補う。
@@ -14803,48 +14815,65 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     }
 
     /// `NewPromiseCapability(C)` 相当。C がコンストラクタなら
-    /// `new C(executor)` を呼び、生成された Promise を返す。
+    /// `new C(executor)` を呼び、生成された Promise capability を返す。
+    /// `Value::Undefined` は既定の素の Promise capability を意味する。
     fn new_promise_capability(&mut self, ctor: &Value) -> Result<(u32, Value), String> {
         if self.exception.is_some() {
             return Ok(self.new_pending_promise());
         }
-        if self.is_constructor_value(ctor) {
-            let holder = self.heap.alloc_obj(BTreeMap::new());
-            let exec = Value::Method(
-                Builtin::PromiseCapabilityExecutor,
-                Box::new(holder.clone()),
-            );
-            let built = self.sync_new_value(ctor.clone(), vec![exec], ctor.clone())?;
-            if self.exception.is_some() {
+        if matches!(ctor, Value::Undefined) {
+            return Ok(self.new_pending_promise());
+        }
+        if !self.is_constructor_value(ctor) {
+            let global_promise = self
+                .globals
+                .borrow()
+                .bindings
+                .get("Promise")
+                .and_then(|b| match &b.state {
+                    BindingState::Initialized(v) => Some(v.clone()),
+                    _ => None,
+                })
+                .unwrap_or(Value::Undefined);
+            if *ctor != global_promise {
+                self.throw_error("TypeError", "Promise capability constructor is not a constructor")?;
                 return Ok(self.new_pending_promise());
             }
-            if let Some(v) = built {
-                if let Some(id) = self.promise_id_of(&v) {
-                    return Ok((id, v));
-                }
-                // ES2022 NewPromiseCapability: 生成物が Promise でなくても、
-                // executor に callable な resolve/reject が渡されていれば有効。
-                // (`Promise.all.call(NotPromise, ...)` 系の Test262 がこれを検証する。)
-                let holder_fields = self.heap.get_obj(&holder).cloned().unwrap_or_default();
-                let capability_ok = match (
-                    holder_fields.get("__resolve"),
-                    holder_fields.get("__reject"),
-                ) {
-                    (Some(ok), Some(err)) => {
-                        self.is_callable_value(ok) && self.is_callable_value(err)
-                    }
-                    _ => false,
-                };
-                if capability_ok {
-                    let (id, _) = self.new_pending_promise();
-                    return Ok((id, v));
-                }
-                self.throw_error(
-                    "TypeError",
-                    "Promise species constructor did not return a promise",
-                )?;
-                return Ok(self.new_pending_promise());
+        }
+        let holder = self.heap.alloc_obj(BTreeMap::new());
+        let exec = Value::Method(
+            Builtin::PromiseCapabilityExecutor,
+            Box::new(holder.clone()),
+        );
+        let built = self.sync_new_value(ctor.clone(), vec![exec], ctor.clone())?;
+        if self.exception.is_some() {
+            return Ok(self.new_pending_promise());
+        }
+        if let Some(v) = built {
+            if let Some(id) = self.promise_id_of(&v) {
+                return Ok((id, v));
             }
+            // ES2022 NewPromiseCapability: 生成物が Promise でなくても、
+            // executor に callable な resolve/reject が渡されていれば有効。
+            let holder_fields = self.heap.get_obj(&holder).cloned().unwrap_or_default();
+            let capability_ok = match (
+                holder_fields.get("__resolve"),
+                holder_fields.get("__reject"),
+            ) {
+                (Some(ok), Some(err)) => {
+                    self.is_callable_value(ok) && self.is_callable_value(err)
+                }
+                _ => false,
+            };
+            if capability_ok {
+                let (id, _) = self.new_pending_promise();
+                return Ok((id, v));
+            }
+            self.throw_error(
+                "TypeError",
+                "Promise species constructor did not return a promise",
+            )?;
+            return Ok(self.new_pending_promise());
         }
         Ok(self.new_pending_promise())
     }
@@ -14907,7 +14936,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::PromiseResolve => {
                 let v = args.first().cloned().unwrap_or(Value::Undefined);
-                // ES2022: `this` がコンストラクタなら NewPromiseCapability(this) を使う。
+                // ES2022: PromiseResolve(C, x)
                 let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
                 let global_promise = self
                     .globals
@@ -14919,10 +14948,12 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         _ => None,
                     })
                     .unwrap_or(Value::Undefined);
-                // 組み込み Promise は呼出可能オブジェクトなので通常の
-                // is_constructor_value では見落とされる (callable object も constructor)。
                 let c_is_ctor = self.is_constructor_value(&c) || c == global_promise;
-                if c_is_ctor && self.promise_id_of(&v).is_some() {
+                if !c_is_ctor {
+                    self.throw_error("TypeError", "Promise.resolve receiver is not a constructor")?;
+                    return Ok(None);
+                }
+                if self.promise_id_of(&v).is_some() {
                     let vctor = self
                         .get_member(&v, &Value::StrHost("constructor".into()))
                         .unwrap_or(Value::Undefined);
@@ -14935,11 +14966,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         return Ok(Some(v));
                     }
                 }
-                let (id, obj) = if c_is_ctor {
-                    self.new_promise_capability(&c)?
-                } else {
-                    self.new_pending_promise()
-                };
+                let (id, obj) = self.new_promise_capability(&c)?;
                 if self.exception.is_some() {
                     return Ok(None);
                 }
@@ -14947,22 +14974,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 obj
             }
             Builtin::PromiseReject => {
-                let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
-                let (id, obj) = if self.is_constructor_value(&c) {
-                    self.new_promise_capability(&c)?
-                } else {
-                    self.new_pending_promise()
-                };
-                if self.exception.is_some() {
-                    return Ok(None);
-                }
-                self.promise_reject(id, args.first().cloned().unwrap_or(Value::Undefined));
-                obj
-            }
-            Builtin::PromiseAll | Builtin::PromiseAllSettled | Builtin::PromiseAny
-            | Builtin::PromiseRace => {
-                // ES2022: C = this, promiseCapability = NewPromiseCapability(C)。
-                // Subclass から call された場合も C のインスタンスを返す。
                 let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
                 let global_promise = self
                     .globals
@@ -14974,12 +14985,38 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         _ => None,
                     })
                     .unwrap_or(Value::Undefined);
-                let ctor = if self.is_constructor_value(&c) || c == global_promise {
-                    c
-                } else {
-                    global_promise
-                };
-                let (id, obj) = self.new_promise_capability(&ctor)?;
+                let c_is_ctor = self.is_constructor_value(&c) || c == global_promise;
+                if !c_is_ctor {
+                    self.throw_error("TypeError", "Promise.reject receiver is not a constructor")?;
+                    return Ok(None);
+                }
+                let (id, obj) = self.new_promise_capability(&c)?;
+                if self.exception.is_some() {
+                    return Ok(None);
+                }
+                self.promise_reject(id, args.first().cloned().unwrap_or(Value::Undefined));
+                obj
+            }
+            Builtin::PromiseAll | Builtin::PromiseAllSettled | Builtin::PromiseAny
+            | Builtin::PromiseRace => {
+                // ES2022: C = this, promiseCapability = ? NewPromiseCapability(C).
+                let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
+                let global_promise = self
+                    .globals
+                    .borrow()
+                    .bindings
+                    .get("Promise")
+                    .and_then(|b| match &b.state {
+                        BindingState::Initialized(v) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or(Value::Undefined);
+                let c_is_ctor = self.is_constructor_value(&c) || c == global_promise;
+                if !c_is_ctor {
+                    self.throw_error("TypeError", "Promise combinator receiver is not a constructor")?;
+                    return Ok(None);
+                }
+                let (id, obj) = self.new_promise_capability(&c)?;
                 if self.exception.is_some() {
                     return Ok(None);
                 }
@@ -15145,9 +15182,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(Some(Value::Undefined))
             }
             Builtin::PromiseThen | Builtin::PromiseCatch | Builtin::PromiseFinally => {
-                let id = self
-                    .promise_id_of(recv)
-                    .ok_or("then/catch/finally は Promise にのみ使用可能")?;
+                let Some(id) = self.promise_id_of(recv) else {
+                    self.throw_error(
+                        "TypeError",
+                        "Promise.prototype.then called on incompatible receiver",
+                    )?;
+                    return Ok(Some(Value::Undefined));
+                };
                 if b == Builtin::PromiseCatch {
                     let on_err = args.first().cloned().unwrap_or(Value::Undefined);
                     return self.promise_method(
@@ -23113,8 +23154,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     /// `with` のオブジェクト環境レコードをたどり、識別子が
     /// プロパティとして見つかる場合はそのオブジェクトを返す。
     /// 宣言束縛が先に見つかった場合は None (通常の解決へ委ねる)。
-    fn with_object_for(&mut self, name: &str) -> Option<Value> {
-        // resolve_binding と同じ順序: 現在フレームの env → parents → globals。
+    /// ES2022 HasBinding(withEnvironment=true): HasProperty + @@unscopables。
+    fn with_object_for(&mut self, name: &str) -> Result<Option<Value>, String> {
         let mut lists: Vec<Vec<Env>> = Vec::new();
         if let Some(f) = self.frames.last() {
             let mut list = Vec::new();
@@ -23142,17 +23183,26 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     (e.bindings.contains_key(name), e.with_obj.clone())
                 };
                 if has_binding {
-                    return None;
+                    return Ok(None);
                 }
                 if let Some(obj) = with_obj {
                     let key = Value::StrHost(name.to_string());
-                    if self.has_property(&obj, &key).unwrap_or(false) {
-                        return Some(obj);
+                    let found = self.has_property(&obj, &key)?;
+                    if !found {
+                        continue;
                     }
+                    let unscopables = self.get_member(&obj, &Value::Symbol(SYMBOL_UNSCOPABLES))?;
+                    if matches!(unscopables, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_)) {
+                        let blocked = self.get_member(&unscopables, &key)?;
+                        if self.value_is_truthy(&blocked) {
+                            continue;
+                        }
+                    }
+                    return Ok(Some(obj));
                 }
             }
         }
-        None
+        Ok(None)
     }
 
     /// resolve binding location (env containing it).
@@ -23209,8 +23259,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Some(f) => {
                 let mut cur = f.env.clone();
                 loop {
-                    let is_block = cur.borrow().is_block;
-                    if !is_block { break; }
+                    let (is_block, is_with) = {
+                        let e = cur.borrow();
+                        (e.is_block, e.with_obj.is_some())
+                    };
+                    if !is_block && !is_with { break; }
                     let parent = cur.borrow().parent.clone();
                     match parent {
                         Some(p) => cur = p,
@@ -23288,8 +23341,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Some(f) => {
                 let mut cur = f.env.clone();
                 loop {
-                    let is_block = cur.borrow().is_block;
-                    if !is_block { break; }
+                    let (is_block, is_with) = {
+                        let e = cur.borrow();
+                        (e.is_block, e.with_obj.is_some())
+                    };
+                    if !is_block && !is_with { break; }
                     let parent = cur.borrow().parent.clone();
                     match parent {
                         Some(p) => cur = p,
