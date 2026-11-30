@@ -30610,3 +30610,9 @@ c-list :lang=ja = 81件 /
 
 - crash31-05 Promise conformance を merge commit 2271788b として作成。Builtin/Method property を統合 helper へ統一済み。
 - promise_es2022_t262、promise_rejections、promise_error_conformance、async_await_remaining、function_prototype、generator_async_conformance を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/44/53 [amane](agents/list/amane.md) Promise05 arity 統合失敗2件
+
+- 初回 promise_es2022_t262 は9 pass / 2 fail。PromiseCapabilityExecutor.length が0、PromiseCombinator resolve/reject element の length が0。
+- 原因: Promise05 の builtin_arity 補正が統合済み builtin_length に反映されていなかった。PromiseThen/CapabilityExecutor=2、Resolve/Reject/Combinator/All/Race/AllSettled/Any/Catch/Finally/Ctor=1 を追加。
+- 最終6 suites は72/72 (async_await_remaining 20/20、promise_es2022_t262 11/11、promise_rejections 7/7、promise_error 8/8、generator_async 10/10、function_prototype 16/16)。

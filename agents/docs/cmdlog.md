@@ -2908,3 +2908,9 @@
 - [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_promise05_wrapper.sh -> QUEUED (Promise/async/Function 6 suites)
 - [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/12/40/09] [amane](agents/list/amane.md) git commit -m "amane: record Promise05 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_promise05_wrapper.sh first run -> exit=1 (promise_es2022_t262 9 pass / 2 arity fail)
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) PromiseCapabilityExecutor/PromiseCombinator 等の Promise arity を builtin_length へ追加 -> FIXED
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_promise05_wrapper.sh final run -> exit=0 (Promise/async/Function 72/72)
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git commit -m "amane: record Promise05 integration and verification queue" -> exit=0, commit=fc4edaef
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
+- [2026/11/30/(utc+9)/12/44/53] [amane](agents/list/amane.md) git commit -m "amane: fix Promise05 builtin arity integration" -> START

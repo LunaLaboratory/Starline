@@ -1222,7 +1222,20 @@ fn builtin_length(b: Builtin) -> f64 {
         | Builtin::NumberToFixed
         | Builtin::NumberToExponential
         | Builtin::NumberToPrecision
-        | Builtin::NumberCtor => 1.0,
+        | Builtin::NumberCtor
+        | Builtin::PromiseResolveFn
+        | Builtin::PromiseRejectFn
+        | Builtin::PromiseCombinator
+        | Builtin::PromiseResolve
+        | Builtin::PromiseReject
+        | Builtin::PromiseAll
+        | Builtin::PromiseRace
+        | Builtin::PromiseAllSettled
+        | Builtin::PromiseAny
+        | Builtin::PromiseCatch
+        | Builtin::PromiseFinally
+        | Builtin::PromiseCtor => 1.0,
+        Builtin::PromiseThen | Builtin::PromiseCapabilityExecutor => 2.0,
         _ => b.function_length(),
     }
 }
