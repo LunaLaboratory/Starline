@@ -30233,3 +30233,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - BigInt11 の __WrappedPrimitive__ field/wrapped_primitive helper は重複のため取り込まず、wrapped_primitive を Object01 の wrapper_primitive へ bridge。this_bigint_value/to_bigint_inner は side table を利用。
 - minimal Function global を削除し、BigInt constructor [[Prototype]] を full Function.prototype へ設定。NumericOne/StringToBigInt/ToBigInt分離/@@toPrimitive は保持。
 - append log の完全重複 U+FFFD 見出し6行は merge artifact として除去し、元の1行を保持。統合 BigInt/Function/Object suites は後続検証。
+
+## 2026/11/30/(utc+9)/11/42/07 [amane](agents/list/amane.md) BigInt11 統合検証キュー
+
+- crash31-11 BigInt conformance を merge commit 6fcb770a として作成。Object01 wrapper side table と full Function を併合済み。
+- bigint、bigint_conformance、bigint_t262、function_prototype、object_es2022_conformance、object_reflect_conformance、typed_arrays、typedarray_conformance を共有 cargo slot・integration target で実行予定。
