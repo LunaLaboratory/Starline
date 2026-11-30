@@ -624,7 +624,7 @@ impl Builtin {
                 | WeakSetHas
                 | WeakSetDelete
                 | ProxyRevoke
-                // SharedArrayBuffer / Intl (needs_receiver() 由来)
+                // SharedArrayBuffer / Intl / Date (needs_receiver() 由来)
                 | SharedArrayBufferByteLength
                 | SharedArrayBufferSlice
                 | SharedArrayBufferGrow
@@ -642,6 +642,9 @@ impl Builtin {
                 | IntlCollatorCompare
                 | IntlCollatorResolvedOptions
                 | IntlCollatorGetCompare
+                // Date.prototype.* は date_values side table を参照するため、
+                // receiver なしの Host 呼出しへ落とすと不正な値を返してしまう。
+                | DateMethod(_)
         )
     }
 

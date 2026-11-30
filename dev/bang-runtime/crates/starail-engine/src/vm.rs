@@ -27017,6 +27017,24 @@ mod tests {
         assert_eq!(vm.host.lines, vec!["false", "true"]);
     }
 
+    /// GC 後に date_values side table へ回収済み idx が残らないことを直接検証する
+    /// (idx 再利用の偶然に依存しない決定論的回帰テスト)。
+    #[test]
+    fn gc_prunes_stale_date_value_idxs() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.set_low_memory_gc(4);
+        vm.run_source("globalThis.d = new Date(1234567); 0;")
+            .unwrap();
+        assert!(!vm.date_values.is_empty(), "live Date must have an entry");
+        vm.gc();
+        // 生きている Date の内部値は GC を跨いで保持される。
+        assert!(!vm.date_values.is_empty(), "live Date lost its entry");
+        vm.run_source("globalThis.d = null; 0;").unwrap();
+        vm.gc();
+        // 参照が切れた Date の idx は回収され、side table からも消える。
+        assert!(vm.date_values.is_empty(), "stale date_values survived gc");
+    }
+
     #[test]
     fn sm5e_delete_unqualified_identifier_sloppy_false() {
         let mut vm = Vm::new(RecordHost::new());

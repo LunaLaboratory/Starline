@@ -1870,3 +1870,31 @@
 - [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/14-gc-date-regression -> exit=2
 - [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> START
 - [2026/11/30/(utc+9)/10/25/45] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/06/39/29] [crash31-14](agents/list/crash31-14.md) セッション開始: 自己紹介作成・agentslist 登録・専用 memory 準備 -> OK
+- [2026/11/30/(utc+9)/06/39/29] [crash31-14](agents/list/crash31-14.md) WSL slot 存在確認 (crash30_cargo_slot.sh, bang-runtime path) -> OK
+- [2026/11/30/(utc+9)/06/51/22] [crash31-14](agents/list/crash31-14.md) baseline cargo test slot 実行 -> 失敗: Cargo.toml が dev/bang-runtime に無い (実体は crates/starail-engine)、ファイル変更なし
+- [2026/11/30/(utc+9)/06/51/22] [crash31-14](agents/list/crash31-14.md) baseline cargo test slot 再実行 (cwd=crates/starail-engine) -> RUNNING
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) 他 worktree の full log から失敗原因を特定: DateMethod が is_proto_method() に無く Host フォールバックへ流出 (32 空行 + bad=32) -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc.rs の is_proto_method() に DateMethod(_) を追加 -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-14](agents/list/crash31-14.md) gc_stress.rs に決定論的回帰 test 2件、vm.rs に date_values stale idx 直接検証 unit test 1件を追加 -> OK
+- [2026/11/30/(utc+9)/07/10/00] [crash31-14](agents/list/crash31-14.md) unit test を強化 (live Date の保持と参照切除後の消去を検証)、gc_stress に GC 跨ぎの Date 値回帰 test を追加 -> OK
+- [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) slot 取得後 cargo test --test gc_stress: 17 passed / 0 failed (旧 regression 含む全 Date 回帰 green) -> OK
+- [2026/11/30/(utc+9)/07/20/00] [crash31-14](agents/list/crash31-14.md) 追加検証 (unit test + date suite) を slot へキューイング -> RUNNING
+- [2026/11/30/(utc+9)/07/43/00] [crash31-14](agents/list/crash31-14.md) 追加検証 1回目 -> 失敗: zig cc の ~/.cache/zig/tmp が ReadOnlyFileSystem (コード起因ではない)、ソース変更なし
+- [2026/11/30/(utc+9)/07/43/00] [crash31-14](agents/list/crash31-14.md) ZIG_GLOBAL_CACHE_DIR を /tmp へ設定して追加検証を再キューイング -> RUNNING
+- [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 追加検証 2回目: unit `gc_prunes_stale_date_value_idxs` 1/1 pass、date suite 8/8 pass (旧 8 failed が解消) -> OK
+- [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 全 suite 回帰確認 (cargo test -j 1) を slot へキューイング -> RUNNING
+- [2026/11/30/(utc+9)/08/05/00] [crash31-14](agents/list/crash31-14.md) 全 suite: 425 unit + 全 integration green、唯一の失敗は object_reflect の proxy ownKeys 既存失敗 (他 worktree の baseline log と完全一致、Date 変更と無関係) -> OK
+- [2026/11/30/(utc+9)/08/05/00] [crash31-14](agents/list/crash31-14.md) 作業完了、branch に5 commit、push なし -> OK
+- [2026/11/30/(utc+9)/10/26/12] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/10/26/12] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/10/26/12] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/14-gc-date-regression -> exit=1
+- [2026/11/30/(utc+9)/10/26/12] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/10/27/07] [amane](agents/list/amane.md) python agents/temp/resolve_append_conflicts.py -> exit=1 (conflict markers resolved; diff-check warned new blank line at EOF in .agents/memory/crash31-14.md)
+- [2026/11/30/(utc+9)/10/27/07] [amane](agents/list/amane.md) python agents/temp/finalize_merge14.py -> START
+- [2026/11/30/(utc+9)/10/27/30] [amane](agents/list/amane.md) python agents/temp/check_agents_log_encoding.py -> bom=False, replacement_count=1
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/resolve_append_conflicts.py -> exit=1 (conflict markers resolved; diff-check warned new blank line at EOF in .agents/memory/crash31-14.md)
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/finalize_merge14.py first attempt -> exit=1 (pre-existing U+FFFD detected in agents-log line 1374; no commit)
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/check_agents_log_encoding.py first attempt -> exit=1 (cp932 could not print U+FFFD; no file change)
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/check_agents_log_encoding.py -> exit=0 (BOM none, pre-existing U+FFFD count=1)
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/finalize_merge14.py -> START

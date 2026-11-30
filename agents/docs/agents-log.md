@@ -3918,3 +3918,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - merge_candidate.py はコマンド前の cmdlog 追記が Git merge の local-change チェックに抵触するため、まだ merge を実行できていなかった。source 変更なし。全記録を merge 試行後にまとめて追記する方式へ修正。
 - crash31-05 は Promise capability/combinator/thenable ordering を実装 (0c1af151)。新規11件 green、full suite は既知5 target のみ。Test262 Promise は56/208/468 から77/187/468 へ +21 pass / -21 fail、回帰0。統合候補。
+
+## 2026/11/30/(utc+9)/10/27/07 [amane](agents/list/amane.md) crash31-14 serial merge 解決
+
+- crash31/14-gc-date-regression を integration-round2 へ merge。runtime は auto-merge、CHANGELOG/cmdlog のみ append conflict を両側本文保持で解決。
+- DateMethod receiver dispatch、GC/Date regression を統合。verification はこれから統合ツリーで実行する。
+- diff-check は crash31-14 新規 memory file の EOF blank line 1件を警告。runtime/log の文字化け・conflict marker は別途検査する。
+
+## 2026/11/30/(utc+9)/10/28/01 [amane](agents/list/amane.md) merge14 文字化け検査/診断出力ミス
+
+- agents-log.md の U+FFFD 1件は merge 前の HEAD にも存在する履歴行 (1374)。追記専用規約により過去行は変更しない。
+- 診断スクリプトが U+FFFD を cp932 標準出力へ出して UnicodeEncodeError になったが、ファイル変更はなかった。ASCII escape 出力へ修正し再実行。
+- merge による新規文字化けがないことを確認してから commit する。
