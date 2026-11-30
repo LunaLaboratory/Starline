@@ -1171,3 +1171,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/01/13/59: [amane](agents/list/amane.md)(v1) amane-cov を Iceman Contributor Free で再起動。Hy4 flash Free unavailable。
 - 2026/12/01/(utc+9)/01/14/51: [amane](agents/list/amane.md)(v1) Wave 1 の amane-skip が完了。v2 candidate hash 22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29、skip -3027、runnable +2733。ES2022 は未達成。
 - 2026/12/01/(utc+9)/01/20/21: [amane](agents/list/amane.md)(v1) Wave 2 を5体起動（object-array / regexp-string / typedarray-date / promise-language / regression）。Wave 1 結果を入力に共通原因修正と回帰維持を並行実施。
+- 2026/12/01/(utc+9)/01/34/32: [amane](agents/list/amane.md)(v1) Wave 2 の amane-regress が完了。commit 2bd7d115、full Cargo 1271 passed / 0 failed / 69 entries、artifact check 28 files OK。

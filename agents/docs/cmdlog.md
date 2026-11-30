@@ -3510,3 +3510,7 @@
 - [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git commit -m "amane: launch Wave 2 common-cause and regression workstreams" -> START
+- [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) background result: amane-regress completed in worktree es2022-regression; commit 2bd7d115; full Cargo 1271 passed / 0 failed / 69 result entries; artifact check OK 28 files
+- [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git commit -m "amane: record regression harness completion" -> START

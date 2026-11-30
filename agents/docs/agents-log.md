@@ -42567,3 +42567,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - Wave 1 は coverage / skip-harness / fail-classify / performance の4体を起動済み。Wave 2 は classification report を入力に、Object/Array/Function、RegExp/String、TypedArray/Date、Promise/Language の共通原因修正4体と regression 維持1体を起動。
 - 各担当は専用 worktree/target、Cargo/Test262 shared slot、append-only log、commit、no push の制約を守る。
+
+## 2026/11/30/(utc)/16/34/32 [amane](agents/list/amane.md) Wave 2 amane-regress 完了
+
+- es2022-regression @ 2bd7d115。`scripts/es2022-regression.sh`、`scripts/es2022-artifact-check.sh`、`dev/bang-runtime/docs/es2022-regression-matrix.md` を追加。
+- full Cargo regression: 1271 passed / 0 failed / 69 result entries。lib 449/449、harness 12/12。
+- artifact check: reeval-integrated-20261130 で 28 files OK。
+- baseline count delta (1283/70 stated vs 1271/69 observed) は runtime/semantics に手を入れず未解決のまま記録。ES2022 は未達成。
