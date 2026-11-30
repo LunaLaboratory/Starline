@@ -42372,3 +42372,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30/07-class-private を merge。compiler.rs/vm.rs は auto-merge、追記4 file conflict は両側本文保持。
 - class private elements の strict/generator scope 修正と regression suite/docs を統合。Date/Object/Iterator/Modules/TypedArray 変更との併存を確認して commit。統合 class suite は後続検証。
+
+## 2026/11/30/(utc+9)/13/09/27 [amane](agents/list/amane.md) class-private07 統合検証キュー
+
+- crash30-07 class-private を merge commit ef1b39b7 として作成。strict/generator private scope を併合済み。
+- class_private_elements、strict_language、generator_async_conformance、function_class_conformance を共有 cargo slot・integration target で実行予定。
