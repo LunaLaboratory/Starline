@@ -870,3 +870,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/39/38: [amane](agents/list/amane.md)(v1) crash31-13 Date receiver binding を統合 (4d28d232)。date suite を共有 cargo slot で検証予定。
 - 2026/11/30/(utc+9)/10/40/40: [amane](agents/list/amane.md)(v1) merge13 後の crash31-01/15/19/10 を merge-tree 予測。runtime auto-merge、Reflect.set は01/10の実装併存を統合後に確認する方針を記録。
 - 2026/11/30/(utc+9)/10/44/46: [amane](agents/list/amane.md)(v1) crash31-01 runtime diff を事前 review。prototype/wrapper GC/descriptor を確認し、Reflect.set は crash31-10 実装を優先する統合方針、primitive coercion 2点を残存監査項目として記録。
+- 2026/11/30/(utc+9)/11/14/32: [amane](agents/list/amane.md)(v1) crash31-02 Array runtime diff を review。species/hole/length を確認し、Array.of の this-constructor 未対応と length 安全弁を残存項目として記録。

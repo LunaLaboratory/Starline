@@ -4018,3 +4018,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 統合リスク: reflect_set_value は crash31-10 の reflect_set(depth) と機能が重複。01 の Object.prototype/raw_proto 修正を保持しつつ、10 の receiver descriptor fall-through/trap callability を含む実装を優先する。
 - 残存候補: Object.getOwnPropertyDescriptors が primitive を拒否しており spec の ToObject と差がある可能性。Object.fromEntries も primitive iterable を拒否。統合後の Test262/regression で確認し、必要な場合 follow-up する。
 - 現時点では branch の検証結果 (focused 99/99、Object/Reflect new fail 0) を覆さず、統合時に上記2点を明示的に監視する。
+
+## 2026/11/30/(utc+9)/11/14/32 [amane](agents/list/amane.md) crash31-02 Array runtime diff review
+
+- ArraySpeciesCreate は constructor Get error を伝播し、species null/undefined/non-constructor を intrinsic array へ fallback。length 成長は Hole、includes/find 系は Get で hole を訪問。
+- Array.of は intrinsic Array を使用しており、spec の this-constructor 対応は未実装 (branch report の accidental-pass 1件)。統合後も残存として明示。
+- length は1,000,000上限の安全弁があり、极大 length の Test262 は残存可能性。Object01 の prototype/descriptor 変更と同じ set_member/define_property 経路を使うため、併合時に targeted Array/Object suite を両方実行する。

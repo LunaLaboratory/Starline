@@ -1987,3 +1987,7 @@
 - [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git commit -m "amane: record post-date merge predictions" -> exit=0, commit=0c233b8e
 - [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 runtime diff review" -> START
+- [2026/11/30/(utc+9)/11/14/08] [amane](agents/list/amane.md) git diff ebbebda0..crash31/02-array-t262 -- gc.rs vm.rs -> exit=0, bytes=12285
+- [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 runtime diff review" -> exit=0, commit=a2f2895d
+- [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git commit -m "amane: record crash31-02 Array runtime review" -> START
