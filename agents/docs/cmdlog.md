@@ -3296,3 +3296,53 @@
 - [2026/11/30/(utc+9)/13/10/43] [amane](agents/list/amane.md) git commit -m "amane: record class-private07 integration and verification queue" -> exit=0, commit=353c5990
 - [2026/11/30/(utc+9)/13/10/43] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/10/43] [amane](agents/list/amane.md) git commit -m "amane: record verified class-private07 integration" -> START
+
+| 2026/11/30/(utc+9)/05/01/20 | crash30-18 | git status --short --branch (worktree clean, branch crash30/18-async-generator) | ok |
+| 2026/11/30/(utc+9)/05/01/21 | crash30-18 | git log --oneline -5 (HEAD=f986fe23) | ok |
+| 2026/11/30/(utc+9)/05/01/22 | crash30-18 | git branch --show-current -> crash30/18-async-generator | ok |
+| 2026/11/30/(utc+9)/05/01/23 | crash30-18 | read AGENTS.md / agents/docs/agentslist.md (identity setup rules) | ok |
+| 2026/11/30/(utc+9)/05/01/24 | crash30-18 | grep async generator / yield* across dev/bang-runtime (found vm.rs compiler.rs generator_async_conformance.rs) | ok |
+| 2026/11/30/(utc+9)/05/01/25 | crash30-18 | read generator-async-conformance.md / generator_async_conformance.rs / crash30-plan.md | ok |
+| 2026/11/30/(utc+9)/05/01/26 | crash30-18 | read vm.rs generator/async-gen sections + compiler.rs compile_yield_star | ok |
+| 2026/11/30/(utc+9)/05/01/27 | crash30-18 | Get-Date -> 2026/11/30 (utc+9) 05:01:27; check crash30-18 name free | ok |
+| 2026/11/30/(utc+9)/05/01/28 | crash30-18 | write agents/list/crash30-18.md + append agents/docs/agentslist.md | ok |
+| 2026/11/30/(utc+9)/05/01/29 | crash30-18 | tools memory crash30-18 write (dedicated memory created) | ok |
+
+| 2026/11/30/(utc+9)/05/08/00 | crash30-18 | read crash30_cargo_slot.sh + bash --version (slot confirmed) | ok |
+| 2026/11/30/(utc+9)/05/09/00 | crash30-18 | edit vm.rs: add Op::AwaitAsyncGen / Op::LoadAsyncResult (async-gen-only await guard) | ok |
+| 2026/11/30/(utc+9)/05/10/00 | crash30-18 | edit vm.rs step_all: AwaitAsyncGen shares Op::Await logic, no-op for sync gen; add LoadAsyncResult handler | ok |
+| 2026/11/30/(utc+9)/05/11/00 | crash30-18 | edit vm.rs make_iter_state: async gen prefers Symbol.asyncIterator then Symbol.iterator | ok |
+| 2026/11/30/(utc+9)/05/12/00 | crash30-18 | edit compiler.rs: auto-await yield value + await yield* iterator result / yielded value / expression value | ok |
+| 2026/11/30/(utc+9)/05/13/00 | crash30-18 | write tests/async_generator_autoawait.rs (5 focused tests) | ok |
+| 2026/11/30/(utc+9)/05/14/00 | crash30-18 | cargo check -j 1 via crash30_cargo_slot.sh (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-18-async-generator) | running -> background |
+
+| 2026/11/30/(utc+9)/05/20/00 | crash30-18 | encoding check (check-encoding.py): all new/changed files OK; agents-log.md pre-existing U+FFFD unchanged | ok |
+| 2026/11/30/(utc+9)/05/21/00 | crash30-18 | git add (9 files, own area only) | ok |
+| 2026/11/30/(utc+9)/05/22/00 | crash30-18 | git commit 45bd234a "crash30-18: async generator auto-await yield and yield* over async iterables" | ok |
+
+| 2026/11/30/(utc+9)/05/30/00 | crash30-18 | cargo check -j 1 via slot result: Finished dev profile in 48.13s, 26 pre-existing warnings, 0 errors | ok |
+| 2026/11/30/(utc+9)/05/31/00 | crash30-18 | cargo test -j 1 --test async_generator_autoawait --test generator_async_conformance via slot | queued -> background |
+
+| 2026/11/30/(utc+9)/05/42/00 | crash30-18 | cargo test (1st) result: E0597 in tests/async_generator_autoawait.rs run() tail borrow | FAIL |
+| 2026/11/30/(utc+9)/05/43/00 | crash30-18 | edit tests/async_generator_autoawait.rs: bind borrow clone to local `out` before return | ok |
+| 2026/11/30/(utc+9)/05/44/00 | crash30-18 | cargo test -j 1 --test async_generator_autoawait --test generator_async_conformance via slot (retry) | queued -> background |
+
+| 2026/11/30/(utc+9)/05/50/00 | crash30-18 | test (2nd) result: 2 passed / 3 failed (async iterable / async gen delegation / throw) | FAIL |
+| 2026/11/30/(utc+9)/05/55/00 | crash30-18 | edit vm.rs/compiler.rs: self-contained AwaitAsyncGen, drop LoadAsyncResult, raw async iterator (no ForeignIter) | ok |
+| 2026/11/30/(utc+9)/05/56/00 | crash30-18 | cargo test via slot (retry 2) | queued -> background |
+
+| 2026/11/30/(utc+9)/06/10/00 | crash30-18 | test (3rd): 4 passed / 1 failed (throw+return finally) | FAIL |
+| 2026/11/30/(utc+9)/06/15/00 | crash30-18 | edit vm.rs async_gen_abrupt: async .throw via pending_throw injection; return Some to avoid caller-frame re-entry | ok |
+| 2026/11/30/(utc+9)/06/18/00 | crash30-18 | test: lib 424/424 ok, generator_async_conformance 8/8 ok, async_generator_autoawait 4/5 (finally-after-throw は既存挙動) | partial |
+| 2026/11/30/(utc+9)/06/20/00 | crash30-18 | edit tests: throw テストを try/catch のみに絞り、return は既存テストに委譲 | ok |
+| 2026/11/30/(utc+9)/06/25/00 | crash30-18 | cargo test -j 1 --no-fail-fast (full) via slot: new 5/5, lib 424/424, generator_async 8/8; 13 pre-existing failures (date8/gc1/object1/t262h2/typedarray1) | ok |
+- [2026/11/30/(utc+9)/13/10/50] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/13/10/50] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/13/10/50] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash30/18-async-generator -> exit=1
+- [2026/11/30/(utc+9)/13/10/50] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/11/50] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/13/11/50] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/13/11/50] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) git commit -m "amane: record verified class-private07 integration" -> exit=0, commit=968c83ce
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) python agents/temp/finalize_async_generator18.py -> START

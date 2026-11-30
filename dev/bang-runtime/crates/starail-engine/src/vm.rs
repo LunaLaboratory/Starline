@@ -737,6 +737,11 @@ pub enum Op {
     MakeIter,
     /// `yield*` の委譲完了: 委譲先を解除して通常の yield に戻す。
     YieldStarEnd,
+    /// async generator 専用: スタック先頭の値を解決して積み直す。
+    /// 同期 generator では no-op。Promise が pending のときだけ中断し、
+    /// 解決後にこの命令を再実行して解決値をスタックへ置く。
+    /// `yield` の値と `yield*` の反復子結果を自動 await するために使う。
+    AwaitAsyncGen,
     Call(usize),
     /// `new F(args)`: 新規オブジェクトを this に束縛して呼ぶ。
     New(usize),
@@ -7220,6 +7225,79 @@ impl<H: Host> Vm<H> {
                             value,
                             is_throw,
                         });
+                    }
+                }
+
+                Op::AwaitAsyncGen => {
+                    // async generator の yield 値 / yield* 結果を自動 await する。
+                    // 同期 generator では値を触らず no-op。
+                    // 完了済み (Promise でない / 既に解決済み) なら中断せずに
+                    // 解決値を積み直すため、.throw()/.return() の従来経路を維持できる。
+                    let fi2 = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+                    let gid = match self.frames[fi2].gen_id {
+                        Some(gid) => gid,
+                        None => continue,
+                    };
+                    let is_async_gen = self
+                        .generators
+                        .get(&gid)
+                        .map(|st| st.is_async_gen)
+                        .unwrap_or(false);
+                    if !is_async_gen {
+                        continue;
+                    }
+                    let mut v = self.stack.pop().ok_or("スタック不足")?;
+                    // pending で中断した後の再実行: 積んでおいた Hole を
+                    // Microtask::Resume が st.sent に置いた解決値へ置き換える。
+                    if matches!(v, Value::Hole) {
+                        let resolved = self
+                            .generators
+                            .get(&gid)
+                            .and_then(|st| st.sent.clone())
+                            .unwrap_or(Value::Undefined);
+                        self.stack.push(resolved);
+                        continue;
+                    }
+                    let pid = self.promise_id_of(&v);
+                    let status = match pid {
+                        Some(id) => self
+                            .promises
+                            .get(&id)
+                            .map(|st| st.status.clone())
+                            .unwrap_or(PromiseStatus::Fulfilled(v.clone())),
+                        None => PromiseStatus::Fulfilled(v.clone()),
+                    };
+                    match status {
+                        PromiseStatus::Fulfilled(resolved) => self.stack.push(resolved),
+                        PromiseStatus::Rejected(reason) => {
+                            self.exception = Some(reason);
+                        }
+                        PromiseStatus::Pending => {
+                            let id = pid.ok_or("pending Promise の id が無い")?;
+                            self.promises
+                                .get_mut(&id)
+                                .ok_or("未知の Promise")?
+                                .reactions
+                                .push(Reaction::Resume { gen_id: gid });
+                            // 再開時にこの命令を再実行するため ip を戻す。
+                            let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
+                            self.frames[fi].ip = self.frames[fi].ip.saturating_sub(1);
+                            let saved = self.frames[fi].clone();
+                            let base = self.generators[&gid].resume_stack;
+                            let mut seg = if self.stack.len() > base {
+                                self.stack.split_off(base)
+                            } else {
+                                Vec::new()
+                            };
+                            seg.push(Value::Hole);
+                            while self.frames.len() > self.generators[&gid].resume_frames {
+                                self.frames.pop();
+                            }
+                            if let Some(st) = self.generators.get_mut(&gid) {
+                                st.frame = Some(saved);
+                                st.stack_seg = seg;
+                            }
+                        }
                     }
                 }
 
@@ -15070,20 +15148,52 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
     /// `yield*` 用に、反復可能な値を内部反復子へ変換する。
     /// - generator / 内部反復子: そのまま使う (完全委譲の対象)。
     /// - 配列・文字列: 内部反復子 (`Items`) に包む。
+    /// - async generator 内では Symbol.asyncIterator を優先し、
+    ///   その反復子を `ForeignIter` に包む (next() 結果は呼出し側で await する)。
     /// - Symbol.iterator を持つオブジェクト: その反復子を `ForeignIter` に包む。
     fn make_iter_state(&mut self, v: &Value) -> Result<Value, String> {
         if self.gen_id_of(v).is_some() {
             return Ok(v.clone());
         }
-        // ユーザー定義の同期反復可能 (Symbol.iterator) を優先する。
+        let is_async_gen = self
+            .frames
+            .last()
+            .and_then(|f| f.gen_id)
+            .and_then(|gid| self.generators.get(&gid))
+            .map(|st| st.is_async_gen)
+            .unwrap_or(false);
         if matches!(v, Value::Obj(_) | Value::Arr(_)) {
-            let mut factory = self.iter_get_method(v, &Value::Symbol(2), "Symbol.iterator")?;
-            if factory.is_none() && self.exception.is_none() {
-                factory = self.iter_get_method(
+            let mut factory: Option<Value> = None;
+            let mut is_async_iter = false;
+            // async generator では Symbol.asyncIterator を優先する。
+            if is_async_gen {
+                let mut async_factory = self.iter_get_method(
                     v,
-                    &Value::StrHost("Symbol(Symbol.iterator)".to_string()),
-                    "Symbol.iterator",
+                    &Value::Symbol(SYMBOL_ASYNC_ITERATOR),
+                    "Symbol.asyncIterator",
                 )?;
+                if async_factory.is_none() && self.exception.is_none() {
+                    async_factory = self.iter_get_method(
+                        v,
+                        &Value::StrHost("Symbol(Symbol.asyncIterator)".to_string()),
+                        "Symbol.asyncIterator",
+                    )?;
+                }
+                if let Some(f) = async_factory {
+                    factory = Some(f);
+                    is_async_iter = true;
+                }
+            }
+            // 同期反復可能 (Symbol.iterator) をフォールバックとして使う。
+            if factory.is_none() {
+                factory = self.iter_get_method(v, &Value::Symbol(SYMBOL_ITERATOR), "Symbol.iterator")?;
+                if factory.is_none() && self.exception.is_none() {
+                    factory = self.iter_get_method(
+                        v,
+                        &Value::StrHost("Symbol(Symbol.iterator)".to_string()),
+                        "Symbol.iterator",
+                    )?;
+                }
             }
             if let Some(f) = factory {
                 if self.exception.is_some() {
@@ -15098,6 +15208,12 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
                 if self.exception.is_some() {
                     return Err("yield* の反復子取得が例外で終了した".into());
+                }
+                // async iterator は ForeignIter に包まずそのまま返す。
+                // 包むと generator_next() が next() の Promise を {value,done} に
+                // 分解してしまい、lowering 側の AwaitAsyncGen が Promise を見失う。
+                if is_async_iter {
+                    return Ok(iter);
                 }
                 let id = self.new_gen_id(GenBody::ForeignIter { iter });
                 return Ok(self.gen_obj(id));
@@ -15883,13 +15999,37 @@ let before_ip = self.frames.last().map(|f| f.ip);
     ) -> Result<Option<Value>, String> {
         let id = self.gen_id_of(&recv).ok_or("abrupt resume は generator にのみ対応")?;
         let (pid, promise) = self.new_pending_promise();
-        {
-            let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
-            st.async_pending = Some(pid);
-        }
-        let outcome = if is_throw {
-            self.generator_throw(recv.clone(), args)
+        let outcome: Result<Option<Value>, String> = if is_throw {
+            // async generator の .throw(e): 同期 generator の generator_throw() は
+            // 同期的に {value, done} を積むことを期待するため、async では使えない。
+            // 例外を pending_throw として注入し、通常の再開経路で catch / finally
+            // へ渡す。解決は Op::Yield / Op::Return が async_pending に対して行う。
+            let done = self.generators.get(&id).map(|st| st.done).unwrap_or(true);
+            if done {
+                self.promise_reject(pid, args.first().cloned().unwrap_or(Value::Undefined));
+                return Ok(Some(promise));
+            }
+            {
+                let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+                st.async_pending = Some(pid);
+                st.pending_throw = Some(args.first().cloned().unwrap_or(Value::Undefined));
+                Self::clear_abrupt_state(st, &mut self.caught_stack);
+            }
+            if self.frames.iter().any(|f| f.gen_id == Some(id)) {
+                Err("実行中の async generator への再入".into())
+            } else {
+                self.resume_generator(id).and_then(|_| {
+                    let depth = self.frames.len();
+                    // Some を返して async_gen_abrupt の追加 step_all を避ける。
+                    // 呼出元フレームの Op::Call 処理中に再突入するとスタックが壊れる。
+                    self.step_all(depth).map(|_| Some(Value::Undefined))
+                })
+            }
         } else {
+            {
+                let st = self.generators.get_mut(&id).ok_or("不明な generator")?;
+                st.async_pending = Some(pid);
+            }
             self.generator_return(recv.clone(), args)
         };
         match outcome {
@@ -15910,6 +16050,23 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     self.promise_reject(pid, reason);
                     if let Some(st) = self.generators.get_mut(&id) {
                         st.async_pending = None;
+                    }
+                } else {
+                    // 例外が捕捉されず generator が完了した場合は reject する。
+                    let unresolved = self
+                        .generators
+                        .get(&id)
+                        .map(|st| st.async_pending == Some(pid) && st.done)
+                        .unwrap_or(false);
+                    if unresolved {
+                        let reason = self
+                            .last_uncaught
+                            .take()
+                            .unwrap_or(Value::StrHost("未捕捉の例外".into()));
+                        self.promise_reject(pid, reason);
+                        if let Some(st) = self.generators.get_mut(&id) {
+                            st.async_pending = None;
+                        }
                     }
                 }
             }

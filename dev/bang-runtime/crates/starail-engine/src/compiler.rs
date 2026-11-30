@@ -2664,6 +2664,9 @@ fn compile_yield_star(
     ops.push(Op::GetProp("next".to_string()));
     ops.push(Op::LoadSent);
     ops.push(Op::Call(1));
+    // async generator では async iterator の next() 結果 (Promise) を await する。
+    // 同期 generator では no-op。
+    ops.push(Op::AwaitAsyncGen);
     ops.push(Op::StoreVar(res.clone()));
     // if (%res.done) break;
     ops.push(Op::LoadVar(res.clone()));
@@ -2671,8 +2674,10 @@ fn compile_yield_star(
     let jf = ops.len();
     ops.push(Op::JumpIfTrue(0));
     // yield %res.value;
+    // async generator では委譲先が返した値も自動 await する。
     ops.push(Op::LoadVar(res.clone()));
     ops.push(Op::GetProp("value".to_string()));
+    ops.push(Op::AwaitAsyncGen);
     ops.push(Op::Yield);
     ops.push(Op::LoadSent);
     ops.push(Op::Pop);
@@ -2682,6 +2687,7 @@ fn compile_yield_star(
     // yield* 式の値は %res.value。委譲状態をここで解除する。
     ops.push(Op::LoadVar(res.clone()));
     ops.push(Op::GetProp("value".to_string()));
+    ops.push(Op::AwaitAsyncGen);
     ops.push(Op::YieldStarEnd);
     Ok(())
 }
@@ -3070,11 +3076,13 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             // yield 式は値をスタックに積んで中断する。再開時は LoadSent で
             // `.next(v)` の引数が yield 式の評価値になる。
+            // async generator では yield 値を先に await する (同期では no-op)。
             match value {
                 Some(e) => compile_expr(e, ops, loop_ctx)?,
                 None => ops.push(Op::ConstUndefined),
             }
-            ops.push(Op::Yield);
+            ops.push(Op::AwaitAsyncGen);
+                    ops.push(Op::Yield);
             ops.push(Op::LoadSent);
         }
         Expr::Await(e) => {

@@ -525,3 +525,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/04/58/45 [crash30-07](agents/list/crash30-07.md) 新規
 
 - [crash30-07](agents/list/crash30-07.md)(v1): crash30 試験運用 subagent。worktree crash30-07-class-private、branch crash30/07-class-private、起点 f986fe23。class-private-elements の merge preview / フィールド初期化順・入れ子 class private scope 検証担当。以降この名で記録する。
+## 2026/11/30/(utc+9)/05/01/27 [crash30-18](agents/list/crash30-18.md) 新規
+
+- [crash30-18](agents/list/crash30-18.md)(v1): Starail runtime async generator 担当 (subagent, crash30 並列試験)。worktree `E:/starail/worktrees/crash30-18-async-generator`、branch `crash30/18-async-generator`、起点 `f986fe23`。担当: async generator の `yield*` over async iterables、yield 値の auto-await、next/return/throw Promise protocol 維持。以降この名で記録する。
