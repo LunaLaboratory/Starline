@@ -1983,3 +1983,7 @@
 - [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git commit -m "amane: record merge13 Date integration and verification queue" -> exit=0, commit=c01c534f
 - [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/40/40] [amane](agents/list/amane.md) git commit -m "amane: record post-date merge predictions" -> START
+- [2026/11/30/(utc+9)/10/44/22] [amane](agents/list/amane.md) git diff f986fe23..crash31/01-object-t262 -- gc.rs vm.rs -> exit=0, bytes=53788
+- [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git commit -m "amane: record post-date merge predictions" -> exit=0, commit=0c233b8e
+- [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/44/46] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 runtime diff review" -> START
