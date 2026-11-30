@@ -30512,3 +30512,30 @@ c-list :lang=ja = 81件 /
 - 原因: descriptor の Builtin 特別経路だけ b.operation() を使い、FunctionProtoBind の operation が Promise だった。function_name() に統一し、Method も同じ経路へ含めた。
 - 第2次失敗: null-prototype の hasOwnProperty が強制 fallback で function、Builtin user property delete 後も has/in true。hasOwnProperty fallback を declared_proto なしの場合だけ限定し、delete は builtin_own_props を実削除、synthetic name/length のみ tombstone 化。
 - 最終5 suites は74/74 (number_math 20/20、function_prototype 10/10、bigint_conformance 7/7、object_prototype_fallback 23/23、builtin exposure 14/14)。
+
+## 2026/11/30/(utc+9)/05/59/57 [crash30-16](agents/list/crash30-16.md) string-utf16 residual: implementation done, verification in progress
+
+- [crash30-16](agents/list/crash30-16.md)(v1): codePointAt/charAt/charCodeAt receiver ToString + ToIntegerOrInfinity coercion (Symbol/BigInt TypeError, arrays/objects ToPrimitive), lone-surrogate paths preserved; Builtin::arity() + name/length own descriptors for Value::Builtin/Value::Method (incl. bound methods); Object.getOwnPropertyDescriptor now routes Builtin/Method through builtin_own_data. New tests/string_utf16_residual.rs (8 tests). First run 6/8 (test constant 0xDAAA miscalc + descriptor routing bug, both fixed). Re-running under cargo slot. ES2024 isWellFormed/toWellFormed untouched. No push.
+
+## 2026/11/30/(utc+9)/06/18/04 [crash30-16](agents/list/crash30-16.md) completion
+
+- [crash30-16](agents/list/crash30-16.md)(v1): committed 9a3f97f6 on branch crash30/16-string-utf16. Focused tests 8/8 green; full cargo suite has only the 13 baseline failures across 5 targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1). No new regressions. No push; other worktrees untouched.
+
+## 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) session start
+
+- [crash31-06](agents/list/crash31-06.md)(v1): registered identity, created self-intro and dedicated memory. Starting Test262 String subset baseline under crash30 cargo slot with unique target. No push, no other worktrees touched.
+
+## 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) implementation (verification pending)
+
+- Baseline Test262 String (base-commit binary): pass=521 / fail=619 / skip=83. Classified in `dev/bang-runtime/docs/string-t262.md`: ES2022 receiver coercion, UTF-16 code-unit counting, argument coercion and descriptors in scope; ES2024 isWellFormed/toWellFormed, Intl locale, harness/realm and Iterator lanes out of scope.
+- Applied fixes in `vm.rs` / `gc.rs`: all String.prototype methods now coerce `this` via RequireObjectCoercible + ToString, use UTF-16 code units, coerce numeric args via ToIntegerOrInfinity (split limit via ToUint32), preserve lone surrogates in trim, and use ES2022 `length` values. Added `tests/string_t262_semantics.rs` (7 tests). Verification (cargo + Test262 after-run) still queued on crash30 slot.
+
+## 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) completion
+
+- [crash31-06](agents/list/crash31-06.md)(v1): String Test262 ES2022 task complete. Baseline 521/619/83 (pass/fail/skip) -> final 706/434/83 = +185 pass / -185 fail. New regressions `tests/string_t262_semantics.rs` 7/7 green; full Rust suite has only the 13 known baseline failures, no new regressions. Docs: `dev/bang-runtime/docs/string-t262.md`. No push; other worktrees untouched.
+
+## 2026/11/30/(utc+9)/12/27/14 [amane](agents/list/amane.md) crash31-06 String serial merge 解決
+
+- crash31/06-string-t262 を merge。crash30-16 base/identity と String UTF-16/coercion/descriptor tests/docs を統合。追記4 file conflict は両側本文保持。
+- vm.rs の5 conflict を解決し、Number/BigInt numeric helper と String UTF-16 helper を併合。Builtin/Method property/descriptor/ownKeys は統合済み実装を保持。
+- StrAt/StrConcat prototype dispatch、String arity、BigInt/Function/Object/Array/Iterator 変更との併存を確認して commit。統合 String suites は後続検証。

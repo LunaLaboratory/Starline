@@ -553,6 +553,45 @@ pub enum Builtin {
 }
 
 impl Builtin {
+    /// 組込み関数の `length` (仮引数个数)。String 系を中心に ES2022 の値を返す。
+    /// 未知のものは 0 (従来の既定値) を維持する。
+    pub fn arity(&self) -> usize {
+        use Builtin::*;
+        match self {
+            // String コンストラクタと静的メソッド
+            StringCtor | StringFromCodePoint | StringFromCharCode | StringRaw => 1,
+            // String.prototype
+            StringToString | StringValueOf | StringToLocaleString
+            | StrToUpper | StrToLower | StrTrim | StrTrimStart | StrTrimEnd
+            | StrNormalize => 0,
+            StrCharAt | StrCharCodeAt | StrCodePointAt | StrAt
+            | StrIndexOf | StrLastIndexOf | StrIncludes | StrStartsWith
+            | StrEndsWith | StrLocaleCompare | StrMatch | StrMatchAll
+            | StrSearch | StrRepeat | StrConcat | StrPadStart | StrPadEnd => 1,
+            StrSlice | StrSubstring | StrSubstr | StrSplit | StrReplace | StrReplaceAll => 2,
+            // 共通の基本メソッド (name/length ディスクリプタの整合性のため)
+            ObjectKeys | ObjectValues | ObjectEntries | ObjectGetOwnPropertyNames
+            | ObjectGetOwnPropertySymbols | ObjectFreeze | ObjectSeal
+            | ObjectIsFrozen | ObjectIsSealed | ObjectGetPrototypeOf
+            | ObjectIsExtensible | ObjectPreventExtensions | ArrayIndexOf
+            | ArrayIncludes | ArrayJoin | ArrayPush | ArrayAt | ArrAt
+            | ArrFind | ArrFindLast | ArrFindLastIndex | ArrMap | ArrFilter
+            | ArrForEach | ArrSlice | ArrSome | ArrEvery | ArrReduce
+            | ArrReduceRight | ArrFill | ArrSort | FuncCall | FuncBind
+            | ReflectGet | ReflectHas | ReflectDeleteProperty | ReflectOwnKeys
+            | ReflectGetPrototypeOf | ReflectIsExtensible | ReflectPreventExtensions
+            | RegExpTest | RegExpExec | SymbolKeyFor => 1,
+            ObjectAssign | ObjectCreate | ObjectIs | ObjectSetPrototypeOf
+            | ObjectGetOwnPropertyDescriptor | ObjectHasOwn | ObjectDefineProperties
+            | ArrFlatMap | ArrSplice | ArrCopyWithin
+            | FuncApply | ReflectSet | ReflectGetOwnPropertyDescriptor
+            | ReflectSetPrototypeOf | RegExpCtor => 2,
+            ObjectDefineProperty | ReflectDefineProperty | ReflectApply
+            | ReflectConstruct => 3,
+            _ => 0,
+        }
+    }
+
     /// メソッド位置で呼ばれたときに receiver を `this` として必要とするか。
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
@@ -636,6 +675,8 @@ impl Builtin {
                 | StrCharAt
                 | StrCharCodeAt
                 | StrCodePointAt
+                | StrAt
+                | StrConcat
                 | StrSubstring
                 | StrSubstr
                 | StrIncludes
@@ -984,6 +1025,9 @@ impl Builtin {
             Builtin::StrReplace => "replace",
     Builtin::StrReplaceAll => "replaceAll",
     Builtin::StringRaw => "raw",
+    Builtin::StringFromCharCode => "fromCharCode",
+    Builtin::StringFromCodePoint => "fromCodePoint",
+    Builtin::StrConcat => "concat",
     Builtin::ArrAt => "at",
     Builtin::ArrFlat => "flat",
     Builtin::ArrFlatMap => "flatMap",

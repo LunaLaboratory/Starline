@@ -1017,3 +1017,40 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/12/16/00: [amane](agents/list/amane.md)(v1) crash31-12 Number/Math conformance を serial merge。BigInt/Number prototype/primitive を併合し、Builtin arity を Number/Math 補正+既存 fallback で統一。統合 suites は後続。
 - 2026/11/30/(utc+9)/12/16/37: [amane](agents/list/amane.md)(v1) crash31-12 を統合 (1decc2d5)。Number/Math/Function/BigInt/Object 5 suites を検証予定。
 - 2026/11/30/(utc+9)/12/24/44: [amane](agents/list/amane.md)(v1) Number12 の Builtin/Method descriptor name を function_name() へ統一し、null-prototype hasOwnProperty fallback と Builtin user property delete を修正。Function Promise 誤表示と fallback 3件を解消、5 suites 74/74で確認。
+
+## 2026/11/30/(utc+9)/06/17/36 [crash30-16](agents/list/crash30-16.md) - crash30/16-string-utf16 (base f986fe23)
+
+- String UTF-16 residual: String.prototype charAt/charCodeAt/codePointAt now coerce receiver via RequireObjectCoercible+ToString (custom toString respected) and position via ToNumber/ToIntegerOrInfinity (Symbol/BigInt TypeError, arrays/objects ToPrimitive); lone-surrogate code-unit paths preserved; fromCharCode/fromCodePoint argument coercion aligned. No ES2024 isWellFormed/toWellFormed.
+- Builtin name/length: added Builtin::arity(); Value::Builtin/Value::Method expose name/length as non-writable, non-enumerable, configurable own data properties (incl. bound methods and Object.getOwnPropertyNames); Object.getOwnPropertyDescriptor routes these values through builtin_own_data.
+- Tests: dev/bang-runtime/crates/starail-engine/tests/string_utf16_residual.rs (8 tests) all green. Full cargo test -j 1 --no-fail-fast: 13 failures in the same 5 baseline targets (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) - no new regressions.
+- Docs: dev/bang-runtime/docs/string-utf16-residual.md. All cargo via crash30 slot script with unique target /mnt/e/starail-target-crash30-16-string-utf16. No push.
+- [2026/11/30/(utc+9)/06/18/04] commit 9a3f97f6 (crash30/16-string-utf16): crash30-16 String UTF-16 coercion / builtin name-length descriptors + 8 focused tests + identity/logs.
+
+## 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) - session setup
+
+- Registered identity crash31-06 (v1), self-intro `agents/list/crash31-06.md`, dedicated memory `.agents/memory/crash31-06.md`, append-only logs. Branch `crash31/06-string-t262` @ base `9a179c62`. Unique target `/mnt/e/starail-target-crash31-06-string-t262`; all cargo via crash30 slot. ES2024 isWellFormed/toWellFormed out of scope. No push.
+
+## 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) - String ES2022 implementation (verification pending)
+
+- String Test262 baseline captured with base-commit `run_file`: 521 pass / 619 fail / 83 skip. Failure classification recorded in `dev/bang-runtime/docs/string-t262.md`.
+- Engine: String.prototype receiver coercion (RequireObjectCoercible + ToString, Symbol TypeError), UTF-16 code-unit semantics for at/startsWith/endsWith/pad*/repeat/trim*/split, ToIntegerOrInfinity/Symbol-safe numeric args, ToUint32 split limit, ES2022 builtin `length` values (fromCharCode 1, padStart/padEnd 1). ES2024 isWellFormed/toWellFormed untouched.
+- Tests: new `tests/string_t262_semantics.rs` (7 tests); updated arity expectation in `tests/string_utf16_residual.rs`. Verification still queued on the crash30 cargo slot.
+
+## 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) - split limit=0 guard
+
+- `String.prototype.split` no longer injects a `[""]` element when the computed limit is 0 (ES2022 `lim = ToUint32(limit)`). Verification pending.
+
+## 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) - argument ToString coercion + test expectation fixes
+
+- `to_string_arg_units` now routes object arguments through ToPrimitive(hint string), so custom `toString` is honoured for String method arguments (spec ToString).
+- Regression test rewritten to use `String.prototype.<m>.call(obj, ...)`; corrected endsWith endPosition and split-limit expectations. Full suite confirmed the 13 pre-existing baseline failures only (no new engine regressions).
+
+## 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) - String.prototype at/concat call dispatch
+
+- Added `StrAt` and `StrConcat` to `Builtin::is_proto_method()` so `String.prototype.at.call(s, i)` / `concat.call(s, ...)` route through `invoke_method` with an explicit receiver instead of falling through to `call_builtin` (which returned `undefined`).
+
+## 2026/11/30/(utc+9)/10/22/37 [crash31-06](agents/list/crash31-06.md) - final verification
+
+- Test262 String (final): 706 pass / 434 fail / 83 skip vs baseline 521 / 619 / 83 => +185 pass, -185 fail. Engine changes: receiver ToString coercion, UTF-16 code units, ToIntegerOrInfinity/ToUint32 argument coercion, ES2022 length descriptors, StrAt/StrConcat prototype-method dispatch. ES2024 isWellFormed/toWellFormed untouched.
+- Full Rust suite: only the 13 pre-existing baseline failures remain (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1).
+- 2026/11/30/(utc+9)/12/27/14: [amane](agents/list/amane.md)(v1) crash31-06 String conformance を serial merge。numeric helper と UTF-16/coercion helper を併合し、Builtin/Method surface を保持。統合 String suites は後続。

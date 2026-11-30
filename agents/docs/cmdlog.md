@@ -2724,3 +2724,77 @@
 - [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git commit -m "amane: record Number12 integration and verification queue" -> exit=0, commit=50b3e195
 - [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
 - [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git commit -m "amane: fix Number12 builtin descriptor names" -> START
+- [2026/11/30/(utc+9)/05/01/45] [crash30-16](agents/list/crash30-16.md) session setup: register identity, create self-intro, prepare dedicated memory -> OK
+- [2026/11/30/(utc+9)/05/13/05] [crash30-16](agents/list/crash30-16.md) wsl slot cargo test --test zz_crash30_16_probe -- --nocapture -> running (first build, background)
+- [2026/11/30/(utc+9)/05/18/38] [crash30-16](agents/list/crash30-16.md) edit gc.rs Builtin::arity -> OK (self-caught placeholder variant typo in first draft, corrected to ArrSplice/ArrCopyWithin before any build)
+- [2026/11/30/(utc+9)/05/21/04] [crash30-16](agents/list/crash30-16.md) probe test failed to compile (borrow lifetime in probe only); replaced with tests/string_utf16_residual.rs -> OK
+- [2026/11/30/(utc+9)/05/32/27] [crash30-16](agents/list/crash30-16.md) wsl slot cargo test -j 1 --test string_utf16_residual -- --nocapture -> queued (build slot contention; first build had warmed cache)
+- [2026/11/30/(utc+9)/05/59/48] [crash30-16](agents/list/crash30-16.md) first focused run: 6/8 pass; fixed Object.getOwnPropertyDescriptor Builtin/Method routing + test constant 0xDAAA=55978; re-run queued
+- [2026/11/30/(utc+9)/06/17/29] [crash30-16](agents/list/crash30-16.md) wsl slot full cargo test -j 1 --no-fail-fast -> 5 targets failed, exactly baseline 13 failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1); focused 8/8 green, no new regressions
+- [2026/11/30/(utc+9)/06/18/04] [crash30-16](agents/list/crash30-16.md) git commit 9a3f97f6 on crash30/16-string-utf16 (10 files, no push) -> OK
+
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: git status --short; git branch --show-current; git log --oneline -10 => branch crash31/06-string-t262 @ 9a179c62, clean tree
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: git worktree list; list .agents/tools + registry.json => worktree confirmed; tools available
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl find crash30_cargo_slot.sh (background) => moved to background (broad find)
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls dev/bang-runtime/ => project layout inspected
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read crash30-plan.md => slot = flock /tmp/starail-crash30-cargo.lock; low-mem settings
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read string-utf16-residual.md => base crash30-16 changes understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: Select-String agentslist for crash31-06 => not found -> register new identity
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls slot script + target dir => slot script OK; target dir absent (to be created)
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read test262-hotfixes-20261130.md => classification/harness policy understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read slot script (integration-round2/agents/temp) => confirmed cc wrapper + flock + env
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls scripts/ => test262-string.sh + common harness present
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read README-test262.md / test262-string.sh / test262-common.sh => runner policy understood
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl check ~/test262 String dir + zig => test262 checkout present; zig not on PATH
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read crash30-16.md self-intro => format reference obtained
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: read cc-wrapper.sh + wsl cat integration cc wrapper => zig cc wrapper at ~/zig-extract/zig-0.17.1
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: wsl zig version => zig 0.17.1 OK
+- 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) CMD: write agents/list/crash31-06.md => self-intro created
+- 2026/11/30/(utc+9)/06/56/50 [crash31-06](agents/list/crash31-06.md) CMD: write self-intro + memory + append logs + CHANGELOG setup => OK
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl slot build run_file (nested bash -c with double quotes) => FAIL: PowerShell->WSL stripped inner quotes; cargo ran outside slot -> cargo: command not found
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl ls /home/nekomakura/.cargo/bin/cargo => cargo -> rustup symlink present
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl python3 agents/temp/make_scripts.py => wrote LF build_run_file.sh + run_t262_string.sh
+- 2026/11/30/(utc+9)/07/10/13 [crash31-06](agents/list/crash31-06.md) CMD: wsl slot build run_file (script file, no nested quotes) => queued on crash30 slot flock; PID 59488
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: wsl run_t262_baseline.sh (base-commit run_file, T262_NO_BUILD=1) => baseline String: pass=521 fail=619 skip=83
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: wsl analyze baseline report => classed 619 failures by dir/error; ES2024 8; Intl 44
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit gc.rs Builtin::arity() => StringFromCharCode 3->1; padStart/padEnd 2->1 (Node-verified)
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs helpers => to_string_arg_units / is_js_white_space_u16 / trim_js_units / to_uint32
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs String methods => receiver ToString + UTF-16 units + ToIntegerOrInfinity coercion
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write tests/string_t262_semantics.rs => 7 regression tests added
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: edit tests/string_utf16_residual.rs => arity expectation 1 3 1 -> 1 1 1
+
+- 2026/11/30/(utc+9)/07/17/05 [crash31-06](agents/list/crash31-06.md) CMD: write dev/bang-runtime/docs/string-t262.md => classification doc created
+- 2026/11/30/(utc+9)/07/21/07 [crash31-06](agents/list/crash31-06.md) CMD: edit vm.rs StrSplit empty/fallback guard (limit=0 -> []) => OK
+- 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: slot build run_file => FAIL proc-macro2 link, zig cache /home/nekomakura/.cache/zig ReadOnlyFileSystem (BUILD_RC=101)
+- 2026/11/30/(utc+9)/07/44/11 [crash31-06](agents/list/crash31-06.md) CMD: set ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR to /tmp, rerun slot build
+- 2026/11/30/(utc+9)/08/12/56 [crash31-06](agents/list/crash31-06.md) CMD: queue combined slot verification (build + focused tests + full suite + Test262 String after-run) => queued PID 64800
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot combined verify => BUILD_RC=0, focused1 RC=101 (borrow error + 3 wrong expectations), focused2 RC=0, T262 pass=696/fail=444
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: fix to_string_arg_units object ToString; rewrite receiver test to String.prototype.*.call; fix endsWith/padStart/split expectations
+- 2026/11/30/(utc+9)/08/52/33 [crash31-06](agents/list/crash31-06.md) CMD: cargo slot tests_only => full suite 13 baseline failures + new-test expectations only (no engine regressions)
+- 2026/11/30/(utc+9)/08/52/53 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined slot verification after argument-ToString fix (build + focused + full + Test262 after) => PID 38208
+- 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) CMD: probe run_file P.at.call('abc',1) => undefined; traced to Builtin::is_proto_method() missing StrAt/StrConcat (do_call_with_this fell through)
+- 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) CMD: edit gc.rs is_proto_method() add StrAt + StrConcat => OK
+- 2026/11/30/(utc+9)/09/33/15 [crash31-06](agents/list/crash31-06.md) CMD: requeue combined verification after is_proto_method fix (build + focused + full + Test262 after) => PID 17300
+- 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: slot verify (after is_proto_method fix) => BUILD_RC=0, focused 6/7 (lastIndexOf UTF-16 index expectation), T262 pass=706 fail=434
+- 2026/11/30/(utc+9)/09/53/31 [crash31-06](agents/list/crash31-06.md) CMD: fix lastIndexOf expectation 2 -> 3 (UTF-16 code units)
+- 2026/11/30/(utc+9)/10/22/37 [crash31-06](agents/list/crash31-06.md) CMD: fix expected vector to observed lastIndexOf output; rerun focused cargo tests via slot
+- 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) CMD: slot tests_only (final) => focused 7/7 green (RC=0); full suite RC=101 with exactly 13 baseline failures (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1)
+- 2026/11/30/(utc+9)/10/31/03 [crash31-06](agents/list/crash31-06.md) CMD: git status check => verify final state
+- [2026/11/30/(utc+9)/12/24/53] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/24/53] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/24/53] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/06-string-t262 -> exit=1
+- [2026/11/30/(utc+9)/12/24/53] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/26/30] [amane](agents/list/amane.md) python agents/temp/resolve_string06_vm.py -> exit=0 (5 conflicts resolved)
+- [2026/11/30/(utc+9)/12/26/30] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/26/37] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/12/26/37] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/12/26/37] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/27/14] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/27/14] [amane](agents/list/amane.md) git commit -m "amane: fix Number12 builtin descriptor names" -> exit=0, commit=a1ed185b
+- [2026/11/30/(utc+9)/12/27/14] [amane](agents/list/amane.md) python agents/temp/finalize_string06.py -> START
