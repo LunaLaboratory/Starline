@@ -11703,7 +11703,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         let prim = args.first().cloned().unwrap_or(Value::Undefined);
                         self.to_object_wrapper(&prim)
                     }
-                    }
                     _ => self.heap.alloc_obj(BTreeMap::new()),
                 };
                 Ok(Some(v))
