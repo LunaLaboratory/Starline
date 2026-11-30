@@ -42523,3 +42523,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - amane-classify が cmdlog の既存 timestamp separator を誤って変更したことを自己報告。分類分析5,682件は intact、runtime/report input は無変更、child commit 49860fc1。
 - coordinator は過去行を書き換えず、新規 cmdlog エントリで訂正を追記することを条件に続行を許可。以後のログ追加は UTF-8 Python append-only とし、Markdown/JSON 出力へ進む。
+
+## 2026/11/30/(utc)/15/20/02 [amane](agents/list/amane.md) Wave 1 再起動 (Hy4 flash Free)
+
+- 既存4体は rate limit / model unavailable で失敗したため、ユーザー指示に従い `opencode-go/hy4-flash-free` で coverage / skip-harness / fail-classify / performance を再起動。
+- Wave 2 の runtime fix 4体 + regression は Wave 1 結果を受けて起動する。

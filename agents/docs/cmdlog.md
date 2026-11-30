@@ -3477,3 +3477,7 @@
 - [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/21/08/19] [amane](agents/list/amane.md) git commit -m "amane: authorize classifier output continuation" -> START
+- [2026/12/01/(utc+9)/00/20/02] [amane](agents/list/amane.md) subagent Wave 1 x4 (coverage / skip-harness / fail-classify / performance) launched with model opencode-go/hy4-flash-free -> START
+- [2026/12/01/(utc+9)/00/20/02] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/00/20/02] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/00/20/02] [amane](agents/list/amane.md) git commit -m "amane: launch Wave 1 with Hy4 flash Free" -> START
