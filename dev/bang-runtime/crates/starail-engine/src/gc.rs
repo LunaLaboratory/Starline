@@ -1329,7 +1329,7 @@ impl Builtin {
             Builtin::DateNow => "now",
             Builtin::DateParse => "parse",
             Builtin::DateUTC => "UTC",
-            Builtin::DateMethod(_) => "method",
+            Builtin::DateMethod(code) => Self::date_method_name(*code),
             Builtin::JsonParse => "parse",
             Builtin::JsonStringify => "stringify",
             Builtin::StructuredClone => "structuredClone",
@@ -1370,6 +1370,70 @@ impl Builtin {
         }
     }
 
+    fn date_method_name(code: u8) -> &'static str {
+        match code {
+            0 => "getTime",
+            1 => "getFullYear",
+            2 => "getMonth",
+            3 => "getDate",
+            4 => "getDay",
+            5 => "getHours",
+            6 => "getMinutes",
+            7 => "getSeconds",
+            8 => "getMilliseconds",
+            9 => "getTimezoneOffset",
+            10 => "getUTCFullYear",
+            11 => "getUTCMonth",
+            12 => "getUTCDate",
+            13 => "getUTCDay",
+            14 => "getUTCHours",
+            15 => "getUTCMinutes",
+            16 => "getUTCSeconds",
+            17 => "getUTCMilliseconds",
+            18 => "setTime",
+            19 => "setFullYear",
+            20 => "setMonth",
+            21 => "setDate",
+            22 => "setHours",
+            23 => "setMinutes",
+            24 => "setSeconds",
+            25 => "setMilliseconds",
+            26 => "setUTCFullYear",
+            27 => "setUTCMonth",
+            28 => "setUTCDate",
+            29 => "setUTCHours",
+            30 => "setUTCMinutes",
+            31 => "setUTCSeconds",
+            32 => "setUTCMilliseconds",
+            33 => "toISOString",
+            34 => "toString",
+            35 => "toUTCString",
+            36 => "toDateString",
+            37 => "toTimeString",
+            38 => "toLocaleString",
+            39 => "toLocaleDateString",
+            40 => "toLocaleTimeString",
+            41 => "toJSON",
+            42 => "valueOf",
+            _ => "Date method",
+        }
+    }
+
+    fn date_method_length(code: u8) -> f64 {
+        match code {
+            18 => 1.0, // setTime
+            19 | 26 => 3.0, // setFullYear, setUTCFullYear
+            20 | 27 => 2.0, // setMonth, setUTCMonth
+            21 | 28 => 1.0, // setDate, setUTCDate
+            22 | 29 => 4.0, // setHours, setUTCHours
+            23 | 30 => 3.0, // setMinutes, setUTCMinutes
+            24 | 31 => 2.0, // setSeconds, setUTCSeconds
+            25 | 32 => 1.0, // setMilliseconds, setUTCMilliseconds
+            41 => 1.0, // toJSON
+            _ => 0.0,
+        }
+    }
+
     /// 観測される `Function.name`。組込みは operation 名を基本とし、
     /// Function ファミリのみ仕様名を明示する。
     pub fn function_name(&self) -> &'static str {
@@ -1386,6 +1450,9 @@ impl Builtin {
     /// 観測される `Function.length` (ES2022)。主要 builtin を明示し、
     /// 未列挙のものは 0 とする (段階的な foundation)。
     pub fn function_length(&self) -> f64 {
+        if let Builtin::DateMethod(code) = self {
+            return Self::date_method_length(*code);
+        }
         // 1: 主要な 1 引数 builtin。
         if matches!(
             self,
@@ -1484,6 +1551,7 @@ impl Builtin {
                 | Builtin::MapGet
                 | Builtin::SetHas
                 | Builtin::SetAdd
+                | Builtin::AtomicsIsLockFree
         ) {
             return 1.0;
         }
@@ -1524,14 +1592,6 @@ impl Builtin {
                 | Builtin::PromiseThen
                 | Builtin::ProxyCtor
                 | Builtin::AtomicsLoad
-                | Builtin::AtomicsStore
-                | Builtin::AtomicsAdd
-                | Builtin::AtomicsSub
-                | Builtin::AtomicsAnd
-                | Builtin::AtomicsOr
-                | Builtin::AtomicsXor
-                | Builtin::AtomicsExchange
-                | Builtin::AtomicsCompareExchange
         ) {
             return 2.0;
         }
@@ -1543,8 +1603,24 @@ impl Builtin {
                 | Builtin::ReflectDefineProperty
                 | Builtin::ObjectDefineProperty
                 | Builtin::JsonStringify
+                | Builtin::AtomicsStore
+                | Builtin::AtomicsAdd
+                | Builtin::AtomicsSub
+                | Builtin::AtomicsAnd
+                | Builtin::AtomicsOr
+                | Builtin::AtomicsXor
+                | Builtin::AtomicsExchange
+                | Builtin::AtomicsNotify
         ) {
             return 3.0;
+        }
+        if matches!(
+            self,
+            Builtin::AtomicsCompareExchange
+                | Builtin::AtomicsWait
+                | Builtin::AtomicsWaitAsync
+        ) {
+            return 4.0;
         }
         0.0
     }

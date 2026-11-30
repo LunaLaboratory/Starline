@@ -62,7 +62,8 @@ fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
 /// the representable range (or non-finite) to NaN.
 pub fn clip(t: f64) -> f64 {
     if t.is_finite() && t.abs() <= MAX_TIME {
-        t.trunc()
+        let v = t.trunc();
+        if v == 0.0 { 0.0 } else { v }
     } else {
         f64::NAN
     }
@@ -138,6 +139,9 @@ pub fn make_time(args: &[f64]) -> f64 {
         return f64::NAN;
     }
     let mut values = [0.0f64; 7];
+    if args.len() <= 2 {
+        values[2] = 1.0;
+    }
     for (i, slot) in values.iter_mut().enumerate() {
         if let Some(n) = args.get(i) {
             *slot = n.trunc();

@@ -532,3 +532,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md) new
 
 - [crash30-15](agents/list/crash30-15.md)(v1): Starail runtime ES2022 RegExp residual conformance (subagent). worktree `E:/starail/worktrees/crash30-15-regexp-residual`, branch `crash30/15-regexp-residual`, base `f986fe23`. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/21/45/00 [amane-ta](agents/list/amane-ta.md) new
+
+- [amane-ta](agents/list/amane-ta.md)(v1): Starail runtime ES2022 TypedArray/DataView/ArrayBuffer/SharedArrayBuffer/Atomics/Date conformance subagent. worktree `E:/starail/worktrees/es2022-typedarray-date`, branch `es2022-typedarray-date`, base `integration-round2` @ `0116944e`. Focus: DataView conversion, TypedArray property/index semantics, species/constructor, Atomics descriptors/wait behavior (respect documented deviations), Date conversion/edge cases. No push, no other worktrees. 以降この名で記録する。

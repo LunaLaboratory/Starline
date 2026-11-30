@@ -42499,3 +42499,14 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc+9)/22/35/00 [amane-ta](agents/list/amane-ta.md) session start / progress
+
+- Registered amane-ta (v1). Worktree `E:/starail/worktrees/es2022-typedarray-date`, branch `es2022-typedarray-date`, base `integration-round2` @ `0116944e`.
+- Scope: TypedArray/DataView/ArrayBuffer/SharedArrayBuffer/Atomics/Date root-cause fixes (no broad refactors). Respect documented Atomics deviations.
+- Changes so far:
+  - Date: prototype/ctor/static method descriptor flags; DateMethod name/length in gc; TimeClip -0 normalization; invalid-date setter semantics (NaN base for most setters, no [[DateValue]] overwrite when t is NaN); missing-arg coercion for setters; Date constructor default day=1; to_number_full for Date coercions; exception checks after to_number_full in Date paths.
+  - Atomics: method descriptor flags writable/enumerable/configurable; Symbol.toStringTag configurable=true; Atomics function lengths corrected (load2/store3/.../compareExchange4/wait4/notify3/waitAsync4/isLockFree1); isLockFree ToIntegerOrInfinity coercion.
+  - VM: call_method avoids pushing result when self.exception pending.
+- Build: `cargo build --example run_file` ok on dedicated target `/mnt/e/starail-target-es2022-typedarray-date` (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0). Spot Test262 Date checks: length/name/prop-desc/getTime(-0)/TimeClip_negative_zero/invalid-date setters/arg-to-number/coercion-order pass. Remaining blocker: Date setter arg ToNumber throw path causes `stack underflow at InitializeBinding` in Test262 harness (e.g. setHours/arg-hour-to-number-err.js) - VM exception/stack interaction, not fixed yet.
+- Not claiming ES2022. No push. No other worktrees touched.

@@ -3443,3 +3443,8 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+
+## 2026/11/30/(utc+9)/22/35/00 [amane-ta](agents/list/amane-ta.md)
+- cmd: `git status --short; git log --oneline -5; ...` (explore), `cargo build --example run_file` (WSL, dedicated target, cargo slot), targeted run_file --test262 Date cases
+- cwd: `E:/starail/worktrees/es2022-typedarray-date`
+- result: build ok; targeted Date descriptor/coercion cases pass; stack underflow blocker on setter arg ToNumber throw path (see agents-log)
