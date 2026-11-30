@@ -3883,3 +3883,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262 BigInt は23 pass / 31 fail / 23 skip から46 pass / 8 fail / 23 skip へ +23 pass / -23 fail。
 - Rust は bigint 9/9、bigint_conformance 20/20、bigint_t262 12/12。full suite は既知5 target のみで新規回帰なし。
 - 残存8件は ToPrimitive 例外伝播4、non-configurable delete 1、BigInt() 例外上書き2、wrapper getter tracking 1。統合候補。
+
+## 2026/11/30/(utc+9)/10/10/03 [amane](agents/list/amane.md) crash31-02 Array Test262 完了
+
+- crash31-02 は ArraySpeciesCreate の Get error/intrinsic fallback、includes/find 系の hole Get、length assignment、Array.of を実装 (de89a32a/9076b7fb)。
+- Test262 Array は1396 pass / 1336 fail / 378 skip から1426 / 1306 / 378 へ +30 net (31 fixed、1 accidental pass を検出)。
+- Rust targeted は array_conformance 9/9、array_conformance_remaining 8/8、array_t262_regressions 5/5 の22/22。full suite は lib 424/424、既知5 target/13 failures のみで新規回帰なし。
+- Array.of の this-constructor 未対応、named/accessor own properties、Object.prototype fallback は残存分類として文書化。統合候補。
