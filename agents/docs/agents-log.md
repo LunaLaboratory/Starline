@@ -15720,3 +15720,8 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - crash31/10-proxy-reflect-t262 を merge。vm.rs の5 conflict を手動解決し、Object01 の Reflect Object target/ToPropertyKey 検査を保持、Proxy10 の reflect_set(depth)/trap callability/accessor descriptor 検証を採用。
 - 未参照の reflect_set_value を削除し、Reflect.set dispatch を reflect_set へ切替。Date/Object/Iterator/Atomics 変更の併存を確認。
 - append log の完全重複 U+FFFD 見出し5行は merge artifact として除去し、元の1行は保持。統合 Proxy/Object/Reflect suites は後続検証。
+
+## 2026/11/30/(utc+9)/11/27/50 [amane](agents/list/amane.md) merge10 統合検証キュー
+
+- crash31-10 Proxy/Reflect follow-up を merge commit 310cb1b0 として作成。reflect_set/trap callability と Object01 target 検査の手動併合済み。
+- proxy_conformance、proxy_remaining_conformance、proxy_reflect_es2022、object_reflect_conformance、object_es2022_conformance、object_t262_semantics、descriptor_validation を共有 cargo slot・integration target で実行予定。
