@@ -513,3 +513,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/39/53 [crash31-18](agents/list/crash31-18.md) new
 
 - [crash31-18](agents/list/crash31-18.md)(v1): Starail runtime TypedArray subclass receiver / SAB grow view tracking residual (subagent). worktree `E:/starail/worktrees/crash31-18-typedarray-subclass`, branch `crash31/18-typedarray-subclass`, base `fa1d97c3`. Float16 excluded. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/06/43/51 [crash31-20](agents/list/crash31-20.md) new identity
+
+- [crash31-20](agents/list/crash31-20.md)(v1): Starail ES2022 Test262 manifest / negative phase-error-class validation subagent. worktree `E:/starail/worktrees/crash31-20-t262-manifest-negative`, branch `crash31/20-t262-manifest-negative`, base `fa1d97c3`. Unique target `/mnt/e/starail-target-crash31-20-t262-manifest-negative`, all cargo via `crash30_cargo_slot.sh`. No engine semantics changes, no push. 以降この名で記録する。

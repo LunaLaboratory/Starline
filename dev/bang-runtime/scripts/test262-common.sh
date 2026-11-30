@@ -130,7 +130,23 @@ t262_run_category() {
 
       out=$(timeout "$timeout_secs" "$T262_RUN" --test262 "$f" 2>&1); rc=$?
       if echo "$front" | grep -qE '^negative:'; then
-        if [ "$rc" -ne 0 ]; then
+        # Strict negative validation is opt-in: compare the observed phase and
+        # error class from `--test262-negative` with the frontmatter expectation
+        # instead of accepting any error as a pass. The default policy stays
+        # unchanged so existing baselines remain comparable.
+        exp_phase=$(echo "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+phase:/{print $2; exit}')
+        exp_class=$(echo "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+type:/{print $2; exit}')
+        if [ "${T262_STRICT_NEGATIVE:-0}" = "1" ] && [ -n "$exp_phase" ] && [ -n "$exp_class" ]; then
+          meta=$(timeout "$timeout_secs" "$T262_RUN" --test262-negative "$f" 2>&1)
+          obs_phase=$(echo "$meta" | sed -n 's/.*phase=\([a-z]*\).*/\1/p' | head -1)
+          obs_class=$(echo "$meta" | sed -n 's/.*class=\([A-Za-z0-9]*\).*/\1/p' | head -1)
+          if [ "$obs_phase" = "$exp_phase" ] && [ "$obs_class" = "$exp_class" ]; then
+            pass=$((pass+1))
+          else
+            fail=$((fail+1))
+            echo "- FAIL(negative phase/class) \`$name\`: expected $exp_phase/$exp_class, observed $obs_phase/$obs_class" >> "$detail"
+          fi
+        elif [ "$rc" -ne 0 ]; then
           pass=$((pass+1))
         else
           fail=$((fail+1))
@@ -157,7 +173,7 @@ t262_run_category() {
     echo "- test262: \`$TEST262_DIR\`"
     echo "- dirs: $dirs"
     echo "- timeout per file: ${timeout_secs}s"
-    echo "- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + \$262 + assert.throws); skip unsupported includes / module / async"
+    echo "- policy: negative = error expected (phase approx); T262_STRICT_NEGATIVE=1 validates phase/error-class via --test262-negative; generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + \$262 + assert.throws); skip unsupported includes / module / async"
     echo
     echo "| result | count |"
     echo "|--------|-------|"
