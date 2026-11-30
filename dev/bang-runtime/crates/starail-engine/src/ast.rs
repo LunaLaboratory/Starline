@@ -427,6 +427,8 @@ pub enum BinOp {
     Add,
     Sub,
     Mul,
+    /// `**` (べき乗)。BigInt では負の指数が RangeError。
+    Pow,
     Div,
     Eq,
     Ne,

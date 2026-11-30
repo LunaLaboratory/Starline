@@ -230,6 +230,10 @@ pub enum Builtin {
     /// `BigInt.asIntN(bits, value)` / `BigInt.asUintN(bits, value)`。
     BigIntAsIntN,
     BigIntAsUintN,
+    /// `BigInt.prototype.toString([radix])` / `toLocaleString()` / `valueOf()`。
+    BigIntToString,
+    BigIntToLocaleString,
+    BigIntValueOf,
     // ---- Object.prototype (receiver 必須の基本メソッド) ----
     /// `Object.prototype.hasOwnProperty`。
     ObjectHasOwnProperty,
@@ -526,6 +530,9 @@ impl Builtin {
                 | StringToString
                 | StringValueOf
                 | StringToLocaleString
+                | BigIntToString
+                | BigIntToLocaleString
+                | BigIntValueOf
                 // Array.prototype
                 | ArrayPush
                 | ArrayPop
@@ -979,6 +986,10 @@ impl Builtin {
             Builtin::StringCtor => "String",
             Builtin::BooleanCtor => "Boolean",
             Builtin::BigIntCtor => "BigInt",
+            Builtin::BigIntAsIntN => "asIntN",
+            Builtin::BigIntAsUintN => "asUintN",
+            Builtin::BigIntToString | Builtin::BigIntToLocaleString => "toString",
+            Builtin::BigIntValueOf => "valueOf",
             Builtin::FuncCall => "call",
             Builtin::FuncApply => "apply",
             Builtin::ArrayCtor => "Array",

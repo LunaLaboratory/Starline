@@ -2320,6 +2320,8 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                 BinOp::StrictEq => Op::StrictEq,
                 BinOp::StrictNe => Op::StrictNe,
                 BinOp::Remainder => Op::Rem,
+                // べき乗は専用 Op を増やさず Op::Bin 経由で apply_bin に渡す。
+                BinOp::Pow => Op::Bin(BinOp::Pow),
                 BinOp::BitAnd => Op::BitAnd,
                 BinOp::BitOr => Op::BitOr,
                 BinOp::BitXor => Op::BitXor,
@@ -3195,7 +3197,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         // [old] -> 加算して [new] -> Peek で [new, new] ->
                         // StoreVar が new を消費 -> new が残る。
                         ops.push(Op::LoadVar(name.clone()));
-                        ops.push(Op::ConstNumber(1.0));
+                        ops.push(Op::NumericOne);
                         ops.push(Op::Bin(op));
                         ops.push(Op::Peek);
                         ops.push(Op::StoreVar(name.clone()));
@@ -3205,7 +3207,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                         // StoreVar が new を消費 -> old が残る。
                         ops.push(Op::LoadVar(name.clone()));
                         ops.push(Op::Peek);
-                        ops.push(Op::ConstNumber(1.0));
+                        ops.push(Op::NumericOne);
                         ops.push(Op::Bin(op));
                         ops.push(Op::StoreVar(name.clone()));
                     }

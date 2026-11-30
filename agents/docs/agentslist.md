@@ -400,3 +400,15 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/05/00/12 [crash30-11](agents/list/crash30-11.md) 新規
 
 - [crash30-11](agents/list/crash30-11.md)(v1): Starail runtime global Function / Function.prototype / builtin name-length descriptor 担当 (crash30 task 11, subagent)。worktree `E:/starail/worktrees/crash30-11-function-prototype`、branch `crash30/11-function-prototype`、起点 `f986fe23`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/48/30 [crash30-04](agents/list/crash30-04.md) 新規登録
+
+- [crash30-04](agents/list/crash30-04.md)(v1): Starail runtime `bigint-conformance` merge-preview 担当 (subagent)。worktree `E:/starail/worktrees/crash30-04-bigint`、branch `crash30/04-bigint`、起点 `f986fe23`。BigInt/Number 両分岐を保持するコンフリクト解消と対象・全体回帰を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/27/38 [kuzunoha](agents/list/kuzunoha.md) 新規
+
+- [kuzunoha](agents/list/kuzunoha.md)(v1): Starail runtime ES2022 BigInt 適合性担当 (subagent)。worktree `E:/starail/worktrees/bigint-conformance`、branch `bigint-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-11](agents/list/crash31-11.md) 新規登録
+
+- [crash31-11](agents/list/crash31-11.md)(v1): Starail runtime BigInt Test262 適合性担当 (subagent)。worktree `E:/starail/worktrees/crash31-11-bigint-t262`、branch `crash31/11-bigint-t262`、起点 `crash30/04-bigint` @ `b0ed4905`。ES2022 BigInt の coercion/arithmetic/comparison/asIntN/prototype/descriptor 意味論を Test262 部分集合で分類・修正・回帰追加する。以降この名で記録する。
