@@ -26,6 +26,15 @@ impl Host for CaptureHost {
     }
 }
 
+fn try_run(src: &str) -> (Vec<String>, Result<(), String>) {
+    let lines = Rc::new(RefCell::new(Vec::new()));
+    let mut vm = Vm::new(CaptureHost { lines: lines.clone() });
+    let res = vm.run_source(src);
+    drop(vm);
+    let out = lines.borrow().clone();
+    (out, res)
+}
+
 fn run(src: &str) -> Vec<String> {
     let lines = Rc::new(RefCell::new(Vec::new()));
     let mut vm = Vm::new(CaptureHost { lines: lines.clone() });
