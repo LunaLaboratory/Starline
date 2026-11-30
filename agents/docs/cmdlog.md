@@ -2150,3 +2150,12 @@
 - [2026/11/30/(utc+9)/11/22/25] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
 - [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge15 iterator integration" -> exit=0, commit=16aa36f7
 - [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) python agents/temp/finalize_merge19.py -> START
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) finalize merge19: git add .agents/memory/crash31-19.md CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md agents/list/crash31-19.md dev/bang-runtime/crates/starail-engine/src/shared_memory.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/docs/atomics-deviations.md dev/bang-runtime/docs/atomics-full.md dev/bang-runtime/docs/atomics-wait-semantics.md -> exit=0
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) finalize merge19: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/shared_memory.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/docs/atomics-deviations.md dev/bang-runtime/docs/atomics-full.md dev/bang-runtime/docs/atomics-wait-semantics.md -> exit=0
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) finalize merge19: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) finalize merge19: git commit -m amane: merge crash31-19 Atomics deviation manifest -> exit=0
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) finalize merge19: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-19 Atomics deviation manifest" -> exit=0, commit=bca1e601
+- [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge19_wrapper.sh -> QUEUED (full lib tests)
+- [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) git commit -m "amane: record merge19 Atomics integration and lib verification queue" -> START

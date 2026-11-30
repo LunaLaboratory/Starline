@@ -4218,3 +4218,8 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - crash31/19-atomics-deviation を merge。追記4 file conflict を両側本文保持で解決し、Atomics deviation manifest/docs と7 tests を統合。
 - runtime behavior の変更はなく、vm.rs/shared_memory.rs に追加されるのは deviation tests。Date/Object/Iterator 変更との併存を確認して commit。
 - 統合 lib/focused Atomics tests は後続検証。
+
+## 2026/11/30/(utc+9)/11/23/15 [amane](agents/list/amane.md) merge19 統合検証キュー
+
+- crash31-19 Atomics deviation manifest/tests を merge commit bca1e601 として作成。runtime behavior 変更なし。
+- 統合ツリーで cargo test --lib を実行予定。Atomics deviation 7件と、Date/Object/Iterator merge を含む全 unit test を確認する。
