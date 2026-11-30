@@ -42540,3 +42540,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 用户指示に従い、`opencode-go/hy4-flash-free` で amane-skip を再起動。previous hy4-flash-free が rate limit / unavailable だった。
 - amane-cov / amane-perf も継続中。Wave 1 の完了を待つ。
+
+## 2026/11/30/(utc)/16/07/57 [amane](agents/list/amane.md) Hy4 flash Free unavailable; fallback to Iceman Contributor Free
+
+- `opencode-go/hy4-flash-free` は deprecated/unavailable だったため、ユーザーの Hy4 flash Free 要求を満たせない。`amane-skip` と `amane-perf` を `opencode-go/iceman-contributor-free` で再起動した。
+- `amane-cov` は Hy4 flash Free で継続中。`amane-classify` は完了済み。
