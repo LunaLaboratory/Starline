@@ -3522,3 +3522,7 @@
 - [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git commit -m "amane: record promise/language completion" -> START
+- [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) background result: amane-obj completed in worktree es2022-object-array; commit 0000620d; focused array_t262_regressions 8/8 + descriptor_flags 13/13 = 21/21; cargo check/build OK; Test262 spot checks 5/5 PASS
+- [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/51/44] [amane](agents/list/amane.md) git commit -m "amane: record object/array common-fix completion" -> START

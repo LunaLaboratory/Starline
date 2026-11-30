@@ -42588,3 +42588,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused tests: promise_with_common_fixes 4/4、strict_eval_with 23/23、promise 30/30、promise_error_conformance 10/10、promise_es2022_t262 11/11、promise_rejections 16/16。Test262 未実行。
 - 未対応: module namespace/live bindings/export ambiguity/cyclic TDZ、eval early errors/completion、class construction/definition、generator/yield* state machine、iterator-protocol-close、LanguageEval/Class/Generator/IterationEnv/Strict/With の多く。promise reaction ordering/combinator/iterator-close は部分的。
 - ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
+
+## 2026/11/30/(utc)/16/51/44 [amane](agents/list/amane.md) Wave 2 amane-obj 完了
+
+- es2022-object-array @ 0000620d。`is_object_value` が Builtin/Method を受け入れ、Object.defineProperties enumerability 修正、array callback/search/reduction の ToObject、instanceof の Obj prototype traversal を修正。
+- focused tests: array_t262_regressions 8/8、descriptor_flags 13/13、cargo check/build OK。Test262 spot checks 5/5 PASS。
+- 残 blocker: descriptor validation/flags 714/507、function metadata 406、species 168、iterator close 219、object prototype fallback 167、array holes 2。Test262 full category sweeps 未実施。
+- ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
