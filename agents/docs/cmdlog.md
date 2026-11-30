@@ -1512,3 +1512,6 @@
 - [2026/11/30/(utc+9)/09/10/00] [crash31-01](agents/list/crash31-01.md) slot 経由再ビルド BUILD_RC=0。回帰テスト直接実行で `setPrototypeOf-with-different-values.js` PASS -> OK
 - [2026/11/30/(utc+9)/09/12/00] [crash31-01](agents/list/crash31-01.md) 確認実行 (Object/prototype + Reflect): Reflect 68/22/63 (不変)、Object/prototype 136 fail (修正前 138)。raw_proto 修正で `proto.js` と `setPrototypeOf-with-different-values.js` の 2 件が pass、新規回帰 0 -> OK. 最終 delta: Object +422 pass / -422 fail、Reflect +27 pass / -27 fail、skip 不変
 - [2026/11/30/(utc+9)/09/15/00] [crash31-01](agents/list/crash31-01.md) Rust 回帰テストの borrow エラー (E0597) を `let out = lines.borrow().clone(); out` に修正、テスト再キュー -> FIXED(未検証)
+- [2026/11/30/(utc+9)/10/05/00] [crash31-01](agents/list/crash31-01.md) slot 経由フォーカステスト: object_t262_semantics 8/9 (property-key 期待値不符) + 既存 90 件 green。property-key 回帰を `try_run` + "boom" 検出に修正 -> OK
+- [2026/11/30/(utc+9)/10/20/00] [crash31-01](agents/list/crash31-01.md) slot 経由最終テスト: object_create_prototypes 17 + object_t262_semantics 9 = 26 passed / 0 failed、TEST_RC=0 -> OK
+- [2026/11/30/(utc+9)/10/22/00] [crash31-01](agents/list/crash31-01.md) 最終確認完了: Test262 Object +422 / Reflect +27、Rust 99 passed / 0 failed。commit 群 768aa36a / a3ece1df / 7cbe0310 / 9a92f300 / a0207c49 / 76576bef / 58d19678。push せず -> OK

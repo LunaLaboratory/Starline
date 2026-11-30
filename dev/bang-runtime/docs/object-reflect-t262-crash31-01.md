@@ -136,4 +136,10 @@ Reflect のキー引数を `ToPropertyKey` せず生のまま渡していたた�
 
 ### Rust 回帰
 
-`tests/object_t262_semantics.rs` 9 件を追加。検証結果は cmdlog に記録する。
+`tests/object_t262_semantics.rs` 9 件を追加。最終実行で 9 passed / 0 failed。
+併せて `object_create_prototypes` 17、`object_es2022_conformance` 19、
+`object_reflect_conformance` 20、`descriptor_validation` 13、`descriptor_flags` 11、
+`builtin_prototype_exposure` 10 もすべて green (合計 99 passed / 0 failed)。
+既存 `object_create_prototypes::get_and_set_prototype_of_return_contract` は
+ES2022 に反する期待値 (Reflect.setPrototypeOf が false を返す) だったため、
+TypeError を期待するよう修正した。

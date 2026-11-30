@@ -3021,3 +3021,18 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
   `dev/bang-runtime/docs/object-reflect-t262-crash31-01.md`。
 - Rust 回帰: `tests/object_t262_semantics.rs` 9 件を追加。
 - push しない。検証結果は追記で更新する。
+
+## 2026/11/30/(utc+9)/10/22/00 [crash31-01](agents/list/crash31-01.md) 最終検証完了
+
+- 成果: Test262 Object +422 pass (1567→1989) / Reflect +27 pass (41→68)、skip 84/63 不変。
+  Reflect は fixed 27 / new 0、Object は new 0 (途中の 1 件は raw_proto 修正で解消)。
+- 最大レバレッジ: `get_member_recv` / `has_property` / `set_member` の初回ホップを
+  `declared_proto()` から `lookup_proto()` (未設定なら組み込み Object.prototype) へ。
+- 他: Reflect.set receiver、`set_prototype_of` の SameValue(current)、Reflect 引数
+  TypeError + ToPropertyKey、Object.assign の ToObject、Object.prototype の
+  [[Prototype]]=null。
+- Rust: `object_t262_semantics.rs` 9 件 green + 既存 object/descriptor 系 90 件 green。
+  既存 `get_and_set_prototype_of_return_contract` の ES2022 に反する期待値を修正。
+- ブロッカー (担当外): Proxy trap 内の例外が boolean false に化ける、
+  prelude の `__t262_ctorName` が Test262Error を StringCtor と誤判定する。
+- コミット: 768aa36a, a3ece1df, 7cbe0310, 9a92f300, a0207c49, 76576bef, 58d19678。push なし。
