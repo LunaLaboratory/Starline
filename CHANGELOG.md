@@ -921,3 +921,5 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/35/41: [crash30-11](agents/list/crash30-11.md)(v1) crash30 task 11: global Function / Function.prototype / 組込み関数の own name-length ディスクリプタ / builtin prototype 公開の基盤を実装。新規テスト7件 (7/7 green)。`cargo test -j 1 --no-fail-fast` は 917 passed / 13 failed (既存 baseline と一致、回帰なし)。
 - 2026/11/30/(utc+9)/11/30/46: [amane](agents/list/amane.md)(v1) crash30-11 Function global/prototype を serial merge。Proxy/Function prototype-chain arm を併合、BigInt11 の minimal Function 重複を回避。統合 function suite は後続。
 - 2026/11/30/(utc+9)/11/31/24: [amane](agents/list/amane.md)(v1) crash30-11 を統合 (724a9b87)。Function/builtin/Object/Proxy 5 suites を検証予定。BigInt11 の Function 重複を回避。
+- 2026/11/30/(utc+9)/11/35/55: [amane](agents/list/amane.md)(v1) crash31-09 Modules conformance が完了 (f93f6ff8)。targeted 97/97、Test262 module pass 50->485、残存218件を分類。
+- 2026/11/30/(utc+9)/11/38/28: [amane](agents/list/amane.md)(v1) Function11 統合失敗2件を修正し57/57で確認。Object.prototype tag を維持し Function.prototype builtin tag を先行返却、Builtin/Method own descriptor/ownKeys 経路を復旧。

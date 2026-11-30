@@ -2331,3 +2331,14 @@
 - [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh -> QUEUED (Function/builtin/Object/Proxy 5 suites)
 - [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) git commit -m "amane: record Function11 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/11/31/42] [amane](agents/list/amane.md) git merge-tree --write-tree --name-only HEAD crash31/11-bigint-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/35/55] [amane](agents/list/amane.md) inspect modules09: git rev-parse crash31/09-modules-t262 -> exit=0
+- [2026/11/30/(utc+9)/11/35/55] [amane](agents/list/amane.md) inspect modules09: git log --oneline -4 crash31/09-modules-t262 -> exit=0
+- [2026/11/30/(utc+9)/11/35/55] [amane](agents/list/amane.md) inspect modules09: git diff --stat 163a00d0..crash31/09-modules-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh first run -> exit=1 (function_prototype 5 pass / 2 fail)
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh second run -> exit=1 (builtin_symbol_tags_are_exposed 1 fail after Object.prototype tag removal)
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh -> REQUEUED after restoring Object.prototype tag and special-casing Function.prototype builtin tag
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh final run -> exit=0 (Function/builtin/Object/Proxy 57/57)
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) git commit -m "amane: record Function11 integration and verification queue" -> exit=0, commit=de146ab6
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
+- [2026/11/30/(utc+9)/11/38/28] [amane](agents/list/amane.md) git commit -m "amane: fix Function11 toString tag and builtin descriptors" -> START

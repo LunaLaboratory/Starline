@@ -15770,3 +15770,16 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 
 - crash30-11 Function global/prototype を merge commit 724a9b87 として作成。Proxy/Function prototype-chain arm を併合済み。
 - function_prototype、function_class_conformance、builtin_prototype_exposure、object_reflect_conformance、proxy_reflect_es2022 を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/11/35/55 [amane](agents/list/amane.md) crash31-09 Modules Test262 完了
+
+- crash31/09-modules-t262 の最終 commit はf93f6ff8。module fixture runner、namespace exotic [[IsExtensible]]/[[GetOwnProperty]]/[[DefineOwnProperty]]/[[Delete]]、strict module compile、duplicate export/import early errors を実装。
+- targeted は module fixtures 6/6、namespace 18/18、modules 60/60、dynamic_import 13/13。full は branch baseline の13失敗のみ。
+- Test262 module-code は pass 50->485、fail 107->218、skip 598->52、module-mode files 0->673。残存218件は runner artifact 35、negative expectation 1、engine 182。統合候補。
+
+## 2026/11/30/(utc+9)/11/38/28 [amane](agents/list/amane.md) Function11 統合失敗2件の診断/修正
+
+- 初回 function_prototype は5 pass / 2 fail。Function.prototype の toString が [object Object]、Builtin/Method の own name/length descriptor が undefined。
+- 原因1: Object.prototype に @@toStringTag="Object" があり、Object01 の prototype-chain tag lookup が Function.prototype の builtin tag を上書き。初回は tag を削除したが既存 builtin_symbol_tags 期待を壊したため、tag を復元し Function.prototype の builtin tag だけを先行返却する限定修正へ変更。
+- 原因2: Object01 の Object.getOwnPropertyDescriptor ToObject 分岐が Value::Builtin/Method を wrapper 化。callable 値を raw target として扱い、builtin_own_data/raw_own_keys に Method arm を追加。
+- 最終修正後 function/builtin/Object/Proxy 5 suites は57/57 (function_prototype 7/7、function_class 15/15、builtin exposure 10/10、object_reflect 20/20、proxy_reflect 5/5)。crash31-09 Modules 最終結果も記録。

@@ -7225,7 +7225,7 @@ impl<H: Host> Vm<H> {
             }
             // 組込み関数 (`Value::Builtin`) の own name/length。
             // ディスクリプタは {W:false, E:false, C:true} (ES2022)。
-            Value::Builtin(b) => match k.as_str() {
+            Value::Builtin(b) | Value::Method(b, _) => match k.as_str() {
                 "name" => Some((
                     Value::StrHost(b.function_name().to_string()),
                     false, false, true,
@@ -7317,6 +7317,11 @@ impl<H: Host> Vm<H> {
     /// `Object.prototype.toString` が使う組み込みタグ。
     /// `@@toStringTag` が文字列ならそれを優先し、それ以外は内部型から決める。
     fn builtin_to_string_tag(&self, v: &Value) -> String {
+        // Function.prototype は callable exotic であり、継承する Object.prototype
+        // の synthetic @@toStringTag に隠されない builtin tag を持つ。
+        if self.builtin_protos.get("Function").is_some_and(|p| p == v) {
+            return "Function".into();
+        }
         // @@toStringTag は prototype 連鎖から探す (Object(primitive) ラッパも
         // Number.prototype 等を継承するため正しいタグになる)。
         let mut cur = v.clone();
@@ -8728,7 +8733,7 @@ impl<H: Host> Vm<H> {
                 keys
             }
             // 組込み関数にも own name/length がある (ディスクリプタと同じ順序)。
-            Value::Builtin(_) => vec![
+            Value::Builtin(_) | Value::Method(_, _) => vec![
                 Value::StrHost("length".into()),
                 Value::StrHost("name".into()),
             ],
@@ -16080,7 +16085,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // Reflect.getOwnPropertyDescriptor は非 Object を TypeError にする。
                 let coerced;
                 let target: &Value = if b == Builtin::ReflectGetOwnPropertyDescriptor {
-                    if !Self::is_object_value(&raw_target) {
+                    if !Self::is_object_value(&raw_target)
+                        && !matches!(raw_target, Value::Builtin(_) | Value::Method(_, _))
+                    {
                         self.throw_error(
                             "TypeError",
                             "Reflect.getOwnPropertyDescriptor requires an object",
@@ -16088,7 +16095,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         return Ok(Some(Value::Undefined));
                     }
                     &raw_target
-                } else if Self::is_object_value(&raw_target) {
+                } else if Self::is_object_value(&raw_target)
+                    || matches!(raw_target, Value::Builtin(_) | Value::Method(_, _))
+                {
                     &raw_target
                 } else if matches!(raw_target, Value::Null | Value::Undefined) {
                     self.throw_error(
