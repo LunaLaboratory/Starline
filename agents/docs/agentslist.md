@@ -500,3 +500,12 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/40/09 [crash31-09](agents/list/crash31-09.md) 新規
 
 - [crash31-09](agents/list/crash31-09.md)(v1): crash31 parallel trial agent 09。worktree `E:/starail/worktrees/crash31-09-modules-t262`、branch `crash31/09-modules-t262` (base `crash30/01-modules-namespace` @ 163a00d0)。Test262 module-code サブセットの fixture解決改善・ランナー成果物とエンジン失敗の分離・ES2022 module namespace/live binding/early-error 意味論修正・回帰追加担当。専用 target `/mnt/e/starail-target-crash31-09-modules-t262`、build slot 経由、push 禁止。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/58/30 [crash30-09](agents/list/crash30-09.md) 新規登録
+- [crash30-09](agents/list/crash30-09.md)(v1): Starail runtime crash30 parallel trial ID 09. worktree E:/starail/worktrees/crash30-09-typedarray-remaining, branch crash30/09-typedarray-remaining, base f986fe23. typedarray-remaining-conformance merge preview / BigInt conversion preservation. 以降この名で記録する。
+## 2026/11/30/(utc+9)/03/30/00 [yukina](agents/list/yukina.md) 新規
+- [yukina](agents/list/yukina.md)(v1): Starail runtime TypedArray/DataView 残り準拠担当 (subagent)。worktree `E:/starail/worktrees/typedarray-remaining-conformance`、branch `typedarray-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-03](agents/list/crash31-03.md) new
+
+- [crash31-03](agents/list/crash31-03.md)(v1): Starail runtime Test262 TypedArray/ArrayBuffer/DataView 再評価・ES2022 b8bり意味论 (receiver/descriptor/species/detach) 修正担当 (subagent). worktree `E:/starail/worktrees/crash31-03-typedarray-t262`, branch `crash31/03-typedarray-t262`, base `crash30/09-typedarray-remaining` @ 8d68420f. 以降この名で記録する.

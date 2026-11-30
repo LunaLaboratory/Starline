@@ -153,3 +153,9 @@
 - All four queued runs exited 101 with "could not find Cargo.toml" after long `crash30_cargo_slot.sh` flock waits (20:06-21:17 UTC). No tests actually ran; this is a harness-side path error, not a code/test regression.
 - Reported to user and `agents/docs/agents-log.md` before fixing. Recovery: re-run every cargo command as `bash <wrapper> cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml ...` with the same unique target dir.
 - Prevention: verify the manifest path with `Get-ChildItem -Filter Cargo.toml -Recurse` in this worktree before writing any cargo script.
+
+## 2026/11/30/(utc+9)/06/55/00 [crash31-03](agents/list/crash31-03.md) miss report
+
+- Fact: initial identity/log setup appended to `agents/docs/agents-log.md` with Python text-mode write, converting 2978 LF lines to CRLF and producing a 2989/2978 spurious diff in commit 44608d14.
+- Impact: log file content lines preserved; only line endings changed. No engine code affected. No other agent's branch touched.
+- Fix: restored original bytes from parent commit and re-appended the new section with LF endings; amended the commit. Encoding check re-run.

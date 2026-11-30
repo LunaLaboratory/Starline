@@ -3048,3 +3048,88 @@
 - [2026/11/30/(utc+9)/12/56/47] [amane](agents/list/amane.md) git commit -m "amane: record Modules09 integration and verification queue" -> exit=0, commit=e811077e
 - [2026/11/30/(utc+9)/12/56/47] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/12/56/47] [amane](agents/list/amane.md) git commit -m "amane: record verified Modules09 integration" -> START
+- [2026/11/30/(utc+9)/04/50/00] [crash30-09](agents/list/crash30-09.md) read AGENTS.md / worktree tree / agents/docs/cmdlog.md / agentslist.md for initial state -> ok
+- [2026/11/30/(utc+9)/04/51/00] [crash30-09](agents/list/crash30-09.md) git status --short --branch; git log --oneline -8 (branch crash30/09-typedarray-remaining @ f986fe23, clean) -> ok
+- [2026/11/30/(utc+9)/04/51/30] [crash30-09](agents/list/crash30-09.md) wsl bash -c cat crash30_cargo_slot.sh (flock + zig cc wrapper, low-memory env) -> ok
+- [2026/11/30/(utc+9)/04/52/00] [crash30-09](agents/list/crash30-09.md) grep crash30 in agentslist / crash30-09 in worktree (no duplicate identity) -> ok
+- [2026/11/30/(utc+9)/04/52/30] [crash30-09](agents/list/crash30-09.md) git branch -a; git show --stat f986fe23 (found typedarray-remaining-conformance + crash30-plan.md) -> ok
+- [2026/11/30/(utc+9)/04/53/00] [crash30-09](agents/list/crash30-09.md) wsl bash -c cat cc_wrapper.sh (zig cc) -> ok
+- [2026/11/30/(utc+9)/04/54/00] [crash30-09](agents/list/crash30-09.md) read dev/bang-runtime/docs/crash30-plan.md; git branch grep typedarray (task ID 09 = merge preview) -> ok
+- [2026/11/30/(utc+9)/04/55/00] [crash30-09](agents/list/crash30-09.md) git log f986fe23..typedarray-remaining-conformance; git diff --stat f986fe23... (2 commits, 11 files) -> ok
+- [2026/11/30/(utc+9)/04/56/00] [crash30-09](agents/list/crash30-09.md) git show --stat typedarray-remaining-conformance -12 (pending branch history) -> ok
+- [2026/11/30/(utc+9)/04/57/00] [crash30-09](agents/list/crash30-09.md) git diff gc.rs; git show typedarray-remaining-conformance.md; git show typed-array-limits.md -> ok
+- [2026/11/30/(utc+9)/04/57/30] [crash30-09](agents/list/crash30-09.md) git show typedarray_remaining.rs (9 new regression tests) -> ok
+- [2026/11/30/(utc+9)/04/58/00] [crash30-09](agents/list/crash30-09.md) Get-Date; Get-Content cmdlog/agentslist tail -> ok
+- [2026/11/30/(utc+9)/04/58/10] [crash30-09](agents/list/crash30-09.md) git diff vm.rs | Select-String BigInt; git show typed_arrays.rs BigInt tests (4 BigInt regressions in base) -> ok
+- [2026/11/30/(utc+9)/04/58/30] [crash30-09](agents/list/crash30-09.md) identity setup: write agents/list/crash30-09.md, register agentslist, tools memory crash30-09 -> ok
+- [2026/11/30/(utc+9)/04/59/00] [crash30-09](agents/list/crash30-09.md) git merge --no-commit --no-ff typedarray-remaining-conformance (first attempt) -> blocked: local uncommitted agentslist/cmdlog; resolved by committing identity setup first
+| 2026/11/30/(utc+9)/03/24/00 | [yukina](agents/list/yukina.md) | git worktree add -b typedarray-remaining-conformance a3720572 | ok (E:/starail/worktrees/typedarray-remaining-conformance) |
+| 2026/11/30/(utc+9)/03/28/00 | [yukina](agents/list/yukina.md) | agents/list/yukina.md 作成 + agentslist.md 登録 | ok |
+| 2026/11/30/(utc+9)/03/29/00 | [yukina](agents/list/yukina.md) | tools memory yukina write | ok |
+| 2026/11/30/(utc+9)/03/30/00 | [yukina](agents/list/yukina.md) | cmdlog/agents-log 初期セットアップ追記 | ok |
+| 2026/11/30/(utc+9)/03/31/00 | [yukina](agents/list/yukina.md) | git branch/log/diff で起点 a3720572 と既存 typedarray-conformance を確認 | ok |
+| 2026/11/30/(utc+9)/03/34/00 | [yukina](agents/list/yukina.md) | vm.rs の TypedArray/DataView/ArrayBuffer 実装と descriptor 経路を読む | ok |
+| 2026/11/30/(utc+9)/03/38/00 | [yukina](agents/list/yukina.md) | gc.rs に Builtin::TaViewGetter(u8) と proto-method 登録を追加 | ok |
+| 2026/11/30/(utc+9)/03/40/00 | [yukina](agents/list/yukina.md) | vm.rs に ta_apply_resize / ta_species_create / ta_view_getter を追加 | ok |
+| 2026/11/30/(utc+9)/03/42/00 | [yukina](agents/list/yukina.md) | vm.rs の prototype accessor / BYTES_PER_ELEMENT / constructor を設定 | ok |
+| 2026/11/30/(utc+9)/03/44/00 | [yukina](agents/list/yukina.md) | vm.rs の detached チェック・resize 追従・[[Delete]]・in を修正 | ok |
+| 2026/11/30/(utc+9)/03/46/00 | [yukina](agents/list/yukina.md) | cargo check -j 1 (低メモリ設定) | ok (error 0, warning 26) |
+| 2026/11/30/(utc+9)/03/48/00 | [yukina](agents/list/yukina.md) | tests/typedarray_remaining.rs を新規作成 (7 tests) | ok |
+| 2026/11/30/(utc+9)/03/50/00 | [yukina](agents/list/yukina.md) | cargo test -j 1 --test typedarray_remaining (デバッグ反復) | ok (7/7 green) |
+| 2026/11/30/(utc+9)/03/51/00 | [yukina](agents/list/yukina.md) | cargo test -j 1 --no-fail-fast + 基点 detached worktree で失敗比較 | ok (typedarray 全 green、他失敗は基点既知) |
+| 2026/11/30/(utc+9)/03/52/00 | [yukina](agents/list/yukina.md) | ArrayBuffer.slice species 追加 + テスト追加 | ok (9/9 green) |
+| 2026/11/30/(utc+9)/03/53/00 | [yukina](agents/list/yukina.md) | dev/bang-runtime/docs/typedarray-remaining-conformance.md 作成 | ok |
+| 2026/11/30/(utc+9)/03/54/00 | [yukina](agents/list/yukina.md) | cmdlog / agents-log / CHANGELOG 追記 | ok |
+| 2026/11/30/(utc+9)/03/56/00 | [yukina](agents/list/yukina.md) | git commit 3a8b0bed (自領域のみ git add、push なし) | ok |
+- [2026/11/30/(utc+9)/05/00/00] [crash30-09](agents/list/crash30-09.md) git merge --no-commit --no-ff typedarray-remaining-conformance (after identity commit) -> CONFLICT in CHANGELOG/agents-log/agentslist/cmdlog (append-only logs); vm.rs/gc.rs/tests auto-merged clean
+- [2026/11/30/(utc+9)/05/01/00] [crash30-09](agents/list/crash30-09.md) resolve log conflicts: keep current-base log lines and append only incoming unique lines (changelog 2, agents-log 16, agentslist 2, cmdlog 18), no conflict markers remain -> ok
+- [2026/11/30/(utc+9)/05/02/00] [crash30-09](agents/list/crash30-09.md) wsl ls tests/ (typedarray_remaining / typed_arrays / typed_array_methods / typedarray_conformance / bigint present; no atomics test file) -> ok
+- [2026/11/30/(utc+9)/05/05/00] [crash30-09](agents/list/crash30-09.md) select-String vm.rs for #[test]/atomics (17 atomics unit tests incl. atomics_bigint64_and_biguint64_operations, typed_arrays_backed_by_sab_and_atomics; no dedicated atomics integration test file) -> ok
+- [2026/11/30/(utc+9)/05/06/00] [crash30-09](agents/list/crash30-09.md) static check: ta_new_like_values BigInt path (to_bigint + ta_encode_big) identical in HEAD and merged vm.rs; only ta_make_view gained two bool params -> ok
+- [2026/11/30/(utc+9)/05/07/00] [crash30-09](agents/list/crash30-09.md) CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-09-typedarray-remaining bash crash30_cargo_slot.sh cargo test -j 1 --test typedarray_remaining -> queued in slot / background (no output yet)
+- [2026/11/30/(utc+9)/05/15/00] [crash30-09](agents/list/crash30-09.md) cargo test -j 1 --test typedarray_remaining via slot (first invocation) -> FAIL: wrong cwd (no Cargo.toml at dev/bang-runtime); fixed by using crates/starail-engine
+- [2026/11/30/(utc+9)/05/16/00] [crash30-09](agents/list/crash30-09.md) wsl find Cargo.toml -> dev/bang-runtime/crates/starail-engine/Cargo.toml; wrote agents/temp/crash30_09_targeted.sh and crash30_09_full.sh -> ok
+- [2026/11/30/(utc+9)/05/17/00] [crash30-09](agents/list/crash30-09.md) slot-targeted.sh: cargo test -j 1 --no-fail-fast --test typedarray_remaining --test typed_arrays --test bigint --test typed_array_methods --test typedarray_conformance ; cargo test -j 1 --lib atomics (one slot pass, unique target) -> queued (17+ agents ahead on flock)
+- [2026/11/30/(utc+9)/05/18/00] [crash30-09](agents/list/crash30-09.md) slot-full.sh: cargo test -j 1 --no-fail-fast (unique target, queued behind targeted) -> queued
+- [2026/11/30/(utc+9)/05/25/00] [crash30-09](agents/list/crash30-09.md) slot targeted run (manifest dev/bang-runtime/crates/starail-engine) --no-fail-fast --test typedarray_remaining --test typed_arrays --test bigint --test typed_array_methods --test typedarray_conformance -> OK: bigint 9/9, typed_array_methods 5/5, typed_arrays 12/12 (4 BigInt regressions), typedarray_conformance 11/11, typedarray_remaining 8/8; 0 failed
+- [2026/11/30/(utc+9)/05/26/00] [crash30-09](agents/list/crash30-09.md) slot targeted run cargo test -j 1 --lib atomics (unique target) -> OK: 16/16 atomics unit tests incl. atomics_bigint64_and_biguint64_operations, atomics_with_registered_typed_array_view, typed_arrays_backed_by_sab_and_atomics
+- [2026/11/30/(utc+9)/05/40/00] [crash30-09](agents/list/crash30-09.md) slot full run: cargo test -j 1 --no-fail-fast (unique target) -> CARGO_EXIT=101: 40 suites ok / 4 suites failed, 919 passed / 12 failed (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2) - exactly the documented pre-existing base failures; all typedarray/BigInt/atomics suites green
+- [2026/11/30/(utc+9)/05/41/00] [crash30-09](agents/list/crash30-09.md) wsl grep FAILED + python summary over /tmp/crash30-09-full.log; updated crash30-09-merge-preview.md with final results -> ok
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-03](agents/list/crash31-03.md)
+
+- [2026/11/30/(utc+9)/06/39/33] git status/branch at worktree crash31-03-typedarray-t262 -> branch crash31/03-typedarray-t262 @ 8d68420f, clean
+- [2026/11/30/(utc+9)/06/39/33] inspect plan docs / reports / cargo slot script -> scope TypedArray ES2022 residual, target unique
+- [2026/11/30/(utc+9)/06/39/33] create agents/list/crash31-03.md + agentslist.md registration -> OK
+
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) read vm.rs TypedArray/ArrayBuffer/DataView sections (install, helpers, ctors, methods) + failing Test262 files -> identified ToIndex truncation + NewTarget proto bugs
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) edit vm.rs: ta_index ToIntegerOrInfinity truncation; DataViewMethod requestIndex via ta_index; ta_ctor_default_proto + new_target_prototype + do_new_with patch -> OK
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) add tests/typedarray_es2022_residual.rs (6 regressions) + reports/crash31-03-typedarray-t262.md -> OK
+- [2026/11/30/(utc+9)/06/52/00] [crash31-03](agents/list/crash31-03.md) queued build via crash30_cargo_slot.sh (target crash31-03), log /tmp/crash31-03-build.log -> still waiting on flock (20+ agents queued)
+
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) build via slot target crash31-03 -> COMPILE FAIL E0382 (borrow of moved value v at vm.rs:11969); root cause: do_call consumes v
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) fix: capture ta_ctor_default_proto(bi) before do_call, then use Copy Option<&str> after call -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-03](agents/list/crash31-03.md) queued combined verify via slot (build + 5 typedarray suites + Test262 category, report reports/crash31-03/test262-typedarray.md) -> pending
+
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) verify slot run -> build OK; new test E0597 (lines borrow) + Test262 pass=419 fail=455 skip=1853 (/mnt/d/test262, fresh report crash31-03/test262-typedarray.md)
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) probe run_file: ToNumber(object)=NaN, newTarget null proto=wrong, species from plain-object ctor ignored, dv.constructor undefined -> 4 root causes identified
+- [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) fix: new_target_prototype only accepts Object proto; ta_ctor/ab_species_create read @@species from any Object ctor; add ta_to_number (ToPrimitive) for 35 TA call sites; fix new test borrow -> queued re-verify
+
+- [2026/11/30/(utc+9)/09/10/00] [crash31-03](agents/list/crash31-03.md) verify round2 -> Test262 pass=456 fail=418 skip=1853 (+37/-37); new tests 5/6 (dataview ctor assertion depends on unrelated object-model gap, narrowed)
+- [2026/11/30/(utc+9)/09/10/00] [crash31-03](agents/list/crash31-03.md) fix round3: SAB ctor ToIndex (truncate + ToPrimitive), generic species_create_buffer for ArrayBuffer+SAB slice, add SAB regression -> queued final verify
+
+- [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) round3 build COMPILE FAIL E0308 x2: call_method returns Result<Value>, not Result<Option<Value>> -> fixed SAB slice returns Ok(out)/Ok(Value::Undefined)
+- [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) final verify queued via slot
+
+- [2026/11/30/(utc+9)/11/00/00] [crash31-03](agents/list/crash31-03.md) final slot verify -> build OK; 7/7 residual + 12/12 conformance + 11/11 remaining + 5/5 typed_arrays + 8/8 methods all green; Test262 pass=461 fail=413 skip=1853 (report crash31-03/test262-typedarray.md)
+- [2026/11/30/(utc+9)/11/00/00] [crash31-03](agents/list/crash31-03.md) update report doc with final results/classification/blockers -> OK
+- [2026/11/30/(utc+9)/12/56/54] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/56/54] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/56/54] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/03-typedarray-t262 -> exit=1
+- [2026/11/30/(utc+9)/12/56/54] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/57/53] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/12/57/53] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/12/57/53] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/58/22] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs agents/docs/misslog.md -> exit=0
+- [2026/11/30/(utc+9)/12/58/22] [amane](agents/list/amane.md) git commit -m "amane: record verified Modules09 integration" -> exit=0, commit=103894cd
+- [2026/11/30/(utc+9)/12/58/22] [amane](agents/list/amane.md) python agents/temp/finalize_typedarray03.py -> START

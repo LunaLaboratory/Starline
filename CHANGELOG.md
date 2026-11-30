@@ -1087,3 +1087,19 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/12/55/09: [amane](agents/list/amane.md)(v1) crash31-09 Modules conformance を serial merge。namespace exotic descriptor/define を追加し、Builtin/wrapper 経路を保持。統合 module suites は後続。
 - 2026/11/30/(utc+9)/12/55/43: [amane](agents/list/amane.md)(v1) crash31-09 を統合 (5ee664ff)。module/namespace/strict 5 suites を検証予定。
 - 2026/11/30/(utc+9)/12/56/47: [amane](agents/list/amane.md)(v1) Modules09 の統合5 suites が111/111で完了。namespace/Builtin/wrapper の回帰なし、TypedArray03 統合へ進む。
+- 2026/11/30/(utc+9)/04/59/30: [crash30-09](agents/list/crash30-09.md)(v1) initial setup: identity, dedicated memory, cmdlog/agentslist/changelog entries for crash30 ID 09.
+- 2026/11/30/(utc+9)/03/54/00: [yukina](agents/list/yukina.md)(v1) ES2022 TypedArray/DataView 残り準拠 (branch `typedarray-remaining-conformance` from `integration-round2` @ `a3720572`): prototype accessor descriptors, integer-index exotic semantics, detached/resizable buffers, species for slice/subarray/map/filter/ArrayBuffer.slice, DataView offsets. Added `tests/typedarray_remaining.rs` (9 tests, all green). Details: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`.
+- 2026/11/30/(utc+9)/03/56/00: commit `3a8b0bed` (11 files, +805/-41) recorded for the above TypedArray/DataView conformance work.
+- 2026/11/30/(utc+9)/05/01/00: [crash30-09](agents/list/crash30-09.md)(v1) merge preview of typedarray-remaining-conformance: code auto-merged clean, shared append-only logs conflicted and resolved by appending only unique incoming lines.
+- 2026/11/30/(utc+9)/05/08/00: [crash30-09](agents/list/crash30-09.md)(v1) merge preview commit: typedarray-remaining-conformance auto-merged in vm.rs/gc.rs/tests/docs; append-only log conflicts resolved by keeping current-base lines and appending incoming unique lines. BigInt conversion path unchanged. Test verification in progress.
+- 2026/11/30/(utc+9)/05/26/00: [crash30-09](agents/list/crash30-09.md)(v1) targeted verification of merge b107048c: 9+5+12+11+8 integration tests and 16 atomics unit tests all green; BigInt conversion regressions preserved.
+- 2026/11/30/(utc+9)/05/41/00: [crash30-09](agents/list/crash30-09.md)(v1) full cargo verification: 919 passed / 12 failed in 4 documented pre-existing suites (date/gc_stress/object_reflect_conformance/test262_harness); no new regressions from typedarray merge.
+
+## 2026/11/30/(utc+9)/06/52/00 [crash31-03](agents/list/crash31-03.md)
+
+- Add ES2022 TypedArray residual fixes (ToIndex truncation, NewTarget prototype selection) + 6 Rust regressions; report doc. Verification pending.
+
+## 2026/11/30/(utc+9)/11/00/00 [crash31-03](agents/list/crash31-03.md)
+
+- Final verification: all 5 TypedArray suites green; Test262 TypedArray category 461 pass / 413 fail / 1853 skip (+42/-42 vs pre-fix). Report updated with ES2022 classification and blockers.
+- 2026/11/30/(utc+9)/12/58/22: [amane](agents/list/amane.md)(v1) crash31-03 TypedArray/DataView conformance を serial merge。prototype-method 一覧を TypedArray/ArrayBuffer と Date/Intl 併存で統合。misslog 両側報告を保持。統合 suites は後続。

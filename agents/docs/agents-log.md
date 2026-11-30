@@ -30295,6 +30295,8 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - semantic 変更はなく、該当 } のみ削除して再検証。7 suites は99/99、typedarray_conformance は10/11で、残る1件は cmdlog に記録された canonical baseline の typed_array_static_from_and_of (TypedArray.prototype.join 未公開)。新規回帰なし。crash31-03 で解消予定。
 - 記録スクリプトの f-string に単独 } が残り SyntaxError。vm 修正のみ b14904cd として commit されたため、本 follow-up で log/CHANGELOG を補完する。
 - 教訓: conflict 解決後は cargo check/test で delimiter を確認する。
+## 2026/11/30/(utc+9)/04/59/30 [crash30-09](agents/list/crash30-09.md) start
+- crash30 ID 09 started in worktree E:/starail/worktrees/crash30-09-typedarray-remaining (branch crash30/09-typedarray-remaining, base f986fe23). Task: merge-preview typedarray-remaining-conformance, preserve BigInt conversions, run targeted typedarray/atomics + full cargo via flock slot.
 - snap 内 
 c-list :lang=ja = 81件 / 
 - **反映手順**: RDP から 
@@ -42175,3 +42177,60 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - integration-round2 merge commit 5ee664ff に対し、dynamic_import 13/13、modules 60/60、modules_namespace_conformance 18/18、strict_language 14/14、test262_module_fixtures 6/6、合計111/111が成功。
 - namespace exotic と Builtin/wrapper 経路の併合で新規回転なし。次は crash31-03 TypedArray/DataView を統合する。
+## 2026/11/30/(utc+9)/03/30/00 [yukina](agents/list/yukina.md) セッション開始
+- `integration-round2` @ `a3720572` から worktree `E:/starail/worktrees/typedarray-remaining-conformance` / branch `typedarray-remaining-conformance` を作成。
+- 担当: ES2022 TypedArray/DataView の残り準拠 (detached/resizable、integer-index exotic、descriptors、species、要素変換、DataView offsets)。既存の [katsura](agents/list/katsura.md) の conformance を拡張する。
+- 低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 / cargo -j 1) で進める。他 worktree には触れない。push しない。
+## 2026/11/30/(utc+9)/03/54/00 [yukina](agents/list/yukina.md) 実装完了・検証済み
+- TypedArray/DataView 残り準拠を実装: detached/resizable、integer-index exotic、
+  descriptor、species、要素変換、DataView offsets。
+- `tests/typedarray_remaining.rs` 9 tests 追加、全 green。既存 typedarray 3 スイート
+  (`typed_arrays` / `typed_array_methods` / `typedarray_conformance`) も green。
+- `date` / `gc_stress` / `object_reflect_conformance` / `test262_harness` の失敗は
+  基点 `a3720572` の detached worktree でも再現 = 既知の事前失敗。
+- 詳細: `dev/bang-runtime/docs/typedarray-remaining-conformance.md`。
+## 2026/11/30/(utc+9)/05/18/00 [crash30-09](agents/list/crash30-09.md) merge preview
+- merged typedarray-remaining-conformance into crash30/09-typedarray-remaining: commit b107048c. Code (vm.rs/gc.rs/new tests/docs) auto-merged; append-only logs conflicted in 4 files (CHANGELOG, agents-log, agentslist, cmdlog) and resolved by keeping current-base lines + appending incoming unique lines (2/16/2/18).
+- Static check: BigInt conversion path (to_bigint + ta_encode_big in ta_new_like_values) identical before/after merge. Test runs queued in flock slot (17+ competing agents).
+## 2026/11/30/(utc+9)/05/41/00 [crash30-09](agents/list/crash30-09.md) verification complete
+- Targeted: bigint 9/9, typed_array_methods 5/5, typed_arrays 12/12, typedarray_conformance 11/11, typedarray_remaining 8/8, --lib atomics 16/16 (all green).
+- Full cargo: 40 suites ok / 4 failed, 919 passed / 12 failed; failures are the 4 documented pre-existing suites (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2). No typedarray/BigInt/atomics regression.
+- Commits: ae74ac70 (identity), b107048c (merge preview), 8c452a51 (targeted results), 00b80297 (report). No push.
+
+## 2026/11/30/(utc+9)/06/52/00 [crash31-03](agents/list/crash31-03.md) analysis + fix pass 1
+
+- Classified inherited Test262 failures: majority are ES2024 (`resizable-arraybuffer`, `transferable-arraybuffer`) / Float16 / runner-harness gaps, excluded from ES2022 gate.
+- Fixed ToIndex truncation for ArrayBuffer length, DataView byteOffset/byteLength and get/set byteOffset.
+- Fixed NewTarget prototype selection for ArrayBuffer/SharedArrayBuffer/DataView/TypedArray builtin constructors (GetPrototypeFromConstructor).
+- Added `tests/typedarray_es2022_residual.rs` (6 regressions) and report doc. Build/test verification queued behind flock contention.
+
+## 2026/11/30/(utc+9)/07/05/00 [crash31-03](agents/list/crash31-03.md) build fix
+
+- First slot build failed E0382 (borrow after move) in the new `do_new_with` NewTarget patch; fixed by capturing the default proto name before `do_call` consumes the builtin value.
+- Combined verification re-queued via slot: build + 5 TypedArray suites + Test262 category with a fresh report under `reports/crash31-03/`.
+
+## 2026/11/30/(utc+9)/08/25/00 [crash31-03](agents/list/crash31-03.md) fix pass 2
+
+- Fresh Test262 (/mnt/d/test262): pass=419 fail=455 skip=1853. Inherited baseline used a different corpus/policy (2456 skip), so only targeted-test deltas are compared.
+- Probes identified 4 residual ES2022 bugs: (1) `to_number` maps objects to NaN so ToIndex valueOf/toString tests fail; (2) `new_target_prototype` wrongly accepted `null` as a prototype; (3) species lookup required the `constructor` value to be callable, but Test262 uses a plain object carrying `@@species`; (4) the new Rust test had a borrow-check error.
+- Applied fixes: TA-local `ta_to_number` (ToPrimitive number) across 35 call sites, NewTarget proto Object-only, SpeciesConstructor object check in both TA and ArrayBuffer paths, test borrow fix. Re-verification queued.
+
+## 2026/11/30/(utc+9)/09/10/00 [crash31-03](agents/list/crash31-03.md) fix pass 3
+
+- Round-2 Test262 on /mnt/d/test262: pass=456 fail=418 skip=1853 (vs 419/455/1853 before this round, +37/-37). Targeted ArrayBuffer/DataView ToIndex, NewTarget, Symbol.species and slice-species tests now pass.
+- Remaining targeted failures are SharedArrayBuffer variants (own ToIndex + species path) and one object-model gap (inherited `constructor` past a second prototype hop), the latter outside this lane.
+- Unified ArrayBuffer/SAB slice species creation and applied ToIndex/ToPrimitive to the SAB constructor; added a SAB regression test. Final verification queued.
+
+## 2026/11/30/(utc+9)/11/00/00 [crash31-03](agents/list/crash31-03.md) final verification
+
+- Final slot run green: build OK; residual 7/7, conformance 12/12, remaining 11/11, typed_arrays 5/5, methods 8/8.
+- Test262 (consistent corpus/harness): 461 pass / 413 fail / 1853 skip, a +42 pass / -42 fail improvement over the pre-fix measurement (419/455).
+- Targeted ArrayBuffer/DataView/SAB ToIndex, NewTarget-prototype, Symbol.species and ArrayBuffer/SAB slice-species tests now pass.
+- Remaining targeted blocker: `DataView/custom-proto-if-object-is-used.js` (inherited `constructor` past a second prototype hop; object-model lane). ES2024 transfer/options and Float16 intentionally out of scope.
+- Report: `dev/bang-runtime/reports/crash31-03-typedarray-t262.md`. Commits on `crash31/03-typedarray-t262`, no push.
+
+## 2026/11/30/(utc+9)/12/58/22 [amane](agents/list/amane.md) crash31-03 TypedArray serial merge 解決
+
+- crash31/03-typedarray-t262 を merge。crash30-09 base/identity と ToIndex/ToPrimitive/NewTarget/species/SAB fixes、tests/reports を統合。
+- gc.rs の prototype-method conflict は TypedArray/DataView/ArrayBuffer と SharedArrayBuffer/Intl/Date を双方保持。misslog は両側の報告を保持。
+- Date/Object/Iterator/Collection/Modules 変更との併存を確認して commit。統合 TypedArray suites は後続検証。
