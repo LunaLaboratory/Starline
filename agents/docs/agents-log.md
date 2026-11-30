@@ -3768,3 +3768,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-12 は builtin name/length の configurability、hasOwnProperty fallback、non-finite formatting order を修正。number_math_conformance verification は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/08/41 [amane](agents/list/amane.md) crash31-17 Builtin metadata split 完了
+
+- crash31-17 は Builtin enum を gc/builtin/mod.rs に集約し、needs_receiver/is_proto_method/module/operation を10 domain modules へ分割 (325b2f42/04b49541)。公開 gc::Builtin interface は不変。
+- 276 variants × 4 tables を旧実装と比較する exhaustive regression を追加。split 後は911 passed / 13 failed、pristine fa1d97c3 は910 passed / 13 failed で、失敗13件のテスト名は完全一致。差は新規1件のみで回帰なし。
+- tuple variant pattern の E0532 と Zig cache ReadOnlyFileSystem を修正/wrap で解消。最終 commit 3dce8109。統合候補。
