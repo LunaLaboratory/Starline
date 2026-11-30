@@ -2159,3 +2159,18 @@
 - [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge19_wrapper.sh -> QUEUED (full lib tests)
 - [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/23/15] [amane](agents/list/amane.md) git commit -m "amane: record merge19 Atomics integration and lib verification queue" -> START
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/10-proxy-reflect-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/02-array-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/11-bigint-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/04-strict-language-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/07-object-fallback-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/08-collection-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/12-number-math-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/06-string-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/05-async-promise-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/03-typedarray-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/23/37] [amane](agents/list/amane.md) remaining merge-tree: git merge-tree --write-tree --name-only HEAD crash31/18-typedarray-subclass -> exit=1
+- [2026/11/30/(utc+9)/11/24/10] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge19_wrapper.sh -> exit=0 (full lib 432/432)
+- [2026/11/30/(utc+9)/11/24/10] [amane](agents/list/amane.md) git commit -m "amane: record merge19 Atomics integration and lib verification queue" -> exit=0, commit=4d3eb11f
+- [2026/11/30/(utc+9)/11/24/10] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/24/10] [amane](agents/list/amane.md) git commit -m "amane: record verified merge19 and remaining merge predictions" -> START

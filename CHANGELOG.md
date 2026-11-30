@@ -902,3 +902,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/24/55: [crash31-19](agents/list/crash31-19.md)(v1) commit `87481025` の検証結果: focused `deviation_*` 7/7 pass、full lib 431 passed / 0 failed (cargo slot 経由、専用 target `/mnt/e/starail-target-crash31-19-atomics-deviation`)。新規 warning なし。
 - 2026/11/30/(utc+9)/11/22/46: [amane](agents/list/amane.md)(v1) crash31-19 Atomics deviation manifest/tests を serial merge。runtime behavior 変更なし、追記4 file conflict は両側保持。統合 lib/focused 検証は後続。
 - 2026/11/30/(utc+9)/11/23/15: [amane](agents/list/amane.md)(v1) crash31-19 を統合 (bca1e601)。full lib test をキューし、Atomics deviation と既存 merge の unit 回帰を確認予定。
+- 2026/11/30/(utc+9)/11/24/10: [amane](agents/list/amane.md)(v1) merge19 の full lib が432/432で完了。remaining merge-tree を予測し、Proxy10/BigInt11/fallback07/TypedArray03 の runtime conflict を記録。
