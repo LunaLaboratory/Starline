@@ -828,3 +828,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/09/25/18: [amane](agents/list/amane.md)(v1) crash31-11 の最終 verification キューを記録。rebuild 後に Test262 を再実行。
 - 2026/11/30/(utc+9)/09/33/51: [amane](agents/list/amane.md)(v1) crash31-06 の at/concat dispatch 修正を記録 (dee310ac)。再検証は slot 待ち。
 - 2026/11/30/(utc+9)/09/37/25: [amane](agents/list/amane.md)(v1) crash31-14 の DateMethod receiver dispatch が完了 (17a82a87)。gc_stress 17/17、date 8/8、full suite は既存 Proxy 1件のみ。
+- 2026/11/30/(utc+9)/09/42/35: [amane](agents/list/amane.md)(v1) crash31-02 の full suite コンパイル中を記録。logs は draft 済み、完了後に最終化。
