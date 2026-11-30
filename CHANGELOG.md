@@ -1015,3 +1015,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - Full cargo suite: 933 pass / 13 fail / 44 targets; 13 failures match base
   canonical set; no regressions.
 - 2026/11/30/(utc+9)/12/16/00: [amane](agents/list/amane.md)(v1) crash31-12 Number/Math conformance を serial merge。BigInt/Number prototype/primitive を併合し、Builtin arity を Number/Math 補正+既存 fallback で統一。統合 suites は後続。
+- 2026/11/30/(utc+9)/12/16/37: [amane](agents/list/amane.md)(v1) crash31-12 を統合 (1decc2d5)。Number/Math/Function/BigInt/Object 5 suites を検証予定。

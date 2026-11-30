@@ -30500,3 +30500,8 @@ c-list :lang=ja = 81件 /
 - gc.rs は BigInt/Number prototype methods を両方保持。vm.rs の6 conflict を解決し、BigInt/Number primitive arms、Number prototype methods、to_number_full、formatting helpers を併合。
 - Builtin name/length は Number/Math の builtin_length 補正と既存 function_length fallback を両立し、Method arm/deleted synthetic property を保持。BigInt/Function/Object/Array/Iterator 変更との併存を確認して commit。
 - agents-log の完全重複 U+FFFD 見出し5行は merge artifact として除去し、元の1行を保持。統合 Number/Math/Function suites は後続検証。
+
+## 2026/11/30/(utc+9)/12/16/37 [amane](agents/list/amane.md) Number12 統合検証キュー
+
+- crash31-12 Number/Math を merge commit 1decc2d5 として作成。BigInt/Number primitive/prototype と Builtin arity fallback を併合済み。
+- number_math_conformance、function_prototype、bigint_conformance、object_prototype_fallback、builtin_prototype_exposure を共有 cargo slot・integration target で実行予定。
