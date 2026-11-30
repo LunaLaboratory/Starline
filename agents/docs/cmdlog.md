@@ -1504,3 +1504,4 @@
 | 2026/11/30/(utc+9)/07/52/00 | crash31-07 | Test262 post-fix Object 1807/1520/84, Function 95/338/76 with unique target binary | ok |
 | 2026/11/30/(utc+9)/07/54/00 | crash31-07 | re-run isFrozen flip test 3x on both binaries (rc=0 all) -> baseline timeout noise, no real delta | ok |
 | 2026/11/30/(utc+9)/07/56/00 | crash31-07 | UTF-8 check of changed/new files; my shared-log section clean (pre-existing U+FFFD untouched) | ok |
+| 2026/11/30/(utc+9)/07/58/00 | crash31-07 | git add 自領域 + commit a0fa2388 (11 files, +279/-1)、push なし -> OK |

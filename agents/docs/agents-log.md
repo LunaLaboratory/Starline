@@ -2980,3 +2980,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 回帰 5 件追加で focused test 14/14 green。全テストは 13 failed / 5 targets で base baseline と一致 (新規回帰なし)。
 - Test262 post-fix: Object 1807/1520/84、Function 95/338/76。+1/-1 はタイムアウト揺らぎで実質 delta なし。
 - 境界: Value::Method への代入と own_property_keys 反映は crash30-11 領域との重複を避け未対応。他 worktree 未編集、push なし。
+- commit a0fa2388: crash31-07 object-fallback-t262 (自領域のみ、push なし、他 worktree 未編集)。
