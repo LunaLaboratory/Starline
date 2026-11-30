@@ -4116,3 +4116,22 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - crash31/01-object-t262 を merge。crash30-02 base と identity ファイルも取り込み、CHANGELOG/agents-log/agentslist/cmdlog の append conflict を両側本文保持で解決。
 - vm.rs/gc.rs は auto-merge。Date receiver binding/dispatch、lookup_proto、wrapper side table、reflect_set_value、Object/Reflect regression の併存を確認して commit。
 - 統合後は Object/Reflect focused suites を実行し、primitive coercion 2点と Reflect.set 実装を監視する。
+
+## 2026/11/30/(utc+9)/11/18/15 [amane](agents/list/amane.md) crash31-08 Collection / crash31-12 Number-Math 完了
+
+- crash31-08 は最終 commit 2f4694fa。Map/Set/Weak collection descriptors、live iteration/forEach、constructor set/add、FinalizationRegistry、builtin name/length、Array.shift を実装。focused 9/9、full は branch baseline の4 target/12 failures のみ。
+- Test262 Collection は244/533/112 から517/372/0 へ +273 pass/-161 fail/-112 skip。ES2024+ 212件は対象外、in-scope residual 約85件。
+- crash31-12 は最終 commit b2487f98。builtin name/length descriptor、global numeric parse、MIN_VALUE、pow/round/min/max、toExponential/toPrecision を実装。focused 23/23、full 933/13 (base 923/13、新規10件のみ)。
+- Test262 Number/Math は398/214/55 から485/127/55 へ +87 pass/-87 fail。残存127件は harness/global Function/cross-realm 等。両方とも統合候補。
+
+## 2026/11/30/(utc+9)/11/18/41 [amane](agents/list/amane.md) crash31-18 TypedArray subclass 完了
+
+- crash31/18-typedarray-subclass の最終 commit は933e5161。TypedArray.from/of subclass receiver、func_super/prototype 解決、growable SAB view tracking、TypedArrayFrom/Of prototype dispatch を実装。
+- typedarray_subclass_residual 8/8、cargo --lib 424/424。full crate は branch baseline の Date 8失敗のみ。
+- Float16 は未実装/対象外。grow() は既存テスト互換のため新 length を返す残存。統合候補。
+
+## 2026/11/30/(utc+9)/11/18/54 [amane](agents/list/amane.md) merge01 統合検証キュー
+
+- crash31-01 Object/Reflect を merge commit 069aeec0 として作成。Date 修正、lookup_proto、wrapper side table、reflect_set_value の併存を確認済み。
+- object_es2022_conformance、object_t262_semantics、object_reflect_conformance、object_create_prototypes、descriptor_validation を共有 cargo slot・integration target で実行予定。
+- 同時に crash31-08/12/18 の最終結果を記録。いずれも branch-local verification であり、統合後の delta は再評価する。
