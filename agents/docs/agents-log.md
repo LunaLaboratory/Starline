@@ -15737,3 +15737,31 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - 統合時は Object01 の side table を主実装にし、BigInt11 の this_bigint_value を wrapper_primitive 参照へ変更。重複する __WrappedPrimitive__ field と wrapped_primitive helper は取り込まない。
 - BigInt11 の @@toPrimitive callable validation、primitive_method fallback、StringToBigInt、ToBigInt/BigInt() 分離、NumericOne は保持する。
 - BigInt11 は minimal Function global も追加するが、crash30/11-function-prototype が本実装。BigInt11 より先に crash30/11 を統合し、Function global/prototype の重複を避ける。
+
+## 2026/11/30/(utc+9)/05/00/16 [crash30-11](agents/list/crash30-11.md) crash30 task 11 開始
+
+- identity crash30-11 を登録。worktree `E:/starail/worktrees/crash30-11-function-prototype`、branch `crash30/11-function-prototype`、base `f986fe23`。
+- 担当: global Function / Function.prototype、組込み関数の own name/length ディスクリプタ、builtin prototype 公開の基盤と焦点テスト。
+- cargo/rustc/go は必ず crash30_cargo_slot.sh 経由、target は `/mnt/e/starail-target-crash30-11-function-prototype`。push しない。
+
+
+## 2026/11/30/(utc+9)/06/35/41 [crash30-11](agents/list/crash30-11.md) crash30 task 11 完了
+
+- 実装: `Builtin` に FunctionCtor / FunctionPrototypeCall / FunctionProtoCall|Apply|Bind を追加。
+  `function_name()` / `function_length()` を追加し、`Value::Builtin` の own `name`/`length`
+  ディスクリプタ ({W:false,E:false,C:true}) と ownKeys を整備。
+- 実装: global `Function` (name=Function/length=1) と callable な `Function.prototype`
+  (call/apply/bind/constructor/name/length) をインストール。`new Function(params..., body)`
+  はパーサ/コンパイラを再利用して `Value::Func` を生成し、[[Prototype]] を Function.prototype に設定。
+  組込み関数の `.constructor` は global Function を返す。
+- テスト: `tests/function_prototype.rs` 7件追加 (global/ディスクリプタ/call-apply-bind 転送/組込み
+  name-length/prototype 公開/Function コンストラクタ)。7/7 green。
+- 検証: slot 経由で `cargo test -j 1 --no-fail-fast` -> 917 passed / 13 failed。
+  失敗13件は親 baseline (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 /
+  typedarray 1) と完全一致、新規回帰なし。
+
+## 2026/11/30/(utc+9)/11/30/46 [amane](agents/list/amane.md) crash30-11 Function serial merge 解決
+
+- crash30/11-function-prototype を merge。vm.rs の prototype-chain conflict は Proxy trap arm と Function declared-proto arm を両方保持して解決。
+- global Function、Function.prototype call/apply/bind、new Function compiler、builtin prototype 経路を統合。追記4 file conflict は両側本文保持。
+- BigInt11 の minimal Function global と重複するため、本 branch を先行統合。統合 function_prototype suite は後続検証。

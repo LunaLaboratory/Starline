@@ -261,6 +261,16 @@ pub enum Builtin {
     FuncBind,
     /// 束縛関数内部の呼出 (receiver に束縛情報を保持する)。
     FuncBoundCall,
+    /// グローバル `Function` (`new Function(params..., body)`)。
+    FunctionCtor,
+    /// `Function.prototype` 自身の [[Call]] (undefined を返す)。
+    FunctionPrototypeCall,
+    /// `Function.prototype.call` (呼出対象は第1引数)。
+    FunctionProtoCall,
+    /// `Function.prototype.apply` (呼出対象は第1引数)。
+    FunctionProtoApply,
+    /// `Function.prototype.bind` (束縛対象は第1引数)。
+    FunctionProtoBind,
     /// `Proxy(target, handler)` / `new Proxy(target, handler)`。
     ProxyCtor,
     /// `Proxy.revocable(target, handler)`。
@@ -1138,6 +1148,182 @@ impl Builtin {
             // Promise ファミリ等、個別名を持たない組込みの既定。
             _ => "Promise",
         }
+    }
+
+    /// 観測される `Function.name`。組込みは operation 名を基本とし、
+    /// Function ファミリのみ仕様名を明示する。
+    pub fn function_name(&self) -> &'static str {
+        match self {
+            Builtin::FunctionCtor => "Function",
+            Builtin::FunctionPrototypeCall => "",
+            Builtin::FunctionProtoCall => "call",
+            Builtin::FunctionProtoApply => "apply",
+            Builtin::FunctionProtoBind => "bind",
+            _ => self.operation(),
+        }
+    }
+
+    /// 観測される `Function.length` (ES2022)。主要 builtin を明示し、
+    /// 未列挙のものは 0 とする (段階的な foundation)。
+    pub fn function_length(&self) -> f64 {
+        // 1: 主要な 1 引数 builtin。
+        if matches!(
+            self,
+            Builtin::Eval
+                | Builtin::FunctionCtor
+                | Builtin::FunctionProtoCall
+                | Builtin::FunctionProtoBind
+                | Builtin::FuncCall
+                | Builtin::FuncBind
+                | Builtin::ArrayIsArray
+                | Builtin::ObjectKeys
+                | Builtin::ObjectValues
+                | Builtin::ObjectEntries
+                | Builtin::ObjectFreeze
+                | Builtin::ObjectSeal
+                | Builtin::ObjectIsFrozen
+                | Builtin::ObjectIsSealed
+                | Builtin::ObjectGetOwnPropertyNames
+                | Builtin::ObjectGetOwnPropertySymbols
+                | Builtin::ObjectGetPrototypeOf
+                | Builtin::ReflectGetPrototypeOf
+                | Builtin::ReflectOwnKeys
+                | Builtin::ReflectIsExtensible
+                | Builtin::ReflectPreventExtensions
+                | Builtin::ArrayCtor
+                | Builtin::ObjectCtor
+                | Builtin::StringCtor
+                | Builtin::NumberCtor
+                | Builtin::BooleanCtor
+                | Builtin::BigIntCtor
+                | Builtin::DateCtor
+                | Builtin::PromiseCtor
+                | Builtin::PromiseResolve
+                | Builtin::PromiseReject
+                | Builtin::PromiseAll
+                | Builtin::PromiseRace
+                | Builtin::PromiseAllSettled
+                | Builtin::PromiseAny
+                | Builtin::PromiseCatch
+                | Builtin::PromiseFinally
+                | Builtin::ArrayBufferCtor
+                | Builtin::DataViewCtor
+                | Builtin::SharedArrayBufferCtor
+                | Builtin::WeakRefCtor
+                | Builtin::FinalizationRegistryCtor
+                | Builtin::StringRaw
+                | Builtin::StringFromCharCode
+                | Builtin::StringFromCodePoint
+                | Builtin::TypedArrayFrom
+                | Builtin::SymbolFor
+                | Builtin::SymbolKeyFor
+                | Builtin::JsonParse
+                | Builtin::StructuredClone
+                | Builtin::ErrorCtor
+                | Builtin::StrCharAt
+                | Builtin::StrCharCodeAt
+                | Builtin::StrCodePointAt
+                | Builtin::StrToUpper
+                | Builtin::StrToLower
+                | Builtin::StrTrim
+                | Builtin::StrTrimStart
+                | Builtin::StrTrimEnd
+                | Builtin::StrRepeat
+                | Builtin::StrStartsWith
+                | Builtin::StrEndsWith
+                | Builtin::StrIncludes
+                | Builtin::StrIndexOf
+                | Builtin::StrLastIndexOf
+                | Builtin::StrNormalize
+                | Builtin::StrLocaleCompare
+                | Builtin::StrAt
+                | Builtin::ArrayPush
+                | Builtin::ArrayJoin
+                | Builtin::ArrayIndexOf
+                | Builtin::ArrayIncludes
+                | Builtin::ArrayAt
+                | Builtin::ArrMap
+                | Builtin::ArrFilter
+                | Builtin::ArrForEach
+                | Builtin::ArrFind
+                | Builtin::ArrFindLast
+                | Builtin::ArrFindLastIndex
+                | Builtin::ArrReduce
+                | Builtin::ArrReduceRight
+                | Builtin::ArrSome
+                | Builtin::ArrEvery
+                | Builtin::ArrFill
+                | Builtin::ArrSort
+                | Builtin::ArrFlat
+                | Builtin::ArrFlatMap
+                | Builtin::RegExpTest
+                | Builtin::RegExpExec
+                | Builtin::MapHas
+                | Builtin::MapGet
+                | Builtin::MapSet
+                | Builtin::SetHas
+                | Builtin::SetAdd
+        ) {
+            return 1.0;
+        }
+        // 2: 主要な 2 引数 builtin。
+        if matches!(
+            self,
+            Builtin::FunctionProtoApply
+                | Builtin::FuncApply
+                | Builtin::ObjectAssign
+                | Builtin::ObjectCreate
+                | Builtin::ObjectDefineProperties
+                | Builtin::ObjectGetOwnPropertyDescriptor
+                | Builtin::ObjectSetPrototypeOf
+                | Builtin::ReflectGet
+                | Builtin::ReflectHas
+                | Builtin::ReflectDeleteProperty
+                | Builtin::ReflectGetOwnPropertyDescriptor
+                | Builtin::ReflectSetPrototypeOf
+                | Builtin::ReflectConstruct
+                | Builtin::MathMin
+                | Builtin::MathMax
+                | Builtin::MathPow
+                | Builtin::BigIntAsIntN
+                | Builtin::BigIntAsUintN
+                | Builtin::ArrSlice
+                | Builtin::ArrSplice
+                | Builtin::ArrCopyWithin
+                | Builtin::StrSlice
+                | Builtin::StrSubstring
+                | Builtin::StrSubstr
+                | Builtin::StrSplit
+                | Builtin::StrReplace
+                | Builtin::StrReplaceAll
+                | Builtin::RegExpCtor
+                | Builtin::RegExpCompile
+                | Builtin::PromiseThen
+                | Builtin::ProxyCtor
+                | Builtin::AtomicsLoad
+                | Builtin::AtomicsStore
+                | Builtin::AtomicsAdd
+                | Builtin::AtomicsSub
+                | Builtin::AtomicsAnd
+                | Builtin::AtomicsOr
+                | Builtin::AtomicsXor
+                | Builtin::AtomicsExchange
+                | Builtin::AtomicsCompareExchange
+        ) {
+            return 2.0;
+        }
+        // 3: 主要な 3 引数 builtin。
+        if matches!(
+            self,
+            Builtin::ReflectApply
+                | Builtin::ReflectSet
+                | Builtin::ReflectDefineProperty
+                | Builtin::ObjectDefineProperty
+                | Builtin::JsonStringify
+        ) {
+            return 3.0;
+        }
+        0.0
     }
 }
 

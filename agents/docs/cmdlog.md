@@ -2289,3 +2289,36 @@
 - [2026/11/30/(utc+9)/11/29/19] [amane](agents/list/amane.md) git commit -m "amane: record merge10 Proxy integration and verification queue" -> exit=0, commit=93eee531
 - [2026/11/30/(utc+9)/11/29/19] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/29/19] [amane](agents/list/amane.md) git commit -m "amane: record BigInt wrapper integration review" -> START
+- [2026/11/30/(utc+9)/05/00/12] [crash30-11](agents/list/crash30-11.md) git status --short --branch (worktree crash30-11-function-prototype) -> OK: branch crash30/11-function-prototype, clean
+- [2026/11/30/(utc+9)/05/00/12] [crash30-11](agents/list/crash30-11.md) git log -5 --oneline -> OK: HEAD f986fe23
+- [2026/11/30/(utc+9)/05/00/13] [crash30-11](agents/list/crash30-11.md) git show --stat f986fe23 -> OK: crash30 plan added
+- [2026/11/30/(utc+9)/05/00/14] [crash30-11](agents/list/crash30-11.md) write agents/list/crash30-11.md + append agentslist.md (identity registration) -> OK
+- [2026/11/30/(utc+9)/05/00/15] [crash30-11](agents/list/crash30-11.md) python UTF-8 byte check agents-log.md -> OK: 1 NUL byte present, append-only byte write used afterwards
+- [2026/11/30/(utc+9)/05/00/16] [crash30-11](agents/list/crash30-11.md) tools memory crash30-11 write (dedicated memory) -> OK
+- [2026/11/30/(utc+9)/05/00/17] [crash30-11](agents/list/crash30-11.md) python append agents-log.md (identity/start) -> OK
+- [2026/11/30/(utc+9)/05/07/13] [crash30-11](agents/list/crash30-11.md) wsl cat crash30_cargo_slot.sh -> OK (flock + low memory env + cc wrapper)
+- [2026/11/30/(utc+9)/05/07/13] [crash30-11](agents/list/crash30-11.md) edit gc.rs/vm.rs: FunctionCtor/FunctionProto* builtins, builtin own name/length descriptors, global Function + Function.prototype, Function constructor -> pending compile
+- [2026/11/30/(utc+9)/05/08/30] [crash30-11](agents/list/crash30-11.md) write tests/function_prototype.rs (7 focused tests) -> OK
+- [2026/11/30/(utc+9)/05/09/00] [crash30-11](agents/list/crash30-11.md) slot cargo test --test builtin_prototype_exposure (compile) -> background
+- [2026/11/30/(utc+9)/05/12/00] [crash30-11](agents/list/crash30-11.md) 前回 cargo は worktree 直下で実行し Cargo.toml 不在 (rc=1) -> ミスとして記録、crate ディレクトリへ cd して再実行
+- [2026/11/30/(utc+9)/05/20/00] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 --test builtin_prototype_exposure -> OK 10 passed / 0 failed (compile 1m09s、warning 26件は既存)
+- [2026/11/30/(utc+9)/05/21/00] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 --test function_prototype -> running
+- [2026/11/30/(utc+9)/05/22/00] [crash30-11](agents/list/crash30-11.md) tools check (文字化け検査) -> OK: 変更した6ファイルは全て OK。agents-log.md は既存行に U+FFFD/NUL (amane 時代) があるため NG だが、今回追記分は UTF-8 正常・追記のみで既存行は未変更
+- [2026/11/30/(utc+9)/05/25/00] [crash30-11](agents/list/crash30-11.md) slot cargo test --test function_prototype -> E0597 (tests/function_prototype.rs の末尾一時 borrow) -> ローカル変数経由に修正して再実行
+- [2026/11/30/(utc+9)/05/28/00] [crash30-11](agents/list/crash30-11.md) slot cargo test --test function_prototype -> 5 passed / 2 failed。原因: (1) テスト期待値の重複出力 (2) object_builtin の getOwnPropertyDescriptor が Value::Builtin を raw path へ回していなかった -> vm.rs 修正 + 期待値修正、再実行
+- [2026/11/30/(utc+9)/05/31/00] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 --test function_prototype -> OK 7 passed / 0 failed
+- [2026/11/30/(utc+9)/05/32/00] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 (full suite) -> date 8件失敗は親の baseline (13 failed の内 date 8) と一致、そこで fail-fast 終了。全 target 確認のため --no-fail-fast で再実行
+- [2026/11/30/(utc+9)/05/33/00] [crash30-11](agents/list/crash30-11.md) slot cargo test の grep フィルタを bash 内で引用 -> bash syntax error (cargo 未実行) -> PowerShell 側 Select-String に変更
+- [2026/11/30/(utc+9)/06/35/41] [crash30-11](agents/list/crash30-11.md) slot cargo test -j 1 --no-fail-fast -> 917 passed / 13 failed (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) = 親 baseline 910 + 新規7テスト、既存13失敗と完全一致 (回帰なし)
+- [2026/11/30/(utc+9)/06/37/00] [crash30-11](agents/list/crash30-11.md) git add (自領域9ファイルのみ、agents/temp の再生成スクリプトは除外) + git commit -> 7b8a4bea。push せず。
+- [2026/11/30/(utc+9)/06/37/00] [crash30-11](agents/list/crash30-11.md) tools check -> CHANGELOG.md の U+0080 155件は HEAD 既存 (今回追記行には無し)、他は OK
+- [2026/11/30/(utc+9)/11/29/27] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/29/27] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/29/27] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash30/11-function-prototype -> exit=1
+- [2026/11/30/(utc+9)/11/29/27] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/29/55] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/29/55] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/29/55] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge10 and BigInt integration review" -> exit=0, commit=9da15a0a
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) python agents/temp/finalize_function11.py -> START

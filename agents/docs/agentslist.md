@@ -396,3 +396,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 - [kagetsu](agents/list/kagetsu.md)(v1): Starail runtime ES2022 Proxy 残作業 (subagent)。worktree `E:/starail/worktrees/proxy-remaining-conformance`、branch `proxy-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/39/33 [crash31-10](agents/list/crash31-10.md) 新規登録
 - [crash31-10](agents/list/crash31-10.md)(v1): Starail runtime Test262 Proxy/Reflect サブセット担当 (subagent)。worktree `E:/starail/worktrees/crash31-10-proxy-reflect-t262`、branch `crash31/10-proxy-reflect-t262`、base `eb11825f`。trap invariants / callability / revocation / Reflect coercion を修正し回帰テストを追加する。固有 target `/mnt/e/starail-target-crash31-10-proxy-reflect-t262`。cargo/rustc/go は crash30_cargo_slot.sh 経由。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/05/00/12 [crash30-11](agents/list/crash30-11.md) 新規
+
+- [crash30-11](agents/list/crash30-11.md)(v1): Starail runtime global Function / Function.prototype / builtin name-length descriptor 担当 (crash30 task 11, subagent)。worktree `E:/starail/worktrees/crash30-11-function-prototype`、branch `crash30/11-function-prototype`、起点 `f986fe23`。以降この名で記録する。

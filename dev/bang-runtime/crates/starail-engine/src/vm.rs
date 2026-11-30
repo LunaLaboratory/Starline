@@ -1982,6 +1982,66 @@ impl<H: Host> Vm<H> {
             DataFlags { writable: true, enumerable: false, configurable: true },
         );
         self.globals.borrow_mut().bindings.insert("Object".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(object_obj), mutable: true });
+
+        // Function.prototype / global Function。
+        // 組込み関数は Value::Builtin のままなので、ここでは prototype 側に
+        // call/apply/bind の実体を公開し、Function 自体は呼出可能なコンストラクタ
+        // オブジェクトとして用意する。
+        let function_proto = self.heap.alloc_obj(BTreeMap::new());
+        self.set_proto_field(&function_proto, object_proto.clone());
+        self.expose_proto_methods(
+            &function_proto,
+            &[
+                ("call", Builtin::FunctionProtoCall),
+                ("apply", Builtin::FunctionProtoApply),
+                ("bind", Builtin::FunctionProtoBind),
+            ],
+        );
+        if let Value::Obj(i) = &function_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                // Function.prototype 自身も関数 (呼出すると undefined)。
+                cell.insert("__call".to_string(), Value::Builtin(Builtin::FunctionPrototypeCall));
+                cell.insert("name".to_string(), Value::StrHost(String::new()));
+                cell.insert("length".to_string(), Value::Number(0.0));
+            }
+        }
+        self.set_non_enum(&function_proto, &["__call"]);
+        for key in ["name", "length"] {
+            self.set_prop_flags(
+                &function_proto,
+                &Value::StrHost(key.to_string()),
+                DataFlags { writable: false, enumerable: false, configurable: true },
+            );
+        }
+        self.builtin_protos.insert("Function".into(), function_proto.clone());
+
+        let mut function_obj = BTreeMap::new();
+        function_obj.insert("prototype".to_string(), function_proto.clone());
+        function_obj.insert("name".to_string(), Value::StrHost("Function".to_string()));
+        function_obj.insert("length".to_string(), Value::Number(1.0));
+        function_obj.insert("__call".to_string(), Value::Builtin(Builtin::FunctionCtor));
+        let function_obj = self.heap.alloc_obj(function_obj);
+        self.set_prototype_descriptor(&function_obj);
+        self.set_non_enum(&function_obj, &["name", "length", "__call"]);
+        for key in ["name", "length"] {
+            self.set_prop_flags(
+                &function_obj,
+                &Value::StrHost(key.to_string()),
+                DataFlags { writable: false, enumerable: false, configurable: true },
+            );
+        }
+        if let Value::Obj(i) = &function_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), function_obj.clone());
+            }
+        }
+        self.set_prop_flags(
+            &function_proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
+        self.globals.borrow_mut().bindings.insert("Function".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(function_obj), mutable: true });
+
         // Reflect global
         let mut reflect_obj = BTreeMap::new();
         reflect_obj.insert("get".to_string(), Value::Builtin(Builtin::ReflectGet));
@@ -7163,6 +7223,16 @@ impl<H: Host> Vm<H> {
                 }
                 None
             }
+            // 組込み関数 (`Value::Builtin`) の own name/length。
+            // ディスクリプタは {W:false, E:false, C:true} (ES2022)。
+            Value::Builtin(b) => match k.as_str() {
+                "name" => Some((
+                    Value::StrHost(b.function_name().to_string()),
+                    false, false, true,
+                )),
+                "length" => Some((Value::Number(b.function_length()), false, false, true)),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -8657,6 +8727,11 @@ impl<H: Host> Vm<H> {
                 keys.push(Value::StrHost("length".into()));
                 keys
             }
+            // 組込み関数にも own name/length がある (ディスクリプタと同じ順序)。
+            Value::Builtin(_) => vec![
+                Value::StrHost("length".into()),
+                Value::StrHost("name".into()),
+            ],
             _ => Vec::new(),
         }
     }
@@ -9564,9 +9639,20 @@ let name = match key {
                 "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
-                "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
-                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                "name" => Ok(Value::StrHost(b.function_name().to_string())),
+                "length" => Ok(Value::Number(b.function_length())),
+                // 組込み関数の [[Prototype]] は Function.prototype (グローバル Function の
+                // prototype)。未インストール時は従来どおり Object を返す。
+                "constructor" => Ok(self
+                    .globals
+                    .borrow()
+                    .bindings
+                    .get("Function")
+                    .and_then(|binding| match &binding.state {
+                        BindingState::Initialized(v) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or(Value::Builtin(Builtin::ObjectCtor))),
                 _ => Ok(Value::Undefined),
             },
             other => Err(format!("プロパティアクセス不可: {other:?}")),
@@ -11141,6 +11227,39 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             self.stack.push(v);
             return Ok(true);
         }
+        if b == Builtin::FunctionCtor {
+            let f = self.function_constructor(args)?;
+            self.stack.push(f);
+            return Ok(true);
+        }
+        if b == Builtin::FunctionPrototypeCall {
+            // `Function.prototype()` は何もせず undefined を返す。
+            self.stack.push(Value::Undefined);
+            return Ok(true);
+        }
+        if matches!(
+            b,
+            Builtin::FunctionProtoCall | Builtin::FunctionProtoApply | Builtin::FunctionProtoBind
+        ) {
+            // Function.prototype.call/apply/bind: 呼出対象は第1引数。
+            // 残りを Value::Method 経由の通常路径へ渡す。
+            let target = args.first().cloned().unwrap_or(Value::Undefined);
+            if !self.is_callable_value(&target) {
+                self.throw_error(
+                    "TypeError",
+                    "Function.prototype method called on a non-callable",
+                )?;
+                return Ok(false);
+            }
+            let inner = match b {
+                Builtin::FunctionProtoCall => Builtin::FuncCall,
+                Builtin::FunctionProtoApply => Builtin::FuncApply,
+                _ => Builtin::FuncBind,
+            };
+            let tail: Vec<Value> = args.iter().skip(1).cloned().collect();
+            self.invoke_method(inner, target, tail)?;
+            return Ok(true);
+        }
         if b == Builtin::Eval || b == Builtin::T262EvalScript {
             return self.eval_builtin(args);
         }
@@ -11841,6 +11960,72 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         fields.insert("async".to_string(), Value::Bool(is_async));
         fields.insert("value".to_string(), Value::StrHost(value.to_string()));
         self.heap.alloc_obj(fields)
+    }
+
+    /// `Function(p1, ..., body)` / `new Function(...)`: 引数名と本体から
+    /// ユーザー関数 (`Value::Func`) を組み立てる。生成された関数の [[Prototype]] は
+    /// Function.prototype、own name は "anonymous" (仕様どおり)。
+    fn function_constructor(&mut self, args: Vec<Value>) -> Result<Value, String> {
+        let mut parts = Vec::with_capacity(args.len());
+        for a in &args {
+            parts.push(self.to_js_string(a)?);
+        }
+        let body = parts.pop().unwrap_or_default();
+        let params = parts.join(", ");
+        // パーサ/コンパイラを再利用するため、函数式へ落として最初の MakeFunction を取り出す。
+        let source = format!("(function anonymous({params}) {{\n{body}\n}})");
+        let ast = crate::parser::parse(&source)?;
+        let ops = crate::compiler::compile(&ast)?;
+        let mut built = None;
+        for op in &ops {
+            if let Op::MakeFunction {
+                name,
+                params,
+                code,
+                is_generator,
+                is_async,
+                is_arrow,
+                is_strict,
+            } = op
+            {
+                built = Some((
+                    name.clone(),
+                    params.clone(),
+                    code.clone(),
+                    *is_generator,
+                    *is_async,
+                    *is_arrow,
+                    *is_strict,
+                ));
+                break;
+            }
+        }
+        let (name, params, code, is_generator, is_async, is_arrow, is_strict) =
+            built.ok_or_else(|| "Function: failed to compile function body".to_string())?;
+        let data = Rc::new(FuncData {
+            name,
+            params,
+            code,
+            env: vec![self.globals.clone()],
+            is_generator,
+            is_async,
+            is_arrow,
+            new_target: None,
+            home_object: None,
+            is_strict,
+        });
+        let f = self.heap.alloc_func(data);
+        let proto = self.heap.alloc_obj(BTreeMap::new());
+        if let Value::Obj(i) = &proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), f.clone());
+            }
+        }
+        self.fn_protos.insert(heap_idx(&f), proto);
+        if let Some(function_proto) = self.builtin_protos.get("Function").cloned() {
+            self.instance_protos.insert(heap_idx(&f), function_proto);
+        }
+        Ok(f)
     }
 
     fn eval_builtin(&mut self, args: Vec<Value>) -> Result<bool, String> {
@@ -15920,7 +16105,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let is_ta_storage = matches!(target, Value::Obj(_))
                     && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
-                if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
+                if matches!(target, Value::Func(_) | Value::Arr(_) | Value::Builtin(_))
+                    || is_ta_storage
+                {
                     return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
@@ -20449,6 +20636,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if self.exception.is_some() { return Ok(false); }
                     p
                 }
+                // 明示的に [[Prototype]] が設定された関数 (new Function 等)。
+                Value::Func(_) => self.declared_proto(&cur).unwrap_or(Value::Null),
                 _ => return Ok(false),
             };
         }
