@@ -2716,3 +2716,11 @@
 - [2026/11/30/(utc+9)/12/16/37] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_number12_wrapper.sh -> QUEUED (Number/Math/Function/BigInt/Object 5 suites)
 - [2026/11/30/(utc+9)/12/16/37] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/12/16/37] [amane](agents/list/amane.md) git commit -m "amane: record Number12 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_number12_wrapper.sh first run -> exit=1 (function_prototype 6 pass / 1 descriptor-name fail)
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) Object.getOwnPropertyDescriptor の Builtin/Method name を operation() から function_name() へ統一 -> FIXED
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_number12_wrapper.sh second run -> exit=1 (object_prototype_fallback 11 pass / 3 fail)
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) hasOwnProperty fallback を explicit null 外へ限定し、Builtin user property delete を side table 実削除へ修正 -> FIXED
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_number12_wrapper.sh final run -> exit=0 (Number/Math/Function/BigInt/Object 74/74)
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git commit -m "amane: record Number12 integration and verification queue" -> exit=0, commit=50b3e195
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
+- [2026/11/30/(utc+9)/12/24/44] [amane](agents/list/amane.md) git commit -m "amane: fix Number12 builtin descriptor names" -> START

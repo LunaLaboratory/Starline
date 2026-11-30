@@ -10215,7 +10215,7 @@ let name = match key {
                 // ES2022: every object inherits Object.prototype.hasOwnProperty.
                 // Builtin constructor objects have no Function.prototype here,
                 // so supply it as a fallback method with this object as receiver.
-                if name == "hasOwnProperty" {
+                if name == "hasOwnProperty" && self.declared_proto(obj).is_none() {
                     return Ok(Value::Method(
                         Builtin::ObjectHasOwnProperty,
                         Box::new(obj.clone()),
@@ -17284,13 +17284,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // Builtin function objects expose synthetic own `name` / `length`
                 // data properties with { writable: false, enumerable: false,
                 // configurable: true } (ES2022 18.2).
-                if let Value::Builtin(b) = target {
+                if let Value::Builtin(b) | Value::Method(b, _) = target {
                     let key_str = self.to_js_string(key)?;
                     if self.deleted_builtin_props.contains(&format!("{b:?}|{key_str}")) {
                         return Ok(Some(Value::Undefined));
                     }
                     let value = match key_str.as_str() {
-                        "name" => Some(Value::StrHost(b.operation().to_string())),
+                        "name" => Some(Value::StrHost(b.function_name().to_string())),
                         "length" => Some(Value::Number(builtin_length(*b))),
                         _ => None,
                     };
@@ -22604,10 +22604,22 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             return self.delete_member(&target, key, strict);
         }
-        // Synthetic builtin `name` / `length` properties are configurable.
+        // Builtin function values may carry user-assigned own properties in a
+        // side table. Delete those first; only synthetic name/length need a
+        // tombstone so later reads do not recreate them.
         if let Value::Builtin(b) = obj {
             let key_str = self.to_js_string(key)?;
-            self.deleted_builtin_props.insert(format!("{b:?}|{key_str}"));
+            let removed_user_prop = self
+                .builtin_own_props
+                .get_mut(b)
+                .map(|props| props.remove(&key_str))
+                .is_some();
+            if removed_user_prop {
+                return Ok(true);
+            }
+            if matches!(key_str.as_str(), "name" | "length") {
+                self.deleted_builtin_props.insert(format!("{b:?}|{key_str}"));
+            }
             return Ok(true);
         }
         // globalThis への delete はグローバル束縛を削除する。

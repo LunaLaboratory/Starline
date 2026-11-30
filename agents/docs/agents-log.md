@@ -30505,3 +30505,10 @@ c-list :lang=ja = 81件 /
 
 - crash31-12 Number/Math を merge commit 1decc2d5 として作成。BigInt/Number primitive/prototype と Builtin arity fallback を併合済み。
 - number_math_conformance、function_prototype、bigint_conformance、object_prototype_fallback、builtin_prototype_exposure を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/12/24/44 [amane](agents/list/amane.md) Number12 descriptor name 統合失敗1件
+
+- 初回 function_prototype は6 pass / 1 fail。Function.prototype.bind の f.name は bind、Object.getOwnPropertyDescriptor(...).name.value は Promise。
+- 原因: descriptor の Builtin 特別経路だけ b.operation() を使い、FunctionProtoBind の operation が Promise だった。function_name() に統一し、Method も同じ経路へ含めた。
+- 第2次失敗: null-prototype の hasOwnProperty が強制 fallback で function、Builtin user property delete 後も has/in true。hasOwnProperty fallback を declared_proto なしの場合だけ限定し、delete は builtin_own_props を実削除、synthetic name/length のみ tombstone 化。
+- 最終5 suites は74/74 (number_math 20/20、function_prototype 10/10、bigint_conformance 7/7、object_prototype_fallback 23/23、builtin exposure 14/14)。

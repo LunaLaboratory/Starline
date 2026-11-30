@@ -1016,3 +1016,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
   canonical set; no regressions.
 - 2026/11/30/(utc+9)/12/16/00: [amane](agents/list/amane.md)(v1) crash31-12 Number/Math conformance を serial merge。BigInt/Number prototype/primitive を併合し、Builtin arity を Number/Math 補正+既存 fallback で統一。統合 suites は後続。
 - 2026/11/30/(utc+9)/12/16/37: [amane](agents/list/amane.md)(v1) crash31-12 を統合 (1decc2d5)。Number/Math/Function/BigInt/Object 5 suites を検証予定。
+- 2026/11/30/(utc+9)/12/24/44: [amane](agents/list/amane.md)(v1) Number12 の Builtin/Method descriptor name を function_name() へ統一し、null-prototype hasOwnProperty fallback と Builtin user property delete を修正。Function Promise 誤表示と fallback 3件を解消、5 suites 74/74で確認。
