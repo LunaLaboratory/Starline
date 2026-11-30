@@ -134,3 +134,61 @@ fn array_of_creates_dense_array_from_arguments() {
     );
     assert_eq!(out, vec!["3 Mike,Rick,Leo", "0", "|false|"]);
 }
+
+
+#[test]
+fn array_callback_methods_toobject_receiver() {
+    // Array.prototype.every/map/filter/forEach/some/find/findLast/reduce/reduceRight
+    // must ToObject(this value). null/undefined throw TypeError; primitives are boxed.
+    let out = run(
+        r#"
+        var kinds = [];
+        try { Array.prototype.every.call(undefined, function(){ return true; }); }
+        catch (e) { kinds.push(e.name); }
+        try { Array.prototype.map.call(null, function(x){ return x; }); }
+        catch (e) { kinds.push(e.name); }
+        console.log(kinds.join(','));
+
+        Number.prototype[0] = 1;
+        Number.prototype.length = 1;
+        var seen;
+        var ok = Array.prototype.every.call(2.5, function(v, i, obj) {
+            seen = obj instanceof Number;
+            return v === 1;
+        });
+        console.log(ok, seen);
+
+        var mapped = Array.prototype.map.call('ab', function(ch) { return ch.toUpperCase(); });
+        console.log(mapped.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError,TypeError", "true true", "A,B"]);
+}
+
+#[test]
+fn array_search_methods_toobject_receiver() {
+    let out = run(
+        r#"
+        var kinds = [];
+        try { Array.prototype.indexOf.call(undefined, 1); } catch (e) { kinds.push(e.name); }
+        try { Array.prototype.includes.call(null, 1); } catch (e) { kinds.push(e.name); }
+        console.log(kinds.join(','));
+        console.log(Array.prototype.includes.call('abc', 'b'));
+        console.log(Array.prototype.indexOf.call({0: 'x', length: 1}, 'x'));
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError,TypeError", "true", "0"]);
+}
+
+#[test]
+fn array_reduce_toobject_receiver() {
+    let out = run(
+        r#"
+        try { Array.prototype.reduce.call(null, function(a,b){ return a+b; }, 0); }
+        catch (e) { console.log(e.name); }
+        var sum = Array.prototype.reduce.call({0:1,1:2,length:2}, function(a,b){ return a+b; }, 0);
+        console.log(sum);
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError", "3"]);
+}

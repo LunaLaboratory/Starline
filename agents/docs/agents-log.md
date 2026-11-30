@@ -42499,3 +42499,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/12/01/(utc+9)/01/20/04 [amane-obj](agents/list/amane-obj.md)
+- Registered as amane-obj (v1) in worktree `E:/starail/worktrees/es2022-object-array`, branch `es2022-object-array`, base `integration-round2@0116944e`.
+- Task: fix common root causes behind Object/Array/Function/Reflect/Proxy/Symbol/BigInt/Collection failures without broad refactors.
+- Inputs: `agents/docs/es2022-failure-classification.md` and `dev/bang-runtime/reports/reeval-integrated-20261130/test262-failure-classification.json` from `es2022-fail-classify@aef09b16` (read-only); fresh reports in target worktree.
+- Constraints: no other worktrees, no push, cargo via crash30_cargo_slot.sh (CARGO_BUILD_JOBS=1, CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0, cargo -j 1, target /mnt/e/starail-target-es2022-object-array), Test262 via es2022_verify_slot.sh. Will add focused regression tests, commit with CHANGELOG and append-only logs.
+
+## 2026/12/01/(utc+9)/01/55/00 [amane-obj](agents/list/amane-obj.md)
+- Scope: common root causes in Object/Array/Function/Reflect/Proxy/Symbol/BigInt/Collection (descriptor validation/flags, function metadata, object prototype fallback, array callback/search/reduction, species construction, iterator close, array holes).
+- Fixes: (1) is_object_value now accepts Builtin/Method (fixes Object.defineProperty/getOwnPropertyDescriptor/etc. rejecting builtin function objects). (2) Object.defineProperties enumerates only enumerable own properties per spec. (3) Added to_object helper and applied ToObject to Array callback/search/reduction methods (every/some/map/filter/forEach/find/findLast/findLastIndex/reduce/reduceRight/indexOf/includes). (4) instanceof Obj traversal uses declared_proto so instance_protos are honored.
+- Tests: added focused regressions in array_t262_regressions.rs and descriptor_flags.rs; cargo test --test array_t262_regressions --test descriptor_flags passes (21 tests).
+- Spot checks: Array.isArray/name.js and Object/defineProperties/15.2.3.7-2-11.js pass; Array.prototype.every 15.4.4.16-1-1/1-2/1-5 pass.
+- Not claimed: ES2022 conformance. Remaining large families (descriptor-flags/validation breadth, function metadata, species, iterator close) need further work.

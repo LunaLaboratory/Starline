@@ -3443,3 +3443,12 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+
+## 2026/12/01/(utc+9)/01/55/00 [amane-obj](agents/list/amane-obj.md)
+- git status / git log / read AGENTS.md, agentslist, es2022-failure-classification, triage, target reports
+- Registered amane-obj; created agent file and memory
+- Inspected vm.rs define_property_raw, is_object_value, defineProperties, array methods, instanceof
+- cargo check -p starail-engine (slot, CARGO_TARGET_DIR=/mnt/e/starail-target-es2022-object-array) -> OK
+- cargo build --example run_file -> OK
+- Ran focused test262 probes (Array.isArray/name, defineProperties/15.2.3.7-2-11, every 1-1/1-2/1-5) -> pass after fixes
+- cargo test --test array_t262_regressions --test descriptor_flags -> 8 passed + 13 passed

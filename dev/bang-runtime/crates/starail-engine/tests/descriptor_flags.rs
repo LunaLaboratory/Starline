@@ -174,3 +174,27 @@ fn partial_descriptor_preserves_existing_value_and_flags() {
     );
     assert_eq!(out, vec!["5 true false true"]);
 }
+
+
+#[test]
+fn define_properties_skips_non_enumerable() {
+    let out = run(
+        "var src = {}; \
+         Object.defineProperty(src, 'a', {value: {value: 1, enumerable: true, writable: true, configurable: true}, enumerable: true}); \
+         Object.defineProperty(src, 'b', {value: {value: 2, enumerable: true, writable: true, configurable: true}, enumerable: false}); \
+         var o = Object.defineProperties({}, src); \
+         console.log(o.a, o.b, Object.prototype.hasOwnProperty.call(o,'b'));",
+    );
+    assert_eq!(out, vec!["1 undefined false"]);
+}
+
+#[test]
+fn define_property_accepts_builtin_target() {
+    // Builtin functions are objects; Object.defineProperty should not throw
+    // "target is not an object". (Define may be a no-op for synthetic props.)
+    let out = run(
+        "try { Object.defineProperty(Array.isArray, 'x', {value: 1}); console.log(true); } \
+         catch (e) { console.log(e.name); }",
+    );
+    assert_eq!(out, vec!["true"]);
+}
