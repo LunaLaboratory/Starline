@@ -1591,3 +1591,5 @@
 - [2026/11/30/(utc+9)/07/43/00] [crash31-14](agents/list/crash31-14.md) ZIG_GLOBAL_CACHE_DIR を /tmp へ設定して追加検証を再キューイング -> RUNNING
 - [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 追加検証 2回目: unit `gc_prunes_stale_date_value_idxs` 1/1 pass、date suite 8/8 pass (旧 8 failed が解消) -> OK
 - [2026/11/30/(utc+9)/07/50/00] [crash31-14](agents/list/crash31-14.md) 全 suite 回帰確認 (cargo test -j 1) を slot へキューイング -> RUNNING
+- [2026/11/30/(utc+9)/08/05/00] [crash31-14](agents/list/crash31-14.md) 全 suite: 425 unit + 全 integration green、唯一の失敗は object_reflect の proxy ownKeys 既存失敗 (他 worktree の baseline log と完全一致、Date 変更と無関係) -> OK
+- [2026/11/30/(utc+9)/08/05/00] [crash31-14](agents/list/crash31-14.md) 作業完了、branch に5 commit、push なし -> OK

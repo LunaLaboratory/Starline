@@ -729,3 +729,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/07/10/00: [crash31-14](agents/list/crash31-14.md)(v1) 回帰 test を強化 (GC 跨ぎの Date 値、live/dead side table エントリ)。cargo slot は他 agent で渋滞中、検証待ち。
 - 2026/11/30/(utc+9)/07/20/00: [crash31-14](agents/list/crash31-14.md)(v1) cargo test --test gc_stress が 17 passed / 0 failed。`regression_date_value_does_not_leak_across_reused_idx` を含む全 Date 回帰が green。unit test + date suite の追加検証は slot 待ち。
 - 2026/11/30/(utc+9)/07/50/00: [crash31-14](agents/list/crash31-14.md)(v1) unit `gc_prunes_stale_date_value_idxs` 1/1、canonical `date` suite 8/8 pass (旧 8 failed を解消)。全 suite 回帰確認は slot 待ち。zig キャッシュは ReadOnlyFileSystem 回避のため ZIG_GLOBAL_CACHE_DIR=/tmp を使用。
+- 2026/11/30/(utc+9)/08/05/00: [crash31-14](agents/list/crash31-14.md)(v1) 全 suite 完了: 425 unit + 全 integration green。唯一の失敗 `proxy_own_keys_trap_drives_keys_values_entries_and_forin` は他 worktree の baseline と同一の既存失敗で、Date 変更とは無関係。push せず完了。
