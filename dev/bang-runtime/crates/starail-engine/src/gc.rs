@@ -357,6 +357,9 @@ pub enum Builtin {
     PromiseRejectFn,
     /// Promise.all / race の要素反応。receiver に状態ホルダを格納する。
     PromiseCombinator,
+    /// NewPromiseCapability 用の内部 executor。呼ばれると receiver の
+    /// `__resolve` / `__reject` に引数を保存する (ES2022 species 対応)。
+    PromiseCapabilityExecutor,
     /// ES module namespace オブジェクトの export getter。
     /// receiver (`Value::Method` の第2要素) に "module\0export" を保持する。
     ModuleNamespaceGet,

@@ -30553,3 +30553,55 @@ c-list :lang=ja = 81件 /
 - 第3次失敗: padStart/padEnd の arity は1だが function_length は0。gc::Builtin::function_length の1引数リストへ2 variant を追加。
 - 第4次失敗: String.prototype.trim.length 期待0が ES2022 の1と不一致。期待値を1へ修正。
 - 最終5 suites は59/59 (function_prototype 7/7、number_math 23/23、object fallback 14/14、string_t262 7/7、string_utf16 8/8)。
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md) 開始
+- async-await-remaining worktree (branch async-await-remaining, 起点 integration-round2 @ a3720572) で ES2022 async/await 残意味論の実装を開始。generator-async-conformance の担当範囲 (generator 由来の async) とは重複しない範囲を担当。
+- 連絡はこのログ追記のみ。必要なら coordinator/amane 宛に記載する。
+## 2026/11/30/(utc)/03/49/07 [kagetsu](agents/list/kagetsu.md) 進捗
+- async-await-remaining (起点 a3720572) で 5 領域の実装完了: thenable 同化 (await)、executor 例外/非 callable、ネスト await 回帰確認、async 関数の非 constructible 化、Promise サブクラス species / this 対応。
+- 新規テスト 20 件 green。全スイートの既知失敗 12 件は pristine a3720572 でも同一 (回帰なし)。次は文字化け検査・commit・CHANGELOG 記録。
+## 2026/11/30/(utc)/03/52/00 [kagetsu](agents/list/kagetsu.md) 完了報告
+- commit `01c76b85` (branch async-await-remaining、起点 a3720572)。push なし。
+- 成果: thenable assimilation / executor 例外 / ネスト await / async 非 constructible / Promise species + this 対応。tests/async_await_remaining.rs 20 件 green。
+- 全スイート既知失敗 12 件は pristine a3720572 と同一 (回帰なし)。coordinator (amane) が統合する際は generator-async-conformance との重複に注意。
+## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
+- 本 branch は kagetsu を登録していたが既存担当と重複したため、sazanka へ改名した。profile/memory は新名へ移動し、過去ログは削除せずこの訂正を追記した。
+## 2026/11/30/(utc+9)/05/05/00 [crash30-08](agents/list/crash30-08.md) merge-preview 完了報告 (テスト前)
+
+- crash30/08-async-await @ f24c49ac に async-await-remaining (sazanka, tip 12a7f4c6) を merge-preview。merge commit `a006e291` (2親)。push なし。
+- 競合は共有ログ4件 (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md) のみ。ours 全行 + theirs 未出現行を追記して両側保持、sazanka の agents-log.md CRLF 正規化チャーンは取り込まない。
+- vm.rs / gc.rs / compiler.rs / symbol.rs / 新規 test/doc は自動マージ。generator-async-conformance の資産 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) は残存を確認。
+- 共有 cargo slot (crash30_cargo_slot.sh) は他エージェントの flock 中で待ち。対象テスト (async_await_remaining / promise* / generator_async_conformance) と全 cargo は slot 解放後に実行し、結果を追記する。
+## 2026/11/30/(utc+9)/06/20/00 [crash30-08](agents/list/crash30-08.md) MISSTEP 報告 (cargo path)
+
+- テストスクリプトの作業ディレクトリを `dev/bang-runtime` と誤認。実際の manifest は `dev/bang-runtime/crates/starail-engine/Cargo.toml`。
+- slot 待ちの後、4実行すべてが exit 101 (Cargo.toml 不在) で失敗。テスト未実行、コード回帰ではない。ユーザー・misslog に報告済み、`--manifest-path` 指定で再実行する。
+## 2026/11/30/(utc+9)/06/30/00 [crash30-08](agents/list/crash30-08.md) テスト完了報告
+
+- merge-preview `a006e291` を cargo で検証。対象: async_await_remaining 20/20、promise 30/30 + promise_error_conformance 10/10 + promise_rejections 16/16、generator_async_conformance 8/8 = 計84件すべて green。unit 424 green。
+- 全スイートは既知13件 (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1) のみ失敗。amane の canonical baseline と同一内訳で、async/await マージによる回帰なし。
+- 初回スクリプトの manifest パス誤認は misslog に報告済み (c9941654)。`--manifest-path` 指定で再実行し解消。
+- ログ: `agents/temp/crash30_08_test_result2.txt` (agents/temp は未commit・再生成可)。
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md) セッション開始 (subagent)
+
+- [crash31-05](agents/list/crash31-05.md)(v1): Starail Test262 Promise/async ES2022 適合サブエージェント。worktree `E:/starail/worktrees/crash31-05-async-promise-t262`、branch `crash31/05-async-promise-t262`、起点 `crash30/08-async-await` @ `0366c15c`。
+- 範囲: Test262 Promise/async サブセット実行、ES2022 失敗分類、capability / combinator / thenable / async 順序の修正と回帰テスト追加。ES2024+ (withResolvers / try / *Keyed) は対象外。
+- 全 cargo/rustc/go は crash30_cargo_slot.sh (flock) 経由、固有 target `/mnt/e/starail-target-crash31-05-async-promise-t262`。push しない。
+
+## 2026/11/30/(utc+9)/08/40/00 [crash31-05](agents/list/crash31-05.md) Test262 Promise/async ES2022 実装完了
+
+- 実装 (`dev/bang-runtime/crates/starail-engine/src/vm.rs`):
+  1. `get_member`: Promise の then/catch/finally は独自プロパティを優先 (thenable override を観測)。
+  2. `Microtask::Thenable` が enqueue 時に取得した thenAction を保持し、ジョブで再取得しない (ES2022 PromiseResolveThenableJob)。GC root も更新。
+  3. `Value::Method` の name/length/call/apply/bind を供給、Promise 系 builtin の arity を修正 (resolve/reject/combinator=1, executor/then=2)。
+  4. combinator (all/race/allSettled/any): NewPromiseCapability(this) を使用し、各要素へ `Invoke(item, "then", «resolveElement, rejectElement»)` を同期実行。プリミティブ要素は get_member をスキップ。
+  5. `new_promise_capability`: 生成物が Promise でなくても executor に callable が渡されていれば有効 (ES2022)。
+- 回帰テスト `tests/promise_es2022_t262.rs` 11 件を追加 (全 green)。
+- Test262 (harness-compat 有効、同一条件): baseline 56/208/468 -> 77/187/468 (+21 pass / -21 fail、skip 不変)。21 件が FAIL->PASS、回帰 0。
+- full cargo: 起点既知の 5 targets / 13 tests のみ失敗、新規回帰なし。ES2024+ (withResolvers/try/*Keyed) は対象外。
+
+## 2026/11/30/(utc+9)/12/39/31 [amane](agents/list/amane.md) crash31-05 Promise serial merge 解決
+
+- crash31/05-async-promise-t262 を merge。crash30-08 base/identity と Promise capability/combinator/thenable tests/reports を統合。追記4 file conflict は両側本文保持。
+- vm.rs の Builtin property conflict は統合済み builtin_function_member を採用。Promise05 が復活させた重複 Method arm は除去し、既存の fallback arm 1本へ統一。
+- NewPromiseCapability、combinator Invoke(then)、Thenable job capture、Promise own-property shadowing と BigInt/Function/Object/String 変更の併存を確認して commit。統合 Promise suites は後続検証。

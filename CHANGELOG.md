@@ -1056,3 +1056,15 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/12/27/14: [amane](agents/list/amane.md)(v1) crash31-06 String conformance を serial merge。numeric helper と UTF-16/coercion helper を併合し、Builtin/Method surface を保持。統合 String suites は後続。
 - 2026/11/30/(utc+9)/12/27/53: [amane](agents/list/amane.md)(v1) crash31-06 を統合 (214217f8)。String/Number/Function/Object 5 suites を検証予定。
 - 2026/11/30/(utc+9)/12/36/57: [amane](agents/list/amane.md)(v1) String06 primitive_method brace と重複 Builtin/Method arm を修正し、padStart/padEnd を function_length の1引数リストへ追加。trim.length 期待をES2022の1へ修正し、5 suites 59/59で確認。
+- 2026/11/30/(utc+9)/04/59/00: [crash30-08](agents/list/crash30-08.md)(v1) セッション初期セットアップ。既存の部分 identity を保持したまま登録、専用記憶を作成、merge-preview 対象と制約を記録。
+
+- 2026/11/30/(utc+9)/03/49/07: [kagetsu](agents/list/kagetsu.md) Starail runtime ES2022 async/await 残意味論実装 (branch async-await-remaining、起点 integration-round2 @ a3720572)。thenable assimilation in await、executor 例外の Promise reject 化 (外側 try への漏洩防止)、ネスト await、async function の非 constructible 化、Promise サブクラス species / `this` 対応を実装。tests/async_await_remaining.rs 20 件 green、424 unit ほか integration 全件 (既知失敗 12 件は起点と同一)。詳細は dev/bang-runtime/docs/async-await-remaining.md。
+- 2026/11/30/(utc+9)/04/21/44: [sazanka](agents/list/sazanka.md)(v1) identity 訂正 (kagetsu -> sazanka)。async/await remaining conformance の既存同名登録と衝突したため、本 branch の identity を変更。
+- 2026/11/30/(utc+9)/06/30/00: [crash30-08](agents/list/crash30-08.md)(v1) async-await-remaining の merge-preview を検証。対象テスト84件 + unit 424 件 green、全スイートは既知13件のみ失敗 (回帰なし)。
+
+- 2026/11/30/(utc+9)/06/42/03: [crash31-05](agents/list/crash31-05.md)(v1) セッション初期セットアップ。identity 登録・専用記憶作成・Test262 Promise ベースライン (14 pass / 142 fail / 576 skip) と ES2022 失敗分類着手を記録。
+
+- 2026/11/30/(utc+9)/08/40/00: [crash31-05](agents/list/crash31-05.md)(v1) Test262 Promise/async ES2022 適合改善。capability (this/NewPromiseCapability)、combinator の直接 Invoke、thenable thenAction 保持、Promise メソッド独自プロパティ優先、builtin arity を修正。回帰 11 件追加。Test262 Promise 56->68 pass (同一ハーネス)、既知失敗以外の回帰なし。
+
+- 2026/11/30/(utc+9)/08/40/00: [crash31-05](agents/list/crash31-05.md)(v1) 数値訂正: Test262 Promise は同一ハーネス baseline 56/208/468 -> 77/187/468 (+21 pass / -21 fail、FAIL->PASS 21 件、回帰 0)。
+- 2026/11/30/(utc+9)/12/39/31: [amane](agents/list/amane.md)(v1) crash31-05 Promise conformance を serial merge。Builtin/Method property を統合 helper へ統一し、Promise capability/combinator/thenable を併合。統合 Promise suites は後続。

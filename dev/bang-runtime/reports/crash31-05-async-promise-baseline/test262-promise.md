@@ -1,0 +1,225 @@
+# Test262 Report: Promise
+
+- date: 2026/11/30/09:19
+- engine: starail-engine (`/mnt/e/starail-target-crash31-05-async-promise-t262/debug/examples/run_file`)
+- test262: `/mnt/d/test262`
+- dirs: test/built-ins/Promise
+- timeout per file: 10s
+- policy: negative = error expected (phase approx); generated harness prelude (assert/sta/compareArray/propertyHelper/detachArrayBuffer + $262 + assert.throws); skip unsupported includes / module / async
+
+| result | count |
+|--------|-------|
+| pass | 56 |
+| fail | 208 |
+| skip | 468 (throws=0 harness=161 flag=307) |
+
+## failure detail
+
+- FAIL `test/built-ins/Promise/all/call-resolve-element-after-return.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/call-resolve-element-items.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/call-resolve-element.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/capability-executor-called-twice.js`: bang error: assert.sameValue failed:  !== abc (executor initially called with no arguments)
+- FAIL `test/built-ins/Promise/all/capability-executor-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: executor not called at all Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/all/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/all/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/all/ctx-non-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/all/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/all/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/all/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/all/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/all/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/all/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/all/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/all/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/all/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/all/new-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/all/prop-desc.js`: bang error: assert failed: all descriptor should be enumerable=false
+- FAIL `test/built-ins/Promise/all/resolve-before-loop-exit-from-same.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/all/resolve-before-loop-exit.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to all())
+- FAIL `test/built-ins/Promise/all/resolve-element-function-length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/all/resolve-element-function-name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/all/resolve-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/all/resolve-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/all/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/all/resolve-throws-iterator-return-is-not-callable.js`: 
+- FAIL `test/built-ins/Promise/all/resolve-throws-iterator-return-null-or-undefined.js`: 
+- FAIL `test/built-ins/Promise/all/S25.4.4.1_A4.1_T1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/all/same-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/all/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/allKeyed/capability-executor-not-callable.js`: bang error: assert.sameValue failed:  !== a (executor not called at all)
+- FAIL `test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-custom.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-get-once.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/allKeyed/invoke-resolve-return.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allKeyed/resolve-before-loop-exit.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allKeyed/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettled/capability-executor-called-twice.js`: bang error: assert.sameValue failed:  !== abc (executor initially called with no arguments)
+- FAIL `test/built-ins/Promise/allSettled/capability-executor-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: executor not called at all Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/allSettled/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/allSettled/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/allSettled/ctx-non-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/allSettled/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/allSettled/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/allSettled/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/allSettled/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/allSettled/new-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/allSettled/new-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (rejectCallCount after call to allSettled())
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/allSettled/reject-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettled/resolve-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/allSettled/resolve-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettled/resolve-throws-iterator-return-is-not-callable.js`: 
+- FAIL `test/built-ins/Promise/allSettled/resolve-throws-iterator-return-null-or-undefined.js`: 
+- FAIL `test/built-ins/Promise/allSettled/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js`: bang error: assert.sameValue failed:  !== a (executor not called at all)
+- FAIL `test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-custom.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-once.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/allSettledKeyed/invoke-resolve-return.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/proto.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/allSettledKeyed/reject-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/resolve-before-loop-exit.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/allSettledKeyed/resolve-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/any/call-reject-element-after-return.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/call-reject-element-items.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/capability-executor-called-twice.js`: bang error: assert.sameValue failed:  !== abc (executor initially called with no arguments)
+- FAIL `test/built-ins/Promise/any/capability-executor-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: executor not called at all Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/any/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/any/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/any/ctx-non-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/any/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/any/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/any/new-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/any/reject-element-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Object.keys: Cannot convert undefined or null to object
+- FAIL `test/built-ins/Promise/any/reject-element-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/any/reject-from-same-thenable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/any/resolve-before-loop-exit-from-same.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/any/resolve-before-loop-exit.js`: bang error: assert.sameValue failed: 0 !== 1 (callCount after call to any())
+- FAIL `test/built-ins/Promise/any/resolve-throws-iterator-return-is-not-callable.js`: 
+- FAIL `test/built-ins/Promise/any/resolve-throws-iterator-return-null-or-undefined.js`: 
+- FAIL `test/built-ins/Promise/any/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/exec-args.js`: bang error: プロパティアクセス不可: Method(PromiseResolveFn, Number(0.0))
+- FAIL `test/built-ins/Promise/executor-call-context-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
+- FAIL `test/built-ins/Promise/executor-function-extensible.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/executor-function-length.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/executor-function-name.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/executor-function-property-order.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/executor-function-prototype.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/get-prototype-abrupt-executor-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/get-prototype-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/length.js`: bang error: assert failed: length descriptor should be writable=false
+- FAIL `test/built-ins/Promise/name.js`: bang error: assert failed: name descriptor should be writable=false
+- FAIL `test/built-ins/Promise/promise.js`: bang error: assert failed: Promise should be an own property
+- FAIL `test/built-ins/Promise/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
+- FAIL `test/built-ins/Promise/prototype/catch/invokes-then.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/prototype/catch/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/prototype/catch/S25.4.5.1_A1.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/catch/S25.4.5.1_A2.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-non-object.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-obj-coercible.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-then-not-callable.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-then-poisoned.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/catch/this-value-then-throws.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/invokes-then-with-non-function.js`: bang error: assert.sameValue failed: 0 !== 1 (Invokes `then` method exactly once)
+- FAIL `test/built-ins/Promise/prototype/finally/is-a-function.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/finally/is-a-method.js`: bang error: assert.sameValue failed: function !== function (Expected the `finally` method on a Promise to be `Promise.prototype.finally`)
+- FAIL `test/built-ins/Promise/prototype/finally/species-constructor-throws.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-non-object.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-proxy.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-then-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: undefined Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-then-poisoned.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-then-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/prototype/finally/this-value-thenable.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/no-promise-state.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/prop-desc.js`: bang error: assert failed: prototype configurability mismatch
+- FAIL `test/built-ins/Promise/prototype/then/capability-executor-called-twice.js`: bang error: この受け皿では呼出不可: PromiseThen
+- FAIL `test/built-ins/Promise/prototype/then/capability-executor-not-callable.js`: bang error: この受け皿では呼出不可: PromiseThen
+- FAIL `test/built-ins/Promise/prototype/then/context-check-on-entry.js`: bang error: then/catch/finally は Promise にのみ使用可能
+- FAIL `test/built-ins/Promise/prototype/then/ctor-custom.js`: bang error: assert.sameValue failed: 0 !== 1 (The constructor is invoked exactly once)
+- FAIL `test/built-ins/Promise/prototype/then/ctor-null.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/prototype/then/ctor-poisoned.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Promise
+- FAIL `test/built-ins/Promise/prototype/then/ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/prototype/then/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/prototype/then/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/prototype/then/S25.4.5.3_A1.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/then/S25.4.5.3_A1.1_T2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/prototype/then/S25.4.5.3_A2.1_T1.js`: bang error: プロパティアクセス不可: Method(PromiseThen, Obj(224))
+- FAIL `test/built-ins/Promise/race/capability-executor-called-twice.js`: bang error: assert.sameValue failed:  !== abc (executor initially called with no arguments)
+- FAIL `test/built-ins/Promise/race/capability-executor-not-callable.js`: bang error: 捕捉されなかった例外: Test262Error: executor not called at all Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/ctx-ctor.js`: bang error: assert.sameValue failed: [object Object] !== function ()
+- FAIL `test/built-ins/Promise/race/ctx-non-ctor.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/invoke-resolve-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-resolve-get-once-multiple-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-resolve-get-once-no-calls.js`: bang error: assert.sameValue failed: 0 !== 1 (Got `resolve` only once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-resolve-return.js`: bang error: assert.sameValue failed: 0 !== 1 (new `then` method invoked exactly once)
+- FAIL `test/built-ins/Promise/race/invoke-resolve.js`: bang error: assert.sameValue failed: 0 !== 3 (`resolve` invoked once for each iterated value)
+- FAIL `test/built-ins/Promise/race/invoke-then-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-then-get-error-close.js`: 
+- FAIL `test/built-ins/Promise/race/invoke-then.js`: bang error: assert.sameValue failed: 0 !== 3 (`then` invoked once for every iterated value)
+- FAIL `test/built-ins/Promise/race/iter-next-val-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/race/iter-step-err-no-close.js`: 
+- FAIL `test/built-ins/Promise/race/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/race/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/race/prop-desc.js`: bang error: assert failed: race descriptor should be enumerable=false
+- FAIL `test/built-ins/Promise/race/resolve-throws-iterator-return-is-not-callable.js`: 
+- FAIL `test/built-ins/Promise/race/resolve-throws-iterator-return-null-or-undefined.js`: 
+- FAIL `test/built-ins/Promise/race/S25.4.4.3_A3.1_T1.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/S25.4.4.3_A3.1_T2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/race/same-reject-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/race/same-resolve-function.js`: bang error: assert.sameValue failed: 0 !== 1 (p1.then call count)
+- FAIL `test/built-ins/Promise/race/species-get-error.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
+- FAIL `test/built-ins/Promise/reject/capability-executor-called-twice.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/reject/capability-invocation-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/reject/capability-invocation.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/Promise/reject/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/reject/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/reject/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/reject/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/reject/prop-desc.js`: bang error: assert failed: reject descriptor should be enumerable=false
+- FAIL `test/built-ins/Promise/reject-function-length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/reject-function-name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/reject-function-property-order.js`: bang error: assert failed: The `length` property comes before the `name` property on built-in functions
+- FAIL `test/built-ins/Promise/reject-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/resolve/capability-executor-called-twice.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/resolve/capability-invocation-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/resolve/context-non-object-with-promise.js`: bang error: 捕捉されなかった例外: Test262Error: `this` value is undefined Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/resolve/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/resolve/ctx-non-object.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/resolve/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/resolve/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/resolve/prop-desc.js`: bang error: assert failed: resolve descriptor should be enumerable=false
+- FAIL `test/built-ins/Promise/resolve/resolve-from-promise-capability.js`: bang error: 捕捉されなかった例外: TypeError: Promise species constructor did not return a promise
+- FAIL `test/built-ins/Promise/resolve/resolve-prms-cstm-then.js`: bang error: assert.sameValue failed: undefined !== [object Object] ()
+- FAIL `test/built-ins/Promise/resolve-function-length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Promise/resolve-function-name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Promise/resolve-function-property-order.js`: bang error: assert failed: The `length` property comes before the `name` property on built-in functions
+- FAIL `test/built-ins/Promise/resolve-function-prototype.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
+- FAIL `test/built-ins/Promise/Symbol.species/symbol-species-name.js`: bang error: assert.sameValue failed: Symbol.iterator !== get [Symbol.species] ()
+- FAIL `test/built-ins/Promise/try/avoids-wrap-for-subclass.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/try/avoids-wrap.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/try/ctx-ctor-throws.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
+- FAIL `test/built-ins/Promise/try/ctx-ctor.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/try/promise.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/try/prop-desc.js`: bang error: assert failed: try should be an own property
+- FAIL `test/built-ins/Promise/undefined-newtarget.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Promise/withResolvers/ctx-ctor.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Promise/withResolvers/promise.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Promise/withResolvers/resolvers.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function

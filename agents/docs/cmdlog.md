@@ -2819,3 +2819,83 @@
 - [2026/11/30/(utc+9)/12/36/57] [amane](agents/list/amane.md) git commit -m "amane: record String06 integration and verification queue" -> exit=0, commit=7b6ef6cb
 - [2026/11/30/(utc+9)/12/36/57] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
 - [2026/11/30/(utc+9)/12/36/57] [amane](agents/list/amane.md) git commit -m "amane: fix String06 helper merge brace" -> START
+
+## 2026/11/30/(utc+9)/04/59/00 [crash30-08](agents/list/crash30-08.md) setup
+
+- [2026/11/30/(utc+9)/04/58/10] [crash30-08](agents/list/crash30-08.md) `git status --short --branch` / `git branch --show-current` / `git rev-parse HEAD` -> OK (crash30/08-async-await @ f986fe23、未追跡 identity のみ)
+- [2026/11/30/(utc+9)/04/58/20] [crash30-08](agents/list/crash30-08.md) `git worktree list` -> OK (crash30 全 worktree と対象ブランチを確認)
+- [2026/11/30/(utc+9)/04/58/30] [crash30-08](agents/list/crash30-08.md) `Get-ChildItem agents/list,.agents/memory` -> OK (既存 crash30-08.md を発見、保持対象)
+- [2026/11/30/(utc+9)/04/58/40] [crash30-08](agents/list/crash30-08.md) `read agents/list/crash30-08.md` -> OK (v1 部分 identity を確認、上書きせず追記)
+- [2026/11/30/(utc+9)/04/58/50] [crash30-08](agents/list/crash30-08.md) `git log f986fe23..async-await-remaining` -> OK (新規4コミット: 01c76b85/0c326a46/4a945c9b/12a7f4c6)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git merge-base f986fe23 generator-async-conformance` -> OK (2e03fd03 = generator-async HEAD、f986fe23 の祖先、既に統合済み)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git merge-base f986fe23 async-await-remaining` -> OK (a3720572、fast-forward 不可、実マージ必要)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `git diff --name-status f986fe23 async-await-remaining` -> OK (vm.rs/gc.rs/compiler.rs/symbol.rs と共有ログが競合候補、generator_async_conformance.rs 等は相手側に無く ours 保持対象)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `read crash30_cargo_slot.sh` -> OK (flock + 低メモリ env、CARGO_BUILD_JOBS=1)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `Get-Command bash,wsl,python` -> OK (bash.exe 利用可)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write ...` -> OK (専用記憶作成)
+- [2026/11/30/(utc+9)/04/59/00] [crash30-08](agents/list/crash30-08.md) identity/agentslist/CHANGELOG/cmdlog 追記 -> OK (既存部分 identity は保持、改行種別 CRLF/LF を維持)
+
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git status/branch/log/rev-parse a3720572 確認 (worktree 作成前調査) | ok (target a3720572 存在確認) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | git worktree add -b async-await-remaining E:/starail/worktrees/async-await-remaining a3720572 | ok (HEAD a3720572) |
+| 2026/11/30/(utc+9)/03/25/00 | [kagetsu](agents/list/kagetsu.md) | 自己紹介/専用記憶/agentslist 登録 + cmdlog/agents-log 追記 | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | read vm.rs / gc.rs / tests + PROMISE-GAPS.md (Promise/async base survey) | ok (5 areas gap identified) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs probe harness (12 cases) | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining -- --nocapture (baseline probe) | ok (thenable/executor/species gaps confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: current_builtin_this field + GC root + do_call_with_this builtin branch | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: Op::Await thenable assimilation + handled marking | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: PromiseCtor executor exception + handler barrier + callable check | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs/gc.rs: PromiseCapabilityExecutor builtin + species helpers + species getter | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | edit vm.rs: async function non-constructible + is_constructor_value async exclusion | ok |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 --test async_await_remaining (probe iteration x4) | ok (all target behaviors confirmed) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | write tests/async_await_remaining.rs: 20 assertion tests | ok (20/20 green) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | cargo test -j 1 (full suite, low-memory env) | 424 unit + integrations green except pre-existing failures |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | git worktree add --detach E:/starail-async-await-base-check a3720572 + base test + remove | ok (12 failures identical at base: no regression) |
+| 2026/11/30/(utc+9)/03/49/07 | [kagetsu](agents/list/kagetsu.md) | UTF-8/BOM/U+FFFD check on all changed files | ok (pre-existing BOM in CHANGELOG.md and 5 U+FFFD in agents-log.md; none in new lines) |
+| 2026/11/30/(utc+9)/03/52/00 | [kagetsu](agents/list/kagetsu.md) | git add (10 files) + git commit -m 'Starail ES2022 async/await remaining semantics + tests (kagetsu)' | ok (01c76b85, no push) |
+- [2026/11/30/(utc+9)/04/21/44] [sazanka](agents/list/sazanka.md) identity 訂正: kagetsu -> sazanka。profile/memory を rename、agentslist/agents-log/CHANGELOG に追記 -> OK
+- [2026/11/30/(utc+9)/04/25/35] [amane](agents/list/amane.md) identity 改名時の agents-log.md 改行正規化を修正: LF -> CRLF -> OK
+
+## 2026/11/30/(utc+9)/05/05/00 [crash30-08](agents/list/crash30-08.md) merge-preview
+
+- [2026/11/30/(utc+9)/05/02/00] [crash30-08](agents/list/crash30-08.md) `git merge --no-ff --no-commit async-await-remaining` -> 競合4件 (CHANGELOG.md / agents-log.md / agentslist.md / cmdlog.md)。vm.rs / gc.rs / 新規 test / doc は自動マージ -> OK
+- [2026/11/30/(utc+9)/05/03/00] [crash30-08](agents/list/crash30-08.md) `git diff --name-only --diff-filter=U` -> 競合は共有ログ4文件的みと確認、vm.rs は競合なし -> OK
+- [2026/11/30/(utc+9)/05/04/00] [crash30-08](agents/list/crash30-08.md) `agents/temp/crash30_08_resolve_logs.py` で ours 全行 + theirs 未出現行を追記 (BOM/CRLF チャーン除外) -> OK (追加 2/4/19/12 行、両側保持)
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) generator-async 資産残存確認 (tests/generator_async_conformance.rs / docs/generator-async-conformance.md / vm.rs の async generator 系コード) -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `git diff --check` + UTF-8/BOM 検査 -> OK (エラーなし、BOM なし)
+- [2026/11/30/(utc+9)/05/05/00] [crash30-08](agents/list/crash30-08.md) `agents/docs/agents-log.md` に merge-preview 完了 (テスト前) と cargo slot 待ちを追記 -> OK
+- [2026/11/30/(utc+9)/05/08/00] [crash30-08](agents/list/crash30-08.md) `bash /mnt/e/.../crash30_cargo_slot.sh pwd` -> RUNNING (共有 flock 待ちで 120s タイムアウト、background へ)
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `wsl fuser -v /tmp/starail-crash30-cargo.lock` + `ps` -> OK (約18件の wrapper が flock 待ち、先頭は number_math_conformance の cargo test、本エージェントはキュー中)
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) `.\tools.cmd memory crash30-08 write` (進捗/テスト計画) -> OK
+- [2026/11/30/(utc+9)/05/09/00] [crash30-08](agents/list/crash30-08.md) 対象テスト文件の静的確認 (async_await_remaining / promise* / generator_async_conformance が全て存在) -> OK
+- [2026/11/30/(utc+9)/05/11/00] [crash30-08](agents/list/crash30-08.md) `install_species_getter` が ctor 引数汎用であることを静的確認 (Array/Promise 共存) -> OK
+- [2026/11/30/(utc+9)/05/12/00] [crash30-08](agents/list/crash30-08.md) `bash agents/temp/crash30_08_run_tests.sh` を background 起動 -> RUNNING (4段: async_await_remaining / promise* / generator_async_conformance / full --no-fail-fast、全て wrapper 経由、結果は agents/temp/crash30_08_test_result.txt)
+- [2026/11/30/(utc+9)/06/20/00] [crash30-08](agents/list/crash30-08.md) MISSTEP 報告: テストスクリプトの Cargo.toml パス誤認 (dev/bang-runtime に manifest なし) -> 4実行 exit 101、ユーザー/misslog/agents-log に報告、--manifest-path で再実行予定
+## 2026/11/30/(utc+9)/06/30/00 [crash30-08](agents/list/crash30-08.md) test results
+
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) `bash .../crash30_08_run_tests2.sh` -> OK: 全 cargo を wrapper 経由 (manifest `dev/bang-runtime/crates/starail-engine/Cargo.toml`、unique target `/mnt/e/starail-target-crash30-08-async-await`) で実行
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) unit 424 passed / 0 failed、async_await_remaining 20/20、promise 30/30、promise_error_conformance 10/10、promise_rejections 16/16、generator_async_conformance 8/8 -> 対象計 84 件すべて green
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 全スイート -> 5 targets failed / 13 tests (date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1)。amane の canonical baseline と同一内訳で merge による回帰なし
+- [2026/11/30/(utc+9)/06/30/00] [crash30-08](agents/list/crash30-08.md) 初回スクリプトの manifest パス誤認は misslog 報告・修正済み (c9941654)、再実行で全対象 green を確認
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md)
+
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] git worktree list / branch --show-current / status / log -> branch crash31/05-async-promise-t262 @ 0366c15c, clean
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] repo + WSL env inspect: test262 /mnt/d/test262 @ 2a1ade30, /mnt/e targets present, cc wrapper ok
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] read reeval-20261130 Promise report + Promise VM impl (new_promise_capability / combinators / thenable) -> baseline 14/142/576
+- [2026/11/30/(utc+9)/06/42/03] [crash31-05] identity setup: agents/list/crash31-05.md + agentslist registration + tools memory crash31-05 write -> OK
+
+## 2026/11/30/(utc+9)/08/40/00 [crash31-05](agents/list/crash31-05.md) implementation + verification
+
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] vm.rs: Promise capability/combinator/thenable/async fixes + 11 regressions -> build OK
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] same-harness Test262 Promise baseline 56 pass / 208 fail / 468 skip; after fixes 77 pass / 187 fail / 468 skip (+21 / -21, 21 tests FAIL->PASS, 0 regressions)
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] full cargo test (slot, fixed target): only 5 known baseline targets fail (date/gc_stress/object_reflect/test262_harness/typedarray_conformance); new promise_es2022_t262 11/11 + promise_rejections 16/16 green
+- [2026/11/30/(utc+9)/12/37/21] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/37/21] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/37/21] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/05-async-promise-t262 -> exit=1
+- [2026/11/30/(utc+9)/12/37/21] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/38/51] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/12/38/51] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/12/38/51] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) git commit -m "amane: fix String06 helper merge brace" -> exit=0, commit=cd6a9092
+- [2026/11/30/(utc+9)/12/39/31] [amane](agents/list/amane.md) python agents/temp/finalize_promise05.py -> START

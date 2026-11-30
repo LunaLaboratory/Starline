@@ -467,3 +467,16 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/41/53 [crash31-06](agents/list/crash31-06.md) new
 
 - [crash31-06](agents/list/crash31-06.md)(v1): Starail runtime String Test262 conformance subagent. worktree E:/starail/worktrees/crash31-06-string-t262, branch crash31/06-string-t262, base crash30/16-string-utf16 @ 9a179c62. Unique target /mnt/e/starail-target-crash31-06-string-t262. All cargo via crash30 slot. ES2024 isWellFormed/toWellFormed excluded. Use this name for subsequent logs.
+
+## 2026/11/30/(utc+9)/04/59/00 [crash30-08](agents/list/crash30-08.md) 新規登録
+
+- [crash30-08](agents/list/crash30-08.md)(v1): Starail runtime async/await merge-preview subagent。worktree `E:/starail/worktrees/crash30-08-async-await`、branch `crash30/08-async-await`、起点 `f986fe23`。`async-await-remaining` (sazanka) をマージプレビューし、generator-async 変更を保持、async/promise/generator 対象テストと全 cargo を固有 target + flock slot で実行。push しない。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md) 新規
+- [kagetsu](agents/list/kagetsu.md)(v1): Starail runtime ES2022 async/await 残作業担当 (subagent)。thenable 同化 / rejection・例外伝播 / ネスト式の await / async 関数コンストラクタ・呼び出し / Promise サブクラス species・executor エラー。worktree `E:/starail/worktrees/async-await-remaining`、branch `async-await-remaining`、起点 `integration-round2` @ `a3720572`。generator-async-conformance とは重複しない。以降この名で記録する。
+## 2026/11/30/(utc+9)/04/21/44 [sazanka](agents/list/sazanka.md) identity 訂正
+- [kagetsu](agents/list/kagetsu.md)(v1) → [sazanka](agents/list/sazanka.md)(v1): async/await remaining conformance。既存の同名登録と衝突したため、本 branch の identity ファイルを sazanka へ改名。過去ログは追記規約により変更しない。
+
+## 2026/11/30/(utc+9)/06/42/03 [crash31-05](agents/list/crash31-05.md) 新規登録
+
+- [crash31-05](agents/list/crash31-05.md)(v1): Starail runtime Test262 Promise/async conformance subagent. worktree `E:/starail/worktrees/crash31-05-async-promise-t262`, branch `crash31/05-async-promise-t262`, base `crash30/08-async-await` @ `0366c15c`. Scope: Test262 Promise/async subset, ES2022 failure classification, capability/combinator/thenable/async ordering fixes + regressions. Exclude ES2024+. Use this name for subsequent logs.
