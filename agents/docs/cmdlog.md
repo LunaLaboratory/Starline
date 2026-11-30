@@ -3499,3 +3499,35 @@
 - [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git status --short -> OK (owned logs plus temporary classifier only)
 - [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git add CHANGELOG agents-log cmdlog -> OK
 - [2026/11/30/(utc+9)/20/59/00] [amane-classify](agents/list/amane-classify.md) git commit -m "amane-classify: record classifier progress and log typo" -> START
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) user continuation authorization -> RESUMED from 49860fc1; historical timestamp typo must remain unchanged
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) correction note -> the historical 20:55 timestamp separator violation is preserved; intended format was 20/55/00; no old line rewritten or deleted
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) git status/rev-parse -> CLEAN except untracked classifier; HEAD 49860fc1
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) glob append/verify log helpers -> NOT FOUND before creation
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) read cmdlog header -> OK (append-only table plus later bullet entries)
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) write agents/temp/append_only_log.py + verify_append_only.py -> OK (UTF-8, newline-preserving, prefix/diff checks)
+- [2026/11/30/(utc+9)/21/02/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/append_only_log.py log_payload.json -> START
+- [2026/11/30/(utc+9)/21/03/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/append_only_log.py log_payload.json -> OK (cmdlog/agents-log appended with CRLF preserved)
+- [2026/11/30/(utc+9)/21/03/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/verify_append_only.py agents/docs/cmdlog.md agents/docs/agents-log.md -> START
+- [2026/11/30/(utc+9)/21/04/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/verify_append_only.py cmdlog agents-log -> OK (additions only; no deleted diff lines)
+- [2026/11/30/(utc+9)/21/04/00] [amane-classify](agents/list/amane-classify.md) output path existence check -> NOT FOUND before generation (mdlog pre-write rows already present)
+- [2026/11/30/(utc+9)/21/04/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/classify_es2022_failures.py --write -> START
+- [2026/11/30/(utc+9)/21/12/00] [amane-classify](agents/list/amane-classify.md) python classifier --write -> OK (5682-record JSON and Markdown generated)
+- [2026/11/30/(utc+9)/21/12/00] [amane-classify](agents/list/amane-classify.md) read generated Markdown/JSON samples -> OK (totals, dispositions, root causes, and no-ES2022 claim visible)
+- [2026/11/30/(utc+9)/21/12/00] [amane-classify](agents/list/amane-classify.md) edit classifier provenance paths/unvalidated-negative derivation/harness reason summary -> OK
+- [2026/11/30/(utc+9)/21/12/00] [amane-classify](agents/list/amane-classify.md) write agents/temp/validate_classification_outputs.py -> OK (independent read-only output validator)
+- [2026/11/30/(utc+9)/21/12/00] [amane-classify](agents/list/amane-classify.md) python classifier --write regenerate -> START
+- [2026/11/30/(utc+9)/21/14/00] [amane-classify](agents/list/amane-classify.md) read Markdown Wave 2/validation sections + JSON sample -> OK
+- [2026/11/30/(utc+9)/21/14/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/validate_classification_outputs.py -> VALIDATION FAIL (per-record family counts were assigned during grouping and therefore partial)
+- [2026/11/30/(utc+9)/21/14/00] [amane-classify](agents/list/amane-classify.md) edit classifier aggregate two-pass family count/leverage assignment -> START
+- [2026/11/30/(utc+9)/21/15/00] [amane-classify](agents/list/amane-classify.md) edit classifier aggregate two-pass family count/leverage assignment -> FIXED
+- [2026/11/30/(utc+9)/21/15/00] [amane-classify](agents/list/amane-classify.md) python classifier --write regenerate -> START
+- [2026/11/30/(utc+9)/21/16/00] [amane-classify](agents/list/amane-classify.md) python classifier --write regenerate -> OK
+- [2026/11/30/(utc+9)/21/16/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/validate_classification_outputs.py -> OK (5682 unique paths; 79 root-cause families; 24 feature areas; 23 input report hashes; zero low-confidence records)
+- [2026/11/30/(utc+9)/21/18/00] [amane-classify](agents/list/amane-classify.md) append final CHANGELOG/agents-log entries via append_only_log.py -> START
+- [2026/11/30/(utc+9)/21/18/00] [amane-classify](agents/list/amane-classify.md) final git status/diff/encoding/append-only checks -> START
+- [2026/12/01/(utc+9)/00/21/00] [amane-classify](agents/list/amane-classify.md) resume from 49860fc1 -> OK (outputs present, uncommitted append-only logs intact)
+- [2026/12/01/(utc+9)/00/21/00] [amane-classify](agents/list/amane-classify.md) python agents/temp/validate_classification_outputs.py -> OK (5682 failures, 79 families, 24 areas, 23 input hashes, UTF-8/no BOM)
+- [2026/12/01/(utc+9)/00/21/00] [amane-classify](agents/list/amane-classify.md) encoding + append-only diff check -> OK (no BOM; single historical U+FFFD only in agents-log line 1374, outside this turn's additions; shared logs additions-only except CHANGELOG newline terminator)
+- [2026/12/01/(utc+9)/00/22/00] [amane-classify](agents/list/amane-classify.md) git add CHANGELOG/cmdlog/agents-log/classification md+json -> START
+- [2026/12/01/(utc+9)/00/23/00] [amane-classify](agents/list/amane-classify.md) git add (CHANGELOG/cmdlog/agents-log/classification md+json) -> OK (5 files; agents/temp helpers left untracked per policy)
+- [2026/12/01/(utc+9)/00/23/00] [amane-classify](agents/list/amane-classify.md) git commit ES2022 failure classification -> OK (publish only; no push, no runtime/report input mutation, no ES2022 claim)

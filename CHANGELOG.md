@@ -1162,3 +1162,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/43/52: [amane](agents/list/amane.md)(v1) full regression retry をキュー。harness 12件と full suite を d8852899 で再検証する。
 - 2026/11/30/(utc+9)/13/49/41: [amane](agents/list/amane.md)(v1) 統合 full regression が0 failure (harness 12/12、lib 449/449、全 integrations green)。fresh Test262 core11+追加 categories をキュー。
 - 2026/11/30/(utc+9)/14/26/38: [amane](agents/list/amane.md)(v1) fresh Test262 の継続状態を記録し、frozen policy と ES2022 evidence checklist の read-only audit を2体起動。ES2022 claim は保留。\n- 2026/11/30/(utc+9)/14/31/26: [amane](agents/list/amane.md)(v1) 一時 failure triage の Modules raw failure 過少集計を報告。runtime/fresh Test262/full regression への影響なし。修正は指示待ち。\n- 2026/11/30/(utc+9)/19/12/12: [amane](agents/list/amane.md)(v1) fresh Test262 全23カテゴリを公開。ES2022 in-scope evaluated union は9562 pass / 5682 fail / 2333 skip（54.40%、skip 13.27%、manifest coverage 37.03%）。full Cargo 0 failed。runner/strict-negative/coverage blocker により ES2022 は未達成。ES2022.md と監査文書を更新。\n
+
+## 2026/11/30/(utc+9)/21/18/00 [amane-classify](agents/list/amane-classify.md)
+
+- docs(test262): publish the ES2022 failure classification for all 5,682 deduplicated in-scope failures.
+- Reconstruct the failure union by path, remove 64 Atomics/TypedArray duplicate observations, and classify feature/root cause/disposition/owner/priority/leverage.
+- Add Wave 2 ordering and separate runner artifacts, harness-helper candidates, standalone fixtures, negative-policy false passes, and genuine engine failures.
+- Validate counts, unique paths, representative paths, manifest hash, 23 input report hashes, UTF-8/BOM, and append-only logs. No Cargo/Test262 run, no push, and no ES2022 claim.
