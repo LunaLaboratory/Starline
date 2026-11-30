@@ -1103,3 +1103,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 
 - Final verification: all 5 TypedArray suites green; Test262 TypedArray category 461 pass / 413 fail / 1853 skip (+42/-42 vs pre-fix). Report updated with ES2022 classification and blockers.
 - 2026/11/30/(utc+9)/12/58/22: [amane](agents/list/amane.md)(v1) crash31-03 TypedArray/DataView conformance を serial merge。prototype-method 一覧を TypedArray/ArrayBuffer と Date/Intl 併存で統合。misslog 両側報告を保持。統合 suites は後続。
+- 2026/11/30/(utc+9)/12/58/55: [amane](agents/list/amane.md)(v1) crash31-03 を統合 (236de7da)。TypedArray/DataView/Date/GC 7 suites を検証予定。

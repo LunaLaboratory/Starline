@@ -42234,3 +42234,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31/03-typedarray-t262 を merge。crash30-09 base/identity と ToIndex/ToPrimitive/NewTarget/species/SAB fixes、tests/reports を統合。
 - gc.rs の prototype-method conflict は TypedArray/DataView/ArrayBuffer と SharedArrayBuffer/Intl/Date を双方保持。misslog は両側の報告を保持。
 - Date/Object/Iterator/Collection/Modules 変更との併存を確認して commit。統合 TypedArray suites は後続検証。
+
+## 2026/11/30/(utc+9)/12/58/55 [amane](agents/list/amane.md) TypedArray03 統合検証キュー
+
+- crash31-03 TypedArray/DataView を merge commit 236de7da として作成。prototype-method 一覧と misslog を併合済み。
+- typedarray_es2022_residual、typedarray_conformance、typedarray_remaining、typed_arrays、typed_array_methods、date、gc_stress を共有 cargo slot・integration target で実行予定。
