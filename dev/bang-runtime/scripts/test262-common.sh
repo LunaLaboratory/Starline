@@ -11,6 +11,8 @@
 #                   DrvFS (/mnt/d) 上では cargo が I/O error を起こすため、
 #                   WSL ネイティブのコピーを指定するときに使う。
 #   T262_REPORT_DIR レポート出力先 (既定 <script>/../reports)
+#   T262_EXCLUDE     任意の ERE。TEST262_DIR からの相対パスに一致するテストを skip する
+#                    (ES2023+ など、カテゴリ内で対象外のテストを除くために使用)
 #
 # 方針 (既存 test262.sh を踏襲):
 #   - frontmatter (/*--- ... ---*/) を解析。
@@ -90,7 +92,7 @@ t262_run_category() {
   local detail
   detail="$(mktemp)"
 
-  local pass=0 fail=0 skip=0 skip_throws=0 skip_harness=0 skip_flag=0 n=0
+  local pass=0 fail=0 skip=0 skip_throws=0 skip_harness=0 skip_flag=0 skip_exclude=0 n=0
   local dir f name front includes inc need_skip out rc
   for dir in $dirs; do
     # test262 はサブディレクトリ単位で organised なので再帰的に走査する。
@@ -101,6 +103,13 @@ t262_run_category() {
         echo "progress: $n files (pass=$pass fail=$fail skip=$skip)" >&2
       fi
       name="${f#$TEST262_DIR/}"
+
+      # カテゴリ固有の除外 (例: ES2023+ の toSorted/toReversed/with)。
+      if [ -n "${T262_EXCLUDE:-}" ] && echo "$name" | grep -qE "$T262_EXCLUDE"; then
+        skip=$((skip+1)); skip_exclude=$((skip_exclude+1))
+        continue
+      fi
+
       front=$(t262_frontmatter "$f")
 
       # 生成プリュードが対応する include のみ実行。未知の include は skip。
@@ -154,7 +163,7 @@ t262_run_category() {
     echo "|--------|-------|"
     echo "| pass | $pass |"
     echo "| fail | $fail |"
-    echo "| skip | $skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag) |"
+    echo "| skip | $skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag exclude=$skip_exclude) |"
     echo
     echo "## failure detail"
     echo
@@ -166,7 +175,7 @@ t262_run_category() {
   } > "$report"
   rm -f "$detail"
 
-  echo "[$category] pass=$pass fail=$fail skip=$skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag)"
+  echo "[$category] pass=$pass fail=$fail skip=$skip (throws=$skip_throws harness=$skip_harness flag=$skip_flag exclude=$skip_exclude)"
   echo "report: $report"
   return 0
 }

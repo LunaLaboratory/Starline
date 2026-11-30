@@ -412,3 +412,13 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/40/00 [crash31-11](agents/list/crash31-11.md) 新規登録
 
 - [crash31-11](agents/list/crash31-11.md)(v1): Starail runtime BigInt Test262 適合性担当 (subagent)。worktree `E:/starail/worktrees/crash31-11-bigint-t262`、branch `crash31/11-bigint-t262`、起点 `crash30/04-bigint` @ `b0ed4905`。ES2022 BigInt の coercion/arithmetic/comparison/asIntN/prototype/descriptor 意味論を Test262 部分集合で分類・修正・回帰追加する。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/58/34 [crash30-06](agents/list/crash30-06.md) v1 new registration
+
+- [crash30-06](agents/list/crash30-06.md)(v1): Starail runtime merge-preview subagent (crash30 parallel trial). worktree `E:/starail/worktrees/crash30-06-array-remaining`, branch `crash30/06-array-remaining`, base `f986fe23`. Responsible for `array-conformance-remaining` merge-preview and manual `vm.rs` species conflict resolution. Use this name for all records.
+## 2026/11/30/(utc+9)/03/25/04 [kozue](agents/list/kozue.md) 新規登録
+- [kozue](agents/list/kozue.md)(v1): Starail runtime ES2022 Array 残余適合担当 (subagent)。
+  worktree `E:/starail/worktrees/array-conformance-remaining`、branch `array-conformance-remaining`、
+  起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+## 2026/11/30/(utc+9)/06/40/00 [crash31-02](agents/list/crash31-02.md) v1 new registration
+- [crash31-02](agents/list/crash31-02.md)(v1): Starail runtime Test262 Array subagent (crash31 parallel trial). worktree `E:/starail/worktrees/crash31-02-array-t262`, branch `crash31/02-array-t262`, base `crash30/06-array-remaining` @ `ebbebda0`. Scope: Test262 Array subset runner + ES2022 failure classification + highest-leverage Array/species/iteration/holes semantics + Rust regressions. ES2023+ (toSorted/toReversed/with) excluded. Unique target `/mnt/e/starail-target-crash31-02-array-t262`; all cargo/rustc/go via crash30_cargo_slot.sh. No push, no other worktrees. Use this name for all records.

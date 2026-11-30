@@ -30245,3 +30245,48 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - semantic 変更はなく、該当 } のみ削除して再検証。7 suites は99/99、typedarray_conformance は10/11で、残る1件は cmdlog に記録された canonical baseline の typed_array_static_from_and_of (TypedArray.prototype.join 未公開)。新規回帰なし。crash31-03 で解消予定。
 - 記録スクリプトの f-string に単独 } が残り SyntaxError。vm 修正のみ b14904cd として commit されたため、本 follow-up で log/CHANGELOG を補完する。
 - 教訓: conflict 解決後は cargo check/test で delimiter を確認する。
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+- snap 内 
+c-list :lang=ja = 81件 / 
+- **反映手順**: RDP から 
+     __call で呼出と 
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md) 進捗
+- ES2022 Array 残余適合を実装: Array.from / fromAsync、@@species、汎用 length 強制、穴と反復中の変更、sort 比較子、copyWithin/fill/reverse。
+- 新規回帰テスト `tests/array_conformance_remaining.rs` 8 tests すべて green。既存 `array_conformance` 9 tests も green。
+- 全 suite の既存失敗 5 目標は起点 a3720572 と同一 (date / gc-stress / object-reflect / test262-harness / typedarray-conformance)。新規回帰なし。
+- Iterator helpers は他ブランチ所有のため未変更。push なし。
+
+## 2026/11/30/(utc+9)/05/46/49 [crash30-06](agents/list/crash30-06.md) 完了報告
+
+- 担当: `crash30/06-array-remaining` @ base `f986fe23`、worktree `E:/starail/worktrees/crash30-06-array-remaining`。
+- `array-conformance-remaining` (`001aba79` / kozue) を merge-preview。`vm.rs` の `ArraySpeciesCreate` に2箇所 conflict。両側とも真正 `Symbol.species` 読出し + 文字列キー fallback は同等のため統合し、HEAD に欠けていた ES2022 constructor guard (`|| !is_constructor_value(species)`) を保持して手動解消。
+- append-only ログ4本 (CHANGELOG / agents-log / agentslist / cmdlog) は HEAD 側の全履歴を保持し、kozue 側の固有行のみ追記。マージで混入した CRLF を LF へ正規化し巨大差分を回避。
+- commit: `d13e934c` (identity)、`b2dd5c0e` (CHANGELOG)、`5860f00d` (merge + 競合解消)、`af25b5fe` (test log)、最終検証ログ commit。push なし。
+- 検証 (全 command は crash30 cargo flock slot + 固有 target `/mnt/e/starail-target-crash30-06-array-remaining` 経由): `--test array_conformance_remaining` 8/8 pass (species + constructor guard test 含む)、`--test array_conformance` 9/9 pass、unit 424/424 pass。
+- full `cargo test -j 1 --no-fail-fast`: 5 targets / 13 failed (date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1) = canonical baseline 13 件と完全一致。新規回帰なし。
+- blocker: build slot は30並列 agent で激しく競合し、各 cargo は flock 待ちに約10分超。推奨統合順の step 6 として親が serial 統合可能。
+- [crash31-02](agents/list/crash31-02.md) stage 1: Array Test262 runner + baseline + classification. Base crash30/06-array-remaining @ ebbebda0. Baseline pass=1396 fail=1336 skip=378 (exclude=89 ES2023+). Top failure clusters: array named/accessor property defineProperty failures (~203, engine-wide), Object.prototype fallback for plain objects (~278, other agents' scope), unsupported arr.length assignment (60), hole skipping in includes/find family (~45), species error swallowing (~15). Unique cargo target + crash30 flock slot used for all cargo; no push.
+- [crash31-02](agents/list/crash31-02.md) stage 2: ES2022 Array fixes landed. Hole visitation (includes/find/findLast/findLastIndex), Array exotic length assignment, Array.of, species error propagation + intrinsic fallback. Rust regressions 5/5 plus existing 9/9 + 8/8 green. Test262 Array pass 1396 -> 1426, fail 1336 -> 1306 (31 fixed, 1 exposed by implementing missing Array.of: `of/return-abrupt-from-data-property.js` used to pass accidentally because the call threw TypeError). Commits 55833433 (runner/baseline/classification) and de89a32a (fixes/regressions). No push.
+- [crash31-02](agents/list/crash31-02.md) blockers: crash30 cargo flock has ~25 waiting agents; each slot hold required ~10-22 min queue. zig global cache /home/nekomakura/.cache/zig became read-only; all builds used ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR under /tmp. Remaining large failure clusters are cross-cutting (array named/accessor own properties ~203, %Object.prototype% fallback for plain objects ~278) outside this worktree's scope.
+- [crash31-02](agents/list/crash31-02.md) verification complete: full `cargo test -j 1 --no-fail-fast` (crash30 slot, unique E: target) = lib 424/424 and exactly the canonical 5 targets / 13 failures (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1), no new regressions. Updated one legacy lib assertion that still expected ES5 hole-skipping for findLastIndex (-1 -> 1). Final commit is the current HEAD on crash31/02-array-t262; no push.
+
+## 2026/11/30/(utc+9)/11/47/10 [amane](agents/list/amane.md) crash31-02 Array serial merge 解決
+
+- crash31/02-array-t262 を merge。crash30-06 base/identity と Array residual/Test262 reports/scripts を統合。追記4 file conflict は両側本文保持。
+- gc.rs/vm.rs は auto-merge。Array.of、length Hole 成長、includes/find hole Get、ArraySpeciesCreate intrinsic fallback を確認。BigInt/Function/Object/Date/Iterator 変更との併存を確認して commit。
+- Array.of の this-constructor 未対応と length 安全弁は残存として記録。統合 Array/Object suites は後続検証。

@@ -2419,3 +2419,64 @@
 - [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
 - [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) python agents/temp/record_bigint11_compile_fix.py first attempt -> SyntaxError (single } in f-string), vm-only commit b14904cd 作成
 - [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) git commit -m "amane: record BigInt11 brace fix verification" -> START
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) session setup: identity crash30-06 created, agentslist registered, dedicated memory prepared -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: git status/log on crash30/06-array-remaining @ f986fe23 (clean) -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: read crash30-plan.md + es2022-parallel-plan.md -> OK (task 06 = array-conformance-remaining merge preview)
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: target branch array-conformance-remaining = 001aba79, merge-base a3720572, 38 commits divergence -> OK
+- [2026/11/30/(utc+9)/04/58/49] [crash30-06](agents/list/crash30-06.md) survey: reviewed array_conformance_remaining.rs (8 tests, species + constructor guard) -> OK
+
+## 2026/11/30/(utc+9)/03/25/04 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/25/04] git worktree add -b array-conformance-remaining E:/starail/worktrees/array-conformance-remaining a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/04] agents/list/kozue.md 自己紹介 + agentslist.md 追記 -> OK
+
+## 2026/11/30/(utc+9)/03/52/33 [kozue](agents/list/kozue.md)
+
+- [2026/11/30/(utc+9)/03/52/33] tools memory kozue write (専用記憶作成) -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: 汎用 array_length / array_index_has/get/set/delete / array_set_length を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: コールバック系 (find/map/filter/reduce/indexOf 等) を live HasProperty/Get と汎用 length へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: fill/sort/reverse/copyWithin/splice/slice/at を汎用 array-like 対応へ変更 -> OK
+- [2026/11/30/(utc+9)/03/52/33] vm.rs: species を @@species (id 9) 優先 + 旧文字列キー fallback、CreateDataProperty 相当で書き込み -> OK
+- [2026/11/30/(utc+9)/03/52/33] gc.rs + vm.rs: Builtin::ArrayFrom / ArrayFromAsync / ArrayFromAsyncStep / ArrayFromAsyncReject を追加 -> OK
+- [2026/11/30/(utc+9)/03/52/33] Array.from / Array.fromAsync (async iterator, async mapfn, Promise reaction 連鎖) 実装 -> OK
+- [2026/11/30/(utc+9)/03/52/33] cargo check -j 1 (低メモリ設定) -> OK (新規 error / dead_code / unreachable なし)
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance -> 9/9 pass
+- [2026/11/30/(utc+9)/03/52/33] cargo test --test array_conformance_remaining (新規 8 tests) -> 8/8 pass
+- [2026/11/30/(utc+9)/03/52/33] 一時 baseline worktree (afa-baseline-check) で既存 5 目標の失敗が起点 a3720572 でも再現することを確認し worktree 削除 -> OK
+- [2026/11/30/(utc+9)/03/52/33] agents/docs/array-conformance-remaining.md (範囲と限界) 追加 -> OK
+- [2026/11/30/(utc+9)/04/59/31] [crash30-06](agents/list/crash30-06.md) merge --no-ff array-conformance-remaining -> conflicts in CHANGELOG.md, agents-log.md, agentslist.md, cmdlog.md, vm.rs (expected append-only + vm.rs species) -> resolving
+- [2026/11/30/(utc+9)/05/01/36] [crash30-06](agents/list/crash30-06.md) vm.rs species conflict resolved: kept genuine Symbol.species + string-key fallback AND ES2022 constructor guard (|| !is_constructor_value(species)) -> OK
+- [2026/11/30/(utc+9)/05/01/36] [crash30-06](agents/list/crash30-06.md) append-only logs (CHANGELOG/agents-log/agentslist/cmdlog) resolved preserving full HEAD history plus kozue unique sections -> OK
+- [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance_remaining via crash30 build slot (unique target) -> started, waiting on flock
+- [2026/11/30/(utc+9)/05/13/11] [crash30-06](agents/list/crash30-06.md) verification: HEAD/branch vm.rs both edited 800+ lines; static dupe check + gc.rs Builtin check found no duplicate definitions -> OK
+- [2026/11/30/(utc+9)/05/16/31] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance_remaining via crash30 build slot (CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-06-array-remaining) -> 8 passed / 0 failed (includes species_constructor_is_honored_and_null_falls_back_to_array) -> OK
+- [2026/11/30/(utc+9)/05/46/25] [crash30-06](agents/list/crash30-06.md) cargo test -j 1 --test array_conformance via build slot -> 9 passed / 0 failed -> OK
+- [2026/11/30/(utc+9)/05/46/25] [crash30-06](agents/list/crash30-06.md) full cargo test -j 1 --no-fail-fast via build slot (one slot hold) -> 5 targets failed / 13 failed tests: date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1 -> matches canonical baseline 13 failures, no new regressions -> OK
+- [2026/11/30/(utc+9)/05/46/25] [crash30-06](agents/list/crash30-06.md) verification complete: vm.rs species conflict resolution validated by 8/8 + 9/9 array tests and 424/424 unit tests
+- [2026/11/30/(utc+9)/06/40/00] [crash31-02](agents/list/crash31-02.md) identity setup: agentslist.md entry + agents/list/crash31-02.md + tools memory write -> OK
+- [2026/11/30/(utc+9)/06/48/00] [crash31-02](agents/list/crash31-02.md) probe /mnt/d/test262 Array dirs: 3083 Array tests + 27 ArrayIteratorPrototype; ES2023+ dirs toSorted=21/toReversed=17/toSpliced=30/with=21 -> OK
+- [2026/11/30/(utc+9)/06/52/00] [crash31-02](agents/list/crash31-02.md) add opt-in T262_EXCLUDE to test262-common.sh + new test262-array.sh runner (Array + ArrayIteratorPrototype; ES2023+ excluded) + README note -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-02](agents/list/crash31-02.md) baseline: staged base-identical run_file (crash30-06 @ ebbebda0) into unique target /mnt/e/starail-target-crash31-02-array-t262; run Array subset with T262_NO_BUILD=1 (no slot; only cargo uses slot) -> started
+- [2026/11/30/(utc+9)/07/20/00] [crash31-02](agents/list/crash31-02.md) edit vm.rs: ArrayIncludes/find/findLast/findLastIndex visit holes via Get; ArraySpeciesCreate propagates Get errors and falls back to intrinsic array (not global Array binding) -> pending build verification
+- [2026/11/30/(utc+9)/07/22/00] [crash31-02](agents/list/crash31-02.md) add tests/array_t262_regressions.rs (hole visitation, species error propagation, non-constructor species fallback, array length assignment, Array.of) -> pending build verification
+- [2026/11/30/(utc+9)/07/25/00] [crash31-02](agents/list/crash31-02.md) implement Array exotic length assignment (ToUint32==ToLength guard + RangeError), hole fill on grow, and missing Array.of builtin (gc.rs + vm.rs) -> pending build verification
+- [2026/11/30/(utc+9)/07/52/00] [crash31-02](agents/list/crash31-02.md) baseline report saved to agents/temp/test262-array-baseline.md (1396/1336/378); classification doc written (root-cause triage) -> OK
+- [2026/11/30/(utc+9)/07/58/00] [crash31-02](agents/list/crash31-02.md) first verification build failed: zig global cache /home/nekomakura/.cache/zig is read-only; redirected ZIG_GLOBAL_CACHE_DIR/ZIG_LOCAL_CACHE_DIR to /tmp and copied identical base target (785M) into unique target to avoid full rebuild -> retry queued via slot
+- [2026/11/30/(utc+9)/08/20/00] [crash31-02](agents/list/crash31-02.md) verification compile error E0597 in tests/array_t262_regressions.rs run() helper (temporary Ref borrow at tail expression); fixed by binding to a local -> retry queued via slot
+- [2026/11/30/(utc+9)/08/24/00] [crash31-02](agents/list/crash31-02.md) checkpoint commit 55833433 (runner + baseline + classification + identity) -> OK, no push
+- [2026/11/30/(utc+9)/08/29/00] [crash31-02](agents/list/crash31-02.md) cargo build --example run_file via crash30 slot + unique target -> OK (new binary includes Array fixes)
+- [2026/11/30/(utc+9)/08/33/00] [crash31-02](agents/list/crash31-02.md) cargo test --test array_conformance (9/9) + array_conformance_remaining (8/8) via slot; new regressions 4/5 (one wrong expectation in test helper, engine correct) -> corrected
+- [2026/11/30/(utc+9)/08/55/00] [crash31-02](agents/list/crash31-02.md) Test262 Array re-run with fixed binary: pass 1396 -> 1426, fail 1336 -> 1306, skip 378 unchanged; 31 fixed / 1 exposed (Array.of receiver case) -> net +30
+- [2026/11/30/(utc+9)/09/05/00] [crash31-02](agents/list/crash31-02.md) cargo test array suites via slot after expectation fix: 9/9 + 8/8 + 5/5 -> OK (ALL_ARRAY_TESTS_OK)
+- [2026/11/30/(utc+9)/09/20/00] [crash31-02](agents/list/crash31-02.md) full cargo test --no-fail-fast via slot: 5 canonical failing targets (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1) + 1 outdated lib expectation (findLastIndex on hole expected -1, now 1 per ES2022) -> updated expectation, full re-run queued
+- [2026/11/30/(utc+9)/09/25/00] [crash31-02](agents/list/crash31-02.md) CHANGELOG + agents-log stage-2 entries appended (commits 55833433 + de89a32a) -> OK
+- [2026/11/30/(utc+9)/09/40/00] [crash31-02](agents/list/crash31-02.md) full cargo re-run via slot: lib 424/424 + canonical 5 targets / 13 failures -> OK, no new regressions
+- [2026/11/30/(utc+9)/11/46/25] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/46/25] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/46/25] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/02-array-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/46/25] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/46/38] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/46/38] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/46/38] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/47/10] [amane](agents/list/amane.md) git commit -m "amane: record BigInt11 brace fix verification" -> exit=0, commit=31f3c53d
+- [2026/11/30/(utc+9)/11/47/10] [amane](agents/list/amane.md) python agents/temp/finalize_array02.py -> START

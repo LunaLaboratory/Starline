@@ -147,6 +147,14 @@ pub enum Builtin {
     T262DetachArrayBuffer,
     /// Array / Object など Rust 側で実装する静的メソッド。
     ArrayIsArray,
+    /// Array.from / Array.fromAsync (array-conformance-remaining)。
+    ArrayFrom,
+    /// Array.of(...items) (ES2022 Array static).
+    ArrayOf,
+    ArrayFromAsync,
+    /// Array.fromAsync の非同期反復ステートマシン (内部メソッド)。
+    ArrayFromAsyncStep,
+    ArrayFromAsyncReject,
     ObjectKeys,
     ObjectValues,
     ObjectEntries,
@@ -565,6 +573,8 @@ impl Builtin {
                 | ArrIterEntries
                 | ArrIterNext
                 | ArrIterReturn
+                | ArrayFromAsyncStep
+                | ArrayFromAsyncReject
                 // String.prototype
                 | StrToUpper
                 | StrToLower
@@ -713,7 +723,12 @@ impl Builtin {
             | Builtin::T262EvalScript
             | Builtin::T262DetachArrayBuffer => "assert",
             Builtin::Test262ErrorFn => "Test262Error",
-            Builtin::ArrayIsArray => "array",
+            Builtin::ArrayIsArray
+            | Builtin::ArrayFrom
+            | Builtin::ArrayOf
+            | Builtin::ArrayFromAsync
+            | Builtin::ArrayFromAsyncStep
+            | Builtin::ArrayFromAsyncReject => "array",
             Builtin::ObjectKeys
             | Builtin::ObjectValues
             | Builtin::ObjectEntries
@@ -938,6 +953,11 @@ impl Builtin {
             Builtin::T262EvalScript => "evalScript",
             Builtin::T262DetachArrayBuffer => "detachArrayBuffer",
             Builtin::ArrayIsArray => "isArray",
+            Builtin::ArrayFrom => "from",
+            Builtin::ArrayOf => "of",
+            Builtin::ArrayFromAsync => "fromAsync",
+            Builtin::ArrayFromAsyncStep => "fromAsyncStep",
+            Builtin::ArrayFromAsyncReject => "fromAsyncReject",
             Builtin::ObjectKeys => "keys",
             Builtin::ObjectValues => "values",
             Builtin::ObjectEntries => "entries",
