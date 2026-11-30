@@ -3850,3 +3850,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-20 は resolution-phase 修正を記録済み。final re-test/build/manifest regeneration は共有 cargo slot で待機中。
 - crash31-06 の最終 String Test262 delta は +185 pass / -185 fail (prototype-dispatch fix を含む)。focused re-test は7/7 の確認待ち。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/55/53 [amane](agents/list/amane.md) crash31-02 legacy expectation 修正 / full suite 再実行
+
+- crash31-02 の full suite は outdated legacy expectation 1件のみを検出し、これを修正。full suite の再実行は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
