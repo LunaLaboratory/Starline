@@ -15725,3 +15725,15 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 
 - crash31-10 Proxy/Reflect follow-up を merge commit 310cb1b0 として作成。reflect_set/trap callability と Object01 target 検査の手動併合済み。
 - proxy_conformance、proxy_remaining_conformance、proxy_reflect_es2022、object_reflect_conformance、object_es2022_conformance、object_t262_semantics、descriptor_validation を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/11/29/19 [amane](agents/list/amane.md) merge10 統合検証完了
+
+- integration-round2 merge commit 310cb1b0 に対し、proxy_conformance 13/13、proxy_remaining_conformance 19/19、proxy_reflect_es2022 20/20、object_reflect_conformance 9/9、object_es2022_conformance 7/7、object_t262_semantics 5/5、descriptor_validation 7/7、合計80/80が成功。
+- reflect_set と Object01 target 検査の手動併合で新規回転なし。
+
+## 2026/11/30/(utc+9)/11/29/19 [amane](agents/list/amane.md) crash31-11 BigInt wrapper / Function overlap review
+
+- BigInt11 follow-up は Object(primitive) wrapper を __WrappedPrimitive__ own field で保持し、wrapped_primitive/this_bigint_value/to_bigint_inner を追加。Object01 は wrapper_primitives side table と wrapper_primitive/to_object_wrapper を実装済み。
+- 統合時は Object01 の side table を主実装にし、BigInt11 の this_bigint_value を wrapper_primitive 参照へ変更。重複する __WrappedPrimitive__ field と wrapped_primitive helper は取り込まない。
+- BigInt11 の @@toPrimitive callable validation、primitive_method fallback、StringToBigInt、ToBigInt/BigInt() 分離、NumericOne は保持する。
+- BigInt11 は minimal Function global も追加するが、crash30/11-function-prototype が本実装。BigInt11 より先に crash30/11 を統合し、Function global/prototype の重複を避ける。
