@@ -3895,3 +3895,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-09 の targeted suite にあった1件の assertion を修正。最終 rerun は共有 cargo slot で待機中。通過後に full suite と commit を実行予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/10/24/35 [amane](agents/list/amane.md) crash31 統合候補 audit
+
+- 完了候補の branch tip と runtime file を確認。crash31-13/14/15/17/19 は fa1d97c3 系、crash31-10 は f986fe23 系、crash31-02/04/07/11 は各 crash30 base を内包する。
+- 初期統合は Date/GC (14 -> 13)、Iterator (15)、Atomics (19) を優先。その後 crash30 base を内包する Array/BigInt/strict/Object を serial merge し、最後に Builtin metadata split (17) を配置する。
+- vm.rs/gc.rs は全候補で overlap するため、1 branch ずつ merge・conflict 解消・verification を進める。Test262 branch-local delta は統合後の fresh run まで合算しない。
+- audit の一部で存在しない crash30 branch 名を指定し read-only git log が失敗したが、ファイル変更はない。crash31 branch の実 tip と runtime commit は取得済み。

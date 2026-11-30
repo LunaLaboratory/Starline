@@ -1792,3 +1792,67 @@
 - [2026/11/30/(utc+9)/10/10/03] [amane](agents/list/amane.md) crash31-02 完了: Array Test262 1396/1336/378 -> 1426/1306/378 (+30 net)、Rust 22/22、full suite は baseline 13失敗のみ -> 統合候補
 - [2026/11/30/(utc+9)/10/22/07] [amane](agents/list/amane.md) crash31-09 interim: targeted suite の1 assertion を修正、最終 rerun は cargo slot 待ち、通過後に full suite/commit 予定 -> OK
 - [2026/11/30/(utc+9)/10/22/07] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) python agents/temp/audit_crash31_candidates.py -> START
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/13-date-canonical -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/13-date-canonical -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/13-date-canonical -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/15-iterator-protocol -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/15-iterator-protocol -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/15-iterator-protocol -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/19-atomics-deviation -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/19-atomics-deviation -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/19-atomics-deviation -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/14-gc-date-regression -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/14-gc-date-regression -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/14-gc-date-regression -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/17-gc-builtin-split -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/17-gc-builtin-split -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/17-gc-builtin-split -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/10-proxy-reflect-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/10-proxy-reflect-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/10-proxy-reflect-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/04-strict-language-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/04-strict-language-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/04-strict-language-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/07-object-fallback-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/07-object-fallback-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/07-object-fallback-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/11-bigint-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/11-bigint-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/11-bigint-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git rev-parse crash31/02-array-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git merge-base crash31/14-gc-date-regression crash31/02-array-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git diff --name-only fa1d97c3..crash31/02-array-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git status --short --branch -> exit=0
+- [2026/11/30/(utc+9)/10/23/57] [amane](agents/list/amane.md) audit command: git log --oneline -5 -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) python agents/temp/plan_serial_integration.py -> START
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash30/04-bigint -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash30/06-array -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash30/10-strict-eval -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash30/12-object-fallback -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash30/13-collection -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/02-array-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/04-strict-language-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/07-object-fallback-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/08-collection-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/10-proxy-reflect-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/11-bigint-t262 -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/14-gc-date-regression -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/15-iterator-protocol -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/17-gc-builtin-split -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git log --oneline --reverse f986fe23..crash31/19-atomics-deviation -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash30/04-bigint -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash30/06-array -- dev/bang-runtime/crates/starail-engine/src -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash30/10-strict-eval -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash30/12-object-fallback -- dev/bang-runtime/crates/starail-engine/src -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash30/13-collection -- dev/bang-runtime/crates/starail-engine/src -> exit=128
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/02-array-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/04-strict-language-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/07-object-fallback-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/08-collection-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/10-proxy-reflect-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/11-bigint-t262 -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/14-gc-date-regression -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/15-iterator-protocol -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/17-gc-builtin-split -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/24/14] [amane](agents/list/amane.md) plan command: git diff --name-only f986fe23..crash31/19-atomics-deviation -- dev/bang-runtime/crates/starail-engine/src -> exit=0

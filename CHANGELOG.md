@@ -841,3 +841,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/08/44: [amane](agents/list/amane.md)(v1) crash31-11 の BigInt conformance が完了 (81abfa7a)。Test262 +23 pass、Rust 41件 green、full suite は既知5 target のみ。
 - 2026/11/30/(utc+9)/10/10/03: [amane](agents/list/amane.md)(v1) crash31-02 の Array conformance が完了 (9076b7fb)。Test262 +30 net、Rust 22/22、full suite は baseline 13失敗のみ。
 - 2026/11/30/(utc+9)/10/22/07: [amane](agents/list/amane.md)(v1) crash31-09 の targeted assertion 修正を記録。最終 rerun は slot 待ち、通過後に full suite/commit。
+- 2026/11/30/(utc+9)/10/24/35: [amane](agents/list/amane.md)(v1) crash31 統合候補の branch tip/runtime commit/overlap を audit。Date/GC、Iterator、Atomics から serial integration を開始する方針を記録。
