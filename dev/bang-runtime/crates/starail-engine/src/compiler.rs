@@ -3196,6 +3196,9 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
             }
             for (name, is_static, _) in &priv_kinds {
                 let var = private_declare(name, *is_static)?;
+                // strict なメソッド/static block 内の入れ子 class でも
+                // StoreVar できるよう、先用意する (トップレベルと同じ扱い)。
+                ops.push(Op::DeclareVar { name: var.clone() });
                 ops.push(Op::PrivateNameNew(name.clone()));
                 ops.push(Op::StoreVar(var));
             }

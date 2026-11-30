@@ -327,6 +327,10 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02:30:00 [nayuta](agents/list/nayuta.md) 新規
 
 - [nayuta](agents/list/nayuta.md)(v1): Starail runtime GC stress/fuzz 担当(subagent)。worktree E:/starail/worktrees/gc-stress-fuzz、branch gc-stress-fuzz、起点 2cdf30ab。低メモリ設定でルート漏れ / side table stale idx 修正・決定論的回帰テスト。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/41/13 [kotori](agents/list/kotori.md) 新規
+
+- [kotori](agents/list/kotori.md)(v1): Starail runtime ES2022 class private elements 担当 (subagent)。worktree `E:/starail/worktrees/class-private-elements`、branch `class-private-elements`、起点 `integration-round2` @ `a3720572`。instance/static private field・method・accessor、brand 検査、`#x in`、前方エラー、継承・初期化順序を検証・補完。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/15/06 [kagutsuchi](agents/list/kagutsuchi.md) v1 新規登録
 
 - [kagutsuchi](agents/list/kagutsuchi.md)(v1): Starail runtime RegExp エンジン regress wrapper 意味論改善担当 (subagent)。worktree `E:/starail/worktrees/regexp-engine-deep`、branch `regexp-engine-deep`、起点 `0bc77559`。以降この名で記録する。
@@ -517,3 +521,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/43/51 [crash31-20](agents/list/crash31-20.md) new identity
 
 - [crash31-20](agents/list/crash31-20.md)(v1): Starail ES2022 Test262 manifest / negative phase-error-class validation subagent. worktree `E:/starail/worktrees/crash31-20-t262-manifest-negative`, branch `crash31/20-t262-manifest-negative`, base `fa1d97c3`. Unique target `/mnt/e/starail-target-crash31-20-t262-manifest-negative`, all cargo via `crash30_cargo_slot.sh`. No engine semantics changes, no push. 以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/58/45 [crash30-07](agents/list/crash30-07.md) 新規
+
+- [crash30-07](agents/list/crash30-07.md)(v1): crash30 試験運用 subagent。worktree crash30-07-class-private、branch crash30/07-class-private、起点 f986fe23。class-private-elements の merge preview / フィールド初期化順・入れ子 class private scope 検証担当。以降この名で記録する。

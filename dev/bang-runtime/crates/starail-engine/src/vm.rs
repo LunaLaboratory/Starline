@@ -1739,6 +1739,22 @@ enum PrivateElement {
     },
 }
 
+/// instance field の初期化子。public / private をソース順で 1 つの列に保持し、
+/// `InitializeInstanceElements` が宣言順に評価できるようにする。
+#[derive(Clone)]
+enum InstanceFieldInit {
+    Public { key: String, init: Value },
+    Private { id: u32, init: Value },
+}
+
+impl InstanceFieldInit {
+    fn init_value(&self) -> &Value {
+        match self {
+            Self::Public { init, .. } | Self::Private { init, .. } => init,
+        }
+    }
+}
+
 #[derive(Clone)]
 enum ConstructThis {
     /// コンストラクタ呼出しではない (通常の関数呼出)。
@@ -2083,15 +2099,14 @@ pub struct Vm<H: Host> {
     next_private_name: u32,
     /// instance (obj heap idx) -> private element 集合。
     private_elements: HashMap<u32, HashMap<u32, PrivateElement>>,
-    /// private field の初期化子 (ctor heap idx -> [(private name id, init_fn)])。
-    func_private_fields: HashMap<u32, Vec<(u32, Value)>>,
     /// private method/accessor (ctor heap idx -> [(private name id, element)])。
     /// 関数値は class ごとに共有し、instance には同じ値を登録する。
     func_private_methods: HashMap<u32, Vec<(u32, PrivateElement)>>,
     /// static private element (ctor heap idx -> private name id -> element)。
     func_private_elements: HashMap<u32, HashMap<u32, PrivateElement>>,
-    /// インスタンスフィールド定義 (constructor heap idx -> [(key, init_fn)])。
-    func_instance_fields: HashMap<u32, Vec<(String, Value)>>,
+    /// instance field の初期化子 (constructor heap idx -> 宣言順の列)。
+    /// public / private を混ぜて保持し、宣言順に評価する (ES2022 InitializeInstanceElements)。
+    func_instance_fields: HashMap<u32, Vec<InstanceFieldInit>>,
     /// 関数オブジェクトの任意プロパティ (static methods/fields 用)。
     func_props: HashMap<u32, BTreeMap<String, Value>>,
     func_accessors: HashMap<u32, BTreeMap<String, crate::gc::Accessor>>,
@@ -2257,7 +2272,6 @@ impl<H: Host> Vm<H> {
             private_names: HashMap::new(),
             next_private_name: 0,
             private_elements: HashMap::new(),
-            func_private_fields: HashMap::new(),
             func_private_methods: HashMap::new(),
             func_private_elements: HashMap::new(),
             func_instance_fields: HashMap::new(),
@@ -5978,7 +5992,7 @@ impl<H: Host> Vm<H> {
                         self.func_instance_fields
                             .entry(*i)
                             .or_default()
-                            .push((key_str, init_fn));
+                            .push(InstanceFieldInit::Public { key: key_str, init: init_fn });
                     }
                     self.stack.push(func);
                 }
@@ -6167,10 +6181,10 @@ impl<H: Host> Vm<H> {
                     let ctor = self.stack.pop().ok_or("スタック不足")?;
                     let id = self.private_name_id(&pname)?;
                     if let Value::Func(i) = &ctor {
-                        self.func_private_fields
+                        self.func_instance_fields
                             .entry(*i)
                             .or_default()
-                            .push((id, init_fn));
+                            .push(InstanceFieldInit::Private { id, init: init_fn });
                     }
                     self.stack.push(ctor);
                 }
@@ -15201,28 +15215,34 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
             }
         }
-        if let Some(fields) = self.func_instance_fields.get(&heap_idx(ctor)).cloned() {
-            for (key, init_fn) in fields {
+        // public / private field を宣言順に評価する。以前は public を先に
+        // 全部評価してから private を評価していたため、`#v = 7; f = this.#v;`
+        // のようなソース順で private を参照する初期化子が TypeError になっていた。
+        let fields = self.func_instance_fields.get(&heap_idx(ctor)).cloned();
+        if let Some(fields) = fields {
+            for field in fields {
+                let init = field.init_value().clone();
                 let val = self
-                    .sync_call_value(init_fn, this_obj.clone(), Vec::new())
+                    .sync_call_value(init, this_obj.clone(), Vec::new())
                     .unwrap_or(Value::Undefined);
-                if let Value::Obj(inst) = this_obj {
-                    if let Some(cell) = self.heap.cell_mut_obj(*inst) {
-                        cell.insert(key.clone(), val);
-                    }
-                }
-            }
-        }
-        // private field: 通常プロパティとは別の private element 集合へ追加する。
-        if let Some(pfields) = self.func_private_fields.get(&heap_idx(ctor)).cloned() {
-            for (id, init_fn) in pfields {
-                let val = self
-                    .sync_call_value(init_fn, this_obj.clone(), Vec::new())
-                    .unwrap_or(Value::Undefined);
-                let pname = Value::PrivateName(id);
-                self.private_field_add(this_obj, &pname, val)?;
                 if self.exception.is_some() {
                     return Ok(());
+                }
+                match field {
+                    InstanceFieldInit::Public { key, .. } => {
+                        if let Value::Obj(inst) = this_obj {
+                            if let Some(cell) = self.heap.cell_mut_obj(*inst) {
+                                cell.insert(key, val);
+                            }
+                        }
+                    }
+                    InstanceFieldInit::Private { id, .. } => {
+                        let pname = Value::PrivateName(id);
+                        self.private_field_add(this_obj, &pname, val)?;
+                        if self.exception.is_some() {
+                            return Ok(());
+                        }
+                    }
                 }
             }
         }
@@ -24375,9 +24395,6 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
             }));
         }
-        for fns in self.func_private_fields.values() {
-            roots.extend(fns.iter().map(|(_, f)| f.clone()));
-        }
         for elems in self.func_private_methods.values() {
             roots.extend(elems.iter().flat_map(|(_, e)| match e {
                 PrivateElement::Field(v) | PrivateElement::Method(v) => vec![v.clone()],
@@ -24544,7 +24561,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }),
         );
         roots.extend(
-            self.func_instance_fields.values().flat_map(|l| l.iter().map(|(_, f)| f.clone())),
+            self.func_instance_fields
+                .values()
+                .flat_map(|l| l.iter().map(|f| f.init_value().clone())),
         );
         for elems in self.func_private_elements.values() {
             roots.extend(elems.values().flat_map(|e| match e {
@@ -24780,14 +24799,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             self.typed_views.remove(&i);
         }
         let dead_funcs: Vec<u32> = self
-            .func_private_fields
+            .func_private_methods
             .keys()
-            .chain(self.func_private_methods.keys())
             .filter(|i| !self.heap.is_live_func(**i))
             .copied()
             .collect();
         for i in dead_funcs {
-            self.func_private_fields.remove(&i);
             self.func_private_methods.remove(&i);
         }
         // その他の heap idx キー側表も回収済み idx を捨てる。idx は再利用される
