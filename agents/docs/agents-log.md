@@ -3807,3 +3807,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 の Test262 delta は +30 net (31件修正、1件の accidental pass を検出)。最終 Rust confirmation は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/25/18 [amane](agents/list/amane.md) crash31-11 final verification キュー
+
+- crash31-11 は build、targeted tests、full regression を最終 verification としてキューイング済み。binary rebuild 完了後に Test262 を再実行予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
