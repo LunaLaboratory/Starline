@@ -14444,3 +14444,34 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
   Added 8 regressions in `tests/number_math_conformance.rs`.
 - Verification (cargo test + Test262 re-run) queued on the shared cargo slot;
   will append the result when the slot returns.
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)
+
+- Session setup complete (identity, memory, agentslist, cmdlog). Worktree
+  `crash31-12-number-math-t262`, branch `crash31/12-number-math-t262`, base
+  `crash30/05-number-math` @ f2b807e5. All cargo via `crash30_cargo_slot.sh`,
+  unique target `/mnt/e/starail-target-crash31-12-number-math-t262`.
+- Test262 Number/Math baseline (corpus 4e4505c3): 398 pass / 214 fail / 55 skip.
+  Failure classes documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+- Implemented builtin name/length descriptors, non-configurable delete,
+  Number.prototype [[NumberData]], global numeric helpers, coercion/rounding/
+  formatting fixes, Number.MIN_VALUE, Math.pow/Math.round/Math.min/max edges.
+  Added 8 regressions in `tests/number_math_conformance.rs`.
+- Verification (cargo test + Test262 re-run) queued on the shared cargo slot;
+  will append the result when the slot returns.
+
+## 2026/11/30/(utc+9)/10/44/00 [crash31-12](agents/list/crash31-12.md) verification
+
+- Focused suite `number_math_conformance`: 23/23 green (10 new regressions).
+- Test262 Number/Math after fixes: 485 pass / 127 fail / 55 skip
+  (baseline 398 / 214 / 55; delta +87 pass / -87 fail, 65.0% -> 79.2%).
+- Remaining failures documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+  Full cargo suite result to be appended when the shared slot returns.
+
+## 2026/11/30/(utc+9)/11/16/58 [crash31-12](agents/list/crash31-12.md) final
+
+- Full cargo suite: 933 passed / 13 failed / 44 targets (base 923/13/44 + 10 new tests);
+  canonical 13 failures unchanged. Number/Math Test262 final 485/127/55 (+87/-87).
+  Commit fdc57bfb + final verification commit. No push.

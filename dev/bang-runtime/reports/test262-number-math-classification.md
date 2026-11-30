@@ -74,4 +74,29 @@ Total executed/considered: 667. Pass rate among non-skipped: 398/612 = 65.0%.
 
 ## Post-fix result
 
-Filled in after the verification run.
+| result | baseline | after fixes | delta |
+|--------|----------|-------------|-------|
+| pass | 398 | 485 | +87 |
+| fail | 214 | 127 | -87 |
+| skip | 55 | 55 | 0 |
+
+Pass rate among non-skipped: 65.0% -> 79.2%.
+
+Verification: `tests/number_math_conformance.rs` 23/23 green (10 new
+regressions). Remaining 127 failures are dominated by:
+- 20 `name.js` / `length.js` tests where the generated `propertyHelper.js`
+  configurability probe calls `Object.defineProperty` on a `Value::Builtin`
+  and the engine reports a non-object target (runner-harness interaction,
+  not a descriptor-value mismatch any more);
+- 5 `prop-desc.js` tests (global own-property / writability probes);
+- 5 ES2023+/ES2025 tests (`Math.f16round` 2, `Math.sumPrecise` 3) explicitly
+  out of the ES2022 gate;
+- ~8 legacy tests requiring `Function` ctor, cross-realm `newTarget`,
+  radix poisoning, or abrupt-completion plumbing from valueOf on functions,
+  all shared engine-wide gaps outside Number/Math semantics.
+
+Full cargo suite (`cargo test -j 1 --no-fail-fast`): **933 passed / 13 failed /
+44 targets**. Base was 923 / 13 / 44; the +10 are the new regressions and the
+13 failures are the same canonical set (date 8, gc_stress 1,
+object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1).
+No new failures from this work.

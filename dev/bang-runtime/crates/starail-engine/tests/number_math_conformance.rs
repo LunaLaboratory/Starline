@@ -332,6 +332,28 @@ fn global_numeric_helpers_are_available() {
 }
 
 #[test]
+fn non_finite_formatting_ignores_out_of_range_digits() {
+    let out = run(
+        "console.log(Infinity.toExponential(1000)); \
+         console.log((-Infinity).toPrecision(1000)); \
+         console.log(NaN.toExponential(1000)); \
+         console.log(NaN.toPrecision(1000));",
+    );
+    assert_eq!(out, vec!["Infinity", "-Infinity", "NaN", "NaN"]);
+}
+
+#[test]
+fn builtin_own_properties_are_configurable() {
+    let out = run(
+        "console.log(Math.abs.hasOwnProperty('length')); \
+         console.log(delete Math.abs.length); \
+         console.log(Object.getOwnPropertyDescriptor(Math.abs, 'length') === undefined); \
+         console.log(Number.hasOwnProperty('MAX_VALUE'));",
+    );
+    assert_eq!(out, vec!["true", "true", "true", "true"]);
+}
+
+#[test]
 fn math_min_max_coerce_all_arguments() {
     let out = run(
         "let calls = 0; \

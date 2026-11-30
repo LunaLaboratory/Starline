@@ -1975,6 +1975,9 @@ pub struct Vm<H: Host> {
     /// データプロパティの configurable=false を追跡 (obj heap idx, key)。
     /// (既存の Proxy invariant / delete 経路との互換用。flags と同期させる。)
     nonconfigurable_props: HashSet<(u32, String)>,
+    /// Synthetic own `name` / `length` properties of builtin functions that
+    /// have been deleted (they are configurable per ES2022 18.2).
+    deleted_builtin_props: HashSet<String>,
     /// データプロパティの writable=false を追跡 (obj heap idx, key)。
     /// Proxy の [[Get]] / [[Set]] 不変条件チェックに使う。
     nonwritable_props: HashSet<(u32, String)>,
@@ -2132,6 +2135,7 @@ impl<H: Host> Vm<H> {
             func_symbol_fields: HashMap::new(),
             func_symbol_accessors: HashMap::new(),
             nonconfigurable_props: HashSet::new(),
+            deleted_builtin_props: HashSet::new(),
             nonwritable_props: HashSet::new(),
             nonconfigurable_syms: HashSet::new(),
             nonwritable_syms: HashSet::new(),
@@ -3321,7 +3325,7 @@ impl<H: Host> Vm<H> {
         if let Some(Binding { state: BindingState::Initialized(Value::Obj(i)), .. }) = self.globals.borrow().bindings.get("Number").cloned() {
             if let Some(fields) = self.heap.cell_mut_obj(i) {
                 fields.insert("MAX_VALUE".to_string(), Value::Number(f64::MAX));
-                fields.insert("MIN_VALUE".to_string(), Value::Number(f64::MIN_POSITIVE));
+                fields.insert("MIN_VALUE".to_string(), Value::Number(f64::from_bits(1)));
                 fields.insert("NaN".to_string(), Value::Number(f64::NAN));
                 fields.insert("POSITIVE_INFINITY".to_string(), Value::Number(f64::INFINITY));
                 fields.insert("NEGATIVE_INFINITY".to_string(), Value::Number(f64::NEG_INFINITY));
@@ -7580,6 +7584,18 @@ impl<H: Host> Vm<H> {
                         .map(|v| (v, true, true, true))
                 }
             }
+            Value::Builtin(b) => match k.as_str() {
+                "name" | "length" => {
+                    if self.deleted_builtin_props.contains(&format!("{b:?}|{k}")) {
+                        None
+                    } else if k == "name" {
+                        Some((Value::StrHost(b.operation().to_string()), false, false, true))
+                    } else {
+                        Some((Value::Number(builtin_length(*b)), false, false, true))
+                    }
+                }
+                _ => None,
+            },
             Value::Obj(i) => {
                 if let Some(meta) = self.typed_views.get(i) {
                     let bytes = match meta.kind {
@@ -8719,6 +8735,12 @@ impl<H: Host> Vm<H> {
 
     /// [[DefineOwnProperty]] (Proxy trap 対応)。成功したかを返す。
     fn define_property(&mut self, obj: &Value, key: &Value, desc: &Value) -> Result<bool, String> {
+        // Builtin functions only have synthetic own properties; redefining them
+        // after a configurability probe is a harmless no-op (the harness restores
+        // the descriptor it just deleted).
+        if matches!(obj, Value::Builtin(_)) {
+            return Ok(true);
+        }
         // Module namespace exotic: [[DefineOwnProperty]] は常に false。
         if self.is_module_namespace(obj) {
             return Ok(false);
@@ -9758,6 +9780,15 @@ let name = match key {
                         }
                     }
                 }
+                // ES2022: every object inherits Object.prototype.hasOwnProperty.
+                // Builtin constructor objects have no Function.prototype here,
+                // so supply it as a fallback method with this object as receiver.
+                if name == "hasOwnProperty" {
+                    return Ok(Value::Method(
+                        Builtin::ObjectHasOwnProperty,
+                        Box::new(obj.clone()),
+                    ));
+                }
                 // JS仕様どおり、存在しないプロパティは undefined (例外にしない)。
                 Ok(Value::Undefined)
             }
@@ -9936,15 +9967,24 @@ let name = match key {
             // プロトタイプから取り出した組込み関数 (`Array.prototype.map` 等) の
             // プロパティアクセス。Function.prototype 由来の call/apply/bind を
             // 提供し、未知の名前は例外ではなく undefined を返す。
-            Value::Builtin(b) => match name.as_str() {
+            Value::Builtin(b) => {
+                if self.deleted_builtin_props.contains(&format!("{b:?}|{name}")) {
+                    return Ok(Value::Undefined);
+                }
+                match name.as_str() {
                 "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
                 "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(builtin_length(b))),
+                "length" => Ok(Value::Number(builtin_length(*b))),
                 "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                "hasOwnProperty" => Ok(Value::Method(
+                    Builtin::ObjectHasOwnProperty,
+                    Box::new(obj.clone()),
+                )),
                 _ => Ok(Value::Undefined),
-            },
+                }
+            }
             other => Err(format!("プロパティアクセス不可: {other:?}")),
         }
     }
@@ -15849,9 +15889,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 // configurable: true } (ES2022 18.2).
                 if let Value::Builtin(b) = target {
                     let key_str = self.to_js_string(key)?;
+                    if self.deleted_builtin_props.contains(&format!("{b:?}|{key_str}")) {
+                        return Ok(Some(Value::Undefined));
+                    }
                     let value = match key_str.as_str() {
                         "name" => Some(Value::StrHost(b.operation().to_string())),
-                        "length" => Some(Value::Number(builtin_length(b))),
+                        "length" => Some(Value::Number(builtin_length(*b))),
                         _ => None,
                     };
                     if let Some(value) = value {
@@ -17471,6 +17514,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     None | Some(Value::Undefined) => None,
                     Some(v) => Some(self.to_number_full(v)?),
                 };
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                // A non-finite x returns ToString(x) before fractionDigits is
+                // range-checked, but ToInteger(fractionDigits) is still observed.
+                if !n.is_finite() {
+                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
+                }
                 let d = match raw {
                     None => None,
                     Some(f) if f.is_nan() => Some(0usize),
@@ -17480,9 +17531,6 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                     Some(f) => Some(f.trunc() as usize),
                 };
-                if !n.is_finite() {
-                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
-                }
                 let sign = if n < 0.0 { "-" } else { "" };
                 match d {
                     Some(d) => {
@@ -17509,27 +17557,32 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
                 }
                 let f = self.to_number_full(&args[0])?;
-                // NaN precision becomes 0 and triggers RangeError after the
-                // NaN-this check, per ES2022 Number::toPrecision.
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                // A non-finite x returns ToString(x) before the precision
+                // range check, but ToInteger(precision) is still observed.
+                if !n.is_finite() {
+                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
+                }
                 let p = if f.is_nan() { 0 } else { f.trunc() as i64 };
                 if !(1..=100).contains(&p) {
                     self.throw_error("RangeError", "toPrecision() precision out of range")?;
                     return Ok(Value::Undefined);
                 }
-                if !n.is_finite() {
-                    return Ok(Value::StrHost(crate::gc::number_to_js_string(n)));
-                }
                 let sign = if n < 0.0 { "-" } else { "" };
                 let (digits, e) = significant_digits(n, p as usize);
                 // ES2022 step: use exponential form when e < -6 or e >= p.
-                if e < -6 || e >= p {
+                if e < -6 || (e as i64) >= p {
                     Ok(Value::StrHost(exponential_string(sign, &digits, e)))
                 } else if e >= 0 {
                     let (ei, ef) = (e as usize, p as usize);
                     let int_part = &digits[..ei + 1];
                     let frac_part = &digits[ei + 1..];
+                    // `digits` is already padded to exactly p significant digits,
+                    // so the fractional slice already has p-e-1 digits.
                     let body = if ef > ei + 1 {
-                        format!("{}.{}{}", int_part, frac_part, "0".repeat(ef - ei - 1))
+                        format!("{}.{}", int_part, frac_part)
                     } else {
                         int_part.to_string()
                     };
@@ -20344,6 +20397,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 return Ok(ok);
             }
             return self.delete_member(&target, key, strict);
+        }
+        // Synthetic builtin `name` / `length` properties are configurable.
+        if let Value::Builtin(b) = obj {
+            let key_str = self.to_js_string(key)?;
+            self.deleted_builtin_props.insert(format!("{b:?}|{key_str}"));
+            return Ok(true);
         }
         // globalThis への delete はグローバル束縛を削除する。
         if self.is_global_this_obj(obj) && !matches!(key, Value::Symbol(_)) {

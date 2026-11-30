@@ -678,3 +678,11 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - `tests/number_math_conformance.rs`: add 8 Test262-derived regression tests.
 - `reports/test262-number-math-classification.md`: baseline failure classes and
   out-of-scope ES2023+/runner-gap classification.
+
+## 2026/11/30/(utc+9)/10/50/00 [crash31-12](agents/list/crash31-12.md)(v1) - verification
+
+- Focused `number_math_conformance` 23/23 green (10 new tests).
+- Test262 Number/Math final: 485 pass / 127 fail / 55 skip (baseline 398/214/55;
+  +87 pass, -87 fail).
+- Full cargo suite: 933 pass / 13 fail / 44 targets; 13 failures match base
+  canonical set; no regressions.

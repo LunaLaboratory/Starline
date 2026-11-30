@@ -1,6 +1,6 @@
 # Test262 Report: NumberMath
 
-- date: 2026/11/30/07:01
+- date: 2026/11/30/10:32
 - engine: starail-engine (`/mnt/e/starail-target-crash31-12-number-math-t262/debug/examples/run_file`)
 - test262: `/home/nekomakura/test262`
 - dirs: test/built-ins/Number test/built-ins/Math
@@ -9,223 +9,136 @@
 
 | result | count |
 |--------|-------|
-| pass | 398 |
-| fail | 214 |
+| pass | 485 |
+| fail | 127 |
 | skip | 55 (throws=0 harness=55 flag=0) |
 
 ## failure detail
 
 - FAIL `test/built-ins/Number/S15.7.2.1_A4.js`: bang error: assert.sameValue failed: [object Object] !== [object Number] (obj.toString() must return "[object Number]")
 - FAIL `test/built-ins/Number/NaN.js`: bang error: assert failed: NaN writability mismatch
-- FAIL `test/built-ins/Number/string-hex-literal-invalid.js`: bang error: assert.sameValue failed: 16 !== NaN (plus sign)
-- FAIL `test/built-ins/Number/MAX_SAFE_INTEGER.js`: bang error: assert failed: expected not configurable
-- FAIL `test/built-ins/Number/S15.7.3_A2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Number/bigint-conversion.js`: bang error: 未対応の二項演算子: Exponential
-- FAIL `test/built-ins/Number/parseFloat.js`: bang error: 捕捉されなかった例外: ReferenceError: parseFloat is not defined
 - FAIL `test/built-ins/Number/return-abrupt-tonumber-value.js`: bang error: 捕捉されなかった例外: Test262Error: NewTarget is undefined, {}.valueOf Expected a Test262Error but got a Number
-- FAIL `test/built-ins/Number/string-binary-literal-invalid.js`: bang error: assert.sameValue failed: 1 !== NaN (plus sign)
-- FAIL `test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A2.js`: bang error: 捕捉されなかった例外: ReferenceError: isFinite is not defined
 - FAIL `test/built-ins/Number/POSITIVE_INFINITY/prop-desc.js`: bang error: assert failed: expected not writable
-- FAIL `test/built-ins/Number/POSITIVE_INFINITY/S15.7.3.6_A1.js`: bang error: 捕捉されなかった例外: ReferenceError: isFinite is not defined
 - FAIL `test/built-ins/Number/S15.7.1.1_A1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
-- FAIL `test/built-ins/Number/S15.7.3_A3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/MIN_SAFE_INTEGER.js`: bang error: assert failed: expected not configurable
 - FAIL `test/built-ins/Number/MIN_VALUE/S15.7.3.3_A4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/MIN_VALUE/value.js`: bang error: assert.sameValue failed: 1.1125369292536007e-308 !== 0 (Number.MIN_VALUE divided by 2 should underflow to 0)
-- FAIL `test/built-ins/Number/MIN_VALUE/S15.7.3.3_A3.js`: bang error: assert failed: expected not configurable
 - FAIL `test/built-ins/Number/prop-desc.js`: bang error: assert failed: Number should be an own property
-- FAIL `test/built-ins/Number/isInteger/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/isInteger/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/S15.7.3_A6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/parseInt.js`: bang error: 捕捉されなかった例外: ReferenceError: parseInt is not defined
+- FAIL `test/built-ins/Number/isInteger/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/isInteger/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
-- FAIL `test/built-ins/Number/EPSILON.js`: bang error: assert failed: EPSILON configurability mismatch
-- FAIL `test/built-ins/Number/isSafeInteger/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/isSafeInteger/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Number/isSafeInteger/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/isSafeInteger/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/S9.3_A5_T1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
-- FAIL `test/built-ins/Number/MAX_VALUE/S15.7.3.2_A3.js`: bang error: assert failed: expected not configurable
 - FAIL `test/built-ins/Number/MAX_VALUE/S15.7.3.2_A4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/S15.7.3_A4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Number/15.7.3-1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/built-ins/Number/S15.7.3_A5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/prototype/toLocaleString/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/toLocaleString/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/prototype/toFixed/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/toFixed/S15.7.4.5_A2_T01.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/prototype/toFixed/S15.7.4.5_A1.1_T01.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
+- FAIL `test/built-ins/Number/prototype/toLocaleString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toLocaleString/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toFixed/name.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/prototype/toFixed/toFixed-tonumber-throws-typeerror-bigint.js`: 
-- FAIL `test/built-ins/Number/prototype/toFixed/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/prototype/toPrecision/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/toPrecision/range.js`: bang error: assert.sameValue failed: 3e+0 !== 3 ()
-- FAIL `test/built-ins/Number/prototype/toPrecision/this-is-0-precision-is-1.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toPrecision/return-values.js`: bang error: assert.sameValue failed: 7e+0 !== 7 ()
-- FAIL `test/built-ins/Number/prototype/toPrecision/return-abrupt-tointeger-precision.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Number/prototype/toPrecision/exponential.js`: bang error: assert.sameValue failed: 0.000000000000000000001 !== 1e-21 ()
-- FAIL `test/built-ins/Number/prototype/toPrecision/undefined-precision-arg.js`: bang error: 捕捉されなかった例外: RangeError: toPrecision() precision out of range
-- FAIL `test/built-ins/Number/prototype/toPrecision/nan.js`: bang error: assert.sameValue failed: 0 !== 1 (NaN is checked after ToInteger(precision))
-- FAIL `test/built-ins/Number/prototype/toPrecision/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Number/prototype/toFixed/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toPrecision/precision-cannot-be-coerced-to-a-number-in-range.js`: bang error: 捕捉されなかった例外: Test262Error: `function() {}` doesn't coerce into a number in range (1-100) Expected a RangeError but got a TypeError
+- FAIL `test/built-ins/Number/prototype/toPrecision/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toPrecision/return-abrupt-tointeger-precision.js`: bang error: 捕捉されなかった例外: RangeError: toPrecision() precision out of range
+- FAIL `test/built-ins/Number/prototype/toPrecision/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/prototype/S15.7.4_A1.js`: bang error: assert failed: The value of Number.prototype is expected to be 0
-- FAIL `test/built-ins/Number/prototype/valueOf/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T02.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T01.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/valueOf/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/prototype/prop-desc.js`: bang error: assert failed: prototype configurability mismatch
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T32.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
+- FAIL `test/built-ins/Number/prototype/valueOf/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/valueOf/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/prototype/toString/numeric-literal-tostring-radix-poisoned.js`: bang error: 捕捉されなかった例外: RangeError: toString() radix must be between 2 and 36
-- FAIL `test/built-ins/Number/prototype/toString/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T15.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T17.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T08.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T31.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T33.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T28.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T34.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T01.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T22.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A1_T02.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T03.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T10.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T19.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T09.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T21.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T11.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T04.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T02.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T13.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T30.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A1_T03.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T06.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T18.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T12.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A1_T01.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T14.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T20.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T27.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T16.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T26.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T29.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T05.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T24.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T23.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T07.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A2_T25.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toExponential/undefined-fractiondigits.js`: bang error: assert.sameValue failed: 1e+2 !== 1.23456e+2 (undefined)
-- FAIL `test/built-ins/Number/prototype/toExponential/this-is-0-fractiondigits-is-0.js`: bang error: 捕捉されなかった例外: TypeError: Number.prototype method called on incompatible receiver
-- FAIL `test/built-ins/Number/prototype/toExponential/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/prototype/toExponential/range.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError to be thrown but no exception was thrown at all
-- FAIL `test/built-ins/Number/prototype/toExponential/return-values.js`: bang error: assert.sameValue failed: 2e+1 !== 3e+1 ()
-- FAIL `test/built-ins/Number/prototype/toExponential/return-abrupt-tointeger-fractiondigits.js`: bang error: 捕捉されなかった例外: Test262Error: valueOf Expected a Test262Error to be thrown but no exception was thrown at all
-- FAIL `test/built-ins/Number/prototype/toExponential/return-abrupt-tointeger-fractiondigits-symbol.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-- FAIL `test/built-ins/Number/prototype/toExponential/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Number/prototype/toString/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toString/S15.7.4.2_A1_T03.js`: bang error: 捕捉されなかった例外: RangeError: toString() radix must be between 2 and 36
+- FAIL `test/built-ins/Number/prototype/toString/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toExponential/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/prototype/toExponential/tointeger-fractiondigits.js`: bang error: 捕捉されなかった例外: RangeError: toExponential() digits out of range
+- FAIL `test/built-ins/Number/prototype/toExponential/return-abrupt-tointeger-fractiondigits.js`: bang error: stack underflow
+- FAIL `test/built-ins/Number/prototype/toExponential/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/prototype/S15.7.3.1_A3.js`: bang error: assert failed: The value of Number.prototype is expected to be 0
-- FAIL `test/built-ins/Number/S15.7.3_A8.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Number/S15.7.3_A1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Number/S15.7.3_A7.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/built-ins/Number/isFinite/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/isFinite/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Number/string-octal-literal-invald.js`: bang error: assert.sameValue failed: 8 !== NaN (plus sign)
+- FAIL `test/built-ins/Number/isFinite/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/isFinite/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/15.7.3-2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/built-ins/Number/isNaN/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Number/isNaN/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Number/isNaN/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Number/isNaN/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Number/NEGATIVE_INFINITY/prop-desc.js`: bang error: assert failed: expected not writable
-- FAIL `test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A2.js`: bang error: 捕捉されなかった例外: ReferenceError: isFinite is not defined
-- FAIL `test/built-ins/Number/NEGATIVE_INFINITY/S15.7.3.5_A1.js`: bang error: 捕捉されなかった例外: ReferenceError: isFinite is not defined
-- FAIL `test/built-ins/Math/cbrt/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/cbrt/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/sign/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/sign/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/PI/prop-desc.js`: bang error: assert failed: PI configurability mismatch
-- FAIL `test/built-ins/Math/atanh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/atanh/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Math/cbrt/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/cbrt/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sign/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sign/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atanh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atanh/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/sumPrecise/takes-iterable.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Math/sumPrecise/sum-is-infinite.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Math/sumPrecise/sum.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Math/sumPrecise/sum-is-minus-zero.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Math/sumPrecise/sum-is-NaN.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Math/sumPrecise/throws-on-non-number.js`: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL `test/built-ins/Math/LOG2E/prop-desc.js`: bang error: assert failed: LOG2E configurability mismatch
-- FAIL `test/built-ins/Math/random/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/random/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/asin/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/asin/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/atan/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/atan/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/exp/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/exp/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/pow/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/pow/applying-the-exp-operator_A7.js`: bang error: assert.sameValue failed: 1 !== NaN ((-1, Infinity))
-- FAIL `test/built-ins/Math/pow/applying-the-exp-operator_A8.js`: bang error: assert.sameValue failed: 1 !== NaN ((-1, -Infinity))
-- FAIL `test/built-ins/Math/pow/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/sinh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/sinh/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/expm1/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/expm1/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/max/Math.max_each-element-coerced.js`: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL `test/built-ins/Math/max/S15.8.2.11_A4.js`: bang error: assert.sameValue failed: 0 !== 2 (The value of Math.max.length is expected to be 2)
-- FAIL `test/built-ins/Math/max/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Math/random/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/random/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/asin/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/asin/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atan/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atan/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/exp/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/exp/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/pow/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/pow/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sinh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sinh/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/expm1/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/expm1/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/max/name.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/max/15.8.2.11-1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
-- FAIL `test/built-ins/Math/max/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Math/max/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/f16round/name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
 - FAIL `test/built-ins/Math/f16round/prop-desc.js`: bang error: assert failed: f16round should be an own property
 - FAIL `test/built-ins/Math/f16round/length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
-- FAIL `test/built-ins/Math/tan/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/tan/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/clz32/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/clz32/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/fround/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/fround/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/min/S15.8.2.12_A4.js`: bang error: assert.sameValue failed: 0 !== 2 (The value of Math.min.length is expected to be 2)
-- FAIL `test/built-ins/Math/min/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Math/tan/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/tan/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/clz32/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/clz32/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/fround/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/fround/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/min/name.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/min/15.8.2.12-1.js`: bang error: 捕捉されなかった例外: TypeError: Cannot convert object to primitive value
-- FAIL `test/built-ins/Math/min/Math.min_each-element-coerced.js`: bang error: assert.sameValue failed: 0 !== 1 ()
-- FAIL `test/built-ins/Math/min/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/acos/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/acos/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Math/min/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/acos/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/acos/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/hypot/Math.hypot_ToNumberErr.js`: bang error: 捕捉されなかった例外: Test262Error: Math.hypot propagates an abrupt completion from coercing an argument to Number Expected a Test262Error but got a Number
-- FAIL `test/built-ins/Math/hypot/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/hypot/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/log/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/log/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Math/hypot/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/hypot/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log/length.js`: bang error: 対象がオブジェクトでない
 - FAIL `test/built-ins/Math/prop-desc.js`: bang error: assert failed: Math should be an own property
-- FAIL `test/built-ins/Math/LOG10E/prop-desc.js`: bang error: assert failed: LOG10E configurability mismatch
-- FAIL `test/built-ins/Math/cosh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/cosh/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/floor/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/floor/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/asinh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/asinh/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/log2/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/log2/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/cos/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/cos/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/ceil/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/ceil/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/tanh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/tanh/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/imul/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/imul/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/LN2/prop-desc.js`: bang error: assert failed: LN2 configurability mismatch
-- FAIL `test/built-ins/Math/log1p/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/log1p/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/sin/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/sin/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/log10/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/log10/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/SQRT1_2/prop-desc.js`: bang error: assert failed: expected not configurable
-- FAIL `test/built-ins/Math/E/prop-desc.js`: bang error: assert failed: E configurability mismatch
-- FAIL `test/built-ins/Math/acosh/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/acosh/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/atan2/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/atan2/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/sqrt/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/sqrt/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/SQRT2/prop-desc.js`: bang error: assert failed: SQRT2 configurability mismatch
-- FAIL `test/built-ins/Math/LN10/prop-desc.js`: bang error: assert failed: LN10 configurability mismatch
-- FAIL `test/built-ins/Math/abs/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/abs/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/trunc/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/trunc/length.js`: bang error: assert failed: length should be an own property
-- FAIL `test/built-ins/Math/round/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Math/round/S15.8.2.15_A7.js`: bang error: assert.sameValue failed: 1 !== Infinity (The result of evaluating (1 / Math.round(x)) is expected to be 1 / 0)
-- FAIL `test/built-ins/Math/round/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Math/cosh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/cosh/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/floor/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/floor/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/asinh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/asinh/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log2/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log2/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/cos/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/cos/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/ceil/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/ceil/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/tanh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/tanh/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/imul/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/imul/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log1p/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log1p/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sin/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sin/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log10/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/log10/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/acosh/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/acosh/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atan2/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/atan2/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sqrt/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/sqrt/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/abs/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/abs/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/trunc/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/trunc/length.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/round/name.js`: bang error: 対象がオブジェクトでない
+- FAIL `test/built-ins/Math/round/length.js`: bang error: 対象がオブジェクトでない

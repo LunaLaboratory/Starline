@@ -1507,3 +1507,5 @@
 | 2026/11/30/(utc+9)/06/59/37 | [crash31-12](agents/list/crash31-12.md) | slot: cargo build --example run_file (target crash31-12) | ok: finished in 2m26s after slot wait, 26 pre-existing warnings |
 | 2026/11/30/(utc+9)/07/20/52 | [crash31-12](agents/list/crash31-12.md) | Test262 Number/Math baseline via test262-number-math.sh | 398 pass / 214 fail / 55 skip (corpus 4e4505c3, 667 files) |
 | 2026/11/30/(utc+9)/07/21/40 | [crash31-12](agents/list/crash31-12.md) | implement Number/Math Test262 fixes in vm.rs/gc.rs + regressions | pending slot verification |
+| 2026/11/30/(utc+9)/10/43/33 | [crash31-12](agents/list/crash31-12.md) | slot: focused test 23/23; Test262 Number/Math final | 485 pass / 127 fail / 55 skip (delta +87 pass / -87 fail) |
+| 2026/11/30/(utc+9)/11/16/58 | [crash31-12](agents/list/crash31-12.md) | slot: full cargo test --no-fail-fast | 933 passed / 13 failed / 44 targets; 13 canonical failures unchanged, no new regressions |
