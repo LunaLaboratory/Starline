@@ -2410,3 +2410,12 @@
 - [2026/11/30/(utc+9)/11/42/07] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_bigint11_wrapper.sh -> QUEUED (BigInt/Function/Object/TypedArray 8 suites)
 - [2026/11/30/(utc+9)/11/42/07] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/42/07] [amane](agents/list/amane.md) git commit -m "amane: record BigInt11 integration and verification queue" -> START
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_bigint11_wrapper.sh first run -> exit=1 (unexpected closing delimiter in ObjectCtor match)
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) ObjectCtor conflict 解決の余分な } を削除 -> FIXED
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_bigint11_wrapper.sh -> REQUEUED
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) wsl -e bash -lc run_file agents/temp/debug_bigint_ta.js -> exit=1 (integration target に run_file example 未build、ファイル変更なし)
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_bigint11_wrapper.sh final run -> exit=1 (109 pass / 1 known baseline fail: typed_array_static_from_and_of)
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) git commit -m "amane: record BigInt11 integration and verification queue" -> exit=0, commit=a874796f
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) python agents/temp/record_bigint11_compile_fix.py first attempt -> SyntaxError (single } in f-string), vm-only commit b14904cd 作成
+- [2026/11/30/(utc+9)/11/46/18] [amane](agents/list/amane.md) git commit -m "amane: record BigInt11 brace fix verification" -> START

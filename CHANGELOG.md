@@ -933,3 +933,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/03/46/00: [kuzunoha](agents/list/kuzunoha.md)(v1) commit f3e09ca9 (BigInt conformance 実装 + 19 tests + docs + identity/logs)。push なし。
 - 2026/11/30/(utc+9)/11/41/07: [amane](agents/list/amane.md)(v1) crash31-11 BigInt conformance を serial merge。Object01 wrapper side table を主にし、BigInt coercion/@@toPrimitive を併合。minimal Function を削除し BigInt prototype を full Function へ接続。
 - 2026/11/30/(utc+9)/11/42/07: [amane](agents/list/amane.md)(v1) crash31-11 を統合 (6fcb770a)。BigInt/Function/Object/TypedArray 8 suites を検証予定。wrapper side table と full Function を併合。
+- 2026/11/30/(utc+9)/11/46/18: [amane](agents/list/amane.md)(v1) BigInt11 ObjectCtor の余分な brace を削除。再検証は109 pass / 1 known baseline fail、新規回帰なし。typed_array_static_from_and_of は crash31-03 で解消予定。

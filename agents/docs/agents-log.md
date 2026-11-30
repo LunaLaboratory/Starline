@@ -30238,3 +30238,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 BigInt conformance を merge commit 6fcb770a として作成。Object01 wrapper side table と full Function を併合済み。
 - bigint、bigint_conformance、bigint_t262、function_prototype、object_es2022_conformance、object_reflect_conformance、typed_arrays、typedarray_conformance を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/11/46/18 [amane](agents/list/amane.md) BigInt11 ObjectCtor brace ミス報告
+
+- BigInt11 初回検証は vm.rs の unexpected closing delimiter でコンパイル停止。ObjectCtor conflict 解決時に残した余分な } が原因。
+- semantic 変更はなく、該当 } のみ削除して再検証。7 suites は99/99、typedarray_conformance は10/11で、残る1件は cmdlog に記録された canonical baseline の typed_array_static_from_and_of (TypedArray.prototype.join 未公開)。新規回帰なし。crash31-03 で解消予定。
+- 記録スクリプトの f-string に単独 } が残り SyntaxError。vm 修正のみ b14904cd として commit されたため、本 follow-up で log/CHANGELOG を補完する。
+- 教訓: conflict 解決後は cargo check/test で delimiter を確認する。
