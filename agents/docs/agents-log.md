@@ -42469,3 +42469,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 修正 commit d8852899 に対し、test262_harness 12件と cargo test --no-fail-fast を1 slot で再実行予定。
 - 0 failure を確認するまで ES2022 claim と fresh Test262 開始は行わない。
+
+## 2026/11/30/(utc+9)/13/49/41 [amane](agents/list/amane.md) integrated full regression green / fresh Test262 キュー
+
+- 統合 HEAD e3a1326c の cargo test --no-fail-fast は0 failure。test262_harness 12/12、lib 449/449、全 integration target が成功。
+- fresh Test262 は /mnt/d/test262 の現行 commit、統合 run_file、現行 test262-common policy で実行。round2 core11 と追加 ES2022 categories を分離報告する。
+- ES2022 claim は fresh Test262 結果と最終 audit まで行わない。

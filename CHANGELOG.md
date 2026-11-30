@@ -1158,3 +1158,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/18/20: [amane](agents/list/amane.md)(v1) 統合 HEAD の full Cargo regression をキュー。branch-local 改善は統合結果と混同せず、fresh Test262 前に failure set を確定する。
 - 2026/11/30/(utc+9)/13/43/11: [amane](agents/list/amane.md)(v1) 統合 full regression の6失敗を修正。Array.fromAsync GC root、Bound Method 期待、GC 閾値、SAB ToIndex 期待、harness Symbol/Test262Error を訂正し focused 4/4。full retry 予定。
 - 2026/11/30/(utc+9)/13/43/52: [amane](agents/list/amane.md)(v1) full regression retry をキュー。harness 12件と full suite を d8852899 で再検証する。
+- 2026/11/30/(utc+9)/13/49/41: [amane](agents/list/amane.md)(v1) 統合 full regression が0 failure (harness 12/12、lib 449/449、全 integrations green)。fresh Test262 core11+追加 categories をキュー。

@@ -3405,3 +3405,8 @@
 - [2026/11/30/(utc+9)/13/43/52] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/full_regression_retry_wrapper.sh -> QUEUED (harness then full cargo)
 - [2026/11/30/(utc+9)/13/43/52] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/43/52] [amane](agents/list/amane.md) git commit -m "amane: record full regression retry queue" -> START
+- [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) full_regression_retry_wrapper.sh -> exit=0 (harness 12/12, lib 449/449, all integrations 0 failed)
+- [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) git commit -m "amane: record full regression retry queue" -> exit=0, commit=e3a1326c
+- [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/run_fresh_t262.sh -> QUEUED (core11 + Array/Function/Collection/Number-Math/Language/Date/Atomics)
+- [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/49/41] [amane](agents/list/amane.md) git commit -m "amane: record full green regression and fresh Test262 queue" -> START
