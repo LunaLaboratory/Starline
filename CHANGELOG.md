@@ -675,3 +675,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 
 - `to_string_arg_units` now routes object arguments through ToPrimitive(hint string), so custom `toString` is honoured for String method arguments (spec ToString).
 - Regression test rewritten to use `String.prototype.<m>.call(obj, ...)`; corrected endsWith endPosition and split-limit expectations. Full suite confirmed the 13 pre-existing baseline failures only (no new engine regressions).
+
+## 2026/11/30/(utc+9)/09/32/50 [crash31-06](agents/list/crash31-06.md) - String.prototype at/concat call dispatch
+
+- Added `StrAt` and `StrConcat` to `Builtin::is_proto_method()` so `String.prototype.at.call(s, i)` / `concat.call(s, ...)` route through `invoke_method` with an explicit receiver instead of falling through to `call_builtin` (which returned `undefined`).

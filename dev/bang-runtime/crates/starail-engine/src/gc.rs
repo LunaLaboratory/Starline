@@ -588,6 +588,8 @@ impl Builtin {
                 | StrCharAt
                 | StrCharCodeAt
                 | StrCodePointAt
+                | StrAt
+                | StrConcat
                 | StrSubstring
                 | StrSubstr
                 | StrIncludes
