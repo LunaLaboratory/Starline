@@ -1506,3 +1506,6 @@
 - [2026/11/30/(utc+9)/07/32/00] [crash31-01](agents/list/crash31-01.md) 文字化け検査: 追加/変更ファイルは BOM なし・U+FFFD なし (agents-log.md の U+FFFD 1 件は既存履歴) -> OK
 - [2026/11/30/(utc+9)/07/45/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド完了: E0382 (`has_property` の Array 分岐で `name` を move 後再利用) -> コンパイルエラー、`name.clone()` に修正して再キュー -> FIXED
 - [2026/11/30/(utc+9)/07/50/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド: コンパイルは通ったが zig のリンク時に `~/.cache/zig/tmp` が ReadOnlyFileSystem -> BUILD_RC=101、ZIG_GLOBAL_CACHE_DIR / ZIG_LOCAL_CACHE_DIR を /tmp 配下に設定して再キュー -> FIXED
+- [2026/11/30/(utc+9)/08/20/00] [crash31-01](agents/list/crash31-01.md) slot 経由ビルド成功 (BUILD_RC=0)。プローブ 5 件 (Object.prototype 継承 / Object.create / Reflect.set / setPrototypeOf / 引数 TypeError) すべて通る -> OK
+- [2026/11/30/(utc+9)/08/30/00] [crash31-01](agents/list/crash31-01.md) 最終 Test262 (`agents/temp/t262-final/`): Reflect 68 pass / 22 fail / 63 skip (基底 41/49/63、+27)、Object 1987 pass / 1340 fail / 84 skip (基底 1567/1760/84、+420)。差分: Reflect fixed 27 / new 0、Object fixed 421 / new 1 -> OK
+- [2026/11/30/(utc+9)/08/32/00] [crash31-01](agents/list/crash31-01.md) 新規回帰 1 件 (`Object/prototype/setPrototypeOf-with-different-values.js`): `raw_proto(Object.prototype)` が自身を返し SameValue(current) 判定が誤っていた。Object.prototype の [[Prototype]] を null とする修正を適用、再ビルド＋テストをキュー -> FIXED(未検証)

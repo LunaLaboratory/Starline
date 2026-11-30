@@ -114,4 +114,25 @@ Reflect のキー引数を `ToPropertyKey` せず生のまま渡していたた�
 
 ## 検証結果
 
-(計測中)
+低メモリ設定 (CARGO_BUILD_JOBS=1 / CARGO_PROFILE_DEV_DEBUG=0 / CARGO_INCREMENTAL=0 /
+`cargo -j 1`、専用 target `/mnt/e/starail-target-crash31-01-object-t262`)。
+
+### Test262 (同条件・同ディレクトリでベースライン再実行)
+
+| category | baseline pass/fail/skip | final pass/fail/skip | delta pass |
+|----------|-------------------------|----------------------|------------|
+| Reflect | 41 / 49 / 63 | 68 / 22 / 63 | **+27** |
+| Object | 1567 / 1760 / 84 | 1987 / 1340 / 84 | **+420** |
+
+- Reflect: fixed 27 / new fail 0。主な解消は引数 TypeError (13)、
+  Reflect.set receiver (6)、setPrototypeOf (5)、return-boolean / delete 等。
+- Object: fixed 421 / new fail 1。新規回帰は
+  `Object/prototype/setPrototypeOf-with-different-values.js` で、
+  `raw_proto(Object.prototype)` が自身を返していたため
+  SameValue(current) 判定が誤っていた。Object.prototype 自身の [[Prototype]] を
+  null とする修正を適用済み (最終再検証はcmdlog参照)。
+- skip 数は不変 (harness 84 / 63)。
+
+### Rust 回帰
+
+`tests/object_t262_semantics.rs` 9 件を追加。検証結果は cmdlog に記録する。
