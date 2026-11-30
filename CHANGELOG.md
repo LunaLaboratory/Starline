@@ -1153,3 +1153,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - test(regexp): add 9 focused ES2022 residual regressions
 - docs(regexp): record residual fixes and verification in dev/bang-runtime/docs/regexp-es2022-residual.md
 - 2026/11/30/(utc+9)/13/15/38: [amane](agents/list/amane.md)(v1) crash30-15 RegExp residual を serial merge。RegExp flag getter/constructor と Number/TypedArray 経路を併合。統合 RegExp suites は後続。
+- 2026/11/30/(utc+9)/13/16/32: [amane](agents/list/amane.md)(v1) crash30-15 を統合 (c311753d)。RegExp/String/Proxy 6 suites を検証予定。

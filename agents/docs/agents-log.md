@@ -42441,3 +42441,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30/15-regexp-residual を merge。needs_receiver は RegExpFlagGetter と TaViewGetter を併存し、do_new は Number/RegExp constructor を双方保持。
 - dotAll/ctor/descriptor/legacy exec residuals、tests/docs を統合。String/Proxy/TypedArray/async-generator 変更との併存を確認して commit。統合 RegExp suites は後続検証。
+
+## 2026/11/30/(utc+9)/13/16/32 [amane](agents/list/amane.md) RegExp15 統合検証キュー
+
+- crash30-15 RegExp residual を merge commit c311753d として作成。RegExp flag getter/constructor と Number/TypedArray 経路を併合済み。
+- regexp_es2022_residual、regexp_conformance、regexp_engine_deep、string_regexp_edge、string_t262_semantics、proxy_reflect_es2022 を共有 cargo slot・integration target で実行予定。

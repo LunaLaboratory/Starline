@@ -3378,3 +3378,12 @@
 - [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) git commit -m "amane: record verified async-generator18 integration" -> exit=0, commit=292fcc04
 - [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) python agents/temp/finalize_regexp15.py -> START
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) finalize regexp15: git add -u -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) finalize regexp15: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/regexp_es2022_residual.rs -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) finalize regexp15: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) finalize regexp15: git commit -m amane: merge crash30-15 RegExp residual conformance -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) finalize regexp15: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) git commit -m "amane: merge crash30-15 RegExp residual conformance" -> exit=0, commit=c311753d
+- [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_regexp15_wrapper.sh -> QUEUED (RegExp/String/Proxy 6 suites)
+- [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/16/32] [amane](agents/list/amane.md) git commit -m "amane: record RegExp15 integration and verification queue" -> START
