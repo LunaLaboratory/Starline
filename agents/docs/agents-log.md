@@ -3876,3 +3876,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-03 は3回目の修正を commit 61267564 として作成済み。最終 build、suites、Test262 は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/10/08/44 [amane](agents/list/amane.md) crash31-11 BigInt Test262 完了
+
+- crash31-11 は StringToBigInt、ToBigInt/BigInt() 分離、asIntN/asUintN coercion、primitive wrapper/prototype、Number(bigint)、BigInt ++/--、ToPrimitive fallback/@@toPrimitive、minimal Function global を実装 (81abfa7a)。
+- Test262 BigInt は23 pass / 31 fail / 23 skip から46 pass / 8 fail / 23 skip へ +23 pass / -23 fail。
+- Rust は bigint 9/9、bigint_conformance 20/20、bigint_t262 12/12。full suite は既知5 target のみで新規回帰なし。
+- 残存8件は ToPrimitive 例外伝播4、non-configurable delete 1、BigInt() 例外上書き2、wrapper getter tracking 1。統合候補。
