@@ -25,7 +25,7 @@ pub const SCHEMA_VERSION: u32 = 1;
 pub const HARNESS_POLICY: &str = "starail-test262-prelude-v1";
 
 /// Legal values of a Test262 `negative: phase:` field.
-pub const NEGATIVE_PHASES: &[&str] = &["parse", "early", "runtime"];
+pub const NEGATIVE_PHASES: &[&str] = &["parse", "early", "resolution", "runtime"];
 
 /// Recognised error constructors for `negative: type:` and for classifying
 /// engine error strings.
@@ -202,11 +202,13 @@ pub fn feature_scope(feature: &str, cfg: &FeatureConfig) -> FeatureScope {
     {
         return FeatureScope::Intl;
     }
+    // The curated post-ES2022 list is authoritative even when the corpus
+    // config does not declare the flag (older corpora / bundled fallback).
+    if POST_ES2022_STANDARD_FEATURES.contains(&feature) {
+        return FeatureScope::PostEs2022;
+    }
     match cfg.features.get(feature) {
         Some(FeatureSection::Proposed) => FeatureScope::Proposal,
-        Some(FeatureSection::Standard) if POST_ES2022_STANDARD_FEATURES.contains(&feature) => {
-            FeatureScope::PostEs2022
-        }
         _ => FeatureScope::InScope,
     }
 }
@@ -432,15 +434,21 @@ impl NegativeExpectation {
 /// prefix, which is enough to validate `negative: type:` without changing the
 /// engine.
 pub fn classify_error(message: &str) -> Option<&'static str> {
-    let message = message.trim().trim_start_matches("bang error:").trim();
+    // Engine errors are strings. Builtin throws surface as `<Class>: <msg>`,
+    // but uncaught exceptions are wrapped by the VM as
+    // `捕捉されなかった例外: <Class>: <msg>`. Look for the earliest `<Class>:`
+    // token so both forms classify identically. Picking the earliest match
+    // also avoids mistaking the `Error:` suffix of `TypeError:` for `Error`.
+    let mut best: Option<(usize, &'static str)> = None;
     for &class in ERROR_CLASSES {
-        if let Some(rest) = message.strip_prefix(class) {
-            if rest.starts_with(':') || rest.starts_with(' ') {
-                return Some(class);
+        let needle = format!("{}:", class);
+        if let Some(position) = message.find(&needle) {
+            if best.map_or(true, |(best_position, _)| position < best_position) {
+                best = Some((position, class));
             }
         }
     }
-    None
+    best.map(|(_, class)| class)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -771,7 +779,7 @@ pub fn canonical_json(manifest: &Manifest) -> String {
     out.push_str(",\"feature_config\":");
     json_string(&mut out, &manifest.feature_config);
     out.push_str(&format!(
-        ",\"excluded_post_es2022\":{},",
+        ",\"excluded_post_es2022\":{}",
         manifest.excluded_post_es2022
     ));
     out.push_str(",\"es2022_features\":");
@@ -948,6 +956,16 @@ mod tests {
     }
 
     #[test]
+    fn negative_validation_accepts_resolution_phase() {
+        // Test262 uses `resolution` for module linking/instantiation errors.
+        let negative = NegativeExpectation {
+            phase: "resolution".to_string(),
+            error_class: "SyntaxError".to_string(),
+        };
+        assert!(negative.validate().is_ok());
+    }
+
+    #[test]
     fn negative_validation_rejects_bad_phase() {
         let negative = NegativeExpectation {
             phase: "compile".to_string(),
@@ -1065,7 +1083,12 @@ mod tests {
         let manifest = test_manifest();
         assert_eq!(manifest.hash(), manifest.hash());
         assert_eq!(manifest.hash().len(), 64);
-        assert!(canonical_json(&manifest).contains("\"schema_version\":1"));
+        let json = canonical_json(&manifest);
+        assert!(json.contains("\"schema_version\":1"));
+        // Regression: a stray comma here previously made the frozen artifact
+        // invalid JSON even though it was byte-stable and hashed cleanly.
+        assert!(!json.contains(",,"), "canonical JSON must not contain a double comma");
+        assert!(json.ends_with('}'));
     }
 
     #[test]

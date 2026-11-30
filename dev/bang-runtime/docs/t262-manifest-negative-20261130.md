@@ -39,9 +39,11 @@ points. `run_file` is an example binary, not the engine.
    `harness:unsupported-include:<name>`; `module` / `async` flags yield
    `flag:<name>`. These are recorded per test, not silently dropped.
 4. **Negative tests** - `negative: phase:` must be one of `parse`, `early`,
-   `runtime`; `negative: type:` must be a recognised error constructor. Bad
-   values become `negative:unknown-phase`, `negative:unknown-error-class`,
-   etc., and the test is listed with a skip reason.
+   `resolution`, `runtime` (`resolution` is the Test262 phase for module
+   linking/instantiation errors); `negative: type:` must be a recognised error
+   constructor. Bad values become `negative:unknown-phase`,
+   `negative:unknown-error-class`, etc., and the test is listed with a skip
+   reason.
 5. **Phase observation** - `observe_negative()` runs parse, then compile, then
    VM in separate stages. The stage that fails is the observed phase; the
    error string is classified by its `<Class>:` prefix. A strict runner pass
@@ -69,6 +71,76 @@ bash "$SLOT" cargo build -j 1 --example t262_manifest --example run_file
 bash "$ROOT/agents/temp/gen_manifest.sh"   # generate + determinism check
 ```
 
-## 4. Results
+## 4. Results (final)
 
-(pending generation; filled below)
+### Verification
+
+| Check | Result |
+|---|---|
+| `cargo test -j 1 --lib test262_manifest` (via crash30 slot) | **17 passed / 0 failed** (424 other lib tests filtered) |
+| `cargo build -j 1 --example t262_manifest --example run_file` | OK |
+| Manifest regeneration against the same inputs | **byte-identical** |
+| Frozen artifact parses as JSON | OK |
+| Engine source changes | **none** |
+
+All cargo/rustc invocations went through `crash30_cargo_slot.sh`. Because the
+WSL `$HOME` mount became read-only mid-session, the shared script's Zig `cc`
+wrapper failed at link time; the slot was still used for serialization, with
+`PATH=/usr/bin:/bin:/home/nekomakura/.cargo/bin` set inside the slot so rustc
+linked with system gcc. This is an environment issue, not a code change.
+
+### Published manifest
+
+| Field | Value |
+|---|---|
+| Artifact | `dev/bang-runtime/test262-es2022-manifest.json` (14,430,734 bytes) |
+| Corpus | `/mnt/d/test262` @ `2a1ade303f72d3de80565c921d685222405c32ce` |
+| Harness policy | `starail-test262-prelude-v1` |
+| Feature config | `features.txt` |
+| **Manifest hash** | `f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e` |
+| ES2022 in-scope tests | 47,463 |
+| Runnable under frozen policy | 36,535 |
+| Excluded (post-ES2022 / Intl / proposals) | 6,632 |
+| Tests with a skip reason | 17,560 |
+| Negative tests | 4,278 |
+| Negative expectation validation failures | **0** |
+
+Skip-reason histogram (first reason per test):
+
+| Reason | Count |
+|---|---:|
+| `feature:intl-separate-gate` | 2,453 |
+| `feature:post-es2022` | 3,348 |
+| `feature:proposal` | 831 |
+| `flag:async` | 4,945 |
+| `flag:module` | 628 |
+| `harness:unsupported-include` | 5,355 |
+
+The feature-related counts sum to the 6,632 excluded tests; the runner-gap
+counts sum to 10,928, giving 47,463 - 10,928 = 36,535 runnable tests.
+
+### Negative phase / error-class observations
+
+Expectations recorded in the manifest: 4,218 `parse`/`SyntaxError`,
+22 `resolution`/`SyntaxError`, and 38 runtime cases across `Test262Error`,
+`ReferenceError`, `SyntaxError`, `TypeError`, `EvalError` and `RangeError`.
+All 4,278 expectations validate against the allowlists (phase ∈ parse / early /
+resolution / runtime; error class ∈ the recognised constructor set).
+
+Sample observation with `--test262-negative`:
+`test/language/arguments-object/10.5-1gs.js` expects `parse`/`SyntaxError` but
+the current engine reports `runtime`/`ReferenceError`. Under
+`T262_STRICT_NEGATIVE=1` this is recorded as a phase/class mismatch instead of
+being counted as a pass by the old "any error = pass" policy. The default
+policy is unchanged so existing baselines stay comparable.
+
+### Corrections made during verification (self-reported)
+
+1. First generated canonical JSON contained `,,` after
+   `excluded_post_es2022`; it was byte-stable but invalid JSON. Fixed and a
+   regression assertion added. Its hash (`9fca3b41...`) is superseded.
+2. First manifest flagged 22 module tests as `negative:unknown-phase` because
+   `resolution` was missing from the phase allowlist. A corpus-wide probe
+   confirmed only `parse` / `runtime` / `resolution` occur; `resolution` was
+   added with a unit test. Its hash (`73d65eea...`) is superseded.
+3. Only the hash published above (`f2cf3112...`) is current.

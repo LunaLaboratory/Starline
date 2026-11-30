@@ -3308,3 +3308,38 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Added `examples/t262_manifest.rs` generator and `run_file --test262-negative` observation mode.
 - `scripts/test262-common.sh`: opt-in `T262_STRICT_NEGATIVE=1` compares observed phase/error class with frontmatter expectation; default "error = pass" policy is unchanged so existing baselines remain comparable. `README-test262.md` updated. `bash -n` OK.
 - Verification is queued on the shared `crash30_cargo_slot.sh` lock (many agents ahead). No engine semantics changes, no push.
+
+## 2026/11/30/(utc+9)/07/15/00 [crash31-20](agents/list/crash31-20.md) first verification (2 unit-test failures, fixed)
+
+- `cargo test -j 1 --lib test262_manifest` via `crash30_cargo_slot.sh`: 14 passed / 2 failed (424 filtered). Both failures were in the new tests, not in pre-existing suites.
+- `feature_config_sections_and_scope`: `feature_scope()` only applied the curated post-ES2022 denylist when the feature was present in the corpus feature config; a flag absent from config fell through to InScope. Fixed by checking the denylist before the config lookup.
+- `observes_runtime_type_error`: the VM formats uncaught exceptions as `捕捉されなかった例外: <Class>: <message>`, so prefix-only error classification returned `unknown`. Fixed by locating the earliest `<Class>:` token in the message.
+- Re-test + rebuild is queued on the shared slot. No engine source semantics were changed by the fixes.
+
+## 2026/11/30/(utc+9)/07/48/00 [crash31-20](agents/list/crash31-20.md) environment blocker and workaround
+
+- After the first successful build, WSL `$HOME` became read-only (`touch` -> `Read-only file system`, mount shows `/` with `emergency_ro`). The shared `crash30_cargo_slot.sh` installs a Zig `cc` wrapper; Zig then failed to create its cache under `$HOME/.cache/zig` and its clang frontend crashed with a bus error (exit 135). Both `cargo test` and `cargo build` failed at link time, not at compile time.
+- Workaround (non-destructive): keep using the shared slot for serialization, but set `PATH=/usr/bin:/bin:/home/nekomakura/.cargo/bin` inside the slot command so rustc links with the available system gcc (`/usr/bin/cc`), which was verified to compile and run a C probe. No changes to the shared slot script or to other agents' state.
+- This is an environment issue, not a code defect; re-test queued with the workaround.
+
+## 2026/11/30/(utc+9)/07/55/00 [crash31-20](agents/list/crash31-20.md) verification green
+
+- Re-test through `crash30_cargo_slot.sh` with system gcc on PATH (zig wrapper unusable due to read-only `$HOME`): `cargo test -j 1 --lib test262_manifest` = 16 passed / 0 failed, 424 filtered; `cargo build -j 1 --example t262_manifest --example run_file` succeeded. Both fixes confirmed.
+- No engine semantics changes. Manifest generation from `/mnt/d/test262` is in progress; results/hash and skip histogram go into `dev/bang-runtime/docs/t262-manifest-negative-20261130.md`.
+
+## 2026/11/30/(utc+9)/08/05/00 [crash31-20](agents/list/crash31-20.md) self-reported manifest JSON defect and fix
+
+- First frozen-manifest run produced 47,463 in-scope entries, 17,560 skip reasons, SHA-256 `9fca3b41...`, byte-identical on regeneration. However the canonical JSON contained a double comma after `excluded_post_es2022`, so it was not parseable JSON. Detected by hashing/parsing the artifact during verification, not by the unit tests.
+- Fixed in `test262_manifest::canonical_json` (the format string emitted a trailing comma and the next field added another) and added a regression assertion that canonical JSON never contains `,,`.
+- Final re-test + rebuild + regeneration is running; the old hash must be discarded and the new one published in the report. No engine semantics were touched by the fix.
+
+## 2026/11/30/(utc+9)/08/15/00 [crash31-20](agents/list/crash31-20.md) resolution-phase correction
+
+- The first full-corpus manifest reported 22 `negative_invalid` entries; all were `phase: resolution` on module-code tests. A corpus-wide probe showed the only phase values are parse, runtime and resolution. `resolution` is a legitimate Test262 module linking/instantiation phase, not an invalid value.
+- Added `resolution` to `NEGATIVE_PHASES` with a unit test; re-running test/build and regenerating the manifest. The previous hash is superseded; the final report will publish only the regenerated hash. No engine semantics changed.
+
+## 2026/11/30/(utc+9)/08/30/00 [crash31-20](agents/list/crash31-20.md) crash31 task 20 complete
+
+- Final state: 17/17 new unit tests pass, both examples build, all cargo via `crash30_cargo_slot.sh` (system gcc workaround for broken zig). Frozen ES2022 manifest published at `dev/bang-runtime/test262-es2022-manifest.json` with hash `f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e`, 47,463 in-scope tests, 36,535 runnable, 6,632 excluded (proposal/post-ES2022/Intl), 17,560 per-test skip reasons, 4,278 negative tests, 0 validation failures. Deterministic on regeneration; JSON parses.
+- Report: `dev/bang-runtime/docs/t262-manifest-negative-20261130.md` (scope rules, reproduction, results, self-reported corrections, environment workaround).
+- No engine-semantics changes. No push. Ready for parent verification/integration; default runner policy unchanged, strict negative validation is opt-in via `T262_STRICT_NEGATIVE=1`.
