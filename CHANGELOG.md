@@ -837,3 +837,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/09/56/38: [amane](agents/list/amane.md)(v1) crash31-12 の最終 Test262 と crash31-18 の full suite を記録。両方とも cargo slot 待ち。
 - 2026/11/30/(utc+9)/10/03/41: [amane](agents/list/amane.md)(v1) crash31-09 の Test262 485/218 (engine 182 / runner 35 / negative 1) を記録。targeted tests は slot 待ち。
 - 2026/11/30/(utc+9)/10/04/17: [amane](agents/list/amane.md)(v1) crash31-08 の build/test/full suite を記録。cargo slot で待機中。
+- 2026/11/30/(utc+9)/10/07/57: [amane](agents/list/amane.md)(v1) crash31-03 の3回目修正 61267564 を記録。最終 build/suites/Test262 は slot 待ち。

@@ -3871,3 +3871,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-08 の build/test と full suite は共有 cargo slot で待機中。結果は自動通知される。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/10/07/57 [amane](agents/list/amane.md) crash31-03 round 3 / final verification 待機
+
+- crash31-03 は3回目の修正を commit 61267564 として作成済み。最終 build、suites、Test262 は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
