@@ -1160,3 +1160,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/43/52: [amane](agents/list/amane.md)(v1) full regression retry をキュー。harness 12件と full suite を d8852899 で再検証する。
 - 2026/11/30/(utc+9)/13/49/41: [amane](agents/list/amane.md)(v1) 統合 full regression が0 failure (harness 12/12、lib 449/449、全 integrations green)。fresh Test262 core11+追加 categories をキュー。
 - 2026/11/30/(utc+9)/14/26/38: [amane](agents/list/amane.md)(v1) fresh Test262 の継続状態を記録し、frozen policy と ES2022 evidence checklist の read-only audit を2体起動。ES2022 claim は保留。\n- 2026/11/30/(utc+9)/14/31/26: [amane](agents/list/amane.md)(v1) 一時 failure triage の Modules raw failure 過少集計を報告。runtime/fresh Test262/full regression への影響なし。修正は指示待ち。\n- 2026/11/30/(utc+9)/19/12/12: [amane](agents/list/amane.md)(v1) fresh Test262 全23カテゴリを公開。ES2022 in-scope evaluated union は9562 pass / 5682 fail / 2333 skip（54.40%、skip 13.27%、manifest coverage 37.03%）。full Cargo 0 failed。runner/strict-negative/coverage blocker により ES2022 は未達成。ES2022.md と監査文書を更新。\n
+## 2026/12/01/(utc+9)/01/39/05 [amane-regex](agents/list/amane-regex.md)
+
+- fix(regexp): make exec match result index/input/groups/indices visible as own enumerable data properties (hasOwn, ownKeys, Object.keys, getOwnPropertyDescriptor)
+- fix(regexp): ToString RegExpExec/RegExpTest/Symbol.match/search/replace/split/matchAll string argument; throw TypeError for Symbol
+- fix(regexp): throw TypeError when RegExpExec/RegExpTest receiver is not a RegExp object
+- test(regexp): add 4 focused regressions in regexp_es2022_residual (arg coercion, receiver validation, match named property descriptors/enumerability, Symbol.match/search arg coercion)

@@ -219,3 +219,86 @@ fn exec_global_resets_last_index_on_failure() {
     );
     assert_eq!(out, vec!["a 1", "0 0", "0 0", "null 0", "0 5"]);
 }
+
+#[test]
+fn exec_coerces_argument_to_string() {
+    let out = run(
+        r#"
+        var m = /1|12/.exec(1.01);
+        console.log(Array.isArray(m), m[0], m.index, m.input);
+        var t = /a/.test(12345);
+        console.log(t);
+        var got = "";
+        /x/.exec({ toString: function() { got += "s"; return "x"; } });
+        console.log(got);
+        try { /a/.exec(Symbol("s")); console.log("bad"); } catch (e) { console.log(e.name); }
+        try { /a/.test(Symbol("s")); console.log("bad"); } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(out, vec!["true 1 0 1.01", "false", "s", "TypeError", "TypeError"]);
+}
+
+#[test]
+fn exec_and_test_reject_non_regexp_receiver() {
+    let out = run(
+        r#"
+        var obj = {};
+        obj.exec = RegExp.prototype.exec;
+        obj.test = RegExp.prototype.test;
+        try { obj.exec("a"); console.log("bad"); } catch (e) { console.log(e.name); }
+        try { obj.test("a"); console.log("bad"); } catch (e) { console.log(e.name); }
+        try { RegExp.prototype.exec.call(1, "a"); console.log("bad"); } catch (e) { console.log(e.name); }
+        try { RegExp.prototype.test.call(undefined, "a"); console.log("bad"); } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError", "TypeError", "TypeError", "TypeError"]);
+}
+
+#[test]
+fn match_result_named_properties_are_own_enumerable_data() {
+    let out = run(
+        r#"
+        var m = /a/.exec("ba");
+        console.log(m.hasOwnProperty("index"), m.hasOwnProperty("input"), m.hasOwnProperty("groups"));
+        var di = Object.getOwnPropertyDescriptor(m, "index");
+        var dp = Object.getOwnPropertyDescriptor(m, "input");
+        var dg = Object.getOwnPropertyDescriptor(m, "groups");
+        console.log(di.writable, di.enumerable, di.configurable);
+        console.log(dp.writable, dp.enumerable, dp.configurable);
+        console.log(dg.writable, dg.enumerable, dg.configurable, dg.value);
+        var keys = Object.keys(m);
+        console.log(keys.indexOf("index") >= 0, keys.indexOf("input") >= 0, keys.indexOf("groups") >= 0);
+        var md = /(?<x>a)/d.exec("a");
+        var didx = Object.getOwnPropertyDescriptor(md, "indices");
+        console.log(md.hasOwnProperty("indices"), didx.enumerable, didx.writable, didx.configurable);
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "true true true",
+            "true true true",
+            "true true true",
+            "true true true undefined",
+            "true true true",
+            "true true true true",
+        ]
+    );
+}
+
+#[test]
+fn symbol_match_and_search_coerce_argument() {
+    let out = run(
+        r#"
+        var m = /1/.exec;
+        // direct Symbol.match coercion
+        var r = /a/[Symbol.match](12345);
+        console.log(r === null ? "null" : r[0]);
+        try { /a/[Symbol.match](Symbol("x")); console.log("bad"); } catch (e) { console.log(e.name); }
+        var s = /2/[Symbol.search]("a2b");
+        console.log(s);
+        try { /a/[Symbol.search](Symbol("x")); console.log("bad"); } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(out, vec!["null", "TypeError", "1", "TypeError"]);
+}

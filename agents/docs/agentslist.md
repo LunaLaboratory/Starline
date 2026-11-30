@@ -532,3 +532,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md) new
 
 - [crash30-15](agents/list/crash30-15.md)(v1): Starail runtime ES2022 RegExp residual conformance (subagent). worktree `E:/starail/worktrees/crash30-15-regexp-residual`, branch `crash30/15-regexp-residual`, base `f986fe23`. Use this name for subsequent logs.
+
+## 2026/12/01/(utc+9)/01/19/37 [amane-regex](agents/list/amane-regex.md) 新規登録
+- [amane-regex](agents/list/amane-regex.md)(v1): RegExp/String ES2022 conformance subagent. worktree `E:/starail/worktrees/es2022-regexp-string`, branch `es2022-regexp-string`, base `integration-round2` @ `0116944e`. Focus: RegExp exec/match/matchAll, named groups, indices, UTF-16 string operations, conversion, descriptor/metadata, common helper failures. No push. 以降この名で記録する。

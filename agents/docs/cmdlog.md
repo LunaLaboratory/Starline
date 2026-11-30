@@ -3443,3 +3443,9 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+- [2026/12/01/(utc+9)/01/19/37] [amane-regex](agents/list/amane-regex.md) setup: registered agent, created agents/list/amane-regex.md, appended agentslist.md, initialized tools memory amane-regex -> OK
+- [2026/12/01/(utc+9)/01/39/05] [amane-regex](agents/list/amane-regex.md) cargo test -j 1 --test regexp_es2022_residual (CARGO_TARGET_DIR=/mnt/e/starail-target-es2022-regexp-string, WSL) -> 9/9 PASS
+- [2026/12/01/(utc+9)/01/39/05] [amane-regex](agents/list/amane-regex.md) cargo test -j 1 --test regexp_es2022_residual after adding 4 regressions -> 11/13 PASS (2 test expectation bugs: fixed)
+- [2026/12/01/(utc+9)/01/39/05] [amane-regex](agents/list/amane-regex.md) cargo test -j 1 --test regexp_es2022_residual rerun -> 13/13 PASS
+- [2026/12/01/(utc+9)/01/39/05] [amane-regex](agents/list/amane-regex.md) cargo test -j 1 --test regexp_conformance --test regexp_compile -> 12/12, 6/6 PASS
+- [2026/12/01/(utc+9)/01/39/05] [amane-regex](agents/list/amane-regex.md) cargo test -j 1 --test regexp_es2022_residual --test regexp_conformance --test regexp_engine_deep --test regexp_compile --test string_regexp_edge -> 13/13, 12/12, 12/12, 6/6, 17/17 PASS
