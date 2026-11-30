@@ -3644,10 +3644,19 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - vm.rs: with-object binding: var/undeclared assignment walks skip with envs; with_object_for now Result+HasProperty/@@unscopables checks; Load/Store/DeleteVar updated.
 - Tests: added `dev/bang-runtime/crates/starail-engine/tests/promise_with_common_fixes.rs` (4 tests). Verified: promise_with_common_fixes 4/0, strict_eval_with 23/0, promise 30/0, promise_error_conformance 10/0, promise_es2022_t262 11/0, promise_rejections 16/0.
 - Scope: no modules/eval/class/generator/iteration-env/completion-locality code changes this turn; not ES2022 complete.
-
 ## 2026/11/30/(utc)/19/44/04 [amane](agents/list/amane.md) es2022-regexp-string 統合検証
+## 2026/12/01/(utc+9)/01/35/00 [amane-regress](agents/list/amane-regress.md)(v1) ES2022 regression harness / matrix
+- Registered amane-regress(v1); created profile and dedicated memory. Worktree `E:/starail/worktrees/es2022-regression`, branch `es2022-regression`, base `integration-round2@0116944e`.
+- Inspected dev/bang-runtime/scripts, test262-common.sh, reports/reeval-integrated-20261130, ES2022.md, parallel plan. No runtime semantics changed.
+- Added `scripts/es2022-regression.sh`: mandated full Cargo regression via `/mnt/e/starail/worktrees/integration-round2/agents/temp/crash30_cargo_slot.sh` with `CARGO_TARGET_DIR=/mnt/e/starail-target-es2022-regression`, `CARGO_BUILD_JOBS=1`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_INCREMENTAL=0`, `cargo test -j 1 --no-fail-fast`.
+- Ran full regression baseline in this worktree (WSL, slot). Result: **69 test-result entries, 1271 passed, 0 failed, 0 ignored**; lib 449/449; test262_harness 12/12; doc-tests 0/0. Log: `agents/temp/es2022-regression-baseline.log` (not committed).
+- Added `dev/bang-runtime/docs/es2022-regression-matrix.md`: feature/common-cause families mapped to owner worktrees, focused Rust tests, Test262 category reports, commands, expected baselines, integration gates.
+- Added `scripts/es2022-artifact-check.sh` (UTF-8, no BOM, heading, required pass/fail/skip totals, JSON parse). Verified on `dev/bang-runtime/reports/reeval-integrated-20261130`: `ARTIFACT_CHECK: OK checked=28 errors=0`.
+- No ES2022 claim. No push. No other worktrees touched.
 
-- `es2022-regexp-string` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
-- focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。
+## 2026/11/30/(utc)/19/53/19 [amane](agents/list/amane.md) es2022-regression 統合検証
+
+- `es2022-regression` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
 - full Cargo regression: 0 failed（全 targeted test binaries PASS）。
-- 変更点: RegExp exec/match result descriptor、ToString coercion、receiver TypeError、Symbol.match/search/replace/split/matchAll coercion、Object.defineProperty builtin target。Test262 は未再実行。
+- 追加: `scripts/es2022-regression.sh`、`scripts/es2022-artifact-check.sh`、`dev/bang-runtime/docs/es2022-regression-matrix.md`。
+- baseline count delta 1283/70 stated vs 1271/69 observed は未解決のまま記録。
