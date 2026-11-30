@@ -42499,3 +42499,24 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc+9)/20:35:37 [amane-perf](agents/list/amane-perf.md) performance session start
+
+- Registered amane-perf v1 in worktree E:/starail/worktrees/es2022-performance, branch es2022-performance, base integration-round2 0116944e.
+- Initialized agents/list/amane-perf.md and tools memory amane-perf.
+- Scope: reproducible baseline across runtime workloads and Test262 startup, then only measured low-risk optimizations with focused regressions.
+- Dedicated target /mnt/e/starail-target-es2022-performance; cargo and Test262 must use the assigned integration-round2 slot scripts. No push and no ES2022 claim.
+## 2026/11/30/(utc+9)/20/37/00 [amane-perf](agents/list/amane-perf.md) mistake report: initialization append line endings
+
+- check-encoding detected mixed line endings in agents/docs/cmdlog.md (CRLF=3445, LF=5) and CHANGELOG.md (CRLF=1161, LF=1).
+- Cause: amane-perf initialization used [IO.File]::AppendAllText with LF text against existing CRLF files, introducing five LF rows in cmdlog and one LF line in CHANGELOG.
+- The same check also found pre-existing replacement characters in agents-log.md and a pre-existing C1 character in CHANGELOG.md; those historical bytes were not changed.
+- Impact is limited to uncommitted initialization log formatting. No runtime code, benchmark code, other worktree, or Git history was changed.
+- Work is stopped pending user authorization to convert only the newly appended amane-perf lines to the files' existing CRLF convention.
+
+## 2026/11/30/(utc+9)/20:45:00 [amane-perf](agents/list/amane-perf.md) authorized line-ending repair complete
+
+- User authorized repair of only the five newly appended cmdlog LF rows/separator and the one newly appended CHANGELOG line/separator.
+- Targeted edits changed those bytes to CRLF only. git diff --ignore-space-at-eol shows additions only; no historical line was removed or rewritten.
+- cmdlog now passes check-encoding. CHANGELOG has zero bare LF and only the pre-existing U+0080 warning; pre-existing corruption was not touched.
+- Resuming the original performance baseline and scoped optimization task.

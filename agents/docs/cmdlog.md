@@ -3443,3 +3443,19 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+
+| 2026/11/30/(utc+9)/20/35/37 | [amane-perf](agents/list/amane-perf.md) | git status --short --branch | clean; branch es2022-performance |
+| 2026/11/30/(utc+9)/20/35/37 | [amane-perf](agents/list/amane-perf.md) | Get-Date timestamp | 2026/11/30/(utc+9)/20/35/37 |
+| 2026/11/30/(utc+9)/20/35/37 | [amane-perf](agents/list/amane-perf.md) | write agents/list/amane-perf.md; append agentslist/agents-log/CHANGELOG | registered amane-perf v1; initialization recorded |
+| 2026/11/30/(utc+9)/20/35/37 | [amane-perf](agents/list/amane-perf.md) | tools memory amane-perf write | dedicated memory initialized |
+| 2026/11/30/(utc+9)/20/35/37 | [amane-perf](agents/list/amane-perf.md) | Get-Content agents-log -Tail 25 | latest integration handoff inspected |
+| 2026/11/30/(utc+9)/20/37/00 | [amane-perf](agents/list/amane-perf.md) | check-encoding initialization files | NG: own LF appends caused mixed endings in cmdlog/CHANGELOG; pre-existing agents-log/CHANGELOG corruption also reported |
+| 2026/11/30/(utc+9)/20:37:00 | [amane-perf](agents/list/amane-perf.md) | append mistake report to agents-log; stop work | reported; awaiting authorization to repair only own appended line endings |
+
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | git diff -- agents/docs/cmdlog.md CHANGELOG.md | inspected own append-only changes before repair |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | python tail-byte inspection (UTF-8 decode) | failed on a mid-codepoint slice; read-only, no file change |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | python tail-byte inspection (hex) | identified exact LF/CRLF bytes in own appended regions |
+| 2026/11/30/(utc+9)/20:45:00 | [amane-perf](agents/list/amane-perf.md) | targeted edit cmdlog/CHANGELOG line endings | converted only own appended LF separators/rows to CRLF; historical content untouched |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | check-encoding cmdlog/CHANGELOG | cmdlog OK; CHANGELOG only pre-existing U+0080 remains; bare LF=0 |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | python HEAD-prefix byte comparison | not directly comparable because Git normalizes CRLF; followed by ignore-space-at-eol diff |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | git diff --ignore-space-at-eol -- cmdlog CHANGELOG | additions only; no historical line modified or removed |
