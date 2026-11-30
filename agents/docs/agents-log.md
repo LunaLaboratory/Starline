@@ -42464,3 +42464,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Array.fromAsync は即時解決する Promise を同期処理する間 state が GC root ではなく回収されていた。afa_states root table を追加し finish/reject で解除。
 - Bound Method の6,8は receiver を正しく渡した正結果。GC live 閾値は常設 builtin 増加に合わせ300。SAB ToIndex は1.5->1、NaN->0なので RangeError は-1のみ。
 - harness は realm.global.Symbol が function、Test262Error thrown string の prefix を constructor 名より先に判定するよう修正。focused 4/4、full retry を次に実行。
+
+## 2026/11/30/(utc+9)/13/43/52 [amane](agents/list/amane.md) full regression retry キュー
+
+- 修正 commit d8852899 に対し、test262_harness 12件と cargo test --no-fail-fast を1 slot で再実行予定。
+- 0 failure を確認するまで ES2022 claim と fresh Test262 開始は行わない。
