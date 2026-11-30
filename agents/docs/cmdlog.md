@@ -3346,3 +3346,12 @@
 - [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) git commit -m "amane: record verified class-private07 integration" -> exit=0, commit=968c83ce
 - [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) python agents/temp/finalize_async_generator18.py -> START
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) finalize async-generator18: git add -u -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) finalize async-generator18: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/compiler.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/async_generator_autoawait.rs -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) finalize async-generator18: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) finalize async-generator18: git commit -m amane: merge crash30-18 async generator conformance -> exit=0
+- [2026/11/30/(utc+9)/13/12/24] [amane](agents/list/amane.md) finalize async-generator18: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/13/13/15] [amane](agents/list/amane.md) git commit -m "amane: merge crash30-18 async generator conformance" -> exit=0, commit=a300ba86
+- [2026/11/30/(utc+9)/13/13/15] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_async_generator18_wrapper.sh -> QUEUED (async-gen/generator/iterator/Promise 4 suites)
+- [2026/11/30/(utc+9)/13/13/15] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/13/15] [amane](agents/list/amane.md) git commit -m "amane: record async-generator18 integration and verification queue" -> START

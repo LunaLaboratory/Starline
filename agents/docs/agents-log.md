@@ -42421,3 +42421,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30/18-async-generator を merge。make_iter_state の conflict は async iterator 優先と既存 iter_get_method の callable/error 検査を併合。
 - async generator auto-await/yield* と throw protocol、compiler lowering、tests/docs を統合。Iterator/Class-private/Modules/TypedArray 変更との併存を確認して commit。統合 async-generator suites は後続検証。
+
+## 2026/11/30/(utc+9)/13/13/15 [amane](agents/list/amane.md) async-generator18 統合検証キュー
+
+- crash30-18 async-generator を merge commit a300ba86 として作成。async iterator 優先と iter_get_method 検査を併合済み。
+- async_generator_autoawait、generator_async_conformance、iterator_conformance、promise_es2022_t262 を共有 cargo slot・integration target で実行予定。
