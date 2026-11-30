@@ -832,3 +832,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/09/43/10: [amane](agents/list/amane.md)(v1) crash31-12 の builtin hasOwnProperty 修正と crash31-18 の focused suite 待機を記録。両方とも cargo slot で検証中。
 - 2026/11/30/(utc+9)/09/47/09: [amane](agents/list/amane.md)(v1) crash31-09 の最終 Rust/Test262 rerun を記録。両方 green 後に commit/report。
 - 2026/11/30/(utc+9)/09/51/43: [amane](agents/list/amane.md)(v1) crash31-11 の最終 spec fixes を記録。現行 best 43/11/23、Symbol/@@toPrimitive 6件解消を狙う。
+- 2026/11/30/(utc+9)/09/54/53: [amane](agents/list/amane.md)(v1) crash31-20 の resolution 修正と crash31-06 の String +185/-185 delta を記録。focused/最終 verification は slot 待ち。

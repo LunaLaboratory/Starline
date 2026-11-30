@@ -3844,3 +3844,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は最終2件の spec fix を verification 待ち。現行 best Test262 は43 pass / 11 fail / 23 skip。Symbol/@@toPrimitive 系6件の解消を狙い、期待値は約48/7/23。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/54/53 [amane](agents/list/amane.md) crash31-20 resolution 修正 / crash31-06 String delta 更新
+
+- crash31-20 は resolution-phase 修正を記録済み。final re-test/build/manifest regeneration は共有 cargo slot で待機中。
+- crash31-06 の最終 String Test262 delta は +185 pass / -185 fail (prototype-dispatch fix を含む)。focused re-test は7/7 の確認待ち。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

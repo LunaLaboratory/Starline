@@ -1774,3 +1774,6 @@
 - [2026/11/30/(utc+9)/09/47/09] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/51/43] [amane](agents/list/amane.md) crash31-11 interim: 最終2 spec fixes を verification 待ち、現行 best 43/11/23、Symbol/@@toPrimitive 6件解消を狙う -> OK
 - [2026/11/30/(utc+9)/09/51/43] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/54/53] [amane](agents/list/amane.md) crash31-20 interim: resolution-phase 修正を記録済み、final re-test/build/manifest regeneration は cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/09/54/53] [amane](agents/list/amane.md) crash31-06 interim: 最終 String delta +185 pass/-185 fail、focused 7/7 を再確認中 -> OK
+- [2026/11/30/(utc+9)/09/54/53] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
