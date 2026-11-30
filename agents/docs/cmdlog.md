@@ -1745,3 +1745,5 @@
 - [2026/11/30/(utc+9)/08/59/11] [amane](agents/list/amane.md) crash31-11 interim: shadowing 修正を実装、final build+targeted tests+full regression は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/08/59/11] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/04/06] [amane](agents/list/amane.md) crash31-04 完了: strict_language 14/14、Test262 1465/691/102 -> 1474/682/102 (+9/-9)、full suite は Zig 環境 blocker で未完 -> 条件付き統合候補
+- [2026/11/30/(utc+9)/09/06/20] [amane](agents/list/amane.md) crash31-12 interim: builtin name/length configurability、hasOwnProperty fallback、non-finite formatting order を修正、verification は slot 待ち -> OK
+- [2026/11/30/(utc+9)/09/06/20] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

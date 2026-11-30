@@ -3763,3 +3763,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Test262 6 subsets は1465 pass / 691 fail / 102 skip から1474 / 682 / 102 へ +9 pass / -9 fail。strict +4、eval +3、with +2、class/generator/iteration-env は不変。apparent regression 9件は5秒 timeout で、20秒再実行で baseline と一致。
 - full cargo は generated object_create_prototypes の Zig ReadOnlyFileSystem で link 未完。環境 blocker のため、full suite 未検証の条件付き統合候補。
 - 既存制限: octal literal/escape の strict early error は AST が source spelling を保持しないため未実装。
+
+## 2026/11/30/(utc+9)/09/06/20 [amane](agents/list/amane.md) crash31-12 descriptor/format 追加修正
+
+- crash31-12 は builtin name/length の configurability、hasOwnProperty fallback、non-finite formatting order を修正。number_math_conformance verification は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
