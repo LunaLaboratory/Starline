@@ -3861,3 +3861,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-12 の最終 Test262 再実行は run_file rebuild を含めて共有 cargo slot で待機中。
 - crash31-18 の full suite も共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/10/03/41 [amane](agents/list/amane.md) crash31-09 Test262 rerun delta
+
+- crash31-09 の Test262 rerun は485 pass / 218 fail。内訳は engine 182、runner artifact 35、negative expectation 1。targeted tests は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
