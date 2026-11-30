@@ -1764,3 +1764,4 @@
 - [2026/11/30/(utc+9)/09/25/18] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/33/51] [amane](agents/list/amane.md) crash31-06 interim: at/concat dispatch 修正 dee310ac をコミット済み、再検証は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/09/33/51] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/37/25] [amane](agents/list/amane.md) crash31-14 完了: DateMethod receiver dispatch 17a82a87、gc_stress 17/17・date 8/8、full suite は既存 Proxy 1件のみ -> 統合候補

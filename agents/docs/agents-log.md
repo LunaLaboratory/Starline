@@ -3817,3 +3817,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-06 は at/concat dispatch 修正を commit dee310ac として作成済み。再検証は共有 cargo slot で待機中。完了後に最終 report を確定予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/37/25 [amane](agents/list/amane.md) crash31-14 GC/Date receiver dispatch 完了
+
+- crash31-14 は Builtin::DateMethod を is_proto_method に追加し、Date.prototype の receiver dispatch を修正 (17a82a87)。date_values の stale idx prune は既存実装で正しいため root 変更なし。
+- gc_stress に3件、vm unit に1件の決定的 regression を追加。gc_stress 17/17、date 8/8、unit 1/1。full suite は425 unit + integrations green、既存 Proxy 1件のみ。
+- Zig cache ReadOnlyFileSystem は /tmp cache で回避。最終 commit 775254f1、統合候補。
