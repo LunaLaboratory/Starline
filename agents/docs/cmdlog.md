@@ -2322,3 +2322,12 @@
 - [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge10 and BigInt integration review" -> exit=0, commit=9da15a0a
 - [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) python agents/temp/finalize_function11.py -> START
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) finalize function11: git add .agents/memory/crash30-11.md CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md agents/list/crash30-11.md dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/function_prototype.rs -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) finalize function11: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/function_prototype.rs -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) finalize function11: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) finalize function11: git commit -m amane: merge crash30-11 Function global and prototype -> exit=0
+- [2026/11/30/(utc+9)/11/30/46] [amane](agents/list/amane.md) finalize function11: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) git commit -m "amane: merge crash30-11 Function global and prototype" -> exit=0, commit=724a9b87
+- [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_function11_wrapper.sh -> QUEUED (Function/builtin/Object/Proxy 5 suites)
+- [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/31/24] [amane](agents/list/amane.md) git commit -m "amane: record Function11 integration and verification queue" -> START

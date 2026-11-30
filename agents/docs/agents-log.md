@@ -15765,3 +15765,8 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - crash30/11-function-prototype を merge。vm.rs の prototype-chain conflict は Proxy trap arm と Function declared-proto arm を両方保持して解決。
 - global Function、Function.prototype call/apply/bind、new Function compiler、builtin prototype 経路を統合。追記4 file conflict は両側本文保持。
 - BigInt11 の minimal Function global と重複するため、本 branch を先行統合。統合 function_prototype suite は後続検証。
+
+## 2026/11/30/(utc+9)/11/31/24 [amane](agents/list/amane.md) Function11 統合検証キュー
+
+- crash30-11 Function global/prototype を merge commit 724a9b87 として作成。Proxy/Function prototype-chain arm を併合済み。
+- function_prototype、function_class_conformance、builtin_prototype_exposure、object_reflect_conformance、proxy_reflect_es2022 を共有 cargo slot・integration target で実行予定。
