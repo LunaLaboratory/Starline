@@ -90,6 +90,8 @@ pub enum Builtin {
     SymbolGetDescription,
     RegExpGetSource,
     RegExpGetFlags,
+    /// RegExp.prototype の真偽値フラグ getter (文字は 'g','i','m','s','u','y','d','v')。
+    RegExpFlagGetter(u8),
     /// `RegExp.prototype.compile` (pattern/flags を検証して再初期化する)。
     ArrayPop,
     /// `Array.prototype.shift` (ES5; collection Test262 の harness が使用)。
@@ -617,7 +619,7 @@ impl Builtin {
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
     pub fn needs_receiver(&self) -> bool {
-        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IterSelf | Builtin::ArrayBufferSlice | Builtin::ArrayBufferResize | Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed | Builtin::TypedArrayMethod(_) | Builtin::TaViewGetter(_) | Builtin::TypedArrayFrom | Builtin::TypedArrayOf | Builtin::DataViewMethod(_) | Builtin::ArrIterKeys | Builtin::ArrIterValues | Builtin::ArrIterEntries | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare | Builtin::DateMethod(_))
+        matches!(self, Builtin::ErrorToString | Builtin::RegExpGetSource | Builtin::RegExpGetFlags | Builtin::RegExpFlagGetter(_) | Builtin::RegExpCompile | Builtin::SymbolToString | Builtin::SymbolValueOf | Builtin::SymbolGetDescription | Builtin::RegExpSymbolMatch | Builtin::RegExpSymbolSearch | Builtin::RegExpSymbolReplace | Builtin::RegExpSymbolSplit | Builtin::RegExpSymbolMatchAll | Builtin::SharedArrayBufferByteLength | Builtin::SharedArrayBufferSlice | Builtin::IterSelf | Builtin::ArrayBufferSlice | Builtin::ArrayBufferResize | Builtin::ArrayBufferTransfer | Builtin::ArrayBufferTransferFixed | Builtin::TypedArrayMethod(_) | Builtin::TaViewGetter(_) | Builtin::TypedArrayFrom | Builtin::TypedArrayOf | Builtin::DataViewMethod(_) | Builtin::ArrIterKeys | Builtin::ArrIterValues | Builtin::ArrIterEntries | Builtin::SharedArrayBufferGrow | Builtin::SharedArrayBufferGrowable | Builtin::SharedArrayBufferMaxByteLength | Builtin::SharedArrayBufferToStringTag | Builtin::IntlNumberFormatFormat | Builtin::IntlNumberFormatResolvedOptions | Builtin::IntlNumberFormatFormatToParts | Builtin::IntlNumberFormatGetFormat | Builtin::IntlDateTimeFormatFormat | Builtin::IntlDateTimeFormatResolvedOptions | Builtin::IntlDateTimeFormatFormatToParts | Builtin::IntlDateTimeFormatGetFormat | Builtin::IntlCollatorCompare | Builtin::IntlCollatorResolvedOptions | Builtin::IntlCollatorGetCompare | Builtin::DateMethod(_))
     }
 
     /// プロトタイプ上に公開され、`this` を receiver として必要とするメソッドか。
@@ -726,6 +728,7 @@ impl Builtin {
                 | RegExpCompile
                 | RegExpGetSource
                 | RegExpGetFlags
+                | RegExpFlagGetter(_)
                 | RegExpSymbolMatch
                 | RegExpSymbolMatchAll
                 | RegExpSymbolReplace

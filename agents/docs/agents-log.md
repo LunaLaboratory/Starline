@@ -42431,3 +42431,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - integration-round2 merge commit a300ba86 に対し、async_generator_autoawait 5/5、generator_async_conformance 8/8、iterator_conformance 17/17、promise_es2022_t262 11/11、合計41/41が成功。
 - async iterator 優先と既存 iterator/Promise 経路の併合で新規回転なし。次は crash30-15 RegExp residual を統合する。
+
+## 2026/11/29/(utc)/21/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- crash30/15-regexp-residual (base f986fe23): ES2022 RegExp residual fixes complete. dotAll non-u now uses UTF-16 code units (UCS-2 input); patterns with supplementary literals keep UTF-16 input to avoid regressions. RegExp call form returns the same RegExp-like object when constructor matches; new RegExp(re) always allocates fresh. RegExp.prototype accessor descriptors + generic flags getter; lastIndex data descriptor. exec returns a real Array via GC-aware match_array_fields side table, Get-once/Set-only-for-gy lastIndex semantics.
+- Verification: focused residual 9/9; existing regexp + utf16 suites green; full cargo unchanged at 13 pre-existing failures. No push; work confined to assigned worktree.
+
+## 2026/11/30/(utc+9)/13/15/38 [amane](agents/list/amane.md) crash30-15 RegExp serial merge 解決
+
+- crash30/15-regexp-residual を merge。needs_receiver は RegExpFlagGetter と TaViewGetter を併存し、do_new は Number/RegExp constructor を双方保持。
+- dotAll/ctor/descriptor/legacy exec residuals、tests/docs を統合。String/Proxy/TypedArray/async-generator 変更との併存を確認して commit。統合 RegExp suites は後続検証。

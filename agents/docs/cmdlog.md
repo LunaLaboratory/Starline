@@ -3359,3 +3359,22 @@
 - [2026/11/30/(utc+9)/13/14/16] [amane](agents/list/amane.md) git commit -m "amane: record async-generator18 integration and verification queue" -> exit=0, commit=b71d1462
 - [2026/11/30/(utc+9)/13/14/16] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/14/16] [amane](agents/list/amane.md) git commit -m "amane: record verified async-generator18 integration" -> START
+
+## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- [2026/11/30/(utc+9)/06/42/46] implement ES2022 RegExp residuals: dotAll UCS-2 matcher selection, ctor return semantics, flags/source/lastIndex descriptors, legacy exec Array + lastIndex semantics -> OK
+- [2026/11/30/(utc+9)/06/42/46] add tests/regexp_es2022_residual.rs (9 focused regressions) + dev/bang-runtime/docs/regexp-es2022-residual.md -> OK
+- [2026/11/30/(utc+9)/06/42/46] cargo tests via crash30_cargo_slot.sh: residual 9/9, regexp_conformance 12/12, regexp_engine_deep 12/12, string_regexp_edge 17/17, utf16_storage 8/8, parser_surrogates 13/13 -> OK
+- [2026/11/30/(utc+9)/06/42/46] full cargo --no-fail-fast: 13 failures in 5 targets (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1) = pre-existing canonical baseline, no new failures -> OK
+- [2026/11/30/(utc+9)/13/14/22] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/13/14/22] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/13/14/22] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash30/15-regexp-residual -> exit=1
+- [2026/11/30/(utc+9)/13/14/22] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/15/06] [amane](agents/list/amane.md) python agents/temp/resolve_regexp15.py -> exit=0 (gc/vm conflicts resolved)
+- [2026/11/30/(utc+9)/13/15/06] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/13/15/13] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/13/15/13] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/13/15/13] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) git commit -m "amane: record verified async-generator18 integration" -> exit=0, commit=292fcc04
+- [2026/11/30/(utc+9)/13/15/38] [amane](agents/list/amane.md) python agents/temp/finalize_regexp15.py -> START

@@ -2008,6 +2008,9 @@ pub struct Vm<H: Host> {
     builtin_own_props: HashMap<Builtin, BTreeMap<String, Value>>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
+    /// exec が返すマッチ配列 (heap idx) -> 名前付きプロパティ (index/input/groups/indices)。
+    /// Array の要素は Cell::Arr、名前付きフィールドはこの側表で保持する。
+    match_array_fields: HashMap<u32, BTreeMap<String, Value>>,
     /// タグ付きテンプレートのサイト ID -> template object (strings 配列)。
     template_objects: HashMap<usize, Value>,
     /// strings 配列 (heap idx) -> `.raw` 配列。
@@ -2229,6 +2232,7 @@ impl<H: Host> Vm<H> {
             reg_exp_meta: std::collections::HashMap::new(),
             
             reg_exp_indices_groups: std::collections::HashMap::new(),
+            match_array_fields: HashMap::new(),
             template_objects: HashMap::new(),
             template_raw: HashMap::new(),
             map_store: HashMap::new(),
@@ -3242,14 +3246,135 @@ impl<H: Host> Vm<H> {
         Ok("dgimsuvy".chars().filter(|c| flags.contains(*c)).collect())
     }
 
-    /// `lastIndex` を ToPrimitive(number) -> ToIntegerOrInfinity して [0, len] に丸める。
-    /// 文字列 / boolean / valueOf を持つオブジェクトも仕様どおり数値化する。
+    /// RegExpInitialize: pattern/flags から新しい RegExp オブジェクトを作る。
+    /// call 形式の入力 short-circuit は `Builtin::RegExpCtor` 側で行う。
+    fn construct_regexp(&mut self, args: &[Value]) -> Result<Value, String> {
+        let pattern_arg = args.first().cloned().unwrap_or(Value::Undefined);
+        let flags_arg = args.get(1).cloned();
+        let (pattern_str, flags_str) = if let Value::Obj(_) = &pattern_arg {
+            let src_val = self
+                .get_member(&pattern_arg, &Value::StrHost("source".to_string()))
+                .unwrap_or(Value::Undefined);
+            let src = self.to_js_string(&src_val).unwrap_or_default();
+            let fl = if let Some(f) = &flags_arg {
+                self.to_js_string(f).unwrap_or_default()
+            } else {
+                let fv = self
+                    .get_member(&pattern_arg, &Value::StrHost("flags".to_string()))
+                    .unwrap_or(Value::Undefined);
+                self.to_js_string(&fv).unwrap_or_default()
+            };
+            (src, fl)
+        } else {
+            let pat = if matches!(pattern_arg, Value::Undefined) {
+                String::new()
+            } else {
+                self.to_js_string(&pattern_arg).unwrap_or_default()
+            };
+            let fl = flags_arg
+                .as_ref()
+                .map(|v| self.to_js_string(v).unwrap_or_default())
+                .unwrap_or_default();
+            (pat, fl)
+        };
+        let flags_str = match Self::regexp_normalize_flags(&flags_str) {
+            Ok(f) => f,
+            Err(msg) => {
+                self.throw_error("SyntaxError", &msg)?;
+                return Ok(Value::Undefined);
+            }
+        };
+        // 空パターンの [[OriginalSource]] は "(?:)" (RegExpInitialize step 3)。
+        let source_str = if pattern_str.is_empty() {
+            "(?:)".to_string()
+        } else {
+            pattern_str.clone()
+        };
+        let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
+            Ok(re) => re,
+            Err(e) => {
+                self.throw_error("SyntaxError", &format!("Invalid regular expression: {e}"))?;
+                return Ok(Value::Undefined);
+            }
+        };
+        let mut fields = BTreeMap::new();
+        fields.insert("source".to_string(), Value::StrHost(source_str.clone()));
+        fields.insert("flags".to_string(), Value::StrHost(flags_str.clone()));
+        fields.insert("lastIndex".to_string(), Value::Number(0.0));
+        let obj = self.heap.alloc_obj(fields);
+        if let Value::Obj(idx) = &obj {
+            self.reg_exp_data.insert(*idx, regex);
+            self.reg_exp_meta.insert(*idx, (source_str, flags_str));
+            self.set_prop_flags(
+                &obj,
+                &Value::StrHost("lastIndex".to_string()),
+                DataFlags { writable: true, enumerable: false, configurable: false },
+            );
+            if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
+                if let Some(cell) = self.heap.cell_mut_obj(*idx) {
+                    cell.insert("__proto__".to_string(), proto);
+                }
+            }
+        }
+        Ok(obj)
+    }
+
+    /// RegExp(pattern) の call 形式で、IsRegExp(pattern) && flags === undefined &&
+    /// pattern.constructor === RegExp なら pattern をそのまま返す。
+    fn regexp_call_short_circuit(&mut self, args: &[Value]) -> Option<Value> {
+        let pattern = args.first()?;
+        if args.get(1).is_some_and(|f| !matches!(f, Value::Undefined)) {
+            return None;
+        }
+        let idx = match pattern {
+            Value::Obj(i) => *i,
+            _ => return None,
+        };
+        // IsRegExp: 真理値の Symbol.match を持つこと。
+        let is_regexp = self
+            .heap
+            .get_symbol_fields(idx)
+            .and_then(|m| m.get(&4).cloned())
+            .is_some_and(|v| self.value_is_truthy(&v));
+        if !is_regexp {
+            return None;
+        }
+        let ctor_val = self
+            .get_member(pattern, &Value::StrHost("constructor".to_string()))
+            .unwrap_or(Value::Undefined);
+        let re_ctor = self
+            .globals
+            .borrow()
+            .bindings
+            .get("RegExp")
+            .and_then(|b| match &b.state {
+                BindingState::Initialized(v) => Some(v.clone()),
+                _ => None,
+            });
+        match (ctor_val, re_ctor) {
+            (Value::Obj(ci), Some(Value::Obj(ri))) if ci == ri => Some(pattern.clone()),
+            (Value::Builtin(a), Some(Value::Builtin(b))) if a == b => Some(pattern.clone()),
+            _ => None,
+        }
+    }
+
+    /// ES2022 ToBoolean (getter が返した flag 値の真偽判定に使う)。
+    fn value_is_truthy(&self, value: &Value) -> bool {
+        match value {
+            Value::Undefined | Value::Null | Value::Bool(false) => false,
+            Value::Bool(true) => true,
+            Value::Number(n) => *n != 0.0 && !n.is_nan(),
+            Value::StrHost(s) => !s.is_empty(),
+            Value::Str(_) => self.heap.get_str(value).map(|s| !s.is_empty()).unwrap_or(false),
+            _ => true,
+        }
+    }
+
+    /// `lastIndex` を Get -> ToPrimitive(number) -> ToLength して [0, len] に丸める。
+    /// Get 経由なので `lastIndex` に独自 getter を置いた場合も 1 回だけ呼ばれる。
     fn regexp_start_index(&mut self, obj: &Value, len: usize) -> usize {
         let raw = self
-            .heap
-            .get_obj(obj)
-            .and_then(|m| m.get("lastIndex"))
-            .cloned()
+            .get_member(obj, &Value::StrHost("lastIndex".to_string()))
             .unwrap_or(Value::Number(0.0));
         let prim = self.to_primitive(raw, "number").unwrap_or(Value::Number(0.0));
         let n = self.to_number(&prim).unwrap_or(f64::NAN);
@@ -3283,15 +3408,41 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// regress に渡す入力形式を決める。`u`/`v` なら UTF-16 (コードポイント)。
+    /// 非 Unicode でもパターン自体に補助平面文字が含まれる場合は regress が
+    /// 1 コードポイントとしてコンパイルするため UTF-16 を使う (既存の `/😀/` 等を
+    /// 壊さない互換分岐)。それ以外は UCS-2 (1 コードユニット = 1 要素) を使い、
+    /// `/./s` が補助平面文字を 1 文字で一致させない ES2022 挙動を実現する。
+    fn regexp_utf16_input(&self, idx: u32, unicode: bool) -> bool {
+        if unicode {
+            return true;
+        }
+        self.reg_exp_meta
+            .get(&idx)
+            .map(|m| m.0.chars().any(|c| (c as u32) > 0xFFFF))
+            .unwrap_or(false)
+    }
+
     /// `start` 以降の最初のマッチ。sticky (`y`) は開始位置一致のみを有効とする。
+    ///
+    /// ES2022 の非 Unicode モードは UTF-16 コードユニット単位で一致する。regress の
+    /// `find_from_utf16` は `unicode` フラグに関わらずサロゲートペアを 1 コード
+    /// ポイントにまとめてしまうため、非 `u`/`v` では `find_from_ucs2` (1 コード
+    /// ユニット = 1 要素) を使う。これにより `/./s` が補助平面文字を 1 文字で
+    /// 一致させないという Test262 の要求を満たす。
     fn regexp_find<'a>(
         &self,
         re: &'a regress::Regex,
         utf16: &[u16],
         start: usize,
         sticky: bool,
+        unicode: bool,
     ) -> Option<regress::Match> {
-        let mat = re.find_from_utf16(utf16, start).next()?;
+        let mat = if unicode {
+            re.find_from_utf16(utf16, start).next()?
+        } else {
+            re.find_from_ucs2(utf16, start).next()?
+        };
         if sticky && mat.range().start != start {
             return None;
         }
@@ -3311,16 +3462,18 @@ impl<H: Host> Vm<H> {
             .named_groups()
             .map(|(name, range)| (name.to_string(), range))
             .collect();
-        let mut fields = BTreeMap::new();
-        fields.insert("0".to_string(), self.heap.alloc_str_units(&slice(&mat.range())));
+        // ES2022: exec の戻り値は実 Array。index/input/groups/indices は
+        // 名前付き own property として側表に保持する (Cell::Arr は要素のみ)。
+        let mut items: Vec<Value> = Vec::with_capacity(mat.captures.len() + 1);
+        items.push(self.heap.alloc_str_units(&slice(&mat.range())));
         for gi in 1..=mat.captures.len() {
-            let key = gi.to_string();
             let val = match mat.group(gi) {
                 Some(r) => self.heap.alloc_str_units(&slice(&r)),
                 None => Value::Undefined,
             };
-            fields.insert(key, val);
+            items.push(val);
         }
+        let mut named_fields = BTreeMap::new();
         if !named.is_empty() {
             let mut gfields = BTreeMap::new();
             for (name, range) in &named {
@@ -3330,12 +3483,15 @@ impl<H: Host> Vm<H> {
                 };
                 gfields.insert(name.clone(), val);
             }
-            fields.insert("groups".to_string(), self.heap.alloc_obj(gfields));
+            named_fields.insert("groups".to_string(), self.heap.alloc_obj(gfields));
         } else {
-            fields.insert("groups".to_string(), Value::Undefined);
+            named_fields.insert("groups".to_string(), Value::Undefined);
         }
-        fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-        fields.insert("input".to_string(), self.heap.alloc_jsstring(JsString::from_slice(utf16)));
+        named_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
+        named_fields.insert(
+            "input".to_string(),
+            self.heap.alloc_jsstring(JsString::from_slice(utf16)),
+        );
         if flags.contains('d') {
             let mut pairs: Vec<Value> = Vec::with_capacity(mat.captures.len() + 1);
             pairs.push(regexp_index_pair(&mut self.heap, Some(&mat.range())));
@@ -3353,9 +3509,13 @@ impl<H: Host> Vm<H> {
                     self.reg_exp_indices_groups.insert(*ai, gobj);
                 }
             }
-            fields.insert("indices".to_string(), indices_arr);
+            named_fields.insert("indices".to_string(), indices_arr);
         }
-        self.heap.alloc_obj(fields)
+        let result = self.heap.alloc_arr(items);
+        if let Value::Arr(ai) = &result {
+            self.match_array_fields.insert(*ai, named_fields);
+        }
+        result
     }
 
     /// `Error` 系コンストラクタ (Error/TypeError/.../URIError) を導入する。
@@ -3671,12 +3831,41 @@ impl<H: Host> Vm<H> {
                 cell.insert("test".to_string(), test_fn);
                 cell.insert("toString".to_string(), tostr_fn);
                 cell.insert("compile".to_string(), compile_fn);
+                // RegExp.prototype.lastIndex = 0 (data property)
+                cell.insert("lastIndex".to_string(), Value::Number(0.0));
             }
         }
         let src_getter = Value::Builtin(Builtin::RegExpGetSource);
         let flags_getter = Value::Builtin(Builtin::RegExpGetFlags);
         let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("source".to_string()), true, src_getter, false, true);
         let _ = self.define_accessor_attrs(&regexp_proto, &Value::StrHost("flags".to_string()), true, flags_getter, false, true);
+        // Boolean flag accessors live on RegExp.prototype with
+        // {get, set: undefined, enumerable: false, configurable: true}.
+        for (name, code) in [
+            ("global", b'g'),
+            ("ignoreCase", b'i'),
+            ("multiline", b'm'),
+            ("dotAll", b's'),
+            ("unicode", b'u'),
+            ("sticky", b'y'),
+            ("hasIndices", b'd'),
+            ("unicodeSets", b'v'),
+        ] {
+            let getter = Value::Builtin(Builtin::RegExpFlagGetter(code));
+            let _ = self.define_accessor_attrs(
+                &regexp_proto,
+                &Value::StrHost(name.to_string()),
+                true,
+                getter,
+                false,
+                true,
+            );
+        }
+        self.set_prop_flags(
+            &regexp_proto,
+            &Value::StrHost("lastIndex".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: false },
+        );
         // Register Symbol protocol methods on RegExp.prototype
         if let Value::Obj(pi) = &regexp_proto {
             if let Some(cell) = self.heap.cell_mut_symbol_fields(*pi) {
@@ -8905,6 +9094,16 @@ impl<H: Host> Vm<H> {
             return Ok(Value::Undefined);
         }
         let k = self.to_js_string(key)?;
+        // RegExp exec マッチ配列の名前付きプロパティは非列挙の own data property。
+        if let Value::Arr(i) = target {
+            if let Some(v) = self.match_array_fields.get(i).and_then(|m| m.get(&k)).cloned() {
+                m.insert("value".to_string(), v);
+                m.insert("writable".to_string(), Value::Bool(true));
+                m.insert("enumerable".to_string(), Value::Bool(false));
+                m.insert("configurable".to_string(), Value::Bool(true));
+                return Ok(self.heap.alloc_obj(m));
+            }
+        }
         if let Some((v, writable, enumerable, configurable)) = self.builtin_own_data(target, key) {
             let flags = self.stored_flags(target, key);
             m.insert("value".to_string(), v);
@@ -10357,7 +10556,11 @@ let name = match key {
                 }
                 return Ok(Value::Undefined);
             }
-            Value::Arr(_) => {
+            Value::Arr(i) => {
+                // RegExp exec のマッチ配列は要素以外にも index/input/groups/indices を持つ。
+                if let Some(v) = self.match_array_fields.get(i).and_then(|m| m.get(&name)).cloned() {
+                    return Ok(v);
+                }
                 // タグ付きテンプレートの strings 配列は `.raw` を持つ。
                 if name == "raw" {
                     if let Value::Arr(i) = obj {
@@ -13061,61 +13264,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             // `Object(x)`: オブジェクトはそのまま、それ以外は新しい空オブジェクト。
             Builtin::RegExpCtor => {
-                let pattern_arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                let flags_arg = args.get(1).cloned();
-                let (pattern_str, flags_str) = if let Value::Obj(i) = &pattern_arg {
-                    let src = self.heap.get_obj(&pattern_arg).and_then(|m| m.get("source")).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default();
-                    let fl = if let Some(f) = &flags_arg {
-                        self.to_js_string(f).unwrap_or_default()
-                    } else {
-                        self.heap.get_obj(&pattern_arg).and_then(|m| m.get("flags")).map(|v| self.to_js_string(v).unwrap_or_default()).unwrap_or_default()
-                    };
-                    (src, fl)
-                } else {
-                    let p = if matches!(pattern_arg, Value::Undefined) { "".to_string() } else { self.to_js_string(&pattern_arg).unwrap_or_default() };
-                    let f = flags_arg.map(|v| self.to_js_string(&v).unwrap_or_default()).unwrap_or_default();
-                    (p, f)
-                };
-                // フラグを検証し仕様順 (dgimsuvy) に正規化する。
-                let flags_str = match Self::regexp_normalize_flags(&flags_str) {
-                    Ok(f) => f,
-                    Err(msg) => {
-                        self.throw_error("SyntaxError", &msg)?;
-                        return Ok(None);
-                    }
-                };
-                // 不正なパターンは SyntaxError (無言で非マッチにしない)。
-                let regex = match regress::Regex::with_flags(&pattern_str, flags_str.as_str()) {
-                    Ok(re) => Some(re),
-                    Err(e) => {
-                        self.throw_error(
-                            "SyntaxError",
-                            &format!("Invalid regular expression: {e}"),
-                        )?;
-                        return Ok(None);
-                    }
-                };
-                // Create RegExp object
-                let mut fields = BTreeMap::new();
-                fields.insert("source".to_string(), Value::StrHost(pattern_str.clone()));
-                fields.insert("flags".to_string(), Value::StrHost(flags_str.clone()));
-                fields.insert("lastIndex".to_string(), Value::Number(0.0));
-                let obj = self.heap.alloc_obj(fields);
-                if let Value::Obj(idx) = &obj {
-                    if let Some(re) = regex {
-                        self.reg_exp_data.insert(*idx, re);
-                    }
-                    self.reg_exp_meta.insert(*idx, (pattern_str.clone(), flags_str.clone()));
+                if let Some(re) = self.regexp_call_short_circuit(args) {
+                    return Ok(Some(re));
                 }
-                // Set prototype
-                if let Some(proto) = self.builtin_protos.get("RegExp").cloned() {
-                    if let Value::Obj(i) = &obj {
-                        if let Some(c) = self.heap.cell_mut_obj(*i) {
-                            c.insert("__proto__".to_string(), proto);
-                        }
-                    }
-                }
-                Ok(Some(obj))
+                Ok(Some(self.construct_regexp(args)?))
             }
             Builtin::ObjectCtor => {
                 // ES2022 Object(value):
@@ -13992,6 +14144,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         fields.insert("__number".to_string(), Value::Number(n));
                         fields.insert("__proto__".to_string(), proto);
                         let obj = self.heap.alloc_obj(fields);
+                        self.stack.push(obj);
+                        Ok(())
+                    }
+                    Some(Value::Builtin(Builtin::RegExpCtor)) => {
+                        // `new RegExp(re)` は常に新規オブジェクト (call 形式の
+                        // short-circuit は適用しない)。
+                        let obj = self.construct_regexp(&args)?;
                         self.stack.push(obj);
                         Ok(())
                     }
@@ -19393,10 +19552,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         let mut results = Vec::new();
         // 空一致による無限ループを防ぐガード。
         for _ in 0..10000 {
-            let mat = match &regex {
-                Some(re) => re.find_from_utf16(&utf16, pos).next(),
-                None => None,
-            };
+            let mat = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, pos, sticky, self.regexp_utf16_input(idx, unicode)));
             let mat = match mat {
                 Some(m) if !sticky || m.range().start == pos => m,
                 _ => break,
@@ -19444,7 +19600,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             let slice = |r: &std::ops::Range<usize>| String::from_utf16_lossy(&utf16[r.start..r.end]);
             let mut pos = 0usize;
             for _ in 0..10000 {
-                let mat = match self.regexp_find(&regex, &utf16, pos, sticky) {
+                let mat = match self.regexp_find(&regex, &utf16, pos, sticky, self.regexp_utf16_input(idx, unicode)) {
                     Some(m) => m,
                     None => break,
                 };
@@ -20729,7 +20885,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     // check if first match is empty
                     let first_empty = if let Value::Obj(i) = &sep_arg {
                         self.reg_exp_data.get(i)
-                            .and_then(|re| self.regexp_find(re, &utf16, 0, sticky))
+                            .and_then(|re| self.regexp_find(re, &utf16, 0, sticky, self.regexp_utf16_input(heap_idx(&sep_arg), unicode)))
                             .map(|m| m.range().start == m.range().end).unwrap_or(false)
                     } else { false };
 
@@ -20749,7 +20905,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             if result.len() >= limit.unwrap_or(usize::MAX) { break; }
                             let regex = if let Value::Obj(i) = &sep_arg { self.reg_exp_data.get(i).cloned() } else { None };
                             let start_search = self.regexp_start_index(&sep_arg, utf16.len()).max(pos);
-                            let mat_opt = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, start_search, sticky));
+                            let mat_opt = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, start_search, sticky, self.regexp_utf16_input(heap_idx(&sep_arg), unicode)));
                             match mat_opt {
                                 Some(mat) => {
                                     let s = mat.range().start;
@@ -21503,24 +21659,31 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s_units.len())
-                } else {
-                    0
-                };
-                let utf16 = s_units;
+                let unicode = flags.contains('u') || flags.contains('v');
+                // Legacy RegExpBuiltinExec: lastIndex は 1 回だけ Get する
+                // (g/y が無くても valueOf は呼ばれる)。書き込みは g/y の時だけ。
+                let coerced = self.regexp_start_index(&recv, s_units.len());
+                let start = if is_global || is_sticky { coerced } else { 0 };
                 let result = if let Some(re) = &regex {
-                    match self.regexp_find(re, &utf16, start, is_sticky) {
+                    match self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode)) {
                         Some(mat) => {
                             let end = mat.range().end;
                             if is_global || is_sticky {
-                                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
+                                let _ = self.set_member(
+                                    recv.clone(),
+                                    Value::StrHost("lastIndex".to_string()),
+                                    Value::Number(end as f64),
+                                );
                             }
                             true
                         }
                         None => {
                             if is_global || is_sticky {
-                                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                                let _ = self.set_member(
+                                    recv.clone(),
+                                    Value::StrHost("lastIndex".to_string()),
+                                    Value::Number(0.0),
+                                );
                             }
                             false
                         }
@@ -21535,22 +21698,29 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let is_global = flags.contains('g');
                 let is_sticky = flags.contains('y');
-                let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s_units.len())
-                } else {
-                    0
-                };
-                let utf16 = s_units;
+                let unicode = flags.contains('u') || flags.contains('v');
+                let coerced = self.regexp_start_index(&recv, s_units.len());
+                let start = if is_global || is_sticky { coerced } else { 0 };
                 if let Some(re) = &regex {
-                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
+                    if let Some(mat) = self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode)) {
                         let end = mat.range().end;
                         if is_global || is_sticky {
-                            if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
+                            // RegExpBuiltinExec sets lastIndex to the match end e
+                            // (AdvanceStringIndex is applied only by matchAll/string loops).
+                            let _ = self.set_member(
+                                recv.clone(),
+                                Value::StrHost("lastIndex".to_string()),
+                                Value::Number(end as f64),
+                            );
                         }
-                        Ok(self.regexp_make_match_object(&mat, &utf16, &flags))
+                        Ok(self.regexp_make_match_object(&mat, &s_units, &flags))
                     } else {
                         if is_global || is_sticky {
-                            if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                            let _ = self.set_member(
+                                recv.clone(),
+                                Value::StrHost("lastIndex".to_string()),
+                                Value::Number(0.0),
+                            );
                         }
                         Ok(Value::Null)
                     }
@@ -21642,7 +21812,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 };
                 let utf16 = s_units;
                 let result = if let Some(re) = &regex {
-                    match self.regexp_find(re, &utf16, start, is_sticky) {
+                    match self.regexp_find(re, &utf16, start, is_sticky, flags.contains('u') || flags.contains('v')) {
                         Some(mat) => {
                             let end = mat.range().end;
                             if is_global || is_sticky {
@@ -21674,7 +21844,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 };
                 let utf16 = s_units;
                 if let Some(re) = &regex {
-                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky) {
+                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky, flags.contains('u') || flags.contains('v')) {
                         let end = mat.range().end;
                         if is_global || is_sticky {
                             if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
@@ -21729,7 +21899,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         let regex = if let Value::Obj(i) = &arg { self.reg_exp_data.get(i).cloned() } else { None };
                         let mut results = Vec::new();
                         loop {
-                            let mat = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, pos, flags.contains('y')));
+                            let mat = regex.as_ref().and_then(|re| self.regexp_find(re, &utf16, pos, flags.contains('y'), self.regexp_utf16_input(heap_idx(&arg), flags.contains('u') || flags.contains('v'))));
                             match mat {
                                 Some(mat) => {
                                     let s = mat.range().start;
@@ -21767,7 +21937,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             let regex = self.reg_exp_data.get(idx).cloned();
                             let utf16: Vec<u16> = input.encode_utf16().collect();
                             if let Some(re) = &regex {
-                                if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
+                                if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(*idx, flags.contains('u') || flags.contains('v'))) {
                                     Some(self.regexp_make_match_object(&mat, &utf16, &flags))
                                 } else { None }
                             } else { None }
@@ -21809,7 +21979,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         let flags = self.reg_exp_meta.get(idx).map(|m| m.1.clone()).unwrap_or_default();
                         let utf16: Vec<u16> = input.encode_utf16().collect();
                         if let Some(re) = &regex {
-                            self.regexp_find(re, &utf16, 0, flags.contains('y'))
+                            self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(*idx, flags.contains('u') || flags.contains('v')))
                                 .map(|mat| mat.range().start as f64)
                         } else { None }
                     } else { None };
@@ -22016,16 +22186,51 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::StrHost(src))
             }
             Builtin::RegExpGetFlags => {
-                let is_proto = self.regexp_prototype.map(|pi| match &recv { Value::Obj(i) => *i == pi, _ => false }).unwrap_or(false);
-                if is_proto {
-                    return Ok(Value::StrHost("".to_string()));
+                // ES2022 get RegExp.prototype.flags: this が RegExp でなくても
+                // 仕様順 (d,g,i,m,s,u,y) に Get + ToBoolean する。
+                if !matches!(recv, Value::Obj(_) | Value::Func(_)) {
+                    self.throw_error("TypeError", "RegExp.prototype.flags getter requires an object")?;
+                    return Ok(Value::Undefined);
                 }
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("TypeError: flags getter requires RegExp".into()) };
+                let mut out = String::new();
+                for (flag, prop) in [
+                    ('d', "hasIndices"),
+                    ('g', "global"),
+                    ('i', "ignoreCase"),
+                    ('m', "multiline"),
+                    ('s', "dotAll"),
+                    ('u', "unicode"),
+                    ('y', "sticky"),
+                ] {
+                    let value = self.get_member(&recv, &Value::StrHost(prop.to_string()))?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    if self.value_is_truthy(&value) {
+                        out.push(flag);
+                    }
+                }
+                Ok(Value::StrHost(out))
+            }
+            Builtin::RegExpFlagGetter(code) => {
+                // get RegExp.prototype.<flag>: RegExp インスタンスは内部フラグから、
+                // RegExp.prototype 自体は undefined を返す。
+                let idx = match &recv {
+                    Value::Obj(i) => *i,
+                    _ => {
+                        self.throw_error("TypeError", "RegExp flag getter requires an object")?;
+                        return Ok(Value::Undefined);
+                    }
+                };
+                if self.regexp_prototype == Some(idx) {
+                    return Ok(Value::Undefined);
+                }
                 if !self.reg_exp_data.contains_key(&idx) {
-                    return Err("TypeError: flags getter requires RegExp".into());
+                    self.throw_error("TypeError", "RegExp flag getter requires a RegExp")?;
+                    return Ok(Value::Undefined);
                 }
-                let f = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                Ok(Value::StrHost(f))
+                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+                Ok(Value::Bool(flags.contains(code as char)))
             }
 
             Builtin::SymbolToString => {
@@ -22063,7 +22268,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     loop {
                         let start_search = self.regexp_start_index(&recv, utf16.len()).max(pos);
                         if let Some(re) = &regex {
-                            if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y')) {
+                            if let Some(mat) = self.regexp_find(re, &utf16, start_search, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v'))) {
                                 let s = mat.range().start;
                                 let e = mat.range().end;
                                 let matched = self.heap.alloc_str_units(&utf16[s..e]);
@@ -22083,7 +22288,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if results.is_empty() { Ok(Value::Null) } else { Ok(self.heap.alloc_arr(results)) }
                 } else {
                     if let Some(re) = &regex {
-                        if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y')) {
+                        if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v'))) {
                             Ok(self.regexp_make_match_object(&mat, &utf16, &flags))
                         } else {
                             Ok(Value::Null)
@@ -22100,7 +22305,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let utf16: Vec<u16> = input.encode_utf16().collect();
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let result = if let Some(re) = &regex {
-                    self.regexp_find(re, &utf16, 0, flags.contains('y'))
+                    self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v')))
                         .map(|mat| mat.range().start as f64)
                         .unwrap_or(-1.0)
                 } else { -1.0 };
@@ -22135,7 +22340,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 loop {
                     if result.len() >= 1000 { break; }
                     if let Some(re) = &regex {
-                        if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y')) {
+                        if let Some(mat) = self.regexp_find(re, &utf16, pos, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v'))) {
                             let s = mat.range().start;
                             let e = mat.range().end;
                             result.push(self.heap.alloc_str_units(&utf16[last_end..s]));
@@ -24628,6 +24833,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // ヒープオブジェクト側から参照されない side table にあるため、明示的に
         // ルートへ入れる (外すと GC 後に「オブジェクトでない」になる)。
         roots.extend(self.reg_exp_indices_groups.values().cloned());
+        for fields in self.match_array_fields.values() {
+            roots.extend(fields.values().cloned());
+        }
         roots.extend(self.template_raw.values().cloned());
         // Map / Set / iterator の内部ストアも GC ルートとして生かす。
         // Active iterator objects on the VM iteration stack must survive GC.
@@ -24709,6 +24917,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         roots.extend(self.template_raw.values().cloned());
         roots.extend(self.module_namespaces.values().cloned());
         roots.extend(self.reg_exp_indices_groups.values().cloned());
+        for fields in self.match_array_fields.values() {
+            roots.extend(fields.values().cloned());
+        }
         roots.extend(self.func_super.values().cloned());
         roots.extend(self.func_home.values().cloned());
         roots.extend(self.func_props.values().flat_map(|m| m.values().cloned()));
@@ -24984,6 +25195,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         for i in self.arguments_callee.keys().copied() {
             if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
         }
+        for i in self.match_array_fields.keys().copied() {
+            if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
+        }
         for i in self.intl_configs.keys().copied() {
             if !self.heap.is_live_idx(i) { stale_idxs.insert(i); }
         }
@@ -25014,6 +25228,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             self.proto_table.remove(&i);
             self.ta_ctors.remove(&i);
             self.arguments_callee.remove(&i);
+            self.match_array_fields.remove(&i);
             self.intl_configs.remove(&i);
             self.date_values.remove(&i);
             self.nonextensible.remove(&i);

@@ -1146,3 +1146,10 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/12/24: [amane](agents/list/amane.md)(v1) crash30-18 async-generator を serial merge。async iterator 優先と iter_get_method 検査を併合し、auto-await/yield*/throw protocol を統合。統合 suites は後続。
 - 2026/11/30/(utc+9)/13/13/15: [amane](agents/list/amane.md)(v1) crash30-18 を統合 (a300ba86)。async-gen/generator/iterator/Promise 4 suites を検証予定。
 - 2026/11/30/(utc+9)/13/14/16: [amane](agents/list/amane.md)(v1) async-generator18 の統合4 suites が41/41で完了。iterator/Promise の回帰なし、RegExp15 統合へ進む。
+
+## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md)
+
+- feat(regexp): ES2022 residual conformance (dotAll code units, ctor return, descriptors, legacy exec Array)
+- test(regexp): add 9 focused ES2022 residual regressions
+- docs(regexp): record residual fixes and verification in dev/bang-runtime/docs/regexp-es2022-residual.md
+- 2026/11/30/(utc+9)/13/15/38: [amane](agents/list/amane.md)(v1) crash30-15 RegExp residual を serial merge。RegExp flag getter/constructor と Number/TypedArray 経路を併合。統合 RegExp suites は後続。
