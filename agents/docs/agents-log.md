@@ -3001,3 +3001,9 @@ c-list :lang=ja = 81件 /
 - Fresh Test262 (/mnt/d/test262): pass=419 fail=455 skip=1853. Inherited baseline used a different corpus/policy (2456 skip), so only targeted-test deltas are compared.
 - Probes identified 4 residual ES2022 bugs: (1) `to_number` maps objects to NaN so ToIndex valueOf/toString tests fail; (2) `new_target_prototype` wrongly accepted `null` as a prototype; (3) species lookup required the `constructor` value to be callable, but Test262 uses a plain object carrying `@@species`; (4) the new Rust test had a borrow-check error.
 - Applied fixes: TA-local `ta_to_number` (ToPrimitive number) across 35 call sites, NewTarget proto Object-only, SpeciesConstructor object check in both TA and ArrayBuffer paths, test borrow fix. Re-verification queued.
+
+## 2026/11/30/(utc+9)/09/10/00 [crash31-03](agents/list/crash31-03.md) fix pass 3
+
+- Round-2 Test262 on /mnt/d/test262: pass=456 fail=418 skip=1853 (vs 419/455/1853 before this round, +37/-37). Targeted ArrayBuffer/DataView ToIndex, NewTarget, Symbol.species and slice-species tests now pass.
+- Remaining targeted failures are SharedArrayBuffer variants (own ToIndex + species path) and one object-model gap (inherited `constructor` past a second prototype hop), the latter outside this lane.
+- Unified ArrayBuffer/SAB slice species creation and applied ToIndex/ToPrimitive to the SAB constructor; added a SAB regression test. Final verification queued.

@@ -1527,3 +1527,9 @@
 - [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) verify slot run -> build OK; new test E0597 (lines borrow) + Test262 pass=419 fail=455 skip=1853 (/mnt/d/test262, fresh report crash31-03/test262-typedarray.md)
 - [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) probe run_file: ToNumber(object)=NaN, newTarget null proto=wrong, species from plain-object ctor ignored, dv.constructor undefined -> 4 root causes identified
 - [2026/11/30/(utc+9)/08/25/00] [crash31-03](agents/list/crash31-03.md) fix: new_target_prototype only accepts Object proto; ta_ctor/ab_species_create read @@species from any Object ctor; add ta_to_number (ToPrimitive) for 35 TA call sites; fix new test borrow -> queued re-verify
+
+- [2026/11/30/(utc+9)/09/10/00] [crash31-03](agents/list/crash31-03.md) verify round2 -> Test262 pass=456 fail=418 skip=1853 (+37/-37); new tests 5/6 (dataview ctor assertion depends on unrelated object-model gap, narrowed)
+- [2026/11/30/(utc+9)/09/10/00] [crash31-03](agents/list/crash31-03.md) fix round3: SAB ctor ToIndex (truncate + ToPrimitive), generic species_create_buffer for ArrayBuffer+SAB slice, add SAB regression -> queued final verify
+
+- [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) round3 build COMPILE FAIL E0308 x2: call_method returns Result<Value>, not Result<Option<Value>> -> fixed SAB slice returns Ok(out)/Ok(Value::Undefined)
+- [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) final verify queued via slot

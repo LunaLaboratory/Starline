@@ -11265,13 +11265,15 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     self.throw_error("TypeError", "SharedArrayBuffer length must be a Number")?;
                     return Ok(Some(Value::Undefined));
                 }
-                let n = self.to_number(&len).unwrap_or(f64::NAN);
+                // ToIndex: 小数は 0 方向へ切り捨て、負値は RangeError。
+                let n = self.ta_to_number(&len).unwrap_or(f64::NAN);
+                let integer = if n.is_nan() { 0.0 } else { n.trunc() };
                 // 2^31 を超えるサイズは確保しない (実用上の上限)。
-                if !n.is_finite() || n.fract() != 0.0 || n < 0.0 || n > 2_147_483_648.0 {
+                if !integer.is_finite() || integer < 0.0 || integer > 2_147_483_648.0 {
                     self.throw_error("RangeError", "Invalid SharedArrayBuffer length")?;
                     return Ok(Some(Value::Undefined));
                 }
-                let len = n as usize;
+                let len = integer as usize;
                 // 第2引数 options.maxByteLength で growable SAB を作る。
                 let mut max_byte_length: Option<usize> = None;
                 if let Some(options) = args.get(1) {
@@ -11282,12 +11284,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                                 self.throw_error("TypeError", "maxByteLength must be a Number")?;
                                 return Ok(Some(Value::Undefined));
                             }
-                            let mv = self.to_number(&m).unwrap_or(f64::NAN);
-                            if !mv.is_finite() || mv.fract() != 0.0 || mv < 0.0 || mv > 2_147_483_648.0 {
+                            let mv = self.ta_to_number(&m).unwrap_or(f64::NAN);
+                            let integer = if mv.is_nan() { 0.0 } else { mv.trunc() };
+                            if !integer.is_finite() || integer < 0.0 || integer > 2_147_483_648.0 {
                                 self.throw_error("RangeError", "Invalid maxByteLength")?;
                                 return Ok(Some(Value::Undefined));
                             }
-                            let max = mv as usize;
+                            let max = integer as usize;
                             if max < len {
                                 self.throw_error("RangeError", "maxByteLength must not be less than length")?;
                                 return Ok(Some(Value::Undefined));
@@ -18438,20 +18441,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let start = start.min(len);
                 let end = end.clamp(start, len);
                 let copied = src.borrow()[start..end].to_vec();
-                let id = self.next_shared_buffer_id;
-                self.next_shared_buffer_id = self
-                    .next_shared_buffer_id
-                    .checked_add(1)
-                    .ok_or_else(|| "SharedArrayBuffer id exhausted".to_string())?;
-                self.shared_buffers.insert(id, Rc::new(RefCell::new(copied)));
-                let mut fields = BTreeMap::new();
-                fields.insert(Self::SAB_SLOT.to_string(), Value::Number(id as f64));
-                // slice の結果は常に非 growable の通常 SAB。
-                fields.insert(Self::SAB_MAX_SLOT.to_string(), Value::Number((end - start) as f64));
-                fields.insert(Self::SAB_GROWABLE_SLOT.to_string(), Value::Bool(false));
-                let out = self.heap.alloc_obj(fields);
-                if let Some(proto) = self.builtin_protos.get("SharedArrayBuffer").cloned() {
-                    self.set_proto_field(&out, proto);
+                // SAB slice も SpeciesConstructor 経由で結果を作る (ES2017+)。
+                let Some(out) = self.species_create_buffer(&recv, copied.len(), "SharedArrayBuffer")?
+                else {
+                    return Ok(Value::Undefined);
+                };
+                if let Some(dst) = self.sab_bytes(&out) {
+                    let mut guard = dst.borrow_mut();
+                    let n = copied.len().min(guard.len());
+                    guard[..n].copy_from_slice(&copied[..n]);
                 }
                 Ok(out)
             }
@@ -21216,13 +21214,18 @@ impl<H: Host> Vm<H> {
         Ok(Some(Value::Undefined))
     }
 
-    /// `ArrayBuffer.prototype.slice` 用の species constructor 生成。
-    fn ab_species_create(&mut self, original: &Value, len: usize) -> Result<Option<Value>, String> {
+    /// `ArrayBuffer` / `SharedArrayBuffer` の slice 用 species constructor 生成。
+    fn species_create_buffer(
+        &mut self,
+        original: &Value,
+        len: usize,
+        default_name: &str,
+    ) -> Result<Option<Value>, String> {
         let fallback = self
             .globals
             .borrow()
             .bindings
-            .get("ArrayBuffer")
+            .get(default_name)
             .and_then(|b| match &b.state {
                 BindingState::Initialized(v) => Some(v.clone()),
                 _ => None,
@@ -21832,7 +21835,7 @@ impl<H: Host> Vm<H> {
                 let (s, e) = (a.min(b), a.max(b));
                 let bytes = self.array_buffers[&bi][s..e].to_vec();
                 // slice は SpeciesCreate(len) で新しい ArrayBuffer を作る。
-                let Some(new_buf) = self.ab_species_create(recv, bytes.len())? else {
+                let Some(new_buf) = self.species_create_buffer(recv, bytes.len(), "ArrayBuffer")? else {
                     return Ok(Some(Value::Undefined));
                 };
                 if let Some(ni) = self.buffer_idx_of(&new_buf) {
