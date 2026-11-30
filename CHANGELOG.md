@@ -1155,3 +1155,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/13/15/38: [amane](agents/list/amane.md)(v1) crash30-15 RegExp residual を serial merge。RegExp flag getter/constructor と Number/TypedArray 経路を併合。統合 RegExp suites は後続。
 - 2026/11/30/(utc+9)/13/16/32: [amane](agents/list/amane.md)(v1) crash30-15 を統合 (c311753d)。RegExp/String/Proxy 6 suites を検証予定。
 - 2026/11/30/(utc+9)/13/17/46: [amane](agents/list/amane.md)(v1) RegExp15 の統合6 suites が62/62で完了。property/GC structural splits は conflict リスクと ES2022 必要性から defer、統合 HEAD の full regression へ進む。
+- 2026/11/30/(utc+9)/13/18/20: [amane](agents/list/amane.md)(v1) 統合 HEAD の full Cargo regression をキュー。branch-local 改善は統合結果と混同せず、fresh Test262 前に failure set を確定する。

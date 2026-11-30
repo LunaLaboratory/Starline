@@ -3392,3 +3392,7 @@
 - [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) property split21 / GC Builtin split17 を ES2022 最終検証から defer -> DECIDED
 - [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/13/17/46] [amane](agents/list/amane.md) git commit -m "amane: record verified RegExp15 and defer structural splits" -> START
+- [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) git commit -m "amane: record verified RegExp15 and defer structural splits" -> exit=0, commit=3a961c3d
+- [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/full_regression_wrapper.sh -> QUEUED (cargo test --no-fail-fast)
+- [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/13/18/20] [amane](agents/list/amane.md) git commit -m "amane: record integrated full regression queue" -> START

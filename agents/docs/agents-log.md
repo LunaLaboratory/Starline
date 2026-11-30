@@ -42452,3 +42452,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - integration-round2 merge commit c311753d に対し、regexp_es2022_residual 5/5、regexp_conformance 12/12、regexp_engine_deep 12/12、string_regexp_edge 9/9、string_t262_semantics 17/17、proxy_reflect_es2022 7/7、合計62/62が成功。
 - crash30-21 property split と crash31-17 GC Builtin split は semant 変更を伴わない構造改革で、現在の大幅に成長した vm.rs/gc.rs との conflict リスクが高い。ES2022 最終検証には不要なため統合を defer し、branch は保持。
 - 次に統合 HEAD の full Cargo regression を実行する。
+
+## 2026/11/30/(utc+9)/13/18/20 [amane](agents/list/amane.md) integrated full regression キュー
+
+- 統合 HEAD 3a961c3d に対し cargo test -j 1 --no-fail-fast を共有 cargo slot・integration target で実行予定。
+- 目的は branch-local delta ではなく統合後の failure set を確定すること。ES2022 claim はこの結果と fresh Test262 が揃うまで行わない。
