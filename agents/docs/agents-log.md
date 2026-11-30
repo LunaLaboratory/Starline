@@ -42528,3 +42528,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 既存4体は rate limit / model unavailable で失敗したため、ユーザー指示に従い `opencode-go/hy4-flash-free` で coverage / skip-harness / fail-classify / performance を再起動。
 - Wave 2 の runtime fix 4体 + regression は Wave 1 結果を受けて起動する。
+
+## 2026/11/30/(utc)/15/22/34 [amane](agents/list/amane.md) Wave 1 amane-classify 完了
+
+- es2022-fail-classify @ aef09b16。5,682件の deduplicated in-scope failure を分類。root-cause 79 family、feature 24 area、runner artifact 19、fixture 36 dispositions / 55 flags、approximate-negative false pass 5。
+- 高レバレッジ共通原因: descriptor validation 714、descriptor flags 507、function metadata 406、missing builtin method 254、RegExp exec/test 252、array callback/iteration 220、iterator close 219、array search 187、completion propagation 184、species 168。
+- Wave 0 は runner artifact/fixture/strict negative を先に確定し、Wave 1 は shared semantic primitives、Wave 2 は high-volume builtins、Wave 3 は async/modules/language、Wave 4 は targeted long tail を推奨。
+- ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
