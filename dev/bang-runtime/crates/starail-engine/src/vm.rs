@@ -4772,24 +4772,7 @@ impl<H: Host> Vm<H> {
                             }
                         }
                         Ok(v) => {
-                            let t = match v {
-                                Value::Undefined | Value::Hole => "undefined".to_string(),
-                                Value::Null => "object".to_string(),
-                                Value::Bool(_) => "boolean".to_string(),
-                                Value::Number(_) => "number".to_string(),
-                                Value::BigInt(_) => "bigint".to_string(),
-                                Value::Str(_) | Value::StrHost(_) => "string".to_string(),
-                                Value::Func(_) | Value::Builtin(_) => "function".to_string(),
-                                Value::Symbol(_) => "symbol".to_string(),
-                                Value::Obj(_)
-                                    if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
-                                {
-                                    "function".to_string()
-                                }
-                                Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object".to_string(),
-                                Value::Method(_, _) => "function".to_string(),
-                                Value::PrivateName(_) => "private".to_string(),
-                            };
+                            let t = self.type_name(&v).to_string();
                             self.stack.push(Value::StrHost(t));
                         }
                     }
@@ -5706,25 +5689,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::Typeof => {
                     let v = self.stack.pop().ok_or("スタック不足")?;
-                    let t = match &v {
-                        Value::Undefined | Value::Hole => "undefined",
-                        Value::Null => "object",
-                        Value::Bool(_) => "boolean",
-                        Value::Number(_) => "number",
-                        Value::BigInt(_) => "bigint",
-                        Value::Str(_) | Value::StrHost(_) => "string",
-                        Value::Func(_) | Value::Builtin(_) => "function",
-                        // 呼出可能オブジェクト (`__call` を持つ組込みコンストラクタ) は function。
-                        Value::Obj(_)
-                            if self.heap.get_obj(&v).is_some_and(|m| m.contains_key("__call")) =>
-                        {
-                            "function"
-                        }
-                        Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
-                        Value::Method(_, _) => "function",
-                        Value::Symbol(_) => "symbol",
-                        Value::PrivateName(_) => "private",
-                    };
+                    let t = self.type_name(&v);
                     let v = self.heap.alloc_str(t);
                     self.stack.push(v);
                 }
@@ -6956,6 +6921,12 @@ impl<H: Host> Vm<H> {
         if matches!(trap, Value::Undefined | Value::Null) {
             return Ok(None);
         }
+        // ES2022: trap は callable でなければならない。undefined / null 以外の
+        // 非 callable 値は "undefined is not a function" ではなく TypeError にする。
+        if !self.is_callable_value(&trap) {
+            self.throw_error("TypeError", &format!("Proxy {name} trap is not callable"))?;
+            return Ok(Some(Value::Undefined));
+        }
         Ok(Some(self.sync_call_value(trap, handler, args)?))
     }
 
@@ -6976,10 +6947,27 @@ impl<H: Host> Vm<H> {
     }
 
     /// Reflect.apply / bind が受け付ける呼出可能値。
+    /// Proxy の呼出可能性は target に依存する (ES2022 IsCallable)。
     fn is_callable_value(&self, v: &Value) -> bool {
+        self.is_callable_value_inner(v, 0)
+    }
+
+    fn is_callable_value_inner(&self, v: &Value, depth: usize) -> bool {
+        if depth > 32 {
+            return false;
+        }
         match v {
-            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) | Value::Proxy(_) => true,
-            Value::Obj(i) => self.heap.get_obj(v).map(|m| m.contains_key("__call")).unwrap_or(false),
+            Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => true,
+            Value::Proxy(_) => self
+                .heap
+                .get_proxy(v)
+                .map(|(t, _)| self.is_callable_value_inner(&t, depth + 1))
+                .unwrap_or(false),
+            Value::Obj(_) => self
+                .heap
+                .get_obj(v)
+                .map(|m| m.contains_key("__call"))
+                .unwrap_or(false),
             _ => false,
         }
     }
@@ -7625,7 +7613,7 @@ impl<H: Host> Vm<H> {
             }
             return self.set_prototype_of(&target, proto);
         }
-        // ES2022 OrdinarySetPrototypeOf step 3: SameValue(V, current) は
+        // ES2022 OrdinarySetPrototypeOf: SameValue(V, current) は
         // 拡張性チェックより前に true を返す (現在の proto を再設定する場合)。
         if values_identical(proto, &self.raw_proto(obj)) {
             return Ok(true);
@@ -7919,6 +7907,16 @@ impl<H: Host> Vm<H> {
                     "Proxy getOwnPropertyDescriptor trap cannot report a new/configurable property as non-configurable",
                 )?;
                 return Ok(Value::Undefined);
+            }
+            // ToPropertyDescriptor: get / set は callable または undefined でなければならない。
+            for accessor in [desc_get.clone(), desc_set.clone()].into_iter().flatten() {
+                if !matches!(accessor, Value::Undefined) && !self.is_callable_value(&accessor) {
+                    self.throw_error(
+                        "TypeError",
+                        "Proxy getOwnPropertyDescriptor trap returned an invalid accessor descriptor",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
             }
             if nonconfigurable {
                 if desc_cfg == Some(true) {
@@ -8728,7 +8726,17 @@ impl<H: Host> Vm<H> {
             Value::BigInt(_) => "bigint",
             Value::Str(_) | Value::StrHost(_) => "string",
             Value::Func(_) | Value::Builtin(_) | Value::Method(_, _) => "function",
-            Value::Obj(_) | Value::Arr(_) | Value::Proxy(_) => "object",
+            // Proxy exotic object の [[Call]] の有無は target で決まる。
+            Value::Proxy(_) => {
+                if self.is_callable_value(v) { "function" } else { "object" }
+            }
+            // 呼出可能オブジェクト (`__call` を持つ組込みコンストラクタ) は function。
+            Value::Obj(_)
+                if self.heap.get_obj(v).is_some_and(|m| m.contains_key("__call")) =>
+            {
+                "function"
+            }
+            Value::Obj(_) | Value::Arr(_) => "object",
             Value::Symbol(_) => "symbol",
             Value::PrivateName(_) => "private",
         }
@@ -10109,112 +10117,6 @@ let name = match &key {
         }
     }
 
-    /// ES2022 7.3.5 Set(O, P, V, Throw) の [[Set]] 部分。
-    /// 失敗時は例外ではなく false を返す (Reflect.set 用)。
-    fn reflect_set_value(
-        &mut self,
-        target: &Value,
-        key: &Value,
-        value: Value,
-        receiver: &Value,
-    ) -> Result<bool, String> {
-        // Proxy: set trap に receiver を渡す。
-        if let Value::Proxy(_) = target {
-            let trap_target = self.proxy_target(target)?;
-            if self.exception.is_some() { return Ok(false); }
-            if let Some(res) = self.proxy_trap(
-                target,
-                "set",
-                vec![trap_target.clone(), key.clone(), value.clone(), receiver.clone()],
-            )? {
-                let ok = self.truthy(&res);
-                if ok {
-                    if self.raw_has_nonconfigurable(&trap_target, key)
-                        && self.raw_is_nonwritable(&trap_target, key)
-                    {
-                        if let Some(actual) = self.raw_data_value(&trap_target, key) {
-                            if !self.same_value(&value, &actual) {
-                                self.throw_error(
-                                    "TypeError",
-                                    "Proxy set trap violates non-configurable/non-writable invariant",
-                                )?;
-                                return Ok(false);
-                            }
-                        }
-                    }
-                    if let Some((getter, setter, configurable)) = self.raw_accessor(&trap_target, key) {
-                        if !configurable && getter.is_none() && setter.is_none() {
-                            self.throw_error(
-                                "TypeError",
-                                "Proxy set trap violates accessor invariant",
-                            )?;
-                            return Ok(false);
-                        }
-                    }
-                }
-                return Ok(ok);
-            }
-            return self.reflect_set_value(&trap_target, key, value, receiver);
-        }
-        let desc = self.get_own_property_descriptor(target, key)?;
-        if self.exception.is_some() { return Ok(false); }
-        if matches!(desc, Value::Undefined) {
-            let parent = self.get_prototype_of(target)?;
-            if self.exception.is_some() { return Ok(false); }
-            // Object.prototype の既定 [[Prototype]] は自身を指す表現になっている
-            // ため、自己ループは null と同じく探索終了とみなす。
-            if matches!(parent, Value::Null) || values_identical(&parent, target) {
-                // CreateDataProperty(receiver, P, V)
-                if !Self::is_object_value(receiver) { return Ok(false); }
-                let mut m = std::collections::BTreeMap::new();
-                m.insert("value".to_string(), value);
-                m.insert("writable".to_string(), Value::Bool(true));
-                m.insert("enumerable".to_string(), Value::Bool(true));
-                m.insert("configurable".to_string(), Value::Bool(true));
-                let d = self.heap.alloc_obj(m);
-                return self.define_property(receiver, key, &d);
-            }
-            return self.reflect_set_value(&parent, key, value, receiver);
-        }
-        let dm = self.heap.get_obj(&desc).cloned().unwrap_or_default();
-        let is_accessor = dm.contains_key("get") || dm.contains_key("set");
-        if is_accessor {
-            let setter = dm.get("set").cloned().unwrap_or(Value::Undefined);
-            if matches!(setter, Value::Undefined) {
-                return Ok(false);
-            }
-            self.sync_call_value(setter, receiver.clone(), vec![value])?;
-            return Ok(self.exception.is_none());
-        }
-        // IsDataDescriptor: writable が false なら false。
-        if !dm.get("writable").map(|v| self.truthy(v)).unwrap_or(false) {
-            return Ok(false);
-        }
-        if !Self::is_object_value(receiver) {
-            return Ok(false);
-        }
-        let existing = self.get_own_property_descriptor(receiver, key)?;
-        if self.exception.is_some() { return Ok(false); }
-        let mut m = std::collections::BTreeMap::new();
-        m.insert("value".to_string(), value);
-        if matches!(existing, Value::Undefined) {
-            // CreateDataProperty: 全フラグ true。
-            m.insert("writable".to_string(), Value::Bool(true));
-            m.insert("enumerable".to_string(), Value::Bool(true));
-            m.insert("configurable".to_string(), Value::Bool(true));
-        } else {
-            let em = self.heap.get_obj(&existing).cloned().unwrap_or_default();
-            if em.contains_key("get") || em.contains_key("set") {
-                return Ok(false);
-            }
-            if !em.get("writable").map(|v| self.truthy(v)).unwrap_or(false) {
-                return Ok(false);
-            }
-        }
-        let d = self.heap.alloc_obj(m);
-        self.define_property(receiver, key, &d)
-    }
-
     /// for-in で列挙するキー (整数昇順 → 文字列挿入順)。
     fn is_array_index_key(s: &str) -> Option<u64> {
     if s.is_empty() { return None; }
@@ -10689,9 +10591,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(())
             }
             // Proxy: apply trap (無ければ target へ委譲)。
+            // Proxy 自体が呼出可能なのは target が呼出可能なときだけ。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not callable")?;
+                    return Ok(());
+                }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -11050,6 +10957,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not callable")?;
+                    return Ok(());
+                }
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
                     &callee,
@@ -12042,9 +11953,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(())
             }
             // Proxy: construct trap (無ければ target へ委譲)。
+            // target が呼出可能でなければ Proxy も constructor ではない。
             Value::Proxy(_) => {
                 let target = self.proxy_target(&callee)?;
                 if self.exception.is_some() { return Ok(()); }
+                if !self.is_callable_value(&target) {
+                    self.throw_error("TypeError", "Proxy target is not a constructor")?;
+                    return Ok(());
+                }
                 let nt = new_target.unwrap_or_else(|| callee.clone());
                 let args_arr = self.heap.alloc_arr(args.clone());
                 if let Some(res) = self.proxy_trap(
@@ -15328,6 +15244,133 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(true)
     }
 
+    /// ES2022 Reflect.set(target, key, value, receiver) = target.[[Set]](key, value, receiver)。
+    /// receiver を無視する旧 `set_member` 経路を置き換える。depth は prot chain の暴走ガード。
+    fn reflect_set(
+        &mut self,
+        target: Value,
+        key: Value,
+        value: Value,
+        receiver: Value,
+        depth: usize,
+    ) -> Result<bool, String> {
+        if depth > 100 {
+            return Ok(false);
+        }
+        if matches!(target, Value::Null | Value::Undefined) {
+            self.throw_error("TypeError", "Reflect.set: Cannot convert undefined or null to object")?;
+            return Ok(false);
+        }
+        if let Value::Proxy(_) = &target {
+            let t = self.proxy_target(&target)?;
+            if self.exception.is_some() {
+                return Ok(false);
+            }
+            if let Some(res) = self.proxy_trap(
+                &target,
+                "set",
+                vec![t.clone(), key.clone(), value.clone(), receiver.clone()],
+            )? {
+                if self.exception.is_some() {
+                    return Ok(false);
+                }
+                let ok = self.truthy(&res);
+                if ok {
+                    if self.raw_has_nonconfigurable(&t, &key) && self.raw_is_nonwritable(&t, &key) {
+                        if let Some(actual) = self.raw_data_value(&t, &key) {
+                            if !self.same_value(&value, &actual) {
+                                self.throw_error(
+                                    "TypeError",
+                                    "Proxy set trap violates non-configurable/non-writable invariant",
+                                )?;
+                                return Ok(false);
+                            }
+                        }
+                    }
+                    if let Some((_, setter, configurable)) = self.raw_accessor(&t, &key) {
+                        if !configurable && setter.is_none() {
+                            self.throw_error("TypeError", "Proxy set trap violates accessor invariant")?;
+                            return Ok(false);
+                        }
+                    }
+                }
+                return Ok(ok);
+            }
+            return self.reflect_set(t, key, value, receiver, depth + 1);
+        }
+        // OrdinarySetWithOwnDescriptor (ES2022 9.1.9)
+        let mut own_desc = self.get_own_property_descriptor_raw(&target, &key)?;
+        if self.exception.is_some() {
+            return Ok(false);
+        }
+        if matches!(own_desc, Value::Undefined) {
+            let parent = self.get_prototype_of(&target)?;
+            if self.exception.is_some() {
+                return Ok(false);
+            }
+            if !matches!(parent, Value::Null) {
+                return self.reflect_set(parent, key, value, receiver, depth + 1);
+            }
+            // 9.1.9 step 4.d: 既定の data descriptor に置き換えて step 5 へ進む
+            // (receiver 側の accessor / 非 writable 判定を必ず通す)。
+            let mut d = std::collections::BTreeMap::new();
+            d.insert("value".to_string(), Value::Undefined);
+            d.insert("writable".to_string(), Value::Bool(true));
+            own_desc = self.heap.alloc_obj(d);
+        }
+        let desc = self.heap.get_obj(&own_desc).cloned().unwrap_or_default();
+        if desc.contains_key("value") {
+            // IsDataDescriptor: writable でなければ false (sloppy/strict に関わらず)。
+            if !matches!(desc.get("writable"), Some(Value::Bool(true))) {
+                return Ok(false);
+            }
+            if !Self::is_object_value(&receiver) {
+                return Ok(false);
+            }
+            let recv_desc = self.get_own_property_descriptor(&receiver, &key)?;
+            if matches!(recv_desc, Value::Undefined) {
+                return self.reflect_create_data_property(&receiver, &key, &value);
+            }
+            let rd = self.heap.get_obj(&recv_desc).cloned().unwrap_or_default();
+            if rd.contains_key("get") || rd.contains_key("set") {
+                return Ok(false);
+            }
+            if !matches!(rd.get("writable"), Some(Value::Bool(true))) {
+                return Ok(false);
+            }
+            let mut d = std::collections::BTreeMap::new();
+            d.insert("value".to_string(), value);
+            let desc_obj = self.heap.alloc_obj(d);
+            return Ok(self.define_property(&receiver, &key, &desc_obj)?);
+        }
+        // IsAccessorDescriptor: setter が無ければ false、あれば receiver を this で呼ぶ。
+        let setter = desc.get("set").cloned().unwrap_or(Value::Undefined);
+        if matches!(setter, Value::Undefined | Value::Null) {
+            return Ok(false);
+        }
+        self.sync_call_value(setter, receiver, vec![value])?;
+        Ok(self.exception.is_none())
+    }
+
+    /// CreateDataProperty(receiver, key, value)
+    fn reflect_create_data_property(
+        &mut self,
+        receiver: &Value,
+        key: &Value,
+        value: &Value,
+    ) -> Result<bool, String> {
+        if !Self::is_object_value(receiver) {
+            return Ok(false);
+        }
+        let mut d = std::collections::BTreeMap::new();
+        d.insert("value".to_string(), value.clone());
+        d.insert("writable".to_string(), Value::Bool(true));
+        d.insert("enumerable".to_string(), Value::Bool(true));
+        d.insert("configurable".to_string(), Value::Bool(true));
+        let desc = self.heap.alloc_obj(d);
+        Ok(self.define_property(receiver, key, &desc)?)
+    }
+
     fn object_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         let v = match b {
             Builtin::ProxyRevocable => {
@@ -15412,8 +15455,8 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 }
                 let key = self.to_property_key(args.get(1).cloned().ok_or("Reflect.set requires key")?)?;
                 let val = args.get(2).cloned().unwrap_or(Value::Undefined);
-                let recv = args.get(3).cloned().unwrap_or(target.clone());
-                Value::Bool(self.reflect_set_value(&target, &key, val, &recv)?)
+                let receiver = args.get(3).cloned().unwrap_or_else(|| target.clone());
+                Value::Bool(self.reflect_set(target, key, val, receiver, 0)?)
             }
             Builtin::ReflectDeleteProperty => {
                 let target = args.first().cloned().ok_or("Reflect.deleteProperty requires target")?;
@@ -20353,6 +20396,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let f = self.get_member(rhs, &Value::StrHost("prototype".into()))?;
                 f
             }
+            // callable proxy は [[Get]] 経由で prototype を引く (trap / revocation を通す)。
+            Value::Proxy(_) => {
+                let f = self.get_member(rhs, &Value::StrHost("prototype".into()))?;
+                if self.exception.is_some() { return Ok(false); }
+                f
+            }
             _ => Value::Undefined,
         };
         if self.heap.get_obj(&target).is_none() {
@@ -20393,6 +20442,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             None => return Ok(false),
                         }
                     }
+                }
+                // Proxy の [[GetPrototypeOf]] は trap を通す。revoked なら TypeError。
+                Value::Proxy(_) => {
+                    let p = self.get_prototype_of(&cur)?;
+                    if self.exception.is_some() { return Ok(false); }
+                    p
                 }
                 _ => return Ok(false),
             };

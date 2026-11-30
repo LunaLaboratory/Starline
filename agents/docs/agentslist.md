@@ -388,3 +388,11 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/40/00 [crash31-19](agents/list/crash31-19.md) 新規
 
 - [crash31-19](agents/list/crash31-19.md)(v1): Starail runtime Atomics ドキュメント統合・単一スレッド逸脱マニフェスト作成担当 (subagent)。worktree `E:/starail/worktrees/crash31-19-atomics-deviation`、ブランチ `crash31/19-atomics-deviation`、起点 `fa1d97c3`。以降この名で記録する。
+
+## 2026/11/30/(u午c+9)/04/50/09 [crash30-03](agents/list/crash30-03.md)(v1) 新規登録
+
+- [crash30-03](agents/list/crash30-03.md)(v1): Starail runtime proxy-remaining-conformance マージ検証担当 (subagent)。worktree E:/starail/worktrees/crash30-03-proxy-remaining、branch crash30/03-proxy-remaining、base 986fe23。以降この名で記録する。
+## 2026/11/30/(utc+9)/03/25/00 [kagetsu](agents/list/kagetsu.md)(v1) 新規
+- [kagetsu](agents/list/kagetsu.md)(v1): Starail runtime ES2022 Proxy 残作業 (subagent)。worktree `E:/starail/worktrees/proxy-remaining-conformance`、branch `proxy-remaining-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+## 2026/11/30/(utc+9)/06/39/33 [crash31-10](agents/list/crash31-10.md) 新規登録
+- [crash31-10](agents/list/crash31-10.md)(v1): Starail runtime Test262 Proxy/Reflect サブセット担当 (subagent)。worktree `E:/starail/worktrees/crash31-10-proxy-reflect-t262`、branch `crash31/10-proxy-reflect-t262`、base `eb11825f`。trap invariants / callability / revocation / Reflect coercion を修正し回帰テストを追加する。固有 target `/mnt/e/starail-target-crash31-10-proxy-reflect-t262`。cargo/rustc/go は crash30_cargo_slot.sh 経由。以降この名で記録する。
