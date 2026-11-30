@@ -42513,3 +42513,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - amane-perf が自分の追加行5+1行を CRLF 不一致で混入させたことを自己報告。worktree 内で作業停止。
 - coordinator は自分が追加した5 cmdlog rows と1 CHANGELOG line のみを周囲 CRLF へ揃えることを許可。historical bytes と事前ある破損には触れないよう指示。
 - 修正差分確認後、性能 baseline / optimization を継続。
+
+## 2026/11/30/(utc)/11/45/31 [amane](agents/list/amane.md) amane-classify continuation permission
+
+- amane-classify が PowerShell inline-regex quoting の mistake を自己報告。影響なし、worktree 内で停止、mistake/identity/log のみ commit a53ee553。
+- coordinator は read-only 分析を UTF-8 Python スクリプトへ移す計画を許可。runtime/report input は変更せず、分類 Markdown/JSON を生成する。
