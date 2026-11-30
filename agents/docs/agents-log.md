@@ -30295,3 +30295,8 @@ c-list :lang=ja = 81件 /
 
 - crash31-02 Array conformance を merge commit 5b18f142 として作成。BigInt/Function/Object/Iterator 変更との併存を確認済み。
 - array_conformance、array_conformance_remaining、array_t262_regressions、object_es2022_conformance、object_reflect_conformance、iterator_conformance を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/11/49/19 [amane](agents/list/amane.md) Array02 統合検証完了
+
+- integration-round2 merge commit 5b18f142 に対し、array_conformance 9/9、array_conformance_remaining 8/8、array_t262_regressions 5/5、object_es2022_conformance 17/17、object_reflect_conformance 19/19、iterator_conformance 20/20、合計78/78が成功。
+- BigInt/Function/Object/Iterator との併合で新規回転なし。次は crash31-04 strict-language を統合する。
