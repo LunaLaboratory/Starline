@@ -3992,3 +3992,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - integration-round2 merge commit 2aa5f20 に対し、date 8/8、gc_stress 17/17、gc_prunes_stale_date_value_idxs 1/1 がすべて成功。
 - 初回120秒 SIGTERM は再実行で解消。runtime source/tests は crash31/14 branch と一致しており、統合欠落なし。
 - 次は crash31-13 を merge し、Date receiver binding の10テストを統合ツリーで確認する。
+- [2026/11/30/(utc+9)/06/55/35] [crash31-13](agents/list/crash31-13.md) crash31-13 (subagent, branch crash31/13-date-canonical, base fa1d97c3): canonical date 8 failures diagnosed as missing DateMethod receiver binding in Vm::get_member_recv prototype-chain lookup; fix + 2 tests + doc section applied; focused date rerun via crash30_cargo_slot.sh in unique target -> RUNNING. No push.
+- [2026/11/30/(utc+9)/07/20/18] [crash31-13](agents/list/crash31-13.md) crash31-13: receiver-binding fix verified, focused date suite 10/10 pass (canonical 8 green); full crate regression suite queued via cargo slot.
+- [2026/11/30/(utc+9)/08/29/22] [crash31-13](agents/list/crash31-13.md) crash31-13 final verification: full crate 921 passed / 4 failed (43 targets), date suite 10/10, canonical Date 8 fixed, no new regressions; remaining 4 are canonical pre-existing failures (object_reflect 1, test262_harness 2, typedarray 1).
+
+## 2026/11/30/(utc+9)/10/38/29 [amane](agents/list/amane.md) crash31-13 serial merge 解決
+
+- crash31/13-date-canonical を merge。CHANGELOG/agents-log/agentslist/cmdlog の append conflict を両側本文保持で解決し、vm.rs/date tests/docs は auto-merge。
+- merge14 の DateMethod is_proto_method dispatch と merge13 の own/prototype receiver binding が両方残ることを確認後 commit。統合 Date suite は後続検証。

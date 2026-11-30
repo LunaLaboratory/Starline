@@ -354,3 +354,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/39/29 [crash31-14](agents/list/crash31-14.md) 新規登録
 
 - [crash31-14](agents/list/crash31-14.md)(v1): Starail runtime GC 回帰修正担当 (subagent)。worktree `E:/starail/worktrees/crash31-14-gc-date-regression`、branch `crash31/14-gc-date-regression`、起点 `fa1d97c3`。`gc_stress.rs` の Date stale idx 回帰修正と決定論的テスト追加。固有 target `/mnt/e/starail-target-crash31-14-gc-date-regression`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/45/49 [crash31-13](agents/list/crash31-13.md) new
+
+- [crash31-13](agents/list/crash31-13.md)(v1): Starail runtime Date canonical subagent. worktree `E:/starail/worktrees/crash31-13-date-canonical`, branch `crash31/13-date-canonical`, base `fa1d97c3`. Unique target `/mnt/e/starail-target-crash31-13-date-canonical`; all cargo/rustc/go via `crash30_cargo_slot.sh`; no push. E

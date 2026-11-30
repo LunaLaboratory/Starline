@@ -1947,3 +1947,23 @@
 - [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git commit -m "amane: record serial merge conflict predictions" -> exit=0, commit=c9759b10
 - [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge14 integration" -> START
+- [2026/11/30/(utc+9)/06/45/50] [crash31-13](agents/list/crash31-13.md) session start: identity crash31-13 registered (self-intro + dedicated memory), baseline date test via crash30_cargo_slot.sh started in unique target /mnt/e/starail-target-crash31-13-date-canonical -> RUNNING
+- [2026/11/30/(utc+9)/06/55/09] [crash31-13](agents/list/crash31-13.md) baseline date test (via slot, fresh target) reproduced canonical 8/8 failures + confirmed root cause: get_member_recv prototype-chain field lookup returned bare Builtin::DateMethod (no receiver), so calls escaped to Host ABI; applied receiver-binding fix in vm.rs (own fields + prototype loop), added 2 regression/determinism tests and doc section; focused rerun via slot -> RUNNING
+- [2026/11/30/(utc+9)/06/55/09] [crash31-13](agents/list/crash31-13.md) verified new ES2022 expected values with Node TZ=UTC (TimeClip bounds, leap/day-zero, -000001 extended year, UTC host invariant); appended log lines normalized to CRLF
+- [2026/11/30/(utc+9)/07/20/18] [crash31-13](agents/list/crash31-13.md) focused date suite after receiver-binding fix: 10/10 passed (8 canonical + 2 new) via crash30_cargo_slot.sh in unique target -> OK; full starail-engine suite queued via slot for regression check -> RUNNING
+- [2026/11/30/(utc+9)/07/48/55] [crash31-13](agents/list/crash31-13.md) full crate suite first attempt aborted at link stage: zig global cache tmp dir create error (shared /home/nekomakura/.cache/zig/tmp), no test binaries ran; envdiag shows 153G free on E and 903G on /, cache dir writable -> classified as transient infra, retry queued via slot
+- [2026/11/30/(utc+9)/07/49/22] [crash31-13](agents/list/crash31-13.md) commit 044d44ee (crash31/13-date-canonical) created, only own paths staged, no push; full crate regression retry still running via slot (sh_2297a8e72001gFw0nFBHrZ6kin)
+- [2026/11/30/(utc+9)/08/11/23] [crash31-13](agents/list/crash31-13.md) full suite retry exited immediately with no output (only header written); WSL responsiveness check queued -> suspected host/WSL contention from parallel agents, not a code failure; isolated zig cache fallback script prepared
+- [2026/11/30/(utc+9)/08/29/22] [crash31-13](agents/list/crash31-13.md) full starail-engine suite via crash30_cargo_slot.sh with isolated ZIG_GLOBAL_CACHE_DIR: 921 passed / 4 failed across 43 targets (canonical baseline 910/13). date 10/10 green (canonical 8 fixed), gc_stress green; remaining failures are pre-existing canonical ones: object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1. No new regressions -> OK
+- [2026/11/30/(utc+9)/10/37/50] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/10/37/50] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/10/37/50] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/13-date-canonical -> exit=1
+- [2026/11/30/(utc+9)/10/37/50] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/10/37/55] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/10/37/55] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/10/37/55] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/10/38/29] [amane](agents/list/amane.md) git commit -m "amane: record verified merge14 integration" -> exit=0, commit=8ddcaf20
+- [2026/11/30/(utc+9)/10/38/29] [amane](agents/list/amane.md) python agents/temp/finalize_merge13.py -> START
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) git commit -m "amane: record verified merge14 integration" -> exit=0, commit=8ddcaf20
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) python agents/temp/finalize_merge13.py first attempt -> exit=1 (diff-check EOF blank lines in crash31-13 memory/docs; no commit)
+- [2026/11/30/(utc+9)/10/39/11] [amane](agents/list/amane.md) python agents/temp/finalize_merge13.py -> START

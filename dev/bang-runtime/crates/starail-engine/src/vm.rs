@@ -9185,6 +9185,17 @@ let name = match key {
                     }
                 }
                 if let Some(v) = fields.get(&name) {
+                    // Date.prototype methods live in the prototype fields as bare
+                    // `Builtin::DateMethod` values (unlike the other builtins, which
+                    // are wrapped at lookup time). Bind them to the original receiver
+                    // here so the call reaches `call_method` -> `date_method` instead
+                    // of falling through to the host ABI.
+                    if let Value::Builtin(Builtin::DateMethod(code)) = v {
+                        return Ok(Value::Method(
+                            Builtin::DateMethod(*code),
+                            Box::new(receiver.clone()),
+                        ));
+                    }
                     return Ok(v.clone());
                 }
                 // globalThis: 自身のフィールドに無い名前はグローバル環境の束縛から読む。
@@ -9225,6 +9236,15 @@ let name = match key {
                             // check fields on prototype
                             if let Some(proto_fields) = self.heap.get_obj(&p) {
                                 if let Some(v) = proto_fields.get(&name) {
+                                    // Date.prototype methods are bare
+                                    // `Builtin::DateMethod` values; bind them to
+                                    // the original receiver (not the prototype).
+                                    if let Value::Builtin(Builtin::DateMethod(code)) = v {
+                                        return Ok(Value::Method(
+                                            Builtin::DateMethod(*code),
+                                            Box::new(receiver.clone()),
+                                        ));
+                                    }
                                     return Ok(v.clone());
                                 }
                             }
