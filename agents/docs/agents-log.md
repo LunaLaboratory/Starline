@@ -17261,7 +17261,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
   8. JS 意味論エラー (非関数呼出・非コンストラクタ new・nullish のプロパティ参照) を
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
-     .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -18208,7 +18210,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 **SE-EARLY 着手 (branch modules-early-errors)**
 
-- 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を 
+ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
 
 ## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
@@ -20204,6 +20207,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
   5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と 
@@ -20213,6 +20218,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
      .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -22451,6 +22459,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
   5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と 
@@ -22460,6 +22470,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
      .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -24641,6 +24654,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
   5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と 
@@ -24650,6 +24665,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
      .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -26828,6 +26846,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
   5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と 
@@ -26837,6 +26857,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
      .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -29004,6 +29027,8 @@ backup保管先は agents 領域 (commitしない/または別管理) としま�
   3. オブジェクトリテラルの spread {...o} と計算キー {[k]: v} (ObjSet/ObjSpread)。
   4. 演算子: & | ^ << >> >>>・instanceof・in・単項 + ~ void delete。
   5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の n_protos 表・
+  5. プロトタイプ連鎖の近似: オブジェクトの __proto__・関数 prototype の 
+n_protos 表・
      組込み uiltin_protos。instanceof はこの鎖で判定する。
   6. Error 階層 (Error/TypeError/RangeError/ReferenceError/SyntaxError/EvalError/URIError)。
      __call で呼出と 
@@ -29013,6 +29038,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
      catch 可能な JS 例外に変更。未知プロパティは undefined。
   9. メソッド呼出の this (Op::GetMethod/Op::GetMethodIndex + Op::CallMethod) と
      .call / .apply。
+     
+.call / 
+.apply。
   10. 空文字列を falsy に修正。parser の JS/TS 変換重複 (convert_ts_expr 等) を統合。
 - 検証: cargo test 168 green (lib136/capi3/fib1/parse18/ts10)・spec 3件PASS・
   e2e 7例一致・Test262 900 pass / 335 fail / 485 skip (前回 834/401/485)。
@@ -29858,6 +29886,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 **SE-EARLY 着手 (branch modules-early-errors)**
 
 - 専用 worktree D:/Workspace/worktree/modules-early-errors を ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
+- 専用 worktree D:/Workspace/worktree/modules-early-errors を 
+ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 担当: module duplicate export/import early error、ambiguous export *、cyclic TDZ 改善。cargo test green 維持。
 
 ## 2026/11/29/(utc+9)/18/52/44 [hoshino](agents/list/hoshino.md)(v1)
@@ -30406,3 +30436,67 @@ c-list :lang=ja = 81件 /
 - 第2次失敗: fallback tests の Object.create.length 期待0が ES2022 の2と不一致、Bound Method の Object.prototype fallback が receiver 束縛されず undefined。期待値を2へ修正し、fallback の Builtin を Value::Method として元の obj へ束縛。
 - 第3次失敗: Bound Method の未知プロパティが既存の先方 Value::Method arm で早期 undefined になり、builtin_function_member へ到達しないことを debug 出力で確認。当該 arm を builtin_function_member へ委譲し、重複 arm/一時 debug を除去。
 - 最終6 suites は83/83 (object_prototype_fallback 14/14、object_es2022 13/13、object_reflect 19/19、function_prototype 7/7、builtin exposure 10/10、descriptor_validation 20/20)。
+## 2026/11/30/(utc+9)/03/56/00 [yayoi](agents/list/yayoi.md)
+
+- ES2022 Number/Math conformance 完了。-worktree `E:/starail/worktrees/number-math-conformance`、branch `number-math-conformance`、起点 `integration-round2` @ `a3720572`。
+- Math 全関数 + 定数、Number 定数/静的/prototype メソッド、ToNumber coercion、±0/NaN/Infinity、整数変換、ディスクリプタ公開、`new Number()` ラッパーを実装。新規 tests 13/13 green。
+- 全体回帰の失敗 (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1) は起点 a3720572 でも同一で新規回帰なし (stash A/B で確認、他セッションの stash は未変更)。
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)
+
+- Session setup complete (identity, memory, agentslist, cmdlog). Worktree
+  `crash31-12-number-math-t262`, branch `crash31/12-number-math-t262`, base
+  `crash30/05-number-math` @ f2b807e5. All cargo via `crash30_cargo_slot.sh`,
+  unique target `/mnt/e/starail-target-crash31-12-number-math-t262`.
+- Test262 Number/Math baseline (corpus 4e4505c3): 398 pass / 214 fail / 55 skip.
+  Failure classes documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+- Implemented builtin name/length descriptors, non-configurable delete,
+  Number.prototype [[NumberData]], global numeric helpers, coercion/rounding/
+  formatting fixes, Number.MIN_VALUE, Math.pow/Math.round/Math.min/max edges.
+  Added 8 regressions in `tests/number_math_conformance.rs`.
+- Verification (cargo test + Test262 re-run) queued on the shared cargo slot;
+  will append the result when the slot returns.
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)
+
+- Session setup complete (identity, memory, agentslist, cmdlog). Worktree
+  `crash31-12-number-math-t262`, branch `crash31/12-number-math-t262`, base
+  `crash30/05-number-math` @ f2b807e5. All cargo via `crash30_cargo_slot.sh`,
+  unique target `/mnt/e/starail-target-crash31-12-number-math-t262`.
+- Test262 Number/Math baseline (corpus 4e4505c3): 398 pass / 214 fail / 55 skip.
+  Failure classes documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+- Implemented builtin name/length descriptors, non-configurable delete,
+  Number.prototype [[NumberData]], global numeric helpers, coercion/rounding/
+  formatting fixes, Number.MIN_VALUE, Math.pow/Math.round/Math.min/max edges.
+  Added 8 regressions in `tests/number_math_conformance.rs`.
+- Verification (cargo test + Test262 re-run) queued on the shared cargo slot;
+  will append the result when the slot returns.
+
+## 2026/11/30/(utc+9)/10/44/00 [crash31-12](agents/list/crash31-12.md) verification
+
+- Focused suite `number_math_conformance`: 23/23 green (10 new regressions).
+- Test262 Number/Math after fixes: 485 pass / 127 fail / 55 skip
+  (baseline 398 / 214 / 55; delta +87 pass / -87 fail, 65.0% -> 79.2%).
+- Remaining failures documented in
+  `dev/bang-runtime/reports/test262-number-math-classification.md`.
+  Full cargo suite result to be appended when the shared slot returns.
+
+## 2026/11/30/(utc+9)/11/16/58 [crash31-12](agents/list/crash31-12.md) final
+
+- Full cargo suite: 933 passed / 13 failed / 44 targets (base 923/13/44 + 10 new tests);
+  canonical 13 failures unchanged. Number/Math Test262 final 485/127/55 (+87/-87).
+  Commit fdc57bfb + final verification commit. No push.
+
+## 2026/11/30/(utc+9)/12/15/30 [amane](agents/list/amane.md) Proxy10 merge log duplicate artifact 修正
+
+- append conflict の両側保持で、同じ U+FFFD 歴史見出しが6回になっていた。固有情報はなく、増えた5行は今回の merge artifact。
+- 元の1行を残し、完全重複5行のみ除去。agents-log の U+FFFD 件数を merge 前の1件へ戻した。
+
+## 2026/11/30/(utc+9)/12/16/00 [amane](agents/list/amane.md) crash31-12 Number-Math serial merge 解決
+
+- crash31/12-number-math-t262 を merge。crash30-05 base/identity と Number/Math conformance tests/reports/script を統合。
+- gc.rs は BigInt/Number prototype methods を両方保持。vm.rs の6 conflict を解決し、BigInt/Number primitive arms、Number prototype methods、to_number_full、formatting helpers を併合。
+- Builtin name/length は Number/Math の builtin_length 補正と既存 function_length fallback を両立し、Method arm/deleted synthetic property を保持。BigInt/Function/Object/Array/Iterator 変更との併存を確認して commit。
+- agents-log の完全重複 U+FFFD 見出し5行は merge artifact として除去し、元の1行を保持。統合 Number/Math/Function suites は後続検証。

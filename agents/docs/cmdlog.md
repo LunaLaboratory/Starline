@@ -2648,3 +2648,62 @@
 - [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git commit -m "amane: record fallback07 integration and verification queue" -> exit=0, commit=60038f99
 - [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/crates/starail-engine/src/vm.rs -> START
 - [2026/11/30/(utc+9)/12/12/58] [amane](agents/list/amane.md) git commit -m "amane: fix fallback07 builtin Function surface" -> START
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | read AGENTS.md, agentslist.md, cmdlog.md; glob identity/memory files | ok (identity/memory absent) |
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | Get-Date timestamp | ok (console mojibake only) |
+| 2026/11/30/(utc+9)/H/48/31 | [crash30-05](agents/list/crash30-05.md) | git status --short --branch | exit=0 |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | git diff agents/docs/cmdlog.md (partial change inspected, preserved) | ok (3 pre-existing entries kept) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | read agentslist.md / agents list / memory dir | ok (crash30-05 absent, now created) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | read crash30-plan.md / slot script / git log graph | ok (task 05 = merge preview, nm based on a3720572) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | git diff f986fe23...number-math-conformance (stat + vm.rs helpers + CHANGELOG) | ok (817 vm.rs / 88 gc.rs / 226 tests) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | python --version / memory.py --help / JST timestamp / wsl cargo check | ok (python 3.14.7, cargo 1.100.0) |
+| 2026/11/30/(utc+9)/04/53/40 | [crash30-05](agents/list/crash30-05.md) | create identity / agentslist entry / cmdlog entries / tools memory | ok |
+
+## 2026/11/30/(utc+9)/03/25/55 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/25/55] git worktree add -b number-math-conformance E:/starail/worktrees/number-math-conformance a3720572 -> OK
+- [2026/11/30/(utc+9)/03/25/55] agents/list/yayoi.md self-intro created -> OK
+- [2026/11/30/(utc+9)/03/25/55] agentslist.md append yayoi(v1) registration -> OK
+- [2026/11/30/(utc+9)/03/25/55] tools memory yayoi write setup -> OK
+
+## 2026/11/30/(utc+9)/03/48/29 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/48/29] inspect gc.rs/vm.rs Number+Math builtin dispatch and prototype setup -> OK
+- [2026/11/30/(utc+9)/03/48/29] gc.rs: add ES2022 Math/Number Builtin variants + name()/is_proto_method -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: add numeric coercion helpers (parse_js_numeric_string, parseInt/float, js_pow, fixed_digits, radix) -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: rewrite math_builtin with ToNumber coercion + full ES2022 functions; fix min/max -0 sign rule -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: add number_static_builtin + dispatch; Number constants/method descriptors; Math constants + @@toStringTag -> OK
+- [2026/11/30/(utc+9)/03/48/29] vm.rs: Value::Number method dispatch, Number.prototype methods, new Number wrapper -> OK
+- [2026/11/30/(utc+9)/03/48/29] tests/number_math_conformance.rs added (13 tests) -> OK
+- [2026/11/30/(utc+9)/03/48/29] cargo check -j 1 -> OK
+- [2026/11/30/(utc+9)/03/48/29] cargo test --test number_math_conformance -> 13/13 pass
+- [2026/11/30/(utc+9)/03/48/29] full suite: 8 date + 1 gc_stress + 1 object_reflect + 2 test262_harness + 1 typedarray failures verified pre-existing at base a3720572 via stash A/B -> OK
+- [2026/11/30/(utc+9)/03/48/29] stash@{0} restored; pre-existing stash from other session untouched -> OK
+
+## 2026/11/30/(utc+9)/03/50/06 [yayoi](agents/list/yayoi.md)
+
+- [2026/11/30/(utc+9)/03/50/06] git commit -> 2ecfdc1b (9 files; ES2022 Number/Math conformance)
+- [2026/11/30/(utc+9)/03/50/06] final: cargo test --test number_math_conformance 13/13 green; full-suite failures identical to base a3720572; no push
+| 2026/11/30/(utc+9)/04/55/31 | [crash30-05](agents/list/crash30-05.md) | git merge --no-ff --no-commit number-math-conformance | exit=1 (expected): 4 append-only log conflicts (CHANGELOG/agents-log/agentslist/cmdlog); vm.rs/gc.rs auto-merged, number_math_conformance.rs added |
+| 2026/11/30/(utc+9)/04/55/31 | [crash30-05](agents/list/crash30-05.md) | python agents/temp/resolve_crash30_05_merge.py (keep BOTH sides, append-only) | ok (4 conflicts resolved, 0 markers remain, UTF-8/CRLF preserved) |
+| 2026/11/30/(utc+9)/04/55/31 | [crash30-05](agents/list/crash30-05.md) | grep merged vm.rs/gc.rs for BigInt + Number/Math helpers | ok (bigint_from_string/to_bigint/bigint_binop/BigIntAsIntN and to_uint32/parse_js_numeric_string/js_pow/fixed_digits/to_number_full/math_builtin/number_static_builtin all present) |
+| 2026/11/30/(utc+9)/05/20/36 | [crash30-05](agents/list/crash30-05.md) | WSL slot/cc wrapper/target path check | ok (slot script and cc_wrapper.sh exist) |
+| 2026/11/30/(utc+9)/05/20/36 | [crash30-05](agents/list/crash30-05.md) | slot: CARGO_TARGET_DIR=/mnt/e/starail-target-crash30-05-number-math cargo test -j 1 --test number_math_conformance | ok (13 passed / 0 failed / 0 ignored; built in 1m16s, 26 pre-existing warnings) |
+| 2026/11/30/(utc+9)/05/20/36 | [crash30-05](agents/list/crash30-05.md) | slot: cargo test -j 1 --no-fail-fast (full suite, log /tmp/crash30-05-full.log) | RUNNING (moved to background after 900s shell timeout; awaiting slot/suite) |
+| 2026/11/30/(utc+9)/05/25/17 | [crash30-05](agents/list/crash30-05.md) | slot: cargo test -j 1 --no-fail-fast (full suite) result | CARGO_EXIT=101; 923 passed / 13 failed / 44 targets. Failed targets: date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1 = amane canonical baseline (910/13/43) + new number_math_conformance suite (13 pass, +1 target). No new failures from merge. |
+| 2026/11/30/(utc+9)/06/40/00 | [crash31-12](agents/list/crash31-12.md) | session setup: identity, agentslist registration, cmdlog, memory | ok |
+| 2026/11/30/(utc+9)/06/59/37 | [crash31-12](agents/list/crash31-12.md) | slot: cargo build --example run_file (target crash31-12) | ok: finished in 2m26s after slot wait, 26 pre-existing warnings |
+| 2026/11/30/(utc+9)/07/20/52 | [crash31-12](agents/list/crash31-12.md) | Test262 Number/Math baseline via test262-number-math.sh | 398 pass / 214 fail / 55 skip (corpus 4e4505c3, 667 files) |
+| 2026/11/30/(utc+9)/07/21/40 | [crash31-12](agents/list/crash31-12.md) | implement Number/Math Test262 fixes in vm.rs/gc.rs + regressions | pending slot verification |
+| 2026/11/30/(utc+9)/10/43/33 | [crash31-12](agents/list/crash31-12.md) | slot: focused test 23/23; Test262 Number/Math final | 485 pass / 127 fail / 55 skip (delta +87 pass / -87 fail) |
+| 2026/11/30/(utc+9)/11/16/58 | [crash31-12](agents/list/crash31-12.md) | slot: full cargo test --no-fail-fast | 933 passed / 13 failed / 44 targets; 13 canonical failures unchanged, no new regressions |
+- [2026/11/30/(utc+9)/12/13/06] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/13/06] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/12/13/06] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/12-number-math-t262 -> exit=1
+- [2026/11/30/(utc+9)/12/13/06] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/15/14] [amane](agents/list/amane.md) python agents/temp/resolve_number12_vm_gc.py -> exit=0 (gc 1 + vm 6 conflicts resolved)
+- [2026/11/30/(utc+9)/12/15/14] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/15/30] [amane](agents/list/amane.md) python agents/temp/resolve_append_conflicts_v2.py -> exit=1 (agents-log duplicate U+FFFD heading introduced by conflict union)
+- [2026/11/30/(utc+9)/12/15/30] [amane](agents/list/amane.md) python agents/temp/dedupe_agents_log_merge_artifact.py -> exit=0 (removed 5 exact duplicate merge-artifact lines; original retained)
+- [2026/11/30/(utc+9)/12/16/00] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/12/16/00] [amane](agents/list/amane.md) git commit -m "amane: fix fallback07 builtin Function surface" -> exit=0, commit=1d758be2
+- [2026/11/30/(utc+9)/12/16/00] [amane](agents/list/amane.md) python agents/temp/finalize_number12.py -> START

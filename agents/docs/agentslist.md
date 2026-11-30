@@ -446,3 +446,16 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/40/00 [crash31-07](agents/list/crash31-07.md) 新規登録
 
 - [crash31-07](agents/list/crash31-07.md)(v1): Starail runtime object fallback / Test262 Object-prototype-Function subset subagent (crash31 並列試験 07 番)。worktree `E:/starail/worktrees/crash31-07-object-fallback-t262`、branch `crash31/07-object-fallback-t262`、base `crash30/12-object-prototype-fallback` @ 01b11b7d。Test262 Object/prototype/Function 部分集合の実行・ES2022 失敗分類・prototype fallback/null 境界/builtin 関数プロパティアクセスの補強と回帰追加を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/04/53/40 [crash30-05](agents/list/crash30-05.md) v1 新規
+
+- [crash30-05](agents/list/crash30-05.md)(v1): Starail runtime number/Math conformance の merge preview 担当 (subagent)。worktree `E:/starail/worktrees/crash30-05-number-math`、ブランチ `crash30/05-number-math`、ベース `f986fe23`。BigInt / Number ヘルパー保持と対象テスト/全体回帰を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/03/24/51 [yayoi](agents/list/yayoi.md) 新規登録
+
+
+- [yayoi](agents/list/yayoi.md)(v1): Starail runtime ES2022 Number/Math builtins + coercion/descriptor conformance 担当 (subagent)。worktree `E:/starail/worktrees/number-math-conformance`、branch `number-math-conformance`、起点 `integration-round2` @ `a3720572`。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-12](agents/list/crash31-12.md) v1 new
+
+- [crash31-12](agents/list/crash31-12.md)(v1): ES2022 Number/Math Test262 conformance subagent; worktree `crash31-12-number-math-t262`; branch `crash31/12-number-math-t262`; base `crash30/05-number-math` @ f2b807e5; target `/mnt/e/starail-target-crash31-12-number-math-t262`; all cargo via `crash30_cargo_slot.sh`; no push.

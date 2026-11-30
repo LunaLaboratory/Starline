@@ -125,6 +125,10 @@ pub enum Builtin {
     /// `process.on(event, listener)` (unhandledRejection / rejectionHandled)。
     ProcessOn,
     Eval,
+    /// Global isFinite(number): ToNumber して有限か判定する。
+    GlobalIsFinite,
+    /// Global isNaN(number): ToNumber して NaN か判定する。
+    GlobalIsNaN,
     /// generator の `.next()`。
     GeneratorNext,
     /// generator の `.return()`。
@@ -198,6 +202,48 @@ pub enum Builtin {
     MathMin,
     MathMax,
     MathPow,
+    // ES2022 Math 関数 (残り)
+    MathAcos,
+    MathAcosh,
+    MathAsin,
+    MathAsinh,
+    MathAtan,
+    MathAtanh,
+    MathAtan2,
+    MathCbrt,
+    MathClz32,
+    MathCos,
+    MathCosh,
+    MathExp,
+    MathExpm1,
+    MathFround,
+    MathHypot,
+    MathImul,
+    MathLog,
+    MathLog1p,
+    MathLog2,
+    MathLog10,
+    MathRandom,
+    MathSign,
+    MathSin,
+    MathSinh,
+    MathTan,
+    MathTanh,
+    MathTrunc,
+    // Number 静的メソッド
+    NumberIsFinite,
+    NumberIsInteger,
+    NumberIsNaN,
+    NumberIsSafeInteger,
+    NumberParseFloat,
+    NumberParseInt,
+    // Number.prototype メソッド
+    NumberToString,
+    NumberValueOf,
+    NumberToLocaleString,
+    NumberToFixed,
+    NumberToExponential,
+    NumberToPrecision,
     /// `Error` 系コンストラクタ。種別名は Value::Method の第2要素で渡す。
     ErrorCtor,
     /// グローバル関数 `Number(x)` / `String(x)` / `Boolean(x)`。
@@ -541,6 +587,13 @@ impl Builtin {
                 | BigIntToString
                 | BigIntToLocaleString
                 | BigIntValueOf
+                // Number.prototype
+                | NumberToString
+                | NumberValueOf
+                | NumberToLocaleString
+                | NumberToFixed
+                | NumberToExponential
+                | NumberToPrecision
                 // Array.prototype
                 | ArrayPush
                 | ArrayPop
@@ -714,6 +767,7 @@ impl Builtin {
             Builtin::ProcessExit => "process",
             Builtin::GeneratorNext | Builtin::GeneratorReturn | Builtin::GeneratorThrow => "generator",
             Builtin::Eval => "eval",
+            Builtin::GlobalIsFinite | Builtin::GlobalIsNaN => "global",
             Builtin::AssertCall
             | Builtin::AssertSameValue
             | Builtin::AssertStrictEqual
@@ -943,6 +997,8 @@ impl Builtin {
             Builtin::GeneratorReturn => "return",
             Builtin::GeneratorThrow => "throw",
             Builtin::Eval => "eval",
+            Builtin::GlobalIsFinite => "isFinite",
+            Builtin::GlobalIsNaN => "isNaN",
             Builtin::AssertCall => "__call",
             Builtin::AssertSameValue => "sameValue",
             Builtin::AssertStrictEqual => "strictEqual",
@@ -1001,6 +1057,45 @@ impl Builtin {
             Builtin::MathMin => "min",
             Builtin::MathMax => "max",
             Builtin::MathPow => "pow",
+            Builtin::MathAcos => "acos",
+            Builtin::MathAcosh => "acosh",
+            Builtin::MathAsin => "asin",
+            Builtin::MathAsinh => "asinh",
+            Builtin::MathAtan => "atan",
+            Builtin::MathAtanh => "atanh",
+            Builtin::MathAtan2 => "atan2",
+            Builtin::MathCbrt => "cbrt",
+            Builtin::MathClz32 => "clz32",
+            Builtin::MathCos => "cos",
+            Builtin::MathCosh => "cosh",
+            Builtin::MathExp => "exp",
+            Builtin::MathExpm1 => "expm1",
+            Builtin::MathFround => "fround",
+            Builtin::MathHypot => "hypot",
+            Builtin::MathImul => "imul",
+            Builtin::MathLog => "log",
+            Builtin::MathLog1p => "log1p",
+            Builtin::MathLog2 => "log2",
+            Builtin::MathLog10 => "log10",
+            Builtin::MathRandom => "random",
+            Builtin::MathSign => "sign",
+            Builtin::MathSin => "sin",
+            Builtin::MathSinh => "sinh",
+            Builtin::MathTan => "tan",
+            Builtin::MathTanh => "tanh",
+            Builtin::MathTrunc => "trunc",
+            Builtin::NumberIsFinite => "isFinite",
+            Builtin::NumberIsInteger => "isInteger",
+            Builtin::NumberIsNaN => "isNaN",
+            Builtin::NumberIsSafeInteger => "isSafeInteger",
+            Builtin::NumberParseFloat => "parseFloat",
+            Builtin::NumberParseInt => "parseInt",
+            Builtin::NumberToString => "toString",
+            Builtin::NumberValueOf => "valueOf",
+            Builtin::NumberToLocaleString => "toLocaleString",
+            Builtin::NumberToFixed => "toFixed",
+            Builtin::NumberToExponential => "toExponential",
+            Builtin::NumberToPrecision => "toPrecision",
             Builtin::ErrorCtor => "Error",
             Builtin::NumberCtor => "Number",
             Builtin::StringCtor => "String",

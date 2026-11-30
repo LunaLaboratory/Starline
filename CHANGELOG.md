@@ -979,3 +979,39 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/55/55: [amane](agents/list/amane.md)(v1) crash31-07 builtin own-property fallback を serial merge。wrapper/builtin own side table を併存、effective_proto/builtin_function_member を統合。統合 Object/Function suites は後続。
 - 2026/11/30/(utc+9)/11/56/32: [amane](agents/list/amane.md)(v1) crash31-07 を統合 (573c2a22)。Object/Function/builtin 6 suites を検証予定。
 - 2026/11/30/(utc+9)/12/12/58: [amane](agents/list/amane.md)(v1) fallback07 の Builtin/Method Function surface を修正。user own property 限定早期 return、name/length/constructor、Object.prototype Method 束縛、既存 Method arm の fallback 委譲を復元し、Object.create.length 期待をES2022の2へ修正。6 suites 83/83で確認。
+- 2026/11/30/(utc+9)/04/54/21: [crash30-05](agents/list/crash30-05.md)(v1) crash30 task 05 セッション初期セットアップ。identity/専用記憶/agentslist/cmdlog を追記 (既存の途中変更は保持)。
+
+## 2026/11/30/(utc+9)/03/55/00 [yayoi](agents/list/yayoi.md)(v1) - number-math-conformance
+
+- `gc.rs`: ES2022 の Math 全関数 / Number 静的・prototype メソッドの Builtin 追加、`name()` / `is_proto_method()` 更新。
+- `vm.rs`: ToNumber 文字列解釈 (`Infinity` / `0x` 等) 改善と完全 ToNumber (`to_number_full`)、Math 全関数 (丸め / ±0 / NaN / Infinity / pow / hypot / imul / clz32 / fround / random 等)、Number 定数・静的メソッド・prototype メソッド (toString(radix)/toFixed/toExponential/toPrecision/valueOf)、ディスクリプタ公開、`new Number()` ラッパー、`Math[Symbol.toStringTag]`。
+- `tests/number_math_conformance.rs` 新規追加 (13 tests、全 green)。全体回帰はベース既存の失敗のみ (date / gc_stress / object_reflect / test262_harness / typedarray)。
+- 2026/11/30/(utc+9)/05/20/36: [crash30-05](agents/list/crash30-05.md)(v1) number-math merge の対象テスト 13/13 green を記録。全体 cargo (--no-fail-fast) を slot 経由で実行中。
+- 2026/11/30/(utc+9)/05/25/17: [crash30-05](agents/list/crash30-05.md)(v1) number-math-conformance merge preview 完了。BigInt/Number ヘルパー併存を確認、4つの append-only ログ競合を両側保持で解消。対象 13/13 green、全体 923 passed / 13 failed (既存ベースラインと同一、新規失敗なし)。commit bea04c4f / 2a9ac5b6。
+
+## 2026/11/30/(utc+9)/07/22/00 [crash31-12](agents/list/crash31-12.md)(v1) - Number/Math Test262
+
+- Add `dev/bang-runtime/scripts/test262-number-math.sh` and
+  `reports/test262-number-math.md` baseline: 398 pass / 214 fail / 55 skip on
+  `built-ins/Number` + `built-ins/Math` (corpus 4e4505c3).
+- `gc.rs`: add `GlobalIsFinite` / `GlobalIsNaN` builtins for the ES2022 global
+  numeric helpers; `name` / `operation` mappings updated.
+- `vm.rs`: synthesise own `name` / `length` descriptors for builtin functions
+  (`builtin_length` table), fix non-configurable `delete`, initialise
+  `Number.prototype.[[NumberData]]` to +0, bind global `parseInt` / `parseFloat`
+  / `isFinite` / `isNaN`, fix `Number.MIN_VALUE` (2^-1074), `Number("+0x..")`,
+  `Math.pow(±1, ±∞)`, `Math.round` edge cases, all-argument coercion in
+  `Math.min` / `Math.max`, and exact significant-digit rounding plus argument
+  validation in `toExponential` / `toPrecision`.
+- `tests/number_math_conformance.rs`: add 8 Test262-derived regression tests.
+- `reports/test262-number-math-classification.md`: baseline failure classes and
+  out-of-scope ES2023+/runner-gap classification.
+
+## 2026/11/30/(utc+9)/10/50/00 [crash31-12](agents/list/crash31-12.md)(v1) - verification
+
+- Focused `number_math_conformance` 23/23 green (10 new tests).
+- Test262 Number/Math final: 485 pass / 127 fail / 55 skip (baseline 398/214/55;
+  +87 pass, -87 fail).
+- Full cargo suite: 933 pass / 13 fail / 44 targets; 13 failures match base
+  canonical set; no regressions.
+- 2026/11/30/(utc+9)/12/16/00: [amane](agents/list/amane.md)(v1) crash31-12 Number/Math conformance を serial merge。BigInt/Number prototype/primitive を併合し、Builtin arity を Number/Math 補正+既存 fallback で統一。統合 suites は後続。
