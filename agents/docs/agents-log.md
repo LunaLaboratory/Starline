@@ -3902,3 +3902,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 初期統合は Date/GC (14 -> 13)、Iterator (15)、Atomics (19) を優先。その後 crash30 base を内包する Array/BigInt/strict/Object を serial merge し、最後に Builtin metadata split (17) を配置する。
 - vm.rs/gc.rs は全候補で overlap するため、1 branch ずつ merge・conflict 解消・verification を進める。Test262 branch-local delta は統合後の fresh run まで合算しない。
 - audit の一部で存在しない crash30 branch 名を指定し read-only git log が失敗したが、ファイル変更はない。crash31 branch の実 tip と runtime commit は取得済み。
+
+## 2026/11/30/(utc+9)/10/25/19 [amane](agents/list/amane.md) merge guard 判定ミス報告
+
+- merge_candidate.py の clean 判定が untracked agents/temp を含み、crash31-14 の merge を安全側で拒否した。
+- merge は実行されておらず、runtime/tracked source への変更はない。cmdlog のみ追記。
+- 修正: staged/unstaged tracked diff だけで判定するよう変更し、再実行する。
