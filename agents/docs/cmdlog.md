@@ -1779,3 +1779,6 @@
 - [2026/11/30/(utc+9)/09/54/53] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/55/53] [amane](agents/list/amane.md) crash31-02 interim: full suite で outdated legacy expectation 1件を検出・修正、再実行は cargo slot 待ち -> OK
 - [2026/11/30/(utc+9)/09/55/53] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/56/38] [amane](agents/list/amane.md) crash31-12 interim: 最終 Test262 再実行は run_file rebuild 込みで cargo slot 待ち -> OK
+- [2026/11/30/(utc+9)/09/56/38] [amane](agents/list/amane.md) crash31-18 interim: full suite は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/09/56/38] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

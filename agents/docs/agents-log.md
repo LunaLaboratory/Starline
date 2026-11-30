@@ -3855,3 +3855,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 の full suite は outdated legacy expectation 1件のみを検出し、これを修正。full suite の再実行は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/56/38 [amane](agents/list/amane.md) crash31-12 final Test262 / crash31-18 full suite 待機
+
+- crash31-12 の最終 Test262 再実行は run_file rebuild を含めて共有 cargo slot で待機中。
+- crash31-18 の full suite も共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
