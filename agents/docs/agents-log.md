@@ -3908,3 +3908,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - merge_candidate.py の clean 判定が untracked agents/temp を含み、crash31-14 の merge を安全側で拒否した。
 - merge は実行されておらず、runtime/tracked source への変更はない。cmdlog のみ追記。
 - 修正: staged/unstaged tracked diff だけで判定するよう変更し、再実行する。
+
+## 2026/11/30/(utc+9)/10/25/42 [amane](agents/list/amane.md) merge guard 自己ログ除外
+
+- 修正後の guard も、自身が先行追記する cmdlog.md を dirty と見て merge を拒否した。runtime/source 変更なし。
+- clean 判定から cmdlog.md のみ除外し、merge を再実行する。
