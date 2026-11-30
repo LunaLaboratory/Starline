@@ -890,3 +890,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/18/15: [amane](agents/list/amane.md)(v1) crash31-08 Collection (+273 pass) と crash31-12 Number/Math (+87 pass) の最終検証を記録。focused 9/9・23/23、full は各 branch baseline 失敗のみ。
 - 2026/11/30/(utc+9)/11/18/41: [amane](agents/list/amane.md)(v1) crash31-18 TypedArray subclass/SAB view tracking が完了 (933e5161)。focused 8/8、lib 424/424、full は branch baseline Date 8失敗のみ。
 - 2026/11/30/(utc+9)/11/18/54: [amane](agents/list/amane.md)(v1) crash31-01 を統合 (069aeec0)。Object/Reflect/descriptor focused suites を検証予定。crash31-08/12/18 の最終結果も記録。
+- 2026/11/30/(utc+9)/11/19/59: [amane](agents/list/amane.md)(v1) merge01 の統合 Object/Reflect/descriptor suites が78/78で完了。crash31-10 Proxy/Reflect diff を reviewし、reflect_set/trap callability は採用、Reflect target 検査は01の Object 要求を保持する統合手順を記録。

@@ -4135,3 +4135,16 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - crash31-01 Object/Reflect を merge commit 069aeec0 として作成。Date 修正、lookup_proto、wrapper side table、reflect_set_value の併存を確認済み。
 - object_es2022_conformance、object_t262_semantics、object_reflect_conformance、object_create_prototypes、descriptor_validation を共有 cargo slot・integration target で実行予定。
 - 同時に crash31-08/12/18 の最終結果を記録。いずれも branch-local verification であり、統合後の delta は再評価する。
+
+## 2026/11/30/(utc+9)/11/19/59 [amane](agents/list/amane.md) merge01 統合検証完了
+
+- integration-round2 merge commit 069aeec0 に対し、object_es2022_conformance 13/13、object_t262_semantics 17/17、object_reflect_conformance 19/19、object_create_prototypes 20/20、descriptor_validation 9/9、合計78/78が成功。
+- Date 修正との併存も維持。次は crash31-15 Iterator を統合する。
+
+## 2026/11/30/(utc+9)/11/19/59 [amane](agents/list/amane.md) crash31-10 Proxy/Reflect runtime diff review
+
+- crash31-10 の reflect_set(depth) は receiver descriptor fall-through、Proxy set trap invariant、exception 早期return を含む。01 の reflect_set_value よりこれを Reflect.set の主実装にする。
+- proxy_trap の non-callable TypeError と is_callable_value の Proxy target 再帰は10から採用する。
+- 10の Reflect.get/delete/has は require_object_coercible を使っており primitive を許す。spec は Object target を要求するため、01の is_object_value チェックと to_property_key を保持する。
+- setPrototypeOf SameValue ブロックは01/10双方に存在。auto-merge 後に重複があれば1つへ統合する。
+- 統合手順: 01マージ後10を mergeし、Reflect.set dispatch を reflect_set へ切替、reflect_set_value が未参照なら削除、Proxy/Object/Reflect suites をまとめて検証。

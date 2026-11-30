@@ -2079,3 +2079,8 @@
 - [2026/11/30/(utc+9)/11/18/54] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge01_wrapper.sh -> QUEUED (Object/Reflect/descriptor focused suites)
 - [2026/11/30/(utc+9)/11/18/54] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/18/54] [amane](agents/list/amane.md) git commit -m "amane: record merge01 verification and latest completions" -> START
+- [2026/11/30/(utc+9)/11/19/19] [amane](agents/list/amane.md) git diff eb11825f..crash31/10-proxy-reflect-t262 -- vm.rs -> exit=0, bytes=9707
+- [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge01_wrapper.sh -> exit=0 (Object/Reflect/descriptor 78/78)
+- [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git commit -m "amane: record merge01 verification and latest completions" -> exit=0, commit=5a4e1b41
+- [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git commit -m "amane: record crash31-10 Proxy runtime review" -> START
