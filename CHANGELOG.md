@@ -855,3 +855,6 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/28/48: [amane](agents/list/amane.md)(v1) merge14 統合ツリーの GC/Date targeted verification を共有 cargo slot へキュー。2aa5f20 の検証結果は後続。
 - 2026/11/30/(utc+9)/10/30/12: [amane](agents/list/amane.md)(v1) merge14 の runtime 一致を確認。crash31-13/15/19 の diff を review し、Date receiver binding -> Iterator -> Atomics の順で統合予定。
 - 2026/11/30/(utc+9)/10/31/17: [amane](agents/list/amane.md)(v1) merge14 verification 初回ジョブが120秒 tool timeout で SIGTERM。source 変更なし、3600秒 timeout で再キュー。
+- 2026/11/30/(utc+9)/10/31/25: [amane](agents/list/amane.md)(v1) crash31-20 の ES2022 Test262 manifest/negative validation が完了 (1e34c31e)。17/17、examples build OK、artifact hash/JSON を確認。engine semantics 変更なし。
+- 2026/11/30/(utc+9)/10/31/40: [amane](agents/list/amane.md)(v1) crash31-06 の String ES2022 conformance が完了 (e1e0a705)。Test262 +185 pass/-185 fail、新規7/7・既存8/8、full は branch baseline 13失敗のみ。
+- 2026/11/30/(utc+9)/10/32/04: [amane](agents/list/amane.md)(v1) crash31-20 manifest と crash31-06 String の最終検証/artifact 確認を記録するための commit。

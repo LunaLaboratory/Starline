@@ -1916,3 +1916,12 @@
 - [2026/11/30/(utc+9)/10/29/46] [amane](agents/list/amane.md) merge14 equivalence: git diff --name-only crash31/14-gc-date-regression..HEAD -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0
 - [2026/11/30/(utc+9)/10/31/17] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge14_wrapper.sh -> exit=143 (tool timeout 120s, SIGTERM while queued; no test result)
 - [2026/11/30/(utc+9)/10/31/17] [amane](agents/list/amane.md) merge14 verification を timeout 3600s で再キュー予定 -> QUEUED
+- [2026/11/30/(utc+9)/10/31/25] [amane](agents/list/amane.md) inspect manifest20: git rev-parse crash31/20-t262-manifest-negative -> exit=0
+- [2026/11/30/(utc+9)/10/31/25] [amane](agents/list/amane.md) inspect manifest20: git log --oneline -4 crash31/20-t262-manifest-negative -> exit=0
+- [2026/11/30/(utc+9)/10/31/25] [amane](agents/list/amane.md) inspect manifest20: git diff --stat fa1d97c3..crash31/20-t262-manifest-negative -> exit=0
+- [2026/11/30/(utc+9)/10/31/25] [amane](agents/list/amane.md) inspect manifest20: git diff --name-only fa1d97c3..crash31/20-t262-manifest-negative -- dev/bang-runtime/crates/starail-engine/src -> exit=0
+- [2026/11/30/(utc+9)/10/31/40] [amane](agents/list/amane.md) inspect string06: git rev-parse crash31/06-string-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/31/40] [amane](agents/list/amane.md) inspect string06: git log --oneline -4 crash31/06-string-t262 -> exit=0
+- [2026/11/30/(utc+9)/10/31/40] [amane](agents/list/amane.md) inspect string06: git diff --stat 9a179c62..crash31/06-string-t262 -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/32/04] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/32/04] [amane](agents/list/amane.md) git commit -m "amane: record crash31-20 manifest and crash31-06 String completion" -> START

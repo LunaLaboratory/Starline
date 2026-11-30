@@ -3947,3 +3947,17 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - 初回 verification wrapper は cargo slot 待機中に OpenCode shell の120秒 timeout で SIGTERM (exit 143)。テストは実行開始/結果未取得、source 変更なし。
 - 再実行は shell timeout を3600秒へ延ばし、同じ共有 slot・integration target・log path を使用する。
+
+## 2026/11/30/(utc+9)/10/31/25 [amane](agents/list/amane.md) crash31-20 Test262 manifest 完了
+
+- crash31/20-t262-manifest-negative の最終 commit は1e34c31e。engine semantics の変更はなく、ES2022 manifest generator、--test262-negative observation mode、opt-in strict validation、docs/report を追加。
+- cargo test --lib test262_manifest は17/17、t262_manifest/run_file examples build OK。manifest 再生成は byte-identical。
+- artifact は14,430,734 bytes、SHA-256 f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e、JSON root object を確認。47,463 in-scope / 36,535 runnable / 4,278 negative / invalid expectation 0。
+- 既知制約: error class は engine error-string prefix 由来、strict mode は opt-in。統合候補 (tooling)。
+
+## 2026/11/30/(utc+9)/10/31/40 [amane](agents/list/amane.md) crash31-06 String Test262 完了
+
+- crash31/06-string-t262 の最終 commit は e1e0a705。String.prototype receiver coercion、UTF-16 semantics、argument coercion、descriptor arity、StrAt/StrConcat prototype dispatch を実装。
+- 新規 string_t262_semantics 7/7、string_utf16_residual 8/8。full Rust suite は branch baseline の13失敗のみで新規回帰なし。
+- Test262 String は521 pass / 619 fail / 83 skip から706 / 434 / 83 へ +185 pass / -185 fail。ES2024 isWellFormed/toWellFormed は対象外として未変更。
+- crash30/16-string-utf16 を base に内包するため、統合時は String base の先行依存を確認する。統合候補。
