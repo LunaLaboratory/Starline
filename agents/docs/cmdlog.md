@@ -1484,3 +1484,23 @@
 - [2026/11/30/(utc+9)/06/30/30] [crash30-12](agents/list/crash30-12.md) 文字化け検査 (U+FFFD=0: vm.rs / new test / new doc / self-intro / cmdlog) -> OK
 - [2026/11/30/(utc+9)/06/31/00] [crash30-12](agents/list/crash30-12.md) git add 自領域のみ + commit (push しない) -> RUNNING
 - [2026/11/30/(utc+9)/06/30/45] [crash30-12](agents/list/crash30-12.md) git commit 01b11b7d (9 files, +372/-27)。自領域のみ add、agents/temp の再生成可能スクリプトは除外、push せず -> OK
+| 2026/11/30/(utc+9)/06/40/00 | crash31-07 | identity setup (self-intro / agentslist / agents-log / memory / CHANGELOG) | ok |
+| 2026/11/30/(utc+9)/07/02/00 | crash31-07 | env check: WSL /mnt/d/test262 / slot script / cc wrapper / prebuilt run_file binaries | ok |
+| 2026/11/30/(utc+9)/07/05/00 | crash31-07 | read base commit 01b11b7d vm.rs diff, docs/object-prototype-fallback.md, focused tests | ok |
+| 2026/11/30/(utc+9)/07/06/00 | crash31-07 | read crash30-11 function-prototype commit (conceptual coordination, other worktree read-only) | ok |
+| 2026/11/30/(utc+9)/07/08/00 | crash31-07 | cargo build --example run_file via crash30_cargo_slot.sh, CARGO_TARGET_DIR=/mnt/e/starail-target-crash31-07-object-fallback-t262 | ok |
+| 2026/11/30/(utc+9)/07/10/00 | crash31-07 | create scripts/test262-function.sh (Function category runner) | ok |
+| 2026/11/30/(utc+9)/07/12/00 | crash31-07 | Test262 Object baseline via crash30-12 prebuilt binary: pass=1806 fail=1521 skip=84 | ok |
+| 2026/11/30/(utc+9)/07/14/00 | crash31-07 | Test262 Function baseline via crash30-12 prebuilt binary: pass=95 fail=338 skip=76 | ok |
+| 2026/11/30/(utc+9)/07/16/00 | crash31-07 | probe builtin property access with agents/temp/probe.js (assignment to Builtin/Method throws) | ok |
+| 2026/11/30/(utc+9)/07/18/00 | crash31-07 | classify baseline FAIL lines with agents/temp/classify.py (ES2022 categories) | ok |
+| 2026/11/30/(utc+9)/07/20/00 | crash31-07 | edit gc.rs Builtin derive +Hash; vm.rs builtin_own_props side table (own_data/get/set/has/delete) | ok |
+| 2026/11/30/(utc+9)/07/22/00 | crash31-07 | append 5 regression tests to tests/object_prototype_fallback.rs | ok |
+| 2026/11/30/(utc+9)/07/24/00 | crash31-07 | cargo test -j 1 --test object_prototype_fallback via slot: 14 passed / 0 failed | ok |
+| 2026/11/30/(utc+9)/07/26/00 | crash31-07 | write docs/object-fallback-t262.md with baseline + classification + fix description | ok |
+| 2026/11/30/(utc+9)/07/28/00 | crash31-07 | cargo build --example run_file + cargo test -j 1 --no-fail-fast via slot (verify_crash31_07.sh) | running |
+| 2026/11/30/(utc+9)/07/34/00 | crash31-07 | re-run verify_crash31_07.sh via slot after aborted background run | ok |
+| 2026/11/30/(utc+9)/07/48/00 | crash31-07 | verify_crash31_07.sh: build run_file BUILD_RC=0; cargo test --no-fail-fast TEST_RC=101 (13 baseline failures, 5 targets, no new regression) | ok |
+| 2026/11/30/(utc+9)/07/52/00 | crash31-07 | Test262 post-fix Object 1807/1520/84, Function 95/338/76 with unique target binary | ok |
+| 2026/11/30/(utc+9)/07/54/00 | crash31-07 | re-run isFrozen flip test 3x on both binaries (rc=0 all) -> baseline timeout noise, no real delta | ok |
+| 2026/11/30/(utc+9)/07/56/00 | crash31-07 | UTF-8 check of changed/new files; my shared-log section clean (pre-existing U+FFFD untouched) | ok |

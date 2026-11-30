@@ -165,3 +165,69 @@ fn bound_method_values_reach_prototypes_without_throwing() {
         ]
     );
 }
+
+// --------------------- builtin function values accept own data properties
+
+#[test]
+fn builtin_function_values_accept_own_property_assignment() {
+    let out = run(
+        "const f = Object.create; \
+         f.answer = 42; \
+         console.log(f.answer, f.hasOwnProperty('answer'), 'answer' in f); \
+         f.answer = 43; \
+         console.log(f.answer); \
+         delete f.answer; \
+         console.log(f.answer, f.hasOwnProperty('answer'), 'answer' in f);",
+    );
+    assert_eq!(out, vec!["42 true true", "43", "undefined false false"]);
+}
+
+#[test]
+fn builtin_own_property_overrides_object_prototype_fallback() {
+    let out = run(
+        "const f = Object.create; \
+         Object.prototype.probeOwn = 'proto'; \
+         console.log(f.probeOwn); \
+         f.probeOwn = 'own'; \
+         console.log(f.probeOwn); \
+         delete Object.prototype.probeOwn; \
+         console.log(f.probeOwn); \
+         delete f.probeOwn;",
+    );
+    assert_eq!(out, vec!["proto", "own", "own"]);
+}
+
+#[test]
+fn builtin_own_property_is_keyed_per_builtin_and_respects_null_boundary() {
+    let out = run(
+        "Object.create.onlyCreate = 1; \
+         console.log(Object.create.onlyCreate, Object.assign.onlyCreate); \
+         const n = Object.create(null); \
+         console.log('onlyCreate' in n, n.onlyCreate);",
+    );
+    assert_eq!(out, vec!["1 undefined", "false undefined"]);
+}
+
+#[test]
+fn builtin_function_reserved_properties_are_read_only() {
+    let out = run(
+        "const f = Object.create; \
+         f.name = 'hacked'; \
+         f.length = 9; \
+         f.call = 1; \
+         console.log(f.name, f.length, typeof f.call, typeof f.apply, typeof f.bind);",
+    );
+    assert_eq!(out, vec!["create 0 function function function"]);
+}
+
+#[test]
+fn null_prototype_objects_still_reject_derived_builtin_properties() {
+    let out = run(
+        "Object.create.shared = 7; \
+         const n = Object.create(null); \
+         const o = {}; \
+         console.log(n.shared, o.shared, Object.create.shared); \
+         delete Object.create.shared;",
+    );
+    assert_eq!(out, vec!["undefined undefined 7"]);
+}

@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/05/02/00 [crash30-12](agents/list/crash30-12.md) 新規登録
 
 - [crash30-12](agents/list/crash30-12.md)(v1): Starail runtime object-prototype-fallback subagent (crash30 並列試験 12 番)。worktree `E:/starail/worktrees/crash30-12-object-prototype-fallback`、branch `crash30/12-object-prototype-fallback`、base `f986fe23`。Object literal の既定 Object.prototype フォールバックと null-prototype 境界、組み込み関数値の prototype 到達を担当。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-07](agents/list/crash31-07.md) 新規登録
+
+- [crash31-07](agents/list/crash31-07.md)(v1): Starail runtime object fallback / Test262 Object-prototype-Function subset subagent (crash31 並列試験 07 番)。worktree `E:/starail/worktrees/crash31-07-object-fallback-t262`、branch `crash31/07-object-fallback-t262`、base `crash30/12-object-prototype-fallback` @ 01b11b7d。Test262 Object/prototype/Function 部分集合の実行・ES2022 失敗分類・prototype fallback/null 境界/builtin 関数プロパティアクセスの補強と回帰追加を担当。以降この名で記録する。

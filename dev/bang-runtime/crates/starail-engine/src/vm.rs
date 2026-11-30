@@ -1487,6 +1487,10 @@ pub struct Vm<H: Host> {
     /// 全ヒープ種別 (Obj / Arr / Func) 共通の per-instance [[Prototype]]。
     /// 既存の `__proto__` フィールドは Obj の互換表現として残し、この表が優先される。
     instance_protos: HashMap<u32, Value>,
+    /// Own properties assigned to builtin function values (Value::Builtin).
+    /// Builtins are not heap objects, so ordinary [[Set]]/[[GetOwnProperty]]
+    /// needs a side table keyed by the builtin identity (ES2022 function objects).
+    builtin_own_props: HashMap<Builtin, BTreeMap<String, Value>>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
     /// タグ付きテンプレートのサイト ID -> template object (strings 配列)。
@@ -1690,6 +1694,7 @@ impl<H: Host> Vm<H> {
             symbol_registry: std::collections::BTreeMap::new(),
             proto_table: std::collections::HashMap::new(),
             instance_protos: HashMap::new(),
+            builtin_own_props: HashMap::new(),
             regexp_prototype: None,
             reg_exp_meta: std::collections::HashMap::new(),
             
@@ -7026,6 +7031,17 @@ impl<H: Host> Vm<H> {
             Value::Symbol(_) => return None,
             _ => self.to_js_string(key).ok()?,
         };
+        // User-assigned own properties of a builtin function value. These are
+        // ordinary data properties: writable, non-enumerable, configurable.
+        // They take precedence over the synthesised Function/Object surface.
+        if let Value::Builtin(b) = target {
+            return self
+                .builtin_own_props
+                .get(b)
+                .and_then(|m| m.get(&k))
+                .cloned()
+                .map(|v| (v, true, false, true));
+        }
         match target {
             Value::Func(i) => match k.as_str() {
                 "length" => Some((
@@ -9429,6 +9445,11 @@ let name = match key {
         obj: &Value,
         name: &str,
     ) -> Result<Value, String> {
+        // Own properties assigned by JS code win over both the synthesised
+        // Function.prototype surface and the Object.prototype fallback.
+        if let Some((v, _, _, _)) = self.builtin_own_data(obj, &Value::StrHost(name.to_string())) {
+            return Ok(v);
+        }
         match name {
             "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
             "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
@@ -9983,6 +10004,25 @@ let name = match &key {
                 }
                 let props = self.func_props.entry(i).or_default();
                 props.insert(name, value);
+                Ok(())
+            }
+            Value::Builtin(b) => {
+                // The synthesised Function/Object surface names behave as
+                // non-writable data properties. Other names become ordinary
+                // own data properties on the builtin function value.
+                if matches!(
+                    name.as_str(),
+                    "call" | "apply" | "bind" | "name" | "length" | "constructor"
+                ) {
+                    if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot assign to read only property '{name}'"),
+                        )?;
+                    }
+                    return Ok(());
+                }
+                self.builtin_own_props.entry(b).or_default().insert(name, value);
                 Ok(())
             }
             other => self.throw_error(
@@ -19568,6 +19608,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(true)
             }
+            Value::Builtin(b) => {
+                // User-defined own properties are configurable; the synthesised
+                // Function/Object surface is not stored here and is never removed.
+                if let Some(props) = self.builtin_own_props.get_mut(&b) {
+                    props.remove(&name);
+                }
+                Ok(true)
+            }
             // プリミティブへの delete は常に true (実際には何も消えない)。
             _ => Ok(true),
         }
@@ -19680,6 +19728,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // 組み込み関数値 (Builtin / Method) も Function/Object prototype の
             // メンバを継承する。has_property と get_member_recv を一致させる。
             Value::Builtin(_) | Value::Method(_, _) => {
+                if self.builtin_own_data(obj, key).is_some() {
+                    return Ok(true);
+                }
                 if matches!(
                     name.as_str(),
                     "call" | "apply" | "bind" | "name" | "length" | "constructor"
