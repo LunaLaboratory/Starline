@@ -3756,3 +3756,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-11 は shadowing 修正を実装済み。final build、targeted tests、full regression は共有 cargo slot で待機中。完了後に final Test262 delta を報告予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/04/06 [amane](agents/list/amane.md) crash31-04 strict-language 完了・条件付き統合候補
+
+- crash31-04 は AST-level strict early errors、strict inheritance、with/for completion clearing、per-iteration env を実装 (57e5b836)。tests/strict_language.rs は14/14 pass、run_file build は error 0。
+- Test262 6 subsets は1465 pass / 691 fail / 102 skip から1474 / 682 / 102 へ +9 pass / -9 fail。strict +4、eval +3、with +2、class/generator/iteration-env は不変。apparent regression 9件は5秒 timeout で、20秒再実行で baseline と一致。
+- full cargo は generated object_create_prototypes の Zig ReadOnlyFileSystem で link 未完。環境 blocker のため、full suite 未検証の条件付き統合候補。
+- 既存制限: octal literal/escape の strict early error は AST が source spelling を保持しないため未実装。
