@@ -30349,3 +30349,8 @@ c-list :lang=ja = 81件 /
 - crash31/04-strict-language-t262 を merge。crash30-10 base/identity と strict/eval/with reports/scripts を統合。追記4 file conflict は両側本文保持。
 - vm.rs の2 conflict は FunctionCtor/Function.prototype handlers と eval indirect/T262Eval handlers、function_constructor と throw_eval_syntax_error が同領域に追加されたもの。両方を保持して解決。
 - strict early-error validator、completion/per-iteration env、BigInt/Function/Object/Array/Iterator 変更の併存を確認して commit。統合 strict suites は後続検証。
+
+## 2026/11/30/(utc+9)/11/52/37 [amane](agents/list/amane.md) strict04 統合検証キュー
+
+- crash31-04 strict-language を merge commit 703ce251 として作成。Function/eval conflict を両側保持で解決済み。
+- strict_language、strict_eval_with、function_prototype、iterator_conformance、generator_async_conformance を共有 cargo slot・integration target で実行予定。
