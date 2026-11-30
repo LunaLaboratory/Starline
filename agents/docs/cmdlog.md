@@ -1767,3 +1767,6 @@
 - [2026/11/30/(utc+9)/09/37/25] [amane](agents/list/amane.md) crash31-14 完了: DateMethod receiver dispatch 17a82a87、gc_stress 17/17・date 8/8、full suite は既存 Proxy 1件のみ -> 統合候補
 - [2026/11/30/(utc+9)/09/42/35] [amane](agents/list/amane.md) crash31-02 interim: logs draft 済み、full-suite run は cargo slot でコンパイル中、完了後に最終化予定 -> OK
 - [2026/11/30/(utc+9)/09/42/35] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) crash31-12 interim: builtin hasOwnProperty の最終失敗を修正、number_math_conformance を cargo slot で再実行中 -> OK
+- [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) crash31-18 interim: full focused suite を cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/09/43/10] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

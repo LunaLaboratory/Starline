@@ -3828,3 +3828,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 は logs の draft 済み。full-suite run は共有 cargo slot でコンパイル中。完了後に最終 commit/report を確定予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/43/10 [amane](agents/list/amane.md) crash31-12 hasOwnProperty 修正 / crash31-18 focused suite 待機
+
+- crash31-12 は builtin hasOwnProperty の最終 regression 失敗を修正し、number_math_conformance を共有 cargo slot で再実行中。
+- crash31-18 は full focused suite を共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミしで実行失敗したが、ファイル変更はなかった。
