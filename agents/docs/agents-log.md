@@ -4179,3 +4179,8 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 18 は同一 block を subclass receiver (ta_kind_of_ctor_receiver) + ta_create_from_ctor + set_member へ置換し、SAB grow view tracking と TypedArrayFrom/Of dispatch を追加。
 - 統合順は03 -> 18。conflict 時は18の subclass construction を採用しつつ、03の ta_to_number/ToIndex/coercion/species 修正を保持する。gc.rs の is_proto_method dispatch も18から採用。
 - 統合検証は03の5 suites + 18の typedarray_subclass_residual + date/gc_stress をまとめて実行する。
+
+## 2026/11/30/(utc+9)/11/22/17 [amane](agents/list/amane.md) merge15 統合検証完了
+
+- integration-round2 merge commit 9d30c4b7 に対し、iterator_conformance 17/17、generator_async_conformance 8/8、array_conformance 9/9、symbol 9/9、promise_rejections 10/10、promise_error_conformance 16/16、map_set 17/17、合計86/86が成功。
+- Date/Object/Reflect との併合で新規回転なし。次は crash31-19 Atomics deviation docs/tests を統合する。
