@@ -46246,3 +46246,47 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc)/19/57/00 [amane](agents/list/amane.md) es2022-skip-harness 統合
 
 - `es2022-skip-harness` を `integration-round2` へ merge。append-only log conflict を `git merge-file --union` で両側保持。
+
+## 2026/11/30/(utc)/11/40/00 [amane-classify](agents/list/amane-classify.md) mistake report: inline PowerShell regex quoting
+
+- A read-only Python inspection command failed with re.PatternError because PowerShell consumed backtick characters inside the double-quoted inline regex.
+- Impact: none. No files were modified, no Cargo or Test262 was run, and all source reports remain unchanged.
+- Work is stopped pending user instruction. The planned correction is to place the analysis in a UTF-8 Python file instead of embedding backticks in a PowerShell command.
+
+## 2026/11/30/(utc)/11/45/00 [amane-classify](agents/list/amane-classify.md) continuation authorized
+
+- User authorized the planned correction: move read-only analysis into a UTF-8 Python script instead of using PowerShell inline regex quoting.
+- Resume from commit a53ee553. Runtime/report inputs remain read-only; Cargo/Test262 and push remain prohibited; only the assigned worktree may be changed.
+
+## 2026/11/30/(utc)/11/58/00 [amane-classify](agents/list/amane-classify.md) mistake report: cmdlog timestamp separator typo
+
+- While appending a new command-log entry, one existing timestamp was accidentally changed from 2026/11/30/(utc+9)/20/55/00 to 2026/11/30/(utc+9)/20:55/00.
+- This violates the append-only/log-format rule. The historical line will not be rewritten.
+- Impact: classification analysis and runtime/report inputs are unaffected. Work is stopped pending user instruction.
+
+## 2026/11/30/(utc)/12/02/00 [amane-classify](agents/list/amane-classify.md) continuation authorized / historical log correction note
+
+- User authorized continuation from commit 49860fc1 and required Python-based UTF-8 log appends with preserved line endings and append-only diff verification.
+- The historical cmdlog timestamp separator typo is preserved as an append-only violation; this entry is the correction note and no old line is rewritten or deleted.
+- Resume the intact 5,682-failure analysis, write the requested Markdown/JSON outputs, validate them, and commit without push.
+
+## 2026/11/30/(utc)/12/18/00 [amane-classify](agents/list/amane-classify.md) ES2022 failure classification artifacts completed
+
+- Published agents/docs/es2022-failure-classification.md and dev/bang-runtime/reports/reeval-integrated-20261130/test262-failure-classification.json.
+- Reconstructed 5,682 unique in-scope failures from 5,746 category observations after removing 64 duplicate Atomics/TypedArray paths.
+- Classified 79 root-cause families across 24 feature areas with owner, priority, fix strategy, direct leverage, evidence, and Wave 2 order.
+- Separated 19 in-scope authoritative runner artifacts, 75 explicit $DETACHBUFFER harness-artifact candidates, 36 standalone-fixture dispositions (55 fixture flags total), and 5 negative-expected-but-passed records; 5,547 genuine engine-failure dispositions remain.
+- Independent validation passed: unique paths, aggregate sums, representative paths, manifest hash, 23 input report hashes, UTF-8/BOM checks, and zero low-confidence records.
+- No Cargo/Test262 execution, no push, no runtime/report input mutation, and no ES2022 claim.
+
+## 2026/12/01/(utc)/00/22/00 [amane-classify](agents/list/amane-classify.md) final verification and commit
+
+- Re-ran the independent output validator after resuming from 49860fc1: 5,682 unique in-scope failures, 79 root-cause families, 24 feature areas, 23 input report hashes, UTF-8/no BOM, zero low-confidence records.
+- Encoding check: no BOM in any deliverable; the only U+FFFD in agents-log.md is a pre-existing historical line (1374), not part of this turn's additions.
+- Append-only diff check: cmdlog.md and agents-log.md are additions-only; CHANGELOG.md adds the publish section (plus a trailing newline on its former last line).
+- The previously reported 20:55/00 timestamp separator typo remains preserved; no historical line was rewritten or deleted.
+- Commit the classification Markdown/JSON with append-only logs. No Cargo/Test262 run, no push, no other worktree touched, no ES2022 claim.
+
+## 2026/11/30/(utc)/19/57/22 [amane](agents/list/amane.md) es2022-fail-classify 統合
+
+- `es2022-fail-classify` を `integration-round2` へ merge。append-only log conflict を `git merge-file --union` で両側保持。

@@ -860,3 +860,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/20/37/00 [amane-skip](agents/list/amane-skip.md)(v1) new
 
 - [amane-skip](agents/list/amane-skip.md)(v1): Starail Test262 skip / runner-attributable false-failure reduction subagent. worktree `E:/starail/worktrees/es2022-skip-harness`, branch `es2022-skip-harness`, base `integration-round2` @ `0116944e`. Scope: strict/prelude policy, onlyStrict, frontmatter parsing, fixture exclusion, skip accounting, safe harness includes, reproducible v2 candidate artifacts. No push; no ES2022 claim.
+## 2026/11/30/(utc+9)/20/36/45 [amane-classify](agents/list/amane-classify.md) 新規登録
+
+- [amane-classify](agents/list/amane-classify.md)(v1): Starail ES2022 Test262 failure classification subagent. worktree `E:/starail/worktrees/es2022-fail-classify`、branch `es2022-fail-classify`、起点 `integration-round2` @ `0116944e`。5,682件の deduplicated in-scope failures を feature/root cause/runner artifact/fix priority に分類する分析・報告専任。Cargo/Test262 実行、push、他 worktree への変更禁止。以降この名で記録する。
