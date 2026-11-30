@@ -3518,3 +3518,7 @@
 - [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git commit -m "amane: record regexp/string completion" -> START
+- [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) background result: amane-promise completed in worktree es2022-promise-language; commit 178777d9; Promise capability/species receiver checks, with environment/unscopables/locality fixes; focused tests promise_with_common_fixes 4/4, strict_eval_with 23/23, promise 30/30, promise_error_conformance 10/10, promise_es2022_t262 11/11, promise_rejections 16/16; no Test262
+- [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/45/07] [amane](agents/list/amane.md) git commit -m "amane: record promise/language completion" -> START

@@ -1173,3 +1173,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/01/20/21: [amane](agents/list/amane.md)(v1) Wave 2 を5体起動（object-array / regexp-string / typedarray-date / promise-language / regression）。Wave 1 結果を入力に共通原因修正と回帰維持を並行実施。
 - 2026/12/01/(utc+9)/01/34/32: [amane](agents/list/amane.md)(v1) Wave 2 の amane-regress が完了。commit 2bd7d115、full Cargo 1271 passed / 0 failed / 69 entries、artifact check 28 files OK。
 - 2026/12/01/(utc+9)/01/42/14: [amane](agents/list/amane.md)(v1) Wave 2 の amane-regex が完了。commit f611b8a7、focused RegExp tests green。Test262 未実行、ES2022 未達成。
+- 2026/12/01/(utc+9)/01/45/07: [amane](agents/list/amane.md)(v1) Wave 2 の amane-promise が完了。commit 178777d9、Promise capability/species/with-binding fixes。Test262 未実行、ES2022 未達成。

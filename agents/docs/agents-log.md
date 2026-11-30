@@ -42581,3 +42581,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused tests: regexp_es2022_residual 13/13、regexp_conformance 12/12、regexp_engine_deep 12/12、regexp_compile 6/6、string_regexp_edge 17/17。
 - Test262 は未実行。残 blocker は Symbol.match/replace/search/split semantics、named groups/indices、function metadata、duplicate named groups、RegExp.escape など。
 - ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
+
+## 2026/11/30/(utc)/16/45/07 [amane](agents/list/amane.md) Wave 2 amane-promise 完了
+
+- es2022-promise-language @ 178777d9。Promise capability/species receiver checks、with environment / `@@unscopables` / binding-locality 修正。
+- focused tests: promise_with_common_fixes 4/4、strict_eval_with 23/23、promise 30/30、promise_error_conformance 10/10、promise_es2022_t262 11/11、promise_rejections 16/16。Test262 未実行。
+- 未対応: module namespace/live bindings/export ambiguity/cyclic TDZ、eval early errors/completion、class construction/definition、generator/yield* state machine、iterator-protocol-close、LanguageEval/Class/Generator/IterationEnv/Strict/With の多く。promise reaction ordering/combinator/iterator-close は部分的。
+- ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
