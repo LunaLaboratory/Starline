@@ -3485,3 +3485,21 @@
 - 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | edit report native /mnt path handling; append agents-log checkpoint | ok
 - 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | git diff --check; tools check new artifacts; bash -n runners; ast.parse Python | ok (new files clean; pre-existing legacy log issues excluded)
 - 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | tools commit checkpoint paths | START
+- 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | tools commit checkpoint paths | ok (e8d8f94f; 25 files; no push)
+- 2026/11/30/(utc+9)/21/00/30 | [amane-cov](agents/list/amane-cov.md) | write coverage-wave1/REPRODUCIBILITY.md | ok (exact build/plan/run/report commands and policy caveats)
+- 2026/11/30/(utc+9)/21:10:00 | [amane-cov](agents/list/amane-cov.md) | read run.log mid-run | ok (01/02/03 complete; 04 in progress; raw counts match plans)
+- 2026/11/30/(utc+9)/21:10:00 | [amane-cov](agents/list/amane-cov.md) | harden raw header validation; planner scope/policy validation; hashlib import | ok
+- 2026/11/30/(utc+9)/21:10:00 | [amane-cov](agents/list/amane-cov.md) | write/run agents/temp/amane-cov-report-smoke.py | FAIL (Windows /mnt path normalized to backslashes; real aggregation not run)
+- 2026/11/30/(utc+9)/21:10:00 | [amane-cov](agents/list/amane-cov.md) | fix report native_path separator normalization; rerun synthetic aggregator smoke | ok (29,886 wave; 47,463 union; 0 uncovered)
+- 2026/11/30/(utc+9)/21:10:00 | [amane-cov](agents/list/amane-cov.md) | append agents-log aggregator mistake report | ok
+- 2026/11/30/(utc+9)/21:12:00 | [amane-cov](agents/list/amane-cov.md) | planner smoke to agents/temp | ok (same 17,577/29,886 partition)
+- 2026/11/30/(utc+9)/21:12:00 | [amane-cov](agents/list/amane-cov.md) | compare planner path-list hashes | FAIL (category subdirectory omitted; read-only)
+- 2026/11/30/(utc+9)/21:12:00 | [amane-cov](agents/list/amane-cov.md) | compare planner path-list hashes with categories/ prefix; scan unusual manifest path chars | ok (deterministic; no unusual chars)
+- 2026/11/30/(utc+9)/21:12:00 | [amane-cov](agents/list/amane-cov.md) | harden runner CRLF path reading; report TSV quote handling/timeouts/baseline blocker fields | ok
+- 2026/11/30/(utc+9)/21:12:00 | [amane-cov](agents/list/amane-cov.md) | rerun synthetic aggregator smoke; bash -n; ast.parse | ok
+- 2026/12/01/(utc+9)/00/20/59 | [amane-cov](agents/list/amane-cov.md) | python agents/temp/amane-cov-diagnose.py (raw rows vs plan) | ok (16925 rows; 05-09 missing 12961)
+- 2026/12/01/(utc+9)/00/20/59 | [amane-cov](agents/list/amane-cov.md) | wsl -d Ubuntu-26.04 -- bash -lc bash agents/temp/amane-cov-diagnose.sh (read-only ps/hash) | ok (no wave process; binary hash matches)
+- 2026/12/01/(utc+9)/00/20/59 | [amane-cov](agents/list/amane-cov.md) | python agents/temp/amane-cov-eolcheck.py | ok (cmdlog CRLF; agents-log LF; CHANGELOG legacy bytes)
+- 2026/12/01/(utc+9)/00/21/00 | [amane-cov](agents/list/amane-cov.md) | report script-edited-during-run interruption to agents-log | ok (append-only, no past bytes changed)
+| 2026/12/01/(utc+9)/01/14/54 | amane-cov | python dev/bang-runtime/scripts/test262-coverage-report.py --plan dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/coverage-plan.json --scope-audit dev/bang-runtime/reports/reeval-integrated-20261130/test262-scope-audit.json --raw-dir dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw --output dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1 --repo . --binary E:/starail-target-es2022-coverage/debug/examples/run_file | running | coverage-wave1 aggregation |
+| 2026/12/01/(utc+9)/01/15/08 | amane-cov | 	est262-coverage-report.py aggregation completed | exit 0 | wave 29886 pass=12697 fail=9665 skip=7524 union=47463/47463 uncovered=0 |

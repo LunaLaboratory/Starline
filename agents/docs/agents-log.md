@@ -42528,3 +42528,26 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - run_file build 成功 (SHA-256 f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55)。cargo slot、専用 target、jobs=1、debug=0、incremental=0 を使用。
 - harness smoke 117件は29 pass/44 fail/44 skip。全29,886件の逐次実行を per-category verify slot で開始し、raw TSV は resume 対応。
 - runtime 意味論・凍結 manifest・integration-round2・他 worktree は変更しない。branch-local wave を integrated baseline と合算した pass/fail delta として扱わない。ES2022 は claim しない。
+
+## 2026/11/30/(utc)/12/10/00 [amane-cov](agents/list/amane-cov.md) aggregator synthetic smoke と path 変換修正
+
+- 全29,886件を synthetic pass rows で aggregator に通したところ、Windows Path が /mnt/e を backslash 化し、binary hash 読み取りで FileNotFoundError。実 raw 集計は未実行。
+- 発覚時に該当処理を止め、ユーザーへ報告。native_path で separator を正規化して修正し、再実行したところ 47,463 union / 0 uncovered の検証が成功した。
+- synthetic 成果物は agents/temp のみ。runtime・凍結 manifest・実 raw・他 worktree は変更していない。
+
+## 2026/11/30/(utc)/15/21/00 [amane-cov](agents/list/amane-cov.md) wave1 実行中スクリプト編集の中断を報告
+
+- [amane-cov](agents/list/amane-cov.md)(v1) が再開時点で run.log 末尾を確認し、`test262-coverage-run.sh: line 179: unexpected EOF while looking for matching quote` を発見。
+- 原因は前ターンが 29,886 路径の逐次実行中に `test262-coverage-run.sh` を編集したこと。cmdlog の 21:10/21:12 の runner ハードニングと時刻が一致し、実行中の bash スクリプトを上書きしたため最終 printf が壊れた。ミスとして報告する。
+- 影響確認: 既存 raw は 01=4606 / 02=728 / 03=1009 / 04=10465 / 10=117 行で全て完了、欠損・重複なし。04 の全行記録後にエラーが発生したため済み路径の再実行は不要。未実行は 05=8052 / 06=1675 / 07=1060 / 08=932 / 09=1242 の合計 12,961 路径。
+- run_file は存続し SHA-256 は `f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55` で checkpoint と一致。残存する wave/cargo プロセスなし。
+- 修正方針: スクリプトを実行中に編集せず、同じ es2022_verify_slot.sh 経由で wave1.sh を再実行して未完了カテゴリのみ継続する。runtime 意味論・凍結 manifest・他 worktree は変更せず、push しない。ES2022 は claim しない。
+- 発覚時に作業を止めて報告した。既存ログは追記専用とし、過去行は変更しない。
+
+## 2026/12/01/(utc+9)/01/16/12 [amane-cov](agents/list/amane-cov.md) coverage wave1 05-09 完了・集計
+
+- 前セッション中断後の状態を確認: 01-04,10 raw 完了(16,925行)、05-09 raw も完了済み(12,961行)、合計29,886行で欠損・重複なし。run_file SHA-256 `f09435272ef728f8104743c747efbc016cbf5391731389508e399da6cfe8bd55` 不変。
+- `test262-coverage-report.py` を cargo/test262 slot 不要の集計として実行し、`coverage-wave1/` に summary/json/md、wave/union/remaining manifests、skip/failure reason TSV を生成。
+- wave1 raw: pass=12697 fail=9665 skip=7524 total=29886。baseline(dedup 17,577, pass=9562 fail=5682 skip=2333) と合算した union evaluated=47,463/47,463 (100%), remaining uncovered=0。
+- skip理由は flag:async 4568、temporalHelpers 1606、testTypedArray 618 等。negative approximate pass=3357、timeout(rc=124)=33。strict negative phase/error-class 未検証、runner artifacts/fixture failures は baseline 公開値を維持。
+- runtime意味論・凍結manifest・他worktree変更なし。pushなし。**ES2022はclaimしない。**

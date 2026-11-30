@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -72,6 +73,8 @@ def main() -> int:
         raise SystemExit("manifest must contain 47,463 unique paths")
 
     scope = json.loads((args.baseline_dir / "test262-scope-audit.json").read_text(encoding="utf-8"))
+    if scope.get("corpus") != EXPECTED_CORPUS or scope.get("harness_policy") != EXPECTED_POLICY:
+        raise SystemExit("baseline scope audit corpus/policy mismatch")
     scope_rows = {row["name"]: row for row in scope["rows"]}
     baseline_union: set[str] = set()
     rows: list[dict[str, object]] = []
@@ -149,7 +152,7 @@ def main() -> int:
     plan = {
         "generated": jst_now(),
         "manifest": str(args.manifest),
-        "manifest_sha256": __import__("hashlib").sha256(args.manifest.read_bytes()).hexdigest(),
+        "manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
         "corpus": str(args.corpus),
         "corpus_commit": EXPECTED_CORPUS,
         "harness_policy": EXPECTED_POLICY,

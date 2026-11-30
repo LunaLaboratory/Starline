@@ -35,7 +35,7 @@ def write_lines(path: Path, lines: list[str]) -> None:
 
 def write_tsv(path: Path, header: tuple[str, ...], rows: list[tuple[object, ...]]) -> None:
     with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writerow(header)
         writer.writerows(rows)
 
@@ -43,7 +43,7 @@ def write_tsv(path: Path, header: tuple[str, ...], rows: list[tuple[object, ...]
 def native_path(path: Path) -> Path:
     """Allow the documented /mnt/<drive> path when run from Windows Python."""
     if os.name == "nt":
-        text = str(path)
+        text = str(path).replace("\\", "/")
         if len(text) >= 6 and text.startswith("/mnt/"):
             return Path(f"{text[5].upper()}:/{text[6:]}")
     return path
@@ -103,7 +103,7 @@ def main() -> int:
     for raw in raw_files:
         category = raw.stem
         with raw.open(encoding="utf-8", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\t")
+            reader = csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)
             if reader.fieldnames != ["category", "path", "status", "reason", "rc", "detail"]:
                 raise SystemExit(f"unexpected raw header: {raw}")
             for line_number, row in enumerate(reader, start=2):
@@ -148,7 +148,7 @@ def main() -> int:
     skip_counts = collections.Counter(row["reason"] for row in results if row["status"] == "skip")
     fail_counts = collections.Counter(row["reason"] for row in results if row["status"] == "fail")
     negative_approx_passes = sum(row["reason"] == "negative:any-error" for row in results)
-    timeouts = sum(row["reason"] == "timeout" for row in results)
+    timeouts = sum(row["rc"] == "124" for row in results)
     baseline_union = scope["union"]
     if baseline_union["total"] != len(baseline_set):
         raise SystemExit("scope audit baseline total mismatch")
@@ -214,6 +214,12 @@ def main() -> int:
             "skip": baseline_union["skip"],
         },
         "baseline_coverage_percent": round(len(baseline_set) * 100 / manifest_total, 4),
+        "baseline_fixture_failures": baseline_union["fixture_failures"],
+        "baseline_runner_artifacts": sum(row["runner_artifacts"] for row in scope["rows"]),
+        "baseline_negative_unvalidated_passes": sum(
+            row["negative_unvalidated_pass"] for row in scope["rows"]
+        ),
+        "baseline_negative_failed": baseline_union["negative_failed"],
         "wave_evaluated": len(seen),
         "wave_raw_status": {
             "pass": status_counts["pass"],
@@ -321,7 +327,10 @@ def main() -> int:
             "## Policy and blockers",
             "",
             f"- Negative approximate passes in wave1: {negative_approx_passes}.",
-            f"- Executed-file timeouts in wave1: {timeouts}.",
+            f"- Executed-file timeouts in wave1 (including approximate negative passes): {timeouts}.",
+            f"- Published baseline fixture failures: {summary['baseline_fixture_failures']}.",
+            f"- Published baseline runner artifacts: {summary['baseline_runner_artifacts']}.",
+            f"- Published baseline negative passes without strict validation: {summary['baseline_negative_unvalidated_passes']}.",
             "- Unsupported harness includes and module/async flags remain skips.",
             "- Raw failures/skips remain; 100% evaluated coverage does not mean 100% pass.",
             "- Strict negative phase/error-class validation remains unverified.",

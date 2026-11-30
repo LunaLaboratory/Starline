@@ -46,6 +46,7 @@ mkdir -p "$raw_dir"
 planned_count=0
 declare -A planned=()
 while IFS= read -r path; do
+  path="${path%$'\r'}"
   [ -n "$path" ] || continue
   case "$path" in
     test/*.js) ;;
@@ -63,8 +64,13 @@ while IFS= read -r path; do
   planned_count=$((planned_count + 1))
 done < "$paths_file"
 
-if [ ! -e "$raw" ]; then
+if [ ! -s "$raw" ]; then
   printf 'category\tpath\tstatus\treason\trc\tdetail\n' > "$raw"
+fi
+IFS= read -r raw_header < "$raw"
+if [ "$raw_header" != $'category\tpath\tstatus\treason\trc\tdetail' ]; then
+  echo "unexpected raw header: $raw" >&2
+  exit 2
 fi
 
 # Resume only complete raw rows.  This makes a slot interruption safe without
@@ -99,6 +105,7 @@ record_skip() {
 }
 
 while IFS= read -r path; do
+  path="${path%$'\r'}"
   [ -n "$path" ] || continue
   if [ -n "${completed[$path]+x}" ]; then
     resumed=$((resumed + 1))
