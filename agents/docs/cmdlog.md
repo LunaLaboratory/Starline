@@ -1748,3 +1748,4 @@
 - [2026/11/30/(utc+9)/09/06/20] [amane](agents/list/amane.md) crash31-12 interim: builtin name/length configurability、hasOwnProperty fallback、non-finite formatting order を修正、verification は slot 待ち -> OK
 - [2026/11/30/(utc+9)/09/06/20] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/08/41] [amane](agents/list/amane.md) crash31-17 完了: Builtin metadata domain split、split 911/13 vs pristine 910/13 で失敗名完全一致、新規 exhaustive 1/1 -> 統合候補
+- [2026/11/30/(utc+9)/09/13/07] [amane](agents/list/amane.md) crash31-07 完了: builtin own-property fallback a0fa2388、focused 14/14、full は baseline 13失敗のみ、Test262 実質 delta 0 -> 統合候補

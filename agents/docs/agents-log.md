@@ -3774,3 +3774,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-17 は Builtin enum を gc/builtin/mod.rs に集約し、needs_receiver/is_proto_method/module/operation を10 domain modules へ分割 (325b2f42/04b49541)。公開 gc::Builtin interface は不変。
 - 276 variants × 4 tables を旧実装と比較する exhaustive regression を追加。split 後は911 passed / 13 failed、pristine fa1d97c3 は910 passed / 13 failed で、失敗13件のテスト名は完全一致。差は新規1件のみで回帰なし。
 - tuple variant pattern の E0532 と Zig cache ReadOnlyFileSystem を修正/wrap で解消。最終 commit 3dce8109。統合候補。
+
+## 2026/11/30/(utc+9)/09/13/07 [amane](agents/list/amane.md) crash31-07 builtin own-property fallback 完了
+
+- crash31-07 は Builtin の Hash 導出と builtin_own_props side table を追加し、builtin function value への独自 data property 代入/読取/hasOwnProperty/in/delete を実装 (a0fa2388)。reserved names は read-only。
+- focused object_prototype_fallback は14/14 pass。full suite は13 failed / 5 targets で baseline と完全一致、新規回帰なし。
+- Test262 は Object 1806/1521/84 -> 1807/1520/84、Function 95/338/76 不変。Object の+1/-1 は両 binary で pass する timeout noise で実質 delta なし。
+- Function-global と builtin name/length descriptor は crash30-11 領域として重複実装せず。最終 commit c4f9c889、統合候補。
