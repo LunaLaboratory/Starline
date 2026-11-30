@@ -862,3 +862,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/34/23: [amane](agents/list/amane.md)(v1) crash31-01 の Object/Reflect conformance が完了 (61334738)。focused 99/99、Test262 Object +422 pass、Reflect +27 pass、new fail 0。
 - 2026/11/30/(utc+9)/10/34/47: [amane](agents/list/amane.md)(v1) crash31-01 Object/Reflect 完了を記録。crash31-10 の Reflect.set は別実装で overlap するため、01 先行・10 は semantic conflict resolution 方針を確定。
 - 2026/11/30/(utc+9)/10/35/44: [amane](agents/list/amane.md)(v1) crash31-13/15/19/01 の merge-tree conflict を予測。append log 4 file は両側保持 resolver、runtime conflict は停止方針を記録。
+- 2026/11/30/(utc+9)/10/37/46: [amane](agents/list/amane.md)(v1) merge14 の統合検証が完了 (date 8/8、gc_stress 17/17、GC unit 1/1)。runtime 一致と初回 timeout 再実行解消を記録。

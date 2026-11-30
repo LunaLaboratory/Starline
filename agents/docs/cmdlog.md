@@ -1943,3 +1943,7 @@
 - [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 Object and Reflect completion" -> exit=0, commit=52e84c34
 - [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git commit -m "amane: record serial merge conflict predictions" -> START
+- [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge14_wrapper.sh -> exit=0 (date 8/8, gc_stress 17/17, gc unit 1/1)
+- [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git commit -m "amane: record serial merge conflict predictions" -> exit=0, commit=c9759b10
+- [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/37/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge14 integration" -> START

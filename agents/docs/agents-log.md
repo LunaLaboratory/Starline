@@ -3986,3 +3986,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - git merge-tree --write-tree で crash31-13/15/19/01 を予測。全候補で CHANGELOG、agents-log、agentslist、cmdlog が append conflict。runtime は13/15/19 が vm.rs auto-merge、01 は gc.rs/vm.rs auto-merge。
 - 次の merge から resolve_append_conflicts_v2.py を使い、許可した4 append-only file のみ両側本文を保持。runtime conflict が発生した場合は自動解決せず停止する。
 - crash31-01 は Reflect.set の semantic overlap があるため、merge-tree の auto-merge 結果も人間レビュー対象。
+
+## 2026/11/30/(utc+9)/10/37/46 [amane](agents/list/amane.md) merge14 統合検証完了
+
+- integration-round2 merge commit 2aa5f20 に対し、date 8/8、gc_stress 17/17、gc_prunes_stale_date_value_idxs 1/1 がすべて成功。
+- 初回120秒 SIGTERM は再実行で解消。runtime source/tests は crash31/14 branch と一致しており、統合欠落なし。
+- 次は crash31-13 を merge し、Date receiver binding の10テストを統合ツリーで確認する。
