@@ -1876,6 +1876,7 @@ impl<H: Host> Vm<H> {
             Value::Builtin(Builtin::ArrayIsArray),
         );
         array_obj.insert("from".to_string(), Value::Builtin(Builtin::ArrayFrom));
+        array_obj.insert("of".to_string(), Value::Builtin(Builtin::ArrayOf));
         array_obj.insert(
             "fromAsync".to_string(),
             Value::Builtin(Builtin::ArrayFromAsync),
@@ -7970,7 +7971,8 @@ impl<H: Host> Vm<H> {
                                 _ => return Ok(false),
                             };
                             let mut items = self.heap.as_array(obj).unwrap_or_default();
-                            items.resize(len, Value::Undefined);
+                            // Growing the array length creates holes, not undefined elements.
+                            items.resize(len, Value::Hole);
                             self.replace_array(obj, items)?;
                         } else if let Ok(idx) = k.parse::<usize>() {
                             if !self.heap.arr_set(obj, idx, value) {
@@ -9882,7 +9884,42 @@ let name = match &key {
             }
             Value::Arr(i) => {
                 if name == "length" {
-                    return Err("配列 length への代入は未対応".into());
+                    // Array exotic [[Set]] for "length" (ES2022 ArraySetLength).
+                    // ToUint32(value) must equal ToLength(value); otherwise RangeError.
+                    let flags = self.prop_flags(&Value::Arr(i), &Value::StrHost("length".into()));
+                    if !flags.writable {
+                        if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                            self.throw_error("TypeError", "Cannot assign to read only property 'length' of array")?;
+                        }
+                        return Ok(());
+                    }
+                    let n = self.to_number(&value).unwrap_or(f64::NAN);
+                    let uint32 = if n.is_finite() {
+                        let t = n.trunc();
+                        if t >= 0.0 && t < 4294967296.0 {
+                            t as u64
+                        } else {
+                            let m = t.rem_euclid(4294967296.0);
+                            m as u64
+                        }
+                    } else {
+                        0
+                    };
+                    let to_length = if n.is_nan() || n <= 0.0 {
+                        0u64
+                    } else if n >= 9007199254740991.0 {
+                        9007199254740991u64
+                    } else {
+                        n.trunc() as u64
+                    };
+                    if uint32 != to_length || to_length > 1_000_000 {
+                        self.throw_error("RangeError", "Invalid array length")?;
+                        return Ok(());
+                    }
+                    if let Some(cell) = self.heap.cell_mut_arr(i) {
+                        cell.resize(to_length as usize, Value::Hole);
+                    }
+                    return Ok(());
                 }
                 match name.parse::<usize>() {
                     Ok(idx) => {
@@ -14944,6 +14981,15 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 }
                 return Ok(Some(result));
             }
+            // Array.of(...items): CreateDataPropertyOrThrow で各引数を詰める。
+            Builtin::ArrayOf => {
+                let ctor = self.global_array_ctor();
+                let result = self.array_species_create(&ctor, args.len())?;
+                for (i, v) in args.iter().enumerate() {
+                    self.array_create_data_prop(&result, i, v.clone())?;
+                }
+                return Ok(Some(result));
+            }
             // Array.fromAsync: Promise を返し、async/sync iterator を逐次消費する。
             Builtin::ArrayFromAsync => {
                 let items = args.first().cloned().unwrap_or(Value::Undefined);
@@ -17276,10 +17322,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
                 let mut hit = false;
+                // ES2022 Array.prototype.includes reads every index with Get;
+                // unlike indexOf it does NOT skip holes ([,].includes(undefined) === true).
                 for i in 0..len {
-                    if !self.array_index_has(&recv, i)? {
-                        continue;
-                    }
                     let it = self.array_index_get(&recv, i)?;
                     if self.same_value_zero(&it, &needle) {
                         hit = true;
@@ -17295,11 +17340,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrFindLast;
+                // find/findLast visit holes with undefined (no HasProperty check).
                 for step in 0..len {
                     let i = if backward { len - 1 - step } else { step };
-                    if !self.array_index_has(&recv, i)? {
-                        continue;
-                    }
                     let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),
@@ -17428,11 +17471,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
+                // findLastIndex also visits holes with undefined.
                 for step in 0..len {
                     let i = len - 1 - step;
-                    if !self.array_index_has(&recv, i)? {
-                        continue;
-                    }
                     let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),
@@ -19231,50 +19272,42 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         self.define_own_data_prop(out, idx.to_string(), value)
     }
 
-    /// ArraySpeciesCreate(original, len): `original.constructor[Symbol.species]`
-    /// を解決して `new C(len)` を呼ぶ。失敗 or 非オブジェクトなら通常配列へ落とす。
+    /// ES2022 ArraySpeciesCreate(original, len).
+    ///
+    /// 仕様順: Get(original, "constructor") -> IsConstructor -> Get(C, @@species)
+    /// -> null または非 constructor なら intrinsic %Array% で配列生成、
+    /// そうでなければ Construct(species, [len])。Get の例外は飲み込まず
+    /// 保留中の例外として伝播する (Rust 側エラーは `?` で伝播)。
     fn array_species_create(&mut self, original: &Value, len: usize) -> Result<Value, String> {
-        let ctor = match self.get_member(original, &Value::StrHost("constructor".into())) {
-            Ok(v) => v,
-            Err(_) => return Ok(self.heap.alloc_arr(vec![Value::Hole; len])),
-        };
+        let ctor = self.get_member(original, &Value::StrHost("constructor".into()))?;
+        if self.exception.is_some() || !self.is_constructor_value(&ctor) {
+            return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+        }
+        // Resolve the genuine @@species first (array-conformance-remaining).
+        // Legacy engines stored well-known symbol properties under a string
+        // key; keep that bridge for existing programs.
+        let mut species = self.get_member(&ctor, &Value::Symbol(SYMBOL_SPECIES))?;
         if self.exception.is_some() {
             return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
         }
-        let mut c = ctor;
-        if self.is_constructor_value(&c) {
-            // Resolve the genuine @@species first (array-conformance-remaining).
-            // Legacy engines stored well-known symbol properties under a string
-            // key; keep that bridge for existing programs.
-            let mut species = self.get_member(&c, &Value::Symbol(SYMBOL_SPECIES))?;
+        if matches!(species, Value::Undefined) {
+            species = self
+                .get_member(&ctor, &Value::StrHost("Symbol(Symbol.species)".into()))?;
             if self.exception.is_some() {
                 return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
             }
-            if matches!(species, Value::Undefined) {
-                species = self
-                    .get_member(&c, &Value::StrHost("Symbol(Symbol.species)".into()))?;
-                if self.exception.is_some() {
-                    return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
-                }
-            }
-            // ES2022 ArraySpeciesCreate: fall back to Array when the resolved
-            // species is null/undefined or not a constructor (constructor guard).
-            c = if matches!(species, Value::Null | Value::Undefined)
-                || !self.is_constructor_value(&species)
-            {
-                self.global_array_ctor()
-            } else {
-                species
-            };
-        } else {
-            c = self.global_array_ctor();
         }
-        if self.is_constructor_value(&c) {
-            let nt = c.clone();
-            if let Some(v) = self.sync_new_value(c, vec![Value::Number(len as f64)], nt)? {
-                if Self::is_object_value(&v) && self.exception.is_none() {
-                    return Ok(v);
-                }
+        // ES2022 constructor guard: null/undefined/non-constructor => %Array%.
+        // グローバル `Array` バインディングは使わない (上書きされていても無関係)。
+        if matches!(species, Value::Null | Value::Undefined)
+            || !self.is_constructor_value(&species)
+        {
+            return Ok(self.heap.alloc_arr(vec![Value::Hole; len]));
+        }
+        let nt = species.clone();
+        if let Some(v) = self.sync_new_value(species, vec![Value::Number(len as f64)], nt)? {
+            if Self::is_object_value(&v) && self.exception.is_none() {
+                return Ok(v);
             }
         }
         Ok(self.heap.alloc_arr(vec![Value::Hole; len]))

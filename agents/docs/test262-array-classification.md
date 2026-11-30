@@ -1,5 +1,19 @@
 # Test262 Array (ES2022) failure classification
 
+## Post-fix result (crash31-02)
+
+| run | pass | fail | skip |
+|-----|------|------|------|
+| baseline (base commit ebbebda0 binary) | 1396 | 1336 | 378 |
+| after fixes | 1426 | 1306 | 378 |
+
+- 31 previously failing tests now pass; 1 previously passing test now fails
+  (`Array/of/return-abrupt-from-data-property.js`: it previously passed accidentally
+  because `Array.of` was missing and the call threw TypeError; implementing `Array.of`
+  without receiver-aware construction exposes the real gap). Net **+30 pass**.
+- Fixed clusters visible in the delta: array `length` assignment, `Array.of`,
+  `find`/`findLast`/`findLastIndex` hole visitation, several callback/iterator cases.
+
 - report: `dev/bang-runtime/reports/test262-array.md`
 - total failures parsed: 1336
 

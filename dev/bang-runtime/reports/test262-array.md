@@ -1,6 +1,6 @@
 # Test262 Report: Array
 
-- date: 2026/11/30/07:17
+- date: 2026/11/30/09:19
 - engine: starail-engine (`/mnt/e/starail-target-crash31-02-array-t262/debug/examples/run_file`)
 - test262: `/mnt/d/test262`
 - dirs: test/built-ins/Array test/built-ins/ArrayIteratorPrototype
@@ -9,8 +9,8 @@
 
 | result | count |
 |--------|-------|
-| pass | 1396 |
-| fail | 1336 |
+| pass | 1426 |
+| fail | 1306 |
 | skip | 378 (throws=0 harness=289 flag=0 exclude=89) |
 
 ## failure detail
@@ -50,43 +50,37 @@
 - FAIL `test/built-ins/Array/isArray/name.js`: bang error: assert failed: name should be an own property
 - FAIL `test/built-ins/Array/isArray/proxy-revoked.js`: bang error: 捕捉されなかった例外: Test262Error: Array.isArray(handle.proxy) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/isArray/proxy.js`: bang error: assert.sameValue failed: false !== true (Array.isArray(new Proxy([], {})) must return true)
-- FAIL `test/built-ins/Array/length/15.4.5.1-3.d-1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/15.4.5.1-3.d-2.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/15.4.5.1-3.d-3.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/define-own-prop-length-coercion-order-set.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/length/15.4.5.1-3.d-3.js`: bang error: 捕捉されなかった例外: RangeError: Invalid array length
+- FAIL `test/built-ins/Array/length/define-own-prop-length-coercion-order-set.js`: bang error: 捕捉されなかった例外: Test262Error: `"use strict"; array.length = length` throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/length/define-own-prop-length-coercion-order.js`: bang error: assert.sameValue failed: 0 !== 2 (The value of valueOfCalls is expected to be 2)
 - FAIL `test/built-ins/Array/length/define-own-prop-length-error.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
 - FAIL `test/built-ins/Array/length/define-own-prop-length-no-value-order.js`: bang error: 捕捉されなかった例外: Test262Error: Object.defineProperty([], "length", {configurable: true}) throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/length/define-own-prop-length-overflow-order.js`: bang error: 捕捉されなかった例外: Test262Error: Object.defineProperty([], "length", {value: -1, configurable: true}) throws a RangeError exception Expected a RangeError but got a TypeError
-- FAIL `test/built-ins/Array/length/define-own-prop-length-overflow-realm.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/length/S15.4.2.2_A1.1_T3.js`: bang error: assert.sameValue failed: false !== true (Array.prototype.isPrototypeOf(new Array(0)) must return true)
 - FAIL `test/built-ins/Array/length/S15.4.2.2_A2.1_T1.js`: 
 - FAIL `test/built-ins/Array/length/S15.4.2.2_A2.3_T4.js`: bang error: assert.sameValue failed: 0 !== 1 (The value of x.length is expected to be 1)
 - FAIL `test/built-ins/Array/length/S15.4.2.2_A2.3_T5.js`: bang error: 捕捉されなかった例外: RangeError: Invalid array length
 - FAIL `test/built-ins/Array/length/S15.4.4_A1.3_T1.js`: bang error: assert.sameValue failed: undefined !== 0 (The value of Array.prototype.length is expected to be 0)
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.1_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.1_T2.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.2_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.2_T3.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.3_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.3_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.1_T1.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof RangeError) is expected to be true)
+- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.1_T2.js`: bang error: assert.sameValue failed: false !== true (The result of evaluating (e instanceof RangeError) is expected to be true)
+- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.2_T3.js`: bang error: assert.sameValue failed: true !== false (x.hasOwnProperty("2") must return false)
+- FAIL `test/built-ins/Array/length/S15.4.5.1_A1.3_T2.js`: bang error: assert.sameValue failed: 0 !== 2 (The value of x.length is expected to be 2)
 - FAIL `test/built-ins/Array/length/S15.4.5.2_A3_T4.js`: bang error: 添字 4294967294 は配列範囲外
 - FAIL `test/built-ins/Array/length.js`: bang error: assert failed: length descriptor should be writable=false
 - FAIL `test/built-ins/Array/name.js`: bang error: assert failed: name descriptor should be writable=false
-- FAIL `test/built-ins/Array/of/construct-this-with-the-number-of-arguments.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
-- FAIL `test/built-ins/Array/of/creates-a-new-array-from-arguments.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/of/does-not-use-prototype-properties.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/of/does-not-use-set-for-indices.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
-- FAIL `test/built-ins/Array/of/length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
-- FAIL `test/built-ins/Array/of/name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
-- FAIL `test/built-ins/Array/of/of.js`: bang error: assert failed: of should be an own property
+- FAIL `test/built-ins/Array/of/construct-this-with-the-number-of-arguments.js`: bang error: assert.sameValue failed: undefined !== 0 (The value of len is expected to be 0)
+- FAIL `test/built-ins/Array/of/does-not-use-set-for-indices.js`: bang error: assert failed: 0 configurability mismatch
+- FAIL `test/built-ins/Array/of/length.js`: bang error: assert failed: length should be an own property
+- FAIL `test/built-ins/Array/of/name.js`: bang error: assert failed: name should be an own property
+- FAIL `test/built-ins/Array/of/of.js`: bang error: assert failed: of descriptor should be enumerable=false
 - FAIL `test/built-ins/Array/of/proto-from-ctor-realm.js`: bang error: 捕捉されなかった例外: TypeError: Undefined is not a constructor
-- FAIL `test/built-ins/Array/of/return-a-custom-instance.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
-- FAIL `test/built-ins/Array/of/return-a-new-array-object.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/of/return-abrupt-from-contructor.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T) throws a Test262Error exception Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Array/of/return-abrupt-from-data-property-using-proxy.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T, "Bob") throws a Test262Error exception Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Array/of/return-abrupt-from-setting-length.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T) throws a Test262Error exception Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Array/of/sets-length.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
+- FAIL `test/built-ins/Array/of/return-a-custom-instance.js`: bang error: assert failed: The result of evaluating (coop instanceof Coop) is expected to be true
+- FAIL `test/built-ins/Array/of/return-a-new-array-object.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'bind')
+- FAIL `test/built-ins/Array/of/return-abrupt-from-contructor.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T) throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Array/of/return-abrupt-from-data-property-using-proxy.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T, "Bob") throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Array/of/return-abrupt-from-data-property.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T1, "Bob") throws a TypeError exception Expected a TypeError to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Array/of/return-abrupt-from-setting-length.js`: bang error: 捕捉されなかった例外: Test262Error: Array.of.call(T) throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all
+- FAIL `test/built-ins/Array/of/sets-length.js`: bang error: assert.sameValue failed: 0 !== 1 (The value of hits is expected to be 1)
 - FAIL `test/built-ins/Array/prop-desc.js`: bang error: assert failed: Array should be an own property
 - FAIL `test/built-ins/Array/property-cast-boolean-primitive.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of x["true"] is expected to be 1)
 - FAIL `test/built-ins/Array/property-cast-nan-infinity.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of x["NaN"] is expected to be 1)
@@ -142,12 +136,12 @@
 - FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A1_T4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A2_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A2_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T2.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T2.js`: bang error: assert.sameValue failed: true !== false (a.hasOwnProperty("1") must return false)
+- FAIL `test/built-ins/Array/prototype/concat/S15.4.4.4_A3_T3.js`: bang error: assert.sameValue failed: true !== false (a.hasOwnProperty("1") must return false)
 - FAIL `test/built-ins/Array/prototype/copyWithin/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
-- FAIL `test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js`: bang error: 捕捉されなかった例外: Test262Error: currArray.copyWithin(0, {valueOf: shorten}) returns array Actual [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023] and expected [undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined] should have the same contents
+- FAIL `test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js`: bang error: 捕捉されなかった例外: Test262Error: currArray.copyWithin(1000, {valueOf: shorten}) returns array Actual [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23] and expected [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] should have the same contents
 - FAIL `test/built-ins/Array/prototype/copyWithin/fill-holes.js`: bang error: assert.sameValue failed: true !== false ()
 - FAIL `test/built-ins/Array/prototype/copyWithin/length-near-integer-limit.js`: 
 - FAIL `test/built-ins/Array/prototype/copyWithin/length.js`: bang error: assert failed: length should be an own property
@@ -198,7 +192,6 @@
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-5-22.js`: bang error: プロパティアクセス不可: Bool(false)
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-5-23.js`: bang error: プロパティアクセス不可: Number(101.0)
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-5-3.js`: bang error: assert.sameValue failed: false !== true (arr.every(callbackfn, a))
-- FAIL `test/built-ins/Array/prototype/every/15.4.4.16-7-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-7-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-7-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/every/15.4.4.16-7-b-12.js`: bang error: assert.sameValue failed: true !== false (Array.prototype.every.call(arr, callbackfn))
@@ -277,7 +270,6 @@
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-5-22.js`: bang error: プロパティアクセス不可: Bool(false)
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-5-23.js`: bang error: プロパティアクセス不可: Number(101.0)
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-5-3.js`: bang error: assert.sameValue failed: 0 !== 1 (resArr.length)
-- FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-9-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-9-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-9-b-12.js`: bang error: assert.sameValue failed: 2 !== 3 (newArr.length)
 - FAIL `test/built-ins/Array/prototype/filter/15.4.4.20-9-b-13.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -322,12 +314,10 @@
 - FAIL `test/built-ins/Array/prototype/filter/target-array-non-extensible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/filter/target-array-with-non-configurable-property.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/filter/target-array-with-non-writable-property.js`: bang error: assert failed: 0 configurability mismatch
-- FAIL `test/built-ins/Array/prototype/find/array-altered-during-loop.js`: bang error: assert.sameValue failed: 2 !== 3 (predicate called three times)
 - FAIL `test/built-ins/Array/prototype/find/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
 - FAIL `test/built-ins/Array/prototype/find/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/find/name.js`: bang error: assert failed: name should be an own property
 - FAIL `test/built-ins/Array/prototype/find/predicate-call-this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
-- FAIL `test/built-ins/Array/prototype/find/predicate-called-for-each-array-property.js`: bang error: assert.sameValue failed: 2 !== 4 ()
 - FAIL `test/built-ins/Array/prototype/find/return-abrupt-from-predicate-call.js`: bang error: stack underflow
 - FAIL `test/built-ins/Array/prototype/find/return-abrupt-from-property.js`: bang error: プロパティアクセス不可: Method(ArrFind, Arr(232))
 - FAIL `test/built-ins/Array/prototype/find/return-abrupt-from-this-length-as-symbol.js`: bang error: プロパティアクセス不可: Method(ArrFind, Arr(229))
@@ -348,18 +338,16 @@
 - FAIL `test/built-ins/Array/prototype/findIndex/return-index-predicate-result-is-true.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/findIndex/return-negative-one-if-predicate-returns-false-value.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/findLast/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
-- FAIL `test/built-ins/Array/prototype/findLast/maximum-index.js`: 
+- FAIL `test/built-ins/Array/prototype/findLast/maximum-index.js`: bang error: assert.sameValue failed: 18446744073709552000 !== 9007199254740990 ()
 - FAIL `test/built-ins/Array/prototype/findLast/predicate-call-this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
-- FAIL `test/built-ins/Array/prototype/findLast/predicate-called-for-each-array-property.js`: bang error: assert.sameValue failed: 2 !== 4 ()
 - FAIL `test/built-ins/Array/prototype/findLast/return-abrupt-from-predicate-call.js`: bang error: stack underflow
 - FAIL `test/built-ins/Array/prototype/findLast/return-abrupt-from-property.js`: bang error: プロパティアクセス不可: Method(ArrFindLast, Arr(232))
 - FAIL `test/built-ins/Array/prototype/findLast/return-abrupt-from-this-length-as-symbol.js`: bang error: プロパティアクセス不可: Method(ArrFindLast, Arr(229))
 - FAIL `test/built-ins/Array/prototype/findLast/return-abrupt-from-this-length.js`: bang error: プロパティアクセス不可: Method(ArrFindLast, Arr(233))
 - FAIL `test/built-ins/Array/prototype/findLast/return-abrupt-from-this.js`: bang error: プロパティアクセス不可: Undefined
 - FAIL `test/built-ins/Array/prototype/findLastIndex/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
-- FAIL `test/built-ins/Array/prototype/findLastIndex/maximum-index.js`: 
+- FAIL `test/built-ins/Array/prototype/findLastIndex/maximum-index.js`: bang error: assert.sameValue failed: 18446744073709552000 !== 9007199254740990 ()
 - FAIL `test/built-ins/Array/prototype/findLastIndex/predicate-call-this-strict.js`: bang error: assert.sameValue failed: [object Object] !== undefined ()
-- FAIL `test/built-ins/Array/prototype/findLastIndex/predicate-called-for-each-array-property.js`: bang error: assert.sameValue failed: 2 !== 4 ()
 - FAIL `test/built-ins/Array/prototype/findLastIndex/return-abrupt-from-predicate-call.js`: bang error: stack underflow
 - FAIL `test/built-ins/Array/prototype/findLastIndex/return-abrupt-from-property.js`: bang error: プロパティアクセス不可: Method(ArrFindLastIndex, Arr(232))
 - FAIL `test/built-ins/Array/prototype/findLastIndex/return-abrupt-from-this-length-as-symbol.js`: bang error: プロパティアクセス不可: Method(ArrFindLastIndex, Arr(229))
@@ -411,7 +399,6 @@
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-5-22.js`: bang error: プロパティアクセス不可: Bool(false)
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-5-23.js`: bang error: プロパティアクセス不可: Number(101.0)
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-5-3.js`: bang error: assert.sameValue failed: undefined !== true (result)
-- FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-7-3.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-7-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-7-b-12.js`: bang error: assert failed: testResult !== true
 - FAIL `test/built-ins/Array/prototype/forEach/15.4.4.18-7-b-13.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -456,7 +443,7 @@
 - FAIL `test/built-ins/Array/prototype/includes/return-abrupt-tointeger-fromindex.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/includes/return-abrupt-tonumber-length-symbol.js`: bang error: プロパティアクセス不可: Method(ArrayIncludes, Arr(230))
 - FAIL `test/built-ins/Array/prototype/includes/return-abrupt-tonumber-length.js`: bang error: プロパティアクセス不可: Method(ArrayIncludes, Arr(238))
-- FAIL `test/built-ins/Array/prototype/includes/sparse.js`: bang error: assert.sameValue failed: false !== true ([ , , , ].includes(undefined))
+- FAIL `test/built-ins/Array/prototype/includes/sparse.js`: bang error: assert.sameValue failed: true !== false ([ , , , 42, ].includes(undefined, 4))
 - FAIL `test/built-ins/Array/prototype/includes/this-is-not-object.js`: bang error: プロパティアクセス不可: Undefined
 - FAIL `test/built-ins/Array/prototype/includes/tointeger-fromindex.js`: bang error: assert.sameValue failed: true !== false (string [0])
 - FAIL `test/built-ins/Array/prototype/includes/tolength-length.js`: bang error: プロパティアクセス不可: Method(ArrayIncludes, Arr(225))
@@ -516,9 +503,9 @@
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-18.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-19.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-2.js`: bang error: assert.sameValue failed: -1 !== 4 (Array.prototype.indexOf.call(arr, targetObj, fromIndex))
-- FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-3.js`: bang error: assert.sameValue failed: -1 !== 4 (arr.indexOf(targetObj, fromIndex))
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-5.js`: bang error: assert.sameValue failed: 10 !== -1 (Array.prototype.indexOf.call(arr, false, fromIndex))
-- FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-6.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-6.js`: bang error: assert.sameValue failed: 10 !== -1 (arr.indexOf("10", fromIndex))
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-8.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-9.js`: bang error: assert.sameValue failed: -1 !== 1 (Array.prototype.indexOf.call(arr, 6.99))
 - FAIL `test/built-ins/Array/prototype/indexOf/15.4.4.14-9-b-i-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -541,13 +528,12 @@
 - FAIL `test/built-ins/Array/prototype/indexOf/name.js`: bang error: assert failed: name should be an own property
 - FAIL `test/built-ins/Array/prototype/join/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/join/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A1.1_T1.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A2_T3.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var obj = {}; obj.length = 4.5; obj.join = Array.prototype.join; obj.join() === ",,,". Actual: 
 - FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A2_T4.js`: bang error: assert.sameValue failed:  !== ,, (obj.join() must return ",,")
 - FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #3: x = new Array(0,1,2,3); x.join(true) === "0true1true2true3". Actual: 0,1,2,3
 - FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T2.js`: bang error: assert.sameValue failed: 0,1,2,3 !== 0[object Object]1[object Object]2[object Object]3 (x.join({valueOf() {return "+"}}) must return "0[object Object]1[object Object]2[object Object]3")
 - FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A3.2_T2.js`: bang error: assert.sameValue failed: [object Object] !== * (x.join() must return "*")
-- FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A5_T1.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/join/S15.4.4.5_A5_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/keys/iteration-mutable.js`: bang error: assert.sameValue failed: true !== false (First result `done` flag)
 - FAIL `test/built-ins/Array/prototype/keys/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/keys/name.js`: bang error: assert failed: name should be an own property
@@ -682,10 +668,10 @@
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-18.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-19.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-2.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
-- FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-4.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-5.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
-- FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-6.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-7.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-8.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-9.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
@@ -770,7 +756,6 @@
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-5-22.js`: bang error: プロパティアクセス不可: Bool(false)
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-5-23.js`: bang error: プロパティアクセス不可: Number(101.0)
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-5-3.js`: bang error: assert.sameValue failed: undefined !== true (resArr[0])
-- FAIL `test/built-ins/Array/prototype/map/15.4.4.19-8-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-8-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-8-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/map/15.4.4.19-8-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -821,8 +806,6 @@
 - FAIL `test/built-ins/Array/prototype/pop/length-near-integer-limit.js`: bang error: 未対応の二項演算子: Exponential
 - FAIL `test/built-ins/Array/prototype/pop/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/pop/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A1.1_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A1.2_T1.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #2: var obj = {}; obj.pop = Array.prototype.pop; obj.pop(); obj.length === 0. Actual: undefined
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #2: var obj = {}; obj.length = NaN; obj.pop = Array.prototype.pop; obj.pop(); obj.length === 0. Actual: NaN
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T3.js`: bang error: 捕捉されなかった例外: Test262Error: #2: var obj = {}; obj.length = 2.5; obj.pop = Array.prototype.pop; obj.pop(); obj.length === 1. Actual: 2.5
@@ -830,8 +813,8 @@
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A3_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var obj = {}; obj.pop = Array.prototype.pop; obj[0] = "x"; obj[4294967295] = "y"; obj.length = 4294967296; obj.pop() === "y". Actual: undefined
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A3_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var obj = {}; obj.pop = Array.prototype.pop; obj[0] = "x"; obj[4294967296] = "y"; obj.length = 4294967297; obj.pop() === "y". Actual: undefined
 - FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A3_T3.js`: bang error: 捕捉されなかった例外: Test262Error: #2: var obj = {}; obj.pop = Array.prototype.pop; obj[4294967294] = "x"; obj.length = -1; obj.pop(); obj.length === 0. Actual: -1
-- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A4_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A4_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A4_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Array/prototype/pop/S15.4.4.6_A4_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/pop/set-length-array-is-frozen.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/pop/set-length-array-length-is-non-writable.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/pop/set-length-zero-array-is-frozen.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
@@ -849,7 +832,7 @@
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A2_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var obj = {}; obj.push = Array.prototype.push; obj.push(-1) === 1. Actual: 0
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A2_T2.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var obj = {}; obj.length = NaN; obj.push = Array.prototype.push; obj.push(-1) === 1. Actual: 0
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A2_T3.js`: bang error: push の引数は1個
-- FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A3.js`: bang error: 捕捉されなかった例外: RangeError: Invalid array length
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A4_T1.js`: bang error: push の引数は1個
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A4_T2.js`: bang error: push の引数は1個
 - FAIL `test/built-ins/Array/prototype/push/S15.4.4.7_A4_T3.js`: bang error: push の引数は1個
@@ -910,11 +893,9 @@
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-iii-1-30.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-iii-1-32.js`: bang error: 捕捉されなかった例外: RangeError: unhandle exception happened in getter
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-iii-1-33.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
-- FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-2.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-6.js`: bang error: assert failed: accessed !== true
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-7.js`: bang error: 捕捉されなかった例外: TypeError: Reduce of empty array with no initial value
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-8.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-9-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-9-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-9-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/reduce/15.4.4.21-9-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -1001,11 +982,9 @@
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-b-iii-1-30.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-b-iii-1-32.js`: bang error: 捕捉されなかった例外: RangeError: unhandle exception happened in getter
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-b-iii-1-33.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
-- FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-2.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-6.js`: bang error: assert failed: accessed !== true
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-7.js`: bang error: 捕捉されなかった例外: TypeError: Reduce of empty array with no initial value
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-8.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a TypeError
-- FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-7.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-9.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -1047,9 +1026,8 @@
 - FAIL `test/built-ins/Array/prototype/reverse/length-exceeding-integer-limit-with-object.js`: bang error: 未対応の二項演算子: Exponential
 - FAIL `test/built-ins/Array/prototype/reverse/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/reverse/name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/Array/prototype/reverse/S15.4.4.8_A1_T2.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/reverse/S15.4.4.8_A4_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/reverse/S15.4.4.8_A4_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/reverse/S15.4.4.8_A4_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Array/prototype/reverse/S15.4.4.8_A4_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/shift/call-with-boolean.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL `test/built-ins/Array/prototype/shift/length.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
 - FAIL `test/built-ins/Array/prototype/shift/name.js`: bang error: 捕捉されなかった例外: TypeError: getOwnPropertyDescriptor: Cannot convert undefined or null to object
@@ -1062,8 +1040,8 @@
 - FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T4.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T5.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A3_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A4_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A4_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A4_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Array/prototype/shift/S15.4.4.9_A4_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/shift/set-length-array-is-frozen.js`: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL `test/built-ins/Array/prototype/shift/set-length-array-length-is-non-writable.js`: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL `test/built-ins/Array/prototype/slice/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
@@ -1123,7 +1101,6 @@
 - FAIL `test/built-ins/Array/prototype/slice/S15.4.4.10_A2_T6.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T1.js`: 
 - FAIL `test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T2.js`: 
-- FAIL `test/built-ins/Array/prototype/slice/S15.4.4.10_A4_T1.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/slice/target-array-non-extensible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/slice/target-array-with-non-configurable-property.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/slice/target-array-with-non-writable-property.js`: bang error: assert failed: 0 configurability mismatch
@@ -1154,7 +1131,6 @@
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-5-22.js`: bang error: プロパティアクセス不可: Bool(false)
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-5-23.js`: bang error: プロパティアクセス不可: Number(101.0)
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-5-3.js`: bang error: assert.sameValue failed: false !== true (arr.some(callbackfn, a))
-- FAIL `test/built-ins/Array/prototype/some/15.4.4.17-7-4.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-7-b-11.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-7-b-12.js`: bang error: assert failed: Array.prototype.some.call(arr, callbackfn) !== true
 - FAIL `test/built-ins/Array/prototype/some/15.4.4.17-7-b-13.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
@@ -1215,7 +1191,7 @@
 - FAIL `test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: isNaN is not defined
 - FAIL `test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T2.js`: bang error: 捕捉されなかった例外: ReferenceError: isNaN is not defined
 - FAIL `test/built-ins/Array/prototype/sort/S15.4.4.11_A5_T1.js`: bang error: stack underflow
-- FAIL `test/built-ins/Array/prototype/sort/S15.4.4.11_A6_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/sort/S15.4.4.11_A6_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/splice/15.4.4.12-9-c-ii-1.js`: bang error: assert.sameValue failed: true !== false (verifyConfigurable)
 - FAIL `test/built-ins/Array/prototype/splice/call-with-boolean.js`: bang error: プロパティアクセス不可: Bool(true)
 - FAIL `test/built-ins/Array/prototype/splice/clamps-length-to-integer-limit.js`: bang error: 未対応の二項演算子: Exponential
@@ -1225,7 +1201,7 @@
 - FAIL `test/built-ins/Array/prototype/splice/create-non-array.js`: bang error: assert.sameValue failed: 1 !== 0 (`constructor` property not accessed)
 - FAIL `test/built-ins/Array/prototype/splice/create-proto-from-ctor-realm-array.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 - FAIL `test/built-ins/Array/prototype/splice/create-proto-from-ctor-realm-non-array.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-- FAIL `test/built-ins/Array/prototype/splice/create-proxy.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/splice/create-proxy.js`: bang error: assert.sameValue failed: [object Object] !== [object Object] ()
 - FAIL `test/built-ins/Array/prototype/splice/create-revoked-proxy.js`: bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 - FAIL `test/built-ins/Array/prototype/splice/create-species-abrupt.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/splice/create-species-neg-zero.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'length')
@@ -1278,7 +1254,7 @@
 - FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A3_T1.js`: 
 - FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A4_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A4_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A4_T3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A4_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A6.1_T2.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/Array/prototype/splice/S15.4.4.12_A6.1_T3.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError
 - FAIL `test/built-ins/Array/prototype/splice/target-array-non-extensible.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
@@ -1290,14 +1266,13 @@
 - FAIL `test/built-ins/Array/prototype/toLocaleString/primitive_this_value.js`: bang error: assert.sameValue failed: true,false !== boolean,boolean ()
 - FAIL `test/built-ins/Array/prototype/toLocaleString/primitive_this_value_getter.js`: bang error: assert.sameValue failed: true,false !== boolean,boolean ()
 - FAIL `test/built-ins/Array/prototype/toLocaleString/S15.4.4.3_A1_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var n = 0; var obj = {toLocaleString: function() {n++}}; var arr = [undefined, obj, null, obj, obj]; arr.toLocaleString(); n === 3. Actual: 0
-- FAIL `test/built-ins/Array/prototype/toLocaleString/S15.4.4.3_A3_T1.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/toLocaleString/S15.4.4.3_A3_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: var n = 0; var obj = {toLocaleString: function() {n++}}; Array.prototype[1] = obj; x = [obj]; x.length = 2; x.toLocaleString(); n === 2. Actual: 0
 - FAIL `test/built-ins/Array/prototype/toString/call-with-boolean.js`: bang error: assert.sameValue failed:  !== [object Boolean] (Array.prototype.toString.call(true) must return "[object Boolean]")
 - FAIL `test/built-ins/Array/prototype/toString/length.js`: bang error: assert failed: length should be an own property
 - FAIL `test/built-ins/Array/prototype/toString/name.js`: bang error: assert failed: name should be an own property
 - FAIL `test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js`: bang error: assert.sameValue failed:  !== [object Object] ()
-- FAIL `test/built-ins/Array/prototype/toString/S15.4.4.2_A1_T1.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/prototype/toString/S15.4.4.2_A1_T4.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
-- FAIL `test/built-ins/Array/prototype/toString/S15.4.4.2_A3_T1.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/toString/S15.4.4.2_A3_T1.js`: bang error: 捕捉されなかった例外: Test262Error: #1: Array.prototype[1] = 1; x = [0]; x.length = 2; x.toString() === "0,1". Actual: 0,undefined
 - FAIL `test/built-ins/Array/prototype/unshift/call-with-boolean.js`: bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 - FAIL `test/built-ins/Array/prototype/unshift/clamps-to-integer-limit.js`: bang error: 未対応の二項演算子: Exponential
 - FAIL `test/built-ins/Array/prototype/unshift/length-near-integer-limit.js`: bang error: 未対応の二項演算子: Exponential
@@ -1310,8 +1285,8 @@
 - FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A2_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A2_T3.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A3_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-- FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A4_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A4_T2.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A4_T1.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+- FAIL `test/built-ins/Array/prototype/unshift/S15.4.4.13_A4_T2.js`: bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 - FAIL `test/built-ins/Array/prototype/unshift/set-length-array-is-frozen.js`: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL `test/built-ins/Array/prototype/unshift/set-length-array-length-is-non-writable.js`: bang error: assert.sameValue failed: 0 !== 1 ()
 - FAIL `test/built-ins/Array/prototype/unshift/throws-if-integer-limit-exceeded.js`: bang error: 未対応の二項演算子: Exponential
@@ -1326,13 +1301,10 @@
 - FAIL `test/built-ins/Array/S15.4.3_A1.1_T1.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
 - FAIL `test/built-ins/Array/S15.4.3_A1.1_T2.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
 - FAIL `test/built-ins/Array/S15.4.3_A1.1_T3.js`: bang error: 捕捉されなかった例外: ReferenceError: Function is not defined
-- FAIL `test/built-ins/Array/S15.4.5.1_A1.2_T2.js`: bang error: 配列 length への代入は未対応
 - FAIL `test/built-ins/Array/S15.4.5.1_A2.1_T1.js`: bang error: 添字 4294967295 は配列範囲外
 - FAIL `test/built-ins/Array/S15.4.5.2_A1_T1.js`: bang error: 添字 2147483648 は配列範囲外
 - FAIL `test/built-ins/Array/S15.4.5.2_A1_T2.js`: bang error: 添字 4294967295 は配列範囲外
-- FAIL `test/built-ins/Array/S15.4.5.2_A3_T1.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/S15.4.5.2_A3_T2.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/Array/S15.4.5.2_A3_T3.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/Array/S15.4.5.2_A3_T3.js`: bang error: 捕捉されなかった例外: RangeError: Invalid array length
 - FAIL `test/built-ins/Array/S15.4_A1.1_T10.js`: bang error: 添字 1048574 は配列範囲外
 - FAIL `test/built-ins/Array/S15.4_A1.1_T5.js`: bang error: assert.sameValue failed: undefined !== 0 (The value of x["null"] is expected to be 0)
 - FAIL `test/built-ins/Array/S15.4_A1.1_T6.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of x["true"] is expected to be 1)
@@ -1340,12 +1312,10 @@
 - FAIL `test/built-ins/Array/S15.4_A1.1_T8.js`: bang error: assert.sameValue failed: undefined !== 1 (The value of z["1.1"] is expected to be 1)
 - FAIL `test/built-ins/Array/S15.4_A1.1_T9.js`: bang error: assert.sameValue failed: undefined !== 0 (The value of x["[object Object]"] is expected to be 0)
 - FAIL `test/built-ins/Array/Symbol.species/symbol-species-name.js`: bang error: assert failed: name should be an own property
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-mapped-expansion-after-exhaustion.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-mapped-expansion-before-exhaustion.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-mapped-truncation-before-exhaustion.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-unmapped-expansion-after-exhaustion.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-unmapped-expansion-before-exhaustion.js`: bang error: 配列 length への代入は未対応
-- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-unmapped-truncation-before-exhaustion.js`: bang error: 配列 length への代入は未対応
+- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-mapped-expansion-before-exhaustion.js`: bang error: assert.sameValue failed: undefined !== 5 (New result `value`)
+- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-mapped-truncation-before-exhaustion.js`: bang error: assert.sameValue failed: false !== true (Exhausted result `done` flag)
+- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-unmapped-expansion-before-exhaustion.js`: bang error: assert.sameValue failed: undefined !== 5 (New result `value`)
+- FAIL `test/built-ins/ArrayIteratorPrototype/next/args-unmapped-truncation-before-exhaustion.js`: bang error: assert.sameValue failed: false !== true (Exhausted result `done` flag)
 - FAIL `test/built-ins/ArrayIteratorPrototype/next/iteration-mutable.js`: bang error: assert.sameValue failed: true !== false (First result `done` flag)
 - FAIL `test/built-ins/ArrayIteratorPrototype/next/non-own-slots.js`: bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 - FAIL `test/built-ins/ArrayIteratorPrototype/Symbol.toStringTag/property-descriptor.js`: bang error: assert.sameValue failed: Array Iterator !== Object ()

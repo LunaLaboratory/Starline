@@ -149,6 +149,8 @@ pub enum Builtin {
     ArrayIsArray,
     /// Array.from / Array.fromAsync (array-conformance-remaining)。
     ArrayFrom,
+    /// Array.of(...items) (ES2022 Array static).
+    ArrayOf,
     ArrayFromAsync,
     /// Array.fromAsync の非同期反復ステートマシン (内部メソッド)。
     ArrayFromAsyncStep,
@@ -696,6 +698,7 @@ impl Builtin {
             Builtin::Test262ErrorFn => "Test262Error",
             Builtin::ArrayIsArray
             | Builtin::ArrayFrom
+            | Builtin::ArrayOf
             | Builtin::ArrayFromAsync
             | Builtin::ArrayFromAsyncStep
             | Builtin::ArrayFromAsyncReject => "array",
@@ -920,6 +923,7 @@ impl Builtin {
             Builtin::T262DetachArrayBuffer => "detachArrayBuffer",
             Builtin::ArrayIsArray => "isArray",
             Builtin::ArrayFrom => "from",
+            Builtin::ArrayOf => "of",
             Builtin::ArrayFromAsync => "fromAsync",
             Builtin::ArrayFromAsyncStep => "fromAsyncStep",
             Builtin::ArrayFromAsyncReject => "fromAsyncReject",
