@@ -3506,3 +3506,7 @@
 - [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/14/51] [amane](agents/list/amane.md) git commit -m "amane: record skip harness completion" -> START
+- [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) subagent Wave 2 x5 (object-array / regexp-string / typedarray-date / promise-language / regression) -> START; model opencode-go/iceman-contributor-free
+- [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/20/21] [amane](agents/list/amane.md) git commit -m "amane: launch Wave 2 common-cause and regression workstreams" -> START
