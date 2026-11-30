@@ -1565,6 +1565,10 @@ pub struct Vm<H: Host> {
     /// `Object(value)` が生成したプリミティブラッパの内部値 (heap idx -> primitive)。
     /// 通常のプロパティとして露出させず、valueOf / toString / ToPrimitive から参照する。
     wrapper_primitives: HashMap<u32, Value>,
+    /// Own properties assigned to builtin function values (Value::Builtin).
+    /// Builtins are not heap objects, so ordinary [[Set]]/[[GetOwnProperty]]
+    /// needs a side table keyed by the builtin identity (ES2022 function objects).
+    builtin_own_props: HashMap<Builtin, BTreeMap<String, Value>>,
     regexp_prototype: Option<u32>,
     reg_exp_indices_groups: std::collections::HashMap<u32, Value>,
     /// タグ付きテンプレートのサイト ID -> template object (strings 配列)。
@@ -1772,6 +1776,7 @@ impl<H: Host> Vm<H> {
             proto_table: std::collections::HashMap::new(),
             instance_protos: HashMap::new(),
             wrapper_primitives: HashMap::new(),
+            builtin_own_props: HashMap::new(),
             regexp_prototype: None,
             reg_exp_meta: std::collections::HashMap::new(),
             
@@ -7220,23 +7225,28 @@ impl<H: Host> Vm<H> {
             })
     }
 
+    /// [[Prototype]] used by both [[GetPrototypeOf]] and member lookup.
+    /// An explicitly declared prototype (per-instance table or legacy `__proto__`)
+    /// wins, including an explicit `null` from `Object.create(null)` — that is the
+    /// null-prototype boundary and must never fall back to Object.prototype.
+    /// Only when *no* prototype was declared at all do ordinary objects inherit
+    /// the default Object.prototype.
+    fn effective_proto(&self, obj: &Value) -> Option<Value> {
+        if let Some(p) = self.declared_proto(obj) {
+            return if matches!(p, Value::Null) { None } else { Some(p) };
+        }
+        let op = self.builtin_protos.get("Object").cloned()?;
+        // Object.prototype itself has [[Prototype]] null; without this identity
+        // guard a lookup for a missing key on it would recurse forever.
+        if values_identical(obj, &op) {
+            return None;
+        }
+        Some(op)
+    }
+
     /// 生の [[Prototype]]。未設定なら組み込みの既定値を返す。
     fn raw_proto(&self, obj: &Value) -> Value {
-        // Module namespace exotic object の [[Prototype]] は null
-        // (独自の __proto__ フィールドを置かずに判定する)。
-        if self.is_module_namespace(obj) {
-            return Value::Null;
-        }
-        // Object.prototype 自身の [[Prototype]] は null (immutable prototype exotic)。
-        if let (Some(Value::Obj(i)), Some(j)) = (self.builtin_protos.get("Object"), self.obj_idx(obj)) {
-            if *i == j {
-                return Value::Null;
-            }
-        }
-        if let Some(p) = self.declared_proto(obj) {
-            return p;
-        }
-        self.builtin_protos.get("Object").cloned().unwrap_or(Value::Null)
+        self.effective_proto(obj).unwrap_or(Value::Null)
     }
 
     /// 通常のプロパティ検索で辿る次の [[Prototype]]。
@@ -7276,6 +7286,17 @@ impl<H: Host> Vm<H> {
             Value::Symbol(_) => return None,
             _ => self.to_js_string(key).ok()?,
         };
+        // User-assigned own properties of a builtin function value. These are
+        // ordinary data properties: writable, non-enumerable, configurable.
+        // They take precedence over the synthesised Function/Object surface.
+        if let Value::Builtin(b) = target {
+            return self
+                .builtin_own_props
+                .get(b)
+                .and_then(|m| m.get(&k))
+                .cloned()
+                .map(|v| (v, true, false, true));
+        }
         match target {
             Value::Func(i) => match k.as_str() {
                 "length" => Some((
@@ -9606,10 +9627,11 @@ let name = match key {
                         }
                     }
                 }
-                // Prototype chain lookup. The first hop must fall back to the
-                // intrinsic Object.prototype for ordinary objects (ES2022).
+                // Prototype chain lookup. Ordinary object literals (no declared
+                // __proto__) fall back to Object.prototype; Object.create(null)
+                // keeps its explicit null boundary and inherits nothing.
                 {
-                    let mut cur = self.lookup_proto(obj);
+                    let mut cur = self.effective_proto(obj);
                     let mut visited = std::collections::HashSet::new();
                     while let Some(p) = cur {
                         if let Value::Obj(pi) = &p {
@@ -9636,14 +9658,14 @@ let name = match key {
                                     return Ok(v.clone());
                                 }
                             }
-                            cur = self.lookup_proto(&p);
+                            cur = self.effective_proto(&p);
                         } else {
                             break;
                         }
                     }
                 }
                 // プロトタイプ連鎖をたどる (Proxy も [[Prototype]] になりうる)。
-                if let Some(p) = self.lookup_proto(obj) {
+                if let Some(p) = self.effective_proto(obj) {
                     if Self::is_object_value(&p) {
                         let v = self.get_member_recv(&p, &Value::StrHost(name.clone()), receiver)?;
                         if !matches!(v, Value::Undefined) {
@@ -9850,30 +9872,48 @@ let name = match key {
                     Ok(Value::Undefined)
                 }
             }
-            // プロトタイプから取り出した組込み関数 (`Array.prototype.map` 等) の
-            // プロパティアクセス。Function.prototype 由来の call/apply/bind を
-            // 提供し、未知の名前は例外ではなく undefined を返す。
-            Value::Builtin(b) => match name.as_str() {
-                "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
-                "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
-                "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
-                "name" => Ok(Value::StrHost(b.function_name().to_string())),
-                "length" => Ok(Value::Number(b.function_length())),
-                // 組込み関数の [[Prototype]] は Function.prototype (グローバル Function の
-                // prototype)。未インストール時は従来どおり Object を返す。
-                "constructor" => Ok(self
-                    .globals
-                    .borrow()
-                    .bindings
-                    .get("Function")
-                    .and_then(|binding| match &binding.state {
-                        BindingState::Initialized(v) => Some(v.clone()),
-                        _ => None,
-                    })
-                    .unwrap_or(Value::Builtin(Builtin::ObjectCtor))),
-                _ => Ok(Value::Undefined),
-            },
+            // 組み込み関数値 (`Array.prototype.map` のような Value::Builtin と、
+            // receiver 束縛済みの Value::Method) のプロパティアクセス。
+            // Function.prototype 由来の call/apply/bind を提供し、その他の名前は
+            // Object.prototype へ委譲する (継承メンバが例外や undefined で終わらない)。
+            Value::Builtin(b) => self.builtin_function_member(b, obj, &name),
+            Value::Method(b, _) => self.builtin_function_member(b, obj, &name),
             other => Err(format!("プロパティアクセス不可: {other:?}")),
+        }
+    }
+
+    /// Function/Object prototype surface for builtin function values, which are
+    /// not heap objects and therefore cannot use the ordinary prototype walk.
+    /// `call`/`apply`/`bind` come from Function.prototype; every other name is
+    /// delegated to Object.prototype so builtins inherit `toString`,
+    /// `hasOwnProperty`, `valueOf`, etc. like any other function object.
+    fn builtin_function_member(
+        &mut self,
+        b: &Builtin,
+        obj: &Value,
+        name: &str,
+    ) -> Result<Value, String> {
+        // Own properties assigned by JS code win over both the synthesised
+        // Function.prototype surface and the Object.prototype fallback.
+        if let Some((v, _, _, _)) = self.builtin_own_data(obj, &Value::StrHost(name.to_string())) {
+            return Ok(v);
+        }
+        match name {
+            "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
+            "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
+            "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
+            "name" => Ok(Value::StrHost(b.operation().to_string())),
+            "length" => Ok(Value::Number(0.0)),
+            "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+            _ => {
+                if let Some(proto) = self.builtin_protos.get("Object").cloned() {
+                    let v = self.get_member_recv(&proto, &Value::StrHost(name.to_string()), obj)?;
+                    if !matches!(v, Value::Undefined) {
+                        return Ok(v);
+                    }
+                }
+                Ok(Value::Undefined)
+            }
         }
     }
 
@@ -10447,6 +10487,25 @@ let name = match &key {
                 }
                 let props = self.func_props.entry(i).or_default();
                 props.insert(name, value);
+                Ok(())
+            }
+            Value::Builtin(b) => {
+                // The synthesised Function/Object surface names behave as
+                // non-writable data properties. Other names become ordinary
+                // own data properties on the builtin function value.
+                if matches!(
+                    name.as_str(),
+                    "call" | "apply" | "bind" | "name" | "length" | "constructor"
+                ) {
+                    if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                        self.throw_error(
+                            "TypeError",
+                            &format!("Cannot assign to read only property '{name}'"),
+                        )?;
+                    }
+                    return Ok(());
+                }
+                self.builtin_own_props.entry(b).or_default().insert(name, value);
                 Ok(())
             }
             other => self.throw_error(
@@ -21685,6 +21744,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(true)
             }
+            Value::Builtin(b) => {
+                // User-defined own properties are configurable; the synthesised
+                // Function/Object surface is not stored here and is never removed.
+                if let Some(props) = self.builtin_own_props.get_mut(&b) {
+                    props.remove(&name);
+                }
+                Ok(true)
+            }
             // プリミティブへの delete は常に true (実際には何も消えない)。
             _ => Ok(true),
         }
@@ -21753,8 +21820,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             return Ok(true);
                         }
                     }
-                    match self.lookup_proto(&cur) {
-                        Some(v @ Value::Obj(_)) => cur = v,
+                    // Same null-prototype boundary as get_member_recv: plain
+                    // literals reach Object.prototype, Object.create(null) stops.
+                    match self.effective_proto(&cur) {
+                        Some(p) if Self::is_object_value(&p) => cur = p,
                         _ => return Ok(false),
                     }
                 }
@@ -21801,6 +21870,23 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     .parse::<usize>()
                     .map(|i| i < n)
                     .unwrap_or(false))
+            }
+            // 組み込み関数値 (Builtin / Method) も Function/Object prototype の
+            // メンバを継承する。has_property と get_member_recv を一致させる。
+            Value::Builtin(_) | Value::Method(_, _) => {
+                if self.builtin_own_data(obj, key).is_some() {
+                    return Ok(true);
+                }
+                if matches!(
+                    name.as_str(),
+                    "call" | "apply" | "bind" | "name" | "length" | "constructor"
+                ) {
+                    return Ok(true);
+                }
+                if let Some(proto) = self.builtin_protos.get("Object").cloned() {
+                    return self.has_property(&proto, &Value::StrHost(name));
+                }
+                Ok(false)
             }
             _ => Ok(false),
         }

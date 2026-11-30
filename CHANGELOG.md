@@ -971,3 +971,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/51/41: [amane](agents/list/amane.md)(v1) crash31-04 strict-language conformance を serial merge。Function/eval conflict を両側保持で解決し、strict early-error/completion を統合。統合 strict suites は後続。
 - 2026/11/30/(utc+9)/11/52/37: [amane](agents/list/amane.md)(v1) crash31-04 を統合 (703ce251)。strict/eval/Function/Iterator 5 suites を検証予定。
 - 2026/11/30/(utc+9)/11/53/49: [amane](agents/list/amane.md)(v1) strict04 の統合5 suites が69/69で完了。Function/eval/Iterator との回帰なし、fallback07 統合へ進む。
+- 2026/11/30/(utc+9)/05/02/00: [crash30-12](agents/list/crash30-12.md)(v1) crash30 task 12 (object-prototype-fallback) 着手。base f986fe23。
+- 2026/11/30/(utc+9)/06/30/03: [crash30-12](agents/list/crash30-12.md)(v1) Object literal の既定 Object.prototype フォールバックと null-prototype 境界を修正。組み込み関数値 (Builtin/Method) が Function/Object prototype へ到達するよう補完。focused test 9件追加。cargo test --no-fail-fast = 919 passed / 13 failed (13件は既知 baseline、新規回帰なし)。
+- commit 01b11b7d: crash30-12 object-prototype-fallback (自領域のみ、push なし)。
+- 2026/11/30/(utc+9)/06/40/00: [crash31-07](agents/list/crash31-07.md)(v1) crash31 task 07 (object-fallback-t262) 着手。base crash30/12 @ 01b11b7d。
+- commit a0fa2388: crash31-07 builtin function own-property fallback + Test262 Object/Function subset (自領域のみ、push なし)。
+- 2026/11/30/(utc+9)/11/55/55: [amane](agents/list/amane.md)(v1) crash31-07 builtin own-property fallback を serial merge。wrapper/builtin own side table を併存、effective_proto/builtin_function_member を統合。統合 Object/Function suites は後続。

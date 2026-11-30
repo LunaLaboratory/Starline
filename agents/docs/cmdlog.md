@@ -2571,3 +2571,59 @@
 - [2026/11/30/(utc+9)/11/53/49] [amane](agents/list/amane.md) git commit -m "amane: record strict04 integration and verification queue" -> exit=0, commit=770382ae
 - [2026/11/30/(utc+9)/11/53/49] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/53/49] [amane](agents/list/amane.md) git commit -m "amane: record verified strict04 integration" -> START
+- [2026/11/30/(utc+9)/04/49/29] [crash30-12](agents/list/crash30-12.md) Get-Date (JST timestamp) -> OK
+- [2026/11/30/(utc+9)/05/01/52] [crash30-12](agents/list/crash30-12.md) Get-Date (JST timestamp) -> OK
+- [2026/11/30/(utc+9)/05/02/00] [crash30-12](agents/list/crash30-12.md) git status --short / branch --show-current / log -1 (worktree at f986fe23, cmdlog.md partially modified = preserved) -> OK
+- [2026/11/30/(utc+9)/05/02/30] [crash30-12](agents/list/crash30-12.md) read crash30_cargo_slot.sh (flock + low-memory env) -> OK
+- [2026/11/30/(utc+9)/05/03/00] [crash30-12](agents/list/crash30-12.md) read dev/bang-runtime/docs/crash30-plan.md (task 12 = object-prototype-fallback) -> OK
+- [2026/11/30/(utc+9)/05/03/30] [crash30-12](agents/list/crash30-12.md) grep Object.create / prototype in dev/bang-runtime -> OK
+- [2026/11/30/(utc+9)/05/04/00] [crash30-12](agents/list/crash30-12.md) read object_create_prototypes.rs / builtin_prototype_exposure.rs tests -> OK
+- [2026/11/30/(utc+9)/05/04/30] [crash30-12](agents/list/crash30-12.md) read vm.rs get_member_recv / declared_proto / raw_proto / get_prototype_of / has_property / instance_of -> OK
+- [2026/11/30/(utc+9)/05/05/00] [crash30-12](agents/list/crash30-12.md) write agents/list/crash30-12.md (self-intro) + tools memory crash30-12 write -> OK
+- [2026/11/30/(utc+9)/05/10/00] [crash30-12](agents/list/crash30-12.md) edit vm.rs: effective_proto helper (null 境界を尊重) + raw_proto/get_member_recv/has_property を統一。Builtin/Method に builtin_function_member (call/apply/bind + Object.prototype 委譲) を追加 -> OK
+- [2026/11/30/(utc+9)/05/10/30] [crash30-12](agents/list/crash30-12.md) add tests/object_prototype_fallback.rs (8 focused tests) -> OK
+- [2026/11/30/(utc+9)/05/11/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback via crash30_cargo_slot.sh (target /mnt/e/starail-target-crash30-12-object-prototype-fallback) -> FAILED (wrong cwd: dev/bang-runtime に Cargo.toml なし)
+- [2026/11/30/(utc+9)/05/13/00] [crash30-12](agents/list/crash30-12.md) Get-ChildItem -Recurse Cargo.toml -> dev/bang-runtime/crates/starail-engine/Cargo.toml を確認 -> OK
+- [2026/11/30/(utc+9)/05/13/30] [crash30-12](agents/list/crash30-12.md) edit vm.rs: Builtin/Method のメンバ呼出を &b -> b に修正 (borrow 明確化) -> OK
+- [2026/11/30/(utc+9)/05/14/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback (cwd=crates/starail-engine) via crash30_cargo_slot.sh -> FAILED (E0597: 新規テストの run() 末尾で lines.borrow() の一時参照が lines より長生き)
+- [2026/11/30/(utc+9)/05/20/00] [crash30-12](agents/list/crash30-12.md) debug: run() を `let out: Vec<String> = lines.borrow().clone(); out` に修正 (既存テストと同じ形) -> OK
+- [2026/11/30/(utc+9)/05/20/30] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --test object_prototype_fallback via crash30_cargo_slot.sh -> OK (9 passed / 0 failed; 既存 warning 26 件は base と同種で新規なし)
+- [2026/11/30/(utc+9)/05/22/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 (full suite) via crash30_cargo_slot.sh -> PARTIAL (lib 424 + array 9 + bigint 9 + builtin_prototype_exposure 10 + capi 3 green; date 8 failed = plan task 23 の既知 baseline。cargo が最初の失敗で停止)
+- [2026/11/30/(utc+9)/06/20/00] [crash30-12](agents/list/crash30-12.md) RUN cargo test -j 1 --no-fail-fast (full suite) via crash30_cargo_slot.sh -> OK (919 passed / 13 failed / 43 targets。失敗は date 8, gc_stress 1, object_reflect_conformance 1, test262_harness 2, typedarray_conformance 1 = amane 記録の baseline 13 件と完全一致、新規回帰なし)
+- [2026/11/30/(utc+9)/06/30/03] [crash30-12](agents/list/crash30-12.md) write dev/bang-runtime/docs/object-prototype-fallback.md (実装・境界・テスト記録) -> OK
+- [2026/11/30/(utc+9)/06/30/30] [crash30-12](agents/list/crash30-12.md) 文字化け検査 (U+FFFD=0: vm.rs / new test / new doc / self-intro / cmdlog) -> OK
+- [2026/11/30/(utc+9)/06/31/00] [crash30-12](agents/list/crash30-12.md) git add 自領域のみ + commit (push しない) -> RUNNING
+- [2026/11/30/(utc+9)/06/30/45] [crash30-12](agents/list/crash30-12.md) git commit 01b11b7d (9 files, +372/-27)。自領域のみ add、agents/temp の再生成可能スクリプトは除外、push せず -> OK
+| 2026/11/30/(utc+9)/06/40/00 | crash31-07 | identity setup (self-intro / agentslist / agents-log / memory / CHANGELOG) | ok |
+| 2026/11/30/(utc+9)/07/02/00 | crash31-07 | env check: WSL /mnt/d/test262 / slot script / cc wrapper / prebuilt run_file binaries | ok |
+| 2026/11/30/(utc+9)/07/05/00 | crash31-07 | read base commit 01b11b7d vm.rs diff, docs/object-prototype-fallback.md, focused tests | ok |
+| 2026/11/30/(utc+9)/07/06/00 | crash31-07 | read crash30-11 function-prototype commit (conceptual coordination, other worktree read-only) | ok |
+| 2026/11/30/(utc+9)/07/08/00 | crash31-07 | cargo build --example run_file via crash30_cargo_slot.sh, CARGO_TARGET_DIR=/mnt/e/starail-target-crash31-07-object-fallback-t262 | ok |
+| 2026/11/30/(utc+9)/07/10/00 | crash31-07 | create scripts/test262-function.sh (Function category runner) | ok |
+| 2026/11/30/(utc+9)/07/12/00 | crash31-07 | Test262 Object baseline via crash30-12 prebuilt binary: pass=1806 fail=1521 skip=84 | ok |
+| 2026/11/30/(utc+9)/07/14/00 | crash31-07 | Test262 Function baseline via crash30-12 prebuilt binary: pass=95 fail=338 skip=76 | ok |
+| 2026/11/30/(utc+9)/07/16/00 | crash31-07 | probe builtin property access with agents/temp/probe.js (assignment to Builtin/Method throws) | ok |
+| 2026/11/30/(utc+9)/07/18/00 | crash31-07 | classify baseline FAIL lines with agents/temp/classify.py (ES2022 categories) | ok |
+| 2026/11/30/(utc+9)/07/20/00 | crash31-07 | edit gc.rs Builtin derive +Hash; vm.rs builtin_own_props side table (own_data/get/set/has/delete) | ok |
+| 2026/11/30/(utc+9)/07/22/00 | crash31-07 | append 5 regression tests to tests/object_prototype_fallback.rs | ok |
+| 2026/11/30/(utc+9)/07/24/00 | crash31-07 | cargo test -j 1 --test object_prototype_fallback via slot: 14 passed / 0 failed | ok |
+| 2026/11/30/(utc+9)/07/26/00 | crash31-07 | write docs/object-fallback-t262.md with baseline + classification + fix description | ok |
+| 2026/11/30/(utc+9)/07/28/00 | crash31-07 | cargo build --example run_file + cargo test -j 1 --no-fail-fast via slot (verify_crash31_07.sh) | running |
+| 2026/11/30/(utc+9)/07/34/00 | crash31-07 | re-run verify_crash31_07.sh via slot after aborted background run | ok |
+| 2026/11/30/(utc+9)/07/48/00 | crash31-07 | verify_crash31_07.sh: build run_file BUILD_RC=0; cargo test --no-fail-fast TEST_RC=101 (13 baseline failures, 5 targets, no new regression) | ok |
+| 2026/11/30/(utc+9)/07/52/00 | crash31-07 | Test262 post-fix Object 1807/1520/84, Function 95/338/76 with unique target binary | ok |
+| 2026/11/30/(utc+9)/07/54/00 | crash31-07 | re-run isFrozen flip test 3x on both binaries (rc=0 all) -> baseline timeout noise, no real delta | ok |
+| 2026/11/30/(utc+9)/07/56/00 | crash31-07 | UTF-8 check of changed/new files; my shared-log section clean (pre-existing U+FFFD untouched) | ok |
+| 2026/11/30/(utc+9)/07/58/00 | crash31-07 | git add 自領域 + commit a0fa2388 (11 files, +279/-1)、push なし -> OK |
+- [2026/11/30/(utc+9)/11/53/54] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/53/54] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/53/54] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/07-object-fallback-t262 -> exit=1
+- [2026/11/30/(utc+9)/11/53/54] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/55/22] [amane](agents/list/amane.md) python agents/temp/resolve_fallback07_vm.py -> exit=0 (8 conflicts resolved)
+- [2026/11/30/(utc+9)/11/55/22] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/11/55/28] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/55/28] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/55/28] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) git commit -m "amane: record verified strict04 integration" -> exit=0, commit=3c05bb3a
+- [2026/11/30/(utc+9)/11/55/55] [amane](agents/list/amane.md) python agents/temp/finalize_fallback07.py -> START

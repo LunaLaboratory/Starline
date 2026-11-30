@@ -30359,3 +30359,36 @@ c-list :lang=ja = 81件 /
 
 - integration-round2 merge commit 703ce251 に対し、strict_eval_with 7/7、strict_language 8/8、function_prototype 17/17、iterator_conformance 23/23、generator_async_conformance 14/14、合計69/69が成功。
 - Function/eval conflict 解決後も新規回転なし。次は crash31-07 Object fallback を統合する。
+
+## 2026/11/30/(utc+9)/05/02/00 [crash30-12](agents/list/crash30-12.md) 着手
+
+- crash30 並列試験の task 12 (object-prototype-fallback) を受領。base f986fe23、worktree/branch は指定されたもののみ編集。既存の cmdlog 部分的変更 (04/49:29) は保持。
+- 調査: get_member_recv の Obj 分岐は declared_proto のみを辿り、リテラル (−−proto−− 未設定) は Object.prototype へ到達しない。raw_proto は既定値を返すが member lookup と不一致。Object.create(null) は instance_protos に Null を保持しており境界は維持されている。Value::Builtin は call/apply/bind/name/length のみで Object.prototype へ委譲せず、Value::Method はプロパティアクセスで Err になる。
+- 計画: effective_proto helper (null 境界を尊重) を導入し Obj の lookup / has_property / getPrototypeOf を統一。Builtin/Method に Object.prototype フォールバックを追加。focused test を追加。
+
+## 2026/11/30/(utc+9)/06/30/03 [crash30-12](agents/list/crash30-12.md) 完了
+
+- 実装: `vm.rs` に `effective_proto()` を追加。明示された null (`Object.create(null)` / `setPrototypeOf(o, null)`) はフォールバックせず境界を維持し、未設定のリテラルのみ Object.prototype を継承。`raw_proto` / `get_member_recv` / `has_property` を統一。
+- 実装: `builtin_function_member()` を追加し `Value::Builtin` / `Value::Method` に call/apply/bind と Object.prototype 委譲を提供。`has_property` も整合。
+- テスト: `tests/object_prototype_fallback.rs` 9件 (literal 継承 / null 境界 / 組み込み関数値の prototype 到達)。
+- 検証: `cargo test -j 1 --test object_prototype_fallback` = 9 passed / 0 failed。`cargo test -j 1 --no-fail-fast` = 919 passed / 13 failed / 43 targets。失敗13件は date 8 / gc_stress 1 / object_reflect_conformance 1 / test262_harness 2 / typedarray_conformance 1 で、amane が記録した baseline と完全一致 (新規回帰なし)。
+- デバッグ: 新規テストの `run()` 末尾の一時 borrow (E0597) を既存テストと同じ形に修正。
+- 境界: Function.prototype 実体は未実装 (task 11 担当)。`m.call(thisArg, ...)` は Value::Method の束縛 receiver が優先される既存規約を維持。
+- 全 cargo は共有 flock slot 経由・target は `/mnt/e/starail-target-crash30-12-object-prototype-fallback`。push せず、他 worktree は未編集。
+- commit 01b11b7d: object-prototype-fallback (9 files, +372/-27)。push なし、他 worktree 未編集。
+## 2026/11/30/(utc+9)/06/40/00 [crash31-07](agents/list/crash31-07.md) 着手
+- crash31 並列試験 07 (object-fallback-t262) を受領。base crash30/12 @ 01b11b7d、worktree/branch は指定済みのもののみ編集。共有ログは追記のみ、他 worktree は未編集。
+- 計画: (1) 専用 target `/mnt/e/starail-target-crash31-07-object-fallback-t262` で run_file を flock slot 経由ビルド、(2) Test262 Object/prototype/Function 部分集合を実行し ES2022 失敗を分類、(3) prototype fallback / null 境界 / builtin 関数プロパティアクセス/代入の不足を特定し修正、(4) focused regression を追加、(5) build/test 検証のち commit。
+## 2026/11/30/(utc+9)/07/56/00 [crash31-07](agents/list/crash31-07.md) 完了
+- Test262 部分集合を実行: baseline Object 1806/1521/84、Function 95/338/76。ES2022 失敗を分類し、残存の大部分が descriptor セマンティクスと global Function (crash30-11) に属すると記録。
+- 修正: Builtin に Hash を導出、Vm に builtin_own_props side table を追加し、builtin_own_data / builtin_function_member / set_member / has_property / delete_member を整合。builtin 関数値への独自プロパティ代入・読取・hasOwnProperty・in・削除が動作するように。
+- 回帰 5 件追加で focused test 14/14 green。全テストは 13 failed / 5 targets で base baseline と一致 (新規回帰なし)。
+- Test262 post-fix: Object 1807/1520/84、Function 95/338/76。+1/-1 はタイムアウト揺らぎで実質 delta なし。
+- 境界: Value::Method への代入と own_property_keys 反映は crash30-11 領域との重複を避け未対応。他 worktree 未編集、push なし。
+- commit a0fa2388: crash31-07 object-fallback-t262 (自領域のみ、push なし、他 worktree 未編集)。
+
+## 2026/11/30/(utc+9)/11/55/55 [amane](agents/list/amane.md) crash31-07 Object fallback serial merge 解決
+
+- crash31/07-object-fallback-t262 を merge。crash30-12 base/identity と builtin own-property fallback tests/docs/scripts を統合。追記4 file conflict は両側本文保持。
+- vm.rs の8 conflict を解決し、Object01 wrapper_primitives と fallback07 builtin_own_props を併存。prototype 解決は effective_proto に統一し、Builtin/Method property access は builtin_function_member を採用。
+- Date/Reflect/BigInt/Function/Array/Iterator/strict 変更との併存を確認して commit。統合 Object/Function suites は後続検証。
