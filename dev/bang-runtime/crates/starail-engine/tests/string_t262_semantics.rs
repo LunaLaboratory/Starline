@@ -52,7 +52,7 @@ fn string_methods_coerce_receiver() {
         console.log(P.slice.call(o, 1, 3) === '\uD83D\uDE00',
                     P.substring.call(o, 1, 2).length, P.substr.call(o, 1, 1).length);
         console.log(P.indexOf.call(o, '\uD83D\uDE00') === 1,
-                    P.includes.call(o, '\uD83D\uDE00'), P.lastIndexOf.call(o, 'b') === 2);
+                    P.includes.call(o, '\uD83D\uDE00'), P.lastIndexOf.call(o, 'b') === 3);
         console.log(P.at.call(o, 1).charCodeAt(0) === 0xD83D,
                     P.startsWith.call(o, 'a'), P.endsWith.call(o, 'b'));
         console.log(P.padStart.call(o, 5, '-').length, P.repeat.call(o, 2).length,
