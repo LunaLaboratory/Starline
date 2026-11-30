@@ -3514,3 +3514,7 @@
 - [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/34/32] [amane](agents/list/amane.md) git commit -m "amane: record regression harness completion" -> START
+- [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) background result: amane-regex completed in worktree es2022-regexp-string; commit f611b8a7; focused RegExp regressions 13/13, regexp_conformance 12/12, regexp_engine_deep 12/12, regexp_compile 6/6, string_regexp_edge 17/17; no Test262 run
+- [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/42/14] [amane](agents/list/amane.md) git commit -m "amane: record regexp/string completion" -> START

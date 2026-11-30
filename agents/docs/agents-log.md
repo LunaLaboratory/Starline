@@ -42574,3 +42574,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - full Cargo regression: 1271 passed / 0 failed / 69 result entries。lib 449/449、harness 12/12。
 - artifact check: reeval-integrated-20261130 で 28 files OK。
 - baseline count delta (1283/70 stated vs 1271/69 observed) は runtime/semantics に手を入れず未解決のまま記録。ES2022 は未達成。
+
+## 2026/11/30/(utc)/16/42/14 [amane](agents/list/amane.md) Wave 2 amane-regex 完了
+
+- es2022-regexp-string @ f611b8a7。RegExp exec/test/match result descriptor、ToString coercion、receiver TypeError、Symbol.match/search/replace/split/matchAll coercion、Object.defineProperty builtin target を修正。
+- focused tests: regexp_es2022_residual 13/13、regexp_conformance 12/12、regexp_engine_deep 12/12、regexp_compile 6/6、string_regexp_edge 17/17。
+- Test262 は未実行。残 blocker は Symbol.match/replace/search/split semantics、named groups/indices、function metadata、duplicate named groups、RegExp.escape など。
+- ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
