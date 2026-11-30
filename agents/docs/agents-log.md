@@ -3007,3 +3007,11 @@ c-list :lang=ja = 81件 /
 - Round-2 Test262 on /mnt/d/test262: pass=456 fail=418 skip=1853 (vs 419/455/1853 before this round, +37/-37). Targeted ArrayBuffer/DataView ToIndex, NewTarget, Symbol.species and slice-species tests now pass.
 - Remaining targeted failures are SharedArrayBuffer variants (own ToIndex + species path) and one object-model gap (inherited `constructor` past a second prototype hop), the latter outside this lane.
 - Unified ArrayBuffer/SAB slice species creation and applied ToIndex/ToPrimitive to the SAB constructor; added a SAB regression test. Final verification queued.
+
+## 2026/11/30/(utc+9)/11/00/00 [crash31-03](agents/list/crash31-03.md) final verification
+
+- Final slot run green: build OK; residual 7/7, conformance 12/12, remaining 11/11, typed_arrays 5/5, methods 8/8.
+- Test262 (consistent corpus/harness): 461 pass / 413 fail / 1853 skip, a +42 pass / -42 fail improvement over the pre-fix measurement (419/455).
+- Targeted ArrayBuffer/DataView/SAB ToIndex, NewTarget-prototype, Symbol.species and ArrayBuffer/SAB slice-species tests now pass.
+- Remaining targeted blocker: `DataView/custom-proto-if-object-is-used.js` (inherited `constructor` past a second prototype hop; object-model lane). ES2024 transfer/options and Float16 intentionally out of scope.
+- Report: `dev/bang-runtime/reports/crash31-03-typedarray-t262.md`. Commits on `crash31/03-typedarray-t262`, no push.

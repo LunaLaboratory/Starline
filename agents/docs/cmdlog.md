@@ -1533,3 +1533,6 @@
 
 - [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) round3 build COMPILE FAIL E0308 x2: call_method returns Result<Value>, not Result<Option<Value>> -> fixed SAB slice returns Ok(out)/Ok(Value::Undefined)
 - [2026/11/30/(utc+9)/10/00/00] [crash31-03](agents/list/crash31-03.md) final verify queued via slot
+
+- [2026/11/30/(utc+9)/11/00/00] [crash31-03](agents/list/crash31-03.md) final slot verify -> build OK; 7/7 residual + 12/12 conformance + 11/11 remaining + 5/5 typed_arrays + 8/8 methods all green; Test262 pass=461 fail=413 skip=1853 (report crash31-03/test262-typedarray.md)
+- [2026/11/30/(utc+9)/11/00/00] [crash31-03](agents/list/crash31-03.md) update report doc with final results/classification/blockers -> OK

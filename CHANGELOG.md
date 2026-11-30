@@ -662,3 +662,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 ## 2026/11/30/(utc+9)/06/52/00 [crash31-03](agents/list/crash31-03.md)
 
 - Add ES2022 TypedArray residual fixes (ToIndex truncation, NewTarget prototype selection) + 6 Rust regressions; report doc. Verification pending.
+
+## 2026/11/30/(utc+9)/11/00/00 [crash31-03](agents/list/crash31-03.md)
+
+- Final verification: all 5 TypedArray suites green; Test262 TypedArray category 461 pass / 413 fail / 1853 skip (+42/-42 vs pre-fix). Report updated with ES2022 classification and blockers.
