@@ -1140,3 +1140,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/03/51: [crash30-07](agents/list/crash30-07.md)(v1) full `cargo test -j 1 --no-fail-fast` を slot 経由で完了。935 passed / 13 failed (date 8 / gc_stress 1 / object_reflect 1 / test262_harness 2 / typedarray 1)。13 失敗は baseline と同一で新規回帰なし (baseline 910 + 新規 25 = 935)。
 - 2026/11/30/(utc+9)/13/08/45: [amane](agents/list/amane.md)(v1) crash30-07 class-private を serial merge。strict/generator private scope を統合、追記4 file conflict は両側保持。統合 class suite は後続。
 - 2026/11/30/(utc+9)/13/09/27: [amane](agents/list/amane.md)(v1) crash30-07 を統合 (ef1b39b7)。private/strict/generator/class 4 suites を検証予定。
+- 2026/11/30/(utc+9)/13/10/43: [amane](agents/list/amane.md)(v1) class-private07 の統合4 suites が62/62で完了。private/strict/generator/class の回帰なし、async-generator18 統合へ進む。

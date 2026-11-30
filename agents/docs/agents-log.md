@@ -42377,3 +42377,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash30-07 class-private を merge commit ef1b39b7 として作成。strict/generator private scope を併合済み。
 - class_private_elements、strict_language、generator_async_conformance、function_class_conformance を共有 cargo slot・integration target で実行予定。
+
+## 2026/11/30/(utc+9)/13/10/43 [amane](agents/list/amane.md) class-private07 統合検証完了
+
+- integration-round2 merge commit ef1b39b7 に対し、class_private_elements 25/25、function_class_conformance 15/15、generator_async_conformance 8/8、strict_language 14/14、合計62/62が成功。
+- private scope と strict/generator/class の併合で新規回転なし。次は crash30-18 async-generator を統合する。
