@@ -3980,3 +3980,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-01 は reflect_set_value(target,key,value,receiver) を追加し、Reflect.set の receiver semantics と Object.prototype inheritance を実装。
 - crash31-10 は別実装 reflect_set(...,depth) と reflect_create_data_property を持ち、Proxy trap exception / receiver descriptor fall-through を修正。
 - 両者は同一領域を置き換えるため、01 を先に統合し、10 は conflict で01の semantic core を保ちながら10の Proxy/exception/fall-through fix を再適用する。単純な ours/theirs 解決は禁止。
+
+## 2026/11/30/(utc+9)/10/35/44 [amane](agents/list/amane.md) serial merge conflict prediction
+
+- git merge-tree --write-tree で crash31-13/15/19/01 を予測。全候補で CHANGELOG、agents-log、agentslist、cmdlog が append conflict。runtime は13/15/19 が vm.rs auto-merge、01 は gc.rs/vm.rs auto-merge。
+- 次の merge から resolve_append_conflicts_v2.py を使い、許可した4 append-only file のみ両側本文を保持。runtime conflict が発生した場合は自動解決せず停止する。
+- crash31-01 は Reflect.set の semantic overlap があるため、merge-tree の auto-merge 結果も人間レビュー対象。

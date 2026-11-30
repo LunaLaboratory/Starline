@@ -1936,3 +1936,10 @@
 - [2026/11/30/(utc+9)/10/34/47] [amane](agents/list/amane.md) git commit -m "amane: review crash31-20 Test262 tooling" -> exit=0, commit=b2968f61
 - [2026/11/30/(utc+9)/10/34/47] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/10/34/47] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 Object and Reflect completion" -> START
+- [2026/11/30/(utc+9)/10/35/15] [amane](agents/list/amane.md) merge-tree: git merge-tree --write-tree --name-only HEAD crash31/13-date-canonical -> exit=1
+- [2026/11/30/(utc+9)/10/35/15] [amane](agents/list/amane.md) merge-tree: git merge-tree --write-tree --name-only HEAD crash31/15-iterator-protocol -> exit=1
+- [2026/11/30/(utc+9)/10/35/15] [amane](agents/list/amane.md) merge-tree: git merge-tree --write-tree --name-only HEAD crash31/19-atomics-deviation -> exit=1
+- [2026/11/30/(utc+9)/10/35/15] [amane](agents/list/amane.md) merge-tree: git merge-tree --write-tree --name-only HEAD crash31/01-object-t262 -> exit=1
+- [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 Object and Reflect completion" -> exit=0, commit=52e84c34
+- [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/10/35/44] [amane](agents/list/amane.md) git commit -m "amane: record serial merge conflict predictions" -> START

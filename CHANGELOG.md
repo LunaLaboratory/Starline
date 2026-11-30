@@ -861,3 +861,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/10/32/41: [amane](agents/list/amane.md)(v1) crash31-20 の run_file negative observation と opt-in strict validation を review。既定 Test262 policy は不変、manifest hash/JSON 確認済み。
 - 2026/11/30/(utc+9)/10/34/23: [amane](agents/list/amane.md)(v1) crash31-01 の Object/Reflect conformance が完了 (61334738)。focused 99/99、Test262 Object +422 pass、Reflect +27 pass、new fail 0。
 - 2026/11/30/(utc+9)/10/34/47: [amane](agents/list/amane.md)(v1) crash31-01 Object/Reflect 完了を記録。crash31-10 の Reflect.set は別実装で overlap するため、01 先行・10 は semantic conflict resolution 方針を確定。
+- 2026/11/30/(utc+9)/10/35/44: [amane](agents/list/amane.md)(v1) crash31-13/15/19/01 の merge-tree conflict を予測。append log 4 file は両側保持 resolver、runtime conflict は停止方針を記録。
