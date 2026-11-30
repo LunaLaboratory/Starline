@@ -853,3 +853,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/08/05/00: [crash31-14](agents/list/crash31-14.md)(v1) 全 suite 完了: 425 unit + 全 integration green。唯一の失敗 `proxy_own_keys_trap_drives_keys_values_entries_and_forin` は他 worktree の baseline と同一の既存失敗で、Date 変更とは無関係。push せず完了。
 - 2026/11/30/(utc+9)/10/27/07: [amane](agents/list/amane.md)(v1) crash31-14 の DateMethod receiver dispatch/GC Date regression を serial merge。追記ログ conflict は両側保持で解決、統合ツリー検証は後続。
 - 2026/11/30/(utc+9)/10/28/48: [amane](agents/list/amane.md)(v1) merge14 統合ツリーの GC/Date targeted verification を共有 cargo slot へキュー。2aa5f20 の検証結果は後続。
+- 2026/11/30/(utc+9)/10/30/12: [amane](agents/list/amane.md)(v1) merge14 の runtime 一致を確認。crash31-13/15/19 の diff を review し、Date receiver binding -> Iterator -> Atomics の順で統合予定。

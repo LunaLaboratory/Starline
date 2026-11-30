@@ -1905,3 +1905,12 @@
 - [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git commit -m amane: merge crash31-14 GC Date receiver dispatch -> exit=0
 - [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git log -1 --oneline -> exit=0
 - [2026/11/30/(utc+9)/10/28/48] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge14_wrapper.sh -> QUEUED (gc_stress/date/gc unit, shared cargo slot, integration target)
+- [2026/11/30/(utc+9)/10/29/06] [amane](agents/list/amane.md) inspect date13: git log --oneline fa1d97c3..crash31/13-date-canonical -> exit=0
+- [2026/11/30/(utc+9)/10/29/06] [amane](agents/list/amane.md) inspect date13: git diff fa1d97c3..crash31/13-date-canonical -- dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/date.rs -> exit=0
+- [2026/11/30/(utc+9)/10/29/17] [amane](agents/list/amane.md) inspect iterator15: git log --oneline fa1d97c3..crash31/15-iterator-protocol -> exit=0
+- [2026/11/30/(utc+9)/10/29/17] [amane](agents/list/amane.md) inspect iterator15: git diff --stat fa1d97c3..crash31/15-iterator-protocol -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/29/17] [amane](agents/list/amane.md) inspect iterator15: git diff fa1d97c3..crash31/15-iterator-protocol -- dev/bang-runtime/crates/starail-engine/src/compiler.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/10/29/28] [amane](agents/list/amane.md) inspect atomics19: git log --oneline fa1d97c3..crash31/19-atomics-deviation -> exit=0
+- [2026/11/30/(utc+9)/10/29/28] [amane](agents/list/amane.md) inspect atomics19: git diff --stat fa1d97c3..crash31/19-atomics-deviation -- dev/bang-runtime -> exit=0
+- [2026/11/30/(utc+9)/10/29/28] [amane](agents/list/amane.md) inspect atomics19: git diff fa1d97c3..crash31/19-atomics-deviation -- dev/bang-runtime/crates/starail-engine/src/shared_memory.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
+- [2026/11/30/(utc+9)/10/29/46] [amane](agents/list/amane.md) merge14 equivalence: git diff --name-only crash31/14-gc-date-regression..HEAD -- dev/bang-runtime/crates/starail-engine/src dev/bang-runtime/crates/starail-engine/tests -> exit=0

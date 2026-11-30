@@ -3935,3 +3935,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - merge commit 2aa5f20 の統合ツリーに対し、gc_stress、date、gc_prunes_stale_date_value_idxs を1回の共有 cargo slot acquisition で実行予定。
 - target は /mnt/e/starail-target-integration-round2、Zig cache も E: の安定 path。結果は agents/temp/verify_merge14.log。
+
+## 2026/11/30/(utc+9)/10/30/12 [amane](agents/list/amane.md) merge14 runtime equivalence / 次候補 review
+
+- integration HEAD の runtime source/tests は crash31/14-gc-date-regression と完全一致。merge による runtime 欠落なし。
+- crash31-13 は vm.rs の DateMethod receiver binding と Date regression 2件を追加。merge14 の gc dispatch 修正と非重複で、次に統合する。
+- crash31-15 は iterator helper 群と compiler の empty destructuring GetIterator/IteratorClose 修正。vm.rs の広範囲 iterator 変更のため、Date 次に統合し targeted suite で検証する。
+- crash31-19 は runtime behavior ではなく Atomics deviation docs と7 tests。low risk として Iterator 後に統合する。
