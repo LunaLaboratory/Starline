@@ -3622,15 +3622,21 @@ Targeted via slot: descriptor_flags 11/11, descriptor_validation 13/13, object_c
 - focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19。full Cargo regression 0 failed。
 - 2026/12/01/(utc+9)/01/19/37: [amane-regex](agents/list/amane-regex.md)(v1) セットアップ完了。worktree es2022-regexp-string (base 0116944e) で RegExp/String ES2022 conformance 修正を開始。分類・report を確認し、共通原因から着手する。
 - 2026/12/01/(utc+9)/01/39/05: [amane-regex](agents/list/amane-regex.md)(v1) RegExp/String 共通原因修正。vm.rs: RegExp exec/match結果の index/input/groups/indices を ownKeys/hasOwn/getOwnPropertyDescriptor/keys で可視化(enumerable:true)、RegExpExec/Test の引数 ToString 強制、非RegExp receiver で TypeError、Symbol.match/search/replace/split/matchAll の引数 ToString 強制。tests: regexp_es2022_residual に4回帰追加。検証: regexp_es2022_residual 13/13, regexp_conformance 12/12, regexp_engine_deep 12/12, regexp_compile 6/6, string_regexp_edge 17/17 PASS。ES2022未達。
-
 ## 2026/11/30/(utc)/19/26/23 [amane](agents/list/amane.md) es2022-object-array 統合検証
-
-- `es2022-object-array` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
-- focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。
-- full Cargo regression: 0 failed（全 targeted test binaries PASS）。
-- 変更点: `is_object_value` が Builtin/Method を受け入れ、`Object.defineProperties` が non-enumerable を skip、array callback/search/reduction の ToObject、instanceof の Obj prototype traversal を修正。Test262 は未再実行。
-
 ## 2026/11/30/(utc)/19/35/44 [amane](agents/list/amane.md) es2022-regexp-string 統合検証
+- `es2022-regexp-string` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
+- 変更点: RegExp exec/match result descriptor、ToString coercion、receiver TypeError、Symbol.match/search/replace/split/matchAll coercion、Object.defineProperty builtin target。Test262 は未再実行。
+## 2026/11/30/(utc+9)/22/35/00 [amane-ta](agents/list/amane-ta.md) session start / progress
+- Registered amane-ta (v1). Worktree `E:/starail/worktrees/es2022-typedarray-date`, branch `es2022-typedarray-date`, base `integration-round2` @ `0116944e`.
+- Scope: TypedArray/DataView/ArrayBuffer/SharedArrayBuffer/Atomics/Date root-cause fixes (no broad refactors). Respect documented Atomics deviations.
+- Changes so far:
+  - Date: prototype/ctor/static method descriptor flags; DateMethod name/length in gc; TimeClip -0 normalization; invalid-date setter semantics (NaN base for most setters, no [[DateValue]] overwrite when t is NaN); missing-arg coercion for setters; Date constructor default day=1; to_number_full for Date coercions; exception checks after to_number_full in Date paths.
+  - Atomics: method descriptor flags writable/enumerable/configurable; Symbol.toStringTag configurable=true; Atomics function lengths corrected (load2/store3/.../compareExchange4/wait4/notify3/waitAsync4/isLockFree1); isLockFree ToIntegerOrInfinity coercion.
+  - VM: call_method avoids pushing result when self.exception pending.
+- Build: `cargo build --example run_file` ok on dedicated target `/mnt/e/starail-target-es2022-typedarray-date` (CARGO_BUILD_JOBS=1, DEBUG=0, INCREMENTAL=0). Spot Test262 Date checks: length/name/prop-desc/getTime(-0)/TimeClip_negative_zero/invalid-date setters/arg-to-number/coercion-order pass. Remaining blocker: Date setter arg ToNumber throw path causes `stack underflow at InitializeBinding` in Test262 harness (e.g. setHours/arg-hour-to-number-err.js) - VM exception/stack interaction, not fixed yet.
+- Not claiming ES2022. No push. No other worktrees touched.
+
+## 2026/11/30/(utc)/19/37/11 [amane](agents/list/amane.md) es2022-regexp-string 統合検証
 
 - `es2022-regexp-string` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
 - focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。

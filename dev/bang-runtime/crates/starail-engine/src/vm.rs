@@ -3056,7 +3056,14 @@ impl<H: Host> Vm<H> {
             atomics.insert(name.to_string(), Value::Builtin(b));
         }
         let atomics_obj = self.heap.alloc_obj(atomics);
-        // Atomics[Symbol.toStringTag] === "Atomics" (仕様どおり非書き換え・非列挙・非設定)。
+        let atomics_method_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        for name in [
+            "load", "store", "add", "sub", "and", "or", "xor", "exchange",
+            "compareExchange", "isLockFree", "wait", "notify", "waitAsync",
+        ] {
+            self.set_prop_flags(&atomics_obj, &Value::StrHost(name.to_string()), atomics_method_flags);
+        }
+        // Atomics[Symbol.toStringTag] === "Atomics" (writable: false, enumerable: false, configurable: true)
         if let Value::Obj(i) = atomics_obj {
             if let Some(fields) = self.heap.cell_mut_symbol_fields(i) {
                 fields.insert(SYMBOL_TO_STRING_TAG, Value::StrHost("Atomics".to_string()));
@@ -3065,7 +3072,7 @@ impl<H: Host> Vm<H> {
         self.set_prop_flags(
             &atomics_obj,
             &Value::Symbol(SYMBOL_TO_STRING_TAG),
-            DataFlags { writable: false, enumerable: false, configurable: false },
+            DataFlags { writable: false, enumerable: false, configurable: true },
         );
         self.globals.borrow_mut().bindings.insert(
             "Atomics".to_string(),
@@ -4083,6 +4090,10 @@ impl<H: Host> Vm<H> {
         if let Some(op) = self.builtin_protos.get("Object").cloned() {
             self.set_proto_field(&date_proto, op);
         }
+        let method_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        for (name, _) in DATE_METHODS {
+            self.set_prop_flags(&date_proto, &Value::StrHost((*name).to_string()), method_flags);
+        }
         self.builtin_protos.insert("Date", date_proto.clone());
 
         let mut ctor_fields = BTreeMap::new();
@@ -4094,11 +4105,35 @@ impl<H: Host> Vm<H> {
         ctor_fields.insert("parse".to_string(), Value::Builtin(Builtin::DateParse));
         ctor_fields.insert("UTC".to_string(), Value::Builtin(Builtin::DateUTC));
         let date_ctor = self.heap.alloc_obj(ctor_fields);
+        let ctor_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+        for name in ["now", "parse", "UTC"] {
+            self.set_prop_flags(&date_ctor, &Value::StrHost(name.to_string()), ctor_flags);
+        }
+        self.set_prop_flags(
+            &date_ctor,
+            &Value::StrHost("name".to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: true },
+        );
+        self.set_prop_flags(
+            &date_ctor,
+            &Value::StrHost("length".to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: true },
+        );
+        self.set_prop_flags(
+            &date_ctor,
+            &Value::StrHost("prototype".to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: false },
+        );
         if let Value::Obj(pi) = &date_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("constructor".to_string(), date_ctor.clone());
             }
         }
+        self.set_prop_flags(
+            &date_proto,
+            &Value::StrHost("constructor".to_string()),
+            method_flags,
+        );
         self.globals.borrow_mut().bindings.insert(
             "Date".into(),
             Binding { kind: BindingKind::Var, state: BindingState::Initialized(date_ctor), mutable: true },
@@ -4122,7 +4157,7 @@ impl<H: Host> Vm<H> {
     }
 
     /// `new Date(...)` 用のオブジェクトを生成する。
-    fn construct_date(&mut self, args: &[Value], new_target: &Value) -> Value {
+    fn construct_date(&mut self, args: &[Value], new_target: &Value) -> Result<Value, String> {
         let ms = if args.is_empty() {
             Self::now_ms()
         } else if args.len() == 1 {
@@ -4130,19 +4165,40 @@ impl<H: Host> Vm<H> {
                 // `new Date(dateObj)` は内部値をコピーする。
                 v if self.date_value_of(v).is_some() => self.date_value_of(v).unwrap(),
                 Value::Str(_) | Value::StrHost(_) => {
-                    let s = self.to_js_string(&args[0]).unwrap_or_default();
+                    let s = self.to_js_string(&args[0])?;
                     crate::date::parse(&s)
                 }
                 v => {
-                    let n = self.to_number(v).unwrap_or(f64::NAN);
-                    crate::date::clip(n)
+                    let prim = self.to_primitive(v.clone(), "number")?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                    match prim {
+                        Value::Str(_) | Value::StrHost(_) => {
+                            let s = self.to_js_string(&prim)?;
+                            crate::date::parse(&s)
+                        }
+                        _ => {
+                            let n = self.to_number_full(&prim)?;
+                            if self.exception.is_some() {
+                                return Ok(Value::Undefined);
+                            }
+                            crate::date::clip(n)
+                        }
+                    }
                 }
             }
         } else {
             let mut nums = [0.0f64; 7];
+            if args.len() <= 2 {
+                nums[2] = 1.0;
+            }
             for (i, slot) in nums.iter_mut().enumerate() {
                 if let Some(v) = args.get(i) {
-                    *slot = self.to_number(v).unwrap_or(f64::NAN);
+                    *slot = self.to_number_full(v)?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
                 }
             }
             crate::date::make_time(&nums)
@@ -4160,7 +4216,7 @@ impl<H: Host> Vm<H> {
         if let Value::Obj(i) = &obj {
             self.date_values.insert(*i, ms);
         }
-        obj
+        Ok(obj)
     }
 
     /// `Date()` 呼出と静的メソッド (`now` / `parse` / `UTC`) のディスパッチ。
@@ -4185,7 +4241,10 @@ impl<H: Host> Vm<H> {
                 let mut nums = [0.0f64; 7];
                 for (i, slot) in nums.iter_mut().enumerate() {
                     if let Some(v) = args.get(i) {
-                        *slot = self.to_number(v)?;
+                        *slot = self.to_number_full(v)?;
+                        if self.exception.is_some() {
+                            return Ok(Some(Value::Undefined));
+                        }
                     }
                 }
                 Ok(Some(Value::Number(crate::date::make_time(&nums))))
@@ -4227,10 +4286,36 @@ impl<H: Host> Vm<H> {
 
         // 引数を ToNumber しておく (Setters は欠損引数を現在の成分で埋める)。
         let mut nums = [None; 4];
+        let is_setter = matches!(
+            code,
+            DATE_SET_TIME
+                | DATE_SET_FULL_YEAR
+                | DATE_SET_MONTH
+                | DATE_SET_DATE
+                | DATE_SET_HOURS
+                | DATE_SET_MINUTES
+                | DATE_SET_SECONDS
+                | DATE_SET_MILLISECONDS
+                | DATE_SET_UTC_FULL_YEAR
+                | DATE_SET_UTC_MONTH
+                | DATE_SET_UTC_DATE
+                | DATE_SET_UTC_HOURS
+                | DATE_SET_UTC_MINUTES
+                | DATE_SET_UTC_SECONDS
+                | DATE_SET_UTC_MILLISECONDS
+        );
         for (i, slot) in nums.iter_mut().enumerate() {
-            if let Some(v) = args.get(i) {
-                *slot = Some(self.to_number(v)?);
+            let n = if let Some(v) = args.get(i) {
+                Some(self.to_number_full(v)?)
+            } else if is_setter && i == 0 {
+                Some(self.to_number_full(&Value::Undefined)?)
+            } else {
+                None
+            };
+            if self.exception.is_some() {
+                return Ok(Value::Undefined);
             }
+            *slot = n;
         }
         let as_i64 = |v: Option<f64>, default: i64| -> Result<i64, ()> {
             match v {
@@ -4281,18 +4366,18 @@ impl<H: Host> Vm<H> {
         }
 
         // ---- Setters ----
-        // Getter は不正な Date に対して NaN を返す (Setter は再構築するので続行する)。
+        // Getter は不正な Date に対して NaN を返す。
         if components.is_none() {
             match code {
                 DATE_SET_TIME
                 | DATE_SET_FULL_YEAR
+                | DATE_SET_UTC_FULL_YEAR
                 | DATE_SET_MONTH
                 | DATE_SET_DATE
                 | DATE_SET_HOURS
                 | DATE_SET_MINUTES
                 | DATE_SET_SECONDS
                 | DATE_SET_MILLISECONDS
-                | DATE_SET_UTC_FULL_YEAR
                 | DATE_SET_UTC_MONTH
                 | DATE_SET_UTC_DATE
                 | DATE_SET_UTC_HOURS
@@ -4302,8 +4387,17 @@ impl<H: Host> Vm<H> {
                 _ => return Ok(Value::Number(f64::NAN)),
             }
         }
-        // 不正な Date を Setter で更新すると、1970-01-01 を基準に再構築される。
-        let base = components.unwrap_or_else(|| crate::date::components_from_ms(0.0).unwrap());
+        // setFullYear/setUTCFullYear は不正な Date を +0 として扱う。
+        // 他の setter は不正な Date に対して NaN を返し、[[DateValue]] は NaN のまま。
+        let base = if let Some(c) = components {
+            c
+        } else {
+            match code {
+                DATE_SET_TIME => crate::date::components_from_ms(0.0).unwrap(),
+                DATE_SET_FULL_YEAR | DATE_SET_UTC_FULL_YEAR => crate::date::components_from_ms(0.0).unwrap(),
+                _ => return Ok(Value::Number(f64::NAN)),
+            }
+        };
         let by = base.year;
         let bm = base.month as i64 - 1;
         let bd = base.day as i64;
@@ -12637,7 +12731,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         // IP は catch へジャンプしており、例外値が既にスタックにある。
         // この戻り値を積むと catch のスタックを壊すので積まない。
         let jumped = self.frames.last().map(|f| f.ip) != before_ip;
-        if !jumped {
+        if !jumped && self.exception.is_none() {
             self.stack.push(ret);
         }
         Ok(())
@@ -13391,10 +13485,17 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 Ok(Some(Value::Bool(is_view)))
             }
             Builtin::AtomicsIsLockFree => {
-                let size = self
-                    .atomics_index(args.first().unwrap_or(&Value::Undefined))
-                    .unwrap_or(0);
-                // 64bit ホストでは 8 バイトもロックフリー。1/2/4/8 以外は false。
+                let v = args.first().unwrap_or(&Value::Undefined);
+                if matches!(v, Value::BigInt(_)) {
+                    self.throw_error("TypeError", "Cannot convert a BigInt value to a number")?;
+                    return Ok(Some(Value::Undefined));
+                }
+                let n = self.to_number(v)?;
+                let is_integral = n.is_finite() && n.fract() == 0.0;
+                if !is_integral {
+                    return Ok(Some(Value::Bool(false)));
+                }
+                let size = n as i64;
                 Ok(Some(Value::Bool(matches!(size, 1 | 2 | 4 | 8))))
             }
             Builtin::AtomicsLoad => {
@@ -14157,7 +14258,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     // `new Date(...)` は呼出形式と異なり Date オブジェクトを生成する。
                     Some(Value::Builtin(Builtin::DateCtor)) => {
                         let nt = new_target.unwrap_or_else(|| callee.clone());
-                        let obj = self.construct_date(&args, &nt);
+                        let obj = self.construct_date(&args, &nt)?;
+                        if self.exception.is_some() {
+                            return Ok(());
+                        }
                         self.stack.push(obj);
                         Ok(())
                     }
@@ -23734,6 +23838,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             _ => {
                 let prim = self.to_primitive(v.clone(), "number")?;
+                if self.exception.is_some() {
+                    return Ok(f64::NAN);
+                }
                 if matches!(prim, Value::Symbol(_)) {
                     self.throw_error("TypeError", "Cannot convert a Symbol value to a number")?;
                     return Ok(f64::NAN);
