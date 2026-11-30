@@ -1594,3 +1594,4 @@
 - [2026/11/30/(utc+9)/08/56/00] [crash31-18](agents/list/crash31-18.md) full cargo test -j 1 via crash30_cargo_slot.sh -> pending
 - [2026/11/30/(utc+9)/09/05/00] [crash31-18](agents/list/crash31-18.md) full cargo test: 423/424 pass; pre-existing vm::tests::growable_shared_array_buffer expects grow()->Number -> revert return change to keep suite green
 - [2026/11/30/(utc+9)/09/06/00] [crash31-18](agents/list/crash31-18.md) rerun full cargo test -j 1 via crash30_cargo_slot.sh -> pending
+- [2026/11/30/(utc+9)/09/25/00] [crash31-18](agents/list/crash31-18.md) FINAL: focused typedarray_subclass_residual 8/8 PASS; cargo test --lib 424/424 PASS; full suite only pre-existing tests/date.rs 8 failures; commits 98e42bde, 25ed8095; no push
