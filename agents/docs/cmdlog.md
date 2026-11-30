@@ -3530,3 +3530,18 @@
 - [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/02/03/02] [amane](agents/list/amane.md) git commit -m "amane: record typedarray/date completion" -> START
+
+## 2026/12/01/(utc+9)/01/55/00 [amane-obj](agents/list/amane-obj.md)
+- git status / git log / read AGENTS.md, agentslist, es2022-failure-classification, triage, target reports
+- Registered amane-obj; created agent file and memory
+- Inspected vm.rs define_property_raw, is_object_value, defineProperties, array methods, instanceof
+- cargo check -p starail-engine (slot, CARGO_TARGET_DIR=/mnt/e/starail-target-es2022-object-array) -> OK
+- cargo build --example run_file -> OK
+- Ran focused test262 probes (Array.isArray/name, defineProperties/15.2.3.7-2-11, every 1-1/1-2/1-5) -> pass after fixes
+- cargo test --test array_t262_regressions --test descriptor_flags -> 8 passed + 13 passed
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) resolve object-array merge conflicts in CHANGELOG.md / agents-log.md / cmdlog.md by preserving both sides (append-only union) -> DONE
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) cargo test -j 1 --test test262_harness --test object_es2022_conformance (integration-round2) -> 12/12 and 19/19 PASS
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) cargo test -j 1 --no-fail-fast (integration-round2) -> 0 failed (all targeted test binaries PASS)
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git diff --check -> START
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git add CHANGELOG.md agents/docs/agents-log.md agents/docs/cmdlog.md -> START
+- [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git commit -m "amane: integrate es2022-object-array and verify full regression" -> START

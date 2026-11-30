@@ -8231,7 +8231,15 @@ impl<H: Host> Vm<H> {
     }
 
     fn is_object_value(v: &Value) -> bool {
-        matches!(v, Value::Obj(_) | Value::Arr(_) | Value::Func(_) | Value::Proxy(_))
+        matches!(
+            v,
+            Value::Obj(_)
+                | Value::Arr(_)
+                | Value::Func(_)
+                | Value::Proxy(_)
+                | Value::Builtin(_)
+                | Value::Method(_, _)
+        )
     }
 
     /// Reflect.apply / bind が受け付ける呼出可能値。
@@ -17668,6 +17676,17 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(true)
     }
 
+    /// ES2022 ToObject: null/undefined -> TypeError, primitive -> wrapper.
+    fn to_object(&mut self, v: &Value, name: &str) -> Result<Value, String> {
+        if !self.require_object_coercible(v, name)? {
+            return Ok(Value::Undefined);
+        }
+        if Self::is_object_value(v) {
+            return Ok(v.clone());
+        }
+        Ok(self.to_object_wrapper(v))
+    }
+
     /// ES2022 Reflect.set(target, key, value, receiver) = target.[[Set]](key, value, receiver)。
     /// receiver を無視する旧 `set_member` 経路を置き換える。depth は prot chain の暴走ガード。
     fn reflect_set(
@@ -18184,14 +18203,30 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let mut descriptors = Vec::with_capacity(keys.len());
                 for key in keys {
-                    let desc = self.get_member(&props, &key)?;
+                    let prop_desc = self.get_own_property_descriptor(&props, &key)?;
                     if self.exception.is_some() {
                         return Ok(Some(Value::Undefined));
                     }
-                    descriptors.push((key, desc));
+                    let enumerable = if let Value::Obj(_) = &prop_desc {
+                        self.heap
+                            .get_obj(&prop_desc)
+                            .and_then(|m| m.get("enumerable"))
+                            .map(|v| self.truthy(v))
+                            .unwrap_or(false)
+                    } else {
+                        false
+                    };
+                    if !enumerable {
+                        continue;
+                    }
+                    let desc_obj = self.get_member(&props, &key)?;
+                    if self.exception.is_some() {
+                        return Ok(Some(Value::Undefined));
+                    }
+                    descriptors.push((key, desc_obj));
                 }
-                for (key, desc) in descriptors {
-                    if !self.define_property(&target, &key, &desc)? {
+                for (key, desc_obj) in descriptors {
+                    if !self.define_property(&target, &key, &desc_obj)? {
                         if self.exception.is_none() {
                             self.throw_error("TypeError", "Object.defineProperties failed")?;
                         }
@@ -20992,6 +21027,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
 
             Builtin::ArrayIndexOf => {
+                let recv = self.to_object(&recv, "Array.prototype.indexOf")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
                 let mut found: f64 = -1.0;
@@ -21008,6 +21045,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Number(found))
             }
             Builtin::ArrayIncludes => {
+                let recv = self.to_object(&recv, "Array.prototype.includes")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
                 let mut hit = false;
@@ -21024,6 +21063,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // Array のコールバック系メソッド (引数: callback(this, value, index, array))。
             Builtin::ArrFind | Builtin::ArrFindLast => {
+                let recv = self.to_object(&recv, "Array.prototype.find/findLast")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
@@ -21048,6 +21089,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Undefined)
             }
             Builtin::ArrMap | Builtin::ArrFilter | Builtin::ArrForEach | Builtin::ArrSome | Builtin::ArrEvery => {
+                let recv = self.to_object(&recv, "Array.prototype callback method")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
@@ -21104,6 +21147,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // ---- Array の集約 / 破壊的メソッド ----
             // reduce / reduceRight: callback(acc, value, index, array)。
             Builtin::ArrReduce | Builtin::ArrReduceRight => {
+                let recv = self.to_object(&recv, "Array.prototype.reduce/reduceRight")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
@@ -21156,6 +21201,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // findLastIndex: callback(value, index, array) が真の最後の添字。
             Builtin::ArrFindLastIndex => {
+                let recv = self.to_object(&recv, "Array.prototype.findLastIndex")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
@@ -24434,10 +24481,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             cur = match &cur {
                 Value::Obj(_) => {
-                    let fields = self.heap.get_obj(&cur).cloned().unwrap_or_default();
-                    match fields.get("__proto__").cloned() {
+                    match self.declared_proto(&cur) {
                         Some(p) => p,
-                        // 明示が無い場合は Object.prototype を暗黙の親とする。
                         None => match object_proto.clone() {
                             Some(p) if values_identical(&cur, &p) => return Ok(false),
                             Some(p) => p,

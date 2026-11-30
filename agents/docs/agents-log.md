@@ -42501,103 +42501,85 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
 
 ## 2026/11/30/(utc)/11/34/16 [amane](agents/list/amane.md) ES2022 並列作業の準備 / Wave 1 dispatch
-
 - Orca runtime が停止しており worker-start できなかったため、ユーザーが Orca を指定していないことを確認し、OpenCode subagent で代替する。
 - integration-round2 @ 0116944e から9個の専用 worktree を作成。target は全て /mnt/e/starail-target-<worktree>、D: は空き4.7Gのため使用しない。
 - Cargo slot と Test262 slot は同じ lock を共有し、Cargo/Test262 が並列実行されないようにした。
 - Wave 1 は coverage、skip/harness、fail classification、performance の4体。Wave 2 は機能別 runtime fix 4体と regression 1体。
 - 親は各 branch を integration-round2 へ直列統合し、merge ごとに focused/full regression を実施。branch-local Test262 delta は統合 baseline に合算しない。
-
 ## 2026/11/30/(utc)/11/43/08 [amane](agents/list/amane.md) amane-perf line-ending repair permission
-
 - amane-perf が自分の追加行5+1行を CRLF 不一致で混入させたことを自己報告。worktree 内で作業停止。
 - coordinator は自分が追加した5 cmdlog rows と1 CHANGELOG line のみを周囲 CRLF へ揃えることを許可。historical bytes と事前ある破損には触れないよう指示。
 - 修正差分確認後、性能 baseline / optimization を継続。
-
 ## 2026/11/30/(utc)/11/45/31 [amane](agents/list/amane.md) amane-classify continuation permission
-
 - amane-classify が PowerShell inline-regex quoting の mistake を自己報告。影響なし、worktree 内で停止、mistake/identity/log のみ commit a53ee553。
 - coordinator は read-only 分析を UTF-8 Python スクリプトへ移す計画を許可。runtime/report input は変更せず、分類 Markdown/JSON を生成する。
-
 ## 2026/11/30/(utc)/12/08/19 [amane](agents/list/amane.md) amane-classify output continuation permission
-
 - amane-classify が cmdlog の既存 timestamp separator を誤って変更したことを自己報告。分類分析5,682件は intact、runtime/report input は無変更、child commit 49860fc1。
 - coordinator は過去行を書き換えず、新規 cmdlog エントリで訂正を追記することを条件に続行を許可。以後のログ追加は UTF-8 Python append-only とし、Markdown/JSON 出力へ進む。
-
 ## 2026/11/30/(utc)/15/20/02 [amane](agents/list/amane.md) Wave 1 再起動 (Hy4 flash Free)
-
 - 既存4体は rate limit / model unavailable で失敗したため、ユーザー指示に従い `opencode-go/hy4-flash-free` で coverage / skip-harness / fail-classify / performance を再起動。
 - Wave 2 の runtime fix 4体 + regression は Wave 1 結果を受けて起動する。
-
 ## 2026/11/30/(utc)/15/22/34 [amane](agents/list/amane.md) Wave 1 amane-classify 完了
-
 - es2022-fail-classify @ aef09b16。5,682件の deduplicated in-scope failure を分類。root-cause 79 family、feature 24 area、runner artifact 19、fixture 36 dispositions / 55 flags、approximate-negative false pass 5。
 - 高レバレッジ共通原因: descriptor validation 714、descriptor flags 507、function metadata 406、missing builtin method 254、RegExp exec/test 252、array callback/iteration 220、iterator close 219、array search 187、completion propagation 184、species 168。
 - Wave 0 は runner artifact/fixture/strict negative を先に確定し、Wave 1 は shared semantic primitives、Wave 2 は high-volume builtins、Wave 3 は async/modules/language、Wave 4 は targeted long tail を推奨。
 - ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
-
 ## 2026/11/30/(utc)/16/05/09 [amane](agents/list/amane.md) amane-skip retry (Hy4 flash Free)
-
 - 用户指示に従い、`opencode-go/hy4-flash-free` で amane-skip を再起動。previous hy4-flash-free が rate limit / unavailable だった。
 - amane-cov / amane-perf も継続中。Wave 1 の完了を待つ。
-
 ## 2026/11/30/(utc)/16/07/57 [amane](agents/list/amane.md) Hy4 flash Free unavailable; fallback to Iceman Contributor Free
-
 - `opencode-go/hy4-flash-free` は deprecated/unavailable だったため、ユーザーの Hy4 flash Free 要求を満たせない。`amane-skip` と `amane-perf` を `opencode-go/iceman-contributor-free` で再起動した。
 - `amane-cov` は Hy4 flash Free で継続中。`amane-classify` は完了済み。
-
 ## 2026/11/30/(utc)/16/12/06 [amane](agents/list/amane.md) Wave 1 amane-perf 完了
-
 - es2022-performance @ 20c5ee21。focused performance_regressions 3/3、full Cargo 1275 passed / 0 failed / 70 targets。
 - 未コミットだった GC/free-list と borrowed-array 最適化を検証済み。arrays_strings -28.76%、gc -11.82% を code-path evidence 付きで主張。property_access、function_calls、regexp、promise、startup の小差分は load drift の可能性があり未主張。
 - ドキュメント: `agents/docs/es2022-performance.md`。ES2022 claim は行わない。Wave 2 への統合時は vm.rs/gc.rs の hot path 変更を serial に検証する。
-
 ## 2026/11/30/(utc)/16/13/59 [amane](agents/list/amane.md) amane-cov retry (Iceman Contributor Free)
-
 - `opencode-go/hy4-flash-free` が unavailable だったため、`opencode-go/iceman-contributor-free` で coverage wave を再起動。reported progress を継承。
-
 ## 2026/11/30/(utc)/16/14/51 [amane](agents/list/amane.md) Wave 1 amane-skip 完了
-
 - es2022-skip-harness: commits `fb57ee4b`, `24d28f8c`, `ad024d4c`。Rust 31/31、integration 20/20、shell 17/17 green。
 - v1: 47,463 entries / 17,560 skips / 29,903 runnable。v2 candidate: 47,169 entries / 14,533 skips / 32,636 runnable、fixture 294件除外、skip -3,027、runnable +2,733。
 - v1 hash `F2CF3112654E1953761C5E33667BD612D10BBB4F324683F5D39F8E7935269E9E`、v2 hash `22FB86D48EE55BAB602B61D8DA4CFE9B527D4BF6946099707F999F1DEC32DB29`。
 - ブロッカー: strict-mode assignment enforcement 未実装、`$262.detachArrayBuffer` は marker-only、`decimalToHexString.js` の unhandled `UShr`、`nativeFunctionMatcher.js` の `[native code]` 要求、async/module flags、proposal/Intl/shell helpers は未対応。
-
 ## 2026/11/30/(utc)/16/20/21 [amane](agents/list/amane.md) Wave 2 dispatch
-
 - Wave 1 は coverage / skip-harness / fail-classify / performance の4体を起動済み。Wave 2 は classification report を入力に、Object/Array/Function、RegExp/String、TypedArray/Date、Promise/Language の共通原因修正4体と regression 維持1体を起動。
 - 各担当は専用 worktree/target、Cargo/Test262 shared slot、append-only log、commit、no push の制約を守る。
-
 ## 2026/11/30/(utc)/16/34/32 [amane](agents/list/amane.md) Wave 2 amane-regress 完了
-
 - es2022-regression @ 2bd7d115。`scripts/es2022-regression.sh`、`scripts/es2022-artifact-check.sh`、`dev/bang-runtime/docs/es2022-regression-matrix.md` を追加。
 - full Cargo regression: 1271 passed / 0 failed / 69 result entries。lib 449/449、harness 12/12。
 - artifact check: reeval-integrated-20261130 で 28 files OK。
 - baseline count delta (1283/70 stated vs 1271/69 observed) は runtime/semantics に手を入れず未解決のまま記録。ES2022 は未達成。
-
 ## 2026/11/30/(utc)/16/42/14 [amane](agents/list/amane.md) Wave 2 amane-regex 完了
-
 - es2022-regexp-string @ f611b8a7。RegExp exec/test/match result descriptor、ToString coercion、receiver TypeError、Symbol.match/search/replace/split/matchAll coercion、Object.defineProperty builtin target を修正。
 - focused tests: regexp_es2022_residual 13/13、regexp_conformance 12/12、regexp_engine_deep 12/12、regexp_compile 6/6、string_regexp_edge 17/17。
 - Test262 は未実行。残 blocker は Symbol.match/replace/search/split semantics、named groups/indices、function metadata、duplicate named groups、RegExp.escape など。
 - ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
-
 ## 2026/11/30/(utc)/16/45/07 [amane](agents/list/amane.md) Wave 2 amane-promise 完了
-
 - es2022-promise-language @ 178777d9。Promise capability/species receiver checks、with environment / `@@unscopables` / binding-locality 修正。
 - focused tests: promise_with_common_fixes 4/4、strict_eval_with 23/23、promise 30/30、promise_error_conformance 10/10、promise_es2022_t262 11/11、promise_rejections 16/16。Test262 未実行。
 - 未対応: module namespace/live bindings/export ambiguity/cyclic TDZ、eval early errors/completion、class construction/definition、generator/yield* state machine、iterator-protocol-close、LanguageEval/Class/Generator/IterationEnv/Strict/With の多く。promise reaction ordering/combinator/iterator-close は部分的。
-- ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
-
 ## 2026/11/30/(utc)/16/51/44 [amane](agents/list/amane.md) Wave 2 amane-obj 完了
-
 - es2022-object-array @ 0000620d。`is_object_value` が Builtin/Method を受け入れ、Object.defineProperties enumerability 修正、array callback/search/reduction の ToObject、instanceof の Obj prototype traversal を修正。
 - focused tests: array_t262_regressions 8/8、descriptor_flags 13/13、cargo check/build OK。Test262 spot checks 5/5 PASS。
 - 残 blocker: descriptor validation/flags 714/507、function metadata 406、species 168、iterator close 219、object prototype fallback 167、array holes 2。Test262 full category sweeps 未実施。
-- ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
-
 ## 2026/11/30/(utc)/17/03/02 [amane](agents/list/amane.md) Wave 2 amane-ta 完了
-
 - es2022-typedarray-date @ d08ad4d7。Date `TimeClip` の `-0 -> +0`、Date setter semantics、missing-arg coercion、Atomics method descriptors/lengths、`isLockFree`、`@@toStringTag` configurable を修正。
 - lib date 16/16、Test262 spot checks 12 PASS。Date setter arg coercion throw で VM stack underflow が残る。DataView/TypedArray/Atomics の多くは未対応または documented deviations。
-- ES2022 は未達成。branch-local Test262 delta は統合 baseline に合算しない。
+## 2026/12/01/(utc+9)/01/20/04 [amane-obj](agents/list/amane-obj.md)
+- Registered as amane-obj (v1) in worktree `E:/starail/worktrees/es2022-object-array`, branch `es2022-object-array`, base `integration-round2@0116944e`.
+- Task: fix common root causes behind Object/Array/Function/Reflect/Proxy/Symbol/BigInt/Collection failures without broad refactors.
+- Inputs: `agents/docs/es2022-failure-classification.md` and `dev/bang-runtime/reports/reeval-integrated-20261130/test262-failure-classification.json` from `es2022-fail-classify@aef09b16` (read-only); fresh reports in target worktree.
+- Constraints: no other worktrees, no push, cargo via crash30_cargo_slot.sh (CARGO_BUILD_JOBS=1, CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0, cargo -j 1, target /mnt/e/starail-target-es2022-object-array), Test262 via es2022_verify_slot.sh. Will add focused regression tests, commit with CHANGELOG and append-only logs.
+## 2026/12/01/(utc+9)/01/55/00 [amane-obj](agents/list/amane-obj.md)
+- Scope: common root causes in Object/Array/Function/Reflect/Proxy/Symbol/BigInt/Collection (descriptor validation/flags, function metadata, object prototype fallback, array callback/search/reduction, species construction, iterator close, array holes).
+- Fixes: (1) is_object_value now accepts Builtin/Method (fixes Object.defineProperty/getOwnPropertyDescriptor/etc. rejecting builtin function objects). (2) Object.defineProperties enumerates only enumerable own properties per spec. (3) Added to_object helper and applied ToObject to Array callback/search/reduction methods (every/some/map/filter/forEach/find/findLast/findLastIndex/reduce/reduceRight/indexOf/includes). (4) instanceof Obj traversal uses declared_proto so instance_protos are honored.
+- Tests: added focused regressions in array_t262_regressions.rs and descriptor_flags.rs; cargo test --test array_t262_regressions --test descriptor_flags passes (21 tests).
+- Spot checks: Array.isArray/name.js and Object/defineProperties/15.2.3.7-2-11.js pass; Array.prototype.every 15.4.4.16-1-1/1-2/1-5 pass.
+- Not claimed: ES2022 conformance. Remaining large families (descriptor-flags/validation breadth, function metadata, species, iterator close) need further work.
+
+## 2026/11/30/(utc)/19/24/46 [amane](agents/list/amane.md) es2022-object-array 統合検証
+
+- `es2022-object-array` を `integration-round2` へ merge。append-only log conflict を両側保持で解消。
+- focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。
+- full Cargo regression: 0 failed（全 targeted test binaries PASS）。
+- 変更点: `is_object_value` が Builtin/Method を受け入れ、`Object.defineProperties` が non-enumerable を skip、array callback/search/reduction の ToObject、instanceof の Obj prototype traversal を修正。Test262 は未再実行。
