@@ -42499,3 +42499,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc+9)/20/38/49 [amane-skip](agents/list/amane-skip.md) session start
+
+- Worktree E:/starail/worktrees/es2022-skip-harness, branch es2022-skip-harness, base integration-round2 0116944e.
+- Scope: quantify skips; fix strict/prelude, onlyStrict, multiline flags, CR-only frontmatter, fixture exclusion; safe includes; explicit v2 candidate.
+- Constraints: mandated cargo/Test262 slots, dedicated target, no push, no engine semantic fakery, no ES2022 claim.

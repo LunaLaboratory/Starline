@@ -3443,3 +3443,13 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+| 2026/11/30/(utc+9)/20/38/49 | amane-skip | read AGENTS.md, audit, frozen manifest header, Rust harness/manifest, shell runners, reports, shared slot scripts | ok (base 0116944e; corpus 2a1ade3) |
+| 2026/11/30/(utc+9)/20/38/49 | amane-skip | create agents/list/amane-skip.md; append agentslist; initialize tools memory amane-skip | ok |
+| 2026/11/30/(utc+9)/20/38/49 | amane-skip | append session start to agents-log | ok |
+| 2026/11/30/(utc+9)/20/41/23 | amane-skip | inspect run_file, t262_manifest, capi, README and script discovery | ok |
+| 2026/11/30/(utc+9)/20/41/23 | amane-skip | quantify frozen manifest skip tokens/includes/flags with Python | ok (47463 entries; 36535 runnable; 17560 skipped; async 5157; module 670; onlyStrict runnable 599; fixtures 294) |
+| 2026/11/30/(utc+9)/20/41/23 | amane-skip | read high-frequency upstream harness helpers (read-only D:/test262) | ok (testTypedArray 1841, temporal 1606, isConstructor 567, regExpUtils 465) |
+| 2026/11/30/(utc+9)/20/45/43 | amane-skip | measure candidate upstream helper sizes and newly-runnable counts | ok (isConstructor 530; regExpUtils 453; fnGlobalObject 90; decimalToHexString 82; testTypedArray 1761) |
+| 2026/11/30/(utc+9)/20/50/45 | amane-skip | add failing Rust regressions for strict prologue, onlyStrict/noStrict, CR-only frontmatter and multiline flags | ok (red run pending) |
+| 2026/11/30/(utc+9)/20/52/22 | amane-skip | cargo test --lib test262_ --test test262_harness via mandated slot/target | exit=101 (expected red baseline) |
+| 2026/11/30/(utc+9)/20/54/46 | amane-skip | git diff --check and UTF-8/BOM validation for identity/memory/logs/CHANGELOG | start |
