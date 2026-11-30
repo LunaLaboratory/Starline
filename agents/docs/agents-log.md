@@ -42535,3 +42535,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 高レバレッジ共通原因: descriptor validation 714、descriptor flags 507、function metadata 406、missing builtin method 254、RegExp exec/test 252、array callback/iteration 220、iterator close 219、array search 187、completion propagation 184、species 168。
 - Wave 0 は runner artifact/fixture/strict negative を先に確定し、Wave 1 は shared semantic primitives、Wave 2 は high-volume builtins、Wave 3 は async/modules/language、Wave 4 は targeted long tail を推奨。
 - ES2022 は未達成。branch-local delta は統合 baseline に合算しない。
+
+## 2026/11/30/(utc)/16/05/09 [amane](agents/list/amane.md) amane-skip retry (Hy4 flash Free)
+
+- 用户指示に従い、`opencode-go/hy4-flash-free` で amane-skip を再起動。previous hy4-flash-free が rate limit / unavailable だった。
+- amane-cov / amane-perf も継続中。Wave 1 の完了を待つ。

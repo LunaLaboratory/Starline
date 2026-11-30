@@ -3485,3 +3485,7 @@
 - [2026/12/01/(utc+9)/00/22/34] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/00/22/34] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/00/22/34] [amane](agents/list/amane.md) git commit -m "amane: record fail classification completion" -> START
+- [2026/12/01/(utc+9)/01/05/09] [amane](agents/list/amane.md) subagent retry amane-skip with opencode-go/hy4-flash-free -> START; previous hy4-flash-free was rate-limited/unavailable
+- [2026/12/01/(utc+9)/01/05/09] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/05/09] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/05/09] [amane](agents/list/amane.md) git commit -m "amane: retry skip harness with Hy4 flash Free" -> START

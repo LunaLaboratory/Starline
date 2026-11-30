@@ -1165,3 +1165,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/21/08/19: [amane](agents/list/amane.md)(v1) amane-classify の分類出力続行を許可。過去 cmdlog 行は変更せず、訂正は新規追記のみ。child commit 49860fc1、分析5,682件 intact。
 - 2026/12/01/(utc+9)/00/20/02: [amane](agents/list/amane.md)(v1) Wave 1 を `opencode-go/hy4-flash-free` で再起動。coverage / skip-harness / fail-classify / performance の4体。
 - 2026/12/01/(utc+9)/00/22/34: [amane](agents/list/amane.md)(v1) Wave 1 の amane-classify が完了。5,682件分類、commit aef09b16。runner zero と strict negative が blocker。
+- 2026/12/01/(utc+9)/01/05/09: [amane](agents/list/amane.md)(v1) amane-skip を Hy4 flash Free で再起動。Wave 1 継続。
