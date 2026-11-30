@@ -4172,3 +4172,10 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - crash31-15 iterator protocol を merge commit 9d30c4b7 として作成。Date/Object/Reflect 変更との併存を確認済み。
 - iterator_conformance、generator_async_conformance、array_conformance、symbol、promise_rejections、promise_error_conformance、map_set を共有 cargo slot・integration target で実行予定。
 - crash31-03 TypedArray/DataView の最終結果も記録 (targeted 43/43、Test262 +42 pass)。03/18 は併せて統合する。
+
+## 2026/11/30/(utc+9)/11/21/39 [amane](agents/list/amane.md) crash31-03 / crash31-18 TypedArray overlap review
+
+- 03 は TypedArrayFrom/Of を kind 解決+ta_new_like_values で生成し、ToIndex/ToPrimitive/GetPrototypeFromConstructor/species を修正。
+- 18 は同一 block を subclass receiver (ta_kind_of_ctor_receiver) + ta_create_from_ctor + set_member へ置換し、SAB grow view tracking と TypedArrayFrom/Of dispatch を追加。
+- 統合順は03 -> 18。conflict 時は18の subclass construction を採用しつつ、03の ta_to_number/ToIndex/coercion/species 修正を保持する。gc.rs の is_proto_method dispatch も18から採用。
+- 統合検証は03の5 suites + 18の typedarray_subclass_residual + date/gc_stress をまとめて実行する。

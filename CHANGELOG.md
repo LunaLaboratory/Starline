@@ -896,3 +896,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/20/30: [amane](agents/list/amane.md)(v1) crash31-15 iterator protocol を serial merge。追記4 file conflict は両側保持、GetIterator/IteratorClose と Date/Object 変更の併存を確認。統合 iterator suite は後続。
 - 2026/11/30/(utc+9)/11/20/59: [amane](agents/list/amane.md)(v1) crash31-03 TypedArray/DataView conformance が完了 (91750552)。targeted 43/43、Test262 +42 pass/-42 fail、残存は主に ES2022 対象外。
 - 2026/11/30/(utc+9)/11/21/10: [amane](agents/list/amane.md)(v1) crash31-15 を統合 (9d30c4b7)。iterator/related 7 suites を検証予定。crash31-03 TypedArray/DataView 最終結果も記録。
+- 2026/11/30/(utc+9)/11/21/39: [amane](agents/list/amane.md)(v1) crash31-03/18 の TypedArrayFrom/Of overlap を review。03->18の順で統合し、subclass construction と03の coercion/species 修正を併合する方針を記録。
