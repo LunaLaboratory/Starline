@@ -3792,3 +3792,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - crash31-03 は2回目の修正を commit a43ffdf9 として作成済み。build、suites、Test262 の re-verification は共有 cargo slot で待機中。
 - crash31-08 は progress を記録済みで、最終 build/test を cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/18/39 [amane](agents/list/amane.md) crash31-02 Test262/Rust verification 並列実行
+
+- crash31-02 は post-fix Test262 再実行と修正後の Rust verification を並列実行中。両方の完了後に delta を報告予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
