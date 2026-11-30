@@ -30672,3 +30672,8 @@ c-list :lang=ja = 81件 /
 - crash31/08-collection-t262 を merge。crash30-13 base/identity と Collection descriptors/live iteration/constructors/tests/reports/scripts を統合。追記4 file conflict は両側本文保持。
 - gc.rs の arity を usize から f64 へ統一し、String/共通 arity と Collection arity を併合。vm.rs の5 conflict は統合済み builtin helper/descriptor/has_property を保持。
 - Map/Set/Weak collection、FinalizationRegistry、Array.shift、isConstructor harness と BigInt/Function/Object/String/Promise 変更の併存を確認して commit。統合 Collection suites は後続検証。
+
+## 2026/11/30/(utc+9)/12/47/40 [amane](agents/list/amane.md) Collection08 統合検証キュー
+
+- crash31-08 Collection conformance を merge commit baedfdee として作成。String/共通/Collection arity と統合 helper を併合済み。
+- collection_es2022_conformance、map_set、builtin_prototype_exposure、function_prototype、promise_es2022_t262、test262_harness の isConstructor filter を共有 cargo slot・integration target で実行予定。

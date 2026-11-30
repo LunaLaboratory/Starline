@@ -1076,3 +1076,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 
 - [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) collection Test262 final 517/372/0 (+273/-161/-112); ES2022 descriptors/iterator/weak semantics + 10 regressions + isConstructor harness + runner fix (no push)
 - 2026/11/30/(utc+9)/12/46/51: [amane](agents/list/amane.md)(v1) crash31-08 Collection conformance を serial merge。String/共通/Collection arity を f64 で統合し、統合 helper/descriptor/has_property を保持。統合 Collection suites は後続。
+- 2026/11/30/(utc+9)/12/47/40: [amane](agents/list/amane.md)(v1) crash31-08 を統合 (baedfdee)。Collection/MapSet/builtin/Function/Promise と isConstructor を検証予定。

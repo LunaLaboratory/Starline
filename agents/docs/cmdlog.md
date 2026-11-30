@@ -2964,3 +2964,12 @@
 - [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs -> exit=0
 - [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) git commit -m "amane: fix Promise05 builtin arity integration" -> exit=0, commit=0c794f8a
 - [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) python agents/temp/finalize_collection08.py -> START
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) finalize collection08: git add -u -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) finalize collection08: git diff --cached --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/test262_harness.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/builtin_prototype_exposure.rs dev/bang-runtime/crates/starail-engine/tests/collection_es2022_conformance.rs dev/bang-runtime/crates/starail-engine/tests/test262_harness.rs -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) finalize collection08: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) finalize collection08: git commit -m amane: merge crash31-08 Collection conformance -> exit=0
+- [2026/11/30/(utc+9)/12/46/51] [amane](agents/list/amane.md) finalize collection08: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) git commit -m "amane: merge crash31-08 Collection conformance" -> exit=0, commit=baedfdee
+- [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_collection08_wrapper.sh -> QUEUED (Collection/MapSet/builtin/Function/Promise + isConstructor)
+- [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/12/47/40] [amane](agents/list/amane.md) git commit -m "amane: record Collection08 integration and verification queue" -> START
