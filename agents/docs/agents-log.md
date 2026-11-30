@@ -3786,3 +3786,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-18 は dispatch 修正を実装済み。debug rerun は共有 cargo slot で待機中。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/16/53 [amane](agents/list/amane.md) crash31-03 second fix / crash31-08 final build 待機
+
+- crash31-03 は2回目の修正を commit a43ffdf9 として作成済み。build、suites、Test262 の re-verification は共有 cargo slot で待機中。
+- crash31-08 は progress を記録済みで、最終 build/test を cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
