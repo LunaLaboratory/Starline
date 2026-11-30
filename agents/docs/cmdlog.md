@@ -3464,3 +3464,7 @@
 - [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md agents/docs/es2022-parallel-workstreams.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md agents/docs/es2022-parallel-workstreams.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/20/34/16] [amane](agents/list/amane.md) git commit -m "amane: prepare ES2022 parallel workstreams" -> START
+- [2026/11/30/(utc+9)/20/43/08] [amane](agents/list/amane.md) subagent ses_dd3c37e85ffehPhV6dgC0zEQ72 line-ending repair -> PERMITTED only own 5 cmdlog rows + 1 CHANGELOG line; historical bytes untouched
+- [2026/11/30/(utc+9)/20/43/08] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/20/43/08] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/20/43/08] [amane](agents/list/amane.md) git commit -m "amane: authorize scoped line-ending repair" -> START

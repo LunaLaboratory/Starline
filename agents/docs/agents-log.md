@@ -42507,3 +42507,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Cargo slot と Test262 slot は同じ lock を共有し、Cargo/Test262 が並列実行されないようにした。
 - Wave 1 は coverage、skip/harness、fail classification、performance の4体。Wave 2 は機能別 runtime fix 4体と regression 1体。
 - 親は各 branch を integration-round2 へ直列統合し、merge ごとに focused/full regression を実施。branch-local Test262 delta は統合 baseline に合算しない。
+
+## 2026/11/30/(utc)/11/43/08 [amane](agents/list/amane.md) amane-perf line-ending repair permission
+
+- amane-perf が自分の追加行5+1行を CRLF 不一致で混入させたことを自己報告。worktree 内で作業停止。
+- coordinator は自分が追加した5 cmdlog rows と1 CHANGELOG line のみを周囲 CRLF へ揃えることを許可。historical bytes と事前ある破損には触れないよう指示。
+- 修正差分確認後、性能 baseline / optimization を継続。
