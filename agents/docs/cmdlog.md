@@ -2084,3 +2084,25 @@
 - [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git commit -m "amane: record merge01 verification and latest completions" -> exit=0, commit=5a4e1b41
 - [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/19/59] [amane](agents/list/amane.md) git commit -m "amane: record crash31-10 Proxy runtime review" -> START
+| 2026/11/30/(utc+9)/06/41/41 | crash31-15 | identity setup: write agents/list/crash31-15.md + agentslist.md registration | ok |
+| 2026/11/30/(utc+9)/07/01/00 | crash31-15 | write agents/list/crash31-15.md (identity) + agentslist.md registration | ok |
+| 2026/11/30/(utc+9)/07/02/00 | crash31-15 | tools memory crash31-15 write (dedicated memory) | ok |
+| 2026/11/30/(utc+9)/07/03/00 | crash31-15 | edit dev/bang-runtime/crates/starail-engine/src/vm.rs: add iter_get_method/iter_get_iterator/iter_next_result/iter_step/iter_close/iter_check_result helpers | ok |
+| 2026/11/30/(utc+9)/07/04/00 | crash31-15 | edit vm.rs: ForOfInit/ForOfClose/for_of_iter_next/destr_next_value/destr_collect_rest/make_destr_iter/close_destr_iter/AsyncForOfNext/AsyncForOfResult/make_iter_state use shared protocol helpers | ok |
+| 2026/11/30/(utc+9)/07/05/00 | crash31-15 | edit compiler.rs: empty array destructuring pattern now performs DestrArrayInit+DestrArrayEnd (GetIterator+IteratorClose) | ok |
+| 2026/11/30/(utc+9)/07/06/00 | crash31-15 | edit crates/starail-engine/tests/iterator_conformance.rs: add 6 ES2022 iterator protocol regression tests | ok |
+| 2026/11/30/(utc+9)/07/07/00 | crash31-15 | write dev/bang-runtime/docs/iterator-protocol-residual.md | ok |
+| 2026/11/30/(utc+9)/07/08/00 | crash31-15 | run cargo test --test iterator_conformance via crash30_cargo_slot.sh (queued on flock) | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | cargo test -j 1 --test iterator_conformance via crash30_cargo_slot.sh: 17 passed / 0 failed (33 warning は既存) | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | direct run of prebuilt test binaries (generator_async/array/symbol/promise_error/map_set): all green | ok |
+| 2026/11/30/(utc+9)/07/26/01 | crash31-15 | append CHANGELOG.md + agents-log.md progress entry | ok |
+| 2026/11/30/(utc+9)/07/26/31 | crash31-15 | git commit fb55074f on crash31/15-iterator-protocol (10 files, no push) | ok |
+- [2026/11/30/(utc+9)/11/20/04] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/20/04] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/20/04] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/15-iterator-protocol -> exit=1
+- [2026/11/30/(utc+9)/11/20/04] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/20/12] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/20/12] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/20/12] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) git commit -m "amane: record verified merge01 and Proxy integration review" -> exit=0, commit=e694261f
+- [2026/11/30/(utc+9)/11/20/30] [amane](agents/list/amane.md) python agents/temp/finalize_merge15.py -> START

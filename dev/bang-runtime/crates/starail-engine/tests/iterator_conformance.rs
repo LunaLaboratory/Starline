@@ -262,3 +262,140 @@ fn for_await_prefers_async_iterator_and_closes_on_break() {
     );
     assert_eq!(out, vec!["factory,next1,v1,next2,v2,return"]);
 }
+
+// ---------------------------------------------------------------------------
+// Generic ES2022 iterator protocol residuals
+// ---------------------------------------------------------------------------
+
+#[test]
+fn iterator_result_must_be_object() {
+    let out = run(
+        r#"
+        // next() が Object を返さない場合 (for-of)。
+        var bad = { next: function(){ return 1; } };
+        bad[Symbol.iterator] = function(){ return this; };
+        try { for (var x of bad) {} } catch (e) { console.log(e.name); }
+
+        // @@iterator が Object を返さない場合。
+        var factory = {}; factory[Symbol.iterator] = function(){ return 42; };
+        try { for (var x of factory) {} } catch (e) { console.log(e.name); }
+
+        // 分割代入の next() も同じく検証する。
+        var a;
+        try { [a] = bad; } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError", "TypeError", "TypeError"]);
+}
+
+#[test]
+fn iterator_done_uses_to_boolean() {
+    let out = run(
+        r#"
+        function make(done) {
+          var it = {
+            n: 0,
+            next: function(){
+              this.n++;
+              var d = (this.n === 1) ? done : true;
+              return { value: this.n, done: d };
+            }
+          };
+          it[Symbol.iterator] = function(){ return this; };
+          return it;
+        }
+        var log = [];
+        for (var x of make(1)) log.push(x);          // truthy -> 0 回
+        for (var x of make('0')) log.push(x);        // truthy -> 0 回
+        for (var x of make({})) log.push(x);         // truthy -> 0 回
+        for (var x of make(0)) log.push(x);          // falsy -> 1 回
+        for (var x of make(undefined)) log.push(x);  // falsy -> 1 回
+        console.log(log.join(","));
+        "#,
+    );
+    assert_eq!(out, vec!["1,1"]);
+}
+
+#[test]
+fn non_callable_iterator_methods_throw() {
+    let out = run(
+        r#"
+        var o = {}; o[Symbol.iterator] = 1;
+        try { for (var x of o) {} } catch (e) { console.log(e.name); }
+        var a;
+        try { [a] = o; } catch (e) { console.log(e.name); }
+
+        var it = { next: 1 };
+        it[Symbol.iterator] = function(){ return this; };
+        try { for (var x of it) {} } catch (e) { console.log(e.name); }
+
+        var it2 = {
+          next: function(){ return { value: 1, done: false }; },
+          return: 1
+        };
+        it2[Symbol.iterator] = function(){ return this; };
+        try { for (var x of it2) { break; } } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["TypeError", "TypeError", "TypeError", "TypeError"]
+    );
+}
+
+#[test]
+fn iterator_close_result_must_be_object() {
+    let out = run(
+        r#"
+        var closed = 0;
+        var it = {
+          next: function(){ return { value: 1, done: false }; },
+          return: function(){ closed++; return 1; }
+        };
+        it[Symbol.iterator] = function(){ return this; };
+        try { for (var x of it) { break; } } catch (e) { console.log(e.name); }
+        console.log(closed);
+
+        var a;
+        try { [a] = it; } catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(out, vec!["TypeError", "1", "TypeError"]);
+}
+
+#[test]
+fn empty_array_destructuring_closes_iterator() {
+    let out = run(
+        r#"
+        var log = [];
+        var it = {
+          next: function(){ log.push('next'); return { done: true }; },
+          return: function(){ log.push('return'); return {}; }
+        };
+        it[Symbol.iterator] = function(){ log.push('factory'); return this; };
+        var [] = it;
+        for ([] of [it]) { log.push('body'); }
+        console.log(log.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["factory,return,factory,return,body"]);
+}
+
+#[test]
+fn custom_symbol_iterator_with_prototype_methods() {
+    let out = run(
+        r#"
+        function Iter(){ this.i = 0; }
+        Iter.prototype.next = function(){ return { value: ++this.i, done: this.i > 2 }; };
+        Iter.prototype.return = function(){ return { value: 0, done: true }; };
+        var iterable = {};
+        iterable[Symbol.iterator] = function(){ return new Iter(); };
+        var log = [];
+        for (var x of iterable) log.push(x);
+        console.log(log.join(','));
+        var [a, b, ...rest] = iterable;
+        console.log(a, b, rest.length);
+        "#,
+    );
+    assert_eq!(out, vec!["1,2", "1 2 0"]);
+}

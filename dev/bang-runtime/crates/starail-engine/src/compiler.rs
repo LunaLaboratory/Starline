@@ -1823,9 +1823,12 @@ fn compile_destructure(
             compile_destructure(inner, ops, loop_ctx, initialize)?;
         }
         BindPattern::Array(items) => {
-            // 空の配列パターン `[ ]` は何も束縛しないので、右辺の反復子を
-            // 進めない (仕様: Return NormalCompletion(empty))。
+            // 空の配列パターン `[ ]` は要素を進めないが、GetIterator と
+            // IteratorClose は実行する (ES2022: ArrayAssignmentPattern : [ ] は
+            // IteratorClose(iterator, NormalCompletion(empty)) を返す)。
             if items.is_empty() {
+                ops.push(Op::DestrArrayInit);
+                ops.push(Op::DestrArrayEnd);
                 return Ok(());
             }
             // 遅延反復子を初期化する (値はスタックに残す)。

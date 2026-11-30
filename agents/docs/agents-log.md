@@ -4148,3 +4148,14 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 - 10の Reflect.get/delete/has は require_object_coercible を使っており primitive を許す。spec は Object target を要求するため、01の is_object_value チェックと to_property_key を保持する。
 - setPrototypeOf SameValue ブロックは01/10双方に存在。auto-merge 後に重複があれば1つへ統合する。
 - 統合手順: 01マージ後10を mergeし、Reflect.set dispatch を reflect_set へ切替、reflect_set_value が未参照なら削除、Proxy/Object/Reflect suites をまとめて検証。
+
+## 2026/11/30/(utc+9)/07/26/01 [crash31-15](agents/list/crash31-15.md) iterator protocol residual 完了
+- worktree crash31-15-iterator-protocol / branch crash31/15-iterator-protocol (base fa1d97c3) で実装。
+- vm.rs: iter_get_method / iter_get_iterator / iter_next_result / iter_step / iter_close / iter_check_result を追加し、ForOfInit / ForOfClose / for_of_iter_next / destr_next_value / destr_collect_rest / make_destr_iter / close_destr_iter / AsyncForOfNext / AsyncForOfResult / make_iter_state を接続。
+- compiler.rs: 空配列代入パターン `[ ]` が GetIterator + IteratorClose を実行するように修正 (next は呼ばない)。
+- 回帰6件追加。cargo test -j 1 --test iterator_conformance: 17 passed / 0 failed。関連 verified: generator_async 8/8、array 9/9、symbol 17/17、promise_error 10/10、map_set 9/9 (直接バイナリ実行)。full suite は既知の Date 8件のみ失敗 (base と同一)。push せず。
+
+## 2026/11/30/(utc+9)/11/20/30 [amane](agents/list/amane.md) crash31-15 serial merge 解決
+
+- crash31/15-iterator-protocol を merge。追記4 file conflict を両側本文保持で解決し、compiler.rs/vm.rs/iterator tests/docs は auto-merge。
+- GetIterator/IteratorStep/IteratorClose helper、empty destructuring の GetIterator/IteratorClose、Date/Object/Reflect 変更の併存を確認して commit。統合 iterator suite は後続検証。

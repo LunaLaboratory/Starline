@@ -5941,29 +5941,18 @@ impl<H: Host> Vm<H> {
                         };
                         self.forin.push(IterState::Iter(it));
                     } else if let Value::Obj(_) = &target {
-                        // iterable object: call Symbol.iterator
-                        let sym_key = Value::Symbol(2);
-                        let factory = self.get_member(&target, &sym_key).ok();
-                        let factory = if factory.is_none() || matches!(factory, Some(Value::Undefined)) {
-                            let sym_key = Value::StrHost("Symbol(Symbol.iterator)".to_string());
-                            self.get_member(&target, &sym_key).ok()
-                        } else {
-                            factory
-                        };
-                        if let Some(f) = factory {
-                            if !matches!(f, Value::Undefined | Value::Null) {
-                                let iter_obj = self.sync_call_value(f, target.clone(), Vec::new())?;
-                                let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
-                                let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
-                                let it = DestrIter {
-                                    kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn },
-                                    done: false,
-                                };
-                                self.forin.push(IterState::Iter(it));
-                            } else {
-                                let values = self.iterate_values(&target)?;
-                                self.forin.push(IterState::Values(values.into_iter()));
-                            }
+                        // iterable object: GetIterator (GetMethod + Object 検証)。
+                        let iter = self.iter_get_iterator(&target)?;
+                        if self.exception.is_some() {
+                            // 例外は unwind が処理する。反復子は積まない。
+                        } else if let Some(iter_obj) = iter {
+                            let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
+                            let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
+                            let it = DestrIter {
+                                kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn },
+                                done: false,
+                            };
+                            self.forin.push(IterState::Iter(it));
                         } else {
                             let values = self.iterate_values(&target)?;
                             self.forin.push(IterState::Values(values.into_iter()));
@@ -6016,16 +6005,8 @@ impl<H: Host> Vm<H> {
                         }
                     }
                     if let (Some(rf), Some(iter)) = close_info {
-                        if !matches!(rf, Value::Undefined | Value::Null) {
-                            let res = self.sync_call_value(rf, iter, Vec::new())?;
-                            match res {
-                                Value::Obj(_) | Value::Arr(_) | Value::Func(_)
-                                | Value::Builtin(_) | Value::Method(_, _) => {}
-                                _ => {
-                                    return Err("TypeError: iterator return() must return an object".to_string());
-                                }
-                            }
-                        }
+                        let cached = Some(rf);
+                        self.iter_close(&iter, &cached)?;
                     }
                 }
                 // for await...of は Symbol.asyncIterator を優先し、next() の
@@ -6101,14 +6082,14 @@ impl<H: Host> Vm<H> {
                             let r = if di.done {
                                 self.gen_result_obj(Value::Undefined, true)?
                             } else {
-                                let (iter, next_fn) = match &di.kind {
+                                match &mut di.kind {
                                     DestrIterKind::IterObj { iter, next_fn, .. } => {
-                                        (iter.clone(), next_fn.clone())
+                                        self.iter_next_result(iter, next_fn)?
                                     }
-                                    DestrIterKind::Indexed { .. } => (Value::Undefined, None),
-                                };
-                                let nf = next_fn.ok_or("iterator に next がない")?;
-                                self.sync_call_value(nf, iter, Vec::new())?
+                                    DestrIterKind::Indexed { .. } => {
+                                        self.gen_result_obj(Value::Undefined, true)?
+                                    }
+                                }
                             };
                             (r, IterState::Iter(di))
                         }
@@ -6118,6 +6099,12 @@ impl<H: Host> Vm<H> {
                 }
                 Op::AsyncForOfResult => {
                     let res = self.stack.pop().ok_or("スタック不足")?;
+                    if !Self::is_object_value(&res) && self.exception.is_none() {
+                        self.throw_error("TypeError", "iterator result must be an object")?;
+                        self.stack.push(Value::Undefined);
+                        self.stack.push(Value::Bool(false));
+                        continue;
+                    }
                     let done_value = self.get_member(&res, &Value::StrHost("done".into()));
                     let done = done_value.map(|v| self.truthy(&v)).unwrap_or(false);
                     if done {
@@ -13102,17 +13089,22 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
         // ユーザー定義の同期反復可能 (Symbol.iterator) を優先する。
         if matches!(v, Value::Obj(_) | Value::Arr(_)) {
-            let sym_key = Value::Symbol(2);
-            let factory = self.get_member(v, &sym_key).ok();
-            let factory = match factory {
-                Some(f) if !matches!(f, Value::Undefined | Value::Null) => Some(f),
-                _ => self
-                    .get_member(v, &Value::StrHost("Symbol(Symbol.iterator)".to_string()))
-                    .ok()
-                    .filter(|f| !matches!(f, Value::Undefined | Value::Null)),
-            };
+            let mut factory = self.iter_get_method(v, &Value::Symbol(2), "Symbol.iterator")?;
+            if factory.is_none() && self.exception.is_none() {
+                factory = self.iter_get_method(
+                    v,
+                    &Value::StrHost("Symbol(Symbol.iterator)".to_string()),
+                    "Symbol.iterator",
+                )?;
+            }
             if let Some(f) = factory {
+                if self.exception.is_some() {
+                    return Err("yield* の反復子取得が例外で終了した".into());
+                }
                 let iter = self.sync_call_value(f, v.clone(), Vec::new())?;
+                if !Self::is_object_value(&iter) && self.exception.is_none() {
+                    self.throw_error("TypeError", "iterator is not an object")?;
+                }
                 if self.gen_id_of(&iter).is_some() {
                     return Ok(iter);
                 }
@@ -13479,24 +13471,17 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     let return_fn = self.get_member(v, &Value::StrHost("return".to_string())).ok();
                     return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: v.clone(), next_fn, return_fn }, done: false });
                 }
-                // 一般 iterable: Symbol.iterator を呼んで iterator を取得する。
-                let mut factory = self.get_member(v, &Value::Symbol(SYMBOL_ITERATOR)).ok();
-                if matches!(factory, None | Some(Value::Undefined)) {
-                    // 旧表現 (文字列キー) との互換。
-                    factory = self
-                        .get_member(v, &Value::StrHost("Symbol(Symbol.iterator)".to_string()))
-                        .ok();
-                }
-                if let Some(f) = factory {
-                    if !matches!(f, Value::Undefined | Value::Null) {
-                        let iter_obj = self.sync_call_value(f, v.clone(), Vec::new())?;
+                // 一般 iterable: GetIterator (GetMethod + Object 検証) を使う。
+                match self.iter_get_iterator(v)? {
+                    Some(iter_obj) if self.exception.is_none() => {
                         let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
                         let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
-                        return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn }, done: false });
+                        Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn }, done: false })
                     }
+                    // 反復不可: そのままインデックスアクセスできる値として扱う (従来互換)。
+                    // @@iterator が呼出不可だった場合などは self.exception が設定済み。
+                    _ => Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true }),
                 }
-                // 反復不可: そのままインデックスアクセスできる値として扱う (従来互換)。
-                Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true })
             }
             _ => Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true }),
         }
@@ -13521,21 +13506,12 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 }
             }
             DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
-                let iter_clone = iter.clone();
-                let next_fn = if let Some(n) = cached_next.clone() { n } else {
-                    let next_fn_key = Value::StrHost("next".to_string());
-                    self.get_member(&iter_clone, &next_fn_key)?
-                };
-                let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
-                let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
-                    Ok(Value::Bool(b)) => b,
-                    _ => false,
-                };
-                if done {
-                    it.done = true;
-                    Value::Undefined
-                } else {
-                    self.get_member(&res, &Value::StrHost("value".to_string())).unwrap_or(Value::Undefined)
+                match self.iter_step(iter, cached_next)? {
+                    Some(v) => v,
+                    None => {
+                        it.done = true;
+                        Value::Undefined
+                    }
                 }
             }
         };
@@ -13566,21 +13542,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     }
                 }
                 DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
-                    let iter_clone = iter.clone();
-                    let next_fn = if let Some(n) = cached_next.clone() { n } else {
-                        let next_fn_key = Value::StrHost("next".to_string());
-                        self.get_member(&iter_clone, &next_fn_key)?
-                    };
-                    let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
-                    let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
-                        Ok(Value::Bool(b)) => b,
-                        _ => false,
-                    };
-                    if done {
-                        it.done = true;
-                    } else {
-                        let val = self.get_member(&res, &Value::StrHost("value".to_string())).unwrap_or(Value::Undefined);
-                        out.push(val);
+                    match self.iter_step(iter, cached_next)? {
+                        Some(v) => out.push(v),
+                        None => it.done = true,
                     }
                 }
             }
@@ -13598,6 +13562,168 @@ let before_ip = self.frames.last().map(|f| f.ip);
         Ok(self.heap.alloc_arr(out))
     }
 
+    // --- ES2022 iterator protocol helpers (for-of / destructuring) ------------
+    // JS レベルのエラーは `self.exception` に格納し、呼出側は続行する前に
+    // `self.exception.is_some()` を確認する (VM の他箇所と同じ規約)。
+
+    /// GetMethod: プロパティを Get し、呼出可能であることを要求する。
+    /// 値が無い/nullish の場合は Ok(None) (省略可能なメソッド用)。
+    /// 呼出不可の場合は TypeError を投げる。
+    fn iter_get_method(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        name: &str,
+    ) -> Result<Option<Value>, String> {
+        let method = self.get_member_checked(obj, key)?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        if matches!(method, Value::Undefined | Value::Null) {
+            return Ok(None);
+        }
+        if !self.is_callable_value(&method) {
+            self.throw_error("TypeError", &format!("{name} is not a function"))?;
+            return Ok(None);
+        }
+        Ok(Some(method))
+    }
+
+    /// 必須メソッド (next) 用の GetMethod。無い場合も TypeError。
+    fn iter_require_method(
+        &mut self,
+        obj: &Value,
+        key: &Value,
+        name: &str,
+    ) -> Result<Value, String> {
+        match self.iter_get_method(obj, key, name)? {
+            Some(v) => Ok(v),
+            None => {
+                if self.exception.is_none() {
+                    self.throw_error("TypeError", &format!("{name} is not a function"))?;
+                }
+                Ok(Value::Undefined)
+            }
+        }
+    }
+
+    /// GetIterator: @@iterator を GetMethod で取り、iterable を this として呼ぶ。
+    /// 戻り値が Object でなければ TypeError。`Ok(None)` は @@iterator が無い場合
+    /// (呼出側は従来互換の列挙へフォールバックする)。
+    fn iter_get_iterator(&mut self, obj: &Value) -> Result<Option<Value>, String> {
+        let mut factory =
+            self.iter_get_method(obj, &Value::Symbol(SYMBOL_ITERATOR), "Symbol.iterator")?;
+        // 旧表現 (文字列キー) との互換。@@iterator がある場合は決して見ない。
+        if factory.is_none() && self.exception.is_none() {
+            factory = self.iter_get_method(
+                obj,
+                &Value::StrHost("Symbol(Symbol.iterator)".to_string()),
+                "Symbol.iterator",
+            )?;
+        }
+        let Some(f) = factory else {
+            return Ok(None);
+        };
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        let iter = self.sync_call_value(f, obj.clone(), Vec::new())?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        if !Self::is_object_value(&iter) {
+            self.throw_error("TypeError", "iterator is not an object")?;
+            return Ok(None);
+        }
+        Ok(Some(iter))
+    }
+
+    /// IteratorResult が Object であることを検証する。
+    fn iter_check_result(&mut self, res: &Value, what: &str) -> Result<(), String> {
+        if !Self::is_object_value(res) {
+            self.throw_error("TypeError", &format!("{what} must return an object"))?;
+        }
+        Ok(())
+    }
+
+    /// IteratorStep の ``next()`` 呼出部分。GetMethod で next を取り、iter を
+    /// this として呼び、結果が Object であることを検証して返す。
+    /// 例外時は self.exception をセットして Undefined を返す。
+    fn iter_next_result(
+        &mut self,
+        iter: &Value,
+        cached_next: &mut Option<Value>,
+    ) -> Result<Value, String> {
+        let next = match cached_next.clone() {
+            Some(n) if self.is_callable_value(&n) => n,
+            _ => {
+                let n = self.iter_require_method(
+                    iter,
+                    &Value::StrHost("next".to_string()),
+                    "next",
+                )?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                *cached_next = Some(n.clone());
+                n
+            }
+        };
+        let res = self.sync_call_value(next, iter.clone(), Vec::new())?;
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
+        }
+        self.iter_check_result(&res, "iterator next()")?;
+        Ok(res)
+    }
+
+    /// IteratorStep: done は ToBoolean で解釈する (Boolean のみではない)。
+    /// ``Ok(None)`` は完了または例外 (呼出側は self.exception を確認する)。
+    fn iter_step(
+        &mut self,
+        iter: &Value,
+        cached_next: &mut Option<Value>,
+    ) -> Result<Option<Value>, String> {
+        let res = self.iter_next_result(iter, cached_next)?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        let done = self.get_member_checked(&res, &Value::StrHost("done".to_string()))?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        if self.truthy(&done) {
+            return Ok(None);
+        }
+        let value = self.get_member_checked(&res, &Value::StrHost("value".to_string()))?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        Ok(Some(value))
+    }
+
+    /// IteratorClose: return は省略可能。呼ぶ場合は GetMethod で取り、
+    /// iter を this として引数なしで呼び、結果が Object であることを要求する。
+    fn iter_close(&mut self, iter: &Value, cached_return: &Option<Value>) -> Result<(), String> {
+        let rf = match cached_return.clone() {
+            Some(r) if self.is_callable_value(&r) => r,
+            _ => match self.iter_get_method(
+                iter,
+                &Value::StrHost("return".to_string()),
+                "return",
+            )? {
+                Some(r) => r,
+                None => return Ok(()),
+            },
+        };
+        if self.exception.is_some() {
+            return Ok(());
+        }
+        let res = self.sync_call_value(rf, iter.clone(), Vec::new())?;
+        self.iter_check_result(&res, "iterator return()")?;
+        Ok(())
+    }
+
     /// 反復子を閉じる (abnormal completion 時)。
     fn close_destr_iter(&mut self, it: &mut DestrIter) -> Result<(), String> {
         if it.done {
@@ -13607,19 +13733,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
         match &it.kind {
             DestrIterKind::Indexed { .. } => Ok(()),
             DestrIterKind::IterObj { iter, next_fn: _, return_fn } => {
-                if let Some(rf) = return_fn {
-                    if !matches!(rf, Value::Undefined | Value::Null) {
-                        let res = self.sync_call_value(rf.clone(), iter.clone(), Vec::new())?;
-                        match res {
-                            Value::Obj(_) | Value::Arr(_) | Value::Func(_)
-                            | Value::Builtin(_) | Value::Method(_, _) => {}
-                            _ => {
-                                return Err("TypeError: iterator return() must return an object".to_string());
-                            }
-                        }
-                    }
-                }
-                Ok(())
+                self.iter_close(iter, return_fn)
             }
         }
     }
@@ -13641,24 +13755,13 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 }
             }
             DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
-                let iter_clone = iter.clone();
-                let next_fn = if let Some(n) = cached_next.clone() { n } else {
-                    let next_fn_key = Value::StrHost("next".to_string());
-                    self.get_member(&iter_clone, &next_fn_key)?
-                };
-                let res = self.sync_call_value(next_fn, iter_clone, Vec::new())?;
-                let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
-                    Ok(Value::Bool(b)) => b,
-                    _ => false,
-                };
-                if done {
-                    it.done = true;
-                    Ok(None)
-                } else {
-                    let val = self
-                        .get_member(&res, &Value::StrHost("value".to_string()))
-                        .unwrap_or(Value::Undefined);
-                    Ok(Some(val))
+                match self.iter_step(iter, cached_next)? {
+                    Some(v) => Ok(Some(v)),
+                    None => {
+                        // done でも例外でも反復はここで終わる (例外は unwind が処理する)。
+                        it.done = true;
+                        Ok(None)
+                    }
                 }
             }
         }
