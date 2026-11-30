@@ -1756,3 +1756,5 @@
 - [2026/11/30/(utc+9)/09/16/53] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
 - [2026/11/30/(utc+9)/09/18/39] [amane](agents/list/amane.md) crash31-02 interim: post-fix Test262 再実行と修正後 Rust verification を並列実行中、完了後に delta 報告予定 -> OK
 - [2026/11/30/(utc+9)/09/18/39] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し
+- [2026/11/30/(utc+9)/09/19/29] [amane](agents/list/amane.md) crash31-14 interim: targeted suites green、full-suite regression は cargo slot で待機中 -> OK
+- [2026/11/30/(utc+9)/09/19/29] [amane](agents/list/amane.md) 記録コマンド引用符ミス -> 実行失敗、ファイル変更なし、スクリプト化して記録し直し

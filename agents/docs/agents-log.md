@@ -3797,3 +3797,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - crash31-02 は post-fix Test262 再実行と修正後の Rust verification を並列実行中。両方の完了後に delta を報告予定。
 - 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
+
+## 2026/11/30/(utc+9)/09/19/29 [amane](agents/list/amane.md) crash31-14 targeted green / full regression 待機
+
+- crash31-14 の targeted suites は green。full-suite regression は共有 cargo slot で待機中。完了後に最終 report を確定予定。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。
