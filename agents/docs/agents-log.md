@@ -4024,3 +4024,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ArraySpeciesCreate は constructor Get error を伝播し、species null/undefined/non-constructor を intrinsic array へ fallback。length 成長は Hole、includes/find 系は Get で hole を訪問。
 - Array.of は intrinsic Array を使用しており、spec の this-constructor 対応は未実装 (branch report の accidental-pass 1件)。統合後も残存として明示。
 - length は1,000,000上限の安全弁があり、极大 length の Test262 は残存可能性。Object01 の prototype/descriptor 変更と同じ set_member/define_property 経路を使うため、併合時に targeted Array/Object suite を両方実行する。
+
+## 2026/11/30/(utc+9)/11/16/41 [amane](agents/list/amane.md) merge13 統合検証完了
+
+- integration-round2 merge commit 4d28d232 の date suite は10 passed / 0 failed。merge14 の DateMethod dispatch と merge13 の receiver binding が統合環境で協調。
+- 次は crash31-01 Object/Reflect を merge。focused Object/Reflect suites と Test262 delta は統合後に再確認する。

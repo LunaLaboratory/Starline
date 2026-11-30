@@ -1991,3 +1991,7 @@
 - [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git commit -m "amane: record crash31-01 runtime diff review" -> exit=0, commit=a2f2895d
 - [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/14/32] [amane](agents/list/amane.md) git commit -m "amane: record crash31-02 Array runtime review" -> START
+- [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge13_wrapper.sh -> exit=0 (date 10/10)
+- [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git commit -m "amane: record crash31-02 Array runtime review" -> exit=0, commit=9979e2eb
+- [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/11/30/(utc+9)/11/16/41] [amane](agents/list/amane.md) git commit -m "amane: record verified merge13 Date integration" -> START
