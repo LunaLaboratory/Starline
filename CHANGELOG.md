@@ -1163,3 +1163,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/20:35:37: [amane-perf](agents/list/amane-perf.md)(v1) performance session initialized in `E:/starail/worktrees/es2022-performance` (branch `es2022-performance`, base `integration-round2` @ `0116944e`). Registered identity, initialized dedicated memory, and began benchmark/profiling support inspection. No runtime changes yet.
 
 - 2026/11/30/(utc+9)/20:45:00: [amane-perf](agents/list/amane-perf.md)(v1) completed the user-authorized, append-only CRLF repair for initialization logs. cmdlog.md passes encoding checks; CHANGELOG.md retains only its pre-existing U+0080 warning. Historical content was not rewritten.
+
+- 2026/11/30/(utc+9)/20:45:00: [amane-perf](agents/list/amane-perf.md)(v1) committed performance-session initialization as 8518dcd. No push. Existing benchmark/profiling support was absent; controlled corpus creation started.
+
+- 2026/11/30/(utc+9)/20:50:00: [amane-perf](agents/list/amane-perf.md)(v1) added a deterministic performance corpus and JSONL harnesses for parse/compile, property access, calls, arrays/strings, RegExp, Promise/microtasks, GC, Test262 binary startup, and shell-runner startup. Controlled baseline medians: 0.738 / 1777.398 / 1835.292 / 2632.712 / 144.086 / 161.119 / 407.135 ms; Test262 startup 100.877 ms (binary) and 659.725 ms (runner).

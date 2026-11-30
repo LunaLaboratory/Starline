@@ -3459,3 +3459,17 @@
 | 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | check-encoding cmdlog/CHANGELOG | cmdlog OK; CHANGELOG only pre-existing U+0080 remains; bare LF=0 |
 | 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | python HEAD-prefix byte comparison | not directly comparable because Git normalizes CRLF; followed by ignore-space-at-eol diff |
 | 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | git diff --ignore-space-at-eol -- cmdlog CHANGELOG | additions only; no historical line modified or removed |
+
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | tools commit initialization | commit a8518dcd; no push |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | read assigned cargo/Test262 slot scripts | verified shared flock and low-memory env defaults |
+| 2026/11/30/(utc+9)/20/45/00 | [amane-perf](agents/list/amane-perf.md) | inspect capi/gc/vm/run_file and existing benchmarks | no benchmark harness found; allocation scan and array clone hotspots identified for measurement |
+
+| 2026/11/30/(utc+9)/20/50/00 | [amane-perf](agents/list/amane-perf.md) | write benchmark corpus, perf_bench example, Test262 startup script, README | 7 runtime cases + binary/runner startup cases created |
+| 2026/11/30/(utc+9)/20/50/00 | [amane-perf](agents/list/amane-perf.md) | check-encoding benchmark files | all OK |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | cargo -j 1 fmt -- --check via slot | rejected: cargo fmt does not accept -j; no file change |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | rustfmt --check via slot | unavailable in stable WSL toolchain; no file change |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | cargo -j 1 build via slot | rejected: -j must follow build subcommand; no file change |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | cargo build -j 1 --example perf_bench --example run_file via slot | success; 27 pre-existing warnings |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | perf_bench --samples 9 --warmup 2 | baseline JSONL captured; medians 0.738/1777.398/1835.292/2632.712/144.086/161.119/407.135 ms |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | perf_test262_startup.py via es2022_verify_slot | baseline binary 100.877 ms; runner 659.725 ms |
+| 2026/11/30/(utc+9)/20:50:00 | [amane-perf](agents/list/amane-perf.md) | command -v perf/valgrind/hyperfine | none installed; timing and code-path evidence will be used |
