@@ -1477,3 +1477,25 @@
 - [2026/11/30/(utc+9)/05/27/00] [crash30-13](agents/list/crash30-13.md) cargo test -- --skip date (slot経由) -> 409+9+9+14+3 passed / 0 failed -> OK
 - [2026/11/30/(utc+9)/06/32/42] [crash30-13](agents/list/crash30-13.md) 変更した md の UTF-8 文字化け検査 (U+FFFD 新規なし、agents-log の1件は既存) -> OK
 - [2026/11/30/(utc+9)/06/38/00] [crash30-13](agents/list/crash30-13.md) git add (自领域的9ファイル) + commit 5e29c619 -> OK (push なし)
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) git status/branch/worktree verify -> branch crash31/08-collection-t262 @ 2de1c633, clean, worktree registered -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) agentslist.md check -> name crash31-08 unique (worktree + main) -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) inspect cargo slot script + test262 runner docs + crash30-13 vm.rs/gc.rs diff -> OK
+- [2026/11/30/(utc+9)/06/39/33] [crash31-08](agents/list/crash31-08.md) create self-intro + agentslist registration + cmdlog/agents-log entries + memory -> OK
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) cargo build --example run_file via crash30_cargo_slot.sh (target /mnt/e/starail-target-crash31-08-collection-t262) -> OK (run_file 10396624 bytes)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) test262-collection.sh baseline (Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry, 889 files, T262_NO_BUILD=1) -> pass=244 fail=533 skip=112 (all isConstructor.js harness)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) classify 533 baseline failures: 165 ES2024/2025 (groupBy/getOrInsert/set-ops), 107 Method property access, ~60 name/length own props, ~50 weak receiver/iterable, ~30 descriptor flags, ~20 iteration/forEach, runner gaps (proto-from-ctor-realm/$262.gc)
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) implement ES2022 collection fixes in gc.rs/vm.rs: Builtin::arity, MapSize/SetSize, symbol/ctor/proto descriptors, iterator prototypes, live iteration, forEach live+validation, weak receiver validation + iterable ctor, Method .call/.apply + builtin own name/length
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) add tests/collection_es2022_conformance.rs (10 tests) + scripts/test262-collection.sh
+- [2026/11/30/(utc+9)/07/05/00] [crash31-08](agents/list/crash31-08.md) cargo build --example run_file + cargo test --test collection_es2022_conformance via slot -> queued
+- [2026/11/30/(utc+9)/07:35/00] [crash31-08](agents/list/crash31-08.md) slot経由 build+focused test -> E0308: builtin_protos key は &'static str なのに String を渡した (install_collection_iterator_protos) -> `insert(key, proto)` に修正
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) slot build OK (BUILD_RC=0); focused test E0597 (test helper borrow) -> bind local -> OK
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) Test262 collection re-run #2 -> pass=460 fail=317 skip=112 (+216/-216)
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) runner include extraction greedy sed bug (features: [...] swallowed) -> `[^]]*` fix -> skip=112 -> 0; isConstructor harness supported
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) Test262 collection re-run #3 -> pass=513 fail=376 skip=0 (+269/-157/-112 vs baseline); descriptor own name/length failures traced to Object.getOwnPropertyDescriptor early-branch
+- [2026/11/30/(utc+9)/09:16/00] [crash31-08](agents/list/crash31-08.md) fix getOwnPropertyDescriptor/raw_own_keys/has_property for Value::Builtin|Method + Map/Set ctor set/add hook; final build+tests queued
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) final Test262 collection run -> pass=517 fail=372 skip=0 (baseline 244/533/112; +273/-161/-112)
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) full cargo test (slot): collection 9/9 pass; date 8 / object_reflect 1 / test262_harness 2 / typedarray 1 are pre-existing across sibling branches (confirmed by log grep)
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) harness test bad assertion (isConstructor(undefined)) removed -> JS probe via run_file --test262 OK
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) encoding check + commit -> OK, no push
+- [2026/11/30/(utc+9)/10/40/00] [crash31-08](agents/list/crash31-08.md) final focused test: collection_es2022_conformance 9/9 pass; test262_harness 10 pass / 2 pre-existing failures (new isConstructor test pass)
+- [2026/11/30/(utc+9)/10/40/00] [crash31-08](agents/list/crash31-08.md) commit 0798f589 (15 files, +1297/-72), no push

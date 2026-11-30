@@ -1502,6 +1502,10 @@ pub struct Vm<H: Host> {
     /// Map/Set iterator: iter id -> (種別 0=map/1=set, 値列, 現在位置)。
     /// 種別 0 の値列は [key, value, key, value, ...] (keys/values/entries で滑る)。
     iter_store: HashMap<u32, (u8, Vec<Value>, usize)>,
+    /// Map/Set iterator の生成元 (iter id -> (source id, mode))。
+    /// mode: 0=Map entries, 1=Map keys, 2=Map values, 3=Set entries, 4=Set values/keys。
+    /// 反復中に追加/削除された要素を反映するため、next() ごとに最新の列を読み直す。
+    iter_sources: HashMap<u32, (u32, u8)>,
     next_iter_id: u32,
     /// ArrayBuffer オブジェクト (heap idx) -> 生バイト列。
     array_buffers: HashMap<u32, Vec<u8>>,
@@ -1701,6 +1705,7 @@ impl<H: Host> Vm<H> {
             set_store: HashMap::new(),
             next_set_id: 0,
             iter_store: HashMap::new(),
+            iter_sources: HashMap::new(),
             next_iter_id: 0,
             array_buffers: HashMap::new(),
             buffer_flags: HashMap::new(),
@@ -1829,6 +1834,7 @@ impl<H: Host> Vm<H> {
             &[
                 ("push", Builtin::ArrayPush),
                 ("pop", Builtin::ArrayPop),
+                ("shift", Builtin::ArrayShift),
                 ("join", Builtin::ArrayJoin),
                 ("indexOf", Builtin::ArrayIndexOf),
                 ("includes", Builtin::ArrayIncludes),
@@ -2158,6 +2164,7 @@ impl<H: Host> Vm<H> {
             .get("Object")
             .cloned()
             .unwrap_or_else(|| self.heap.alloc_obj(BTreeMap::new()));
+        self.install_collection_iterator_protos(&object_proto);
 
         // ---- Map ----
         let mut proto_fields = BTreeMap::new();
@@ -2185,6 +2192,15 @@ impl<H: Host> Vm<H> {
         ctor_fields.insert("prototype".to_string(), map_proto.clone());
         ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::MapCtor));
         let map_ctor = self.heap.alloc_obj(ctor_fields);
+        self.set_collection_ctor_metadata(&map_ctor, "Map", 0.0);
+        self.set_collection_proto_metadata(&map_proto, "Map", Some(Builtin::MapSize));
+        // Map.prototype[Symbol.iterator] は entries と同じ関数オブジェクト。
+        self.set_symbol_data(
+            &map_proto,
+            SYMBOL_ITERATOR,
+            Value::Builtin(Builtin::MapEntries),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         if let Value::Obj(i) = map_proto {
             if let Some(c) = self.heap.cell_mut_obj(i) {
                 c.insert("constructor".to_string(), map_ctor.clone());
@@ -2221,6 +2237,14 @@ impl<H: Host> Vm<H> {
         ctor_fields.insert("prototype".to_string(), set_proto.clone());
         ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::SetCtor));
         let set_ctor = self.heap.alloc_obj(ctor_fields);
+        self.set_collection_ctor_metadata(&set_ctor, "Set", 0.0);
+        self.set_collection_proto_metadata(&set_proto, "Set", Some(Builtin::SetSize));
+        self.set_symbol_data(
+            &set_proto,
+            SYMBOL_ITERATOR,
+            Value::Builtin(Builtin::SetValues),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         if let Value::Obj(i) = set_proto {
             if let Some(c) = self.heap.cell_mut_obj(i) {
                 c.insert("constructor".to_string(), set_ctor.clone());
@@ -2966,9 +2990,16 @@ impl<H: Host> Vm<H> {
             ],
         );
         let mut wm_ctor_fields = BTreeMap::new();
-        wm_ctor_fields.insert("prototype".to_string(), wm_proto);
+        wm_ctor_fields.insert("prototype".to_string(), wm_proto.clone());
         wm_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakMapCtor));
         let wm_ctor = self.heap.alloc_obj(wm_ctor_fields);
+        self.set_collection_ctor_metadata(&wm_ctor, "WeakMap", 0.0);
+        self.set_collection_proto_metadata(&wm_proto, "WeakMap", None);
+        if let Value::Obj(i) = &wm_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), wm_ctor.clone());
+            }
+        }
         self.globals.borrow_mut().bindings.insert("WeakMap".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(wm_ctor), mutable: true });
 
         let mut ws_proto_fields = BTreeMap::new();
@@ -2986,9 +3017,16 @@ impl<H: Host> Vm<H> {
             ],
         );
         let mut ws_ctor_fields = BTreeMap::new();
-        ws_ctor_fields.insert("prototype".to_string(), ws_proto);
+        ws_ctor_fields.insert("prototype".to_string(), ws_proto.clone());
         ws_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakSetCtor));
         let ws_ctor = self.heap.alloc_obj(ws_ctor_fields);
+        self.set_collection_ctor_metadata(&ws_ctor, "WeakSet", 0.0);
+        self.set_collection_proto_metadata(&ws_proto, "WeakSet", None);
+        if let Value::Obj(i) = &ws_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), ws_ctor.clone());
+            }
+        }
         self.globals.borrow_mut().bindings.insert("WeakSet".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(ws_ctor), mutable: true });
 
         // WeakRef / FinalizationRegistry: インスタンス呼出は get_member_recv の
@@ -3002,9 +3040,16 @@ impl<H: Host> Vm<H> {
         self.builtin_protos.insert("WeakRef", wr_proto.clone());
         self.expose_proto_methods(&wr_proto, &[("deref", Builtin::WeakRefDeref)]);
         let mut wr_ctor_fields = BTreeMap::new();
-        wr_ctor_fields.insert("prototype".to_string(), wr_proto);
+        wr_ctor_fields.insert("prototype".to_string(), wr_proto.clone());
         wr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::WeakRefCtor));
         let wr_ctor = self.heap.alloc_obj(wr_ctor_fields);
+        self.set_collection_ctor_metadata(&wr_ctor, "WeakRef", 1.0);
+        self.set_collection_proto_metadata(&wr_proto, "WeakRef", None);
+        if let Value::Obj(i) = &wr_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), wr_ctor.clone());
+            }
+        }
         self.globals.borrow_mut().bindings.insert("WeakRef".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(wr_ctor), mutable: true });
 
         let mut fr_proto_fields = BTreeMap::new();
@@ -3022,9 +3067,16 @@ impl<H: Host> Vm<H> {
             ],
         );
         let mut fr_ctor_fields = BTreeMap::new();
-        fr_ctor_fields.insert("prototype".to_string(), fr_proto);
+        fr_ctor_fields.insert("prototype".to_string(), fr_proto.clone());
         fr_ctor_fields.insert("__call".to_string(), Value::Builtin(Builtin::FinalizationRegistryCtor));
         let fr_ctor = self.heap.alloc_obj(fr_ctor_fields);
+        self.set_collection_ctor_metadata(&fr_ctor, "FinalizationRegistry", 1.0);
+        self.set_collection_proto_metadata(&fr_proto, "FinalizationRegistry", None);
+        if let Value::Obj(i) = &fr_proto {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("constructor".to_string(), fr_ctor.clone());
+            }
+        }
         self.globals.borrow_mut().bindings.insert("FinalizationRegistry".into(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(fr_ctor), mutable: true });
         self.install_intl_builtins();
         self.install_date_builtins();
@@ -3497,6 +3549,72 @@ impl<H: Host> Vm<H> {
         if let Value::Obj(i) = proto {
             if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
                 cell.insert(SYMBOL_TO_STRING_TAG, Value::StrHost(tag.to_string()));
+            }
+        }
+    }
+
+    /// ビルトイン Symbol キーのデータプロパティを明示的なフラグで置く。
+    fn set_symbol_data(
+        &mut self,
+        obj: &Value,
+        sym: u32,
+        value: Value,
+        flags: DataFlags,
+    ) {
+        if let Value::Obj(i) = obj {
+            if let Some(cell) = self.heap.cell_mut_symbol_fields(*i) {
+                cell.insert(sym, value);
+            }
+        }
+        self.set_prop_flags(obj, &Value::Symbol(sym), flags);
+    }
+
+    /// コレクション系コンストラクタの ES2022 own property を揃える。
+    fn set_collection_ctor_metadata(&mut self, ctor: &Value, name: &str, length: f64) {
+        if let Value::Obj(i) = ctor {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("name".to_string(), Value::StrHost(name.to_string()));
+                cell.insert("length".to_string(), Value::Number(length));
+            }
+        }
+        let flags = DataFlags { writable: false, enumerable: false, configurable: true };
+        self.set_prop_flags(ctor, &Value::StrHost("name".to_string()), flags);
+        self.set_prop_flags(ctor, &Value::StrHost("length".to_string()), flags);
+        self.set_prototype_descriptor(ctor);
+    }
+
+    /// コレクション系 prototype の共通プロパティ (constructor / @@toStringTag / size)。
+    fn set_collection_proto_metadata(
+        &mut self,
+        proto: &Value,
+        tag: &str,
+        size: Option<Builtin>,
+    ) {
+        self.set_prop_flags(
+            proto,
+            &Value::StrHost("constructor".to_string()),
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
+        self.set_symbol_data(
+            proto,
+            SYMBOL_TO_STRING_TAG,
+            Value::StrHost(tag.to_string()),
+            DataFlags { writable: false, enumerable: false, configurable: true },
+        );
+        if let Some(b) = size {
+            use crate::gc::Accessor;
+            if let Value::Obj(i) = proto {
+                if let Some(accs) = self.heap.cell_mut_accessors(*i) {
+                    accs.insert(
+                        "size".to_string(),
+                        Accessor {
+                            get: Some(Value::Builtin(b)),
+                            set: None,
+                            enumerable: false,
+                            configurable: true,
+                        },
+                    );
+                }
             }
         }
     }
@@ -7175,6 +7293,14 @@ impl<H: Host> Vm<H> {
                 }
                 None
             }
+            // 組込み関数はヒープ上の実体を持たないため、name / length を
+            // ES2022 の own data property として合成する (Test262 の
+            // verifyProperty がオリジナル 6 ビルトインに要求する形)。
+            Value::Builtin(b) | Value::Method(b, _) => match k.as_str() {
+                "name" => Some((Value::StrHost(b.operation().to_string()), false, false, true)),
+                "length" => Some((Value::Number(b.arity()), false, false, true)),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -8595,6 +8721,9 @@ impl<H: Host> Vm<H> {
                 keys.push(Value::StrHost("length".into()));
                 keys
             }
+            Value::Builtin(_) | Value::Method(_, _) => {
+                vec![Value::StrHost("length".into()), Value::StrHost("name".into())]
+            }
             _ => Vec::new(),
         }
     }
@@ -9056,6 +9185,7 @@ let name = match key {
                     }
                     "push" => Ok(Value::Method(Builtin::ArrayPush, Box::new(obj.clone()))),
                     "pop" => Ok(Value::Method(Builtin::ArrayPop, Box::new(obj.clone()))),
+                    "shift" => Ok(Value::Method(Builtin::ArrayShift, Box::new(obj.clone()))),
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
                     "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
@@ -9460,7 +9590,18 @@ let name = match key {
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
                 "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
+                "length" => Ok(Value::Number(b.arity())),
+                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                _ => Ok(Value::Undefined),
+            },
+            // インスタンスのプロパティアクセスが返す receiver 束縛済みメソッド
+            // (`m.entries` 等) からも .call / .apply / .bind / name / length を参照できるようにする。
+            Value::Method(b, _) => match name.as_str() {
+                "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
+                "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
+                "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
+                "name" => Ok(Value::StrHost(b.operation().to_string())),
+                "length" => Ok(Value::Number(b.arity())),
                 "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
                 _ => Ok(Value::Undefined),
             },
@@ -10852,6 +10993,9 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
                 self.do_call_with_this(target, this, args)
             }
+            // インスタンスから取り出した束縛済みメソッドを `.call` / `.apply` で
+            // 呼ぶ場合、明示的な this が元の receiver より優先される。
+            Value::Method(b, _) => self.invoke_method(*b, this, args),
             // `.call` / `.apply` / `Reflect.apply` でプロトタイプのメソッドを
             // 明示的な this と一緒に呼ぶ経路。
             Value::Builtin(b) if b.is_proto_method() => {
@@ -10861,8 +11005,72 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         }
     }
 
+    fn require_weakmap(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        let idx = match recv {
+            Value::Obj(_) => heap_idx(recv),
+            _ => {
+                self.throw_error("TypeError", "WeakMap method called on incompatible receiver")?;
+                return Ok(None);
+            }
+        };
+        if self.weakmap_data.contains_key(&idx) {
+            Ok(Some(idx))
+        } else {
+            self.throw_error("TypeError", "WeakMap method called on incompatible receiver")?;
+            Ok(None)
+        }
+    }
+
+    fn require_weakset(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        let idx = match recv {
+            Value::Obj(_) => heap_idx(recv),
+            _ => {
+                self.throw_error("TypeError", "WeakSet method called on incompatible receiver")?;
+                return Ok(None);
+            }
+        };
+        if self.weakset_data.contains_key(&idx) {
+            Ok(Some(idx))
+        } else {
+            self.throw_error("TypeError", "WeakSet method called on incompatible receiver")?;
+            Ok(None)
+        }
+    }
+
+    fn require_weakref(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        let idx = match recv {
+            Value::Obj(_) => heap_idx(recv),
+            _ => {
+                self.throw_error("TypeError", "WeakRef method called on incompatible receiver")?;
+                return Ok(None);
+            }
+        };
+        if self.weakref_targets.contains_key(&idx) {
+            Ok(Some(idx))
+        } else {
+            self.throw_error("TypeError", "WeakRef method called on incompatible receiver")?;
+            Ok(None)
+        }
+    }
+
+    fn require_finalization(&mut self, recv: &Value) -> Result<Option<u32>, String> {
+        let idx = match recv {
+            Value::Obj(_) => heap_idx(recv),
+            _ => {
+                self.throw_error("TypeError", "FinalizationRegistry method called on incompatible receiver")?;
+                return Ok(None);
+            }
+        };
+        if self.finalization_regs.contains_key(&idx) {
+            Ok(Some(idx))
+        } else {
+            self.throw_error("TypeError", "FinalizationRegistry method called on incompatible receiver")?;
+            Ok(None)
+        }
+    }
+
     /// `WeakMap(...)` / `new WeakMap(...)` / `WeakSet(...)` / `new WeakSet(...)`。
-    /// 第 1 引数の iterable は未対応 (無視する)。生成した object を返す。
+    /// iterable 引数を `set` / `add` 経由で読み込む (ES2022)。
     fn weak_collection_builtin(&mut self, b: Builtin, args: &[Value]) -> Result<Option<Value>, String> {
         match b {
             Builtin::WeakMapCtor | Builtin::WeakSetCtor => {
@@ -10882,6 +11090,43 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     } else {
                         self.weakset_data.insert(i, HashSet::new());
                     }
+                }
+                let source = args.first().cloned().unwrap_or(Value::Undefined);
+                if !matches!(source, Value::Undefined | Value::Null) {
+                    let method_name = if is_map { "set" } else { "add" };
+                    let adder = self.get_member(&obj, &Value::StrHost(method_name.to_string()))?;
+                    if !Self::is_callable(&adder) {
+                        self.throw_error(
+                            "TypeError",
+                            "WeakMap/WeakSet iterable requires a callable set/add method",
+                        )?;
+                        return Ok(None);
+                    }
+                    let entries = self.materialize_iterable(source.clone())?;
+                    if self.heap.as_array(&entries).is_none() {
+                        self.throw_error("TypeError", "WeakMap/WeakSet source is not iterable")?;
+                        return Ok(None);
+                    }
+                    for item in self.heap.as_array(&entries).unwrap_or_default() {
+                        if self.exception.is_some() {
+                            break;
+                        }
+                        let call_args = if is_map {
+                            // 各要素は [key, value] の iterable。
+                            let pair = self.materialize_iterable(item)?;
+                            let pair_items = self.heap.as_array(&pair).unwrap_or_default();
+                            let k = pair_items.first().cloned().unwrap_or(Value::Undefined);
+                            let v = pair_items.get(1).cloned().unwrap_or(Value::Undefined);
+                            vec![k, v]
+                        } else {
+                            // WeakSet は各要素そのものを add に渡す。
+                            vec![item]
+                        };
+                        self.sync_call_value(adder.clone(), obj.clone(), call_args)?;
+                    }
+                }
+                if self.exception.is_some() {
+                    return Ok(None);
                 }
                 Ok(Some(obj))
             }
@@ -15326,7 +15571,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let is_ta_storage = matches!(target, Value::Obj(_))
                     && (self.view_idx_of(target).is_some() || self.buffer_idx_of(target).is_some());
-                if matches!(target, Value::Func(_) | Value::Arr(_)) || is_ta_storage {
+                if matches!(
+                    target,
+                    Value::Func(_) | Value::Arr(_) | Value::Builtin(_) | Value::Method(_, _)
+                ) || is_ta_storage
+                {
                     return Ok(Some(self.get_own_property_descriptor_raw(target, key)?));
                 }
                 let target_idx = match target {
@@ -15846,6 +16095,43 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         self.heap.alloc_obj(fields)
     }
 
+    /// Map / Set の iterator を作る。生成元の id を覚えておき、`next()` ごとに
+    /// 最新のストアを読み直すことで ES2022 の live iteration を実現する。
+    fn new_map_set_iter(&mut self, items: Vec<Value>, stride: usize, source_id: u32, mode: u8) -> Value {
+        let id = self.next_iter_id;
+        self.next_iter_id += 1;
+        let kind = if stride == 2 { 0u8 } else { 1u8 };
+        self.iter_store.insert(id, (kind, items, 0));
+        self.iter_sources.insert(id, (source_id, mode));
+        let mut fields = BTreeMap::new();
+        fields.insert("__iter".to_string(), Value::Number(id as f64));
+        let proto_name = if mode <= 2 { "MapIterator" } else { "SetIterator" };
+        if let Some(p) = self.builtin_protos.get(proto_name).cloned() {
+            fields.insert("__proto__".to_string(), p);
+        }
+        self.heap.alloc_obj(fields)
+    }
+
+    /// `%MapIterator.prototype%` / `%SetIterator.prototype%` を導入する。
+    fn install_collection_iterator_protos(&mut self, object_proto: &Value) {
+        for (key, tag) in [("MapIterator", "Map Iterator"), ("SetIterator", "Set Iterator")] {
+            let mut fields = BTreeMap::new();
+            fields.insert("__proto__".to_string(), object_proto.clone());
+            fields.insert("next".to_string(), Value::Builtin(Builtin::IterNext));
+            let proto = self.heap.alloc_obj(fields);
+            let method_flags = DataFlags { writable: true, enumerable: false, configurable: true };
+            self.set_prop_flags(&proto, &Value::StrHost("next".to_string()), method_flags);
+            self.set_symbol_data(&proto, SYMBOL_ITERATOR, Value::Builtin(Builtin::IterSelf), method_flags);
+            self.set_symbol_data(
+                &proto,
+                SYMBOL_TO_STRING_TAG,
+                Value::StrHost(tag.to_string()),
+                DataFlags { writable: false, enumerable: false, configurable: true },
+            );
+            self.builtin_protos.insert(key, proto);
+        }
+    }
+
     /// SameValueZero: `NaN` 同士を等しいとし、それ以外は `===` と同じ。
     fn same_value_zero(&self, a: &Value, b: &Value) -> bool {
         if let (Value::Number(x), Value::Number(y)) = (a, b) {
@@ -15998,8 +16284,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if matches!(source, Value::Undefined | Value::Null) {
             return Ok(m);
         }
-        let id = self.map_id_of(&m).unwrap_or(0);
+        // 仕様どおり `set` を Generate して呼ぶ (サブクラスの上書きを尊重する)。
+        let adder = self.get_member(&m, &Value::StrHost("set".to_string()))?;
+        if !Self::is_callable(&adder) {
+            self.throw_error("TypeError", "Map constructor: set is not callable")?;
+            return Ok(m);
+        }
         let arr = self.materialize_iterable(source.clone())?;
+        if self.heap.as_array(&arr).is_none() {
+            self.throw_error("TypeError", "Map source is not iterable")?;
+            return Ok(m);
+        }
         for item in self.heap.as_array(&arr).unwrap_or_default() {
             let pair = self.materialize_iterable(item)?;
             let pair_items = self.heap.as_array(&pair).unwrap_or_default();
@@ -16008,7 +16303,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             let k = pair_items[0].clone();
             let v = pair_items.get(1).cloned().unwrap_or(Value::Undefined);
-            self.map_put(id, k, v);
+            self.sync_call_value(adder.clone(), m.clone(), vec![k, v])?;
+            if self.exception.is_some() {
+                break;
+            }
         }
         Ok(m)
     }
@@ -16019,10 +16317,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         if matches!(source, Value::Undefined | Value::Null) {
             return Ok(s);
         }
-        let id = self.set_id_of(&s).unwrap_or(0);
+        let adder = self.get_member(&s, &Value::StrHost("add".to_string()))?;
+        if !Self::is_callable(&adder) {
+            self.throw_error("TypeError", "Set constructor: add is not callable")?;
+            return Ok(s);
+        }
         let arr = self.materialize_iterable(source.clone())?;
+        if self.heap.as_array(&arr).is_none() {
+            self.throw_error("TypeError", "Set source is not iterable")?;
+            return Ok(s);
+        }
         for item in self.heap.as_array(&arr).unwrap_or_default() {
-            self.set_put(id, item);
+            self.sync_call_value(adder.clone(), s.clone(), vec![item])?;
+            if self.exception.is_some() {
+                break;
+            }
         }
         Ok(s)
     }
@@ -16359,8 +16668,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         }
                     }
                 }
-                let stride = if b == Builtin::MapEntries { 2 } else { 1 };
-                Ok(self.new_collection_iter(items, stride))
+                let (stride, mode) = match b {
+                    Builtin::MapEntries => (2usize, 0u8),
+                    Builtin::MapKeys => (1usize, 1u8),
+                    _ => (1usize, 2u8), // MapValues
+                };
+                Ok(self.new_map_set_iter(items, stride, id, mode))
             }
             Builtin::MapForEach => {
                 let id = match self.require_map_id(&recv)? {
@@ -16368,15 +16681,36 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     None => return Ok(Value::Undefined),
                 };
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                if !Self::is_callable(&cb) {
+                    self.throw_error("TypeError", "Map.prototype.forEach callback is not callable")?;
+                    return Ok(Value::Undefined);
+                }
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
-                let entries = self.map_store.get(&id).cloned().unwrap_or_default();
-                for (k, v) in entries {
-                    self.sync_call_value(cb.clone(), this_arg.clone(), vec![v, k, recv.clone()])?;
-                    if self.exception.is_some() {
+                // ES2022: forEach は生成元の [[MapData]] を直接走査する。
+                let mut i = 0usize;
+                loop {
+                    let len = self.map_store.get(&id).map_or(0, |e| e.len());
+                    if i >= len {
                         break;
                     }
+                    let entry = self.map_store.get(&id).and_then(|e| e.get(i)).cloned();
+                    if let Some((k, v)) = entry {
+                        self.sync_call_value(cb.clone(), this_arg.clone(), vec![v, k, recv.clone()])?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                    i += 1;
                 }
                 Ok(Value::Undefined)
+            }
+            Builtin::MapSize => {
+                let id = match self.require_map_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let n = self.map_store.get(&id).map(|e| e.len()).unwrap_or(0);
+                Ok(Value::Number(n as f64))
             }
             Builtin::SetAdd => {
                 let id = match self.require_set_id(&recv)? {
@@ -16442,8 +16776,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 } else {
                     out = items;
                 }
-                let stride = if b == Builtin::SetEntries { 2 } else { 1 };
-                Ok(self.new_collection_iter(out, stride))
+                let (stride, mode) = if b == Builtin::SetEntries {
+                    (2usize, 3u8)
+                } else {
+                    (1usize, 4u8) // SetValues / SetKeys
+                };
+                Ok(self.new_map_set_iter(out, stride, id, mode))
             }
             Builtin::SetForEach => {
                 let id = match self.require_set_id(&recv)? {
@@ -16451,19 +16789,39 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     None => return Ok(Value::Undefined),
                 };
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
+                if !Self::is_callable(&cb) {
+                    self.throw_error("TypeError", "Set.prototype.forEach callback is not callable")?;
+                    return Ok(Value::Undefined);
+                }
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
-                let items = self.set_store.get(&id).cloned().unwrap_or_default();
-                for v in items {
-                    self.sync_call_value(
-                        cb.clone(),
-                        this_arg.clone(),
-                        vec![v.clone(), v.clone(), recv.clone()],
-                    )?;
-                    if self.exception.is_some() {
+                let mut i = 0usize;
+                loop {
+                    let len = self.set_store.get(&id).map_or(0, |e| e.len());
+                    if i >= len {
                         break;
                     }
+                    let item = self.set_store.get(&id).and_then(|e| e.get(i)).cloned();
+                    if let Some(v) = item {
+                        self.sync_call_value(
+                            cb.clone(),
+                            this_arg.clone(),
+                            vec![v.clone(), v, recv.clone()],
+                        )?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                    i += 1;
                 }
                 Ok(Value::Undefined)
+            }
+            Builtin::SetSize => {
+                let id = match self.require_set_id(&recv)? {
+                    Some(id) => id,
+                    None => return Ok(Value::Undefined),
+                };
+                let n = self.set_store.get(&id).map(|e| e.len()).unwrap_or(0);
+                Ok(Value::Number(n as f64))
             }
             Builtin::IterNext => {
                 let id = match self.iter_id_of(&recv) {
@@ -16473,11 +16831,36 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         return Ok(Value::Undefined);
                     }
                 };
-                let (kind, items, pos) = self
+                let (kind, snapshot, pos) = self
                     .iter_store
                     .get(&id)
                     .cloned()
                     .unwrap_or((1, Vec::new(), 0));
+                // Map/Set iterator は生成的な列挙: 前回 next() 以降の追加/削除を反映する。
+                let items = if let Some((source, mode)) = self.iter_sources.get(&id).cloned() {
+                    if mode <= 2 {
+                        let mut fresh = Vec::new();
+                        for (k, v) in self.map_store.get(&source).cloned().unwrap_or_default() {
+                            match mode {
+                                0 => { fresh.push(k); fresh.push(v); }
+                                1 => fresh.push(k),
+                                _ => fresh.push(v),
+                            }
+                        }
+                        fresh
+                    } else if mode == 3 {
+                        let mut fresh = Vec::new();
+                        for v in self.set_store.get(&source).cloned().unwrap_or_default() {
+                            fresh.push(v.clone());
+                            fresh.push(v);
+                        }
+                        fresh
+                    } else {
+                        self.set_store.get(&source).cloned().unwrap_or_default()
+                    }
+                } else {
+                    snapshot
+                };
                 let stride = if kind == 0 { 2 } else { 1 };
                 let mut fields = BTreeMap::new();
                 if pos + stride <= items.len() {
@@ -16498,25 +16881,34 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             Builtin::IterSelf => Ok(recv),
             // ---- WeakMap / WeakSet: object key のみ、列挙 API なし ----
             Builtin::WeakMapGet => {
-                let recv_idx = heap_idx(&recv);
+                let recv_idx = match self.require_weakmap(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let key = args.first().and_then(weak_key_idx);
-                match (key, self.weakmap_data.get(&recv_idx)) {
-                    (Some(k), Some(m)) => Ok(m.get(&k).cloned().unwrap_or(Value::Undefined)),
-                    _ => Ok(Value::Undefined),
-                }
+                Ok(match (key, self.weakmap_data.get(&recv_idx)) {
+                    (Some(k), Some(m)) => m.get(&k).cloned().unwrap_or(Value::Undefined),
+                    _ => Value::Undefined,
+                })
             }
             Builtin::WeakMapSet => {
-                let recv_idx = heap_idx(&recv);
+                let recv_idx = match self.require_weakmap(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let value = args.get(1).cloned().unwrap_or(Value::Undefined);
-                if let (Some(k), Some(m)) =
-                    (args.first().and_then(weak_key_idx), self.weakmap_data.get_mut(&recv_idx))
-                {
-                    m.insert(k, value);
+                if let Some(k) = args.first().and_then(weak_key_idx) {
+                    if let Some(m) = self.weakmap_data.get_mut(&recv_idx) {
+                        m.insert(k, value);
+                    }
                 }
                 Ok(recv)
             }
             Builtin::WeakMapHas => {
-                let recv_idx = heap_idx(&recv);
+                let recv_idx = match self.require_weakmap(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let found = args
                     .first()
                     .and_then(weak_key_idx)
@@ -16525,27 +16917,36 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Bool(found))
             }
             Builtin::WeakMapDelete => {
-                let recv_idx = heap_idx(&recv);
-                let removed = match (
-                    args.first().and_then(weak_key_idx),
-                    self.weakmap_data.get_mut(&recv_idx),
-                ) {
-                    (Some(k), Some(m)) => m.remove(&k).is_some(),
-                    _ => false,
+                let recv_idx = match self.require_weakmap(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
+                let removed = match args.first().and_then(weak_key_idx) {
+                    Some(k) => self
+                        .weakmap_data
+                        .get_mut(&recv_idx)
+                        .map_or(false, |m| m.remove(&k).is_some()),
+                    None => false,
                 };
                 Ok(Value::Bool(removed))
             }
             Builtin::WeakSetAdd => {
-                let recv_idx = heap_idx(&recv);
-                if let (Some(k), Some(s)) =
-                    (args.first().and_then(weak_key_idx), self.weakset_data.get_mut(&recv_idx))
-                {
-                    s.insert(k);
+                let recv_idx = match self.require_weakset(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
+                if let Some(k) = args.first().and_then(weak_key_idx) {
+                    if let Some(s) = self.weakset_data.get_mut(&recv_idx) {
+                        s.insert(k);
+                    }
                 }
                 Ok(recv)
             }
             Builtin::WeakSetHas => {
-                let recv_idx = heap_idx(&recv);
+                let recv_idx = match self.require_weakset(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let found = args
                     .first()
                     .and_then(weak_key_idx)
@@ -16554,19 +16955,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Bool(found))
             }
             Builtin::WeakSetDelete => {
-                let recv_idx = heap_idx(&recv);
-                let removed = match (
-                    args.first().and_then(weak_key_idx),
-                    self.weakset_data.get_mut(&recv_idx),
-                ) {
-                    (Some(k), Some(s)) => s.remove(&k),
-                    _ => false,
+                let recv_idx = match self.require_weakset(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
+                let removed = match args.first().and_then(weak_key_idx) {
+                    Some(k) => self
+                        .weakset_data
+                        .get_mut(&recv_idx)
+                        .map_or(false, |s| s.remove(&k)),
+                    None => false,
                 };
                 Ok(Value::Bool(removed))
             }
             // ---- WeakRef / FinalizationRegistry ----
             Builtin::WeakRefDeref => {
-                let owner = heap_idx(&recv);
+                let owner = match self.require_weakref(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 Ok(self
                     .weakref_targets
                     .get(&owner)
@@ -16576,7 +16983,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     .unwrap_or(Value::Undefined))
             }
             Builtin::FinalizationRegister => {
-                let owner = heap_idx(&recv);
+                let owner = match self.require_finalization(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let target = args.first().cloned().unwrap_or(Value::Undefined);
                 let tidx = match weak_key_idx(&target) {
                     Some(i) => i,
@@ -16586,6 +16996,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 };
                 let holdings = args.get(1).cloned().unwrap_or(Value::Undefined);
+                if self.same_value(&target, &holdings) {
+                    self.throw_error("TypeError", "FinalizationRegistry holdings must not be the target")?;
+                    return Ok(Value::Undefined);
+                }
                 // unregister token も弱参照 (object のみ)。回収時に None に落とす。
                 let token = args.get(2).and_then(weak_key_idx);
                 if let Some(entries) = self.finalization_regs.get_mut(&owner) {
@@ -16594,21 +17008,24 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Undefined)
             }
             Builtin::FinalizationUnregister => {
-                let owner = heap_idx(&recv);
+                let owner = match self.require_finalization(&recv)? {
+                    Some(i) => i,
+                    None => return Ok(Value::Undefined),
+                };
                 let removed = match args.first().and_then(weak_key_idx) {
-                    Some(tok) => match self.finalization_regs.get_mut(&owner) {
-                        Some(entries) => {
-                            let before = entries.len();
-                            entries.retain(|e| e.token != Some(tok));
-                            before != entries.len()
-                        }
-                        None => false,
-                    },
+                    Some(tok) => self.finalization_regs.get_mut(&owner).map_or(false, |entries| {
+                        let before = entries.len();
+                        entries.retain(|e| e.token != Some(tok));
+                        before != entries.len()
+                    }),
                     None => false,
                 };
                 Ok(Value::Bool(removed))
             }
             Builtin::FinalizationCleanupSome => {
+                if self.require_finalization(&recv)?.is_none() {
+                    return Ok(Value::Undefined);
+                }
                 self.drain_finalization_jobs()?;
                 Ok(Value::Undefined)
             }
@@ -16737,6 +17154,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 items.pop();
                 self.replace_array(&recv, items)?;
                 Ok(v)
+            }
+            Builtin::ArrayShift => {
+                let mut items = self.heap.as_array(&recv).unwrap_or_default();
+                if items.is_empty() {
+                    return Ok(Value::Undefined);
+                }
+                let first = items.remove(0);
+                self.replace_array(&recv, items)?;
+                Ok(first)
             }
             // `a.concat(b, c, ...)`: 配列引数は1段だけ展開し、それ以外は要素として加える。
             Builtin::ArrayConcat => {
@@ -19694,6 +20120,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     .parse::<usize>()
                     .map(|i| i < n)
                     .unwrap_or(false))
+            }
+            Value::Builtin(_) | Value::Method(_, _) => {
+                Ok(matches!(name.as_str(), "name" | "length")
+                    || matches!(name.as_str(), "call" | "apply" | "bind" | "constructor" | "toString"))
             }
             _ => Ok(false),
         }

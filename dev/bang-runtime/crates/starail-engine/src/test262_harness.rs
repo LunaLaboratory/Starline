@@ -17,6 +17,7 @@ pub const SUPPORTED_INCLUDES: &[&str] = &[
     "compareArray.js",
     "propertyHelper.js",
     "detachArrayBuffer.js",
+    "isConstructor.js",
 ];
 
 /// Is this `includes:` entry handled by the generated prelude?
@@ -337,6 +338,23 @@ const DETACH_PRELUDE: &str = r#"
 var detachArrayBuffer = $262.detachArrayBuffer;
 "#;
 
+/// `isConstructor.js` prelude. The harness helper probes constructibility with
+/// `Reflect.construct(fn, [], newTarget)`, which the runtime already supports.
+const IS_CONSTRUCTOR_PRELUDE: &str = r#"
+/* starail-engine test262 prelude: isConstructor.js */
+function isConstructor(f) {
+  if (typeof f !== "function") {
+    throw new Test262Error("isConstructor invoked with a non-function value");
+  }
+  try {
+    Reflect.construct(function () {}, [], f);
+  } catch (e) {
+    return false;
+  }
+  return true;
+}
+"#;
+
 /// Build the generated prelude for a source file.
 ///
 /// The prologue is inserted before the test body.  A leading directive
@@ -356,6 +374,9 @@ pub fn preprocess(src: &str) -> String {
     }
     if inc.iter().any(|x| x == "detachArrayBuffer.js") {
         out.push_str(DETACH_PRELUDE);
+    }
+    if inc.iter().any(|x| x == "isConstructor.js") {
+        out.push_str(IS_CONSTRUCTOR_PRELUDE);
     }
     out.push('\n');
     out.push_str(src);
@@ -410,6 +431,7 @@ mod tests {
         assert!(is_supported_include("compareArray.js"));
         assert!(is_supported_include("propertyHelper.js"));
         assert!(is_supported_include("detachArrayBuffer.js"));
+        assert!(is_supported_include("isConstructor.js"));
         assert!(!is_supported_include("asyncHelpers.js"));
     }
 }

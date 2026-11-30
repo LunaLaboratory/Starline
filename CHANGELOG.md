@@ -649,3 +649,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/04/40/42: [amane](agents/list/amane.md)(v1) vm.rs/gc.rs モジュール分割計画を追加。30体+分割は35-60営業日、6体では全面分割は非推奨。
 - 2026/11/30/(utc+9)/04/45/16: [amane](agents/list/amane.md)(v1) crash30 並列試験運用計画を追加。30独立 worktree と cargo flock slot で運用する。
 - 2026/11/30/(utc+9)/06/32/42: [crash30-13](agents/list/crash30-13.md)(v1) Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry の prototype メソッドを own 非列挙データプロパティとして公開。WeakRef/Finalization builtin を is_proto_method に追加し .call/.apply を対応。フォーカス14件 + 回帰444件通过 (date.rs 8件は事前失敗)。
+
+- [2026/11/30/(utc+9)/07:24/00] [crash31-08](agents/list/crash31-08.md) collection Test262 baseline (244/533/112) + ES2022 fixes (descriptors/iterator/weak) + 10 regressions (build pending)
+
+- [2026/11/30/(utc+9)/10/25/00] [crash31-08](agents/list/crash31-08.md) collection Test262 final 517/372/0 (+273/-161/-112); ES2022 descriptors/iterator/weak semantics + 10 regressions + isConstructor harness + runner fix (no push)

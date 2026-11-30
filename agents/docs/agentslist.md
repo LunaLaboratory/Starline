@@ -355,3 +355,7 @@ untime)。以降この名で記録する。
 ## 2026/11/30/(utc+9)/02/34/45 [kotonoha](agents/list/kotonoha.md) 新規
 
 - [kotonoha](agents/list/kotonoha.md)(v1): Starail runtime generator/async generator conformance 担当 (subagent)。worktree E:/starail/worktrees/generator-async-conformance、branch generator-async-conformance、起点 2cdf30ab (fix/function-hoisting)。以降この名で記録する。
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-08](agents/list/crash31-08.md) new
+
+- [crash31-08](agents/list/crash31-08.md)(v1): Starail runtime Test262 collection conformance (subagent). worktree `E:/starail/worktrees/crash31-08-collection-t262`, branch `crash31/08-collection-t262`, base `crash30/13-collection-prototype` @ `2de1c633`. Scope: Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry Test262 subsets, ES2022 failure classification, prototype/descriptor/iteration/weak semantics, regressions. Use this name for subsequent logs.

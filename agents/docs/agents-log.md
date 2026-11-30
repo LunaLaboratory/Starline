@@ -2974,3 +2974,34 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc+9)/04/45/16 [amane](agents/list/amane.md) crash30 試験運用準備
 
 - 30 tasks、独立 worktree/target、identity crash30-01..30、cargo flock slot、親の継続手順を dev/bang-runtime/docs/crash30-plan.md に記載。ES2022 達成宣言ではなく並列運用の測定を目的とする。
+
+## 2026/11/30/(utc+9)/06/39/33 [crash31-08](agents/list/crash31-08.md)(v1) session start
+
+- worktree `E:/starail/worktrees/crash31-08-collection-t262`, branch `crash31/08-collection-t262`, base `crash30/13-collection-prototype` @ `2de1c633`.
+- Task: run Test262 Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry subsets, classify ES2022 failures, fix prototype/descriptor/iteration/weak semantics, add regressions. Target `/mnt/e/starail-target-crash31-08-collection-t262`; all cargo/rustc/go via `crash30_cargo_slot.sh`.
+
+## 2026/11/30/(utc+9)/07:24/00 [crash31-08](agents/list/crash31-08.md)(v1) collection Test262 baseline + fixes
+
+- test262-collection.sh (Map/Set/WeakMap/WeakSet/WeakRef/FinalizationRegistry, 889 files): baseline pass=244 / fail=533 / skip=112 (全 skip は isConstructor.js 未対応の harness ギャップ)。
+- 失敗分類: ES2024/2025 機能 165 (groupBy/getOrInsert/Set 集合演算) は対象外。ES2022 側は Method の .call/.apply 107、name/length own prop ~60、weak receiver/iterable ~80、descriptor ~30、iteration ~20、runner gap ~15。
+- gc.rs / vm.rs に ES2022 collection 修正を実装 (arity, size getter, 6 ctor/proto descriptors, iterator prototype + live iteration, forEach live + validation, weak receiver validation + iterable ctor, Method property access + explicit this)。
+- 回帰テスト 10 件を `tests/collection_es2022_conformance.rs` に追加。build + focused test は cargo slot 待ち。
+
+## 2026/11/30/(utc+9)/07:35/00 [crash31-08](agents/list/crash31-08.md)(v1) compile error report
+
+- slot 経由 `cargo build --example run_file` が E0308 で失敗: `builtin_protos` のキー型は `&'static str` だが `install_collection_iterator_protos` で `key.to_string()` を渡していた。
+- `self.builtin_protos.insert(key, proto)` に修正済み。再ビルド+focused test を slot に再投入 (待ち行列)。
+
+## 2026/11/30/(utc+9)/09:16/00 [crash31-08](agents/list/crash31-08.md)(v1) Test262 delta progress
+
+- baseline 244/533/112 -> after semantics fixes 460/317/112 -> after runner include fix + isConstructor harness 513/376/0。
+- ES2024/2025 の Set 集合演算 / Map.groupBy / getOrInsert は対象外として残存。
+- 残る in-scope 失敗は主に組込み関数の own name/length descriptor (getOwnPropertyDescriptor が Value::Builtin を Raw 経路に流していなかった) とコンストラクタの set/add フック。修正済みで再ビルド待ち。
+- ランナーの greedy sed バグ (includes が features を飲み込む) も修正、112 skip を解消。
+
+## 2026/11/30/(utc+9)/10/25/00 [crash31-08](agents/list/crash31-08.md)(v1) final results
+
+- Test262 collection 最終値: pass=517 / fail=372 / skip=0 (baseline 244/533/112 から +273 / -161 / -112)。
+- 残 372 のうち 212 は ES2024/2025 機能 (Set 集合演算 / groupBy / getOrInsert / symbol weak key)。約 60 は propertyHelper の delete ベース configurability 判定が Value::Builtin の仮想プロパティに効かない harness 制約。約 15 は realm/gc/Function intrinsic 依存。残余は iterator close / species / newTarget 等。
+- 回帰テスト 9/9 pass。full cargo test の失敗 (date 8, object_reflect 1, test262_harness 2, typedarray 1) は兄弟ブランチでも観測される既存失敗で、本件の回帰ではない。
+- 成果物: gc.rs/vm.rs/test262_harness.rs、10 regression tests、test262-collection.sh、report、doc。

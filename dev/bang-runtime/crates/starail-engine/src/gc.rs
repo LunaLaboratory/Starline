@@ -92,6 +92,8 @@ pub enum Builtin {
     RegExpGetFlags,
     /// `RegExp.prototype.compile` (pattern/flags を検証して再初期化する)。
     ArrayPop,
+    /// `Array.prototype.shift` (ES5; collection Test262 の harness が使用)。
+    ArrayShift,
     ArrayJoin,
     ArrayIndexOf,
     ArrayIncludes,
@@ -338,6 +340,8 @@ pub enum Builtin {
     MapValues,
     MapEntries,
     MapForEach,
+    /// `Map.prototype.size` getter (ES2022 accessor descriptor).
+    MapSize,
     /// `Set.prototype.*` (receiver は Value::Method で保持)。
     SetAdd,
     SetHas,
@@ -347,6 +351,8 @@ pub enum Builtin {
     SetValues,
     SetEntries,
     SetForEach,
+    /// `Set.prototype.size` getter (ES2022 accessor descriptor).
+    SetSize,
     /// Map/Set iterator の `next()` と `Symbol.iterator` (自分を返す)。
     IterNext,
     // ---- WeakMap / WeakSet (object keys only, no enumeration) ----
@@ -478,6 +484,26 @@ pub enum Builtin {
 }
 
 impl Builtin {
+    /// ES2022 の `Function.length`。プロトタイプから取り出した組込み関数の
+    /// own `length` プロパティと、`get_member_recv` の仮想プロパティで共通利用する。
+    /// ここで扱わない組込みは従来どおり 0 (互換維持)。
+    pub fn arity(&self) -> f64 {
+        use Builtin::*;
+        match self {
+            MapCtor | SetCtor | WeakMapCtor | WeakSetCtor | MapClear | MapKeys
+            | MapValues | MapEntries | MapSize | SetClear | SetKeys | SetValues
+            | SetEntries | SetSize | WeakRefDeref | FinalizationCleanupSome
+            | IterNext | IterSelf => 0.0,
+            WeakRefCtor | FinalizationRegistryCtor | MapGet | MapHas | MapDelete
+            | MapForEach | SetAdd | SetHas | SetDelete | SetForEach
+            | WeakMapGet | WeakMapHas | WeakMapDelete | WeakSetAdd | WeakSetHas
+            | WeakSetDelete | FinalizationUnregister => 1.0,
+            MapSet | WeakMapSet => 2.0,
+            FinalizationRegister => 3.0,
+            _ => 0.0,
+        }
+    }
+
     /// メソッド位置で呼ばれたときに receiver を `this` として必要とするか。
     /// (これらは `object_builtin` 等の receiver 無し経路ではなく
     ///  `call_method` の腕で処理する)
@@ -512,6 +538,7 @@ impl Builtin {
                 // Array.prototype
                 | ArrayPush
                 | ArrayPop
+                | ArrayShift
                 | ArrayJoin
                 | ArrayIndexOf
                 | ArrayIncludes
@@ -608,6 +635,7 @@ impl Builtin {
                 | MapValues
                 | MapEntries
                 | MapForEach
+                | MapSize
                 | SetAdd
                 | SetHas
                 | SetDelete
@@ -616,6 +644,7 @@ impl Builtin {
                 | SetValues
                 | SetEntries
                 | SetForEach
+                | SetSize
                 | WeakMapGet
                 | WeakMapSet
                 | WeakMapHas
@@ -654,6 +683,7 @@ impl Builtin {
             Builtin::ConsoleLog => "console",
             Builtin::ArrayPush
             | Builtin::ArrayPop
+            | Builtin::ArrayShift
             | Builtin::ArrayJoin
             | Builtin::ArrayIndexOf
             | Builtin::ArrayIncludes => "array",
@@ -863,6 +893,7 @@ impl Builtin {
             Builtin::ConsoleLog => "log",
             Builtin::ArrayPush => "push",
             Builtin::ArrayPop => "pop",
+            Builtin::ArrayShift => "shift",
             Builtin::ArrayJoin => "join",
             Builtin::ArrayIndexOf => "indexOf",
             Builtin::ArrayIncludes => "includes",
@@ -973,6 +1004,7 @@ impl Builtin {
             Builtin::MapValues => "values",
             Builtin::MapEntries => "entries",
             Builtin::MapForEach => "forEach",
+            Builtin::MapSize => "get size",
             Builtin::SetCtor => "Set",
             Builtin::SetAdd => "add",
             Builtin::SetHas => "has",
@@ -982,6 +1014,7 @@ impl Builtin {
             Builtin::SetValues => "values",
             Builtin::SetEntries => "entries",
             Builtin::SetForEach => "forEach",
+            Builtin::SetSize => "get size",
             Builtin::IterNext => "next",
             Builtin::IterSelf => "Symbol.iterator",
             Builtin::ObjectHasOwn => "hasOwn",
