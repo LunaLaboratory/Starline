@@ -3781,3 +3781,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused object_prototype_fallback は14/14 pass。full suite は13 failed / 5 targets で baseline と完全一致、新規回帰なし。
 - Test262 は Object 1806/1521/84 -> 1807/1520/84、Function 95/338/76 不変。Object の+1/-1 は両 binary で pass する timeout noise で実質 delta なし。
 - Function-global と builtin name/length descriptor は crash30-11 領域として重複実装せず。最終 commit c4f9c889、統合候補。
+
+## 2026/11/30/(utc+9)/09/15/16 [amane](agents/list/amane.md) crash31-18 dispatch 修正 / debug rerun 待機
+
+- crash31-18 は dispatch 修正を実装済み。debug rerun は共有 cargo slot で待機中。
+- 親の最初の記録コマンドは引用符ミスで実行失敗したが、ファイル変更はなかった。

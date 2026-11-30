@@ -820,3 +820,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/09/06/20: [amane](agents/list/amane.md)(v1) crash31-12 の builtin descriptor/fallback/format 修正を記録。verification は slot 待ち。
 - 2026/11/30/(utc+9)/09/08/41: [amane](agents/list/amane.md)(v1) crash31-17 の Builtin metadata domain split が完了 (3dce8109)。split 911/13 vs pristine 910/13、失敗名完全一致、回帰なし。
 - 2026/11/30/(utc+9)/09/13/07: [amane](agents/list/amane.md)(v1) crash31-07 の builtin own-property fallback が完了 (a0fa2388)。focused 14/14、full は baseline 13失敗のみ、Test262 実質 delta 0。
+- 2026/11/30/(utc+9)/09/15/16: [amane](agents/list/amane.md)(v1) crash31-18 の dispatch 修正を記録。debug rerun は cargo slot で待機中。
