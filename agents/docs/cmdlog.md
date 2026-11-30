@@ -3545,3 +3545,7 @@
 - [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git diff --check -> START
 - [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git add CHANGELOG.md agents/docs/agents-log.md agents/docs/cmdlog.md -> START
 - [2026/12/01/(utc+9)/04/24/46] [amane](agents/list/amane.md) git commit -m "amane: integrate es2022-object-array and verify full regression" -> START
+- [2026/12/01/(utc+9)/04/25/42] [amane](agents/list/amane.md) fix Reflect.construct newTarget constructor check and Object.defineProperties non-enumerable skip; targeted harness/object tests 12/12 + 19/19, full Cargo regression 0 failed
+- [2026/12/01/(utc+9)/04/25/42] [amane](agents/list/amane.md) git diff --check -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/object_es2022_conformance.rs -> START
+- [2026/12/01/(utc+9)/04/25/42] [amane](agents/list/amane.md) git add dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/object_es2022_conformance.rs agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/04/25/42] [amane](agents/list/amane.md) git commit -m "amane: fix Reflect.construct constructor check and defineProperties non-enumerable skip" -> START

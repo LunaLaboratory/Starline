@@ -820,6 +820,20 @@ impl Builtin {
         )
     }
 
+    /// `Builtin` が `new` 可能なコンストラクタかどうか。
+    /// `Reflect.construct` の newTarget 検証などで、単なるオブジェクトではなく
+    /// constructor であることを判定する。メソッドや静的関数は constructor ではない。
+    pub fn is_constructor(&self) -> bool {
+        use Builtin::*;
+        matches!(
+            self,
+            RegExpCtor | SymbolCtor | ErrorCtor | NumberCtor | StringCtor | BooleanCtor | ArrayCtor | ObjectCtor | FunctionCtor | ProxyCtor | BigIntCtor | PromiseCtor | MapCtor | SetCtor | WeakMapCtor | WeakSetCtor | WeakRefCtor | FinalizationRegistryCtor | ArrayBufferCtor | DataViewCtor | SharedArrayBufferCtor | IntlNumberFormatCtor | IntlDateTimeFormatCtor | IntlCollatorCtor | DateCtor | TypedArrayCtor(_)
+        )
+    }
+
+    /// `Builtin` が `new` 可能なコンストラクタかどうか。
+    /// `Reflect.construct` の newTarget 検証などで、単なるオブジェクトではなく
+    /// constructor であることを判定する。メソッドや静的関数は constructor ではない。
     pub fn module(&self) -> &'static str {
         match self {
             Builtin::ConsoleLog => "console",

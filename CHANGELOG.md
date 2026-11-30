@@ -1181,3 +1181,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - vm: treat Builtin/Method as object values in is_object_value; fix Object.defineProperties to skip non-enumerable own keys; add ToObject and apply to array callback/search/reduction methods; instanceof uses declared_proto for Obj prototype traversal.
 - tests: add focused regressions in array_t262_regressions.rs and descriptor_flags.rs.
 - 2026/12/01/(utc+9)/04/24/46: [amane](agents/list/amane.md)(v1) `es2022-object-array` を統合。focused tests 12/12 + 19/19、full Cargo regression 0 failed。\n
+- 2026/12/01/(utc+9)/04/25/42: [amane](agents/list/amane.md)(v1) Reflect.construct の newTarget constructor 検証と Object.defineProperties の non-enumerable skip を修正。focused/full regression green。\n

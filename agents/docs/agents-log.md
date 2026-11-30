@@ -42583,3 +42583,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19 PASS。
 - full Cargo regression: 0 failed（全 targeted test binaries PASS）。
 - 変更点: `is_object_value` が Builtin/Method を受け入れ、`Object.defineProperties` が non-enumerable を skip、array callback/search/reduction の ToObject、instanceof の Obj prototype traversal を修正。Test262 は未再実行。
+
+## 2026/11/30/(utc)/19/25/42 [amane](agents/list/amane.md) Reflect.construct / Object.defineProperties 修正
+
+- `Reflect.construct` の newTarget を constructor として検証するよう修正。`is_constructor` を Builtin に追加し、非 constructor の newTarget を TypeError にする。
+- `Object.defineProperties` は non-enumerable own property を skip する仕様どおりの挙動に合わせ、stale test expectation を `undefined 8 ` へ修正。
+- focused tests: `test262_harness` 12/12、`object_es2022_conformance` 19/19。full Cargo regression 0 failed。

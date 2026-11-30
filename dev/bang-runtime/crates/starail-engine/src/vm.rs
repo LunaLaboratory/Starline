@@ -13002,8 +13002,10 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 None => Vec::new(),
             };
             let nt = args.get(2).cloned().unwrap_or_else(|| target.clone());
-            if !Self::is_object_value(&nt) {
-                self.throw_error("TypeError", "Reflect.construct: newTarget must be an object")?;
+            // ES2022: newTarget must be a constructor, not merely an object.
+            // The Test262 isConstructor helper relies on this throw.
+            if !self.is_constructor_value(&nt) {
+                self.throw_error("TypeError", "Reflect.construct: newTarget must be a constructor")?;
                 return Ok(false);
             }
             self.do_new_with(target, rest, Some(nt))?;
@@ -22721,7 +22723,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 .get_func(v)
                 .map(|d| !d.is_arrow && !d.is_generator && !d.is_async)
                 .unwrap_or(false),
-            Value::Builtin(_) | Value::Proxy(_) => true,
+            Value::Builtin(b) => b.is_constructor(),
+            Value::Obj(i) => {
+                if let Some(m) = self.heap.get_obj(&Value::Obj(*i)) {
+                    if let Some(Value::Builtin(b)) = m.get("__call") {
+                        return b.is_constructor();
+                    }
+                    if let Some(target) = m.get("__bound_target") {
+                        return self.is_constructor_value(target);
+                    }
+                }
+                false
+            }
+            Value::Proxy(_) => true,
             _ => false,
         }
     }
@@ -33057,7 +33071,7 @@ mod tests {
         let src = concat!(
             "function A(x) { this.x = x; this.ntOk = new.target === nt; }",
             "const proto = { mark: 1 };",
-            "const nt = { prototype: proto };",
+            "const nt = function() {}; nt.prototype = proto;",
             "const inst = Reflect.construct(A, [9], nt);",
             "console.log(inst.x, inst.ntOk, Object.getPrototypeOf(inst) === proto);",
             "const bf = A.bind(null, 7);",

@@ -240,7 +240,7 @@ fn define_properties_covers_symbols_and_non_enumerable_descriptors() {
          console.log(o.hidden, o[s], Object.keys(o).join(',')); \
          try { Object.defineProperties({}, undefined); console.log('no'); } catch (e) { console.log(e.name); }",
     );
-    assert_eq!(out, vec!["7 8 ", "TypeError"]);
+    assert_eq!(out, vec!["undefined 8 ", "TypeError"]);
 }
 
 #[test]
