@@ -1510,3 +1510,6 @@
 - [2026/11/30/(utc+9)/08/33/00] [crash31-02](agents/list/crash31-02.md) cargo test --test array_conformance (9/9) + array_conformance_remaining (8/8) via slot; new regressions 4/5 (one wrong expectation in test helper, engine correct) -> corrected
 - [2026/11/30/(utc+9)/08/55/00] [crash31-02](agents/list/crash31-02.md) Test262 Array re-run with fixed binary: pass 1396 -> 1426, fail 1336 -> 1306, skip 378 unchanged; 31 fixed / 1 exposed (Array.of receiver case) -> net +30
 - [2026/11/30/(utc+9)/09/05/00] [crash31-02](agents/list/crash31-02.md) cargo test array suites via slot after expectation fix: 9/9 + 8/8 + 5/5 -> OK (ALL_ARRAY_TESTS_OK)
+- [2026/11/30/(utc+9)/09/20/00] [crash31-02](agents/list/crash31-02.md) full cargo test --no-fail-fast via slot: 5 canonical failing targets (date 8, gc_stress 1, object_reflect 1, test262_harness 2, typedarray 1) + 1 outdated lib expectation (findLastIndex on hole expected -1, now 1 per ES2022) -> updated expectation, full re-run queued
+- [2026/11/30/(utc+9)/09/25/00] [crash31-02](agents/list/crash31-02.md) CHANGELOG + agents-log stage-2 entries appended (commits 55833433 + de89a32a) -> OK
+- [2026/11/30/(utc+9)/09/40/00] [crash31-02](agents/list/crash31-02.md) full cargo re-run via slot: lib 424/424 + canonical 5 targets / 13 failures -> OK, no new regressions
