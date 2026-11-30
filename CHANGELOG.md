@@ -655,3 +655,7 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/06/30/00: [crash30-08](agents/list/crash30-08.md)(v1) async-await-remaining の merge-preview を検証。対象テスト84件 + unit 424 件 green、全スイートは既知13件のみ失敗 (回帰なし)。
 
 - 2026/11/30/(utc+9)/06/42/03: [crash31-05](agents/list/crash31-05.md)(v1) セッション初期セットアップ。identity 登録・専用記憶作成・Test262 Promise ベースライン (14 pass / 142 fail / 576 skip) と ES2022 失敗分類着手を記録。
+
+- 2026/11/30/(utc+9)/08/40/00: [crash31-05](agents/list/crash31-05.md)(v1) Test262 Promise/async ES2022 適合改善。capability (this/NewPromiseCapability)、combinator の直接 Invoke、thenable thenAction 保持、Promise メソッド独自プロパティ優先、builtin arity を修正。回帰 11 件追加。Test262 Promise 56->68 pass (同一ハーネス)、既知失敗以外の回帰なし。
+
+- 2026/11/30/(utc+9)/08/40/00: [crash31-05](agents/list/crash31-05.md)(v1) 数値訂正: Test262 Promise は同一ハーネス baseline 56/208/468 -> 77/187/468 (+21 pass / -21 fail、FAIL->PASS 21 件、回帰 0)。

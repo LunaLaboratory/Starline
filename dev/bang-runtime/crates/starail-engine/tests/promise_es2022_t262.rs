@@ -36,7 +36,8 @@ fn out(src: &str) -> Vec<String> {
     let lines = host.lines.clone();
     let mut vm = Vm::new(host);
     vm.run_source(src).expect("run_source failed");
-    lines.borrow().clone()
+    let result = lines.borrow().clone();
+    result
 }
 
 // ---- capability ----

@@ -1457,7 +1457,9 @@ enum Microtask {
         is_throw: bool,
     },
     /// thenable の `.then(resolve, reject)` をマイクロタスクで呼ぶ (仕様どおり遅延)。
-    Thenable { id: u32, value: Value },
+    /// ES2022 `PromiseResolveThenableJob`: `then` は enqueue 時に取得した値を保持し、
+    /// ジョブ実行時に再取得しない (getter が 2 度呼ばれないようにする)。
+    Thenable { id: u32, value: Value, then: Value },
     /// `finally` のコールバックをマイクロタスクで呼ぶ。
     Finally {
         callback: Value,
@@ -8653,6 +8655,27 @@ impl<H: Host> Vm<H> {
     }
 
     /// プロパティ取得。配列の length/添字、オブジェクトのプロパティ、組み込みメソッド]。
+    /// 組込み関数の `length`。Promise 系は Test262 の arity 検証で観測される。
+    fn builtin_arity(b: Builtin) -> f64 {
+        match b {
+            Builtin::PromiseThen => 2.0,
+            Builtin::PromiseResolveFn
+            | Builtin::PromiseRejectFn
+            | Builtin::PromiseCombinator
+            | Builtin::PromiseResolve
+            | Builtin::PromiseReject
+            | Builtin::PromiseAll
+            | Builtin::PromiseRace
+            | Builtin::PromiseAllSettled
+            | Builtin::PromiseAny
+            | Builtin::PromiseCatch
+            | Builtin::PromiseFinally
+            | Builtin::PromiseCtor => 1.0,
+            Builtin::PromiseCapabilityExecutor => 2.0,
+            _ => 0.0,
+        }
+    }
+
     fn get_member(&mut self, obj: &Value, key: &Value) -> Result<Value, String> {
         self.get_member_recv(obj, key, obj)
     }
@@ -9171,7 +9194,9 @@ let name = match key {
                     }
                 }
                 // Promise オブジェクトの then/catch/finally は組込みメソッド。
-                if self.promise_id_of(obj).is_some() {
+                // ES2022: 独自プロパティ (thenable override) が存在すればそちらを優先する
+                // (Promise.resolve(thenable) / combinator の Invoke で観測される)。
+                if self.promise_id_of(obj).is_some() && !fields.contains_key(&name) {
                     let b = match name.as_str() {
                         "then" => Some(Builtin::PromiseThen),
                         "catch" => Some(Builtin::PromiseCatch),
@@ -9425,6 +9450,17 @@ let name = match key {
                     }
                 }
             }
+            // 束縛済み組込みメソッド (`Value::Method`) のプロパティ。
+            // combinator の resolve/reject 要素関数はこれ経由で arity が観測される。
+            Value::Method(b, _recv) => match name.as_str() {
+                "call" => Ok(Value::Method(Builtin::FuncCall, Box::new(obj.clone()))),
+                "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
+                "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
+                "name" => Ok(Value::StrHost(b.operation().to_string())),
+                "length" => Ok(Value::Number(Self::builtin_arity(*b))),
+                "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
+                _ => Ok(Value::Undefined),
+            },
             // `Proxy` は Builtin 値のままなので静的メソッドはここで供給する
             // (ヒープオブジェクトを増やさない = GC live 数を維持するため)。
             Value::Builtin(Builtin::ProxyCtor) => {
@@ -9442,7 +9478,7 @@ let name = match key {
                 "apply" => Ok(Value::Method(Builtin::FuncApply, Box::new(obj.clone()))),
                 "bind" => Ok(Value::Method(Builtin::FuncBind, Box::new(obj.clone()))),
                 "name" => Ok(Value::StrHost(b.operation().to_string())),
-                "length" => Ok(Value::Number(0.0)),
+                "length" => Ok(Value::Number(Self::builtin_arity(*b))),
                 "constructor" => Ok(Value::Builtin(Builtin::ObjectCtor)),
                 _ => Ok(Value::Undefined),
             },
@@ -12197,7 +12233,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         // 同期呼出だと `Promise.resolve(thenable).then(f); sync();` の順序が
         // 正しくなりず、さらに不正な thenable が再帰的に resolve を呼ぶと
         // スタックを潰すため、ジョブとして遅延させる。
-        match self.check_thenable(&value) {
+        let then_action = match self.check_thenable(&value) {
             // Get(resolution, "then") が投げたエラーで reject する (仕様どおり)。
             ThenableCheck::Threw(e) => {
                 self.promise_reject(id, e);
@@ -12207,8 +12243,8 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 self.promise_settle(id, PromiseStatus::Fulfilled(value));
                 return;
             }
-            ThenableCheck::Thenable(_) => {}
-        }
+            ThenableCheck::Thenable(then_action) => then_action,
+        };
         // 同じ promise が二重に thenable adoption に入らないようガードする。
         if self.thenable_resolving.contains(&id) {
             return;
@@ -12235,6 +12271,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
         self.microtasks.push_back(Microtask::Thenable {
             id,
             value: value.clone(),
+            then: then_action,
         });
     }
 
@@ -12458,7 +12495,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         }
                     }
                 },
-                Microtask::Thenable { id, value } => {
+                Microtask::Thenable { id, value, then } => {
                     self.thenable_resolving.remove(&id);
                     let resolve = Value::Method(
                         Builtin::PromiseResolveFn,
@@ -12468,23 +12505,14 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         Builtin::PromiseRejectFn,
                         Box::new(Value::Number(id as f64)),
                     );
-                    match self.get_member(&value, &Value::StrHost("then".into())) {
-                        Ok(then)
-                            if matches!(
-                                then,
-                                Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
-                            ) =>
-                        {
-                            // then が例外を投げても、すでに resolve/reject されていれば無視される
-                            // (promise_settle が最初の一回だけ有効)。
-                            let _ = self.sync_call_value(then, value, vec![resolve, reject]);
-                            let exc = self.last_uncaught.take().or_else(|| self.exception.take());
-                            if let Some(e) = exc {
-                                self.promise_reject(id, e);
-                            }
-                        }
-                        Ok(_) => self.promise_resolve(id, value),
-                        Err(e) => self.promise_reject(id, Value::StrHost(e)),
+                    // ES2022: enqueue 時に取得した thenAction をそのまま呼ぶ。
+                    // getter をジョブ実行時に再評価しない (Get(thenable, "then") は 1 度)。
+                    // then が例外を投げても、すでに resolve/reject されていれば無視される
+                    // (promise_settle が最初の一回だけ有効)。
+                    let _ = self.sync_call_value(then, value, vec![resolve, reject]);
+                    let exc = self.last_uncaught.take().or_else(|| self.exception.take());
+                    if let Some(e) = exc {
+                        self.promise_reject(id, e);
                     }
                 }
                 Microtask::Finally {
@@ -12625,7 +12653,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             let holder = self.heap.alloc_obj(BTreeMap::new());
             let exec = Value::Method(
                 Builtin::PromiseCapabilityExecutor,
-                Box::new(holder),
+                Box::new(holder.clone()),
             );
             let built = self.sync_new_value(ctor.clone(), vec![exec], ctor.clone())?;
             if self.exception.is_some() {
@@ -12633,6 +12661,23 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             if let Some(v) = built {
                 if let Some(id) = self.promise_id_of(&v) {
+                    return Ok((id, v));
+                }
+                // ES2022 NewPromiseCapability: 生成物が Promise でなくても、
+                // executor に callable な resolve/reject が渡されていれば有効。
+                // (`Promise.all.call(NotPromise, ...)` 系の Test262 がこれを検証する。)
+                let holder_fields = self.heap.get_obj(&holder).cloned().unwrap_or_default();
+                let capability_ok = match (
+                    holder_fields.get("__resolve"),
+                    holder_fields.get("__reject"),
+                ) {
+                    (Some(ok), Some(err)) => {
+                        self.is_callable_value(ok) && self.is_callable_value(err)
+                    }
+                    _ => false,
+                };
+                if capability_ok {
+                    let (id, _) = self.new_pending_promise();
                     return Ok((id, v));
                 }
                 self.throw_error(
@@ -12757,7 +12802,28 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             }
             Builtin::PromiseAll | Builtin::PromiseAllSettled | Builtin::PromiseAny
             | Builtin::PromiseRace => {
-                let (id, obj) = self.new_pending_promise();
+                // ES2022: C = this, promiseCapability = NewPromiseCapability(C)。
+                // Subclass から call された場合も C のインスタンスを返す。
+                let c = self.current_builtin_this.clone().unwrap_or(Value::Undefined);
+                let global_promise = self
+                    .globals
+                    .borrow()
+                    .bindings
+                    .get("Promise")
+                    .and_then(|b| match &b.state {
+                        BindingState::Initialized(v) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or(Value::Undefined);
+                let ctor = if self.is_constructor_value(&c) || c == global_promise {
+                    c
+                } else {
+                    global_promise
+                };
+                let (id, obj) = self.new_promise_capability(&ctor)?;
+                if self.exception.is_some() {
+                    return Ok(None);
+                }
                 let input = args.first().cloned().unwrap_or(Value::Undefined);
                 // 仕様どおり、反復可能でない入力は同期例外ではなく rejected Promise になる。
                 let items = match self.materialize_iterable(input) {
@@ -12780,8 +12846,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                         return Ok(Some(obj));
                     }
                 };
-                // ハンドラの戻り値は使わないため、ダミーの Promise を target にする。
-                let (dummy, _) = self.new_pending_promise();
                 let mode = match b {
                     Builtin::PromiseAllSettled => "settled",
                     Builtin::PromiseAny => "any",
@@ -12815,14 +12879,6 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     return Ok(Some(obj));
                 }
                 for (i, item) in items.into_iter().enumerate() {
-                    let pid = match self.promise_id_of(&item) {
-                        Some(p) => p,
-                        None => {
-                            let (p, _) = self.new_pending_promise();
-                            self.promise_resolve(p, item);
-                            p
-                        }
-                    };
                     let mut mk = |reject: bool| {
                         let mut f = BTreeMap::new();
                         f.insert("__shared".to_string(), shared.clone());
@@ -12832,14 +12888,61 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                     };
                     let ok = mk(false);
                     let err = mk(true);
-                    self.promise_add_reaction(
-                        pid,
-                        Reaction::Then {
-                            on_fulfilled: Some(ok),
-                            on_rejected: Some(err),
-                            target: dummy,
-                        },
-                    );
+                    // ES2022 PerformPromise*: Invoke(item, "then", «resolveElement, rejectElement»)。
+                    // 内部 Promise への reaction に変換せず、要素自身の then を同期呼び出す。
+                    // これにより then の override が観測され、呼出回数も仕様どおりになる。
+                    // プリミティブは boxing 後の `then` が常に undefined なので
+                    // get_member を呼ばずに素通し (Number 等はプロパティアクセス不可)。
+                    let then = if matches!(
+                        item,
+                        Value::Obj(_)
+                            | Value::Arr(_)
+                            | Value::Func(_)
+                            | Value::Builtin(_)
+                            | Value::Method(_, _)
+                            | Value::Proxy(_)
+                            | Value::Str(_)
+                            | Value::StrHost(_)
+                    ) {
+                        self.get_member(&item, &Value::StrHost("then".into()))
+                    } else {
+                        Ok(Value::Undefined)
+                    };
+                    let exc = self.exception.take().or_else(|| self.last_uncaught.take());
+                    self.exception = None;
+                    self.last_uncaught = None;
+                    if let Some(e) = exc {
+                        let _ = self.sync_call_value(err, Value::Undefined, vec![e]);
+                    } else {
+                        match then {
+                            Ok(t)
+                                if matches!(
+                                    t,
+                                    Value::Func(_) | Value::Builtin(_) | Value::Method(_, _)
+                                ) =>
+                            {
+                                let _ = self.sync_call_value(t, item, vec![ok, err.clone()]);
+                                let thrown =
+                                    self.last_uncaught.take().or_else(|| self.exception.take());
+                                self.exception = None;
+                                self.last_uncaught = None;
+                                if let Some(e) = thrown {
+                                    let _ = self.sync_call_value(err, Value::Undefined, vec![e]);
+                                }
+                            }
+                            // then が呼出可能でなければ resolveElement へ素通し。
+                            Ok(_) => {
+                                let _ = self.sync_call_value(ok, Value::Undefined, vec![item]);
+                            }
+                            Err(e) => {
+                                let _ = self.sync_call_value(
+                                    err,
+                                    Value::Undefined,
+                                    vec![Value::StrHost(e)],
+                                );
+                            }
+                        }
+                    }
                 }
                 obj
             }
@@ -20172,7 +20275,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Microtask::Resume { value, .. } => out.push(value.clone()),
             Microtask::Bridge { value, .. } => out.push(value.clone()),
-            Microtask::Thenable { value, .. } => out.push(value.clone()),
+            Microtask::Thenable { value, then, .. } => {
+                out.push(value.clone());
+                out.push(then.clone());
+            }
             Microtask::Finally {
                 callback, value, ..
             } => {
@@ -20350,8 +20456,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     roots.push(value.clone());
                 }
                 Microtask::Resume { value, .. }
-                | Microtask::Bridge { value, .. }
-                | Microtask::Thenable { value, .. } => roots.push(value.clone()),
+                | Microtask::Bridge { value, .. } => roots.push(value.clone()),
+                Microtask::Thenable { value, then, .. } => {
+                    roots.push(value.clone());
+                    roots.push(then.clone());
+                }
                 Microtask::Finally { callback, value, .. } => {
                     roots.push(callback.clone());
                     roots.push(value.clone());

@@ -2989,3 +2989,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - [crash31-05](agents/list/crash31-05.md)(v1): Starail Test262 Promise/async ES2022 適合サブエージェント。worktree `E:/starail/worktrees/crash31-05-async-promise-t262`、branch `crash31/05-async-promise-t262`、起点 `crash30/08-async-await` @ `0366c15c`。
 - 範囲: Test262 Promise/async サブセット実行、ES2022 失敗分類、capability / combinator / thenable / async 順序の修正と回帰テスト追加。ES2024+ (withResolvers / try / *Keyed) は対象外。
 - 全 cargo/rustc/go は crash30_cargo_slot.sh (flock) 経由、固有 target `/mnt/e/starail-target-crash31-05-async-promise-t262`。push しない。
+
+## 2026/11/30/(utc+9)/08/40/00 [crash31-05](agents/list/crash31-05.md) Test262 Promise/async ES2022 実装完了
+
+- 実装 (`dev/bang-runtime/crates/starail-engine/src/vm.rs`):
+  1. `get_member`: Promise の then/catch/finally は独自プロパティを優先 (thenable override を観測)。
+  2. `Microtask::Thenable` が enqueue 時に取得した thenAction を保持し、ジョブで再取得しない (ES2022 PromiseResolveThenableJob)。GC root も更新。
+  3. `Value::Method` の name/length/call/apply/bind を供給、Promise 系 builtin の arity を修正 (resolve/reject/combinator=1, executor/then=2)。
+  4. combinator (all/race/allSettled/any): NewPromiseCapability(this) を使用し、各要素へ `Invoke(item, "then", «resolveElement, rejectElement»)` を同期実行。プリミティブ要素は get_member をスキップ。
+  5. `new_promise_capability`: 生成物が Promise でなくても executor に callable が渡されていれば有効 (ES2022)。
+- 回帰テスト `tests/promise_es2022_t262.rs` 11 件を追加 (全 green)。
+- Test262 (harness-compat 有効、同一条件): baseline 56/208/468 -> 77/187/468 (+21 pass / -21 fail、skip 不変)。21 件が FAIL->PASS、回帰 0。
+- full cargo: 起点既知の 5 targets / 13 tests のみ失敗、新規回帰なし。ES2024+ (withResolvers/try/*Keyed) は対象外。

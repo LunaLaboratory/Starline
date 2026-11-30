@@ -1525,3 +1525,9 @@
 - [2026/11/30/(utc+9)/06/42/03] [crash31-05] repo + WSL env inspect: test262 /mnt/d/test262 @ 2a1ade30, /mnt/e targets present, cc wrapper ok
 - [2026/11/30/(utc+9)/06/42/03] [crash31-05] read reeval-20261130 Promise report + Promise VM impl (new_promise_capability / combinators / thenable) -> baseline 14/142/576
 - [2026/11/30/(utc+9)/06/42/03] [crash31-05] identity setup: agents/list/crash31-05.md + agentslist registration + tools memory crash31-05 write -> OK
+
+## 2026/11/30/(utc+9)/08/40/00 [crash31-05](agents/list/crash31-05.md) implementation + verification
+
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] vm.rs: Promise capability/combinator/thenable/async fixes + 11 regressions -> build OK
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] same-harness Test262 Promise baseline 56 pass / 208 fail / 468 skip; after fixes 77 pass / 187 fail / 468 skip (+21 / -21, 21 tests FAIL->PASS, 0 regressions)
+- [2026/11/30/(utc+9)/08/40/00] [crash31-05] full cargo test (slot, fixed target): only 5 known baseline targets fail (date/gc_stress/object_reflect/test262_harness/typedarray_conformance); new promise_es2022_t262 11/11 + promise_rejections 16/16 green
