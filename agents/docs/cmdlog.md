@@ -3443,3 +3443,9 @@
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) UTF-8/BOM validation final docs and reports -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git add dev/bang-runtime/ES2022.md agents/docs/es2022-audit.md dev/bang-runtime/docs/es2022-parallel-plan.md agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md dev/bang-runtime/reports/reeval-integrated-20261130 -> START
 - [2026/11/30/(utc+9)/19/12/12] [amane](agents/list/amane.md) git commit -m "amane: publish fresh integrated Test262 status" -> START
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) git status/branch/log/read AGENTS+agentslist+ES2022 docs -> OK
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) register agentslist/profile/memory (tools memory write) -> OK
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) create scripts/es2022-regression.sh (slot+mandated env) -> OK
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) wsl bash scripts/es2022-regression.sh (full cargo regression) -> EXIT 0; 69 entries, 1271 passed, 0 failed, 0 ignored (lib 449, harness 12, doc-tests 0)
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) create dev/bang-runtime/docs/es2022-regression-matrix.md -> OK
+- [2026/12/01/(utc+9)/01/35/00] [amane-regress](agents/list/amane-regress.md)(v1) create scripts/es2022-artifact-check.sh; run on reeval-integrated-20261130 -> ARTIFACT_CHECK OK checked=28 errors=0

@@ -532,3 +532,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/42/46 [crash30-15](agents/list/crash30-15.md) new
 
 - [crash30-15](agents/list/crash30-15.md)(v1): Starail runtime ES2022 RegExp residual conformance (subagent). worktree `E:/starail/worktrees/crash30-15-regexp-residual`, branch `crash30/15-regexp-residual`, base `f986fe23`. Use this name for subsequent logs.
+
+## 2026/12/01/(utc+9)/01/20/00 [amane-regress](v1) 新規登録
+
+- [amane-regress](agents/list/amane-regress.md)(v1): Starail runtime ES2022 regression verification harness / integration test matrix 担当 (subagent)。worktree `E:/starail/worktrees/es2022-regression`、branch `es2022-regression`、base `integration-round2` @ `0116944e`。回帰ハーネス維持・統合テストマトリクス作成・baseline検証。runtime semantics 変更なし。以降この名で記録する。

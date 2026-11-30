@@ -42499,3 +42499,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/12/01/(utc+9)/01/35/00 [amane-regress](agents/list/amane-regress.md)(v1) ES2022 regression harness / matrix
+
+- Registered amane-regress(v1); created profile and dedicated memory. Worktree `E:/starail/worktrees/es2022-regression`, branch `es2022-regression`, base `integration-round2@0116944e`.
+- Inspected dev/bang-runtime/scripts, test262-common.sh, reports/reeval-integrated-20261130, ES2022.md, parallel plan. No runtime semantics changed.
+- Added `scripts/es2022-regression.sh`: mandated full Cargo regression via `/mnt/e/starail/worktrees/integration-round2/agents/temp/crash30_cargo_slot.sh` with `CARGO_TARGET_DIR=/mnt/e/starail-target-es2022-regression`, `CARGO_BUILD_JOBS=1`, `CARGO_PROFILE_DEV_DEBUG=0`, `CARGO_INCREMENTAL=0`, `cargo test -j 1 --no-fail-fast`.
+- Ran full regression baseline in this worktree (WSL, slot). Result: **69 test-result entries, 1271 passed, 0 failed, 0 ignored**; lib 449/449; test262_harness 12/12; doc-tests 0/0. Log: `agents/temp/es2022-regression-baseline.log` (not committed).
+- Added `dev/bang-runtime/docs/es2022-regression-matrix.md`: feature/common-cause families mapped to owner worktrees, focused Rust tests, Test262 category reports, commands, expected baselines, integration gates.
+- Added `scripts/es2022-artifact-check.sh` (UTF-8, no BOM, heading, required pass/fail/skip totals, JSON parse). Verified on `dev/bang-runtime/reports/reeval-integrated-20261130`: `ARTIFACT_CHECK: OK checked=28 errors=0`.
+- No ES2022 claim. No push. No other worktrees touched.
