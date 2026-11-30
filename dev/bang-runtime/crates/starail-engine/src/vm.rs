@@ -24066,6 +24066,94 @@ mod tests {
         );
     }
 
+    // ---- 許容逸脱マニフェスト (docs/atomics-deviations.md) の回帰テスト ----
+
+    #[test]
+    fn deviation_a_sync_wait_infinite_timeout_typeerror() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "try { Atomics.wait(sab, 0, 0); } catch (e) { console.log(e.name); }",
+            "try { Atomics.wait(sab, 0, 0, Infinity); } catch (e) { console.log(e.name); }",
+            "console.log(Atomics.wait(sab, 0, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["TypeError", "TypeError", "timed-out"]);
+    }
+
+    #[test]
+    fn deviation_b_sync_wait_never_real_sleeps() {
+        // 1e9 ms の有限 timeout でも即時返る (実スリープするとテストがハングする)。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "console.log(Atomics.wait(sab, 0, 0, 1e9));",
+            "console.log('after');",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["timed-out", "after"]);
+    }
+
+    #[test]
+    fn deviation_c_wait_async_finite_timeout_needs_notify() {
+        // 有限 timeout でもタイマー満了は検出されず、notify まで Promise は保留。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "const r = Atomics.waitAsync(sab, 0, 0, 5);",
+            "r.value.then(v => console.log('resolved', v));",
+            "console.log(r.async, typeof r.value.then);",
+            "console.log('count0', Atomics.notify(sab, 0, 0));",
+            "console.log('count1', Atomics.notify(sab, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec!["true function", "count0 0", "count1 1", "resolved ok"]
+        );
+    }
+
+    #[test]
+    fn deviation_f_growable_sab_numeric_limits() {
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const g = new SharedArrayBuffer(4, { maxByteLength: 8 });",
+            "console.log(g.growable, g.maxByteLength);",
+            "try { new SharedArrayBuffer(4, { maxByteLength: 2147483649 }); } catch (e) { console.log(e.name); }",
+            "try { new SharedArrayBuffer(4, { maxByteLength: 8n }); } catch (e) { console.log(e.name); }",
+            "try { g.grow(9); } catch (e) { console.log(e.name); }",
+            "try { new SharedArrayBuffer(4).grow(8); } catch (e) { console.log(e.name); }",
+            "console.log(g.grow(8), g.byteLength);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "true 8",
+                "RangeError",
+                "TypeError",
+                "RangeError",
+                "TypeError",
+                "8 8",
+            ]
+        );
+    }
+
+    #[test]
+    fn deviation_i_wait_accepts_nonstandard_element_kinds() {
+        // 仕様は wait 系を Int32Array/BigInt64Array に制限するが、
+        // SAB 直接 (Uint8 フォールバック) でも同じ規則で受け付ける。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "const sab = new SharedArrayBuffer(4);",
+            "console.log(Atomics.wait(sab, 0, 0, 1));",
+            "console.log(Atomics.waitAsync(sab, 0, 0, 0).value);",
+            "console.log(Atomics.notify(sab, 0, 1));",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["timed-out", "timed-out", "0"]);
+    }
+
     #[test]
     fn eval_completion_value_resets_through_finally() {
         // finally 内の continue/break は値を空にする → 直前の値は残らない。

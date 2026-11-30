@@ -898,3 +898,6 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/11/30/(utc+9)/11/21/10: [amane](agents/list/amane.md)(v1) crash31-15 を統合 (9d30c4b7)。iterator/related 7 suites を検証予定。crash31-03 TypedArray/DataView 最終結果も記録。
 - 2026/11/30/(utc+9)/11/21/39: [amane](agents/list/amane.md)(v1) crash31-03/18 の TypedArrayFrom/Of overlap を review。03->18の順で統合し、subclass construction と03の coercion/species 修正を併合する方針を記録。
 - 2026/11/30/(utc+9)/11/22/17: [amane](agents/list/amane.md)(v1) merge15 の iterator/related 7 suites が86/86で完了。Date/Object/Reflect との回帰なし、crash31-19 Atomics 統合へ進む。
+- 2026/11/30/(utc+9)/06/56/57: [crash31-19](agents/list/crash31-19.md)(v1) Atomics 系ドキュメントを `atomics-deviations.md` に統合 (正本)。`atomics-wait-semantics.md` を superseded とし `atomics-full.md` に正本参照を追記。許容逸脱 A/B/C/D/E/F/I の回帰テスト7件を追加 (ランタイム意味論変更なし)。検証は cargo slot 混雑のため再キュー中。
+- 2026/11/30/(utc+9)/07/24/55: [crash31-19](agents/list/crash31-19.md)(v1) commit `87481025` の検証結果: focused `deviation_*` 7/7 pass、full lib 431 passed / 0 failed (cargo slot 経由、専用 target `/mnt/e/starail-target-crash31-19-atomics-deviation`)。新規 warning なし。
+- 2026/11/30/(utc+9)/11/22/46: [amane](agents/list/amane.md)(v1) crash31-19 Atomics deviation manifest/tests を serial merge。runtime behavior 変更なし、追記4 file conflict は両側保持。統合 lib/focused 検証は後続。

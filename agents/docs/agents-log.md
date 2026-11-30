@@ -4184,3 +4184,37 @@ ix/function-hoisting @ 0ff2a43c から作成し、セッションを移動。
 
 - integration-round2 merge commit 9d30c4b7 に対し、iterator_conformance 17/17、generator_async_conformance 8/8、array_conformance 9/9、symbol 9/9、promise_rejections 10/10、promise_error_conformance 16/16、map_set 17/17、合計86/86が成功。
 - Date/Object/Reflect との併合で新規回転なし。次は crash31-19 Atomics deviation docs/tests を統合する。
+
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-19](agents/list/crash31-19.md) セッション開始
+
+- 担当: `atomics-wait-semantics.md` と `atomics-full.md` を 1 つの正本逸脱マニフェストへ統合し、各許容逸脱の Rust テストを追加、旧ドキュメントに superseded を明記する。
+- 現状把握: コードは atomics-full 系 (WaitQueues / notify 起床数返却 / waitAsync Promise / BigInt64 / growable SAB)。`atomics-wait-semantics.md` は旧意味論 (notify 常に 0 / waitAsync 常に同期) のため廃止対象。
+- 既存 `agents-log.md` には他エージェントの cp932 化けが存在するが、追記規約により修正しない (自エントリは UTF-8 追記)。
+- cargo slot は他セッションの flock 待ち。専用 target で実行予定。
+
+
+## 2026/11/30/(utc+9)/06/56/57 [crash31-19](agents/list/crash31-19.md) 実装完了・検証待ち
+
+- 正本 `dev/bang-runtime/docs/atomics-deviations.md` を新設。`atomics-wait-semantics.md` は SUPERSEDED、
+  `atomics-full.md` は設計記録 (正本はマニフェスト) と明記。
+- 許容逸脱 A/B/C/D/E/F/I の7件に `deviation_*` 決定的テストを対応させた (A/B/C/F/I = vm.rs、D/E = shared_memory.rs)。
+  旧ドキュメントの B/C (notify 常に0 / waitAsync 常に同期) は現行コードと異なるため廃止と分類。
+- ランタイム意味論の変更なし (テスト追加とドキュメントのみ)。文字化け検査 OK。
+- 検証は cargo slot の flock が他セッション約20件で混雑し、最初の試行は600秒で SIGTERM。
+  focused+full を1取得で再キュー中。結果が出次第 CHANGELOG と cmdlog に追記する。
+
+
+## 2026/11/30/(utc+9)/07/24/55 [crash31-19](agents/list/crash31-19.md) 検証完了
+
+- cargo slot の混雑は解消し、1回の slot 取得で focused + full を実施。
+- `cargo test -j 1 --lib deviation_`: **7 passed / 0 failed** (FOCUSED_RC=0)。A/B/C/D/E/F/I の全テストが green。
+- `cargo test -j 1 --lib`: **431 passed / 0 failed** (FULL_RC=0)。既存 atomics 群・全体回帰も green。
+- 28 warnings はすべて既存コード (gc.rs / compiler.rs / intl.rs / vm.rs の無関係行) のもので、本変更由来の warning はなし。
+- コミット `87481025` (親 fa1d97c3)。push は行っていない。
+
+## 2026/11/30/(utc+9)/11/22/46 [amane](agents/list/amane.md) crash31-19 serial merge 解決
+
+- crash31/19-atomics-deviation を merge。追記4 file conflict を両側本文保持で解決し、Atomics deviation manifest/docs と7 tests を統合。
+- runtime behavior の変更はなく、vm.rs/shared_memory.rs に追加されるのは deviation tests。Date/Object/Iterator 変更との併存を確認して commit。
+- 統合 lib/focused Atomics tests は後続検証。

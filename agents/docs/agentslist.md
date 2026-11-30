@@ -383,3 +383,8 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/06/41/41 [crash31-15](agents/list/crash31-15.md) 新規
 
 - [crash31-15](agents/list/crash31-15.md)(v1): Starail runtime ES2022 iterator protocol 残課題担当 (subagent). worktree E:/starail/worktrees/crash31-15-iterator-protocol, branch crash31/15-iterator-protocol, base fa1d97c3. Scope: for-of/destructuring GetMethod / result validation / close on break,throw / custom Symbol.iterator. ES2025 Iterator helpers は対象外. 以降この名で記録する。
+
+
+## 2026/11/30/(utc+9)/06/40/00 [crash31-19](agents/list/crash31-19.md) 新規
+
+- [crash31-19](agents/list/crash31-19.md)(v1): Starail runtime Atomics ドキュメント統合・単一スレッド逸脱マニフェスト作成担当 (subagent)。worktree `E:/starail/worktrees/crash31-19-atomics-deviation`、ブランチ `crash31/19-atomics-deviation`、起点 `fa1d97c3`。以降この名で記録する。

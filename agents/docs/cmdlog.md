@@ -2125,3 +2125,28 @@
 - [2026/11/30/(utc+9)/11/22/17] [amane](agents/list/amane.md) git commit -m "amane: record TypedArray 03 and 18 integration plan" -> exit=0, commit=032f973a
 - [2026/11/30/(utc+9)/11/22/17] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/11/30/(utc+9)/11/22/17] [amane](agents/list/amane.md) git commit -m "amane: record verified merge15 iterator integration" -> START
+- [2026/11/30/(utc+9)/06/40/00] [crash31-19](agents/list/crash31-19.md) git status/log と atomics docs / cargo slot / agentslist の探索 -> ok
+- [2026/11/30/(utc+9)/06/40/00] [crash31-19](agents/list/crash31-19.md) vm.rs (Atomics 実装・既存テスト) と shared_memory.rs を読込 -> ok
+- [2026/11/30/(utc+9)/06/40/00] [crash31-19](agents/list/crash31-19.md) cargo slot 経由で cargo/rustc --version を試行 -> flock 待ちでバックグラウンド継続
+- [2026/11/30/(utc+9)/06/40/00] [crash31-19](agents/list/crash31-19.md) bash heredoc を PowerShell で試行 -> 構文エラー、ファイル変更なし (Python スクリプト化して再実行)
+- [2026/11/30/(utc+9)/06/40/00] [crash31-19](agents/list/crash31-19.md) 自己紹介作成・agentslist/cmdlog/agents-log への初回記録 -> ok
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) atomics-deviations.md 作成、atomics-wait-semantics.md に SUPERSEDED、atomics-full.md に正本参照を追記 -> ok
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) vm.rs に A/B/C/F/I、shared_memory.rs に D/E の deviation_* テスト追加 (計7件) -> ok
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) 変更9ファイルの UTF-8/BOM/replacement char 検査 -> RESULT OK
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) cargo slot 経由 cargo/rustc --version と cargo test --lib を投下 -> flock 待ちで600秒タイムアウト (SIGTERM)、出力なし
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) flock 保有/待機プロスを読取り診断 -> 他セッション約20件が待機中、自残留プロセスなし
+- [2026/11/30/(utc+9)/06/56/57] [crash31-19](agents/list/crash31-19.md) focused+full テストを1回の slot 取得で再キュー (timeout 1800s, background) -> RUNNING
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) cargo slot 取得後に focused 実施: deviation_* 7/7 pass (FOCUSED_RC=0) -> ok
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) cargo slot 同一取得で full lib 実施: 431 passed / 0 failed (FULL_RC=0) -> ok
+- [2026/11/30/(utc+9)/07/24/55] [crash31-19](agents/list/crash31-19.md) commit 87481025 を記録、検証結果を cmdlog/agents-log/CHANGELOG へ追記 -> ok
+- [2026/11/30/(utc+9)/07/25/30] [crash31-19](agents/list/crash31-19.md) PowerShell で git add && git commit を試行 -> '&&' 非対応で構文エラー、ファイル変更なし (分割実行で成功)
+- [2026/11/30/(utc+9)/07/29/35] [crash31-19](agents/list/crash31-19.md) 保留中だった cargo slot の version check が完了 -> cargo 1.100.0 / rustc 1.100.0 (検証済ツールチェーンと同一)
+- [2026/11/30/(utc+9)/11/22/20] [amane](agents/list/amane.md) merge command: git diff --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/22/20] [amane](agents/list/amane.md) merge command: git diff --cached --quiet --ignore-submodules -> exit=0
+- [2026/11/30/(utc+9)/11/22/20] [amane](agents/list/amane.md) merge command: git merge --no-ff --no-commit crash31/19-atomics-deviation -> exit=1
+- [2026/11/30/(utc+9)/11/22/20] [amane](agents/list/amane.md) merge command: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/22/25] [amane](agents/list/amane.md) resolve append v2: git diff --name-only --diff-filter=U -> exit=0
+- [2026/11/30/(utc+9)/11/22/25] [amane](agents/list/amane.md) resolve append v2: git add CHANGELOG.md agents/docs/agents-log.md agents/docs/agentslist.md agents/docs/cmdlog.md -> exit=0
+- [2026/11/30/(utc+9)/11/22/25] [amane](agents/list/amane.md) resolve append v2: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) git commit -m "amane: record verified merge15 iterator integration" -> exit=0, commit=16aa36f7
+- [2026/11/30/(utc+9)/11/22/46] [amane](agents/list/amane.md) python agents/temp/finalize_merge19.py -> START

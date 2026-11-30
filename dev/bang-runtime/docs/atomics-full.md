@@ -1,3 +1,7 @@
+> **設計記録**: 本文は `atomics-full` の設計意図を残す資料です。
+> 現行の正本は [atomics-deviations.md](atomics-deviations.md) (許容逸脱マニフェスト) です。
+> 本文の制約 A〜F は正本へ統合済み、G/H は仕様準拠として再分類しました。
+
 # SharedArrayBuffer / Atomics 拡張 — `atomics-full`
 
 対象: `starail-engine` (`crates/starail-engine/src/shared_memory.rs`, `vm.rs`, `gc.rs`)。
