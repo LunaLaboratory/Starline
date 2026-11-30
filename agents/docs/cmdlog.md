@@ -1898,3 +1898,10 @@
 - [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/check_agents_log_encoding.py first attempt -> exit=1 (cp932 could not print U+FFFD; no file change)
 - [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/check_agents_log_encoding.py -> exit=0 (BOM none, pre-existing U+FFFD count=1)
 - [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) python agents/temp/finalize_merge14.py -> START
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git diff --cached -- dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/gc_stress.rs -> exit=0
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git show HEAD:agents/docs/agents-log.md -> exit=0, baseline_replacements=1
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git add .agents/memory/crash31-14.md CHANGELOG.md agents/docs/agentslist.md agents/docs/agents-log.md agents/docs/cmdlog.md agents/list/crash31-14.md dev/bang-runtime/crates/starail-engine/src/gc.rs dev/bang-runtime/crates/starail-engine/src/vm.rs dev/bang-runtime/crates/starail-engine/tests/gc_stress.rs -> exit=0
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git status --short --untracked-files=no -> exit=0
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git commit -m amane: merge crash31-14 GC Date receiver dispatch -> exit=0
+- [2026/11/30/(utc+9)/10/28/01] [amane](agents/list/amane.md) finalize merge14: git log -1 --oneline -> exit=0
+- [2026/11/30/(utc+9)/10/28/48] [amane](agents/list/amane.md) wsl -e bash /mnt/e/starail/worktrees/integration-round2/agents/temp/verify_merge14_wrapper.sh -> QUEUED (gc_stress/date/gc unit, shared cargo slot, integration target)

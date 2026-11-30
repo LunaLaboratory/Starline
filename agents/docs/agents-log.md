@@ -3930,3 +3930,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - agents-log.md の U+FFFD 1件は merge 前の HEAD にも存在する履歴行 (1374)。追記専用規約により過去行は変更しない。
 - 診断スクリプトが U+FFFD を cp932 標準出力へ出して UnicodeEncodeError になったが、ファイル変更はなかった。ASCII escape 出力へ修正し再実行。
 - merge による新規文字化けがないことを確認してから commit する。
+
+## 2026/11/30/(utc+9)/10/28/48 [amane](agents/list/amane.md) merge14 統合検証キュー
+
+- merge commit 2aa5f20 の統合ツリーに対し、gc_stress、date、gc_prunes_stale_date_value_idxs を1回の共有 cargo slot acquisition で実行予定。
+- target は /mnt/e/starail-target-integration-round2、Zig cache も E: の安定 path。結果は agents/temp/verify_merge14.log。
