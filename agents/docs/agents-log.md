@@ -42545,3 +42545,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - `opencode-go/hy4-flash-free` は deprecated/unavailable だったため、ユーザーの Hy4 flash Free 要求を満たせない。`amane-skip` と `amane-perf` を `opencode-go/iceman-contributor-free` で再起動した。
 - `amane-cov` は Hy4 flash Free で継続中。`amane-classify` は完了済み。
+
+## 2026/11/30/(utc)/16/12/06 [amane](agents/list/amane.md) Wave 1 amane-perf 完了
+
+- es2022-performance @ 20c5ee21。focused performance_regressions 3/3、full Cargo 1275 passed / 0 failed / 70 targets。
+- 未コミットだった GC/free-list と borrowed-array 最適化を検証済み。arrays_strings -28.76%、gc -11.82% を code-path evidence 付きで主張。property_access、function_calls、regexp、promise、startup の小差分は load drift の可能性があり未主張。
+- ドキュメント: `agents/docs/es2022-performance.md`。ES2022 claim は行わない。Wave 2 への統合時は vm.rs/gc.rs の hot path 変更を serial に検証する。

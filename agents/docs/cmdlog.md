@@ -3494,3 +3494,7 @@
 - [2026/12/01/(utc+9)/01/07/57] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/07/57] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
 - [2026/12/01/(utc+9)/01/07/57] [amane](agents/list/amane.md) git commit -m "amane: retry Wave 1 agents with fallback model" -> START
+- [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) background result: amane-perf completed in worktree es2022-performance; commit 20c5ee21; focused performance_regressions 3/3; full Cargo 1275 passed / 0 failed / 70 targets; arrays_strings -28.76%, gc -11.82%, other deltas not claimed
+- [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git diff --check -- agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git add agents/docs/cmdlog.md agents/docs/agents-log.md CHANGELOG.md -> START
+- [2026/12/01/(utc+9)/01/12/06] [amane](agents/list/amane.md) git commit -m "amane: record performance completion" -> START

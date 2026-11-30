@@ -1167,3 +1167,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/00/22/34: [amane](agents/list/amane.md)(v1) Wave 1 の amane-classify が完了。5,682件分類、commit aef09b16。runner zero と strict negative が blocker。
 - 2026/12/01/(utc+9)/01/05/09: [amane](agents/list/amane.md)(v1) amane-skip を Hy4 flash Free で再起動。Wave 1 継続。
 - 2026/12/01/(utc+9)/01/07/57: [amane](agents/list/amane.md)(v1) Hy4 flash Free unavailable のため amane-skip / amane-perf を Iceman Contributor Free で再起動。
+- 2026/12/01/(utc+9)/01/12/06: [amane](agents/list/amane.md)(v1) Wave 1 の amane-perf が完了。commit 20c5ee21、focused 3/3、full Cargo 1275 passed / 0 failed。arrays_strings -28.76%、gc -11.82% を evidence 付きで記録。
