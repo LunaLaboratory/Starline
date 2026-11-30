@@ -42499,3 +42499,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - scope audit は runner の実際の skip 判定を再現し、CR-only frontmatter による1件の runner/spec skip mismatch を検出。fixture failure 55件、module runner artifact 22件、negative strict 未検証884件を blocker として公開。
 - read-only audit 2体は strict directive/prelude 5件、onlyStrict injection 599件、multiline flags 155件の latent mismatch と、ES2022.md の古い記述を指摘。ES2022.md / es2022-audit.md / parallel plan を現行値へ更新。
 - 判定: **ES2022 未達成**。95% pass、5% skip、strict negative、runner zero、full manifest coverage、最終承認の gate は blocked。
+
+## 2026/11/30/(utc)/11/40/00 [amane-classify](agents/list/amane-classify.md) mistake report: inline PowerShell regex quoting
+
+- A read-only Python inspection command failed with re.PatternError because PowerShell consumed backtick characters inside the double-quoted inline regex.
+- Impact: none. No files were modified, no Cargo or Test262 was run, and all source reports remain unchanged.
+- Work is stopped pending user instruction. The planned correction is to place the analysis in a UTF-8 Python file instead of embedding backticks in a PowerShell command.

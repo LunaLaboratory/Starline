@@ -1,6 +1,7 @@
 # CHANGELOG
 
 ## Unreleased
+- 2026/11/30/(utc+9)/20/40/00: [amane-classify](agents/list/amane-classify.md)(v1) ES2022 failure-classification session initialized in `es2022-fail-classify` @ `0116944e`; identity, dedicated memory, and append-only logs registered. A read-only inline Python inspection failed due PowerShell backtick quoting; no files or test results were affected, and work is paused pending user instruction.
 - 2026/11/30/(utc+9)/10:12/00: [crash31-11](agents/list/crash31-11.md)(v1) Starail runtime BigInt ES2022 適合性改善 (branch `crash31/11-bigint-t262`、起点 `b0ed4905`)。StringToBigInt の空文字/非10進符号、ToBigInt と `BigInt()` の分離、`asIntN`/`asUintN` の ToIndex/ToBigInt、Object ラッパーと BigInt.prototype の unbox、Number(bigint)、BigInt の `++`/`--` (`Op::NumericOne`)、ToPrimitive の Object.prototype フォールバックと `@@toPrimitive` 検証、Function global を実装。Test262 BigInt を 23 pass/31 fail/23 skip → 46 pass/8 fail/23 skip に改善。`tests/bigint_t262.rs` 12件追加・`bigint_conformance.rs` 期待値訂正。cargo test bigint 9/9・conformance 20/20・t262 12/12 green、全体回帰は既知5ターゲットのみ。制約は `dev/bang-runtime/docs/bigint-t262-conformance.md`。
 - 2026/11/30/(utc+9)/06/40/00: [crash31-11](agents/list/crash31-11.md)(v1) BigInt Test262 適合性セッション開始。worktree `crash31-11-bigint-t262` / branch `crash31/11-bigint-t262` / 起点 `b0ed4905`。identity・専用記憶・作業ログを初期化。
 - 2026/11/30/(utc+9)/04/59/00: [crash30-04](agents/list/crash30-04.md)(v1) identity/memory/cmdlog 初期化を commit (98d6a570)。既存の identity/log 変更は保持。
