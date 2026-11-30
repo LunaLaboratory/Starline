@@ -1789,6 +1789,9 @@ pub fn mark_env(heap: &mut Heap, env: &Env) {
 
 pub struct Heap {
     cells: Vec<Option<GcCell>>,
+    /// 解放済みセルの LIFO スタック。sweep は降順で積むため pop は従来の
+    /// 「最も小さい空き idx」を再利用する順序を保つ。
+    free_indices: Vec<u32>,
     /// アロケーション回数 (GC自動トリガーの判定に使う)。
     alloc_count: usize,
     /// GC 自動トリガーのしきい値。低メモリ設定 / ストレステストでは小さくする。
@@ -1800,6 +1803,7 @@ impl Heap {
     pub fn new() -> Self {
         Self {
             cells: Vec::new(),
+            free_indices: Vec::new(),
             alloc_count: 0,
             gc_threshold: 128,
             pending_env_marks: Vec::new(),
@@ -2038,20 +2042,40 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
         }
     }
 
+    /// 配列長を借用で取得する。length 参照ごとに全要素を clone しない。
+    pub fn array_len(&self, v: &Value) -> Option<usize> {
+        match v {
+            Value::Arr(i) => match &self.cells[*i as usize] {
+                Some(GcCell { val: Cell::Arr(items), .. }) => Some(items.len()),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// 指定要素だけを clone する。Hole は内部センチネルのまま呼出側へ返す。
+    pub fn array_get(&self, v: &Value, index: usize) -> Option<Value> {
+        match v {
+            Value::Arr(i) => match &self.cells[*i as usize] {
+                Some(GcCell { val: Cell::Arr(items), .. }) => items.get(index).cloned(),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     pub fn alloc_func(&mut self, f: Rc<FuncData>) -> Value {
         self.alloc(Cell::Func(f))
     }
 
     fn alloc(&mut self, val: Cell) -> Value {
         self.alloc_count += 1;
-        let idx = self
-            .cells
-            .iter()
-            .position(|c| c.is_none())
-            .unwrap_or_else(|| {
-                self.cells.push(None);
-                self.cells.len() - 1
-            });
+        let idx = if let Some(idx) = self.free_indices.pop() {
+            idx as usize
+        } else {
+            self.cells.push(None);
+            self.cells.len() - 1
+        };
         let v = match &val {
             Cell::Str(_) => Value::Str(idx as u32),
             Cell::Obj { .. } => Value::Obj(idx as u32),
@@ -2202,11 +2226,15 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
     }
 
     pub fn sweep(&mut self) {
-        for cell in self.cells.iter_mut() {
-            match cell {
-                Some(c) if c.marked => c.marked = false,
-                Some(_) => *cell = None,
-                None => {}
+        // 降順で free list へ積むと alloc の pop が昇順の最小 idx を返す。
+        // 旧実装の position(None) と同じ再利用順を保ち、セル番号の差分を避ける。
+        for idx in (0..self.cells.len()).rev() {
+            let free = self.cells[idx].as_ref().is_some_and(|cell| !cell.marked);
+            if free {
+                self.cells[idx] = None;
+                self.free_indices.push(idx as u32);
+            } else if let Some(cell) = &mut self.cells[idx] {
+                cell.marked = false;
             }
         }
     }
@@ -2278,6 +2306,35 @@ mod tests {
         heap.sweep();
         assert_eq!(heap.live_count(), 1);
         assert_eq!(heap.get_str(&keep).as_deref(), Some("keep"));
+    }
+
+    #[test]
+    fn allocation_reuses_lowest_freed_indices_once() {
+        let mut heap = Heap::new();
+        let values: Vec<Value> = (0..6).map(|i| heap.alloc_str(&i.to_string())).collect();
+        heap.mark_value(&values[0]);
+        heap.mark_value(&values[2]);
+        heap.mark_value(&values[4]);
+        heap.sweep();
+
+        let first = heap.alloc_str("first");
+        let second = heap.alloc_str("second");
+        let third = heap.alloc_str("third");
+        assert_eq!(first, Value::Str(1));
+        assert_eq!(second, Value::Str(3));
+        assert_eq!(third, Value::Str(5));
+        assert_eq!(heap.live_count(), 6);
+
+        heap.mark_value(&values[0]);
+        heap.mark_value(&values[2]);
+        heap.mark_value(&values[4]);
+        heap.mark_value(&first);
+        heap.mark_value(&second);
+        heap.mark_value(&third);
+        heap.sweep();
+        let fourth = heap.alloc_str("fourth");
+        assert_eq!(fourth, Value::Str(6), "free slots must not be duplicated");
+        assert_eq!(heap.live_count(), 7);
     }
 
     #[test]

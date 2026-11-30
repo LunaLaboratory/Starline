@@ -46290,3 +46290,35 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/11/30/(utc)/19/57/22 [amane](agents/list/amane.md) es2022-fail-classify 統合
 
 - `es2022-fail-classify` を `integration-round2` へ merge。append-only log conflict を `git merge-file --union` で両側保持。
+## 2026/11/30/(utc+9)/20:35:37 [amane-perf](agents/list/amane-perf.md) performance session start
+
+- Registered amane-perf v1 in worktree E:/starail/worktrees/es2022-performance, branch es2022-performance, base integration-round2 0116944e.
+- Initialized agents/list/amane-perf.md and tools memory amane-perf.
+- Scope: reproducible baseline across runtime workloads and Test262 startup, then only measured low-risk optimizations with focused regressions.
+- Dedicated target /mnt/e/starail-target-es2022-performance; cargo and Test262 must use the assigned integration-round2 slot scripts. No push and no ES2022 claim.
+## 2026/11/30/(utc+9)/20/37/00 [amane-perf](agents/list/amane-perf.md) mistake report: initialization append line endings
+
+- check-encoding detected mixed line endings in agents/docs/cmdlog.md (CRLF=3445, LF=5) and CHANGELOG.md (CRLF=1161, LF=1).
+- Cause: amane-perf initialization used [IO.File]::AppendAllText with LF text against existing CRLF files, introducing five LF rows in cmdlog and one LF line in CHANGELOG.
+- The same check also found pre-existing replacement characters in agents-log.md and a pre-existing C1 character in CHANGELOG.md; those historical bytes were not changed.
+- Impact is limited to uncommitted initialization log formatting. No runtime code, benchmark code, other worktree, or Git history was changed.
+- Work is stopped pending user authorization to convert only the newly appended amane-perf lines to the files' existing CRLF convention.
+
+## 2026/11/30/(utc+9)/20:45:00 [amane-perf](agents/list/amane-perf.md) authorized line-ending repair complete
+
+- User authorized repair of only the five newly appended cmdlog LF rows/separator and the one newly appended CHANGELOG line/separator.
+- Targeted edits changed those bytes to CRLF only. git diff --ignore-space-at-eol shows additions only; no historical line was removed or rewritten.
+- cmdlog now passes check-encoding. CHANGELOG has zero bare LF and only the pre-existing U+0080 warning; pre-existing corruption was not touched.
+- Resuming the original performance baseline and scoped optimization task.
+
+## 2026/12/01/(utc+9)/01/08/53 [amane-perf](agents/list/amane-perf.md) performance optimization verified and documented
+
+- Resumed from existing worktree state: GC free-list + borrowed array accessors were already implemented with 3 focused regressions; after-measurement JSONL and logs existed in agents/temp/amane-perf.
+- Verified focused regressions: cargo test -j 1 --test performance_regressions via crash30_cargo_slot.sh — 3 passed, 0 failed.
+- Verified full Cargo regression: cargo test -j 1 --no-fail-fast via crash30_cargo_slot.sh — 70 suites, 1275 passed, 0 failed, 0 ignored (log: agents/temp/amane-perf/full-regression.log).
+- Verified after measurements match baseline comparison: parse_compile -14.09%, property_access -4.80%, function_calls -7.57%, arrays_strings -28.76%, regexp +1.74%, promise_microtasks -33.91%, gc -11.82%, binary startup -17.75%, runner startup -9.27%. Load-sensitive/no-code-path deltas are not claimed as optimization wins.
+- Updated agents/docs/es2022-performance.md with verification, limitations, and rollback. No ES2022 conformance claim. No push.
+
+## 2026/11/30/(utc)/19/59/04 [amane](agents/list/amane.md) es2022-performance 統合
+
+- `es2022-performance` を `integration-round2` へ merge。`vm.rs` conflict を両側統合（match_array_fields + array_get）。append-only log conflict を `git merge-file --union` で両側保持。

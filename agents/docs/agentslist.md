@@ -863,3 +863,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/20/36/45 [amane-classify](agents/list/amane-classify.md) 新規登録
 
 - [amane-classify](agents/list/amane-classify.md)(v1): Starail ES2022 Test262 failure classification subagent. worktree `E:/starail/worktrees/es2022-fail-classify`、branch `es2022-fail-classify`、起点 `integration-round2` @ `0116944e`。5,682件の deduplicated in-scope failures を feature/root cause/runner artifact/fix priority に分類する分析・報告専任。Cargo/Test262 実行、push、他 worktree への変更禁止。以降この名で記録する。
+## 2026/11/30/(utc+9)/20:35:37 [amane-perf](agents/list/amane-perf.md) 新規登録
+
+- [amane-perf](agents/list/amane-perf.md)(v1): Starail runtime / Test262 performance baseline・scoped optimization 担当 (subagent)。worktree `E:/starail/worktrees/es2022-performance`、branch `es2022-performance`、起点 `integration-round2` @ `0116944e`。専用 target `/mnt/e/starail-target-es2022-performance`、cargo/Test262 は指定 slot 経由。push 禁止。以降この名で記録する。
