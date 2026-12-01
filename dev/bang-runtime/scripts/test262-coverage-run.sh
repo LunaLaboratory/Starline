@@ -124,7 +124,7 @@ while IFS= read -r path; do
   skip_reason=""
   for inc in $(printf '%s\n' "$includes" | tr ',' ' ' | tr -d "'\""); do
     case "$inc" in
-      assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|isConstructor.js|"") ;;
+      assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|isConstructor.js|testTypedArray.js|temporalHelpers.js|fnGlobalObject.js|asyncHelpers.js|deepEqual.js|"") ;;
       *) need_skip=1; skip_reason="harness:unsupported-include:$inc"; break ;;
     esac
   done

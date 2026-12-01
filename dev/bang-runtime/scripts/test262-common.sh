@@ -138,7 +138,8 @@ t262_include_supported() {
     assert.js|sta.js|compareArray.js|propertyHelper.js|detachArrayBuffer.js|\
     isConstructor.js|fnGlobalObject.js|nans.js|compareIterator.js|\
     nativeErrors.js|testAtomics.js|proxyTrapsHelper.js|regExpUtils.js|\
-    deepEqual.js|testTypedArray.js|byteConversionValues.js) return 0 ;;
+    deepEqual.js|testTypedArray.js|byteConversionValues.js|\
+    temporalHelpers.js|asyncHelpers.js) return 0 ;;
     *) return 1 ;;
   esac
 }
