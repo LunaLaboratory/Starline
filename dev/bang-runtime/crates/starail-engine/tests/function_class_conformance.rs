@@ -98,7 +98,7 @@ fn name_and_length_descriptors_use_spec_flags() {
     assert_eq!(
         out,
         vec![
-            "length 1 true false true",
+            "length 1 false false true",
             "name f true false true",
             "length,name,prototype",
         ]

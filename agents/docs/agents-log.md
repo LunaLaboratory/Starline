@@ -46334,3 +46334,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - wave: pass=12,806 / fail=9,556 / skip=7,524 / total=29,886。
 - union: 47,463 (100% coverage)。
 - ES2022 は依然 claim しない（negative validation approximate、harness blockers remains）。
+
+## 2026/12/01/(utc)/11/35/16 [amane](agents/list/amane.md) crash32 Wave 2 統合
+
+- descriptor-validation (`8120d68`), function-metadata (`61ecfdd5`), iterator-protocol (`f5b4527`), harness-includes (`d6396ea9`), negative-validation (`1a1b178c`) を統合。
+- function `length` descriptor を spec に合わせ non-writable にし、テスト期待値を更新。
+- full Cargo regression: 0 failed (exit 0)。

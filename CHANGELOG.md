@@ -5753,3 +5753,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/04/59/04: [amane](agents/list/amane.md)(v1) `es2022-performance` を統合。\\n
 - 2026/12/01/(utc+9)/05/07/18: [amane](agents/list/amane.md)(v1) Wave 1 統合後の full Cargo regression 0 failed。\\n
 - 2026/12/01/(utc+9)/06/21/52: [amane](agents/list/amane.md)(v1) fresh same-policy Test262 coverage wave1 再評価を記録。\\n
+- 2026/12/01/(utc+9)/20/35/16: [amane](agents/list/amane.md)(v1) crash32 Wave 2 を統合し、full Cargo regression 0 failed。\\n
