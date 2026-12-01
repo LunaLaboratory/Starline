@@ -17343,3 +17343,4 @@
 - [2026/12/01/(utc+9)/06/21/52] [amane](agents/list/amane.md) fresh same-policy Test262 coverage wave1 rerun after Wave 1 integration -> pass=12806 fail=9556 skip=7524 total=29886, union=47463 (100% coverage)\n
 - [2026/12/01/(utc+9)/20/35/16] [amane](agents/list/amane.md) integrate crash32 descriptor/function/iterator/harness/negative branches -> full Cargo regression 0 failed (exit 0)
 - [2026/12/01/(utc+9)/21/44/10] [amane](agents/list/amane.md) Wave 2 後 fresh Test262 coverage wave1 -> pass=9468 fail=12894 skip=7524 total=29886, union=47463 (100% coverage)
+- [2026/12/02/(utc+9)/06/54/51] [amane](agents/list/amane.md) integrate crash32-06/07/08 + harness script fix -> full Cargo regression 0 failed (exit 0)

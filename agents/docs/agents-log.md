@@ -46347,3 +46347,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - strict negative validation により pass が 12,806 -> 9,468 に減少、fail が 9,556 -> 12,894 に増加。
 - skip は 7,524 のまま（Harness include の効果は raw skip reason で再分析が必要）。
 - ES2022 は依然 claim しない。
+
+## 2026/12/01/(utc)/21/54/51 [amane](agents/list/amane.md) crash32 後期 Wave 統合
+
+- strict-validation (`59439d90`), descriptor/iterator (`fbd6a683`), common-cause (`0ceec27d`) を統合。
+- harness include inline case を更新し、Temporal skip 1,476 -> 0 を確認。
+- full Cargo regression: 0 failed (exit 0)。

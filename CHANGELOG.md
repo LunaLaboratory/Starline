@@ -11513,3 +11513,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/01/(utc+9)/06/21/52: [amane](agents/list/amane.md)(v1) fresh same-policy Test262 coverage wave1 再評価を記録。\\n
 - 2026/12/01/(utc+9)/20/35/16: [amane](agents/list/amane.md)(v1) crash32 Wave 2 を統合し、full Cargo regression 0 failed。\\n
 - 2026/12/01/(utc+9)/21/44/10: [amane](agents/list/amane.md)(v1) Wave 2 後 fresh Test262 coverage wave1 再評価を記録。\\n- 2026/12/02/(utc+9)/06/40/37: [crash32-08](agents/list/crash32-08.md) shared fixes: function name non-writable; array find/findLast/findLastIndex skip holes; tests added.
+- 2026/12/02/(utc+9)/06/54/51: [amane](agents/list/amane.md)(v1) crash32 後期 Wave を統合し、full Cargo regression 0 failed。\\n

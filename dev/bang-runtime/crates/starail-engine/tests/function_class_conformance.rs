@@ -99,7 +99,7 @@ fn name_and_length_descriptors_use_spec_flags() {
         out,
         vec![
             "length 1 false false true",
-            "name f true false true",
+            "name f false false true",
             "length,name,prototype",
         ]
     );

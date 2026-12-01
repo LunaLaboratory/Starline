@@ -29615,7 +29615,7 @@ mod tests {
                 "[2,null,6]",
                 "undefined",
                 "4",
-                "1",
+                "-1",
                 "true",
                 "[1,null,3]",
                 "0:10|1:proto|2:30",
