@@ -46340,3 +46340,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - descriptor-validation (`8120d68`), function-metadata (`61ecfdd5`), iterator-protocol (`f5b4527`), harness-includes (`d6396ea9`), negative-validation (`1a1b178c`) を統合。
 - function `length` descriptor を spec に合わせ non-writable にし、テスト期待値を更新。
 - full Cargo regression: 0 failed (exit 0)。
+
+## 2026/12/01/(utc)/12/44/10 [amane](agents/list/amane.md) Wave 2 後 fresh Test262 再評価
+
+- wave: pass=9,468 / fail=12,894 / skip=7,524 / total=29,886。
+- strict negative validation により pass が 12,806 -> 9,468 に減少、fail が 9,556 -> 12,894 に増加。
+- skip は 7,524 のまま（Harness include の効果は raw skip reason で再分析が必要）。
+- ES2022 は依然 claim しない。

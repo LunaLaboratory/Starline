@@ -77,7 +77,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/unicode-ext-seq-with-attribute.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/unicode-ext-value-collation.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/usage-de.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: sort Actual ["AE", "Ä"] and expected ["Ä", "AE"] should have the same contents
-08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Mon Nov 30 2026 21:15:03 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
+08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Tue Dec 01 2026 12:37:39 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
 08-intl402	test/intl402/Date/prototype/taint-Intl-DateTimeFormat.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/Date/prototype/this-value-invalid-date.js	pass	ok	0	
 08-intl402	test/intl402/Date/prototype/this-value-non-date.js	pass	ok	0	

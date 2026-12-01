@@ -1,9 +1,9 @@
 # ES2022 Test262 coverage wave1
 
-- generated: 2026/12/01/(utc+9)/06/21/35
-- branch-local head: `b76774faf31f52ffacd3f44687cca57bd1c8af25`
+- generated: 2026/12/01/(utc+9)/21/43/46
+- branch-local head: `0f1452ebd94852b83a1c8fe01d3fe07ac0079d90`
 - published integrated baseline head: `e6b30c1c51887bb693eff40621c21f8c5ebbfe39`
-- run_file SHA-256: `e4bcda6f1a5402050d20242da65a1268e19777219b0945b62979247e57496719`
+- run_file SHA-256: `f7b90c047150d5c09ec10b9788b022a5cb4d218076f0d97fe10c5db7c597ba2d`
 - corpus: `D:\test262` @ `2a1ade303f72d3de80565c921d685222405c32ce`
 - manifest SHA-256: `f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e`
 - harness policy: `starail-test262-prelude-v1`
@@ -32,7 +32,7 @@
 | run | pass | fail | skip | total |
 |---|---:|---:|---:|---:|
 | integrated baseline | 9562 | 5682 | 2333 | 17577 |
-| branch-local wave1 | 12806 | 9556 | 7524 | 29886 |
+| branch-local wave1 | 9468 | 12894 | 7524 | 29886 |
 
 ## Wave1 categories
 
@@ -41,12 +41,12 @@
 | 01-temporal | 0 | 3130 | 1476 | 4606 |
 | 02-typedarray-constructors | 73 | 37 | 618 | 728 |
 | 03-builtins-remaining | 428 | 413 | 168 | 1009 |
-| 04-language-expressions | 5762 | 2532 | 2171 | 10465 |
-| 05-language-statements | 4076 | 1519 | 2457 | 8052 |
-| 06-language-other | 1421 | 185 | 69 | 1675 |
-| 07-annexb | 454 | 516 | 90 | 1060 |
+| 04-language-expressions | 4012 | 4282 | 2171 | 10465 |
+| 05-language-statements | 3013 | 2582 | 2457 | 8052 |
+| 06-language-other | 917 | 689 | 69 | 1675 |
+| 07-annexb | 439 | 531 | 90 | 1060 |
 | 08-intl402 | 116 | 588 | 228 | 932 |
-| 09-staging | 446 | 593 | 203 | 1242 |
+| 09-staging | 440 | 599 | 203 | 1242 |
 | 10-harness | 30 | 43 | 44 | 117 |
 
 ## Wave1 skip reasons
@@ -98,8 +98,8 @@
 
 ## Policy and blockers
 
-- Negative approximate passes in wave1: 3357.
-- Executed-file timeouts in wave1 (including approximate negative passes): 32.
+- Negative approximate passes in wave1: 0.
+- Executed-file timeouts in wave1 (including approximate negative passes): 33.
 - Published baseline fixture failures: 55.
 - Published baseline runner artifacts: 22.
 - Published baseline negative passes without strict validation: 884.

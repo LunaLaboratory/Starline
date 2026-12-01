@@ -501,7 +501,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/String/string-code-point-upper-lower-mapping.js	pass	ok	0	
 09-staging	test/staging/sm/String/string-pad-start-end.js	fail	exit:1	1	bang error: assert.sameValue failed: 42bloop !== [object Object] ()
 09-staging	test/staging/sm/String/string-space-trim.js	pass	ok	0	
-09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	exit:1	1	bang error: assert.sameValue failed: ꟝ !== ɷ ()
+09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	timeout	124	
 09-staging	test/staging/sm/String/thisv-error.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/String/two-length-nonlatin-indexOf.js	pass	ok	0	
 09-staging	test/staging/sm/String/unicode-braced.js	pass	ok	0	
@@ -631,7 +631,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 100 ()
 09-staging	test/staging/sm/WeakMap/symbols.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 0 ()
 09-staging	test/staging/sm/argumentsLengthOpt.js	pass	ok	0	
-09-staging	test/staging/sm/async-functions/async-contains-unicode-escape-module.js	pass	negative:any-error	1	bang error: Keywords cannot contain escape characters
+09-staging	test/staging/sm/async-functions/async-contains-unicode-escape-module.js	fail	negative:phase-class-mismatch	1	bang error: Keywords cannot contain escape characters
 09-staging	test/staging/sm/async-functions/async-contains-unicode-escape.js	pass	ok	0	
 09-staging	test/staging/sm/async-functions/async-function-declaration-in-modules.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
 09-staging	test/staging/sm/async-functions/async-property-name-error.js	fail	exit:1	1	bang error: 'async' modifier cannot be used here.
@@ -850,7 +850,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/new-cross-compartment.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/extensions/new-parenthesization.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/extensions/newer-type-functions-caller-arguments.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected 'arguments' property access to throw on function Expected a TypeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/extensions/proxy-array-target-length-definition.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+09-staging	test/staging/sm/extensions/proxy-array-target-length-definition.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/proxy-enumeration.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/extensions/proxy-strict.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/quote-string-for-nul-character.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: bar Expected a TypeError to be thrown but no exception was thrown at all
@@ -873,9 +873,9 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/typedarray-set-detach.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/extensions/typedarray-subarray-of-subarray.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/weakmap.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-09-staging	test/staging/sm/fields/await-identifier-module-1.js	pass	negative:any-error	1	bang error: Unexpected token
-09-staging	test/staging/sm/fields/await-identifier-module-2.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-09-staging	test/staging/sm/fields/await-identifier-module-3.js	pass	negative:any-error	1	bang error: `await` is only allowed within async functions and at the top levels of modules
+09-staging	test/staging/sm/fields/await-identifier-module-1.js	fail	negative:phase-class-mismatch	1	bang error: Unexpected token
+09-staging	test/staging/sm/fields/await-identifier-module-2.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+09-staging	test/staging/sm/fields/await-identifier-module-3.js	fail	negative:phase-class-mismatch	1	bang error: `await` is only allowed within async functions and at the top levels of modules
 09-staging	test/staging/sm/fields/await-identifier-script.js	fail	exit:1	1	bang error: Cannot use `await` as an identifier in an async context
 09-staging	test/staging/sm/fields/bug1587574.js	pass	ok	0	
 09-staging	test/staging/sm/fields/init-order.js	fail	exit:1	1	bang error: 捕捉されなかった例外: 20
@@ -977,12 +977,12 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/misc/unicode-identifier-1d17.js	pass	ok	0	
 09-staging	test/staging/sm/misc/unicode-identifier-82f1.js	pass	ok	0	
 09-staging	test/staging/sm/misc/unwrapped-no-such-method.js	fail	exit:1	1	bang error: プロパティアクセス不可: Bool(true)
-09-staging	test/staging/sm/module/await-restricted-nested.js	pass	negative:any-error	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
+09-staging	test/staging/sm/module/await-restricted-nested.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 09-staging	test/staging/sm/module/bug1488117-empty_FIXTURE.js	pass	ok	0	
 09-staging	test/staging/sm/module/bug1488117-import-namespace_FIXTURE.js	fail	exit:1	1	bang error: Module not found: ./bug1488117.js
 09-staging	test/staging/sm/module/bug1488117.js	fail	exit:1	1	bang error: Module not found: ./bug1488117-import-namespace_FIXTURE.js
-09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-declaration.js	pass	negative:any-error	1	bang error: Duplicated export 'a'
-09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-var-declaration.js	pass	negative:any-error	1	bang error: Duplicated export 'a'
+09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-declaration.js	fail	negative:phase-class-mismatch	1	bang error: Duplicated export 'a'
+09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-var-declaration.js	fail	negative:phase-class-mismatch	1	bang error: Duplicated export 'a'
 09-staging	test/staging/sm/module/module-export-name-star.js	fail	exit:1	1	bang error: Module not found: ./module-export-name-star.js
 09-staging	test/staging/sm/object/15.2.3.12.js	pass	ok	0	
 09-staging	test/staging/sm/object/15.2.3.14-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["b", "a"] and expected ["a", "b"] should have the same contents

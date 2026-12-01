@@ -1,9 +1,9 @@
 {
-  "generated": "2026/12/01/(utc+9)/06/21/35",
-  "head": "b76774faf31f52ffacd3f44687cca57bd1c8af25",
+  "generated": "2026/12/01/(utc+9)/21/43/46",
+  "head": "0f1452ebd94852b83a1c8fe01d3fe07ac0079d90",
   "baseline_report_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
   "binary": "E:\\starail-target-es2022-coverage\\debug\\examples\\run_file",
-  "binary_sha256": "e4bcda6f1a5402050d20242da65a1268e19777219b0945b62979247e57496719",
+  "binary_sha256": "f7b90c047150d5c09ec10b9788b022a5cb4d218076f0d97fe10c5db7c597ba2d",
   "corpus": "D:\\test262",
   "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
   "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
@@ -24,8 +24,8 @@
   "baseline_negative_failed": 5,
   "wave_evaluated": 29886,
   "wave_raw_status": {
-    "pass": 12806,
-    "fail": 9556,
+    "pass": 9468,
+    "fail": 12894,
     "skip": 7524
   },
   "wave_skip_reasons": {
@@ -62,13 +62,13 @@
     "harness:unsupported-include:wellKnownIntrinsicObjects.js": 5
   },
   "wave_failure_reasons": {
-    "exit:1": 9518,
+    "exit:1": 9508,
     "exit:134": 1,
-    "negative:expected-error": 5,
-    "timeout": 32
+    "negative:phase-class-mismatch": 3352,
+    "timeout": 33
   },
-  "wave_negative_approximate_passes": 3357,
-  "wave_timeouts": 32,
+  "wave_negative_approximate_passes": 0,
+  "wave_timeouts": 33,
   "union_evaluated": 47463,
   "union_coverage_percent": 100.0,
   "remaining_uncovered": 0,
@@ -117,8 +117,8 @@
     "04-language-expressions": {
       "planned": 10465,
       "raw": 10465,
-      "pass": 5762,
-      "fail": 2532,
+      "pass": 4012,
+      "fail": 4282,
       "skip": 2171,
       "skip_reasons": {
         "flag:async": 2018,
@@ -133,8 +133,8 @@
     "05-language-statements": {
       "planned": 8052,
       "raw": 8052,
-      "pass": 4076,
-      "fail": 1519,
+      "pass": 3013,
+      "fail": 2582,
       "skip": 2457,
       "skip_reasons": {
         "flag:async": 2429,
@@ -147,8 +147,8 @@
     "06-language-other": {
       "planned": 1675,
       "raw": 1675,
-      "pass": 1421,
-      "fail": 185,
+      "pass": 917,
+      "fail": 689,
       "skip": 69,
       "skip_reasons": {
         "flag:async": 60,
@@ -159,8 +159,8 @@
     "07-annexb": {
       "planned": 1060,
       "raw": 1060,
-      "pass": 454,
-      "fail": 516,
+      "pass": 439,
+      "fail": 531,
       "skip": 90,
       "skip_reasons": {
         "flag:async": 1,
@@ -185,8 +185,8 @@
     "09-staging": {
       "planned": 1242,
       "raw": 1242,
-      "pass": 446,
-      "fail": 593,
+      "pass": 440,
+      "fail": 599,
       "skip": 203,
       "skip_reasons": {
         "flag:module;async": 1,
