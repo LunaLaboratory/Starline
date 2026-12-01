@@ -206,3 +206,27 @@ fn function_static_property_follows_the_same_rules() {
     );
     assert_eq!(out, vec!["false", "1", "3"]);
 }
+
+#[test]
+fn array_length_descriptor_validation_preserves_special_case() {
+    let out = run(
+        "const a = [1,2,3]; \
+         console.log(Reflect.defineProperty(a, 'length', {writable: false})); \
+         console.log(Object.getOwnPropertyDescriptor(a, 'length').writable); \
+         console.log(Reflect.defineProperty(a, 'length', {writable: true})); \
+         console.log(Reflect.defineProperty(a, 'length', {value: 1})); \
+         console.log(a.length);",
+    );
+    assert_eq!(out, vec!["true", "false", "false", "false", "3"]);
+}
+
+#[test]
+fn array_length_nonconfigurable_rejects_configurable_change() {
+    let out = run(
+        "const a = [1,2,3]; \
+         Object.defineProperty(a, 'length', {writable: false, configurable: false}); \
+         console.log(Reflect.defineProperty(a, 'length', {configurable: true})); \
+         console.log(Object.getOwnPropertyDescriptor(a, 'length').configurable);",
+    );
+    assert_eq!(out, vec!["false", "false"]);
+}

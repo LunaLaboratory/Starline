@@ -9450,6 +9450,18 @@ impl<H: Host> Vm<H> {
                 configurable,
             };
         }
+        // 配列の length / index は builtin own data として存在するため、
+        // ValidateAndApplyPropertyDescriptor の対象に含める (配列 special case)。
+        if let Value::Arr(_) = obj {
+            if let Some((value, writable, enumerable, configurable)) = self.builtin_own_data(obj, key) {
+                let flags = self.stored_flags(obj, key).unwrap_or(DataFlags {
+                    writable,
+                    enumerable,
+                    configurable,
+                });
+                return CurrentProp::Data { value, flags };
+            }
+        }
         if let Some(value) = self.raw_data_value(obj, key) {
             return CurrentProp::Data {
                 value,
