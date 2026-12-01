@@ -1,0 +1,79 @@
+{
+  "source": "dev/bang-runtime/reports/reeval-integrated-20261130",
+  "engine_source": "integration-round2 @ e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
+  "corpus": "2a1ade303f72d3de80565c921d685222405c32ce",
+  "harness_policy": "starail-test262-prelude-v1",
+  "totals": {
+    "skips": 3433,
+    "core11_skips": 2784,
+    "extra_skips": 649,
+    "harness_unsupported_include": 2925,
+    "flag_async_module": 419,
+    "exclude_category": 89,
+    "throws": 0,
+    "runner_artifacts_module": 22,
+    "standalone_fixture_failures": 55,
+    "negative_executed": 889,
+    "negative_failures": 5,
+    "negative_unvalidated_passes": 884,
+    "runner_skip_mismatches": 1
+  },
+  "by_category": [
+    {"category":"Symbol","group":"core11","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"Reflect","group":"core11","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"BigInt","group":"core11","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"Proxy","group":"core11","skip":6,"harness":5,"flag":1,"exclude":0},
+    {"category":"Modules","group":"core11","skip":52,"harness":23,"flag":29,"exclude":0},
+    {"category":"Iterator","group":"core11","skip":16,"harness":16,"flag":0,"exclude":0},
+    {"category":"Promise","group":"core11","skip":424,"harness":113,"flag":311,"exclude":0},
+    {"category":"RegExp","group":"core11","skip":584,"harness":584,"flag":0,"exclude":0},
+    {"category":"String","group":"core11","skip":2,"harness":2,"flag":0,"exclude":0},
+    {"category":"TypedArray","group":"core11","skip":1688,"harness":1676,"flag":12,"exclude":0},
+    {"category":"Object","group":"core11","skip":12,"harness":12,"flag":0,"exclude":0},
+    {"category":"Array","group":"extras","skip":266,"harness":177,"flag":0,"exclude":89},
+    {"category":"Function","group":"extras","skip":70,"harness":70,"flag":0,"exclude":0},
+    {"category":"Collection","group":"extras","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"Number/Math","group":"extras","skip":1,"harness":1,"flag":0,"exclude":0},
+    {"category":"Date","group":"extras","skip":10,"harness":10,"flag":0,"exclude":0},
+    {"category":"Atomics","group":"extras","skip":239,"harness":227,"flag":12,"exclude":0},
+    {"category":"LanguageStrict","group":"extras","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"LanguageEval","group":"extras","skip":52,"harness":0,"flag":52,"exclude":0},
+    {"category":"LanguageWith","group":"extras","skip":6,"harness":6,"flag":0,"exclude":0},
+    {"category":"LanguageClass","group":"extras","skip":4,"harness":2,"flag":2,"exclude":0},
+    {"category":"LanguageGenerator","group":"extras","skip":0,"harness":0,"flag":0,"exclude":0},
+    {"category":"LanguageIterationEnv","group":"extras","skip":1,"harness":1,"flag":0,"exclude":0}
+  ],
+  "top_harness_includes_v1": [
+    {"include":"testTypedArray.js","skip_rows":1761},
+    {"include":"temporalHelpers.js","skip_rows":1606},
+    {"include":"isConstructor.js","skip_rows":530},
+    {"include":"regExpUtils.js","skip_rows":453},
+    {"include":"testIntl.js","skip_rows":94},
+    {"include":"asyncHelpers.js (+async flag)","skip_rows":93},
+    {"include":"fnGlobalObject.js","skip_rows":90},
+    {"include":"decimalToHexString.js","skip_rows":82},
+    {"include":"nativeFunctionMatcher.js","skip_rows":69},
+    {"include":"atomicsHelper.js","skip_rows":59},
+    {"include":"deepEqual.js","skip_rows":46}
+  ],
+  "runner_skip_mismatch_paths": [
+    "test/built-ins/Function/prototype/toString/line-terminator-normalisation-CR.js"
+  ],
+  "policy_caps": [
+    "feature gates: Temporal, Intl, post-ES2022, proposals",
+    "flag:async (4923 v1 rows)",
+    "flag:module (580 v1 rows)",
+    "host/proposal semantics helpers: temporalHelpers.js, testIntl.js, atomicsHelper.js, decimalToHexString.js, nativeFunctionMatcher.js, sm/*-shell.js"
+  ],
+  "potentially_actionable": [
+    "vendored helper gaps: decimalToHexString.js (UShr), nativeFunctionMatcher.js ([native code])",
+    "detachArrayBuffer marker-only semantics",
+    "strict-mode assignment enforcement for negative validation",
+    "22 module runner artifacts",
+    "55 standalone fixture failures",
+    "1 CR-only frontmatter skip mismatch",
+    "async runner availability",
+    "module runner artifact correction"
+  ]
+}
+PY
