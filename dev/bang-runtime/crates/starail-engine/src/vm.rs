@@ -25077,6 +25077,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             // abrupt resume (.return()) の pending 値とマーカーも生かす。
             roots.extend(st.pending_return.iter().cloned());
             roots.extend(st.pending_marker.iter().cloned());
+            if let Some(v) = &st.delegated_iter {
+                roots.push(v.clone());
+            }
+            if let Some(fr) = &st.frame {
+                for di in &fr.destructure_iters {
+                    match &di.kind {
+                        DestrIterKind::Indexed { items, .. } => roots.extend(items.iter().cloned()),
+                        DestrIterKind::IterObj { iter, next_fn, return_fn } => {
+                            roots.push(iter.clone());
+                            if let Some(v) = next_fn { roots.push(v.clone()); }
+                            if let Some(v) = return_fn { roots.push(v.clone()); }
+                        }
+                    }
+                }
+            }
         }
         // globals already collected above
         // private field の値と private field 初期化子も生かす。
@@ -25160,6 +25175,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         }
         for fr in self.frames.iter() {
             roots.extend(fr.scratch.values().cloned());
+            for di in &fr.destructure_iters {
+                match &di.kind {
+                    DestrIterKind::Indexed { items, .. } => roots.extend(items.iter().cloned()),
+                    DestrIterKind::IterObj { iter, next_fn, return_fn } => {
+                        roots.push(iter.clone());
+                        if let Some(v) = next_fn { roots.push(v.clone()); }
+                        if let Some(v) = return_fn { roots.push(v.clone()); }
+                    }
+                }
+            }
         }
         // RegExp match の `indices.groups` とタグ付きテンプレートの `raw` は
         // ヒープオブジェクト側から参照されない side table にあるため、明示的に
@@ -25172,12 +25197,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         // Map / Set / iterator の内部ストアも GC ルートとして生かす。
         // Active iterator objects on the VM iteration stack must survive GC.
         for st in &self.forin {
-            if let IterState::Iter(d) = st {
-                if let DestrIterKind::IterObj { iter, next_fn, return_fn } = &d.kind {
-                    roots.push(iter.clone());
-                    if let Some(v) = next_fn { roots.push(v.clone()); }
-                    if let Some(v) = return_fn { roots.push(v.clone()); }
-                }
+            match st {
+                IterState::Values(it) => roots.extend(it.clone().collect::<Vec<_>>()),
+                IterState::Iter(d) => match &d.kind {
+                    DestrIterKind::Indexed { items, .. } => roots.extend(items.iter().cloned()),
+                    DestrIterKind::IterObj { iter, next_fn, return_fn } => {
+                        roots.push(iter.clone());
+                        if let Some(v) = next_fn { roots.push(v.clone()); }
+                        if let Some(v) = return_fn { roots.push(v.clone()); }
+                    }
+                },
+                _ => {}
             }
         }
         for entries in self.map_store.values() {
@@ -25255,6 +25285,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         roots.extend(self.func_super.values().cloned());
         roots.extend(self.func_home.values().cloned());
         roots.extend(self.func_props.values().flat_map(|m| m.values().cloned()));
+        for m in self.builtin_own_props.values() {
+            roots.extend(m.values().cloned());
+        }
         roots.extend(
             self.func_accessors.values().flat_map(|m| {
                 m.values().flat_map(|a| a.get.iter().chain(a.set.iter()).cloned())

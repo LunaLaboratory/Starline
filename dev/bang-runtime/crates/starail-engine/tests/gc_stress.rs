@@ -417,3 +417,54 @@ fn gc_long_running() {
     "#;
     vm.run_source(src).unwrap();
 }
+
+
+#[test]
+fn regression_descriptor_flags_survive_gc() {
+    let (mut vm, lines) = new_vm(4);
+    run(
+        &mut vm,
+        "globalThis.o = {}; Object.defineProperty(globalThis.o, 'x', {value: 5, writable: false, enumerable: true, configurable: false}); 0;",
+    );
+    vm.gc();
+    run(
+        &mut vm,
+        "var d = Object.getOwnPropertyDescriptor(globalThis.o, 'x'); console.log(d.value, d.writable, d.enumerable, d.configurable); 0;",
+    );
+    assert_eq!(take(&lines), vec!["5 false true false"]);
+}
+
+#[test]
+fn regression_array_length_descriptor_survives_gc() {
+    let (mut vm, lines) = new_vm(4);
+    run(
+        &mut vm,
+        "globalThis.a = [1,2,3]; Object.defineProperty(globalThis.a, 'length', {writable: false}); 0;",
+    );
+    vm.gc();
+    run(
+        &mut vm,
+        "console.log(Object.getOwnPropertyDescriptor(globalThis.a, 'length').writable); console.log(globalThis.a.length); 0;",
+    );
+    assert_eq!(take(&lines), vec!["false", "3"]);
+}
+
+#[test]
+fn regression_iterator_close_survives_low_memory_gc() {
+    let (mut vm, lines) = new_vm(2);
+    run(
+        &mut vm,
+        "globalThis.closeCalls = 0;          function makeIter() { var i = 0; var vals = [1,2,3,4]; return { next: function(){ if (i < vals.length) { var v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; }, return: function(){ globalThis.closeCalls++; return {value:undefined, done:true}; } }; }          var iterable = {}; iterable[Symbol.iterator] = function(){ return makeIter(); };          for (var x of iterable) { if (x === 2) break; }          console.log('closeCalls', globalThis.closeCalls); 0;",
+    );
+    assert_eq!(take(&lines), vec!["closeCalls 1"]);
+}
+
+#[test]
+fn regression_destructuring_iterator_close_survives_low_memory_gc() {
+    let (mut vm, lines) = new_vm(2);
+    run(
+        &mut vm,
+        "globalThis.closeCalls = 0;          function makeIter() { var i = 0; var vals = [1,2,3,4]; return { next: function(){ if (i < vals.length) { var v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; }, return: function(){ globalThis.closeCalls++; return {value:undefined, done:true}; } }; }          var iterable = {}; iterable[Symbol.iterator] = function(){ return makeIter(); };          var a; [a] = iterable;          console.log('a', a, 'closeCalls', globalThis.closeCalls); 0;",
+    );
+    assert_eq!(take(&lines), vec!["a 1 closeCalls 1"]);
+}
