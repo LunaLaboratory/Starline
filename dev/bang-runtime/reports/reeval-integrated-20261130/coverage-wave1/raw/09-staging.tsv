@@ -11,32 +11,32 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Array/change-array-by-copy-cross-compartment-create.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'call')
 09-staging	test/staging/sm/Array/change-array-by-copy-errors-from-correct-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/Array/concat-proxy.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
-09-staging	test/staging/sm/Array/concat-spreadable-basic.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/concat-spreadable-basic.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/concat-spreadable-primitive.js	pass	ok	0	
-09-staging	test/staging/sm/Array/fill.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/fill.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/for_of_1.js	fail	timeout	124	
 09-staging	test/staging/sm/Array/for_of_2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/Array/for_of_3.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/Array/for_of_4.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/Array/from-iterator-close.js	fail	exit:1	1	bang error: assert.sameValue failed:  !== map throws ()
-09-staging	test/staging/sm/Array/from_basics.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/Array/from_constructor.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/from_basics.js	pass	ok	0	
+09-staging	test/staging/sm/Array/from_constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/Array/from_errors.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
-09-staging	test/staging/sm/Array/from_iterable.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/from_iterable.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/from_length_setter.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
-09-staging	test/staging/sm/Array/from_mapping.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/from_mapping.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/from_primitive.js	fail	exit:1	1	bang error: プロパティアクセス不可: Bool(true)
-09-staging	test/staging/sm/Array/from_proxy.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/from_proxy.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/from_realms.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'globalName')
-09-staging	test/staging/sm/Array/from_string.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/from_string.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Array/from_surfaces.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/Array/from_this.js	pass	ok	0	
 09-staging	test/staging/sm/Array/frozen-dense-array.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Array/frozen-dict-mode-length.js	pass	ok	0	
 09-staging	test/staging/sm/Array/getter-name.js	fail	exit:1	1	bang error: assert.sameValue failed: Symbol.iterator !== get [Symbol.species] ()
 09-staging	test/staging/sm/Array/group-callback-evaluation.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-09-staging	test/staging/sm/Array/group-propertkey-is-length.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/Array/group.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/group-propertkey-is-length.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+09-staging	test/staging/sm/Array/group.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/Array/includes-trailing-holes.js	pass	ok	0	
 09-staging	test/staging/sm/Array/includes.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/Array/index-with-null-character.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== hello ()
@@ -74,7 +74,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Array/sort-delete-ascending-order.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["1", "2"] should have the same contents
 09-staging	test/staging/sm/Array/sort-non-function.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Array.prototype.sort comparator is not callable
 09-staging	test/staging/sm/Array/sort-typedarray-with-own-length.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== 2,3,1 ()
-09-staging	test/staging/sm/Array/sort_holes.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Array/sort_holes.js	fail	exit:1	1	bang error: assert.sameValue failed: 22 !== undefined ()
 09-staging	test/staging/sm/Array/sort_native_string_nan.js	pass	ok	0	
 09-staging	test/staging/sm/Array/sort_proxy.js	pass	ok	0	
 09-staging	test/staging/sm/Array/sort_small.js	fail	exit:1	1	bang error: 数値以外の算術演算
@@ -114,7 +114,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Boolean/15.6.4.2.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Boolean/no-boolean-toJSON.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: assert.sameValue failed: boolean !== object ()
 09-staging	test/staging/sm/DataView/detach-after-construction.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError but got a RangeError
-09-staging	test/staging/sm/DataView/get-set-index-range.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a RangeError but got a TypeError
+09-staging	test/staging/sm/DataView/get-set-index-range.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/DataView/getter-name.js	fail	exit:1	1	bang error: assert.sameValue failed: get field !== get buffer ()
 09-staging	test/staging/sm/Date/UTC-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: -883699200000 !== 42 (index 0: expected 42, got -883699200000)
 09-staging	test/staging/sm/Date/constructor-convert-all-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time) !== 42 (index undefined: expected 42, got Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time))
@@ -154,7 +154,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Function/Function-with-eval.js	pass	ok	0	
 09-staging	test/staging/sm/Function/arguments-caller-callee.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
 09-staging	test/staging/sm/Function/arguments-extra-property.js	pass	ok	0	
-09-staging	test/staging/sm/Function/arguments-iterator.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Function/arguments-iterator.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/Function/arguments-parameter-shadowing.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/Function/arguments-property-attributes.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/Function/arrow-has-duplicated.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all
@@ -246,7 +246,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Map/getter-name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'get')
 09-staging	test/staging/sm/Map/iterable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Map source is not iterable
 09-staging	test/staging/sm/Map/iterator-thisv-error.js	pass	ok	0	
-09-staging	test/staging/sm/Map/symbols.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Map/symbols.js	pass	ok	0	
 09-staging	test/staging/sm/Math/20.2.2.ToNumber.js	pass	ok	0	
 09-staging	test/staging/sm/Math/acosh-approx.js	skip	harness:unsupported-include:sm/non262-Math-shell.js		
 09-staging	test/staging/sm/Math/acosh-exact.js	skip	harness:unsupported-include:sm/non262-Math-shell.js		
@@ -334,7 +334,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Proxy/proxy-proto-lazy-props.js	pass	ok	0	
 09-staging	test/staging/sm/Proxy/proxy-with-revoked-arguments.js	pass	ok	0	
 09-staging	test/staging/sm/Proxy/regress-bug1037770.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 ()
-09-staging	test/staging/sm/Proxy/regress-bug1062349.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Proxy/regress-bug1062349.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/Proxy/regress-bug950407.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'set')
 09-staging	test/staging/sm/Proxy/report-writable-as-non-writable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Proxy/revocable-proxy-prototype.js	pass	ok	0	
@@ -349,7 +349,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Reflect/defineProperty.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
 09-staging	test/staging/sm/Reflect/deleteProperty.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
 09-staging	test/staging/sm/Reflect/get.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-09-staging	test/staging/sm/Reflect/getOwnPropertyDescriptor.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Reflect/getOwnPropertyDescriptor.js	pass	ok	0	
 09-staging	test/staging/sm/Reflect/getPrototypeOf.js	pass	ok	0	
 09-staging	test/staging/sm/Reflect/has.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Reflect.has called on non-object
 09-staging	test/staging/sm/Reflect/isExtensible.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
@@ -468,8 +468,8 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/String/defaultvalue.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(243)
 09-staging	test/staging/sm/String/fromCodePoint.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/String/internalUsage.js	pass	ok	0	
-09-staging	test/staging/sm/String/iterator_edge_cases.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/String/match-GetMethod.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/String/iterator_edge_cases.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
+09-staging	test/staging/sm/String/match-GetMethod.js	fail	exit:1	1	bang error: assert failed: Expected null to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/String/match-defines-match-elements.js	pass	ok	0	
 09-staging	test/staging/sm/String/match-forward-lookahead.js	pass	ok	0	
 09-staging	test/staging/sm/String/match-throws-nonwritable-lastIndex-global.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
@@ -501,12 +501,12 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/String/string-code-point-upper-lower-mapping.js	pass	ok	0	
 09-staging	test/staging/sm/String/string-pad-start-end.js	fail	exit:1	1	bang error: assert.sameValue failed: 42bloop !== [object Object] ()
 09-staging	test/staging/sm/String/string-space-trim.js	pass	ok	0	
-09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	timeout	124	
+09-staging	test/staging/sm/String/string-upper-lower-mapping.js	fail	exit:1	1	bang error: assert.sameValue failed: ꟝ !== ɷ ()
 09-staging	test/staging/sm/String/thisv-error.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/String/two-length-nonlatin-indexOf.js	pass	ok	0	
 09-staging	test/staging/sm/String/unicode-braced.js	pass	ok	0	
 09-staging	test/staging/sm/Symbol/as-base-value.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== [object Object] ()
-09-staging	test/staging/sm/Symbol/comparisons.js	fail	exit:1	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
+09-staging	test/staging/sm/Symbol/comparisons.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Symbol/constructor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Symbol/conversions.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Symbol/enumeration-order.js	fail	exit:1	1	bang error: Proxy の内部状態を取得できない
@@ -519,10 +519,10 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/Symbol/json-stringify-values.js	pass	ok	0	
 09-staging	test/staging/sm/Symbol/keyFor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Symbol/property-accessor.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 ()
-09-staging	test/staging/sm/Symbol/property-basics.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Symbol/property-basics.js	fail	exit:1	1	bang error: assert.sameValue failed: 13 !== 12 ()
 09-staging	test/staging/sm/Symbol/property-inheritance.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/Symbol/property-nonwritable.js	fail	exit:1	1	bang error: assert.sameValue failed: portals !== cheese ()
-09-staging	test/staging/sm/Symbol/property-reflection.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/Symbol/property-reflection.js	pass	ok	0	
 09-staging	test/staging/sm/Symbol/realms.js	fail	exit:1	1	bang error: assert.sameValue failed: Symbol(jones) !== undefined ()
 09-staging	test/staging/sm/Symbol/species.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== [object Object] ()
 09-staging	test/staging/sm/Symbol/surfaces.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'configurable')
@@ -554,7 +554,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/every-and-some.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/fill-detached.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/TypedArray/fill.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/filter-species.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/TypedArray/filter-species.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/find-and-findIndex.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/findLast-and-findLastIndex.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/forEach.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
@@ -579,7 +579,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/keys.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/lastIndexOf-never-returns-negative-zero.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/map-and-filter.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/map-species.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/TypedArray/map-species.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/object-defineproperty.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/of.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/prototype-constructor-identity.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
@@ -609,12 +609,12 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/sort_globals.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sort_large_countingsort.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/sort_modifications.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
-09-staging	test/staging/sm/TypedArray/sort_small.js	skip	harness:unsupported-include:testTypedArray.js		
-09-staging	test/staging/sm/TypedArray/sort_snans.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/TypedArray/sort_small.js	fail	exit:1	1	bang error: 数値以外の算術演算
+09-staging	test/staging/sm/TypedArray/sort_snans.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sort_sorted.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sort_stable.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/sorting_buffer_access.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
-09-staging	test/staging/sm/TypedArray/subarray-species.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/TypedArray/subarray-species.js	pass	ok	0	
 09-staging	test/staging/sm/TypedArray/subarray.js	skip	harness:unsupported-include:sm/non262-TypedArray-shell.js		
 09-staging	test/staging/sm/TypedArray/test-integrity-level-detached.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true ()
 09-staging	test/staging/sm/TypedArray/test-integrity-level.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
@@ -631,7 +631,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/TypedArray/write-out-of-bounds-tonumber.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 100 ()
 09-staging	test/staging/sm/WeakMap/symbols.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 0 ()
 09-staging	test/staging/sm/argumentsLengthOpt.js	pass	ok	0	
-09-staging	test/staging/sm/async-functions/async-contains-unicode-escape-module.js	fail	negative:phase-class-mismatch	1	bang error: Keywords cannot contain escape characters
+09-staging	test/staging/sm/async-functions/async-contains-unicode-escape-module.js	pass	negative:phase-class-match	1	bang error: Keywords cannot contain escape characters
 09-staging	test/staging/sm/async-functions/async-contains-unicode-escape.js	pass	ok	0	
 09-staging	test/staging/sm/async-functions/async-function-declaration-in-modules.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Right-hand side of 'instanceof' is not callable
 09-staging	test/staging/sm/async-functions/async-property-name-error.js	fail	exit:1	1	bang error: 'async' modifier cannot be used here.
@@ -650,7 +650,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/class/classConstructorNoCall.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/classHeritage.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/className.js	fail	exit:1	1	bang error: assert.sameValue failed: string !== function ()
-09-staging	test/staging/sm/class/classPrototype.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/class/classPrototype.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false ()
 09-staging	test/staging/sm/class/compPropDestr.js	pass	ok	0	
 09-staging	test/staging/sm/class/compPropNames.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
 09-staging	test/staging/sm/class/constructorCalled.js	pass	ok	0	
@@ -682,7 +682,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/class/innerBinding.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a ReferenceError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/class/methDefn.js	fail	exit:1	1	bang error: Expected a semicolon or an implicit semicolon after a statement, but found none
 09-staging	test/staging/sm/class/methDefnGen.js	fail	exit:1	1	bang error: Unexpected token
-09-staging	test/staging/sm/class/methodInstallation.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/class/methodInstallation.js	fail	exit:1	1	bang error: 配列でない値への要素追加
 09-staging	test/staging/sm/class/methodName.js	fail	exit:1	1	bang error: assert.sameValue failed:  !== get getter ()
 09-staging	test/staging/sm/class/methodOverwrites.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/class/methodsPrototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
@@ -873,27 +873,27 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/extensions/typedarray-set-detach.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.defineProperty failed
 09-staging	test/staging/sm/extensions/typedarray-subarray-of-subarray.js	pass	ok	0	
 09-staging	test/staging/sm/extensions/weakmap.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
-09-staging	test/staging/sm/fields/await-identifier-module-1.js	fail	negative:phase-class-mismatch	1	bang error: Unexpected token
+09-staging	test/staging/sm/fields/await-identifier-module-1.js	pass	negative:phase-class-match	1	bang error: Unexpected token
 09-staging	test/staging/sm/fields/await-identifier-module-2.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
-09-staging	test/staging/sm/fields/await-identifier-module-3.js	fail	negative:phase-class-mismatch	1	bang error: `await` is only allowed within async functions and at the top levels of modules
+09-staging	test/staging/sm/fields/await-identifier-module-3.js	pass	negative:phase-class-match	1	bang error: `await` is only allowed within async functions and at the top levels of modules
 09-staging	test/staging/sm/fields/await-identifier-script.js	fail	exit:1	1	bang error: Cannot use `await` as an identifier in an async context
 09-staging	test/staging/sm/fields/bug1587574.js	pass	ok	0	
 09-staging	test/staging/sm/fields/init-order.js	fail	exit:1	1	bang error: 捕捉されなかった例外: 20
 09-staging	test/staging/sm/fields/numeric-fields.js	fail	exit:1	1	bang error: assert.sameValue failed:  !== 128 ()
 09-staging	test/staging/sm/fields/scopes.js	pass	ok	0	
 09-staging	test/staging/sm/generators/create-function-parse-before-getprototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a SyntaxError but got a TypeError
-09-staging	test/staging/sm/generators/delegating-yield-1.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/generators/delegating-yield-1.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/generators/delegating-yield-10.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
-09-staging	test/staging/sm/generators/delegating-yield-11.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/generators/delegating-yield-11.js	pass	ok	0	
 09-staging	test/staging/sm/generators/delegating-yield-12.js	skip	harness:unsupported-include:sm/non262-generators-shell.js		
 09-staging	test/staging/sm/generators/delegating-yield-2.js	skip	harness:unsupported-include:sm/assertThrowsValue.js		
 09-staging	test/staging/sm/generators/delegating-yield-3.js	skip	harness:unsupported-include:sm/non262-generators-shell.js		
 09-staging	test/staging/sm/generators/delegating-yield-4.js	skip	harness:unsupported-include:sm/non262-generators-shell.js		
-09-staging	test/staging/sm/generators/delegating-yield-5.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/generators/delegating-yield-6.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/generators/delegating-yield-7.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/generators/delegating-yield-8.js	skip	harness:unsupported-include:deepEqual.js		
-09-staging	test/staging/sm/generators/delegating-yield-9.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/generators/delegating-yield-5.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
+09-staging	test/staging/sm/generators/delegating-yield-6.js	fail	exit:1	1	bang error: assert.sameValue failed: indvndvndvndvndvndv !== indndndndndndv ()
+09-staging	test/staging/sm/generators/delegating-yield-7.js	fail	exit:1	1	bang error: yield* は反復不可: Proxy(386)
+09-staging	test/staging/sm/generators/delegating-yield-8.js	pass	ok	0	
+09-staging	test/staging/sm/generators/delegating-yield-9.js	pass	ok	0	
 09-staging	test/staging/sm/generators/gen-with-call-obj.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 09-staging	test/staging/sm/generators/iteration.js	skip	harness:unsupported-include:sm/non262-generators-shell.js		
 09-staging	test/staging/sm/generators/iterator-next-non-object.js	fail	timeout	124	
@@ -954,7 +954,7 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/lexical-environment/unscopables-miss.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/unscopables-mutation-frozen.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/unscopables-proto.js	pass	ok	0	
-09-staging	test/staging/sm/lexical-environment/unscopables-proxy.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/lexical-environment/unscopables-proxy.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/lexical-environment/unscopables-tdz.js	pass	ok	0	
 09-staging	test/staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js	fail	exit:1	1	bang error: 数値変換できません: Str(233)
 09-staging	test/staging/sm/lexical-environment/with-global-ignores-global-let-variables.js	pass	ok	0	
@@ -981,8 +981,8 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/module/bug1488117-empty_FIXTURE.js	pass	ok	0	
 09-staging	test/staging/sm/module/bug1488117-import-namespace_FIXTURE.js	fail	exit:1	1	bang error: Module not found: ./bug1488117.js
 09-staging	test/staging/sm/module/bug1488117.js	fail	exit:1	1	bang error: Module not found: ./bug1488117-import-namespace_FIXTURE.js
-09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-declaration.js	fail	negative:phase-class-mismatch	1	bang error: Duplicated export 'a'
-09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-var-declaration.js	fail	negative:phase-class-mismatch	1	bang error: Duplicated export 'a'
+09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-declaration.js	pass	negative:phase-class-match	1	bang error: Duplicated export 'a'
+09-staging	test/staging/sm/module/duplicate-exported-names-in-single-export-var-declaration.js	pass	negative:phase-class-match	1	bang error: Duplicated export 'a'
 09-staging	test/staging/sm/module/module-export-name-star.js	fail	exit:1	1	bang error: Module not found: ./module-export-name-star.js
 09-staging	test/staging/sm/object/15.2.3.12.js	pass	ok	0	
 09-staging	test/staging/sm/object/15.2.3.14-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual ["b", "a"] and expected ["a", "b"] should have the same contents
@@ -1006,13 +1006,13 @@ category	path	status	reason	rc	detail
 09-staging	test/staging/sm/object/defineProperties-order.js	fail	exit:1	1	bang error: assert.sameValue failed: ownKeys,get,getOwnPropertyDescriptor,get,getOwnPropertyDescriptor !== ownKeys,getOwnPropertyDescriptor,get,getOwnPropertyDescriptor,get ()
 09-staging	test/staging/sm/object/defineProperty-proxy.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Actual [] and expected ["has enumerable", "get enumerable", "has configurable", "get configurable", "has value", "get value", "has writable", "get writable", "has get", "has set"] should have the same contents
 09-staging	test/staging/sm/object/duplProps.js	fail	exit:1	1	bang error: assert.sameValue failed: 2 !== 1 ()
-09-staging	test/staging/sm/object/entries.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/object/entries.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
 09-staging	test/staging/sm/object/extensibility-01.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 09-staging	test/staging/sm/object/extensibility-02.js	pass	ok	0	
 09-staging	test/staging/sm/object/freeze-proxy.js	pass	ok	0	
 09-staging	test/staging/sm/object/freeze.js	pass	ok	0	
 09-staging	test/staging/sm/object/gOPD-vs-prototype-accessor.js	pass	ok	0	
-09-staging	test/staging/sm/object/getOwnPropertyDescriptor.js	skip	harness:unsupported-include:deepEqual.js		
+09-staging	test/staging/sm/object/getOwnPropertyDescriptor.js	fail	exit:1	1	bang error: getOwnPropertyDescriptor の対象不足
 09-staging	test/staging/sm/object/getOwnPropertySymbols-proxy.js	pass	ok	0	
 09-staging	test/staging/sm/object/getOwnPropertySymbols.js	fail	exit:1	1	bang error: getOwnPropertySymbols の引数不足
 09-staging	test/staging/sm/object/getPrototypeOf-array.js	pass	ok	0	

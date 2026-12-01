@@ -25,27 +25,27 @@ category	path	status	reason	rc	detail
 10-harness	test/harness/assert-tostring.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Error: Expected a Test262Error, but no error was thrown.
 10-harness	test/harness/assert-true.js	pass	ok	0	
 10-harness	test/harness/assertRelativeDateMs.js	skip	harness:unsupported-include:assertRelativeDateMs.js		
-10-harness	test/harness/asyncHelpers-asyncTest-func-throws-sync.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-rejects-non-callable.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-return-not-thenable.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-returns-undefined.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-then-rejects.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-then-resolves.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-asyncTest-without-async-flag.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-custom-typeerror.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-custom.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-func-never-settles.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-func-throws-sync.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-incorrect-ctor.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-invalid-func.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-native.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-no-arg.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-no-error.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-null.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-primitive.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-resolved-error.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-same-realm.js	skip	harness:unsupported-include:asyncHelpers.js		
-10-harness	test/harness/asyncHelpers-throwsAsync-single-arg.js	skip	harness:unsupported-include:asyncHelpers.js		
+10-harness	test/harness/asyncHelpers-asyncTest-func-throws-sync.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: asyncTest is not defined
+10-harness	test/harness/asyncHelpers-asyncTest-rejects-non-callable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: asyncTest is not defined
+10-harness	test/harness/asyncHelpers-asyncTest-return-not-thenable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: asyncTest is not defined
+10-harness	test/harness/asyncHelpers-asyncTest-returns-undefined.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-asyncTest-then-rejects.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-asyncTest-then-resolves.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-asyncTest-without-async-flag.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a ReferenceError
+10-harness	test/harness/asyncHelpers-throwsAsync-custom-typeerror.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-custom.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-func-never-settles.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-func-throws-sync.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-incorrect-ctor.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-invalid-func.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-native.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-no-arg.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-no-error.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-null.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-primitive.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-resolved-error.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-same-realm.js	skip	flag:async		
+10-harness	test/harness/asyncHelpers-throwsAsync-single-arg.js	skip	flag:async		
 10-harness	test/harness/byteConversionValues.js	skip	harness:unsupported-include:byteConversionValues.js		
 10-harness	test/harness/compare-array-arguments.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== function ()
 10-harness	test/harness/compare-array-arraylike.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== function ()
@@ -61,16 +61,16 @@ category	path	status	reason	rc	detail
 10-harness	test/harness/compare-array-symbol.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== function ()
 10-harness	test/harness/dateConstants.js	skip	harness:unsupported-include:dateConstants.js		
 10-harness	test/harness/decimalToHexString.js	skip	harness:unsupported-include:decimalToHexString.js		
-10-harness	test/harness/deepEqual-array.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-circular.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-deep.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-mapset.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-object.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-primitives-bigint.js	skip	harness:unsupported-include:deepEqual.js		
-10-harness	test/harness/deepEqual-primitives.js	skip	harness:unsupported-include:deepEqual.js		
+10-harness	test/harness/deepEqual-array.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
+10-harness	test/harness/deepEqual-circular.js	pass	ok	0	
+10-harness	test/harness/deepEqual-deep.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
+10-harness	test/harness/deepEqual-mapset.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
+10-harness	test/harness/deepEqual-object.js	fail	exit:1	1	bang error: assert failed: Expected [object Object] to be structurally equal to [object Object]. 
+10-harness	test/harness/deepEqual-primitives-bigint.js	fail	exit:1	1	bang error: assert failed: Expected 1n to be structurally equal to 1. 
+10-harness	test/harness/deepEqual-primitives.js	fail	exit:1	1	bang error: assert failed: Expected null to be structurally equal to 0. 
 10-harness	test/harness/detachArrayBuffer-host-detachArrayBuffer.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Error: Expected a Test262Error, but a "String" was thrown.
 10-harness	test/harness/detachArrayBuffer.js	pass	ok	0	
-10-harness	test/harness/fnGlobalObject.js	skip	harness:unsupported-include:fnGlobalObject.js		
+10-harness	test/harness/fnGlobalObject.js	pass	ok	0	
 10-harness	test/harness/isConstructor.js	pass	ok	0	
 10-harness	test/harness/nans.js	skip	harness:unsupported-include:nans.js		
 10-harness	test/harness/nativeFunctionMatcher.js	skip	harness:unsupported-include:nativeFunctionMatcher.js		
@@ -98,9 +98,9 @@ category	path	status	reason	rc	detail
 10-harness	test/harness/sta.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'toString')
 10-harness	test/harness/tcoHelper.js	skip	harness:unsupported-include:tcoHelper.js		
 10-harness	test/harness/testIntl-getLocaleBaseName.js	skip	harness:unsupported-include:testIntl.js		
-10-harness	test/harness/testTypedArray-conversions-call-error.js	skip	harness:unsupported-include:testTypedArray.js		
-10-harness	test/harness/testTypedArray-conversions.js	skip	harness:unsupported-include:testTypedArray.js		
-10-harness	test/harness/testTypedArray.js	skip	harness:unsupported-include:testTypedArray.js		
+10-harness	test/harness/testTypedArray-conversions-call-error.js	pass	ok	0	
+10-harness	test/harness/testTypedArray-conversions.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'slice') (Testing with undefined and makePassthrough.)
+10-harness	test/harness/testTypedArray.js	fail	exit:1	1	bang error: assert failed: 
 10-harness	test/harness/verifyProperty-arguments.js	fail	exit:1	1	bang error: assert failed: verifyProperty needs obj, name and descriptor
 10-harness	test/harness/verifyProperty-configurable-object.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Object is not defined
 10-harness	test/harness/verifyProperty-desc-is-not-object.js	fail	exit:1	1	bang error: assert failed: desc should be an object or undefined

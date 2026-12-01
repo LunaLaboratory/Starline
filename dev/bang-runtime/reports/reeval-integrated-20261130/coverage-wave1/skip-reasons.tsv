@@ -1,15 +1,12 @@
 reason	count
-flag:async	4568
+flag:async	4680
 flag:module	34
-flag:module;async	42
+flag:module;async	43
 harness:unsupported-include:assertRelativeDateMs.js	1
-harness:unsupported-include:asyncHelpers.js	96
 harness:unsupported-include:byteConversionValues.js	4
 harness:unsupported-include:compareIterator.js	3
 harness:unsupported-include:dateConstants.js	3
 harness:unsupported-include:decimalToHexString.js	82
-harness:unsupported-include:deepEqual.js	44
-harness:unsupported-include:fnGlobalObject.js	111
 harness:unsupported-include:nans.js	5
 harness:unsupported-include:nativeErrors.js	4
 harness:unsupported-include:nativeFunctionMatcher.js	3
@@ -26,7 +23,5 @@ harness:unsupported-include:sm/non262-expressions-shell.js	6
 harness:unsupported-include:sm/non262-generators-shell.js	5
 harness:unsupported-include:sm/non262-strict-shell.js	35
 harness:unsupported-include:tcoHelper.js	35
-harness:unsupported-include:temporalHelpers.js	1606
 harness:unsupported-include:testIntl.js	94
-harness:unsupported-include:testTypedArray.js	618
 harness:unsupported-include:wellKnownIntrinsicObjects.js	5

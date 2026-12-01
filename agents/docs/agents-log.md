@@ -46353,3 +46353,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - strict-validation (`59439d90`), descriptor/iterator (`fbd6a683`), common-cause (`0ceec27d`) を統合。
 - harness include inline case を更新し、Temporal skip 1,476 -> 0 を確認。
 - full Cargo regression: 0 failed (exit 0)。
+
+## 2026/12/01/(utc)/23/03/43
+
+- [amane](agents/list/amane.md)(v1): ES2022 Test262 coverage wave re-run after integration 27b89d2c (v2 harness policy). pass=12143 fail=12581 skip=5162 (baseline pass=9468 fail=12894 skip=7524). Report artifacts committed. No engine code changed.

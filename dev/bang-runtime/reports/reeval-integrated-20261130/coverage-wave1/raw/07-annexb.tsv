@@ -178,7 +178,7 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/name.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/prop-desc.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/String/prototype/trimRight/reference-trimEnd.js	pass	ok	0	
-07-annexb	test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js	skip	harness:unsupported-include:testTypedArray.js		
+07-annexb	test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on StrHost("Test262Error: Expected a TypeError to be thrown but no exception was thrown at all")
 07-annexb	test/annexB/built-ins/escape/argument_bigint.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: escape is not defined
 07-annexb	test/annexB/built-ins/escape/argument_types.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: escape is not defined
 07-annexb	test/annexB/built-ins/escape/empty-string.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: escape is not defined
@@ -372,12 +372,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-block-decl-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -392,12 +392,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -412,12 +412,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -432,12 +432,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -452,12 +452,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -472,12 +472,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -492,12 +492,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-case-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -512,12 +512,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -536,12 +536,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-block-decl-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -556,12 +556,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -576,12 +576,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -596,12 +596,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -616,12 +616,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -636,12 +636,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -656,12 +656,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-case-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -676,12 +676,12 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-block-fn-update.js	fail	exit:1	1	bang error: assert.sameValue failed: first declaration !== second declaration ()
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-global-update.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-global-update.js	pass	ok	0	
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-var-update.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
-07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: fnGlobalObject is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-skip-early-err-for-in.js	pass	ok	0	
@@ -881,11 +881,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/block-decl-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/block-decl-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/block-decl-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/block-decl-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/block-decl-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/block-decl-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/block-decl-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/block-decl-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/block-decl-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/block-decl-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/block-decl-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/block-decl-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/block-decl-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/block-decl-global-skip-early-err-for-in.js	pass	ok	0	
@@ -900,11 +900,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-a-global-skip-early-err-for-in.js	pass	ok	0	
@@ -919,11 +919,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-decl-b-global-skip-early-err-for-in.js	pass	ok	0	
@@ -938,11 +938,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-else-stmt-global-skip-early-err-for-in.js	pass	ok	0	
@@ -957,11 +957,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-decl-no-else-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-decl-no-else-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-decl-no-else-global-skip-early-err-for-in.js	pass	ok	0	
@@ -976,11 +976,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/if-stmt-else-decl-global-skip-early-err-for-in.js	pass	ok	0	
@@ -996,11 +996,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/switch-case-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-case-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-case-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/switch-case-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/switch-case-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/switch-case-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/switch-case-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-case-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-case-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/switch-case-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/switch-case-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-case-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-case-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-case-global-skip-early-err-for-in.js	pass	ok	0	
@@ -1015,11 +1015,11 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-block-fn-update.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-fn-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-fn-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
-07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-non-enumerable-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
+07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-non-enumerable-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-var-no-init.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-dflt-global-existing-var-update.js	pass	ok	0	
-07-annexb	test/annexB/language/global-code/switch-dflt-global-init.js	skip	harness:unsupported-include:fnGlobalObject.js		
+07-annexb	test/annexB/language/global-code/switch-dflt-global-init.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-dflt-global-no-skip-try.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: f is not defined
 07-annexb	test/annexB/language/global-code/switch-dflt-global-skip-early-err-block.js	pass	ok	0	
 07-annexb	test/annexB/language/global-code/switch-dflt-global-skip-early-err-for-in.js	pass	ok	0	
@@ -1042,9 +1042,9 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/language/statements/const/dstr/array-pattern-emulates-undefined.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 0 ()
 07-annexb	test/annexB/language/statements/const/dstr/object-pattern-emulates-undefined.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 0 ()
 07-annexb	test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js	skip	flag:async		
-07-annexb	test/annexB/language/statements/for-in/bare-initializer.js	fail	negative:phase-class-mismatch	1	bang error: Cannot assign to this expression
-07-annexb	test/annexB/language/statements/for-in/const-initializer.js	fail	negative:phase-class-mismatch	1	bang error: for-in loop variable declaration may not have an initializer
-07-annexb	test/annexB/language/statements/for-in/let-initializer.js	fail	negative:phase-class-mismatch	1	bang error: for-in loop variable declaration may not have an initializer
+07-annexb	test/annexB/language/statements/for-in/bare-initializer.js	pass	negative:phase-class-match	1	bang error: Cannot assign to this expression
+07-annexb	test/annexB/language/statements/for-in/const-initializer.js	pass	negative:phase-class-match	1	bang error: for-in loop variable declaration may not have an initializer
+07-annexb	test/annexB/language/statements/for-in/let-initializer.js	pass	negative:phase-class-match	1	bang error: for-in loop variable declaration may not have an initializer
 07-annexb	test/annexB/language/statements/for-in/nonstrict-initializer.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
 07-annexb	test/annexB/language/statements/for-in/strict-initializer.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 07-annexb	test/annexB/language/statements/for-in/var-arraybindingpattern-initializer.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE

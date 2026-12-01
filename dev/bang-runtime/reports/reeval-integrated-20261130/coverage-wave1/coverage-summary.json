@@ -1,9 +1,9 @@
 {
-  "generated": "2026/12/01/(utc+9)/21/43/46",
-  "head": "0f1452ebd94852b83a1c8fe01d3fe07ac0079d90",
+  "generated": "2026/12/02/(utc+9)/08/03/09",
+  "head": "27b89d2c86295edf1e05a34bca7de2dfefea4f16",
   "baseline_report_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
   "binary": "E:\\starail-target-es2022-coverage\\debug\\examples\\run_file",
-  "binary_sha256": "f7b90c047150d5c09ec10b9788b022a5cb4d218076f0d97fe10c5db7c597ba2d",
+  "binary_sha256": "843ddd72cafc85b093913074a18dec039b7da88aaa569bcf7a9cfa1a1a25bdb8",
   "corpus": "D:\\test262",
   "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
   "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
@@ -24,22 +24,19 @@
   "baseline_negative_failed": 5,
   "wave_evaluated": 29886,
   "wave_raw_status": {
-    "pass": 9468,
-    "fail": 12894,
-    "skip": 7524
+    "pass": 12143,
+    "fail": 12581,
+    "skip": 5162
   },
   "wave_skip_reasons": {
-    "flag:async": 4568,
+    "flag:async": 4680,
     "flag:module": 34,
-    "flag:module;async": 42,
+    "flag:module;async": 43,
     "harness:unsupported-include:assertRelativeDateMs.js": 1,
-    "harness:unsupported-include:asyncHelpers.js": 96,
     "harness:unsupported-include:byteConversionValues.js": 4,
     "harness:unsupported-include:compareIterator.js": 3,
     "harness:unsupported-include:dateConstants.js": 3,
     "harness:unsupported-include:decimalToHexString.js": 82,
-    "harness:unsupported-include:deepEqual.js": 44,
-    "harness:unsupported-include:fnGlobalObject.js": 111,
     "harness:unsupported-include:nans.js": 5,
     "harness:unsupported-include:nativeErrors.js": 4,
     "harness:unsupported-include:nativeFunctionMatcher.js": 3,
@@ -56,19 +53,17 @@
     "harness:unsupported-include:sm/non262-generators-shell.js": 5,
     "harness:unsupported-include:sm/non262-strict-shell.js": 35,
     "harness:unsupported-include:tcoHelper.js": 35,
-    "harness:unsupported-include:temporalHelpers.js": 1606,
     "harness:unsupported-include:testIntl.js": 94,
-    "harness:unsupported-include:testTypedArray.js": 618,
     "harness:unsupported-include:wellKnownIntrinsicObjects.js": 5
   },
   "wave_failure_reasons": {
-    "exit:1": 9508,
+    "exit:1": 11552,
     "exit:134": 1,
-    "negative:phase-class-mismatch": 3352,
-    "timeout": 33
+    "negative:phase-class-mismatch": 994,
+    "timeout": 34
   },
   "wave_negative_approximate_passes": 0,
-  "wave_timeouts": 33,
+  "wave_timeouts": 34,
   "union_evaluated": 47463,
   "union_coverage_percent": 100.0,
   "remaining_uncovered": 0,
@@ -79,22 +74,19 @@
       "planned": 4606,
       "raw": 4606,
       "pass": 0,
-      "fail": 3130,
-      "skip": 1476,
-      "skip_reasons": {
-        "harness:unsupported-include:temporalHelpers.js": 1476
-      }
+      "fail": 4606,
+      "skip": 0,
+      "skip_reasons": {}
     },
     "02-typedarray-constructors": {
       "planned": 728,
       "raw": 728,
-      "pass": 73,
-      "fail": 37,
-      "skip": 618,
+      "pass": 360,
+      "fail": 362,
+      "skip": 6,
       "skip_reasons": {
         "harness:unsupported-include:byteConversionValues.js": 3,
-        "harness:unsupported-include:nans.js": 3,
-        "harness:unsupported-include:testTypedArray.js": 612
+        "harness:unsupported-include:nans.js": 3
       }
     },
     "03-builtins-remaining": {
@@ -104,8 +96,7 @@
       "fail": 413,
       "skip": 168,
       "skip_reasons": {
-        "flag:async": 60,
-        "harness:unsupported-include:asyncHelpers.js": 18,
+        "flag:async": 78,
         "harness:unsupported-include:compareIterator.js": 3,
         "harness:unsupported-include:decimalToHexString.js": 80,
         "harness:unsupported-include:nans.js": 1,
@@ -117,15 +108,13 @@
     "04-language-expressions": {
       "planned": 10465,
       "raw": 10465,
-      "pass": 4012,
-      "fail": 4282,
-      "skip": 2171,
+      "pass": 5238,
+      "fail": 3057,
+      "skip": 2170,
       "skip_reasons": {
-        "flag:async": 2018,
+        "flag:async": 2093,
         "flag:module": 22,
-        "flag:module;async": 37,
-        "harness:unsupported-include:asyncHelpers.js": 55,
-        "harness:unsupported-include:fnGlobalObject.js": 22,
+        "flag:module;async": 38,
         "harness:unsupported-include:tcoHelper.js": 16,
         "harness:unsupported-include:wellKnownIntrinsicObjects.js": 1
       }
@@ -133,22 +122,21 @@
     "05-language-statements": {
       "planned": 8052,
       "raw": 8052,
-      "pass": 3013,
-      "fail": 2582,
+      "pass": 3679,
+      "fail": 1916,
       "skip": 2457,
       "skip_reasons": {
-        "flag:async": 2429,
+        "flag:async": 2431,
         "flag:module": 4,
         "flag:module;async": 4,
-        "harness:unsupported-include:asyncHelpers.js": 2,
         "harness:unsupported-include:tcoHelper.js": 18
       }
     },
     "06-language-other": {
       "planned": 1675,
       "raw": 1675,
-      "pass": 917,
-      "fail": 689,
+      "pass": 1375,
+      "fail": 231,
       "skip": 69,
       "skip_reasons": {
         "flag:async": 60,
@@ -159,38 +147,32 @@
     "07-annexb": {
       "planned": 1060,
       "raw": 1060,
-      "pass": 439,
-      "fail": 531,
-      "skip": 90,
+      "pass": 458,
+      "fail": 601,
+      "skip": 1,
       "skip_reasons": {
-        "flag:async": 1,
-        "harness:unsupported-include:fnGlobalObject.js": 88,
-        "harness:unsupported-include:testTypedArray.js": 1
+        "flag:async": 1
       }
     },
     "08-intl402": {
       "planned": 932,
       "raw": 932,
       "pass": 116,
-      "fail": 588,
-      "skip": 228,
+      "fail": 721,
+      "skip": 95,
       "skip_reasons": {
         "harness:unsupported-include:dateConstants.js": 2,
-        "harness:unsupported-include:deepEqual.js": 2,
-        "harness:unsupported-include:temporalHelpers.js": 130,
-        "harness:unsupported-include:testIntl.js": 93,
-        "harness:unsupported-include:testTypedArray.js": 1
+        "harness:unsupported-include:testIntl.js": 93
       }
     },
     "09-staging": {
       "planned": 1242,
       "raw": 1242,
-      "pass": 440,
-      "fail": 599,
-      "skip": 203,
+      "pass": 456,
+      "fail": 619,
+      "skip": 167,
       "skip_reasons": {
         "flag:module;async": 1,
-        "harness:unsupported-include:deepEqual.js": 35,
         "harness:unsupported-include:nativeErrors.js": 2,
         "harness:unsupported-include:nativeFunctionMatcher.js": 2,
         "harness:unsupported-include:sm/assertThrowsValue.js": 25,
@@ -202,31 +184,27 @@
         "harness:unsupported-include:sm/non262-TypedArray-shell.js": 52,
         "harness:unsupported-include:sm/non262-expressions-shell.js": 6,
         "harness:unsupported-include:sm/non262-generators-shell.js": 5,
-        "harness:unsupported-include:sm/non262-strict-shell.js": 35,
-        "harness:unsupported-include:testTypedArray.js": 1
+        "harness:unsupported-include:sm/non262-strict-shell.js": 35
       }
     },
     "10-harness": {
       "planned": 117,
       "raw": 117,
-      "pass": 30,
-      "fail": 43,
-      "skip": 44,
+      "pass": 33,
+      "fail": 55,
+      "skip": 29,
       "skip_reasons": {
+        "flag:async": 17,
         "harness:unsupported-include:assertRelativeDateMs.js": 1,
-        "harness:unsupported-include:asyncHelpers.js": 21,
         "harness:unsupported-include:byteConversionValues.js": 1,
         "harness:unsupported-include:dateConstants.js": 1,
         "harness:unsupported-include:decimalToHexString.js": 1,
-        "harness:unsupported-include:deepEqual.js": 7,
-        "harness:unsupported-include:fnGlobalObject.js": 1,
         "harness:unsupported-include:nans.js": 1,
         "harness:unsupported-include:nativeFunctionMatcher.js": 1,
         "harness:unsupported-include:promiseHelper.js": 1,
         "harness:unsupported-include:proxyTrapsHelper.js": 2,
         "harness:unsupported-include:tcoHelper.js": 1,
         "harness:unsupported-include:testIntl.js": 1,
-        "harness:unsupported-include:testTypedArray.js": 3,
         "harness:unsupported-include:wellKnownIntrinsicObjects.js": 1
       }
     }

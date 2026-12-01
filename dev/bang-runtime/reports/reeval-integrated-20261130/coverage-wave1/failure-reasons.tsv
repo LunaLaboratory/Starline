@@ -1,5 +1,5 @@
 reason	count
-exit:1	9508
+exit:1	11552
 exit:134	1
-negative:phase-class-mismatch	3352
-timeout	33
+negative:phase-class-mismatch	994
+timeout	34

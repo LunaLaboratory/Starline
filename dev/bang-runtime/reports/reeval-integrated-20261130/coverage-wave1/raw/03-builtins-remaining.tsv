@@ -24,20 +24,20 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AggregateError/prototype/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/prototype/prop-desc.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
 03-builtins-remaining	test/built-ins/AggregateError/prototype/proto.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/absent-value-not-passed.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/for-await-iterator-next-rejected-promise-close.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/for-await-next-rejected-promise-close.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/absent-value-not-passed.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/for-await-iterator-next-rejected-promise-close.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/for-await-next-rejected-promise-close.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-done.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-value.js	skip	flag:async		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-wrapper.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-wrapper.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-prototype.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-rejected.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-unwrap-promise.js	skip	flag:async		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/next-result-poisoned-wrapper.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/next-result-poisoned-wrapper.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/return-promise.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/yield-iterator-next-rejected-promise-close.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/yield-next-rejected-promise-close.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/absent-value-not-passed.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/yield-iterator-next-rejected-promise-close.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/yield-next-rejected-promise-close.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/absent-value-not-passed.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-done.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-value.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-unwrap-promise.js	skip	flag:async		
@@ -45,23 +45,23 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-get-return.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-return.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/result-object-error.js	skip	flag:async		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/return-null.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/return-null.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/return/return-undefined.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-done.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-value.js	skip	flag:async		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-rejected-promise-close.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-rejected-promise-close.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-unwrap-promise.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-get-throw.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-throw.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/result-object-error.js	skip	flag:async		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-null.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-result-poisoned-wrapper.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-get-return-undefined.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-poisoned-return.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-return-not-object.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-return-object.js	skip	harness:unsupported-include:asyncHelpers.js		
-03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-null.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-result-poisoned-wrapper.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-get-return-undefined.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-poisoned-return.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-return-not-object.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined-return-object.js	skip	flag:async		
+03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/throw/throw-undefined.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFunction/AsyncFunction-construct.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: undefined is not a function
 03-builtins-remaining	test/built-ins/AsyncFunction/AsyncFunction-is-extensible.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on Undefined
 03-builtins-remaining	test/built-ins/AsyncFunction/AsyncFunction-is-subclass.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.getPrototypeOf: Cannot convert undefined or null to object
@@ -74,7 +74,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AsyncFunction/AsyncFunctionPrototype-prototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
 03-builtins-remaining	test/built-ins/AsyncFunction/AsyncFunctionPrototype-to-string.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'prototype')
 03-builtins-remaining	test/built-ins/AsyncFunction/instance-construct-throws.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/AsyncFunction/instance-has-name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be writable=false
+03-builtins-remaining	test/built-ins/AsyncFunction/instance-has-name.js	fail	exit:1	1	bang error: assert failed: name configurability mismatch
 03-builtins-remaining	test/built-ins/AsyncFunction/instance-length.js	fail	exit:1	1	bang error: assert failed: length configurability mismatch
 03-builtins-remaining	test/built-ins/AsyncFunction/instance-prototype-property.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== undefined (foo.prototype should be undefined)
 03-builtins-remaining	test/built-ins/AsyncFunction/is-a-constructor.js	skip	harness:unsupported-include:wellKnownIntrinsicObjects.js		
@@ -109,7 +109,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/length.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'next')
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'next')
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/prop-desc.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
-03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/request-queue-await-order.js	skip	harness:unsupported-include:asyncHelpers.js		
+03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/request-queue-await-order.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/request-queue-order-state-executing.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/request-queue-order.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncGeneratorPrototype/next/request-queue-promise-resolve-order.js	skip	flag:async		
