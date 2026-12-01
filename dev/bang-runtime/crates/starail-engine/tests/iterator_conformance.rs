@@ -399,3 +399,24 @@ fn custom_symbol_iterator_with_prototype_methods() {
     );
     assert_eq!(out, vec!["1,2", "1 2 0"]);
 }
+
+#[test]
+fn destructuring_closes_iterator_on_throw() {
+    let out = run(
+        r#"
+        var closeCalls = 0;
+        function makeIter() {
+          var i = 0; var vals = [1,2,3,4];
+          return {
+            next() { if (i < vals.length) { var v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; },
+            return() { closeCalls++; return {value:undefined, done:true}; }
+          };
+        }
+        var iterable = {};
+        iterable[Symbol.iterator] = function() { return makeIter(); };
+        try { var [a, b] = iterable; throw new Error('boom'); } catch (e) { console.log('caught', e.message); }
+        console.log('closeCalls', closeCalls);
+        "#,
+    );
+    assert_eq!(out, vec!["caught boom", "closeCalls 1"]);
+}

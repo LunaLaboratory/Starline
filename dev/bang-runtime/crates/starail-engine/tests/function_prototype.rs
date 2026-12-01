@@ -166,3 +166,15 @@ fn function_constructor_creates_callable_functions() {
     );
     assert_eq!(out, vec!["anonymous 2 5", "15", "true"]);
 }
+
+#[test]
+fn user_defined_function_name_and_length_are_non_writable() {
+    let out = run(
+        "function foo(a, b) {} \
+         const dn = Object.getOwnPropertyDescriptor(foo, 'name'); \
+         const dl = Object.getOwnPropertyDescriptor(foo, 'length'); \
+         console.log(dn.writable, dn.enumerable, dn.configurable); \
+         console.log(dl.writable, dl.enumerable, dl.configurable);",
+    );
+    assert_eq!(out, vec!["false false true", "false false true"]);
+}

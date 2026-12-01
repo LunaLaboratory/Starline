@@ -35,8 +35,8 @@ fn run(src: &str) -> Vec<String> {
 
 #[test]
 fn includes_and_find_visit_holes_while_index_of_skips_them() {
-    // ES2022: includes/find/findLast/findLastIndex read every index via Get,
-    // so a hole is observed as undefined. indexOf/lastIndexOf skip holes.
+    // ES2022: includes reads every index via Get (hole -> undefined);
+    // find/findLast/findLastIndex skip holes (HasProperty). indexOf/lastIndexOf skip holes.
     let out = run(
         r#"
         var a = [1, , 3];
@@ -56,10 +56,10 @@ fn includes_and_find_visit_holes_while_index_of_skips_them() {
         vec![
             "-1",
             "true",
-            "undefined 0:1,1:undefined",
+            "undefined 0:1,2:3",
             "undefined",
-            "2,1",
-            "1"
+            "2,0",
+            "-1"
         ]
     );
 }
