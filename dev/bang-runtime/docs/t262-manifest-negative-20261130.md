@@ -13,8 +13,8 @@
 | `crates/starail-engine/src/test262_manifest.rs` | Frontmatter parser, feature-config scope classifier, negative validation, staged observation, canonical JSON, SHA-256, skip reasons, unit tests |
 | `crates/starail-engine/examples/t262_manifest.rs` | Generates the frozen manifest JSON from a test262 checkout |
 | `crates/starail-engine/examples/run_file.rs` | Adds `--test262-negative <file>` (staged phase/class observation) |
-| `scripts/test262-common.sh` | Opt-in `T262_STRICT_NEGATIVE=1` compares observation with frontmatter expectation |
-| `scripts/README-test262.md` | Documents the opt-in policy |
+| `scripts/test262-common.sh` | Strict phase/error-class validation compares observation with frontmatter expectation (no approximate pass) |
+| `scripts/README-test262.md` | Documents the strict policy |
 | `dev/bang-runtime/test262-es2022-manifest.json` | Generated artifact (canonical JSON; its hash is the freeze hash) |
 
 Nothing under `src/` that implements JavaScript semantics was modified:
@@ -53,7 +53,7 @@ Known limitation: the engine reports errors as strings, so error-class
 classification relies on the `<Class>:` prefix. Early errors that the compiler
 does not detect are observed at runtime (or not at all); they are visible in
 the report as phase/class mismatches rather than being silently counted as
-passes under `T262_STRICT_NEGATIVE=1`. This is a runner-visibility improvement,
+passes. This is a runner-visibility improvement,
 not an engine-semantics change.
 
 ## 3. Reproduction
@@ -129,10 +129,8 @@ resolution / runtime; error class ∈ the recognised constructor set).
 
 Sample observation with `--test262-negative`:
 `test/language/arguments-object/10.5-1gs.js` expects `parse`/`SyntaxError` but
-the current engine reports `runtime`/`ReferenceError`. Under
-`T262_STRICT_NEGATIVE=1` this is recorded as a phase/class mismatch instead of
-being counted as a pass by the old "any error = pass" policy. The default
-policy is unchanged so existing baselines stay comparable.
+the current engine reports `runtime`/`ReferenceError`. This is recorded as a phase/class mismatch instead of being counted as a
+pass. Strict phase/error-class validation is now the only policy.
 
 ### Corrections made during verification (self-reported)
 
