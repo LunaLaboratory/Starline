@@ -8524,7 +8524,7 @@ impl<H: Host> Vm<H> {
                             .map(|f| function_name(&f.name))
                             .unwrap_or_default(),
                     ),
-                    true, false, true,
+                    false, false, true,
                 )),
                 "prototype" => {
                     let arrow = self.heap.get_func(target).map(|f| f.is_arrow).unwrap_or(false);
@@ -21290,9 +21290,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
                 let backward = b == Builtin::ArrFindLast;
-                // find/findLast visit holes with undefined (no HasProperty check).
+                // ES2022: find/findLast skip holes (HasProperty must be true).
                 for step in 0..len {
                     let i = if backward { len - 1 - step } else { step };
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
                     let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),
@@ -21427,9 +21430,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(1).cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
-                // findLastIndex also visits holes with undefined.
+                // ES2022: findLastIndex skips holes.
                 for step in 0..len {
                     let i = len - 1 - step;
+                    if !self.array_index_has(&recv, i)? {
+                        continue;
+                    }
                     let item = self.array_index_get(&recv, i)?;
                     let hit = self.sync_call_value(
                         cb.clone(),

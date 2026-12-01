@@ -866,3 +866,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/11/30/(utc+9)/20:35:37 [amane-perf](agents/list/amane-perf.md) 新規登録
 
 - [amane-perf](agents/list/amane-perf.md)(v1): Starail runtime / Test262 performance baseline・scoped optimization 担当 (subagent)。worktree `E:/starail/worktrees/es2022-performance`、branch `es2022-performance`、起点 `integration-round2` @ `0116944e`。専用 target `/mnt/e/starail-target-es2022-performance`、cargo/Test262 は指定 slot 経由。push 禁止。以降この名で記録する。
+
+## 2026/12/02/(utc+9)/06/40/37 [crash32-08](agents/list/crash32-08.md) 新規登録
+
+- [crash32-08](agents/list/crash32-08.md)(v1): Starail runtime ES2022 common-cause fail-reduction subagent. worktree ... Use this name for subsequent logs.
