@@ -31085,6 +31085,48 @@ mod tests {
     }
 
     #[test]
+    fn iter_forof_close_on_break() {
+        // for-of を break で抜ける場合、iterator.return() が呼ばれる。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let closeCalls = 0;",
+            "function makeIter() {",
+            "  let i = 0; const vals = [1,2,3,4];",
+            "  return {",
+            "    next() { if (i < vals.length) { const v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; }",
+            "    , return() { closeCalls++; return {value:undefined, done:true}; }",
+            "  };",
+            "}",
+            "const iterable = {}; iterable[Symbol.iterator] = function() { return makeIter(); };",
+            "for (const x of iterable) { if (x === 2) break; }",
+            "console.log('closeCalls', closeCalls);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["closeCalls 1"]);
+    }
+
+    #[test]
+    fn iter_forof_close_on_throw() {
+        // for-of 本体が throw した場合、iterator.return() が呼ばれる。
+        let mut vm = Vm::new(RecordHost::new());
+        let src = concat!(
+            "let closeCalls = 0;",
+            "function makeIter() {",
+            "  let i = 0; const vals = [1,2,3,4];",
+            "  return {",
+            "    next() { if (i < vals.length) { const v = vals[i++]; return {value:v, done:false}; } return {value:undefined, done:true}; }",
+            "    , return() { closeCalls++; return {value:undefined, done:true}; }",
+            "  };",
+            "}",
+            "const iterable = {}; iterable[Symbol.iterator] = function() { return makeIter(); };",
+            "try { for (const x of iterable) { throw new Error('boom'); } } catch (e) { console.log('caught', e.message); }",
+            "console.log('closeCalls', closeCalls);",
+        );
+        vm.run_source(src).unwrap();
+        assert_eq!(vm.host.lines, vec!["caught boom", "closeCalls 1"]);
+    }
+
+    #[test]
     fn iter_exception_propagates_caught() {
         // 例外終了: throw された例外は catch で捕捉され伝播する.
         let mut vm2 = Vm::new(RecordHost::new());
