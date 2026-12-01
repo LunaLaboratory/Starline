@@ -4603,6 +4603,43 @@ impl<H: Host> Vm<H> {
     /// インスタンスのメソッド呼出は `get_member_recv` が `Value::Method` を返すため
     /// 従来どおり動き、ここで公開した値は `Array.prototype.map.call(arr, f)` のような
     /// プロトタイプ経由の参照 (`Value::Builtin`) に使われる。
+    fn init_function_metadata(&mut self, func: &Value, name: &str, length: f64, is_strict: bool, is_arrow: bool) {
+        if !is_arrow {
+            let proto = self.heap.alloc_obj(std::collections::BTreeMap::new());
+            self.fn_protos.insert(heap_idx(func), proto);
+        }
+        if is_strict {
+            let throw = Value::Builtin(Builtin::ThrowTypeError);
+            let hi = heap_idx(func);
+            let accs = self.func_accessors.entry(hi).or_default();
+            for n in ["caller", "arguments"] {
+                accs.insert(
+                    n.to_string(),
+                    crate::gc::Accessor {
+                        get: Some(throw.clone()),
+                        set: Some(throw.clone()),
+                        enumerable: false,
+                        configurable: true,
+                    },
+                );
+            }
+        }
+        if let Value::Obj(i) = func {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                if !cell.contains_key("name") {
+                    cell.insert("name".to_string(), Value::StrHost(name.to_string()));
+                }
+                if !cell.contains_key("length") {
+                    cell.insert("length".to_string(), Value::Number(length));
+                }
+            }
+            let flags = DataFlags { writable: false, enumerable: false, configurable: true };
+            self.set_prop_flags(func, &Value::StrHost("name".to_string()), flags);
+            self.set_prop_flags(func, &Value::StrHost("length".to_string()), flags);
+        }
+        let _ = (name, length, is_arrow);
+    }
+
     fn expose_proto_methods(&mut self, proto: &Value, methods: &[(&str, Builtin)]) {
         let flags = DataFlags { writable: true, enumerable: false, configurable: true };
         if let Value::Obj(i) = proto {
@@ -8477,8 +8514,8 @@ impl<H: Host> Vm<H> {
                     Value::Number(
                         self.heap.get_func(target).map(|f| function_length(&f.params)).unwrap_or(0.0),
                     ),
-                    // ES2022: writable=true, enumerable=false, configurable=true
-                    true, false, true,
+                    // ES2022: writable=false, enumerable=false, configurable=true
+                    false, false, true,
                 )),
                 "name" => Some((
                     Value::StrHost(
@@ -13927,14 +13964,17 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             home_object: None,
             is_strict,
         });
-        let f = self.heap.alloc_func(data);
-        let proto = self.heap.alloc_obj(BTreeMap::new());
-        if let Value::Obj(i) = &proto {
-            if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                cell.insert("constructor".to_string(), f.clone());
+        let f = self.heap.alloc_func(data.clone());
+        self.init_function_metadata(&f, &function_name(&data.name), function_length(&data.params), data.is_strict, data.is_arrow);
+        if !data.is_arrow {
+            if let Some(proto) = self.fn_protos.get(&heap_idx(&f)).cloned() {
+                if let Value::Obj(i) = proto {
+                    if let Some(cell) = self.heap.cell_mut_obj(i) {
+                        cell.insert("constructor".to_string(), f.clone());
+                    }
+                }
             }
         }
-        self.fn_protos.insert(heap_idx(&f), proto);
         if let Some(function_proto) = self.builtin_protos.get("Function").cloned() {
             self.instance_protos.insert(heap_idx(&f), function_proto);
         }
