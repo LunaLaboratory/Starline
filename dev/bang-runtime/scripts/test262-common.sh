@@ -230,7 +230,7 @@ t262_run_category() {
       if printf '%s\n' "$front" | grep -qE '^negative:'; then
         exp_phase=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+phase:/{print $2; exit}')
         exp_class=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+type:/{print $2; exit}')
-        if [ "${T262_STRICT_NEGATIVE:-0}" = "1" ] && [ -n "$exp_phase" ] && [ -n "$exp_class" ]; then
+        if [ -n "$exp_phase" ] && [ -n "$exp_class" ]; then
           meta=$(timeout "$timeout_secs" "$T262_RUN" --test262-negative "$f" 2>&1)
           obs_phase=$(printf '%s\n' "$meta" | sed -n 's/.*phase=\([a-z]*\).*/\1/p' | head -1)
           obs_class=$(printf '%s\n' "$meta" | sed -n 's/.*class=\([A-Za-z0-9]*\).*/\1/p' | head -1)
@@ -264,7 +264,7 @@ t262_run_category() {
     echo "- dirs: $dirs"
     echo "- timeout per file: ${timeout_secs}s"
     echo "- harness policy: \`$T262_HARNESS_POLICY\`"
-    echo "- policy: normalized frontmatter; inline/multiline lists; fixtures excluded; generated prelude; skip unsupported includes / module / async; negative = error expected unless T262_STRICT_NEGATIVE=1"
+    echo "- policy: normalized frontmatter; inline/multiline lists; fixtures excluded; generated prelude; skip unsupported includes / module / async; negative tests validate phase and error class via --test262-negative"
     echo
     echo "| result | count |"
     echo "|--------|-------|"

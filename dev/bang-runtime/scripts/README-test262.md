@@ -37,7 +37,7 @@ TEST262_DIR=~/test262 T262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-rege
 | `T262_ENGINE_DIR` | `<script>/../crates/starail-engine` | ビルド対象 |
 | `T262_RUN` | `<engine>/target/debug/examples/run_file` | 実行バイナリ |
 | `T262_REPORT_DIR` | `<script>/../reports` | レポート出力先 |
-| `T262_STRICT_NEGATIVE` | `0` | `1` で negative test を phase / error-class まで検証 (`--test262-negative`)。既定の「エラーなら pass」は不変 |
+| `T262_STRICT_NEGATIVE` | (ignored) | negative tests now always validate phase / error-class via `--test262-negative`; the legacy approximate policy is no longer used |
 
 WSL のメモリが逼迫している場合は、ビルド時に以下を設定すると並列 rustc とデバッグ情報による消費を抑えられる
 (カテゴリランナーは `T262_NO_BUILD=1` でビルドをスキップできるため、再ビルド時のみ必要):

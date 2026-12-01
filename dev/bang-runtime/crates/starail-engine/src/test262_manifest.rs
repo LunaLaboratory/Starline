@@ -1096,6 +1096,51 @@ mod tests {
     }
 
     #[test]
+    fn observes_parse_phase_for_syntax_error() {
+        let observation = observe_negative("var = ;");
+        assert_eq!(observation.phase, "parse");
+        // Parse error strings are not always prefixed with an error class; the
+        // phase is the stable, validated field here.
+        assert!(!observation.error_class.is_empty());
+    }
+
+    #[test]
+    fn observes_early_phase_for_compile_time_error() {
+        // A duplicate lexical declaration is an early error surfaced by the
+        // compiler, not by the parser or the VM.
+        let observation = observe_negative("let x = 1; let x = 2;");
+        assert_eq!(observation.phase, "early");
+    }
+
+    #[test]
+    fn classify_error_prefers_earliest_class_token() {
+        assert_eq!(
+            classify_error("wrapped: TypeError: boom"),
+            Some("TypeError")
+        );
+        assert_eq!(classify_error("ReferenceError: x is not defined"), Some("ReferenceError"));
+    }
+
+    #[test]
+    fn negative_observation_matches_requires_both_fields() {
+        let observation = NegativeObservation {
+            phase: "parse",
+            error_class: "SyntaxError".to_string(),
+            raw: String::new(),
+        };
+        let expected = NegativeExpectation {
+            phase: "parse".to_string(),
+            error_class: "SyntaxError".to_string(),
+        };
+        assert!(observation.matches(&expected));
+        let wrong = NegativeExpectation {
+            phase: "runtime".to_string(),
+            error_class: "SyntaxError".to_string(),
+        };
+        assert!(!observation.matches(&wrong));
+    }
+
+    #[test]
     fn feature_config_sections_and_scope() {
         let mut cfg = FeatureConfig::default();
         cfg.features.insert(

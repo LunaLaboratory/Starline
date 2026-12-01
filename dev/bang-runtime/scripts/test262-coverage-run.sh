@@ -146,11 +146,15 @@ while IFS= read -r path; do
   rc=$?
   detail="$(printf '%s\n' "$out" | head -1 | tr '\t\r' '  ' | sed 's/\xEF\xBF\xBD/<U+FFFD>/g')"
   if printf '%s\n' "$front" | grep -qE '^negative:'; then
-    # Approximate negative policy is intentional for this coverage wave.
-    if [ "$rc" -ne 0 ]; then
-      status=pass; reason="negative:any-error"
+    exp_phase=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+phase:/{print $2; exit}')
+    exp_class=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+type:/{print $2; exit}')
+    meta=$(timeout "$timeout_secs" "$T262_RUN" --test262-negative "$f" 2>&1)
+    obs_phase=$(printf '%s\n' "$meta" | sed -n 's/.*phase=\([a-z]*\).*/\1/p' | head -1)
+    obs_class=$(printf '%s\n' "$meta" | sed -n 's/.*class=\([A-Za-z0-9]*\).*/\1/p' | head -1)
+    if [ -n "$exp_phase" ] && [ -n "$exp_class" ] && [ "$obs_phase" = "$exp_phase" ] && [ "$obs_class" = "$exp_class" ]; then
+      status=pass; reason="negative:phase-class-match"
     else
-      status=fail; reason="negative:expected-error"
+      status=fail; reason="negative:phase-class-mismatch"
     fi
   elif [ "$rc" -eq 0 ]; then
     status=pass; reason=ok
