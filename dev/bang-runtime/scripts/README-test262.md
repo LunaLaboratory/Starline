@@ -37,7 +37,7 @@ TEST262_DIR=~/test262 T262_TIMEOUT=10 bash dev/bang-runtime/scripts/test262-rege
 | `T262_ENGINE_DIR` | `<script>/../crates/starail-engine` | ビルド対象 |
 | `T262_RUN` | `<engine>/target/debug/examples/run_file` | 実行バイナリ |
 | `T262_REPORT_DIR` | `<script>/../reports` | レポート出力先 |
-| `T262_STRICT_NEGATIVE` | (ignored) | negative tests now always validate phase / error-class via `--test262-negative`; the legacy approximate policy is no longer used |
+| `T262_STRICT_NEGATIVE` | (removed) | obsolete: strict phase/error-class validation is now the only policy; `--test262-negative` is always used for negative tests |
 
 WSL のメモリが逼迫している場合は、ビルド時に以下を設定すると並列 rustc とデバッグ情報による消費を抑えられる
 (カテゴリランナーは `T262_NO_BUILD=1` でビルドをスキップできるため、再ビルド時のみ必要):
@@ -65,10 +65,11 @@ T262_NO_BUILD=1 bash ~/starail-t262/bang-runtime/scripts/test262-symbol.sh
 
 ## 判定方針 (意味論変更なし)
 
-- frontmatter (`/*--- ... ---*/`) を解析し、`negative:` は既定「エラーなら pass」(phase 近似)。
-  `T262_STRICT_NEGATIVE=1` では `run_file --test262-negative` が parse / early / runtime のどの phase で
-  どの error class が出たかを報告し、frontmatter の `phase` / `type` と一致した場合のみ pass とする
-  (エンジン意味論は変更しない。parser / compiler / VM の既存入口を段階的に呼ぶだけ)。
+- frontmatter (`/*--- ... ---*/`) を読み、`negative:` は phase / error class の両方が厳密に一致した場合のみ pass とする。
+  `run_file --test262-negative` が parse / early / runtime のどの phase でどの error class を出したかを報告し、
+  frontmatter の `phase` / `type` と一致した場合のみ pass とする。
+  (エンジン意味論は変更しない。parser / compiler / VM の既存 entry point を段階的に呼ぶだけ。)
+  phase と error class の両方が厳密一致 (approximate pass なし)。
 - `run_source_test262` が `includes:` に応じた生成プリュードを前置する。対応 include は
   `assert.js` / `sta.js` / `compareArray.js` / `propertyHelper.js` / `detachArrayBuffer.js`。
   未知の include は skip。

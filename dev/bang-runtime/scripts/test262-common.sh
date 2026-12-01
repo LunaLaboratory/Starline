@@ -21,8 +21,8 @@
 #   - v2 embeds pinned upstream helpers; unsupported includes remain skips.
 #   - module/async flags remain skips in this script runner. The module-aware
 #     runner handles module tests separately.
-#   - negative tests default to "any error"; T262_STRICT_NEGATIVE=1 opts into
-#     phase/error-class validation.
+#   - negative tests always validate phase/error-class exactly via
+#     `run_file --test262-negative`; there is no "any error" approximate pass.
 set -u
 
 T262_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -230,21 +230,18 @@ t262_run_category() {
       if printf '%s\n' "$front" | grep -qE '^negative:'; then
         exp_phase=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+phase:/{print $2; exit}')
         exp_class=$(printf '%s\n' "$front" | awk '/^negative:/{inneg=1;next} inneg && /^[[:space:]]+type:/{print $2; exit}')
-        if [ -n "$exp_phase" ] && [ -n "$exp_class" ]; then
-          meta=$(timeout "$timeout_secs" "$T262_RUN" --test262-negative "$f" 2>&1)
-          obs_phase=$(printf '%s\n' "$meta" | sed -n 's/.*phase=\([a-z]*\).*/\1/p' | head -1)
-          obs_class=$(printf '%s\n' "$meta" | sed -n 's/.*class=\([A-Za-z0-9]*\).*/\1/p' | head -1)
-          if [ "$obs_phase" = "$exp_phase" ] && [ "$obs_class" = "$exp_class" ]; then
-            pass=$((pass+1))
-          else
-            fail=$((fail+1))
-            echo "- FAIL(negative phase/class) \`$name\`: expected $exp_phase/$exp_class, observed $obs_phase/$obs_class" >> "$detail"
-          fi
-        elif [ "$rc" -ne 0 ]; then
+        meta=$(timeout "$timeout_secs" "$T262_RUN" --test262-negative "$f" 2>&1)
+        obs_phase=$(printf '%s\n' "$meta" | sed -n 's/.*phase=\([a-z]*\).*/\1/p' | head -1)
+        obs_class=$(printf '%s\n' "$meta" | sed -n 's/.*class=\([A-Za-z0-9]*\).*/\1/p' | head -1)
+        # Strict: phase AND error class must match exactly.  There is no
+        # approximate "any non-zero exit counts as pass" fallback, even when
+        # the frontmatter omits phase/type.
+        if [ -n "$exp_phase" ] && [ -n "$exp_class" ] && \
+           [ "$obs_phase" = "$exp_phase" ] && [ "$obs_class" = "$exp_class" ]; then
           pass=$((pass+1))
         else
           fail=$((fail+1))
-          echo "- FAIL(negative expected) \`$name\`" >> "$detail"
+          echo "- FAIL(negative phase/class) \`$name\`: expected ${exp_phase:-<missing>}/${exp_class:-<missing>}, observed $obs_phase/$obs_class" >> "$detail"
         fi
       elif [ "$rc" -eq 0 ]; then
         pass=$((pass+1))

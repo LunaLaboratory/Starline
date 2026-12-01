@@ -505,7 +505,13 @@ pub fn observe_negative(src: &str) -> NegativeObservation {
     let preprocessed = crate::test262_harness::preprocess(src);
     let ast = match crate::parser::parse(&preprocessed) {
         Ok(ast) => ast,
-        Err(err) => return observation_from_error("parse", err),
+        Err(err) => {
+            return NegativeObservation {
+                phase: "parse",
+                error_class: "SyntaxError".to_string(),
+                raw: err,
+            }
+        }
     };
     let ops = match crate::compiler::compile(&ast) {
         Ok(ops) => ops,
@@ -1099,9 +1105,10 @@ mod tests {
     fn observes_parse_phase_for_syntax_error() {
         let observation = observe_negative("var = ;");
         assert_eq!(observation.phase, "parse");
-        // Parse error strings are not always prefixed with an error class; the
-        // phase is the stable, validated field here.
-        assert!(!observation.error_class.is_empty());
+        // Parse errors are SyntaxErrors by definition, even though the parser's
+        // message has no `<Class>:` prefix.  Strict validation requires the
+        // observed class to match the Test262 expectation exactly.
+        assert_eq!(observation.error_class, "SyntaxError");
     }
 
     #[test]
