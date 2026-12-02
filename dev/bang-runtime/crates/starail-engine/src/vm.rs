@@ -125,6 +125,9 @@ pub struct Environment {
     pub bindings: HashMap<String, Binding>,
     pub is_block: bool,
     pub params: Vec<String>,
+    /// 仮引数の実名 (既定値/分割代入の一時名 `__bang_*` を除く)。
+    /// EvalDeclarationInstantiation の `arguments` 束縛判定に使う。
+    pub declared_params: Vec<String>,
     /// `with (obj)` が導入するオブジェクト環境レコード。Some のとき、
     /// 宣言束縛が無い識別子はこのオブジェクトのプロパティとして解決する。
     pub with_obj: Option<Value>,
@@ -162,7 +165,7 @@ pub struct Binding {
 }
 
 fn new_env() -> Env {
-    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false, params: Vec::new(), with_obj: None }))
+    Rc::new(RefCell::new(Environment { parent: None, bindings: HashMap::new(), is_block: false, params: Vec::new(), declared_params: Vec::new(), with_obj: None }))
 }
 
 // ---- Typed Arrays / ArrayBuffer / DataView (foundation) ----
@@ -6284,7 +6287,7 @@ impl<H: Host> Vm<H> {
                 }
                 Op::EnterBlock => {
                     let cur = self.frames.last().map(|f| f.env.clone()).unwrap_or_else(|| self.globals.clone());
-                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true, params: Vec::new(), with_obj: None }));
+                    let new_env = Rc::new(RefCell::new(Environment { parent: Some(cur), bindings: HashMap::new(), is_block: true, params: Vec::new(), declared_params: Vec::new(), with_obj: None }));
                     if let Some(fr) = self.frames.last_mut() {
                         fr.env = new_env;
                     }
@@ -6308,6 +6311,7 @@ impl<H: Host> Vm<H> {
                         bindings: HashMap::new(),
                         is_block: false,
                         params: Vec::new(),
+                        declared_params: Vec::new(),
                         with_obj: Some(obj),
                     }));
                     if let Some(fr) = self.frames.last_mut() {
@@ -6368,6 +6372,7 @@ impl<H: Host> Vm<H> {
                         bindings: new_bindings,
                         is_block: true,
                         params: Vec::new(),
+                        declared_params: Vec::new(),
                         with_obj: None,
                     }));
                     if let Some(fr) = self.frames.last_mut() {
@@ -12874,6 +12879,12 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 m.bindings.insert(p.clone(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(v), mutable: true });
             }
             m.bindings.insert("arguments".to_string(), Binding { kind: BindingKind::Var, state: BindingState::Initialized(arguments), mutable: true });
+            // 既定値/分割代入の一時名を除いた実名を残す (eval の arguments 判定)。
+            m.declared_params = params
+                .iter()
+                .filter(|p| !p.starts_with("__bang_"))
+                .cloned()
+                .collect();
             if params.iter().all(|p| !p.starts_with("__bang_arg")) {
                 m.params = params.to_vec();
             }
@@ -14408,17 +14419,46 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             return Ok(true);
         }
         let code = self.to_js_string(&raw)?;
-        let ast = match crate::parser::parse(&code) {
+        // 直接 eval は呼出元の strict を継承する。コード自身の "use strict"
+        // ディレクティブも strict として扱う (parse 段階の早期エラー判定に効かせる)。
+        let caller_strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
+        let ast = match crate::parser::parse_with_strict(&code, caller_strict) {
             Ok(a) => a,
             Err(e) => {
                 self.throw_eval_syntax_error(e);
                 return Ok(false);
             }
         };
-        // 直接 eval は呼出元の strict を継承する。コード自身の "use strict"
-        // ディレクティブも strict として扱う。
-        let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false)
-            || crate::parser::detect_strict_program(&ast);
+        let strict = caller_strict || crate::parser::detect_strict_program(&ast);
+        // EvalDeclarationInstantiation: sloppy な直接 eval が `var arguments`
+        // を宣言する場合、呼出元関数に `arguments` の仮引数/レキシカル束縛が
+        // あれば SyntaxError (arrow は lexical this なので常に不可)。
+        if !strict
+            && crate::compiler::eval_var_declared_names(&ast).contains("arguments")
+        {
+            let forbidden = self.frames.last().map_or(false, |f| {
+                if f.is_arrow {
+                    return true;
+                }
+                let env = f.env.borrow();
+                env.declared_params.iter().any(|p| p == "arguments")
+                    || env.bindings.get("arguments").map_or(false, |b| {
+                        matches!(
+                            b.kind,
+                            crate::vm::BindingKind::Let
+                                | crate::vm::BindingKind::Const
+                                | crate::vm::BindingKind::Class
+                                | crate::vm::BindingKind::Function
+                        )
+                    })
+            });
+            if forbidden {
+                self.throw_eval_syntax_error(
+                    "SyntaxError: eval cannot declare 'arguments' in this context".into(),
+                );
+                return Ok(false);
+            }
+        }
         // 完了値をリセットしてから本体を実行する。`ClearCompletion` 命令を
         // 先頭に挿入すると、後続する分岐先が1つずつずれて壊れるため、
         // ここで直接リセットする (実行位置はまさに eval の開始点)。

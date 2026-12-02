@@ -46490,3 +46490,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 分割代入・for-of の GetIterator / next / done / value / default 初期化子 / アクセッサ由来の abrupt completion を伝播し、異常経路で IteratorClose(return()) を実行。return() が投げた場合はその完了が元例外を置換。
 - 組み込み側 (Array.from / Map / Object.assign / sort / map) もフック例外でループを停止し、catch へ移った後の戻り値プッシュをスタック復元で抑止。
 - `tests/abrupt_completion.rs` 13 件 13/13 green、full Cargo regression 0 failed (EXIT=0)。push なし。
+
+## 2026/12/02/(utc+9)/21/33/15 [haku30-15](agents/list/haku30-15.md) strict eval parser early errors + negative phase classification
+- strict がソースから分かる早期エラー (delete 識別子 / eval,arguments 束縛 / with / 重複引数) を parse 段階で検出し、Test262 negative の `phase: parse` と一致させた (以前は phase=early)。
+- eval は `parse_with_strict` で呼出元 strict を継承。sloppy 直接 eval の `var arguments` は EvalDeclarationInstantiation の規則で拒否 (`Environment.declared_params` を追加)。
+- 回帰 15 件追加、full cargo regression 0 failed、低メモリ専用 target、push なし。
