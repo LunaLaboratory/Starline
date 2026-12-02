@@ -2377,6 +2377,7 @@ impl<H: Host> Vm<H> {
                 ("push", Builtin::ArrayPush),
                 ("pop", Builtin::ArrayPop),
                 ("shift", Builtin::ArrayShift),
+                ("unshift", Builtin::ArrayUnshift),
                 ("join", Builtin::ArrayJoin),
                 ("indexOf", Builtin::ArrayIndexOf),
                 ("includes", Builtin::ArrayIncludes),
@@ -10891,6 +10892,7 @@ let name = match key {
                     "push" => Ok(Value::Method(Builtin::ArrayPush, Box::new(obj.clone()))),
                     "pop" => Ok(Value::Method(Builtin::ArrayPop, Box::new(obj.clone()))),
                     "shift" => Ok(Value::Method(Builtin::ArrayShift, Box::new(obj.clone()))),
+                    "unshift" => Ok(Value::Method(Builtin::ArrayUnshift, Box::new(obj.clone()))),
                     "join" => Ok(Value::Method(Builtin::ArrayJoin, Box::new(obj.clone()))),
                     "indexOf" => Ok(Value::Method(Builtin::ArrayIndexOf, Box::new(obj.clone()))),
                     "includes" => Ok(Value::Method(Builtin::ArrayIncludes, Box::new(obj.clone()))),
@@ -19856,6 +19858,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         n.clamp(0, len)
     }
 
+    /// ES2022 ToIntegerOrInfinity + 末尾基準の添字正規化 (fill/copyWithin/splice 用)。
+    /// 省略時と `undefined` は `default` を使い、結果は [0, len] にクランプする。
+    fn arr_rel_index(&mut self, v: Option<&Value>, default: i64, len: usize) -> Result<usize, String> {
+        let mut n = match v {
+            None | Some(Value::Undefined) => default,
+            Some(x) => self.to_integer_or_infinity_arg(x)?,
+        };
+        if n < 0 {
+            n = n.saturating_add(len as i64);
+        }
+        Ok(n.clamp(0, len as i64) as usize)
+    }
+
     /// コールバックが呼び出し可能か。
     fn is_callable(v: &Value) -> bool {
         matches!(v, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _))
@@ -20973,34 +20988,101 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 self.heap.revoke_proxy(&recv);
                 Ok(Value::Undefined)
             }
+            // ES2022 Array.prototype.push: LengthOfArrayLike -> Set(O, len, E) -> Set(O, "length")。
             Builtin::ArrayPush => {
-                if args.len() != 1 {
-                    return Err("push の引数は1個".into());
+                let mut len = self.array_length(&recv)?;
+                for v in args {
+                    if self.exception.is_some() {
+                        break;
+                    }
+                    self.array_index_set(&recv, len, v.clone())?;
+                    len = len.saturating_add(1);
                 }
-                self.heap.arr_push(&recv, args[0].clone());
-                Ok(Value::Number(
-                    self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0) as f64,
-                ))
+                self.array_set_length(&recv, len)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                Ok(Value::Number(len as f64))
             }
+            // ES2022 Array.prototype.pop: Get/DeleteProperty で穴を保ち length を縮める。
             Builtin::ArrayPop => {
-                let len = self.heap.as_array(&recv).map(|a| a.len()).unwrap_or(0);
+                let len = self.array_length(&recv)?;
                 if len == 0 {
+                    self.array_set_length(&recv, 0)?;
                     return Ok(Value::Undefined);
                 }
-                let v = self.array_get_index(&recv, len - 1)?;
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
-                items.pop();
-                self.replace_array(&recv, items)?;
-                Ok(v)
+                let idx = len - 1;
+                let value = if self.array_index_has(&recv, idx)? {
+                    self.array_index_get(&recv, idx)?
+                } else {
+                    Value::Undefined
+                };
+                self.array_index_delete(&recv, idx)?;
+                self.array_set_length(&recv, idx)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                Ok(value)
             }
+            // ES2022 Array.prototype.shift: 左へ詰め、末尾を削除して length を設定。
             Builtin::ArrayShift => {
-                let mut items = self.heap.as_array(&recv).unwrap_or_default();
-                if items.is_empty() {
+                let len = self.array_length(&recv)?;
+                if len == 0 {
+                    self.array_set_length(&recv, 0)?;
                     return Ok(Value::Undefined);
                 }
-                let first = items.remove(0);
-                self.replace_array(&recv, items)?;
+                let first = if self.array_index_has(&recv, 0)? {
+                    self.array_index_get(&recv, 0)?
+                } else {
+                    Value::Undefined
+                };
+                for k in 1..len {
+                    let (from, to) = (k, k - 1);
+                    if self.array_index_has(&recv, from)? {
+                        let v = self.array_index_get(&recv, from)?;
+                        self.array_index_set(&recv, to, v)?;
+                    } else {
+                        self.array_index_delete(&recv, to)?;
+                    }
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                self.array_index_delete(&recv, len - 1)?;
+                self.array_set_length(&recv, len - 1)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
                 Ok(first)
+            }
+            // ES2022 Array.prototype.unshift: 右へずらして先頭に挿入 (後ろから処理)。
+            Builtin::ArrayUnshift => {
+                let len = self.array_length(&recv)?;
+                let arg_count = args.len();
+                for k in (1..=len).rev() {
+                    let (from, to) = (k - 1, k - 1 + arg_count);
+                    if self.array_index_has(&recv, from)? {
+                        let v = self.array_index_get(&recv, from)?;
+                        self.array_index_set(&recv, to, v)?;
+                    } else {
+                        self.array_index_delete(&recv, to)?;
+                    }
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                for (j, v) in args.iter().enumerate() {
+                    self.array_index_set(&recv, j, v.clone())?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                let new_len = len.saturating_add(arg_count);
+                self.array_set_length(&recv, new_len)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
+                }
+                Ok(Value::Number(new_len as f64))
             }
             // `a.concat(b, c, ...)`: 配列引数は1段だけ展開し、それ以外は要素として加える。
             Builtin::ArrayConcat => {
@@ -21675,18 +21757,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(Value::Number(-1.0))
             }
-            // fill(value, start?, end?): [start, end) を value で埋めて this を返す。
+            // ES2022 Array.prototype.fill: ToIntegerOrInfinity で [start,end) を決め、
+            // Set(O, Pk, value, true) で埋める (穴も値で上書きする)。
             Builtin::ArrFill => {
-                let len = self.array_length(&recv)? as i64;
-                let start = self.index_arg(args.get(1), 0, len) as usize;
-                let end = self.index_arg(args.get(2), len, len) as usize;
+                let len = self.array_length(&recv)?;
+                let start = self.arr_rel_index(args.get(1), 0, len)?;
+                let end = self.arr_rel_index(args.get(2), len as i64, len)?;
                 let value = args.first().cloned().unwrap_or(Value::Undefined);
-                // Set(O, Pk, value, true): プロトタイプの setter も呼ぶ汎用版。
-                for i in start..end.min(len as usize) {
-                    self.array_index_set(&recv, i, value.clone())?;
+                for i in start..end {
                     if self.exception.is_some() {
                         break;
                     }
+                    self.array_index_set(&recv, i, value.clone())?;
+                }
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
                 }
                 Ok(recv)
             }
@@ -21775,57 +21860,86 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(recv)
             }
-            // splice(start, deleteCount?, ...items): 削除分を species 配列で返し、this を更新。
+            // ES2022 Array.prototype.splice: ToLength/ToIntegerOrInfinity + HasProperty で
+            // 穴を保ちつつ移動し、削除分は species 配列 (穴は CreateDataProperty しない) で返す。
             Builtin::ArrSplice => {
-                let len = self.array_length(&recv)? as i64;
-                let start = self.index_arg(args.first(), 0, len) as usize;
-                // deleteCount 省略時は len - start。省略でなければ ToIntegerOrInfinity で 0 以上に丸める。
-                let delete = match args.get(1) {
-                    None => (len - start as i64) as usize,
-                    Some(v) => {
-                        let n = match v {
-                            Value::Number(x) if x.is_nan() => 0.0,
-                            Value::Number(x) => x.trunc(),
-                            other => self.to_number(other).unwrap_or(0.0).trunc(),
-                        };
-                        if n <= 0.0 {
-                            0
-                        } else if n >= len as f64 {
-                            (len - start as i64) as usize
-                        } else {
-                            n as usize
-                        }
-                    }
+                let len = self.array_length(&recv)?;
+                let actual_start = self.arr_rel_index(args.first(), 0, len)?;
+                let delete_count = match args.get(1) {
+                    None | Some(Value::Undefined) => (len - actual_start) as i64,
+                    Some(v) => self.to_integer_or_infinity_arg(v)?,
                 };
-                let mut old: Vec<Value> = Vec::with_capacity(len as usize);
-                for i in 0..len as usize {
-                    old.push(if self.array_index_has(&recv, i)? {
-                        self.array_index_get(&recv, i)?
-                    } else {
-                        Value::Hole
-                    });
+                let actual_delete = delete_count.clamp(0, (len - actual_start) as i64) as usize;
+                let item_count = args.len().saturating_sub(2);
+                let new_len = len - actual_delete + item_count;
+
+                // ArraySpeciesCreate は O の変更前に呼ぶ (副作用で this が変わっても仕様順を守る)。
+                let result = self.array_species_create(&recv, actual_delete)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
                 }
-                let removed = old[start..start + delete].to_vec();
-                let mut out = Vec::with_capacity(len as usize - delete + args.len().saturating_sub(2));
-                out.extend_from_slice(&old[..start]);
-                out.extend(args.iter().skip(2).cloned());
-                out.extend_from_slice(&old[start + delete..]);
-                for (i, v) in out.iter().enumerate() {
-                    if matches!(v, Value::Hole) {
-                        self.array_index_delete(&recv, i)?;
-                    } else {
-                        self.array_index_set(&recv, i, v.clone())?;
+                for k in 0..actual_delete {
+                    let from = actual_start + k;
+                    if from < len && self.array_index_has(&recv, from)? {
+                        let v = self.array_index_get(&recv, from)?;
+                        self.array_create_data_prop(&result, k, v)?;
                     }
                     if self.exception.is_some() {
                         return Ok(Value::Undefined);
                     }
                 }
-                for i in out.len()..len as usize {
-                    self.array_index_delete(&recv, i)?;
+                self.array_set_length(&result, actual_delete)?;
+                if self.exception.is_some() {
+                    return Ok(Value::Undefined);
                 }
-                self.array_set_length(&recv, out.len())?;
-                let result = self.array_species_create(&recv, delete)?;
-                self.array_species_fill(&result, &removed)?;
+
+                if item_count < actual_delete {
+                    // 左詰め: 残りを前へ移動し、不要になった末尾を削除。
+                    let mut k = actual_start;
+                    while k + item_count < len {
+                        let (from, to) = (k + actual_delete, k + item_count);
+                        if from < len && self.array_index_has(&recv, from)? {
+                            let v = self.array_index_get(&recv, from)?;
+                            self.array_index_set(&recv, to, v)?;
+                        } else {
+                            self.array_index_delete(&recv, to)?;
+                        }
+                        k += 1;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                    for i in new_len..len {
+                        self.array_index_delete(&recv, i)?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                } else if item_count > actual_delete {
+                    // 右詰め: 後ろから前にずらす (上書きの連鎖を避ける)。
+                    let mut k = len - actual_delete;
+                    while k > actual_start {
+                        let (from, to) = (k + actual_delete - 1, k + item_count - 1);
+                        if self.array_index_has(&recv, from)? {
+                            let v = self.array_index_get(&recv, from)?;
+                            self.array_index_set(&recv, to, v)?;
+                        } else {
+                            self.array_index_delete(&recv, to)?;
+                        }
+                        k -= 1;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
+                    }
+                }
+
+                for (j, v) in args.iter().skip(2).enumerate() {
+                    self.array_index_set(&recv, actual_start + j, v.clone())?;
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
+                    }
+                }
+                self.array_set_length(&recv, new_len)?;
                 if self.exception.is_some() {
                     return Ok(Value::Undefined);
                 }
@@ -21861,21 +21975,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(recv)
             }
-            // copyWithin(target, start, end?): 同一配列内 [start,end) を target へコピー。
+            // ES2022 Array.prototype.copyWithin: ToIntegerOrInfinity で範囲を決め、
+            // HasProperty / Set / DeleteProperty で穴を保ったままコピーする。
             Builtin::ArrCopyWithin => {
-                let len = self.array_length(&recv)? as i64;
-                let target = self.index_arg(args.first(), 0, len) as usize;
-                let start = self.index_arg(args.get(1), 0, len) as usize;
-                let end = self.index_arg(args.get(2), len, len) as usize;
-                let count = ((len as usize).saturating_sub(target)).min(end.saturating_sub(start));
-                // 読み取り専用スナップショットから書き込む (上書きの連鎖を避ける)。
+                let len = self.array_length(&recv)?;
+                let target = self.arr_rel_index(args.first(), 0, len)?;
+                let start = self.arr_rel_index(args.get(1), 0, len)?;
+                let end = self.arr_rel_index(args.get(2), len as i64, len)?;
+                let count = end.saturating_sub(start).min(len.saturating_sub(target));
+                // 読み取り専用スナップショットから書き込む (方向に関係なく上書きを避ける)。
                 let mut source: Vec<Option<Value>> = Vec::with_capacity(count);
                 for d in 0..count {
                     let from = start + d;
-                    if self.array_index_has(&recv, from)? {
+                    if from < len && self.array_index_has(&recv, from)? {
                         source.push(Some(self.array_index_get(&recv, from)?));
                     } else {
                         source.push(None);
+                    }
+                    if self.exception.is_some() {
+                        return Ok(Value::Undefined);
                     }
                 }
                 for (d, slot) in source.into_iter().enumerate() {
@@ -21885,7 +22003,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         None => self.array_index_delete(&recv, to)?,
                     }
                     if self.exception.is_some() {
-                        break;
+                        return Ok(Value::Undefined);
                     }
                 }
                 Ok(recv)
@@ -29731,6 +29849,54 @@ mod tests {
         assert_eq!(
             vm.host.lines,
             vec!["1,0,0,4,5", "4,5,3,4,5", "5,4,3,2,1", "2,3 1,9,8,4,5", "2,3 1", "7", "1,1,2"]
+        );
+    }
+
+    #[test]
+    fn es2022_array_mutation_holes_and_coercion() {
+        let mut vm = Vm::new(RecordHost::new());
+        vm.run_source(
+            "var a=[1,,3]; var r=a.splice(0,1); \
+             console.log(r.length, 0 in r, JSON.stringify(r), a.length, 0 in a, JSON.stringify(a)); \
+             var b=[1,,3,,5]; var rb=b.splice(1,2,9,8,7); \
+             console.log(JSON.stringify(rb), b.length, JSON.stringify(b), 4 in b); \
+             var c=[1,,3,4]; console.log(c.unshift(9,8), c.length, JSON.stringify(c), 3 in c); \
+             var d=[1,,3,4]; console.log(d.shift(), d.length, JSON.stringify(d), 0 in d); \
+             var e=[1,,3]; console.log(e.pop(), e.length, JSON.stringify(e), 1 in e); \
+             var f=[1,2]; console.log(f.push(7,8), f.length, JSON.stringify(f)); \
+             var g=[1,,3,,5]; g.copyWithin(1,3); \
+             console.log(g.length, JSON.stringify(g), 1 in g, 3 in g); \
+             var h=[1,,3]; console.log(JSON.stringify(h.fill(0,-1,3)), 1 in h); \
+             console.log([1,2,3,4].splice('1.7','1.9').join(',')); \
+             var i=[1,2,3,4]; i.splice('1.7','1.9'); console.log(i.join(',')); \
+             console.log([1,2,3,4].splice(-2.4,1).join(',')); \
+             console.log([1,2,3,4].copyWithin('1.2','2.8','3.9').join(',')); \
+             console.log([1,2,3,4,5].fill(0,'1.9','3.2').join(',')); \
+             var al={length:3,0:'a',2:'c'}; var ar=Array.prototype.splice.call(al,1,1,'x','y'); \
+             console.log(ar.length, JSON.stringify(ar), al.length, al[0], al[1], al[2], al[3]); \
+             var al2={length:2,0:'a'}; \
+             console.log(Array.prototype.push.call(al2,'b','c'), al2.length, al2[2]);",
+        )
+        .unwrap();
+        assert_eq!(
+            vm.host.lines,
+            vec![
+                "1 true [1] 2 false [null,3]",
+                "[null,3] 6 [1,9,8,7,null,5] false",
+                "6 6 [9,8,1,null,3,4] false",
+                "1 3 [null,3,4] false",
+                "3 2 [1,null] false",
+                "4 4 [1,2,7,8]",
+                "5 [1,null,5,null,5] false false",
+                "[1,null,0] false",
+                "2",
+                "1,3,4",
+                "3",
+                "1,3,3,4",
+                "1,0,0,4,5",
+                "1 [null] 4 a x y c",
+                "4 4 b",
+            ]
         );
     }
 

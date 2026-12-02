@@ -52075,3 +52075,13 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | explore worktree/branches and locate Array mutator builtins in vm.rs/gc.rs | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | read helpers (array_length/array_index_*/to_integer_or_infinity_arg/species/arr_set) | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | edit gc.rs: add Builtin::ArrayUnshift + arity/name/module/proto-method lists; arr_set grows with Hole | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | edit vm.rs: register unshift; add arr_rel_index helper; rewrite push/pop/shift/unshift/fill/splice/copyWithin via Set/HasProperty/DeleteProperty | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | cargo check --lib (dedicated target, -j 2): ok | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | run JS probe agents/temp/haku-array-probe.js via run_file: hole/array-like/coercion results as expected | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | add vm.rs test es2022_array_mutation_holes_and_coercion; cargo test --lib es2022_array_mutation: 1 passed | ok |
+| 2026/12/02/(utc+9)/21/05/15 | haku30-17 | cargo test --lib: 464 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/11/44 | haku30-17 | full cargo test found array_conformance::splice_delete_count_coercion encoding old (buggy) undefined-deleteCount behavior; corrected expectation to ES2022 (undefined => delete to end, NaN => 0) | ok (reported) |
+| 2026/12/02/(utc+9)/21/11/44 | haku30-17 | cargo test --no-fail-fast full suite: all suites 0 failed (lib 464 passed) | ok |

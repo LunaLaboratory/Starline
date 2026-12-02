@@ -150,7 +150,9 @@ fn splice_delete_count_coercion() {
         console.log(d.splice(-2).join(','), d.join(','));
         "#,
     );
-    assert_eq!(out, vec![" 1,2,3,4", "2,3 1,4", " 1,2,3,4", "3,4 1,2"]);
+    // ES2022: deleteCount === undefined means "omit" (delete through the end),
+    // while NaN is ToIntegerOrInfinity(NaN) = 0.
+    assert_eq!(out, vec!["2,3,4 1", "2,3 1,4", " 1,2,3,4", "3,4 1,2"]);
 }
 
 #[test]

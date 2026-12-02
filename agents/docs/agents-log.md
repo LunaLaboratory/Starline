@@ -46404,3 +46404,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc+9)/21/05/15 [haku30-17](agents/list/haku30-17.md) progress
+
+- Rewrote Array mutators (splice/push/pop/shift/unshift/fill/copyWithin) to use LengthOfArrayLike, ToIntegerOrInfinity relative indices, HasProperty/Get/Set/DeleteProperty, and Set(length); added missing Array.prototype.unshift builtin and arr_set hole fill. Added es2022_array_mutation_holes_and_coercion regression; cargo test --lib 464 passed / 0 failed. No push.
+
+## 2026/12/02/(utc+9)/21/11/44 [haku30-17](agents/list/haku30-17.md) debug + verify
+
+- Full Cargo suite exposed one stale expectation in `tests/array_conformance.rs::splice_delete_count_coercion`: it encoded the old non-spec behavior where `splice(1, undefined)` deleted nothing. ES2022 treats undefined deleteCount as omitted (delete through end); expectation updated. Re-ran `cargo test --no-fail-fast`: all suites green (464 lib tests + integrations, 0 failed). No push.

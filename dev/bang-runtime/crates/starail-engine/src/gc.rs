@@ -96,6 +96,8 @@ pub enum Builtin {
     ArrayPop,
     /// `Array.prototype.shift` (ES5; collection Test262 の harness が使用)。
     ArrayShift,
+    /// `Array.prototype.unshift` (ES5; collection Test262 の harness が使用)。
+    ArrayUnshift,
     ArrayJoin,
     ArrayIndexOf,
     ArrayIncludes,
@@ -590,7 +592,7 @@ impl Builtin {
             | ObjectGetOwnPropertySymbols | ObjectFreeze | ObjectSeal
             | ObjectIsFrozen | ObjectIsSealed | ObjectGetPrototypeOf
             | ObjectIsExtensible | ObjectPreventExtensions | ArrayIndexOf
-            | ArrayIncludes | ArrayJoin | ArrayPush | ArrayAt | ArrAt
+            | ArrayIncludes | ArrayJoin | ArrayPush | ArrayUnshift | ArrayAt | ArrAt
             | ArrFind | ArrFindLast | ArrFindLastIndex | ArrFindIndex | ArrLastIndexOf
             | ArrMap | ArrFilter
             | ArrForEach | ArrSlice | ArrSome | ArrEvery | ArrReduce
@@ -664,6 +666,7 @@ impl Builtin {
                 | ArrayPush
                 | ArrayPop
                 | ArrayShift
+                | ArrayUnshift
                 | ArrayJoin
                 | ArrayIndexOf
                 | ArrayIncludes
@@ -846,6 +849,7 @@ impl Builtin {
             Builtin::ArrayPush
             | Builtin::ArrayPop
             | Builtin::ArrayShift
+            | Builtin::ArrayUnshift
             | Builtin::ArrayJoin
             | Builtin::ArrayIndexOf
             | Builtin::ArrayIncludes => "array",
@@ -1069,6 +1073,7 @@ impl Builtin {
             Builtin::ArrayPush => "push",
             Builtin::ArrayPop => "pop",
             Builtin::ArrayShift => "shift",
+            Builtin::ArrayUnshift => "unshift",
             Builtin::ArrayJoin => "join",
             Builtin::ArrayIndexOf => "indexOf",
             Builtin::ArrayIncludes => "includes",
@@ -1554,6 +1559,7 @@ impl Builtin {
                 | Builtin::StrPadStart
                 | Builtin::StrPadEnd
                 | Builtin::ArrayPush
+                | Builtin::ArrayUnshift
                 | Builtin::ArrayJoin
                 | Builtin::ArrayIndexOf
                 | Builtin::ArrayIncludes
@@ -2028,8 +2034,8 @@ pub fn cell_mut_symbol_fields(&mut self, idx: u32) -> Option<&mut BTreeMap<u32, 
                         items[index] = item;
                         true
                     } else if index <= 1_000_000 {
-                        // 穴は undefined で埋める (密な配列で近似)。
-                        items.resize(index + 1, Value::Undefined);
+                        // 範囲外への代入は途中を「穴」として残す (ES [[Set]] 準拠)。
+                        items.resize(index + 1, Value::Hole);
                         items[index] = item;
                         true
                     } else {
