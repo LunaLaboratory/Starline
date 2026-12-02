@@ -4292,6 +4292,32 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// `Date.prototype` メソッドの thisTimeValue 相当の検査。
+    /// レシーバは Date 内部スロットを持つオブジェクトでなければならず、
+    /// 引数の Coerce より前に実行する必要がある。
+    fn require_date_this(&mut self, recv: &Value, method: &str) -> Result<Option<(u32, f64)>, String> {
+        let idx = match recv {
+            Value::Obj(i) => *i,
+            _ => {
+                self.throw_error(
+                    "TypeError",
+                    &format!("Date.prototype.{method} called on incompatible receiver"),
+                )?;
+                return Ok(None);
+            }
+        };
+        match self.date_values.get(&idx).copied() {
+            Some(ms) => Ok(Some((idx, ms))),
+            None => {
+                self.throw_error(
+                    "TypeError",
+                    &format!("Date.prototype.{method} called on incompatible receiver"),
+                )?;
+                Ok(None)
+            }
+        }
+    }
+
     /// `new Date(...)` 用のオブジェクトを生成する。
     fn construct_date(&mut self, args: &[Value], new_target: &Value) -> Result<Value, String> {
         let ms = if args.is_empty() {
@@ -4305,7 +4331,9 @@ impl<H: Host> Vm<H> {
                     crate::date::parse(&s)
                 }
                 v => {
-                    let prim = self.to_primitive(v.clone(), "number")?;
+                    // `Date(value)` uses ToPrimitive with no hint ("default"),
+                    // not the "number" hint used by ordinary numeric coercion.
+                    let prim = self.to_primitive(v.clone(), "default")?;
                     if self.exception.is_some() {
                         return Ok(Value::Undefined);
                     }
@@ -4374,7 +4402,18 @@ impl<H: Host> Vm<H> {
                 Ok(Some(Value::Number(crate::date::parse(&s))))
             }
             Builtin::DateUTC => {
+                // The year argument is required: ToNumber(undefined) is NaN.
+                // With no arguments the remaining components must not turn it
+                // back into a valid date (1970/1900 default).
+                if args.is_empty() {
+                    return Ok(Some(Value::Number(f64::NAN)));
+                }
                 let mut nums = [0.0f64; 7];
+                // Like the Date constructor, UTC defaults a missing day to 1
+                // when fewer than three arguments are supplied.
+                if args.len() <= 2 {
+                    nums[2] = 1.0;
+                }
                 for (i, slot) in nums.iter_mut().enumerate() {
                     if let Some(v) = args.get(i) {
                         *slot = self.to_number_full(v)?;
@@ -4393,60 +4432,33 @@ impl<H: Host> Vm<H> {
 
     /// `Date.prototype.*` メソッドの実体。
     fn date_method(&mut self, code: u8, recv: Value, args: &[Value]) -> Result<Value, String> {
-        let idx = match &recv {
-            Value::Obj(i) => *i,
-            _ => {
-                self.throw_error(
-                    "TypeError",
-                    &format!(
-                        "Date.prototype.{} called on incompatible receiver",
-                        date_method_name(code)
-                    ),
-                )?;
-                return Ok(Value::Undefined);
-            }
-        };
-        let ms = match self.date_values.get(&idx).copied() {
+        let method = date_method_name(code);
+        let (idx, ms) = match self.require_date_this(&recv, method)? {
             Some(v) => v,
-            None => {
-                self.throw_error(
-                    "TypeError",
-                    &format!(
-                        "Date.prototype.{} called on incompatible receiver",
-                        date_method_name(code)
-                    ),
-                )?;
-                return Ok(Value::Undefined);
-            }
+            None => return Ok(Value::Undefined),
         };
 
-        // 引数を ToNumber しておく (Setters は欠損引数を現在の成分で埋める)。
-        let mut nums = [None; 4];
-        let is_setter = matches!(
-            code,
+        // 引数の ToNumber は各メソッドが実際に使う個数だけ、仕様の順序で行う。
+        // Getter / 文字列変換は引数を一切 Coerce しない (余分な valueOf を
+        // 呼んで副作用を起こしてはならない)。Setter は欠損した先頭引数だけ
+        // undefined を Coerce し、それ以降の欠損引数は現在の成分を使う。
+        let coerce_count = match code {
             DATE_SET_TIME
-                | DATE_SET_FULL_YEAR
-                | DATE_SET_MONTH
-                | DATE_SET_DATE
-                | DATE_SET_HOURS
-                | DATE_SET_MINUTES
-                | DATE_SET_SECONDS
-                | DATE_SET_MILLISECONDS
-                | DATE_SET_UTC_FULL_YEAR
-                | DATE_SET_UTC_MONTH
-                | DATE_SET_UTC_DATE
-                | DATE_SET_UTC_HOURS
-                | DATE_SET_UTC_MINUTES
-                | DATE_SET_UTC_SECONDS
-                | DATE_SET_UTC_MILLISECONDS
-        );
-        for (i, slot) in nums.iter_mut().enumerate() {
-            let n = if let Some(v) = args.get(i) {
-                Some(self.to_number_full(v)?)
-            } else if is_setter && i == 0 {
-                Some(self.to_number_full(&Value::Undefined)?)
-            } else {
-                None
+            | DATE_SET_DATE
+            | DATE_SET_UTC_DATE
+            | DATE_SET_MILLISECONDS
+            | DATE_SET_UTC_MILLISECONDS => 1,
+            DATE_SET_MONTH | DATE_SET_UTC_MONTH | DATE_SET_SECONDS | DATE_SET_UTC_SECONDS => 2,
+            DATE_SET_FULL_YEAR | DATE_SET_UTC_FULL_YEAR | DATE_SET_MINUTES | DATE_SET_UTC_MINUTES => 3,
+            DATE_SET_HOURS | DATE_SET_UTC_HOURS => 4,
+            _ => 0,
+        };
+        let mut nums = [None; 4];
+        for (i, slot) in nums.iter_mut().enumerate().take(coerce_count) {
+            let n = match args.get(i) {
+                Some(v) => Some(self.to_number_full(v)?),
+                None if i == 0 => Some(self.to_number_full(&Value::Undefined)?),
+                None => None,
             };
             if self.exception.is_some() {
                 return Ok(Value::Undefined);

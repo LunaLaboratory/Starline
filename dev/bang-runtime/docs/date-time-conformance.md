@@ -103,3 +103,26 @@ CARGO_TARGET_DIR=/mnt/e/starail-target-crash31-13-date-canonical \
   cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml -j 1 --test date
 ```
 
+## Conversion / coercion-order fixes (`haku30-16`)
+
+- `Date(value)` converts a single argument with `ToPrimitive` using the
+  *default* hint (custom `@@toPrimitive` observes `"default"`), matching the
+  Date constructor rather than ordinary number coercion's `"number"` hint.
+- `Date.UTC()` with no arguments is `NaN` (required year coerced from
+  `undefined`); with one or two arguments the missing day defaults to `1`,
+  matching the multi-argument Date constructor.
+- `Date.prototype.*` now coerces only the arguments each method consumes, in
+  spec order: getters/string conversions coerce none, setters coerce their
+  documented arity, a missing first argument is `ToNumber(undefined)`, and
+  missing later arguments reuse the current components without coercion.
+  Superfluous arguments (and their `valueOf` side effects) are ignored.
+- The `[[DateValue]]` brand check is consolidated in `require_date_this` and
+  runs before any argument coercion, rejecting non-Date receivers while
+  preserving detached-method and explicit `.call` receivers.
+- `TimeClip` bounds/fractional truncation are covered through constructor and
+  `setTime`; the integer truncation and `-0` -> `+0` behaviour is unchanged.
+
+New regressions in `tests/date.rs`: `argument_coercion_order_and_arity`,
+`constructor_conversion_hint_and_utc_year`, `date_receiver_brand_check`,
+`timeclip_fractional_and_setter_bounds` (date suite 14/14 green).
+
