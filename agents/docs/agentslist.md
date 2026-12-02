@@ -898,3 +898,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc+9)/20/52/23 [haku30-09](agents/list/haku30-09.md) new registration
 
 - [haku30-09](agents/list/haku30-09.md)(v1): Starail runtime Array search family (indexOf/lastIndexOf/includes/find/findIndex/findLast) ES2022 conformance subagent. worktree `E:/starail/worktrees/haku30-09-array-search`, branch `haku30/09-array-search`, base `1b8a490e`. Scope: fromIndex coercion, negative clamping, hole handling; focused Rust regressions. Low-memory cargo -j 1, commit only own changes, no push. Use this name for subsequent logs.
+
+## 2026/12/02/(utc+9)/20/55/00 [haku30-10] new registration
+
+- [haku30-10](agents/list/haku30-10.md)(v1): Starail runtime Array.prototype.reduce/reduceRight holes / initial value / accumulator order / abrupt completion subagent. worktree `E:/starail/worktrees/haku30-10-array-reduction`, branch `haku30/10-array-reduction`, base `1b8a490e`. Low-memory cargo -j 1, commit only own changes, no push. Use this name for subsequent logs.

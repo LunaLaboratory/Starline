@@ -46475,3 +46475,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Focused: cargo test -j 1 --test array_search_conformance -> 5 passed / 0 failed.
 - Full regression: cargo test -j 1 --no-fail-fast -> exit 0, 74 suites, 1339 passed / 0 failed / 0 ignored.
 - Commit engine+tests+identity: 4478c478. This entry adds only the verification record; no engine change. No push.
+
+## 2026/12/02/(utc)/11/55/00 [haku30-10] reduce/reduceRight conformance start
+- Registered [haku30-10](agents/list/haku30-10.md) v1 for worktree `haku30-10-array-reduction` (branch `haku30/10-array-reduction`, base `1b8a490e`).
+- Scope: Array.prototype.reduce/reduceRight hole handling, initial value, accumulator order, abrupt completion; add Rust regression tests; low-memory, no push.
+
+## 2026/12/02/(utc)/12/49/16 [haku30-10] reduce/reduceRight conformance complete
+- [haku30-10](agents/list/haku30-10.md) implemented spec-ordered reduce/reduceRight: holes skipped, seed element read exactly once, explicit initial value preserved, callback(acc, value, index, array) order, abrupt completions propagated from length/callable/HasProperty/Get/callback.
+- Fixed subclass receiver binding for reduce/reduceRight so length/initial value come from the actual receiver (Test262 15.4.4.21-7-* shape: `f.reduce(cb,1) === 1`).
+- Added `tests/array_reduction.rs` with 6 regressions. Focused 6/6; full Cargo regression 1340 passed / 0 failed (CARGO_BUILD_JOBS=1, target on WSL ext4 because E: was full). No push.
+- Known residual (not addressed here): exceptions thrown by a `length` getter are not reliably caught by try/catch in this engine; pre-existing descriptor/getter limitation, not reduce-specific.
