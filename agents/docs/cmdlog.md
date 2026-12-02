@@ -17344,3 +17344,11 @@
 - [2026/12/01/(utc+9)/20/35/16] [amane](agents/list/amane.md) integrate crash32 descriptor/function/iterator/harness/negative branches -> full Cargo regression 0 failed (exit 0)
 - [2026/12/01/(utc+9)/21/44/10] [amane](agents/list/amane.md) Wave 2 後 fresh Test262 coverage wave1 -> pass=9468 fail=12894 skip=7524 total=29886, union=47463 (100% coverage)
 - [2026/12/02/(utc+9)/06/54/51] [amane](agents/list/amane.md) integrate crash32-06/07/08 + harness script fix -> full Cargo regression 0 failed (exit 0)
+| 2026/12/02/(utc+9)/18/05/00 | [flash32-11](agents/list/flash32-11.md) | inspect worktree + crash32 history + harness/array/iterator code | read-only, identified missing lastIndexOf/findIndex, fromIndex gap, iterator close exceptions, temporalHelpers registration gap | ok |
+| 2026/12/02/(utc+9)/18/12/00 | [flash32-11](agents/list/flash32-11.md) | edit gc.rs + vm.rs | added Builtin::ArrFindIndex/ArrLastIndexOf, fromIndex for indexOf/includes, iterator close fixes | ok |
+| 2026/12/02/(utc+9)/18/18/00 | [flash32-11](agents/list/flash32-11.md) | edit test262_harness.rs + add temporalHelpers.js | registered include, embedded clean-room assertion-only helper, unit test | ok |
+| 2026/12/02/(utc+9)/18/23/00 | [flash32-11](agents/list/flash32-11.md) | cargo check -j 1 | compile ok (warnings pre-existing) | ok |
+| 2026/12/02/(utc+9)/18/24/00 | [flash32-11](agents/list/flash32-11.md) | cargo test -j 1 array_t262_regressions | 10 passed / 0 failed after expectation fix | ok |
+| 2026/12/02/(utc+9)/18/25/00 | [flash32-11](agents/list/flash32-11.md) | cargo test -j 1 iterator_conformance | 20 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/18/26/00 | [flash32-11](agents/list/flash32-11.md) | cargo test -j 1 --no-fail-fast full regression | 1321 passed / 0 failed / 0 ignored | ok |
+| 2026/12/02/(utc+9)/18/26/23 | [flash32-11](agents/list/flash32-11.md) | encoding check on changed files | no BOM, no U+FFFD, line endings normalized | ok |

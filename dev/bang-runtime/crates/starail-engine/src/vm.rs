@@ -2399,6 +2399,8 @@ impl<H: Host> Vm<H> {
                 ("splice", Builtin::ArrSplice),
                 ("reverse", Builtin::ArrReverse),
                 ("findLastIndex", Builtin::ArrFindLastIndex),
+                ("findIndex", Builtin::ArrFindIndex),
+                ("lastIndexOf", Builtin::ArrLastIndexOf),
                 ("copyWithin", Builtin::ArrCopyWithin),
                 ("values", Builtin::ArrIterValues),
                 ("keys", Builtin::ArrIterKeys),
@@ -7269,15 +7271,16 @@ impl<H: Host> Vm<H> {
                 }
                 Op::ForOfClose => {
                     // Close the topmost for-of iterator if present and not done.
+                    // The cached return method may be None: IteratorClose must
+                    // still run and re-resolve `return` at close time so a
+                    // method added later (e.g. on the prototype) is honored.
                     let close_info = match self.forin.last() {
-                        Some(IterState::Iter(di)) if !di.done => {
-                            match &di.kind {
-                                DestrIterKind::IterObj { iter, return_fn, .. } => {
-                                    (return_fn.clone(), Some(iter.clone()))
-                                }
-                                _ => (None, None),
+                        Some(IterState::Iter(di)) if !di.done => match &di.kind {
+                            DestrIterKind::IterObj { iter, return_fn, .. } => {
+                                (Some(iter.clone()), return_fn.clone())
                             }
-                        }
+                            _ => (None, None),
+                        },
                         _ => (None, None),
                     };
                     // mark done before calling return().
@@ -7286,9 +7289,8 @@ impl<H: Host> Vm<H> {
                             di.done = true;
                         }
                     }
-                    if let (Some(rf), Some(iter)) = close_info {
-                        let cached = Some(rf);
-                        self.iter_close(&iter, &cached)?;
+                    if let (Some(iter), cached_return) = close_info {
+                        self.iter_close(&iter, &cached_return)?;
                     }
                 }
                 // for await...of は Symbol.asyncIterator を優先し、next() の
@@ -10812,6 +10814,8 @@ let name = match key {
                     "splice" => Ok(Value::Method(Builtin::ArrSplice, Box::new(obj.clone()))),
                     "reverse" => Ok(Value::Method(Builtin::ArrReverse, Box::new(obj.clone()))),
                     "findLastIndex" => Ok(Value::Method(Builtin::ArrFindLastIndex, Box::new(obj.clone()))),
+                    "findIndex" => Ok(Value::Method(Builtin::ArrFindIndex, Box::new(obj.clone()))),
+                    "lastIndexOf" => Ok(Value::Method(Builtin::ArrLastIndexOf, Box::new(obj.clone()))),
                     "copyWithin" => Ok(Value::Method(Builtin::ArrCopyWithin, Box::new(obj.clone()))),
                     "values" => Ok(Value::Method(Builtin::ArrIterValues, Box::new(obj.clone()))),
                     "keys" => Ok(Value::Method(Builtin::ArrIterKeys, Box::new(obj.clone()))),
@@ -16244,7 +16248,16 @@ let before_ip = self.frames.last().map(|f| f.ip);
         if self.exception.is_some() {
             return Ok(());
         }
+        // sync_call_value runs the callee until the caller's frame resumes; an
+        // enclosing try/catch may therefore consume a throw from return()
+        // before we get back here. Either a pending exception or a newly caught
+        // value means this call did not complete normally, so its result must
+        // not be re-validated into a second (bogus) TypeError.
+        let caught_before = self.caught_stack.len();
         let res = self.sync_call_value(rf, iter.clone(), Vec::new())?;
+        if self.exception.is_some() || self.caught_stack.len() > caught_before {
+            return Ok(());
+        }
         self.iter_check_result(&res, "iterator return()")?;
         Ok(())
     }
@@ -21251,8 +21264,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                // ES2022: ToIntegerOrInfinity(fromIndex); negative counts back
+                // from the end and the search starts at max(len + n, 0).
+                let start = self.index_arg(args.get(1), 0, len as i64) as usize;
                 let mut found: f64 = -1.0;
-                for i in 0..len {
+                for i in start..len {
                     if !self.array_index_has(&recv, i)? {
                         continue;
                     }
@@ -21269,10 +21285,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                let start = self.index_arg(args.get(1), 0, len as i64) as usize;
                 let mut hit = false;
                 // ES2022 Array.prototype.includes reads every index with Get;
                 // unlike indexOf it does NOT skip holes ([,].includes(undefined) === true).
-                for i in 0..len {
+                for i in start..len {
+                    if self.exception.is_some() { return Ok(Value::Undefined); }
                     let it = self.array_index_get(&recv, i)?;
                     if self.same_value_zero(&it, &needle) {
                         hit = true;
@@ -21281,9 +21299,43 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(Value::Bool(hit))
             }
+            Builtin::ArrLastIndexOf => {
+                let recv = self.to_object(&recv, "Array.prototype.lastIndexOf")?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let len = self.array_length(&recv)?;
+                let needle = args.first().cloned().unwrap_or(Value::Undefined);
+                // ES2022: fromIndex defaults to len - 1. Negative values count
+                // back from the end; the scan is clamped to [0, len - 1].
+                let n = match args.get(1) {
+                    Some(v) => {
+                        let x = self.to_number(v).unwrap_or(f64::NAN);
+                        if x.is_nan() { 0.0 } else { x.trunc() }
+                    }
+                    None => len as f64 - 1.0,
+                };
+                let k = if n < 0.0 {
+                    (len as f64 + n) as i64
+                } else {
+                    n as i64
+                };
+                if k >= 0 && len > 0 {
+                    let end = k.min(len as i64 - 1);
+                    for step in 0..=end {
+                        let i = (end - step) as usize;
+                        if !self.array_index_has(&recv, i)? {
+                            continue;
+                        }
+                        let it = self.array_index_get(&recv, i)?;
+                        if self.same_value_zero(&it, &needle) {
+                            return Ok(Value::Number(i as f64));
+                        }
+                    }
+                }
+                Ok(Value::Number(-1.0))
+            }
             // Array のコールバック系メソッド (引数: callback(this, value, index, array))。
-            Builtin::ArrFind | Builtin::ArrFindLast => {
-                let recv = self.to_object(&recv, "Array.prototype.find/findLast")?;
+            Builtin::ArrFind | Builtin::ArrFindLast | Builtin::ArrFindIndex => {
+                let recv = self.to_object(&recv, "Array.prototype.find/findLast/findIndex")?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
@@ -21306,10 +21358,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         return Ok(Value::Undefined);
                     }
                     if self.truthy(&hit) {
-                        return Ok(item);
+                        return if b == Builtin::ArrFindIndex {
+                            Ok(Value::Number(i as f64))
+                        } else {
+                            Ok(item)
+                        };
                     }
                 }
-                Ok(Value::Undefined)
+                Ok(if b == Builtin::ArrFindIndex {
+                    Value::Number(-1.0)
+                } else {
+                    Value::Undefined
+                })
             }
             Builtin::ArrMap | Builtin::ArrFilter | Builtin::ArrForEach | Builtin::ArrSome | Builtin::ArrEvery => {
                 let recv = self.to_object(&recv, "Array.prototype callback method")?;

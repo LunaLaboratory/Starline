@@ -45,6 +45,11 @@ pub const SUPPORTED_INCLUDES: &[&str] = &[
     "deepEqual.js",
     "testTypedArray.js",
     "byteConversionValues.js",
+    // temporalHelpers.js defines an assertion-only helper global. The Temporal
+    // proposal itself is still out of scope; embedding this include removes the
+    // runner-attributable `TemporalHelpers is not defined` ReferenceError but
+    // never fakes Temporal semantics.
+    "temporalHelpers.js",
 ];
 
 /// Is this `includes:` entry handled by the v2 candidate prelude?
@@ -555,6 +560,7 @@ fn push_helper_preludes(out: &mut String, inc: &[String]) {
         ("deepEqual.js", include_str!("../test262-harness/deepEqual.js")),
         ("testTypedArray.js", include_str!("../test262-harness/testTypedArray.js")),
         ("byteConversionValues.js", include_str!("../test262-harness/byteConversionValues.js")),
+        ("temporalHelpers.js", include_str!("../test262-harness/temporalHelpers.js")),
     ];
     for (name, source) in HELPERS {
         if inc.iter().any(|include| include == name) {
@@ -724,6 +730,23 @@ mod tests {
         assert!(is_supported_include("propertyHelper.js"));
         assert!(is_supported_include("detachArrayBuffer.js"));
         assert!(is_supported_include("isConstructor.js"));
+        assert!(is_supported_include("temporalHelpers.js"));
         assert!(!is_supported_include("asyncHelpers.js"));
+    }
+
+    #[test]
+    fn temporal_helpers_include_is_registered_and_referenced() {
+        // v1 stays frozen (the include was unsupported there).
+        assert!(!is_supported_include_v1("temporalHelpers.js"));
+        let src = "/*---\nincludes: [assert.js, temporalHelpers.js]\n---*/\n\
+                   TemporalHelpers.assertPlainDate({}, 2020, 1, '01', 1);";
+        let inc = includes(src);
+        assert!(inc.iter().any(|x| x == "temporalHelpers.js"));
+        let out = preprocess(src);
+        assert!(out.contains("globalThis.TemporalHelpers = TH"));
+        assert!(out.contains("TemporalHelpers.assertPlainDate({}, 2020, 1, '01', 1);"));
+
+        let without = preprocess("/*---\nincludes: [assert.js]\n---*/\nassert(true);");
+        assert!(!without.contains("globalThis.TemporalHelpers"));
     }
 }
