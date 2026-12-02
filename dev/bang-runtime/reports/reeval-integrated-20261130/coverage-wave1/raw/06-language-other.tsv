@@ -34,7 +34,7 @@ category	path	status	reason	rc	detail
 06-language-other	test/language/arguments-object/S10.6_A3_T1.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: arguments object doesn't exists
 06-language-other	test/language/arguments-object/S10.6_A3_T2.js	pass	ok	0	
 06-language-other	test/language/arguments-object/S10.6_A3_T3.js	pass	ok	0	
-06-language-other	test/language/arguments-object/S10.6_A3_T4.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: arguments object don't exists
+06-language-other	test/language/arguments-object/S10.6_A3_T4.js	pass	ok	0	
 06-language-other	test/language/arguments-object/S10.6_A4.js	pass	ok	0	
 06-language-other	test/language/arguments-object/S10.6_A5_T1.js	pass	ok	0	
 06-language-other	test/language/arguments-object/S10.6_A5_T2.js	pass	ok	0	

@@ -32,7 +32,7 @@ category	path	status	reason	rc	detail
 07-annexb	test/annexB/built-ins/Function/createdynfn-no-line-terminator-html-close-comment-params.js	fail	exit:1	1	bang error: Unexpected token
 07-annexb	test/annexB/built-ins/Object/is/emulates-undefined.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false (SameValue with `undefined`)
 07-annexb	test/annexB/built-ins/RegExp/RegExp-control-escape-russian-letter.js	fail	exit:1	1	bang error: next は generator にのみ対応
-07-annexb	test/annexB/built-ins/RegExp/RegExp-decimal-escape-class-range.js	fail	exit:1	1	bang error: assert.sameValue failed: 4 !== undefined (.index)
+07-annexb	test/annexB/built-ins/RegExp/RegExp-decimal-escape-class-range.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/RegExp/RegExp-decimal-escape-not-capturing.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class-range.js	pass	ok	0	
 07-annexb	test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class.js	fail	exit:1	1	bang error: next は generator にのみ対応

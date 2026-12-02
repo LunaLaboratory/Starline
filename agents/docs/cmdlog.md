@@ -52069,3 +52069,9 @@
 | 2026/12/02/(utc+9)/18/26/00 | [flash32-11](agents/list/flash32-11.md) | cargo test -j 1 --no-fail-fast full regression | 1321 passed / 0 failed / 0 ignored | ok |
 | 2026/12/02/(utc+9)/18/26/23 | [flash32-11](agents/list/flash32-11.md) | encoding check on changed files | no BOM, no U+FFFD, line endings normalized | ok |
 - [2026/12/02/(utc+9)/19/04/35] [amane](agents/list/amane.md) integrate all flash32 Hy4 Flash branches (09-18) -> full Cargo regression 0 failed (exit 0)
+- [2026/12/02/(utc+9)/19/06/25] [reimei](agents/list/reimei.md) session setup: assigned name reimei v1, created agents/list/reimei.md and dedicated memory; base aef25c66
+- [2026/12/02/(utc+9)/19/07/23] [reimei](agents/list/reimei.md) reset raw TSVs to header only (10 categories) via agents/temp/reset_raw.py
+- [2026/12/02/(utc+9)/19/07/28] [reimei](agents/list/reimei.md) launch Wave 4 same-policy Test262 coverage run: 10 categories, v2 harness policy, T262_TIMEOUT=10, low-memory, slot-serialized
+- [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
+- [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
+- [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes

@@ -77,7 +77,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Collator/unicode-ext-seq-with-attribute.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/unicode-ext-value-collation.js	fail	exit:1	1	bang error: 捕捉されなかった例外: RangeError: Incorrect locale information provided
 08-intl402	test/intl402/Collator/usage-de.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: sort Actual ["AE", "Ä"] and expected ["Ä", "AE"] should have the same contents
-08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Tue Dec 01 2026 22:56:26 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
+08-intl402	test/intl402/Date/prototype/returns-same-results-as-DateTimeFormat.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: (Testing with locales undefined; options undefined.) Actual ["Wed Dec 02 2026 11:09:17 GMT+0000 (Coordinated Universal Time)", "Thu Jan 01 1970 00:00:00 GMT+0000 (Coordinated Universal Time)", "Thu Nov 09 1989 17:57:00 GMT+0000 (Coordinated Universal Time)"] and expected ["Invalid Date", "Invalid Date", "Invalid Date"] should have the same contents
 08-intl402	test/intl402/Date/prototype/taint-Intl-DateTimeFormat.js	skip	harness:unsupported-include:testIntl.js		
 08-intl402	test/intl402/Date/prototype/this-value-invalid-date.js	pass	ok	0	
 08-intl402	test/intl402/Date/prototype/this-value-non-date.js	pass	ok	0	
@@ -694,7 +694,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Temporal/PlainYearMonth/compare/compare-calendar.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/PlainYearMonth/compare/exhaustive.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/PlainYearMonth/compare/infinity-throws-rangeerror.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
-08-intl402	test/intl402/Temporal/PlainYearMonth/from/argument-object.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: TemporalHelpers is not defined
+08-intl402	test/intl402/Temporal/PlainYearMonth/from/argument-object.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/PlainYearMonth/from/calendar-not-supporting-eras.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/PlainYearMonth/from/canonicalize-calendar.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/PlainYearMonth/from/infinity-throws-rangeerror.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: eraYear property cannot be Infinity (overflow constrain Expected a RangeError but got a ReferenceError
@@ -838,7 +838,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/dst.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/infinity-throws-rangeerror.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/leap-year-since.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
-08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/same-date-reverse-wallclock.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: TemporalHelpers is not defined
+08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/same-date-reverse-wallclock.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/since/sub-minute-offset.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/dst-basic.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/startOfDay/dst-skipped-cross-midnight.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
@@ -888,7 +888,7 @@ category	path	status	reason	rc	detail
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/dst-rounding-result.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/infinity-throws-rangeerror.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/leap-year-until.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
-08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/same-date-reverse-wallclock.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: TemporalHelpers is not defined
+08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/same-date-reverse-wallclock.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/until/sub-minute-offset.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/with/chinese-calendar-dates.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined
 08-intl402	test/intl402/Temporal/ZonedDateTime/prototype/with/chinese-calendar-leap-dates.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Temporal is not defined

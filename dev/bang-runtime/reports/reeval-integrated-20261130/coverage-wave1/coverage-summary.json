@@ -1,9 +1,9 @@
 {
-  "generated": "2026/12/02/(utc+9)/08/03/09",
-  "head": "27b89d2c86295edf1e05a34bca7de2dfefea4f16",
+  "generated": "2026/12/02/(utc+9)/20/16/12",
+  "head": "aef25c66c9bd560593d1a2dbb158fb7bef8b4b40",
   "baseline_report_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
-  "binary": "E:\\starail-target-es2022-coverage\\debug\\examples\\run_file",
-  "binary_sha256": "843ddd72cafc85b093913074a18dec039b7da88aaa569bcf7a9cfa1a1a25bdb8",
+  "binary": "\\mnt\\e\\starail-target-integration-round2\\debug\\examples\\run_file",
+  "binary_sha256": "4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a",
   "corpus": "D:\\test262",
   "corpus_commit": "2a1ade303f72d3de80565c921d685222405c32ce",
   "manifest_sha256": "f2cf3112654e1953761c5e33667bd612d10bbb4f324683f5d39f8e7935269e9e",
@@ -24,8 +24,8 @@
   "baseline_negative_failed": 5,
   "wave_evaluated": 29886,
   "wave_raw_status": {
-    "pass": 12143,
-    "fail": 12581,
+    "pass": 12237,
+    "fail": 12487,
     "skip": 5162
   },
   "wave_skip_reasons": {
@@ -57,13 +57,13 @@
     "harness:unsupported-include:wellKnownIntrinsicObjects.js": 5
   },
   "wave_failure_reasons": {
-    "exit:1": 11552,
+    "exit:1": 11457,
     "exit:134": 1,
     "negative:phase-class-mismatch": 994,
-    "timeout": 34
+    "timeout": 35
   },
   "wave_negative_approximate_passes": 0,
-  "wave_timeouts": 34,
+  "wave_timeouts": 35,
   "union_evaluated": 47463,
   "union_coverage_percent": 100.0,
   "remaining_uncovered": 0,
@@ -81,8 +81,8 @@
     "02-typedarray-constructors": {
       "planned": 728,
       "raw": 728,
-      "pass": 360,
-      "fail": 362,
+      "pass": 407,
+      "fail": 315,
       "skip": 6,
       "skip_reasons": {
         "harness:unsupported-include:byteConversionValues.js": 3,
@@ -92,8 +92,8 @@
     "03-builtins-remaining": {
       "planned": 1009,
       "raw": 1009,
-      "pass": 428,
-      "fail": 413,
+      "pass": 455,
+      "fail": 386,
       "skip": 168,
       "skip_reasons": {
         "flag:async": 78,
@@ -108,8 +108,8 @@
     "04-language-expressions": {
       "planned": 10465,
       "raw": 10465,
-      "pass": 5238,
-      "fail": 3057,
+      "pass": 5241,
+      "fail": 3054,
       "skip": 2170,
       "skip_reasons": {
         "flag:async": 2093,
@@ -122,8 +122,8 @@
     "05-language-statements": {
       "planned": 8052,
       "raw": 8052,
-      "pass": 3679,
-      "fail": 1916,
+      "pass": 3684,
+      "fail": 1911,
       "skip": 2457,
       "skip_reasons": {
         "flag:async": 2431,
@@ -135,8 +135,8 @@
     "06-language-other": {
       "planned": 1675,
       "raw": 1675,
-      "pass": 1375,
-      "fail": 231,
+      "pass": 1376,
+      "fail": 230,
       "skip": 69,
       "skip_reasons": {
         "flag:async": 60,
@@ -147,8 +147,8 @@
     "07-annexb": {
       "planned": 1060,
       "raw": 1060,
-      "pass": 458,
-      "fail": 601,
+      "pass": 459,
+      "fail": 600,
       "skip": 1,
       "skip_reasons": {
         "flag:async": 1
@@ -168,8 +168,8 @@
     "09-staging": {
       "planned": 1242,
       "raw": 1242,
-      "pass": 456,
-      "fail": 619,
+      "pass": 465,
+      "fail": 610,
       "skip": 167,
       "skip_reasons": {
         "flag:module;async": 1,
@@ -190,8 +190,8 @@
     "10-harness": {
       "planned": 117,
       "raw": 117,
-      "pass": 33,
-      "fail": 55,
+      "pass": 34,
+      "fail": 54,
       "skip": 29,
       "skip_reasons": {
         "flag:async": 17,

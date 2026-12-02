@@ -878,3 +878,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc+9)/18/26/23 [flash32-11](agents/list/flash32-11.md) new registration
 
 - [flash32-11](agents/list/flash32-11.md)(v1): Starail ES2022 array callbacks/search/reduction, iterator-protocol-close and TemporalHelpers harness registration subagent. worktree E:/starail/worktrees/flash32-11-array-iterator-temporal, branch flash32/11-array-iterator-temporal, base integration-round2 @ 1efac01f. No push, low-memory cargo -j 1, commit only own changes. Use this name for subsequent logs.
+
+## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
+
+- [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.

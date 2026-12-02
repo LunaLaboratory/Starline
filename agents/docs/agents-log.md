@@ -46397,3 +46397,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 分析: uncategorized, skip v3, Temporal helper, descriptor, function metadata, RegExp, array/iterator の7件を統合。
 - append-only log conflict は union で両側保持。
 - full Cargo regression: 0 failed (exit 0)。
+
+## 2026/12/02/(utc)/11/16/41 [reimei](agents/list/reimei.md) Wave 4 same-policy Test262 coverage re-run 完了
+
+- 起点 `aef25c66` (flash32 all-branch integration) 後に v2 harness policy (strict negative + embedded includes) / `T262_TIMEOUT=10` / 低メモリ設定で 10 カテゴリ (29,886 paths) を再実行・集計。
+- 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
+- Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
+- binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。

@@ -99,7 +99,7 @@ category	path	status	reason	rc	detail
 10-harness	test/harness/tcoHelper.js	skip	harness:unsupported-include:tcoHelper.js		
 10-harness	test/harness/testIntl-getLocaleBaseName.js	skip	harness:unsupported-include:testIntl.js		
 10-harness	test/harness/testTypedArray-conversions-call-error.js	pass	ok	0	
-10-harness	test/harness/testTypedArray-conversions.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'slice') (Testing with undefined and makePassthrough.)
+10-harness	test/harness/testTypedArray-conversions.js	pass	ok	0	
 10-harness	test/harness/testTypedArray.js	fail	exit:1	1	bang error: assert failed: 
 10-harness	test/harness/verifyProperty-arguments.js	fail	exit:1	1	bang error: assert failed: verifyProperty needs obj, name and descriptor
 10-harness	test/harness/verifyProperty-configurable-object.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: Object is not defined

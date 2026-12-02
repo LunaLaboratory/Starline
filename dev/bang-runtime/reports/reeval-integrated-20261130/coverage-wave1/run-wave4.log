@@ -1,0 +1,246 @@
+=== reimei Wave 4 same-policy coverage run 2026-12-02T10:07:34Z ===
+corpus=2a1ade303f72d3de80565c921d685222405c32ce
+fatal: not a git repository: /mnt/e/starail/worktrees/integration-round2/E:/starail/.git/worktrees/integration-round2
+head=
+run_file=/mnt/e/starail-target-integration-round2/debug/examples/run_file
+binary_sha256=4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a  /mnt/e/starail-target-integration-round2/debug/examples/run_file
+policy=v2 harness (strict negative phase/class + embedded includes); T262_TIMEOUT=10; low-memory
+categories=10
+--- attempt 1 ---
+=== coverage-wave category: 01-temporal ===
+[01-temporal] progress: visited=200 planned=4606 pass=0 fail=199 skip=0 resumed=0
+[01-temporal] progress: visited=400 planned=4606 pass=0 fail=399 skip=0 resumed=0
+[01-temporal] progress: visited=600 planned=4606 pass=0 fail=599 skip=0 resumed=0
+[01-temporal] progress: visited=800 planned=4606 pass=0 fail=799 skip=0 resumed=0
+[01-temporal] progress: visited=1000 planned=4606 pass=0 fail=999 skip=0 resumed=0
+[01-temporal] progress: visited=1200 planned=4606 pass=0 fail=1199 skip=0 resumed=0
+[01-temporal] progress: visited=1400 planned=4606 pass=0 fail=1399 skip=0 resumed=0
+[01-temporal] progress: visited=1600 planned=4606 pass=0 fail=1599 skip=0 resumed=0
+[01-temporal] progress: visited=1800 planned=4606 pass=0 fail=1799 skip=0 resumed=0
+[01-temporal] progress: visited=2000 planned=4606 pass=0 fail=1999 skip=0 resumed=0
+[01-temporal] progress: visited=2200 planned=4606 pass=0 fail=2199 skip=0 resumed=0
+[01-temporal] progress: visited=2400 planned=4606 pass=0 fail=2399 skip=0 resumed=0
+[01-temporal] progress: visited=2600 planned=4606 pass=0 fail=2599 skip=0 resumed=0
+[01-temporal] progress: visited=2800 planned=4606 pass=0 fail=2799 skip=0 resumed=0
+[01-temporal] progress: visited=3000 planned=4606 pass=0 fail=2999 skip=0 resumed=0
+[01-temporal] progress: visited=3200 planned=4606 pass=0 fail=3199 skip=0 resumed=0
+[01-temporal] progress: visited=3400 planned=4606 pass=0 fail=3399 skip=0 resumed=0
+[01-temporal] progress: visited=3600 planned=4606 pass=0 fail=3599 skip=0 resumed=0
+[01-temporal] progress: visited=3800 planned=4606 pass=0 fail=3799 skip=0 resumed=0
+[01-temporal] progress: visited=4000 planned=4606 pass=0 fail=3999 skip=0 resumed=0
+[01-temporal] progress: visited=4200 planned=4606 pass=0 fail=4199 skip=0 resumed=0
+[01-temporal] progress: visited=4400 planned=4606 pass=0 fail=4399 skip=0 resumed=0
+[01-temporal] progress: visited=4600 planned=4606 pass=0 fail=4599 skip=0 resumed=0
+[01-temporal] planned=4606 new=4606 pass=0 fail=4606 skip=0 resumed=0
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/01-temporal.tsv
+=== coverage-wave category: 02-typedarray-constructors ===
+[02-typedarray-constructors] progress: visited=200 planned=728 pass=167 fail=32 skip=0 resumed=0
+[02-typedarray-constructors] progress: visited=400 planned=728 pass=291 fail=106 skip=2 resumed=0
+[02-typedarray-constructors] progress: visited=600 planned=728 pass=360 fail=235 skip=4 resumed=0
+[02-typedarray-constructors] planned=728 new=728 pass=407 fail=315 skip=6 resumed=0
+[02-typedarray-constructors] skip harness:unsupported-include:byteConversionValues.js=3
+[02-typedarray-constructors] skip harness:unsupported-include:nans.js=3
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/02-typedarray-constructors.tsv
+=== coverage-wave category: 03-builtins-remaining ===
+[03-builtins-remaining] progress: visited=200 planned=1009 pass=51 fail=67 skip=81 resumed=0
+[03-builtins-remaining] progress: visited=400 planned=1009 pass=180 fail=137 skip=82 resumed=0
+[03-builtins-remaining] progress: visited=600 planned=1009 pass=297 fail=218 skip=84 resumed=0
+[03-builtins-remaining] progress: visited=800 planned=1009 pass=311 fail=327 skip=161 resumed=0
+[03-builtins-remaining] progress: visited=1000 planned=1009 pass=451 fail=380 skip=168 resumed=0
+[03-builtins-remaining] planned=1009 new=1009 pass=455 fail=386 skip=168 resumed=0
+[03-builtins-remaining] skip harness:unsupported-include:decimalToHexString.js=80
+[03-builtins-remaining] skip harness:unsupported-include:promiseHelper.js=1
+[03-builtins-remaining] skip harness:unsupported-include:compareIterator.js=3
+[03-builtins-remaining] skip flag:async=78
+[03-builtins-remaining] skip harness:unsupported-include:wellKnownIntrinsicObjects.js=3
+[03-builtins-remaining] skip harness:unsupported-include:nans.js=1
+[03-builtins-remaining] skip harness:unsupported-include:nativeErrors.js=2
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/03-builtins-remaining.tsv
+=== coverage-wave category: 04-language-expressions ===
+[04-language-expressions] progress: visited=200 planned=10465 pass=147 fail=52 skip=0 resumed=0
+[04-language-expressions] progress: visited=400 planned=10465 pass=291 fail=108 skip=0 resumed=0
+[04-language-expressions] progress: visited=600 planned=10465 pass=404 fail=195 skip=0 resumed=0
+[04-language-expressions] progress: visited=800 planned=10465 pass=551 fail=248 skip=0 resumed=0
+[04-language-expressions] progress: visited=1000 planned=10465 pass=720 fail=278 skip=1 resumed=0
+[04-language-expressions] progress: visited=1200 planned=10465 pass=917 fail=280 skip=2 resumed=0
+[04-language-expressions] progress: visited=1400 planned=10465 pass=1002 fail=314 skip=83 resumed=0
+[04-language-expressions] progress: visited=1600 planned=10465 pass=1022 fail=364 skip=213 resumed=0
+[04-language-expressions] progress: visited=1800 planned=10465 pass=1035 fail=431 skip=333 resumed=0
+[04-language-expressions] progress: visited=2000 planned=10465 pass=1066 fail=452 skip=481 resumed=0
+[04-language-expressions] progress: visited=2200 planned=10465 pass=1172 fail=508 skip=519 resumed=0
+[04-language-expressions] progress: visited=2400 planned=10465 pass=1266 fail=530 skip=603 resumed=0
+[04-language-expressions] progress: visited=2600 planned=10465 pass=1317 fail=562 skip=720 resumed=0
+[04-language-expressions] progress: visited=2800 planned=10465 pass=1389 fail=607 skip=803 resumed=0
+[04-language-expressions] progress: visited=3000 planned=10465 pass=1407 fail=662 skip=930 resumed=0
+[04-language-expressions] progress: visited=3200 planned=10465 pass=1419 fail=685 skip=1095 resumed=0
+[04-language-expressions] progress: visited=3400 planned=10465 pass=1486 fail=702 skip=1211 resumed=0
+[04-language-expressions] progress: visited=3600 planned=10465 pass=1622 fail=766 skip=1211 resumed=0
+[04-language-expressions] progress: visited=3800 planned=10465 pass=1760 fail=828 skip=1211 resumed=0
+[04-language-expressions] progress: visited=4000 planned=10465 pass=1913 fail=875 skip=1211 resumed=0
+[04-language-expressions] progress: visited=4200 planned=10465 pass=2089 fail=899 skip=1211 resumed=0
+[04-language-expressions] progress: visited=4400 planned=10465 pass=2277 fail=911 skip=1211 resumed=0
+[04-language-expressions] progress: visited=4600 planned=10465 pass=2465 fail=923 skip=1211 resumed=0
+[04-language-expressions] progress: visited=4800 planned=10465 pass=2471 fail=1025 skip=1303 resumed=0
+[04-language-expressions] progress: visited=5000 planned=10465 pass=2501 fail=1095 skip=1403 resumed=0
+[04-language-expressions] progress: visited=5200 planned=10465 pass=2581 fail=1168 skip=1450 resumed=0
+[04-language-expressions] progress: visited=5400 planned=10465 pass=2622 fail=1311 skip=1466 resumed=0
+[04-language-expressions] progress: visited=5600 planned=10465 pass=2727 fail=1389 skip=1483 resumed=0
+[04-language-expressions] progress: visited=5800 planned=10465 pass=2751 fail=1482 skip=1566 resumed=0
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+[04-language-expressions] progress: visited=6000 planned=10465 pass=2799 fail=1634 skip=1566 resumed=0
+[04-language-expressions] progress: visited=6200 planned=10465 pass=2938 fail=1691 skip=1570 resumed=0
+[04-language-expressions] progress: visited=6400 planned=10465 pass=3076 fail=1750 skip=1573 resumed=0
+[04-language-expressions] progress: visited=6600 planned=10465 pass=3131 fail=1895 skip=1573 resumed=0
+[04-language-expressions] progress: visited=6800 planned=10465 pass=3168 fail=2058 skip=1573 resumed=0
+[04-language-expressions] progress: visited=7000 planned=10465 pass=3285 fail=2139 skip=1575 resumed=0
+[04-language-expressions] progress: visited=7200 planned=10465 pass=3312 fail=2155 skip=1732 resumed=0
+[04-language-expressions] progress: visited=7400 planned=10465 pass=3421 fail=2172 skip=1806 resumed=0
+[04-language-expressions] progress: visited=7600 planned=10465 pass=3532 fail=2176 skip=1891 resumed=0
+[04-language-expressions] progress: visited=7800 planned=10465 pass=3659 fail=2224 skip=1916 resumed=0
+[04-language-expressions] progress: visited=8000 planned=10465 pass=3778 fail=2305 skip=1916 resumed=0
+[04-language-expressions] progress: visited=8200 planned=10465 pass=3914 fail=2351 skip=1934 resumed=0
+[04-language-expressions] progress: visited=8400 planned=10465 pass=4027 fail=2437 skip=1935 resumed=0
+[04-language-expressions] progress: visited=8600 planned=10465 pass=4151 fail=2511 skip=1937 resumed=0
+[04-language-expressions] progress: visited=8800 planned=10465 pass=4278 fail=2544 skip=1977 resumed=0
+[04-language-expressions] progress: visited=9000 planned=10465 pass=4339 fail=2600 skip=2060 resumed=0
+[04-language-expressions] progress: visited=9200 planned=10465 pass=4479 fail=2660 skip=2060 resumed=0
+[04-language-expressions] progress: visited=9400 planned=10465 pass=4640 fail=2699 skip=2060 resumed=0
+[04-language-expressions] progress: visited=9600 planned=10465 pass=4694 fail=2744 skip=2161 resumed=0
+[04-language-expressions] progress: visited=9800 planned=10465 pass=4822 fail=2812 skip=2165 resumed=0
+[04-language-expressions] progress: visited=10000 planned=10465 pass=4918 fail=2914 skip=2167 resumed=0
+[04-language-expressions] progress: visited=10200 planned=10465 pass=5058 fail=2974 skip=2167 resumed=0
+[04-language-expressions] progress: visited=10400 planned=10465 pass=5202 fail=3027 skip=2170 resumed=0
+[04-language-expressions] planned=10465 new=10465 pass=5241 fail=3054 skip=2170 resumed=0
+[04-language-expressions] skip flag:module=22
+[04-language-expressions] skip harness:unsupported-include:tcoHelper.js=16
+[04-language-expressions] skip flag:module;async=38
+[04-language-expressions] skip flag:async=2093
+[04-language-expressions] skip harness:unsupported-include:wellKnownIntrinsicObjects.js=1
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/04-language-expressions.tsv
+=== coverage-wave category: 05-language-statements ===
+[05-language-statements] progress: visited=200 planned=8052 pass=29 fail=45 skip=125 resumed=0
+[05-language-statements] progress: visited=400 planned=8052 pass=59 fail=85 skip=255 resumed=0
+[05-language-statements] progress: visited=600 planned=8052 pass=139 fail=117 skip=343 resumed=0
+[05-language-statements] progress: visited=800 planned=8052 pass=201 fail=147 skip=451 resumed=0
+[05-language-statements] progress: visited=1000 planned=8052 pass=262 fail=193 skip=544 resumed=0
+[05-language-statements] progress: visited=1200 planned=8052 pass=274 fail=252 skip=673 resumed=0
+[05-language-statements] progress: visited=1400 planned=8052 pass=286 fail=265 skip=848 resumed=0
+[05-language-statements] progress: visited=1600 planned=8052 pass=369 fail=289 skip=941 resumed=0
+[05-language-statements] progress: visited=1800 planned=8052 pass=505 fail=353 skip=941 resumed=0
+[05-language-statements] progress: visited=2000 planned=8052 pass=645 fail=413 skip=941 resumed=0
+[05-language-statements] progress: visited=2200 planned=8052 pass=799 fail=459 skip=941 resumed=0
+[05-language-statements] progress: visited=2400 planned=8052 pass=977 fail=481 skip=941 resumed=0
+[05-language-statements] progress: visited=2600 planned=8052 pass=1165 fail=493 skip=941 resumed=0
+[05-language-statements] progress: visited=2800 planned=8052 pass=1338 fail=520 skip=941 resumed=0
+[05-language-statements] progress: visited=3000 planned=8052 pass=1338 fail=628 skip=1033 resumed=0
+[05-language-statements] progress: visited=3200 planned=8052 pass=1369 fail=676 skip=1154 resumed=0
+[05-language-statements] progress: visited=3400 planned=8052 pass=1449 fail=767 skip=1183 resumed=0
+[05-language-statements] progress: visited=3600 planned=8052 pass=1491 fail=913 skip=1195 resumed=0
+[05-language-statements] progress: visited=3800 planned=8052 pass=1606 fail=990 skip=1203 resumed=0
+[05-language-statements] progress: visited=4000 planned=8052 pass=1652 fail=1056 skip=1291 resumed=0
+[05-language-statements] progress: visited=4200 planned=8052 pass=1768 fail=1132 skip=1299 resumed=0
+[05-language-statements] progress: visited=4400 planned=8052 pass=1892 fail=1208 skip=1299 resumed=0
+[05-language-statements] progress: visited=4600 planned=8052 pass=2038 fail=1258 skip=1303 resumed=0
+[05-language-statements] progress: visited=4800 planned=8052 pass=2046 fail=1263 skip=1490 resumed=0
+[05-language-statements] progress: visited=5000 planned=8052 pass=2064 fail=1263 skip=1672 resumed=0
+[05-language-statements] progress: visited=5200 planned=8052 pass=2076 fail=1263 skip=1860 resumed=0
+[05-language-statements] progress: visited=5400 planned=8052 pass=2082 fail=1264 skip=2053 resumed=0
+[05-language-statements] progress: visited=5600 planned=8052 pass=2100 fail=1266 skip=2233 resumed=0
+[05-language-statements] progress: visited=5800 planned=8052 pass=2112 fail=1269 skip=2418 resumed=0
+[05-language-statements] progress: visited=6000 planned=8052 pass=2218 fail=1341 skip=2440 resumed=0
+[05-language-statements] progress: visited=6200 planned=8052 pass=2369 fail=1390 skip=2440 resumed=0
+[05-language-statements] progress: visited=6400 planned=8052 pass=2507 fail=1452 skip=2440 resumed=0
+[05-language-statements] progress: visited=6600 planned=8052 pass=2654 fail=1505 skip=2440 resumed=0
+[05-language-statements] progress: visited=6800 planned=8052 pass=2813 fail=1546 skip=2440 resumed=0
+[05-language-statements] progress: visited=7000 planned=8052 pass=2961 fail=1594 skip=2444 resumed=0
+[05-language-statements] progress: visited=7200 planned=8052 pass=3117 fail=1638 skip=2444 resumed=0
+[05-language-statements] progress: visited=7400 planned=8052 pass=3245 fail=1710 skip=2444 resumed=0
+[05-language-statements] progress: visited=7600 planned=8052 pass=3363 fail=1786 skip=2450 resumed=0
+[05-language-statements] progress: visited=7800 planned=8052 pass=3516 fail=1830 skip=2453 resumed=0
+[05-language-statements] progress: visited=8000 planned=8052 pass=3650 fail=1893 skip=2456 resumed=0
+[05-language-statements] planned=8052 new=8052 pass=3684 fail=1911 skip=2457 resumed=0
+[05-language-statements] skip flag:module=4
+[05-language-statements] skip harness:unsupported-include:tcoHelper.js=18
+[05-language-statements] skip flag:module;async=4
+[05-language-statements] skip flag:async=2431
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/05-language-statements.tsv
+=== coverage-wave category: 06-language-other ===
+[06-language-other] progress: visited=200 planned=1675 pass=126 fail=13 skip=60 resumed=0
+[06-language-other] progress: visited=400 planned=1675 pass=281 fail=57 skip=61 resumed=0
+[06-language-other] progress: visited=600 planned=1675 pass=429 fail=106 skip=64 resumed=0
+[06-language-other] progress: visited=800 planned=1675 pass=602 fail=129 skip=68 resumed=0
+[06-language-other] progress: visited=1000 planned=1675 pass=763 fail=168 skip=68 resumed=0
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+[06-language-other] progress: visited=1200 planned=1675 pass=950 fail=181 skip=68 resumed=0
+[06-language-other] progress: visited=1400 planned=1675 pass=1128 fail=202 skip=69 resumed=0
+[06-language-other] progress: visited=1600 planned=1675 pass=1301 fail=229 skip=69 resumed=0
+[06-language-other] planned=1675 new=1675 pass=1376 fail=230 skip=69 resumed=0
+[06-language-other] skip flag:module=8
+[06-language-other] skip harness:unsupported-include:decimalToHexString.js=1
+[06-language-other] skip flag:async=60
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/06-language-other.tsv
+=== coverage-wave category: 07-annexb ===
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+/mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/scripts/test262-coverage-run.sh: line 145: warning: command substitution: ignored null byte in input
+[07-annexb] progress: visited=200 planned=1060 pass=38 fail=161 skip=0 resumed=0
+[07-annexb] progress: visited=400 planned=1060 pass=144 fail=255 skip=0 resumed=0
+[07-annexb] progress: visited=600 planned=1060 pass=239 fail=360 skip=0 resumed=0
+[07-annexb] progress: visited=800 planned=1060 pass=328 fail=471 skip=0 resumed=0
+[07-annexb] progress: visited=1000 planned=1060 pass=426 fail=573 skip=0 resumed=0
+[07-annexb] planned=1060 new=1060 pass=459 fail=600 skip=1 resumed=0
+[07-annexb] skip flag:async=1
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/07-annexb.tsv
+=== coverage-wave category: 08-intl402 ===
+[08-intl402] progress: visited=200 planned=932 pass=49 fail=129 skip=21 resumed=0
+[08-intl402] progress: visited=400 planned=932 pass=110 fail=221 skip=68 resumed=0
+[08-intl402] progress: visited=600 planned=932 pass=116 fail=410 skip=73 resumed=0
+[08-intl402] progress: visited=800 planned=932 pass=116 fail=610 skip=73 resumed=0
+[08-intl402] planned=932 new=932 pass=116 fail=721 skip=95 resumed=0
+[08-intl402] skip harness:unsupported-include:testIntl.js=93
+[08-intl402] skip harness:unsupported-include:dateConstants.js=2
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/08-intl402.tsv
+=== coverage-wave category: 09-staging ===
+[09-staging] progress: visited=200 planned=1242 pass=52 fail=132 skip=15 resumed=0
+[09-staging] progress: visited=400 planned=1242 pass=141 fail=207 skip=51 resumed=0
+[09-staging] progress: visited=600 planned=1242 pass=195 fail=305 skip=99 resumed=0
+[09-staging] progress: visited=800 planned=1242 pass=269 fail=410 skip=120 resumed=0
+[09-staging] progress: visited=1000 planned=1242 pass=350 fail=520 skip=129 resumed=0
+[09-staging] progress: visited=1200 planned=1242 pass=451 fail=593 skip=155 resumed=0
+[09-staging] planned=1242 new=1242 pass=465 fail=610 skip=167 resumed=0
+[09-staging] skip harness:unsupported-include:sm/non262-expressions-shell.js=6
+[09-staging] skip harness:unsupported-include:sm/non262-JSON-shell.js=7
+[09-staging] skip flag:module;async=1
+[09-staging] skip harness:unsupported-include:sm/non262-strict-shell.js=35
+[09-staging] skip harness:unsupported-include:sm/assertThrowsValue.js=25
+[09-staging] skip harness:unsupported-include:sm/non262-Date-shell.js=8
+[09-staging] skip harness:unsupported-include:nativeFunctionMatcher.js=2
+[09-staging] skip harness:unsupported-include:sm/non262-TypedArray-shell.js=52
+[09-staging] skip harness:unsupported-include:sm/non262-generators-shell.js=5
+[09-staging] skip harness:unsupported-include:sm/non262-Math-shell.js=15
+[09-staging] skip harness:unsupported-include:sm/non262-Set-shell.js=7
+[09-staging] skip harness:unsupported-include:nativeErrors.js=2
+[09-staging] skip harness:unsupported-include:sm/non262-Reflect-shell.js=2
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/09-staging.tsv
+=== coverage-wave category: 10-harness ===
+[10-harness] planned=117 new=117 pass=34 fail=54 skip=29 resumed=0
+[10-harness] skip harness:unsupported-include:decimalToHexString.js=1
+[10-harness] skip harness:unsupported-include:tcoHelper.js=1
+[10-harness] skip harness:unsupported-include:promiseHelper.js=1
+[10-harness] skip harness:unsupported-include:proxyTrapsHelper.js=2
+[10-harness] skip harness:unsupported-include:testIntl.js=1
+[10-harness] skip harness:unsupported-include:assertRelativeDateMs.js=1
+[10-harness] skip flag:async=17
+[10-harness] skip harness:unsupported-include:nativeFunctionMatcher.js=1
+[10-harness] skip harness:unsupported-include:wellKnownIntrinsicObjects.js=1
+[10-harness] skip harness:unsupported-include:dateConstants.js=1
+[10-harness] skip harness:unsupported-include:byteConversionValues.js=1
+[10-harness] skip harness:unsupported-include:nans.js=1
+raw: /mnt/e/starail/worktrees/integration-round2/dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/10-harness.tsv
+coverage-wave categories complete; aggregate with test262-coverage-report.py
+WAVE_ATTEMPT_1_RC=0
+WAVE_FINAL_RC=0
+=== reimei Wave 4 run done 2026-12-02T11:15:45Z ===

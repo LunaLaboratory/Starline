@@ -499,7 +499,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-init-yield-ident-invalid.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-init-yield-ident-valid.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-get-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator is not an object
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-nrml-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-nrml-close-err.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-nrml-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-nrml-close-skip.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-iter-nrml-close.js	pass	ok	0	
@@ -546,23 +546,23 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-yield-invalid.js	fail	negative:phase-class-mismatch	1	bang error: 捕捉されなかった例外: Test262Error: DONOTEVALUATE
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-target-yield-valid.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-abpt.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator next() must return an object
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-err.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close-skip.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-elision-iter-nrml-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-get-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator is not an object
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close-err.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close-skip.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-nrml-close.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-rtrn-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-thrw-close-err.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 0 ()
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-thrw-close-skip.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator next() must return an object
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-list-thrw-close.js	fail	exit:1	1	bang error: assert.sameValue failed: 1 !== 0 ()
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-nrml-close-skip.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-rtrn-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-rtrn-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-thrw-close-err.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
@@ -570,7 +570,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-elem-trlg-iter-rest-thrw-close.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-abpt.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator next() must return an object
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-get-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator is not an object
-04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-nrml-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-nrml-close-err.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-nrml-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-nrml-close-skip.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-iter-nrml-close.js	pass	ok	0	
@@ -581,7 +581,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-val-string.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-val-symbol.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/assignment/dstr/array-elision-val-undef.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-04-language-expressions	test/language/expressions/assignment/dstr/array-empty-iter-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-empty-iter-close-err.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-empty-iter-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-empty-iter-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-empty-iter-get-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator is not an object
@@ -603,7 +603,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-init.js	pass	negative:phase-class-match	1	bang error: Invalid rest element target in destructuring assignment
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-get-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator is not an object
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-nrml-close-skip.js	pass	ok	0	
-04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: iterator return() must return an object
+04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error but got a Object
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close-null.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-rtrn-close.js	pass	ok	0	
 04-language-expressions	test/language/expressions/assignment/dstr/array-rest-iter-thrw-close-err.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 1 ()
@@ -6869,7 +6869,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-12.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false (d)
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-13.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-14.js	pass	ok	0	
-04-language-expressions	test/language/expressions/delete/11.4.1-4.a-15.js	pass	ok	0	
+04-language-expressions	test/language/expressions/delete/11.4.1-4.a-15.js	fail	exit:1	1	bang error: assert.sameValue failed: 10 !== undefined (a.x)
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-16.js	pass	ok	0	
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-17.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (foo(1,2))
 04-language-expressions	test/language/expressions/delete/11.4.1-4.a-2.js	pass	ok	0	
@@ -10232,7 +10232,7 @@ category	path	status	reason	rc	detail
 04-language-expressions	test/language/expressions/tagged-template/member-expression-context.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/tco-call.js	skip	harness:unsupported-include:tcoHelper.js		
 04-language-expressions	test/language/expressions/tagged-template/tco-member.js	skip	harness:unsupported-include:tcoHelper.js		
-04-language-expressions	test/language/expressions/tagged-template/template-object-frozen-non-strict.js	pass	ok	0	
+04-language-expressions	test/language/expressions/tagged-template/template-object-frozen-non-strict.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== undefined (The template object is frozen)
 04-language-expressions	test/language/expressions/tagged-template/template-object-frozen-strict.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
 04-language-expressions	test/language/expressions/tagged-template/template-object-template-map.js	pass	ok	0	
 04-language-expressions	test/language/expressions/tagged-template/template-object.js	fail	exit:1	1	bang error: assert failed: raw should be an own property

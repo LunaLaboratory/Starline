@@ -3,13 +3,13 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AggregateError/errors-iterabletolist-failures.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: get Symbol.iterator Expected a Test262Error to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/AggregateError/errors-iterabletolist.js	fail	exit:1	1	bang error: assert.sameValue failed: 0 !== 3 ()
 03-builtins-remaining	test/built-ins/AggregateError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(AggregateError) must return true)
-03-builtins-remaining	test/built-ins/AggregateError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
+03-builtins-remaining	test/built-ins/AggregateError/length.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/message-method-prop-cast.js	fail	exit:1	1	bang error: assert failed: message descriptor value mismatch
 03-builtins-remaining	test/built-ins/AggregateError/message-method-prop.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/message-tostring-abrupt-symbol.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: toPrimitive Expected a TypeError to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/AggregateError/message-tostring-abrupt.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: toPrimitive Expected a Test262Error to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/AggregateError/message-undefined-no-prop.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false (explicit)
-03-builtins-remaining	test/built-ins/AggregateError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/AggregateError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/newtarget-is-undefined.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/newtarget-proto-custom.js	fail	exit:1	1	bang error: assert.sameValue failed: AggregateError !== [object Object] ()
 03-builtins-remaining	test/built-ins/AggregateError/newtarget-proto-fallback.js	pass	ok	0	
@@ -22,7 +22,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AggregateError/prototype/errors-absent-on-prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/prototype/name.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/AggregateError/prototype/prop-desc.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/AggregateError/prototype/prop-desc.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AggregateError/prototype/proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/absent-value-not-passed.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncFromSyncIteratorPrototype/next/for-await-iterator-next-rejected-promise-close.js	skip	flag:async		
@@ -93,7 +93,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/invoked-as-function-no-arguments.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/invoked-as-function-single-argument.js	skip	flag:async		
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/is-a-constructor.js	skip	harness:unsupported-include:wellKnownIntrinsicObjects.js		
-03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/length.js	fail	exit:1	1	bang error: assert failed: length descriptor should be writable=false
+03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/length.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/proto-from-ctor-realm-prototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Reflect.construct: target is not a constructor
 03-builtins-remaining	test/built-ins/AsyncGeneratorFunction/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] (newTarget.prototype is undefined)
@@ -211,17 +211,17 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/Error/constructor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: accessing own properties on sequence Actual [] and expected ["toString", "cause"] should have the same contents
 03-builtins-remaining	test/built-ins/Error/error-message-tostring-symbol.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: If _message_ is a Symbol, Error must throw TypeError Expected a TypeError to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/Error/error-message-tostring-toprimitive.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Error should throw a TypeError in its ToPrimitive step Expected a TypeError to be thrown but no exception was thrown at all
-03-builtins-remaining	test/built-ins/Error/instance-prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/Error/instance-prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/internal-prototype.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (Function.prototype.isPrototypeOf(err1.constructor) returns true)
 03-builtins-remaining	test/built-ins/Error/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(Error) must return true)
-03-builtins-remaining	test/built-ins/Error/length.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== 1 (The value of err1.constructor.length is 1)
+03-builtins-remaining	test/built-ins/Error/length.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/message_property.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/prop-desc.js	fail	exit:1	1	bang error: assert failed: Error should be an own property
 03-builtins-remaining	test/built-ins/Error/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== Error ()
-03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A1_T1.js	fail	exit:1	1	bang error: assert failed: expected configurable:false
-03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A2_T1.js	fail	exit:1	1	bang error: assert failed: The value of !Error.propertyIsEnumerable('prototype') is expected to be true
-03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A3_T1.js	fail	exit:1	1	bang error: assert failed: expected writable:false
+03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A1_T1.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A2_T1.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A3_T1.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/prototype/S15.11.3.1_A4_T1.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/prototype/S15.11.4_A1.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/Error/prototype/S15.11.4_A2.js	pass	ok	0	
@@ -265,7 +265,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/GeneratorFunction/invoked-as-function-no-arguments.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 03-builtins-remaining	test/built-ins/GeneratorFunction/invoked-as-function-single-argument.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: [object] is not a function
 03-builtins-remaining	test/built-ins/GeneratorFunction/is-a-constructor.js	skip	harness:unsupported-include:wellKnownIntrinsicObjects.js		
-03-builtins-remaining	test/built-ins/GeneratorFunction/length.js	fail	exit:1	1	bang error: assert failed: length descriptor should be writable=false
+03-builtins-remaining	test/built-ins/GeneratorFunction/length.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/GeneratorFunction/name.js	fail	exit:1	1	bang error: assert failed: name descriptor value mismatch
 03-builtins-remaining	test/built-ins/GeneratorFunction/proto-from-ctor-realm-prototype.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Reflect.construct: target is not a constructor
 03-builtins-remaining	test/built-ins/GeneratorFunction/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
@@ -397,7 +397,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/JSON/parse/not-a-constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/JSON/parse/prop-desc.js	fail	exit:1	1	bang error: assert failed: parse descriptor should be enumerable=false
 03-builtins-remaining	test/built-ins/JSON/parse/revived-proxy-revoked.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/JSON/parse/revived-proxy.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/JSON/parse/revived-proxy.js	fail	exit:1	1	bang error: assert.sameValue failed: true !== false (proxy for array)
 03-builtins-remaining	test/built-ins/JSON/parse/reviver-array-define-prop-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/JSON/parse/reviver-array-delete-err.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: 捕捉されなかった例外: Test262Error: 
 03-builtins-remaining	test/built-ins/JSON/parse/reviver-array-get-prop-from-prototype.js	pass	ok	0	
@@ -482,10 +482,10 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/JSON/stringify/value-symbol.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-abrupt.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-arguments.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-array-circular.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
+03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-array-circular.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-not-function.js	fail	exit:1	1	bang error: assert.sameValue failed: {"toJSON":{"lastIndex":0}} !== {"toJSON":{}} ()
 03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-object-circular.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-result.js	fail	exit:1	1	bang error: assert.sameValue failed: [true] !== undefined ()
+03-builtins-remaining	test/built-ins/JSON/stringify/value-tojson-result.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot set property on Str(243)
 03-builtins-remaining	test/built-ins/MapIteratorPrototype/Symbol.toStringTag.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/MapIteratorPrototype/next/does-not-have-mapiterator-internal-slots-map.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/MapIteratorPrototype/next/does-not-have-mapiterator-internal-slots.js	pass	ok	0	
@@ -507,12 +507,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(EvalError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/EvalError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/EvalError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/EvalError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/EvalError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prop-desc.js	fail	exit:1	1	bang error: assert failed: EvalError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== EvalError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/EvalError/prototype/name.js	pass	ok	0	
@@ -522,12 +522,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(RangeError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/RangeError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/RangeError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/RangeError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/RangeError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prop-desc.js	fail	exit:1	1	bang error: assert failed: RangeError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== RangeError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/RangeError/prototype/name.js	pass	ok	0	
@@ -537,12 +537,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(ReferenceError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prop-desc.js	fail	exit:1	1	bang error: assert failed: ReferenceError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== ReferenceError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/ReferenceError/prototype/name.js	pass	ok	0	
@@ -552,12 +552,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(SyntaxError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prop-desc.js	fail	exit:1	1	bang error: assert failed: SyntaxError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== SyntaxError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/SyntaxError/prototype/name.js	pass	ok	0	
@@ -567,12 +567,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(TypeError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/TypeError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/TypeError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/TypeError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/TypeError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prop-desc.js	fail	exit:1	1	bang error: assert failed: TypeError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== TypeError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/TypeError/prototype/name.js	pass	ok	0	
@@ -582,12 +582,12 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/instance-proto.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/is-a-constructor.js	fail	exit:1	1	bang error: assert.sameValue failed: false !== true (isConstructor(URIError) must return true)
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/is-error-object.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Error] ()
-03-builtins-remaining	test/built-ins/NativeErrors/URIError/length.js	fail	exit:1	1	bang error: assert failed: length should be an own property
-03-builtins-remaining	test/built-ins/NativeErrors/URIError/name.js	fail	exit:1	1	bang error: assert failed: name descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/URIError/length.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/NativeErrors/URIError/name.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/prop-desc.js	fail	exit:1	1	bang error: assert failed: URIError should be an own property
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/proto-from-ctor-realm.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== URIError (newTarget.prototype is undefined)
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/proto.js	fail	exit:1	1	bang error: assert.sameValue failed: [object Object] !== [object Object] ()
-03-builtins-remaining	test/built-ins/NativeErrors/URIError/prototype.js	fail	exit:1	1	bang error: assert failed: prototype descriptor should be enumerable=false
+03-builtins-remaining	test/built-ins/NativeErrors/URIError/prototype.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/prototype/constructor.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/prototype/message.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/NativeErrors/URIError/prototype/name.js	pass	ok	0	
@@ -597,23 +597,23 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/NativeErrors/message_property_native_error.js	skip	harness:unsupported-include:nativeErrors.js		
 03-builtins-remaining	test/built-ins/NativeErrors/nativeerror-tostring-message-throws-symbol.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: If _message_ is a Symbol, EvalError should throw a TypeError Expected a TypeError to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/NativeErrors/nativeerror-tostring-message-throws-toprimitive.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: EvalError should throw a TypeError in its ToPrimitive step Expected a TypeError to be thrown but no exception was thrown at all
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/Symbol.toStringTag.js	fail	exit:1	1	bang error: assert.sameValue failed: Object !== RegExp String Iterator ()
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/ancestry.js	pass	ok	0	
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-call-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-get-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/Symbol.toStringTag.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/ancestry.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-call-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-get-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-tostring-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-tostring.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Cannot read properties of undefined (reading 'lastIndex')
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-not-callable.js	skip	harness:unsupported-include:compareIterator.js		
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec.js	fail	exit:1	1	bang error: assert.sameValue failed: a !== ab ()
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/length.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/length.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/next-iteration-global.js	skip	harness:unsupported-include:compareIterator.js		
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/next-iteration.js	skip	harness:unsupported-include:compareIterator.js		
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/next-missing-internal-slots.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a TypeError to be thrown but no exception was thrown at all
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/prop-desc.js	fail	exit:1	1	bang error: assert.sameValue failed: undefined !== function ()
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/next-missing-internal-slots.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/prop-desc.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
 03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/regexp-tolength-lastindex-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: Expected a Test262Error to be thrown but no exception was thrown at all
-03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/this-is-not-object-throws.js	pass	ok	0	
+03-builtins-remaining	test/built-ins/RegExpStringIteratorPrototype/next/this-is-not-object-throws.js	fail	exit:1	1	bang error: 捕捉されなかった例外: TypeError: RegExp.prototype[Symbol.matchAll] requires a global RegExp
 03-builtins-remaining	test/built-ins/SetIteratorPrototype/Symbol.toStringTag.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/SetIteratorPrototype/next/does-not-have-mapiterator-internal-slots-set.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/SetIteratorPrototype/next/does-not-have-mapiterator-internal-slots.js	pass	ok	0	
@@ -822,7 +822,7 @@ category	path	status	reason	rc	detail
 03-builtins-remaining	test/built-ins/encodeURIComponent/name.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: encodeURIComponent is not defined
 03-builtins-remaining	test/built-ins/encodeURIComponent/not-a-constructor.js	fail	exit:1	1	bang error: 捕捉されなかった例外: ReferenceError: encodeURIComponent is not defined
 03-builtins-remaining	test/built-ins/encodeURIComponent/prop-desc.js	fail	exit:1	1	bang error: assert failed: encodeURIComponent should be an own property
-03-builtins-remaining	test/built-ins/eval/length-enumerable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #1: eval.propertyIsEnumerable('length') === false. Actual: true
+03-builtins-remaining	test/built-ins/eval/length-enumerable.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/eval/length-non-configurable.js	fail	exit:1	1	bang error: 捕捉されなかった例外: Test262Error: #3: delete eval.length; eval.length !== undefined
 03-builtins-remaining	test/built-ins/eval/length-non-writable.js	pass	ok	0	
 03-builtins-remaining	test/built-ins/eval/length-value.js	pass	ok	0	
