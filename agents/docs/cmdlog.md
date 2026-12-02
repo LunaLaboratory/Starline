@@ -52083,3 +52083,6 @@
 | 2026/12/02/(utc+9)/21/12/45 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --test array_search_conformance (first run) | 4 tests failed on incorrect expectations only; engine outputs matched spec; expectations corrected | ok |
 | 2026/12/02/(utc+9)/21/18/20 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --test array_search_conformance (after expectation fixes) | 4 passed / 0 failed | ok |
 | 2026/12/02/(utc+9)/21/25/00 | [haku30-09](agents/list/haku30-09.md) | git add (own files only) + commit array-search fromIndex/coercion/clamping fix and tests | commit created, no push | ok |
+| 2026/12/02/(utc+9)/21/40/00 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --test array_search_conformance (final) | 5 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/55/00 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --no-fail-fast full regression (low-memory, exit 0) | 74 suites / 1339 passed / 0 failed / 0 ignored | ok |
+| 2026/12/02/(utc+9)/21/56/00 | [haku30-09](agents/list/haku30-09.md) | commit final test-result log entries (no engine change) | commit created, no push | ok |
