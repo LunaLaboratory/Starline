@@ -882,3 +882,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+
+## 2026/12/02/(utc+9)/20/48/51 [haku30-03](agents/list/haku30-03.md) new registration
+
+- [haku30-03](agents/list/haku30-03.md)(v1): Starail runtime function-metadata residual fix subagent (haku30 parallel trial task 03). worktree `E:/starail/worktrees/haku30-03-function-metadata`, branch `haku30/03-function-metadata`, base `1b8a490e`. Route every callable global / constructor through the shared name/length/prototype initializer; add Rust regressions. Low-memory cargo (`-j 1`, unique target dir), no push. Use this name for subsequent logs.

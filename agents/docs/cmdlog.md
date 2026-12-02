@@ -52075,3 +52075,8 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+- [2026/12/02/(utc+9)/20/48/51] [haku30-03](agents/list/haku30-03.md) session setup: assigned name haku30-03 v1, created agents/list/haku30-03.md and agentslist registration; base 1b8a490e
+- [2026/12/02/(utc+9)/20/49/10] [haku30-03](agents/list/haku30-03.md) git status/log + read function-metadata-root-cause-detail.md: residual metadata failures concentrated in callable construction paths
+- [2026/12/02/(utc+9)/20/49/40] [haku30-03](agents/list/haku30-03.md) grep vm.rs metadata helpers and call sites: normalize_global_function_metadata added in 4ee969f9, called once at bootstrap end
+
+- [2026/12/02/(utc+9)/21/18/26] [haku30-03](agents/list/haku30-03.md) consolidated callable metadata helpers into shared initializer; fixed Intl ctor name/length, JSON.parse.length, Promise static names; added 4 Rust regressions (4/4 pass)

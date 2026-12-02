@@ -46404,3 +46404,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc+9)/21/18/26 [haku30-03](agents/list/haku30-03.md) function-metadata residual fix
+- Diagnosed remaining failures: Intl ctors (name writable:true, no length), JSON.parse.length=1, Promise static names collapsed to "Promise"; TypedArray residual already fixed at base.
+- Routed all callable globals/ctors through the shared name/length/prototype initializer; added a nested-namespace sweep so Intl.* cannot bypass it.
+- Added tests/haku30_function_metadata.rs (4 tests, all pass). Full Cargo regression status reported in session response.
+- No push; no other worktree touched.

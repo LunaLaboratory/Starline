@@ -1205,7 +1205,8 @@ fn builtin_length(b: Builtin) -> f64 {
         | Builtin::MathAtan2
         | Builtin::MathHypot
         | Builtin::MathImul
-        | Builtin::NumberParseInt => 2.0,
+        | Builtin::NumberParseInt
+        | Builtin::JsonParse => 2.0,
         Builtin::MathAbs
         | Builtin::MathAcos
         | Builtin::MathAcosh
@@ -2437,8 +2438,7 @@ impl<H: Host> Vm<H> {
         // `Array(...)` / `new Array(...)` で呼べるようにする。
         array_obj.insert("__call".to_string(), Value::Builtin(Builtin::ArrayCtor));
         let array_obj = self.heap.alloc_obj(array_obj);
-        self.set_prototype_descriptor(&array_obj);
-        self.set_non_enum(&array_obj, &["name", "length"]);
+        self.init_ctor_metadata(&array_obj, "Array", 1.0);
         if let Value::Obj(i) = &array_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*i) {
                 cell.insert("constructor".to_string(), array_obj.clone());
@@ -2492,13 +2492,11 @@ impl<H: Host> Vm<H> {
         // `Object(...)` / `new Object(...)` で呼べるようにする。
         object_obj.insert("__call".to_string(), Value::Builtin(Builtin::ObjectCtor));
         let object_obj = self.heap.alloc_obj(object_obj);
-        self.set_prototype_descriptor(&object_obj);
+        self.init_ctor_metadata(&object_obj, "Object", 1.0);
         // ES2022: Object の静的メソッドはすべて列挙不可。
         self.set_non_enum(
             &object_obj,
             &[
-                "name",
-                "length",
                 "keys",
                 "values",
                 "entries",
@@ -2558,13 +2556,9 @@ impl<H: Host> Vm<H> {
             }
         }
         self.set_non_enum(&function_proto, &["__call"]);
-        for key in ["name", "length"] {
-            self.set_prop_flags(
-                &function_proto,
-                &Value::StrHost(key.to_string()),
-                DataFlags { writable: false, enumerable: false, configurable: true },
-            );
-        }
+        // Function.prototype is callable but not a constructor; the shared
+        // initializer installs name="" / length=0 without a `prototype` own prop.
+        self.set_function_name_length(&function_proto, "", 0.0);
         self.builtin_protos.insert("Function".into(), function_proto.clone());
 
         let mut function_obj = BTreeMap::new();
@@ -2573,15 +2567,8 @@ impl<H: Host> Vm<H> {
         function_obj.insert("length".to_string(), Value::Number(1.0));
         function_obj.insert("__call".to_string(), Value::Builtin(Builtin::FunctionCtor));
         let function_obj = self.heap.alloc_obj(function_obj);
-        self.set_prototype_descriptor(&function_obj);
-        self.set_non_enum(&function_obj, &["name", "length", "__call"]);
-        for key in ["name", "length"] {
-            self.set_prop_flags(
-                &function_obj,
-                &Value::StrHost(key.to_string()),
-                DataFlags { writable: false, enumerable: false, configurable: true },
-            );
-        }
+        self.init_ctor_metadata(&function_obj, "Function", 1.0);
+        self.set_non_enum(&function_obj, &["__call"]);
         if let Value::Obj(i) = &function_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*i) {
                 cell.insert("constructor".to_string(), function_obj.clone());
@@ -3755,8 +3742,7 @@ impl<H: Host> Vm<H> {
             ctor.insert("length".to_string(), Value::Number(1.0));
             ctor.insert("__call".to_string(), Value::Builtin(call));
             let ctor = self.heap.alloc_obj(ctor);
-            self.set_prototype_descriptor(&ctor);
-            self.set_non_enum(&ctor, &["name", "length"]);
+            self.init_ctor_metadata(&ctor, name, 1.0);
             if name == "BigInt" {
                 // Builtin constructors inherit from Function.prototype. The full
                 // Function global is installed before this loop.
@@ -3948,8 +3934,7 @@ impl<H: Host> Vm<H> {
         regexp_obj.insert("name".to_string(), Value::StrHost("RegExp".to_string()));
         regexp_obj.insert("length".to_string(), Value::Number(2.0));
         let regexp_obj = self.heap.alloc_obj(regexp_obj);
-        self.set_prototype_descriptor(&regexp_obj);
-        self.set_non_enum(&regexp_obj, &["name", "length"]);
+        self.init_ctor_metadata(&regexp_obj, "RegExp", 2.0);
         if let Value::Obj(pi) = &regexp_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("constructor".to_string(), regexp_obj.clone());
@@ -4001,8 +3986,7 @@ impl<H: Host> Vm<H> {
                 cell.insert("prototype".to_string(), promise_proto.clone());
             }
         }
-        self.set_prototype_descriptor(&promise_ctor);
-        self.set_non_enum(&promise_ctor, &["name", "length"]);
+        self.init_ctor_metadata(&promise_ctor, "Promise", 1.0);
         // Promise コンストラクタは Symbol.species として自分自身を返す getter を持つ。
         // 継承した subclass からも同じ getter が見え、species がその subclass になる。
         self.install_species_getter(&promise_ctor);
@@ -4161,21 +4145,7 @@ impl<H: Host> Vm<H> {
         for name in ["now", "parse", "UTC"] {
             self.set_prop_flags(&date_ctor, &Value::StrHost(name.to_string()), ctor_flags);
         }
-        self.set_prop_flags(
-            &date_ctor,
-            &Value::StrHost("name".to_string()),
-            DataFlags { writable: false, enumerable: false, configurable: true },
-        );
-        self.set_prop_flags(
-            &date_ctor,
-            &Value::StrHost("length".to_string()),
-            DataFlags { writable: false, enumerable: false, configurable: true },
-        );
-        self.set_prop_flags(
-            &date_ctor,
-            &Value::StrHost("prototype".to_string()),
-            DataFlags { writable: false, enumerable: false, configurable: false },
-        );
+        self.init_ctor_metadata(&date_ctor, "Date", 7.0);
         if let Value::Obj(pi) = &date_proto {
             if let Some(cell) = self.heap.cell_mut_obj(*pi) {
                 cell.insert("constructor".to_string(), date_ctor.clone());
@@ -4555,8 +4525,8 @@ impl<H: Host> Vm<H> {
         nf_ctor.insert("name".to_string(), Value::StrHost("NumberFormat".to_string()));
         nf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
         let nf_ctor = self.heap.alloc_obj(nf_ctor);
-        self.set_prototype_descriptor(&nf_ctor);
-        self.set_non_enum(&nf_ctor, &["supportedLocalesOf", "name"]);
+        self.init_ctor_metadata(&nf_ctor, "NumberFormat", 0.0);
+        self.set_non_enum(&nf_ctor, &["supportedLocalesOf"]);
         self.intl_nf_proto = Some(nf_proto.clone());
         intl.insert("NumberFormat".to_string(), nf_ctor.clone());
 
@@ -4580,8 +4550,8 @@ impl<H: Host> Vm<H> {
         dtf_ctor.insert("name".to_string(), Value::StrHost("DateTimeFormat".to_string()));
         dtf_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
         let dtf_ctor = self.heap.alloc_obj(dtf_ctor);
-        self.set_prototype_descriptor(&dtf_ctor);
-        self.set_non_enum(&dtf_ctor, &["supportedLocalesOf", "name"]);
+        self.init_ctor_metadata(&dtf_ctor, "DateTimeFormat", 0.0);
+        self.set_non_enum(&dtf_ctor, &["supportedLocalesOf"]);
         self.intl_dtf_proto = Some(dtf_proto.clone());
         intl.insert("DateTimeFormat".to_string(), dtf_ctor.clone());
 
@@ -4604,8 +4574,8 @@ impl<H: Host> Vm<H> {
         col_ctor.insert("name".to_string(), Value::StrHost("Collator".to_string()));
         col_ctor.insert("supportedLocalesOf".to_string(), Value::Builtin(Builtin::IntlSupportedLocalesOf));
         let col_ctor = self.heap.alloc_obj(col_ctor);
-        self.set_prototype_descriptor(&col_ctor);
-        self.set_non_enum(&col_ctor, &["supportedLocalesOf", "name"]);
+        self.init_ctor_metadata(&col_ctor, "Collator", 0.0);
+        self.set_non_enum(&col_ctor, &["supportedLocalesOf"]);
         self.intl_col_proto = Some(col_proto.clone());
         intl.insert("Collator".to_string(), col_ctor.clone());
 
@@ -4676,25 +4646,16 @@ impl<H: Host> Vm<H> {
                 );
             }
         }
-        if let Value::Obj(i) = func {
-            if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                if !cell.contains_key("name") {
-                    cell.insert("name".to_string(), Value::StrHost(name.to_string()));
-                }
-                if !cell.contains_key("length") {
-                    cell.insert("length".to_string(), Value::Number(length));
-                }
-            }
-            let flags = DataFlags { writable: false, enumerable: false, configurable: true };
-            self.set_prop_flags(func, &Value::StrHost("name".to_string()), flags);
-            self.set_prop_flags(func, &Value::StrHost("length".to_string()), flags);
-        }
-        let _ = (name, length, is_arrow);
+        // User functions use the same name/length boundary as builtins. The
+        // inferred name/length computed by the compiler is authoritative here.
+        self.set_function_name_length(func, name, length);
+        let _ = is_arrow;
     }
 
-    /// 関数値の `name` / `length` own property を単一の経路で揃える (ES2022)。
-    /// 組込み関数オブジェクト (constructor / bound function) は `Value::Builtin`
-    /// のような合成ディスクリプタを持たないため、ここで共有Initializerを適用する。
+    /// 呼出可能な値の `name` / `length` / `prototype` を単一の経路で揃える (ES2022)。
+    /// 全ての組み込みコンストラクタ・ユーザ関数・bound function はここを通る。
+    /// `name` / `length` は {W:false, E:false, C:true}、`prototype` は
+    /// {W:false, E:false, C:false} で、合成ディスクリプタと乖離しない。
     fn set_function_name_length(&mut self, func: &Value, name: &str, length: f64) {
         if let Value::Obj(i) = func {
             if let Some(cell) = self.heap.cell_mut_obj(*i) {
@@ -4704,15 +4665,16 @@ impl<H: Host> Vm<H> {
             let flags = DataFlags { writable: false, enumerable: false, configurable: true };
             self.set_prop_flags(func, &Value::StrHost("name".to_string()), flags);
             self.set_prop_flags(func, &Value::StrHost("length".to_string()), flags);
+            if self.heap.get_obj(func).is_some_and(|m| m.contains_key("prototype")) {
+                self.set_prototype_descriptor(func);
+            }
         }
     }
 
     /// 呼出可能コンストラクタの `name` / `length` / `prototype` を揃える。
+    /// 共有 Initializer への薄いラッパーであり、経路を増やさない。
     fn init_ctor_metadata(&mut self, ctor: &Value, name: &str, length: f64) {
         self.set_function_name_length(ctor, name, length);
-        if self.heap.get_obj(ctor).is_some_and(|m| m.contains_key("prototype")) {
-            self.set_prototype_descriptor(ctor);
-        }
     }
 
     /// グローバルに公開された呼出可能オブジェクトへ共有メタデータを適用する。
@@ -4752,6 +4714,40 @@ impl<H: Host> Vm<H> {
                     .unwrap_or(0.0),
             };
             self.init_ctor_metadata(&value, &name, length);
+        }
+
+        // Nested constructors (e.g. Intl.NumberFormat) are not global bindings,
+        // so the loop above cannot see them. Sweep one level of every global
+        // namespace object and route any callable object with a `prototype`
+        // through the same initializer. Keys are the spec function names.
+        let namespaces: Vec<Value> = self
+            .globals
+            .borrow()
+            .bindings
+            .values()
+            .filter_map(|binding| match &binding.state {
+                BindingState::Initialized(v @ Value::Obj(_)) => Some(v.clone()),
+                _ => None,
+            })
+            .collect();
+        for ns in namespaces {
+            let members: Vec<(String, Value)> = self
+                .heap
+                .get_obj(&ns)
+                .map(|m| {
+                    m.iter()
+                        .filter(|(_, v)| matches!(v, Value::Obj(_)))
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect()
+                })
+                .unwrap_or_default();
+            for (key, value) in members {
+                let Some(cell) = self.heap.get_obj(&value) else { continue };
+                if !cell.contains_key("__call") || !cell.contains_key("prototype") {
+                    continue;
+                }
+                self.init_ctor_metadata(&value, &key, 0.0);
+            }
         }
     }
 
@@ -4796,16 +4792,9 @@ impl<H: Host> Vm<H> {
 
     /// コレクション系コンストラクタの ES2022 own property を揃える。
     fn set_collection_ctor_metadata(&mut self, ctor: &Value, name: &str, length: f64) {
-        if let Value::Obj(i) = ctor {
-            if let Some(cell) = self.heap.cell_mut_obj(*i) {
-                cell.insert("name".to_string(), Value::StrHost(name.to_string()));
-                cell.insert("length".to_string(), Value::Number(length));
-            }
-        }
-        let flags = DataFlags { writable: false, enumerable: false, configurable: true };
-        self.set_prop_flags(ctor, &Value::StrHost("name".to_string()), flags);
-        self.set_prop_flags(ctor, &Value::StrHost("length".to_string()), flags);
-        self.set_prototype_descriptor(ctor);
+        // Delegate to the single callable-metadata boundary so collection
+        // constructors cannot drift from the other constructor paths.
+        self.init_ctor_metadata(ctor, name, length);
     }
 
     /// コレクション系 prototype の共通プロパティ (constructor / @@toStringTag / size)。
