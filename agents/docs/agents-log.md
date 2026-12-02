@@ -46454,3 +46454,24 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/12/02/(utc)/21/50/00 [haku30-08](agents/list/haku30-08.md)
 
 - [haku30-08](agents/list/haku30-08.md)(v1): shared array callback traversal (map/filter/forEach/some/every) fix complete in worktree `E:/starail/worktrees/haku30-08-array-callback`, branch `haku30/08-array-callback`, base `1b8a490e`. Root cause of callback-count/early-exit/hole failures: `get_member_recv` bound inherited builtin callback methods to the prototype array instead of the original receiver; fixed by binding to `receiver`. `HasProperty` now sees index/length properties of arrays in prototype chains, so inherited array elements are traversed consistently with Get. thisArg forwarding itself was already correct (strict/sloppy, primitive boxing, null/undefined -> globalThis all verified by new tests); the residual `new String()`/`new Boolean()` thisArg identity failure is a wrapper-constructor-level defect (`new String()` returns a primitive), reported to the parent as outside this scope. Test262 -8-* non-descriptor failures 0; full Cargo regression 73 suites / 1339 passed / 0 failed. No push. Use this name for subsequent logs.
+## 2026/12/02/(utc)/11/53/00 [haku30-09](agents/list/haku30-09.md) array search fromIndex/holes ????
+
+- worktree `E:/starail/worktrees/haku30-09-array-search`?branch `haku30/09-array-search`?base `1b8a490e`?self-intro / ???? / agentslist ?????
+- ??: `index_arg` ? `to_number` (??) ??? Symbol/BigInt ? TypeError ? Object ? ToPrimitive ??????`lastIndexOf` ???? `to_number` + f64 ???????????find ??????? (`array_index_has`) ?????
+- ??: `search_from_integer` ???? `to_integer_or_infinity_arg` (?? ToNumber + ToIntegerOrInfinity) ????indexOf/includes ? max(len+n, 0) ? [0,len] ?????lastIndexOf ? default len-1 / -? => -1 / [0,len-1] ????????????????????
+- ??: `tests/array_search_conformance.rs` ????? (coercion / negative clamp / holes / inherited+generic receiver / find thisArg)????? cargo -j 1?push ???
+## 2026/12/02/(utc)/11/58/00 [haku30-09](agents/list/haku30-09.md) encoding correction
+
+- The 11/53/00 entry above lost its Japanese characters to '?' because the here-string was piped through a cp932 console. This ASCII entry is authoritative for that content.
+- Investigation: index_arg uses approximate to_number (swallows Symbol/BigInt TypeError and object ToPrimitive). lastIndexOf had its own f64 clamp with the same coercion gap. find family hole skipping via array_index_has was already correct.
+- Fix: added search_from_integer using to_integer_or_infinity_arg (full ToNumber + ToIntegerOrInfinity). indexOf/includes use max(len+n,0) and clamp to [0,len]; lastIndexOf uses default len-1, -Infinity -> -1, clamp to [0,len-1]. Abrupt completions now propagate.
+- Tests: new tests/array_search_conformance.rs. Low-memory cargo -j 1, no push.
+## 2026/12/02/(utc)/12/25/00 [haku30-09](agents/list/haku30-09.md) commit
+
+- Committed only own changes: vm.rs search_from_integer + three search methods, new array_search_conformance.rs (5 tests), identity/memory/logs, CHANGELOG entry. agents/temp excluded. No push.
+- Targeted cargo test -j 1 --test array_search_conformance: 4/4 passed before the 5th thisArg test was added; full regression was still compiling under heavy parallel cargo contention when this commit was made. Follow-up test result will be reported.
+## 2026/12/02/(utc)/12/55/00 [haku30-09](agents/list/haku30-09.md) verification complete
+
+- Focused: cargo test -j 1 --test array_search_conformance -> 5 passed / 0 failed.
+- Full regression: cargo test -j 1 --no-fail-fast -> exit 0, 74 suites, 1339 passed / 0 failed / 0 ignored.
+- Commit engine+tests+identity: 4478c478. This entry adds only the verification record; no engine change. No push.

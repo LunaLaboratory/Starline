@@ -895,3 +895,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc+9)/20/48/39 [haku30-08](agents/list/haku30-08.md) new registration
 
 - [haku30-08](agents/list/haku30-08.md)(v1): Starail runtime shared array callback traversal (map/filter/forEach/some/every) subagent. worktree `E:/starail/worktrees/haku30-08-array-callback`, branch `haku30/08-array-callback`, base `1b8a490e`. Scope: callback count, hole snapshot, thisArg, early exit in shared ArrMap/ArrFilter/ArrForEach/ArrSome/ArrEvery loop + focused Rust regressions. Low-memory cargo -j 1, no push, commit only own changes. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/20/52/23 [haku30-09](agents/list/haku30-09.md) new registration
+
+- [haku30-09](agents/list/haku30-09.md)(v1): Starail runtime Array search family (indexOf/lastIndexOf/includes/find/findIndex/findLast) ES2022 conformance subagent. worktree `E:/starail/worktrees/haku30-09-array-search`, branch `haku30/09-array-search`, base `1b8a490e`. Scope: fromIndex coercion, negative clamping, hole handling; focused Rust regressions. Low-memory cargo -j 1, commit only own changes, no push. Use this name for subsequent logs.
