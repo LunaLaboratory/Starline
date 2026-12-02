@@ -52075,3 +52075,9 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+- [2026/12/02/(utc+9)/20/50/01] [haku30-07](agents/list/haku30-07.md) inspect worktree, branch, agentslist, RegExp Symbol builtins in vm.rs | ok
+- [2026/12/02/(utc+9)/20/50/02] [haku30-07](agents/list/haku30-07.md) probe current engine behavior via integration-round2 run_file | ok (replacement/captures ToString and split limit gaps confirmed)
+- [2026/12/02/(utc+9)/20/55/00] [haku30-07](agents/list/haku30-07.md) patch vm.rs: shared overridden-exec GetMethod/Call with abrupt propagation, ToString coercion of replaceValue and callable results, ToUint32(limit) + truncation for @@split, reuse ToString units for @@match/@@search/@@split | ok
+- [2026/12/02/(utc+9)/21/05/00] [haku30-07](agents/list/haku30-07.md) add tests/regexp_symbol_abrupt.rs (6 regressions) | ok
+- [2026/12/02/(utc+9)/21/40/00] [haku30-07](agents/list/haku30-07.md) focused cargo test: regexp_symbol_abrupt + 6 related RegExp/String suites | ok (73 passed, 0 failed)
+- [2026/12/02/(utc+9)/21/44/00] [haku30-07](agents/list/haku30-07.md) full cargo test --no-fail-fast started (warm target, jobs=1); previous 600s window expired during test-binary compilation, no failures reported | running
