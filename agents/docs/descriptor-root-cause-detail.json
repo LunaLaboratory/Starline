@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "generated": "2026/12/02/(utc+9)/18/08/16",
+  "agent": "flash32-15",
+  "worktree": "E:/starail/worktrees/flash32-15-descriptor-root-cause-detail",
+  "branch": "flash32/15-descriptor-root-cause-detail",
+  "analysis_type": "read-only descriptor-validation/flags root-cause detail",
+  "engine_code_modified": false,
+  "cargo_or_test262_run": false,
+  "es2022_claim": false,
+  "inputs": {
+    "baseline_classification": {
+      "path": "dev/bang-runtime/reports/reeval-integrated-20261130/test262-failure-classification.json",
+      "engine_source": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
+      "corpus": "2a1ade303f72d3de80565c921d685222405c32ce",
+      "deduplicated_in_scope_failures": 5682
+    },
+    "cross_check_docs": [
+      "agents/docs/test262-fail-breakdown-integrated.json",
+      "agents/docs/es2022-failure-classification.md"
+    ],
+    "current_wave": {
+      "path": "dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/raw/*.tsv",
+      "branch_local_head": "27b89d2c86295edf1e05a34bca7de2dfefea4f16",
+      "published_head": "1efac01f346a60d8cda7d504268853b7a4f04e9e",
+      "harness_policy": "starail-test262-prelude-v1",
+      "negative_policy": "approximate",
+      "fail_rows": 12581
+    },
+    "engine_source": {
+      "head": "1efac01f346a60d8cda7d504268853b7a4f04e9e",
+      "files": [
+        "dev/bang-runtime/crates/starail-engine/src/vm.rs",
+        "dev/bang-runtime/crates/starail-engine/src/gc.rs",
+        "dev/bang-runtime/crates/starail-engine/src/compiler.rs"
+      ]
+    }
+  },
+  "totals": {
+    "baseline_deduplicated_failures": 5682,
+    "baseline_descriptor_validation": 714,
+    "baseline_descriptor_validation_percent": 12.57,
+    "baseline_descriptor_flags": 507,
+    "baseline_descriptor_flags_percent": 8.92,
+    "baseline_two_families_combined": 1221,
+    "baseline_two_families_percent": 21.49,
+    "current_wave_fail_rows": 12581,
+    "current_wave_descriptor_signature_rows": 963,
+    "current_wave_descriptor_signature_percent": 7.65,
+    "current_wave_class_enumerability_rows": 700,
+    "current_wave_class_elements_paths": 702
+  },
+  "cross_area_baseline": {
+    "descriptor-validation": [
+      { "area": "Object", "count": 714 }
+    ],
+    "descriptor-flags": [
+      { "area": "Date", "count": 140 },
+      { "area": "Object", "count": 122 },
+      { "area": "DataView / ArrayBuffer", "count": 51 },
+      { "area": "Promise / async", "count": 29 },
+      { "area": "Array", "count": 28 },
+      { "area": "Atomics", "count": 25 },
+      { "area": "RegExp", "count": 24 },
+      { "area": "String", "count": 24 },
+      { "area": "Class", "count": 15 },
+      { "area": "Reflect", "count": 9 },
+      { "area": "Function", "count": 7 },
+      { "area": "BigInt", "count": 6 },
+      { "area": "Generators", "count": 6 },
+      { "area": "Number / Math", "count": 5 },
+      { "area": "Lexical environments", "count": 5 },
+      { "area": "Eval", "count": 4 },
+      { "area": "Collections", "count": 3 },
+      { "area": "Symbol", "count": 3 },
+      { "area": "Strict mode", "count": 1 }
+    ]
+  },
+  "baseline_failure_modes": {
+    "descriptor-validation": [
+      { "signature": "uncaught TypeError: Object.defineProperty failed", "count": 205 },
+      { "signature": "assert.sameValue mismatch", "count": 136 },
+      { "signature": "propertyDefineCorrect !== true", "count": 59 },
+      { "signature": "configurability mismatch", "count": 28 },
+      { "signature": "other", "count": 286 }
+    ],
+    "descriptor-flags": [
+      { "signature": "name descriptor value mismatch", "count": 96 },
+      { "signature": "assert.sameValue mismatch", "count": 76 },
+      { "signature": "length descriptor value mismatch", "count": 67 },
+      { "signature": "TypeError (other)", "count": 55 },
+      { "signature": "length configurability mismatch", "count": 33 },
+      { "signature": "name descriptor should be writable=false", "count": 11 },
+      { "signature": "gOPD primitive TypeError", "count": 22 },
+      { "signature": "other", "count": 147 }
+    ]
+  },
+  "top_causes": [
+    {
+      "rank": 1,
+      "id": "RC-1",
+      "title": "Class method/accessor properties are created enumerable",
+      "family": "descriptor-flags",
+      "confidence": "high",
+      "leverage": "very-high",
+      "current_wave_rows": 700,
+      "evidence": {
+        "signature": "assert failed: m descriptor should be enumerable=false",
+        "class_elements_paths": 702,
+        "representative_paths": [
+          "test/language/expressions/class/elements/after-same-line-gen-computed-names.js",
+          "test/language/expressions/class/elements/after-same-line-gen-literal-names.js",
+          "test/language/statements/class/elements/after-same-line-gen-private-field-usage.js",
+          "test/language/statements/class/elements/after-same-line-gen-literal-names.js"
+        ]
+      },
+      "spec_expectation": "Class methods and accessors have [[Enumerable]]=false and [[Configurable]]=true for string, computed and symbol keys.",
+      "current_behavior": "String-key methods keep DataFlags::DEFAULT (all true); legacy accessor helper hard-codes enumerable=true.",
+      "engine_locations": [
+        "vm.rs:23968-24026 define_method (symbol branch sets flags at 23989-23992; string branch 24013-24026 does not)",
+        "vm.rs:24227-24311 define_accessor (enumerable:true at 24281-24286 and 24296-24301)",
+        "vm.rs:6294-6305 Op::DefineAccessor",
+        "vm.rs:6348-6353 Op::DefineMethod",
+        "compiler.rs:3374,3446 accessor ops; compiler.rs:3391,3463 method ops",
+        "vm.rs:24319 define_accessor_attrs (correct helper, used only by builtins)",
+        "gc.rs:1719-1722 DataFlags::DEFAULT (all true)"
+      ],
+      "recommended_change": "Set explicit enumerable:false flags in the string-key define_method branch and route class accessors through define_accessor_attrs(..., false, true); add regressions for method/getter/setter and computed keys.",
+      "representative_baseline_paths": [
+        "test/language/statements/class/definition/prototype-getter.js",
+        "test/language/statements/class/definition/prototype-setter.js",
+        "test/language/statements/class/definition/prototype-wiring.js"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "RC-2",
+      "title": "Builtin name/length/prototype metadata descriptors missing or default-flagged",
+      "family": "descriptor-flags",
+      "confidence": "high",
+      "leverage": "very-high",
+      "baseline_records": 507,
+      "evidence": {
+        "baseline_modes": {
+          "name descriptor value mismatch": 96,
+          "length descriptor value mismatch": 67,
+          "length configurability mismatch": 33,
+          "name descriptor should be writable=false": 11,
+          "length descriptor should be writable=false": 8
+        },
+        "current_wave_signatures": {
+          "length should be an own property": 21,
+          "prototype descriptor should be enumerable=false": 19,
+          "name should be an own property": 12,
+          "name descriptor should be enumerable=false": 7
+        },
+        "representative_paths": [
+          "test/built-ins/ArrayBuffer/prototype/byteLength/name.js",
+          "test/built-ins/DataView/prototype/buffer/name.js",
+          "test/built-ins/Array/from/Array.from_arity.js",
+          "test/built-ins/Date/prototype/getDate/length.js"
+        ]
+      },
+      "spec_expectation": "name and length are own data properties {writable:false, enumerable:false, configurable:true}; prototype is {writable:false, enumerable:false, configurable:false}; @@toStringTag is non-enumerable.",
+      "current_behavior": "Many registries insert name/length without set_prop_flags, so all-true defaults apply; builtin redefinition is short-circuited.",
+      "engine_locations": [
+        "vm.rs:4683-4694 set_collection_ctor_metadata (one-off correct helper)",
+        "vm.rs:4697-4729 set_collection_proto_metadata (one-off correct helper)",
+        "vm.rs:9848-9854 define_property blanket Ok(true) for Value::Builtin",
+        "gc.rs:1719-1722 DataFlags::DEFAULT"
+      ],
+      "recommended_change": "Add one builtin-metadata initializer used by every constructor/prototype/method registration; define name/length/prototype/@@toStringTag with explicit DataFlags; remove the blanket builtin early-return.",
+      "representative_baseline_paths": [
+        "test/built-ins/Array/length.js",
+        "test/built-ins/Array/name.js",
+        "test/built-ins/Array/prop-desc.js",
+        "test/built-ins/Date/name.js"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "RC-3",
+      "title": "Generic Object.defineProperty failed TypeError amplifies internal false returns",
+      "family": "descriptor-validation",
+      "confidence": "high",
+      "leverage": "very-high",
+      "baseline_records": 205,
+      "evidence": {
+        "signature": "uncaught TypeError: Object.defineProperty failed",
+        "other_modes": {
+          "propertyDefineCorrect !== true": 59,
+          "configurability mismatch": 28,
+          "assert.sameValue mismatch": 136
+        },
+        "representative_paths": [
+          "test/built-ins/Object/defineProperties/15.2.3.7-2-10.js",
+          "test/built-ins/Object/defineProperties/15.2.3.7-2-16.js",
+          "test/built-ins/Object/defineProperty/15.2.3.6-4-422.js"
+        ]
+      },
+      "spec_expectation": "Object.defineProperty returns the target on success and throws a spec-correct TypeError only on genuine failure; Reflect.defineProperty returns false; internal callers keep their own error policy.",
+      "current_behavior": "Any false from define_property becomes the same uncaught TypeError, including legitimate false results and non-descriptor error paths.",
+      "engine_locations": [
+        "vm.rs:18701-18715 Builtin::ObjectDefineProperty",
+        "vm.rs:9848-9986 define_property"
+      ],
+      "recommended_change": "Return a typed outcome (Ok/Rejected/Thrown) from the internal helper and decide throwing only at the Object.defineProperty boundary; keep Reflect.defineProperty returning false.",
+      "representative_baseline_paths": [
+        "test/built-ins/Object/defineProperty/name.js",
+        "test/built-ins/Object/defineProperties/name.js",
+        "test/built-ins/Object/defineProperty/15.2.3.6-1.js"
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "RC-4",
+      "title": "ValidateAndApplyPropertyDescriptor transition rules incomplete",
+      "family": "descriptor-validation",
+      "confidence": "medium-high",
+      "leverage": "high",
+      "baseline_records": 28,
+      "current_wave_signatures": {
+        "0 descriptor value mismatch": 13,
+        "expected not configurable": 2,
+        "expected configurable:false": 2,
+        "expected writable:false": 2,
+        "y is not defined as an own property after the object is frozen": 2
+      },
+      "spec_expectation": "Non-configurable/non-writable properties reject incompatible redefinition; data/accessor conversion needs configurability; SameValue governs allowed value updates.",
+      "current_behavior": "define_property_raw covers most steps but reports failed transitions as Ok(false); accessor flag default is (true, cfg); string/symbol guard maps are maintained separately.",
+      "engine_locations": [
+        "vm.rs:9669-9845 define_property_raw",
+        "vm.rs:9477-9509 current_prop_state",
+        "vm.rs:8798-8829 set_prop_flags (string/symbol split)",
+        "vm.rs:8867-8869 stored_accessor_flags"
+      ],
+      "recommended_change": "Centralize VAP with one outcome type, unify string/symbol guard storage, and apply strict-mode throws at the boundary (same change as RC-3).",
+      "representative_baseline_paths": [
+        "test/built-ins/Object/defineProperties/15.2.3.7-6-a-206.js",
+        "test/built-ins/Object/defineProperties/15.2.3.7-6-a-208.js",
+        "test/built-ins/Object/defineProperty/15.2.3.6-4-423.js"
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "RC-5",
+      "title": "getOwnPropertyDescriptor receiver coercion and descriptor shape",
+      "family": "descriptor-flags",
+      "confidence": "medium",
+      "leverage": "medium",
+      "current_wave_rows": 49,
+      "baseline_records": 22,
+      "evidence": {
+        "signature": "TypeError: Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object",
+        "representative_paths": [
+          "test/built-ins/Array/prototype/findIndex/length.js",
+          "test/built-ins/Array/prototype/findIndex/name.js",
+          "test/built-ins/Array/prototype/lastIndexOf/length.js"
+        ]
+      },
+      "spec_expectation": "Object.getOwnPropertyDescriptor applies ToObject (TypeError only for null/undefined); Reflect.getOwnPropertyDescriptor throws for every non-object receiver; both return a normalized descriptor.",
+      "current_behavior": "Dispatcher separates the two builtins, but Proxy/module-namespace/RegExp/inlined paths can throw or return partially populated descriptors for boxed primitives and builtin values.",
+      "engine_locations": [
+        "vm.rs:18731-18769 dispatcher",
+        "vm.rs:9304-9474 get_own_property_descriptor",
+        "vm.rs:9183 get_own_property_descriptor_raw"
+      ],
+      "recommended_change": "Funnel Object.getOwnPropertyDescriptor through one to_object_wrapper path; restrict TypeError to null/undefined; keep Reflect strict; verify descriptor defaults at one exit point."
+    },
+    {
+      "rank": 6,
+      "id": "RC-6",
+      "title": "Array/TypedArray own-property special cases bypass the shared descriptor path",
+      "family": "descriptor-flags+descriptor-validation",
+      "confidence": "medium",
+      "leverage": "high",
+      "current_wave_signatures": {
+        "TypedArray DefineOwnProperty descriptor rows": 10,
+        "TypedArray GetOwnProperty descriptor rows": 2,
+        "Object.defineProperty failed in TypedArray ctor tests": 18,
+        "defineProperty returns false": 4
+      },
+      "baseline_records": 79,
+      "spec_expectation": "TypedArray exotic [[DefineOwnProperty]]/[[GetOwnProperty]] apply integer-index, bounds and detached-buffer checks before delegating to VAP.",
+      "current_behavior": "Only Value::Arr is special-cased; array string-key properties are unsupported; TypedArray has no internal-method path.",
+      "engine_locations": [
+        "vm.rs:9490-9501 current_prop_state (array only)",
+        "vm.rs:9578-9601 write_data_prop array branch",
+        "vm.rs:9855-9986 define_property (module namespace special case only)"
+      ],
+      "recommended_change": "Add TypedArray [[DefineOwnProperty]]/[[GetOwnProperty]] wrappers that validate receiver/index/detach then call shared VAP; decide array string-key storage policy explicitly."
+    },
+    {
+      "rank": 7,
+      "id": "RC-7",
+      "title": "Proxy / builtin defineProperty invariant gaps",
+      "family": "descriptor-flags",
+      "confidence": "medium",
+      "leverage": "medium",
+      "baseline_records": 76,
+      "spec_expectation": "Builtin and proxy targets must validate redefinition against their invariants instead of accepting every descriptor.",
+      "current_behavior": "define_property returns Ok(true) for every Value::Builtin target; proxy defineProperty checks are only partly shared with getOwnPropertyDescriptor checks.",
+      "engine_locations": [
+        "vm.rs:9848-9854",
+        "vm.rs:9910-9986",
+        "vm.rs:9336-9474"
+      ],
+      "recommended_change": "Remove the blanket builtin success path and validate trap results with the same normalized descriptor representation used by RC-1/RC-2."
+    }
+  ],
+  "recommended_fix_order": ["RC-1", "RC-2", "RC-7", "RC-3", "RC-4", "RC-6", "RC-5"],
+  "limitations": [
+    "Root causes are source-grounded hypotheses for dominant signatures, not proofs for all 1221 baseline records.",
+    "Baseline and wave1 are different engine revisions and harness policies; counts must not be subtracted.",
+    "The descriptor signature filter is text-based; some matched rows may have non-descriptor primary causes.",
+    "Wave1 negative policy is approximate; strict phase/error-class validation is not applied.",
+    "No engine code, tests or reports were changed by this analysis."
+  ]
+}
