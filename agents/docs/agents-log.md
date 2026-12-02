@@ -46410,3 +46410,4 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Routed all callable globals/ctors through the shared name/length/prototype initializer; added a nested-namespace sweep so Intl.* cannot bypass it.
 - Added tests/haku30_function_metadata.rs (4 tests, all pass). Full Cargo regression status reported in session response.
 - No push; no other worktree touched.
+- [2026/12/02/(utc+9)/21/53/23] full Cargo regression verified: 74 suites, 1338 passed, 0 failed (first attempt on E: target failed at link.exe exit 1318 because E: has 0 GB free; rerun with unique C: target succeeded). HEAD cd69853f; no push.

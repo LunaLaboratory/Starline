@@ -34554,3 +34554,4 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/02/(utc+9)/19/04/35: [amane](agents/list/amane.md)(v1) flash32 Hy4 Flash 全10ブランチを統合し、full Cargo regression 0 failed。\\n
 - 2026/12/02/(utc+9)/20/16/41: [reimei](agents/list/reimei.md)(v1) Wave 4 same-policy Test262 coverage re-run を記録 (pass=12237 fail=12487 skip=5162, vs Wave3 +94/-94/+0)。engine 変更なし。
 - 2026/12/02/(utc+9)/21/18/26: [haku30-03](agents/list/haku30-03.md)(v1) function-metadata residual fix: single shared name/length/prototype initializer for all callable globals/ctors, Intl + JSON.parse + Promise static metadata corrected, 4 Rust regressions added. No push, no ES2022 claim.
+- 2026/12/02/(utc+9)/21/53/23: [haku30-03](agents/list/haku30-03.md)(v1) full Cargo regression 74 suites / 1338 passed / 0 failed; E: target dir full -> rerun with C: target; no push.

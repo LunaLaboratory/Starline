@@ -52080,3 +52080,4 @@
 - [2026/12/02/(utc+9)/20/49/40] [haku30-03](agents/list/haku30-03.md) grep vm.rs metadata helpers and call sites: normalize_global_function_metadata added in 4ee969f9, called once at bootstrap end
 
 - [2026/12/02/(utc+9)/21/18/26] [haku30-03](agents/list/haku30-03.md) consolidated callable metadata helpers into shared initializer; fixed Intl ctor name/length, JSON.parse.length, Promise static names; added 4 Rust regressions (4/4 pass)
+- [2026/12/02/(utc+9)/21/53/23] [haku30-03](agents/list/haku30-03.md) full Cargo regression on C: target (E: drive full caused link.exe exit 1318): 74 suites / 1338 passed / 0 failed; new haku30_function_metadata suite 4/4 pass; committed cd69853f then amended to HEAD
