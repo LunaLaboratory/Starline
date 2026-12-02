@@ -52075,3 +52075,13 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+- [2026/12/02/(utc+9)/20/48/00] [haku30-12](agents/list/haku30-12.md) session setup: assigned name haku30-12 v1, created agents/list/haku30-12.md, agentslist entry, dedicated memory | ok
+- [2026/12/02/(utc+9)/20/55/00] [haku30-12](agents/list/haku30-12.md) inspect vm.rs iterator helpers / destructuring lowering / failure classification docs | ok
+- [2026/12/02/(utc+9)/21/05/00] [haku30-12](agents/list/haku30-12.md) baseline cargo test --test iterator_conformance --no-run (low-mem unique target) | compile ok
+- [2026/12/02/(utc+9)/21/25/00] [haku30-12](agents/list/haku30-12.md) baseline run of new abrupt_completion tests on HEAD vm.rs | 1 passed / 12 failed
+- [2026/12/02/(utc+9)/21/40/00] [haku30-12](agents/list/haku30-12.md) implement abort-pending-aware iter_close / unwind close / materialize_iterable / throw_error guard | ok
+- [2026/12/02/(utc+9)/21/55/00] [haku30-12](agents/list/haku30-12.md) add caught_stack growth checks to iterator helpers and op-loop stack restore | building
+
+- [2026/12/02/(utc+9)/21/34/00] [haku30-12](agents/list/haku30-12.md) focused abrupt_completion tests | 13 passed / 0 failed
+- [2026/12/02/(utc+9)/21/34/00] [haku30-12](agents/list/haku30-12.md) full cargo test --no-fail-fast (low-mem, unique target) | EXIT=0, 0 failed
+- [2026/12/02/(utc+9)/21/34/00] [haku30-12](agents/list/haku30-12.md) encoding check on changed md/rs files | no BOM, no U+FFFD

@@ -882,3 +882,5 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/20/48/00 [haku30-12](agents/list/haku30-12.md) 新規登録
+- [haku30-12](agents/list/haku30-12.md)(v1): Starail runtime abrupt-completion propagation subagent (haku30 wave 12). worktree `E:/starail/worktrees/haku30-12-abrupt-completion`, branch `haku30/12-abrupt-completion`, base `1b8a490e`. Scope: user hooks / accessors / iterator next/value/default-initializer abrupt completions across builtins and destructuring, with IteratorClose on abnormal paths. Low-memory, commit own changes only, no push. 以降この名で記録する。
