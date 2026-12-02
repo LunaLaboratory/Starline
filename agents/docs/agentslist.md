@@ -882,3 +882,4 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+- [haku30](agents/list/haku30.md)(v1): descriptor-validation 残課題 (ValidateAndApplyPropertyDescriptor / ToPropertyDescriptor 共通経路、vm.rs/gc.rs) 担当。worktree `E:/starail/worktrees/haku30-01-descriptor-validation`、ブランチ `haku30/01-descriptor-validation`、起点 `1b8a490e`。低メモリ、push なし。以降この名で記録する。
