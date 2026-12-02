@@ -46512,3 +46512,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/12/02/(utc+9)/21/11/44 [haku30-17](agents/list/haku30-17.md) debug + verify
 
 - Full Cargo suite exposed one stale expectation in `tests/array_conformance.rs::splice_delete_count_coercion`: it encoded the old non-spec behavior where `splice(1, undefined)` deleted nothing. ES2022 treats undefined deleteCount as omitted (delete through end); expectation updated. Re-ran `cargo test --no-fail-fast`: all suites green (464 lib tests + integrations, 0 failed). No push.
+
+## 2026/12/02/(utc)/15/36/46 [amane](agents/list/amane.md) E ドライブ作業ツリー整理
+
+- 完了済みサブエージェント worktree/branch 111件を削除。各ブランチは `refs/tags/backup/*` に退避済み。
+- 未commit変更のある7件は削除せず保持。
+- E ドライブ空き容量: 58.9 GB。
