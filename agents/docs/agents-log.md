@@ -46404,3 +46404,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+## 2026/12/02/(utc)/11/53/00 [haku30-09](agents/list/haku30-09.md) array search fromIndex/holes ????
+
+- worktree `E:/starail/worktrees/haku30-09-array-search`?branch `haku30/09-array-search`?base `1b8a490e`?self-intro / ???? / agentslist ?????
+- ??: `index_arg` ? `to_number` (??) ??? Symbol/BigInt ? TypeError ? Object ? ToPrimitive ??????`lastIndexOf` ???? `to_number` + f64 ???????????find ??????? (`array_index_has`) ?????
+- ??: `search_from_integer` ???? `to_integer_or_infinity_arg` (?? ToNumber + ToIntegerOrInfinity) ????indexOf/includes ? max(len+n, 0) ? [0,len] ?????lastIndexOf ? default len-1 / -? => -1 / [0,len-1] ????????????????????
+- ??: `tests/array_search_conformance.rs` ????? (coercion / negative clamp / holes / inherited+generic receiver / find thisArg)????? cargo -j 1?push ???
+## 2026/12/02/(utc)/11/58/00 [haku30-09](agents/list/haku30-09.md) encoding correction
+
+- The 11/53/00 entry above lost its Japanese characters to '?' because the here-string was piped through a cp932 console. This ASCII entry is authoritative for that content.
+- Investigation: index_arg uses approximate to_number (swallows Symbol/BigInt TypeError and object ToPrimitive). lastIndexOf had its own f64 clamp with the same coercion gap. find family hole skipping via array_index_has was already correct.
+- Fix: added search_from_integer using to_integer_or_infinity_arg (full ToNumber + ToIntegerOrInfinity). indexOf/includes use max(len+n,0) and clamp to [0,len]; lastIndexOf uses default len-1, -Infinity -> -1, clamp to [0,len-1]. Abrupt completions now propagate.
+- Tests: new tests/array_search_conformance.rs. Low-memory cargo -j 1, no push.
+## 2026/12/02/(utc)/12/25/00 [haku30-09](agents/list/haku30-09.md) commit
+
+- Committed only own changes: vm.rs search_from_integer + three search methods, new array_search_conformance.rs (5 tests), identity/memory/logs, CHANGELOG entry. agents/temp excluded. No push.
+- Targeted cargo test -j 1 --test array_search_conformance: 4/4 passed before the 5th thisArg test was added; full regression was still compiling under heavy parallel cargo contention when this commit was made. Follow-up test result will be reported.

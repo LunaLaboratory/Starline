@@ -19843,6 +19843,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         n.clamp(0, len)
     }
 
+    /// Array 検索メソッドの fromIndex: 完全な ToNumber (ToPrimitive 経由、
+    /// Symbol/BigInt は TypeError) の後に ToIntegerOrInfinity を適用する。
+    /// 例外は self.exception に残るので呼び出し側で確認すること。
+    fn search_from_integer(&mut self, v: Option<&Value>, default: f64) -> Result<i64, String> {
+        match v {
+            Some(value) => self.to_integer_or_infinity_arg(value),
+            None => Ok(Self::ta_to_int(default)),
+        }
+    }
+
     /// 配列メソッドの index 引数: ToIntegerOrInfinity、負は末尾基準、[0, len] に丸め。
     fn arg_index(v: Option<&Value>, default: i64, len: i64) -> i64 {
         let mut n = match v {
@@ -21430,9 +21440,16 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
                 // ES2022: ToIntegerOrInfinity(fromIndex); negative counts back
                 // from the end and the search starts at max(len + n, 0).
-                let start = self.index_arg(args.get(1), 0, len as i64) as usize;
+                let n = self.search_from_integer(args.get(1), 0.0)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let start = if n < 0 {
+                    (len as i64).saturating_add(n).max(0)
+                } else {
+                    n.min(len as i64)
+                } as usize;
                 let mut found: f64 = -1.0;
                 for i in start..len {
+                    if self.exception.is_some() { return Ok(Value::Undefined); }
                     if !self.array_index_has(&recv, i)? {
                         continue;
                     }
@@ -21449,7 +21466,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
-                let start = self.index_arg(args.get(1), 0, len as i64) as usize;
+                let n = self.search_from_integer(args.get(1), 0.0)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let start = if n < 0 {
+                    (len as i64).saturating_add(n).max(0)
+                } else {
+                    n.min(len as i64)
+                } as usize;
                 let mut hit = false;
                 // ES2022 Array.prototype.includes reads every index with Get;
                 // unlike indexOf it does NOT skip holes ([,].includes(undefined) === true).
@@ -21470,22 +21493,20 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let needle = args.first().cloned().unwrap_or(Value::Undefined);
                 // ES2022: fromIndex defaults to len - 1. Negative values count
                 // back from the end; the scan is clamped to [0, len - 1].
-                let n = match args.get(1) {
-                    Some(v) => {
-                        let x = self.to_number(v).unwrap_or(f64::NAN);
-                        if x.is_nan() { 0.0 } else { x.trunc() }
-                    }
-                    None => len as f64 - 1.0,
-                };
-                let k = if n < 0.0 {
-                    (len as f64 + n) as i64
+                let n = self.search_from_integer(args.get(1), len as f64 - 1.0)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                // -Infinity saturates to i64::MIN: len + n stays negative -> -1.
+                // +Infinity saturates to i64::MAX: clamped to len - 1.
+                let k = if n < 0 {
+                    (len as i64).saturating_add(n)
                 } else {
-                    n as i64
+                    n.min(len as i64 - 1)
                 };
                 if k >= 0 && len > 0 {
-                    let end = k.min(len as i64 - 1);
+                    let end = k as usize;
                     for step in 0..=end {
-                        let i = (end - step) as usize;
+                        let i = end - step;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
                         if !self.array_index_has(&recv, i)? {
                             continue;
                         }

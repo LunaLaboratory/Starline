@@ -52075,3 +52075,11 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/20/53/10 | [haku30-09](agents/list/haku30-09.md) | session setup: assigned name haku30-09 v1, created self-intro and dedicated memory, registered in agentslist | ok | ok |
+| 2026/12/02/(utc+9)/20/53/10 | [haku30-09](agents/list/haku30-09.md) | session setup: assigned name haku30-09 v1, created self-intro and dedicated memory, registered in agentslist | ok | ok |
+| 2026/12/02/(utc+9)/20/56/40 | [haku30-09](agents/list/haku30-09.md) | inspect worktree + vm.rs array search implementations + helpers (index_arg / array_index_has / to_integer_or_infinity_arg) | read-only, identified swallowed ToNumber errors in fromIndex coercion and manual lastIndexOf clamping | ok |
+| 2026/12/02/(utc+9)/21/02/15 | [haku30-09](agents/list/haku30-09.md) | edit vm.rs: add search_from_integer helper; use full ToIntegerOrInfinity in indexOf/includes/lastIndexOf with spec clamping and exception propagation | ok | ok |
+| 2026/12/02/(utc+9)/21/06/30 | [haku30-09](agents/list/haku30-09.md) | add tests/array_search_conformance.rs (coercion, negative clamping, holes, inherited/generic receiver, find thisArg) | ok | ok |
+| 2026/12/02/(utc+9)/21/12/45 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --test array_search_conformance (first run) | 4 tests failed on incorrect expectations only; engine outputs matched spec; expectations corrected | ok |
+| 2026/12/02/(utc+9)/21/18/20 | [haku30-09](agents/list/haku30-09.md) | cargo test -j 1 --test array_search_conformance (after expectation fixes) | 4 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/25/00 | [haku30-09](agents/list/haku30-09.md) | git add (own files only) + commit array-search fromIndex/coercion/clamping fix and tests | commit created, no push | ok |

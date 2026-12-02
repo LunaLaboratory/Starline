@@ -882,3 +882,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/20/52/23 [haku30-09](agents/list/haku30-09.md) new registration
+
+- [haku30-09](agents/list/haku30-09.md)(v1): Starail runtime Array search family (indexOf/lastIndexOf/includes/find/findIndex/findLast) ES2022 conformance subagent. worktree `E:/starail/worktrees/haku30-09-array-search`, branch `haku30/09-array-search`, base `1b8a490e`. Scope: fromIndex coercion, negative clamping, hole handling; focused Rust regressions. Low-memory cargo -j 1, commit only own changes, no push. Use this name for subsequent logs.
