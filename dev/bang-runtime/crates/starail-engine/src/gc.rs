@@ -1467,6 +1467,15 @@ impl Builtin {
             Builtin::FunctionProtoCall => "call",
             Builtin::FunctionProtoApply => "apply",
             Builtin::FunctionProtoBind => "bind",
+            // Promise static methods are real built-in functions with their own
+            // names. Without explicit mappings `operation()`'s catch-all returns
+            // "Promise" for every member, which breaks their `name` descriptors.
+            Builtin::PromiseResolve => "resolve",
+            Builtin::PromiseReject => "reject",
+            Builtin::PromiseAll => "all",
+            Builtin::PromiseRace => "race",
+            Builtin::PromiseAllSettled => "allSettled",
+            Builtin::PromiseAny => "any",
             _ => self.operation(),
         }
     }

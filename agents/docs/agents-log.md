@@ -46427,3 +46427,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - Full Cargo regression after the expectation fix: 74 suites, 1339 passed, 0 failed.
 - Focused new regressions 5/5, existing descriptor suites 19/19. Low-memory settings, dedicated target, no push.
+
+## 2026/12/02/(utc+9)/21/18/26 [haku30-03](agents/list/haku30-03.md) function-metadata residual fix
+- Diagnosed remaining failures: Intl ctors (name writable:true, no length), JSON.parse.length=1, Promise static names collapsed to "Promise"; TypedArray residual already fixed at base.
+- Routed all callable globals/ctors through the shared name/length/prototype initializer; added a nested-namespace sweep so Intl.* cannot bypass it.
+- Added tests/haku30_function_metadata.rs (4 tests, all pass). Full Cargo regression status reported in session response.
+- No push; no other worktree touched.
+- [2026/12/02/(utc+9)/21/53/23] full Cargo regression verified: 74 suites, 1338 passed, 0 failed (first attempt on E: target failed at link.exe exit 1318 because E: has 0 GB free; rerun with unique C: target succeeded). HEAD cd69853f; no push.

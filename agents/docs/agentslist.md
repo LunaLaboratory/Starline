@@ -885,3 +885,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 - [haku30](agents/list/haku30.md)(v1): descriptor-validation 残課題 (ValidateAndApplyPropertyDescriptor / ToPropertyDescriptor 共通経路、vm.rs/gc.rs) 担当。worktree `E:/starail/worktrees/haku30-01-descriptor-validation`、ブランチ `haku30/01-descriptor-validation`、起点 `1b8a490e`。低メモリ、push なし。以降この名で記録する。
 ## 2026/12/02/(utc+9)/20/48/38 [haku30-02](agents/list/haku30-02.md) 新規
 - [haku30-02](agents/list/haku30-02.md)(v1): Starail runtime descriptor-flags 担当 (subagent)。worktree `E:/starail/worktrees/haku30-02-descriptor-flags`、branch `haku30/02-descriptor-flags`、base `1b8a490e`。以降この名で記録する。
+
+## 2026/12/02/(utc+9)/20/48/51 [haku30-03](agents/list/haku30-03.md) new registration
+
+- [haku30-03](agents/list/haku30-03.md)(v1): Starail runtime function-metadata residual fix subagent (haku30 parallel trial task 03). worktree `E:/starail/worktrees/haku30-03-function-metadata`, branch `haku30/03-function-metadata`, base `1b8a490e`. Route every callable global / constructor through the shared name/length/prototype initializer; add Rust regressions. Low-memory cargo (`-j 1`, unique target dir), no push. Use this name for subsequent logs.
