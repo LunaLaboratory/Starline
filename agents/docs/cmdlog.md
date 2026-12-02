@@ -52075,3 +52075,8 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/21/17/42 | [haku30](agents/list/haku30.md) | worktree/status + log/analysis inspection | read-only, identified remaining VAP/ToPropertyDescriptor gaps | ok |
+| 2026/12/02/(utc+9)/21/17/42 | [haku30](agents/list/haku30.md) | low-memory cargo build --example run_file + JS probes | confirmed inherited-field/getter, array-length error-class, target-error gaps | ok |
+| 2026/12/02/(utc+9)/21/17/42 | [haku30](agents/list/haku30.md) | add tests/haku30_descriptor_regressions.rs (6 red) | 6 failed as expected | ok |
+| 2026/12/02/(utc+9)/21/17/42 | [haku30](agents/list/haku30.md) | edit src/vm.rs (ToPropertyDescriptor / array length / defineProperty target) | 6 regressions green | ok |
+| 2026/12/02/(utc+9)/21/17/42 | [haku30](agents/list/haku30.md) | low-memory cargo test -j 1 --no-fail-fast full regression | 74 suites ok, 0 failed | ok |

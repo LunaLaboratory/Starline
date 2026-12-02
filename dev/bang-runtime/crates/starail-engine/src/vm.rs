@@ -9686,7 +9686,12 @@ impl<H: Host> Vm<H> {
                                 {
                                     n as usize
                                 }
-                                _ => return Ok(false),
+                                // Array exotic [[DefineOwnProperty]] は ArraySetLength を
+                                // 経由し、不正な長さは TypeError ではなく RangeError を投げる。
+                                _ => {
+                                    self.throw_error("RangeError", "Invalid array length")?;
+                                    return Ok(false);
+                                }
                             };
                             let mut items = self.heap.as_array(obj).unwrap_or_default();
                             // Growing the array length creates holes, not undefined elements.
@@ -9775,7 +9780,20 @@ impl<H: Host> Vm<H> {
             self.throw_error("TypeError", "Property description must be an object")?;
             return Ok(false);
         }
-        let dm = self.heap.get_obj(desc).cloned().unwrap_or_default();
+        // ES2022 ToPropertyDescriptor: 各フィールドは HasProperty / Get で読む。
+        // 独自フィールドだけでなく、プロトタイプ鎖上の継承フィールドと
+        // getter も参照する (own field map を直接覗くと両方とも落ちる)。
+        let mut dm: BTreeMap<String, Value> = BTreeMap::new();
+        for name in ["value", "writable", "get", "set", "enumerable", "configurable"] {
+            let key = Value::StrHost(name.to_string());
+            if self.has_property(desc, &key)? {
+                let v = self.get_member(desc, &key)?;
+                if self.exception.is_some() {
+                    return Ok(false);
+                }
+                dm.insert(name.to_string(), v);
+            }
+        }
         let has_value = dm.contains_key("value");
         let has_writable = dm.contains_key("writable");
         let has_get = dm.contains_key("get");
@@ -18877,13 +18895,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             Builtin::ObjectDefineProperty => {
                 // Object.defineProperty と Reflect.defineProperty は同じ [[DefineOwnProperty]] を使う。
-                let target = args.first().cloned().ok_or("defineProperty の対象不足")?;
-                let key = args.get(1).cloned().ok_or("defineProperty のキー不足")?;
-                let desc = args.get(2).cloned().ok_or("defineProperty のディスクリプタ不足")?;
+                // 引数不足は undefined として ToObject にかかり、TypeError になる。
+                let target = args.first().cloned().unwrap_or(Value::Undefined);
+                let key = args.get(1).cloned().unwrap_or(Value::Undefined);
+                let desc = args.get(2).cloned().unwrap_or(Value::Undefined);
                 if !Self::is_object_value(&target)
                     && !matches!(target, Value::Builtin(_) | Value::Method(_, _))
                 {
-                    return Err("対象がオブジェクトでない".into());
+                    // 生の Err ではなく JS の TypeError として送出する。
+                    self.throw_error(
+                        "TypeError",
+                        "Object.defineProperty: target must be an object",
+                    )?;
+                    return Ok(Some(Value::Undefined));
                 }
                 let ok = self.define_property(&target, &key, &desc)?;
                 if !ok && self.exception.is_none() {

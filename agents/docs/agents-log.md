@@ -46404,3 +46404,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+## 2026/12/02/(utc+9)/21/17/42 [haku30](agents/list/haku30.md) session start
+
+- [haku30](agents/list/haku30.md)(v1) を登録。worktree `E:/starail/worktrees/haku30-01-descriptor-validation`、ブランチ `haku30/01-descriptor-validation`、起点 `1b8a490e`。担当は ValidateAndApplyPropertyDescriptor / ToPropertyDescriptor 共通経路の残課題。
+
+## 2026/12/02/(utc+9)/21/17/42 [haku30](agents/list/haku30.md) descriptor validation fixes
+
+- `vm.rs` の `define_property_raw` で ToPropertyDescriptor を own field map 直接参照から HasProperty / Get 経由へ変更 (継承フィールドと getter を読む)。Array.length の不正な値を RangeError に統一。`Object.defineProperty` の非 Object 対象/引数不足を生 Err ではなく TypeError に変更。
+- 回帰 `tests/haku30_descriptor_regressions.rs` 6 件追加 (修正前 6 fail)、低メモリ `cargo test -j 1` 全 suite 0 failed。push なし、ES2022 claim なし。
