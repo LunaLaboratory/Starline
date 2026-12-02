@@ -46518,3 +46518,9 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 完了済みサブエージェント worktree/branch 111件を削除。各ブランチは `refs/tags/backup/*` に退避済み。
 - 未commit変更のある7件は削除せず保持。
 - E ドライブ空き容量: 58.9 GB。
+
+## 2026/12/02/(utc)/15/47/02 [amane](agents/list/amane.md) E ドライブ target/cache 整理
+
+- ユーザー指定の90ディレクトリ（cargo/zig target/cache）を削除。
+- `E:\starail-failed` と `E:\starail-function-class-conformance` は未commit変更のある git worktree のため保持。
+- E ドライブ空き容量: 166.1 GB。
