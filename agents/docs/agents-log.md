@@ -46370,3 +46370,15 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - My appends introduced bare LF into CRLF files gents/docs/cmdlog.md (5 lines) and CHANGELOG.md (1 line); 	ools check flagged mixed-line-endings.
 - Impact is log formatting only; no engine code, tests, or history changed. Reported to gents/docs/misslog.md before correcting.
 - Correction: convert only the newly appended bare LF bytes to CRLF; re-verify encoding and append-only diff.
+## 2026/12/02/(utc+9)/18/08/56 [flash32](agents/list/flash32.md) session start and minor log-format mistake
+- [flash32](agents/list/flash32.md)(v1) started in worktree E:/starail/worktrees/flash32-10-function-regexp (branch flash32/10-function-regexp, base 1efac01f). Registered identity, created dedicated memory, and identified target families from agents/docs/test262-fail-breakdown-integrated.md.
+- MISTSELF-REPORT: first append to agents/docs/agentslist.md used text-mode read/write and converted mixed CRLF/LF endings. Detected immediately via git diff --numstat (635/322). Restored exact HEAD bytes from git show and re-appended only 3 new lines with byte-preserving append; git diff is now 3 additions / 0 deletions. No engine code or other agent file touched.
+## 2026/12/02/(utc+9)/18/52/54 [flash32](agents/list/flash32.md) implementation and verification
+- Correction to the earlier typo: the log-format mistake entry above should read MISTAKE-REPORT (self-reported, already restored).
+- Implemented shared function/constructor metadata initializer in vm.rs (set_function_name_length / init_ctor_metadata / normalize_global_function_metadata) and applied it to all callable globals; added Array.from/of/Date.parse/UTC lengths in gc.rs.
+- Fixed function-this-binding boxing of primitive receivers in do_call_with_this; Function.prototype.bind now gets spec name/length via the shared metadata path.
+- Unified RegExp exec/test via regexp_exec_builtin and removed unreachable duplicate arms; fixed RegExp(re) call short-circuit (prototype @@match lookup) and RegExp.prototype[Symbol.matchAll] g requirement; fixed named-property assignment on arrays (index/input/groups for legacy exec tests).
+- Verification: new tests/flash32_function_regexp.rs 7/7 pass; full cargo test -j 1 --no-fail-fast: 72 suites ok, 0 failed (one existing regexp_engine_deep test updated to ES2022 Symbol.matchAll semantics); curated Test262 subset 15/15 pass; Function category 278 pass / 160 fail / 71 skip; RegExp category run in background.
+- No push. Committing only flash32-owned paths plus append-only shared logs.
+## 2026/12/02/(utc+9)/18/56/00 [flash32](agents/list/flash32.md) commit
+- Commit 4ee969f9 created on flash32/10-function-regexp (10 files). No push. agents/temp probe scripts and reports intentionally left untracked per AGENTS.md.

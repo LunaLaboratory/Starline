@@ -2749,6 +2749,8 @@ impl<H: Host> Vm<H> {
         // ES2025 Iterator Helpers (%Iterator% / %Iterator.prototype%).
         // Symbol / Object / Array など全ての組み込み導入後にブートストラップを実行する。
         self.install_iterator_helpers();
+        // 全コンストラクタ導入後に name/length/prototype ディスクリプタを統一する。
+        self.normalize_global_function_metadata();
     }
 
     /// `Symbol` コンストラクタ / `Symbol.prototype` / well-known symbols を一箇所で導入する。
@@ -3341,12 +3343,11 @@ impl<H: Host> Vm<H> {
             Value::Obj(i) => *i,
             _ => return None,
         };
-        // IsRegExp: 真理値の Symbol.match を持つこと。
-        let is_regexp = self
-            .heap
-            .get_symbol_fields(idx)
-            .and_then(|m| m.get(&4).cloned())
-            .is_some_and(|v| self.value_is_truthy(&v));
+        // IsRegExp: GetMethod(arg, @@match) が真偽値を返すこと。own だけでなく
+        // RegExp.prototype の Symbol.match も見つけるため get_member を使う。
+        let match_method = self.get_member(pattern, &Value::Symbol(4)).unwrap_or(Value::Undefined);
+        let is_regexp = !matches!(match_method, Value::Undefined | Value::Null)
+            && self.value_is_truthy(&match_method);
         if !is_regexp {
             return None;
         }
@@ -3527,6 +3528,55 @@ impl<H: Host> Vm<H> {
             self.match_array_fields.insert(*ai, named_fields);
         }
         result
+    }
+
+    /// RegExp.prototype.exec / test の共通実装 (RegExpBuiltinExec)。
+    /// lastIndex は g/y に関わらず 1 回だけ読み、書き込みは g/y の時だけ行う。
+    fn regexp_exec_builtin(
+        &mut self,
+        recv: &Value,
+        args: &[Value],
+        is_test: bool,
+    ) -> Result<Value, String> {
+        let arg = args.first().cloned().unwrap_or(Value::Undefined);
+        let s_units = self.to_string_arg_units(&arg)?;
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
+        }
+        let idx = match recv {
+            Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
+            _ => {
+                let method = if is_test { "test" } else { "exec" };
+                self.throw_error(
+                    "TypeError",
+                    &format!("RegExp.prototype.{method} called on incompatible receiver"),
+                )?;
+                return Ok(Value::Undefined);
+            }
+        };
+        let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+        let regex = self.reg_exp_data.get(&idx).cloned();
+        let is_global = flags.contains('g');
+        let is_sticky = flags.contains('y');
+        let unicode = flags.contains('u') || flags.contains('v');
+        let coerced = self.regexp_start_index(recv, s_units.len());
+        let start = if is_global || is_sticky { coerced } else { 0 };
+        let mat = if let Some(re) = &regex {
+            self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode))
+        } else {
+            None
+        };
+        if is_global || is_sticky {
+            let next = mat.as_ref().map(|m| Value::Number(m.range().end as f64)).unwrap_or(Value::Number(0.0));
+            let _ = self.set_member(recv.clone(), Value::StrHost("lastIndex".to_string()), next);
+        }
+        if is_test {
+            return Ok(Value::Bool(mat.is_some()));
+        }
+        match mat {
+            Some(m) => Ok(self.regexp_make_match_object(&m, &s_units, &flags)),
+            None => Ok(Value::Null),
+        }
     }
 
     /// `Error` 系コンストラクタ (Error/TypeError/.../URIError) を導入する。
@@ -4638,6 +4688,69 @@ impl<H: Host> Vm<H> {
             self.set_prop_flags(func, &Value::StrHost("length".to_string()), flags);
         }
         let _ = (name, length, is_arrow);
+    }
+
+    /// 関数値の `name` / `length` own property を単一の経路で揃える (ES2022)。
+    /// 組込み関数オブジェクト (constructor / bound function) は `Value::Builtin`
+    /// のような合成ディスクリプタを持たないため、ここで共有Initializerを適用する。
+    fn set_function_name_length(&mut self, func: &Value, name: &str, length: f64) {
+        if let Value::Obj(i) = func {
+            if let Some(cell) = self.heap.cell_mut_obj(*i) {
+                cell.insert("name".to_string(), Value::StrHost(name.to_string()));
+                cell.insert("length".to_string(), Value::Number(length));
+            }
+            let flags = DataFlags { writable: false, enumerable: false, configurable: true };
+            self.set_prop_flags(func, &Value::StrHost("name".to_string()), flags);
+            self.set_prop_flags(func, &Value::StrHost("length".to_string()), flags);
+        }
+    }
+
+    /// 呼出可能コンストラクタの `name` / `length` / `prototype` を揃える。
+    fn init_ctor_metadata(&mut self, ctor: &Value, name: &str, length: f64) {
+        self.set_function_name_length(ctor, name, length);
+        if self.heap.get_obj(ctor).is_some_and(|m| m.contains_key("prototype")) {
+            self.set_prototype_descriptor(ctor);
+        }
+    }
+
+    /// グローバルに公開された呼出可能オブジェクトへ共有メタデータを適用する。
+    /// 各インストーラが個別に name/length を設定していない分を一箇所で補う。
+    fn normalize_global_function_metadata(&mut self) {
+        let bindings: Vec<(String, Value)> = self
+            .globals
+            .borrow()
+            .bindings
+            .iter()
+            .filter_map(|(name, binding)| match &binding.state {
+                BindingState::Initialized(v) => Some((name.clone(), v.clone())),
+                _ => None,
+            })
+            .collect();
+        for (name, value) in bindings {
+            let Value::Obj(_) = &value else { continue };
+            if !self.heap.get_obj(&value).is_some_and(|m| m.contains_key("__call")) {
+                continue;
+            }
+            let length = match name.as_str() {
+                "Symbol" | "Map" | "Set" | "WeakMap" | "WeakSet" => 0.0,
+                "AggregateError" => 2.0,
+                "ArrayBuffer" | "SharedArrayBuffer" | "DataView" | "Error"
+                | "TypeError" | "RangeError" | "SyntaxError" | "ReferenceError"
+                | "EvalError" | "URIError" => 1.0,
+                "Uint8Array" | "Int8Array" | "Uint16Array" | "Int16Array"
+                | "Uint32Array" | "Int32Array" | "Float32Array" | "Float64Array"
+                | "Uint8ClampedArray" | "BigInt64Array" | "BigUint64Array"
+                | "Float16Array" => 3.0,
+                _ => self
+                    .heap
+                    .get_obj(&value)
+                    .and_then(|m| m.get("length"))
+                    .and_then(|v| self.to_number(v).ok())
+                    .filter(|n| n.is_finite())
+                    .unwrap_or(0.0),
+            };
+            self.init_ctor_metadata(&value, &name, length);
+        }
     }
 
     fn expose_proto_methods(&mut self, proto: &Value, methods: &[(&str, Builtin)]) {
@@ -11847,8 +11960,53 @@ let name = match &key {
                         }
                         Ok(())
                     }
-                    // 配列への任意プロパティは保持しない (未対応。JS では可能)。
-                    Err(_) => Ok(()),
+                    Err(_) => {
+                        // 配列の名前付きプロパティ (exec の index/input/groups や
+                        // ユーザー代入) は正規の own data property として扱う。
+                        // Get / [[GetOwnProperty]] / [[OwnPropertyKeys]] は
+                        // match_array_fields 側表を共有して見るため、ここに書く。
+                        if let Some(proto) = self.lookup_proto(&obj) {
+                            if let Some(acc) = self
+                                .heap
+                                .get_accessors(&proto)
+                                .and_then(|m| m.get(&name).cloned())
+                            {
+                                if let Some(set_fn) = acc.set {
+                                    self.sync_call_value(set_fn, obj.clone(), vec![value])?;
+                                } else if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                                    self.throw_error(
+                                        "TypeError",
+                                        &format!("Cannot set property '{name}' which has only a getter"),
+                                    )?;
+                                }
+                                return Ok(());
+                            }
+                        }
+                        let exists = self
+                            .match_array_fields
+                            .get(&i)
+                            .is_some_and(|m| m.contains_key(&name));
+                        if exists && !self.prop_flags(&obj, &key).writable {
+                            if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                                self.throw_error(
+                                    "TypeError",
+                                    &format!("Cannot assign to read only property '{name}'"),
+                                )?;
+                            }
+                            return Ok(());
+                        }
+                        if !exists && !self.raw_is_extensible(&obj) {
+                            if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                                self.throw_error(
+                                    "TypeError",
+                                    &format!("Cannot add property '{name}'; object is not extensible"),
+                                )?;
+                            }
+                            return Ok(());
+                        }
+                        self.match_array_fields.entry(i).or_default().insert(name, value);
+                        Ok(())
+                    }
                 }
             }
             Value::Func(i) => {
@@ -12736,12 +12894,26 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
             // so `new bound()` resolves newTarget.prototype correctly.
             let this = args.first().cloned().unwrap_or(Value::Undefined);
             let bound: Vec<Value> = args.iter().skip(1).cloned().collect();
+            let bound_count = bound.len();
             let proto = self
                 .get_member(&recv, &Value::StrHost("prototype".to_string()))
                 .unwrap_or(Value::Undefined);
             let bf = self.heap.alloc_obj(BTreeMap::new());
             let call = Value::Method(Builtin::FuncBoundCall, Box::new(bf.clone()));
             let bound_arr = self.heap.alloc_arr(bound);
+            let target_name = self
+                .get_member(&recv, &Value::StrHost("name".to_string()))
+                .unwrap_or(Value::Undefined);
+            let target_name = self.to_js_string(&target_name).unwrap_or_default();
+            let target_length = self
+                .get_member(&recv, &Value::StrHost("length".to_string()))
+                .unwrap_or(Value::Undefined);
+            let target_length = self.to_number(&target_length).unwrap_or(0.0);
+            let bound_length = if target_length.is_finite() {
+                (target_length - bound_count as f64).max(0.0)
+            } else {
+                0.0
+            };
             if let Value::Obj(i) = bf {
                 if let Some(cell) = self.heap.cell_mut_obj(i) {
                     cell.insert("__call".to_string(), call);
@@ -12752,6 +12924,7 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 }
                 self.fn_protos.insert(i, proto);
             }
+            self.set_function_name_length(&bf, &format!("bound {target_name}"), bound_length);
             self.stack.push(bf);
             return Ok(());
         }
@@ -12796,11 +12969,13 @@ fn enum_keys(&mut self, obj: &Value) -> Result<Vec<String>, String> {
                 let this_val = if data.is_strict {
                     this.clone()
                 } else {
+                    // OrdinaryCallBindThis: null/undefined -> globalThis,
+                    // primitive -> ToObject (boxing) in sloppy mode.
                     match &this {
                         Value::Null | Value::Undefined => self.globals.borrow().bindings.get("globalThis")
                             .and_then(|b| match &b.state { BindingState::Initialized(v) => Some(v.clone()), _ => None })
                             .unwrap_or(Value::Undefined),
-                        _ => this.clone(),
+                        _ => self.to_object(&this, "function call")?,
                     }
                 };
                 if data.is_async && data.is_generator {
@@ -21918,99 +22093,8 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 println!("{}", parts.join(" "));
                 Ok(Value::Undefined)
             }
-            // RegExp.prototype.compile (Annex B): 既存インスタンスを再初期化し this を返す。
-            Builtin::RegExpTest => {
-                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                let s_units = self.to_string_arg_units(&arg)?;
-                if self.exception.is_some() { return Ok(Value::Undefined); }
-                let idx = match &recv {
-                    Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
-                    _ => {
-                        self.throw_error("TypeError", "RegExp.prototype.test called on incompatible receiver")?;
-                        return Ok(Value::Undefined);
-                    }
-                };
-                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let is_global = flags.contains('g');
-                let is_sticky = flags.contains('y');
-                let unicode = flags.contains('u') || flags.contains('v');
-                // Legacy RegExpBuiltinExec: lastIndex は 1 回だけ Get する
-                // (g/y が無くても valueOf は呼ばれる)。書き込みは g/y の時だけ。
-                let coerced = self.regexp_start_index(&recv, s_units.len());
-                let start = if is_global || is_sticky { coerced } else { 0 };
-                let result = if let Some(re) = &regex {
-                    match self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode)) {
-                        Some(mat) => {
-                            let end = mat.range().end;
-                            if is_global || is_sticky {
-                                let _ = self.set_member(
-                                    recv.clone(),
-                                    Value::StrHost("lastIndex".to_string()),
-                                    Value::Number(end as f64),
-                                );
-                            }
-                            true
-                        }
-                        None => {
-                            if is_global || is_sticky {
-                                let _ = self.set_member(
-                                    recv.clone(),
-                                    Value::StrHost("lastIndex".to_string()),
-                                    Value::Number(0.0),
-                                );
-                            }
-                            false
-                        }
-                    }
-                } else { false };
-                Ok(Value::Bool(result))
-            }
-            Builtin::RegExpExec => {
-                let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
-                let s_units = self.to_string_arg_units(&arg)?;
-                if self.exception.is_some() { return Ok(Value::Undefined); }
-                let idx = match &recv {
-                    Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
-                    _ => {
-                        self.throw_error("TypeError", "RegExp.prototype.exec called on incompatible receiver")?;
-                        return Ok(Value::Undefined);
-                    }
-                };
-                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let is_global = flags.contains('g');
-                let is_sticky = flags.contains('y');
-                let unicode = flags.contains('u') || flags.contains('v');
-                let coerced = self.regexp_start_index(&recv, s_units.len());
-                let start = if is_global || is_sticky { coerced } else { 0 };
-                if let Some(re) = &regex {
-                    if let Some(mat) = self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode)) {
-                        let end = mat.range().end;
-                        if is_global || is_sticky {
-                            // RegExpBuiltinExec sets lastIndex to the match end e
-                            // (AdvanceStringIndex is applied only by matchAll/string loops).
-                            let _ = self.set_member(
-                                recv.clone(),
-                                Value::StrHost("lastIndex".to_string()),
-                                Value::Number(end as f64),
-                            );
-                        }
-                        Ok(self.regexp_make_match_object(&mat, &s_units, &flags))
-                    } else {
-                        if is_global || is_sticky {
-                            let _ = self.set_member(
-                                recv.clone(),
-                                Value::StrHost("lastIndex".to_string()),
-                                Value::Number(0.0),
-                            );
-                        }
-                        Ok(Value::Null)
-                    }
-                } else {
-                    Ok(Value::Null)
-                }
-            }
+            Builtin::RegExpTest => self.regexp_exec_builtin(&recv, args, true),
+            Builtin::RegExpExec => self.regexp_exec_builtin(&recv, args, false),
             Builtin::RegExpToString => {
                 let pattern = self.heap.get_obj(&recv).and_then(|m| m.get("source")).cloned().unwrap_or(Value::StrHost("".to_string()));
                 let flags = self.heap.get_obj(&recv).and_then(|m| m.get("flags")).cloned().unwrap_or(Value::StrHost("".to_string()));
@@ -22081,79 +22165,6 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 Ok(Value::Undefined)
             }
 
-            Builtin::RegExpTest => {
-                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
-                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let is_global = flags.contains('g');
-                let is_sticky = flags.contains('y');
-                let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s_units.len())
-                } else {
-                    0
-                };
-                let utf16 = s_units;
-                let result = if let Some(re) = &regex {
-                    match self.regexp_find(re, &utf16, start, is_sticky, flags.contains('u') || flags.contains('v')) {
-                        Some(mat) => {
-                            let end = mat.range().end;
-                            if is_global || is_sticky {
-                                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
-                            }
-                            true
-                        }
-                        None => {
-                            if is_global || is_sticky {
-                                if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                            }
-                            false
-                        }
-                    }
-                } else { false };
-                Ok(Value::Bool(result))
-            }
-            Builtin::RegExpExec => {
-                let s_units: Vec<u16> = args.get(0).map(|v| self.utf16_units_of(v)).unwrap_or_default();
-                let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
-                let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let regex = self.reg_exp_data.get(&idx).cloned();
-                let is_global = flags.contains('g');
-                let is_sticky = flags.contains('y');
-                let start = if is_global || is_sticky {
-                    self.regexp_start_index(&recv, s_units.len())
-                } else {
-                    0
-                };
-                let utf16 = s_units;
-                if let Some(re) = &regex {
-                    if let Some(mat) = self.regexp_find(re, &utf16, start, is_sticky, flags.contains('u') || flags.contains('v')) {
-                        let end = mat.range().end;
-                        if is_global || is_sticky {
-                            if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(end as f64)); }
-                        }
-                        let mut res_fields = BTreeMap::new();
-                        res_fields.insert("0".to_string(), self.heap.alloc_str_units(&utf16[mat.range().start..mat.range().end]));
-                        res_fields.insert("index".to_string(), Value::Number(mat.range().start as f64));
-                        res_fields.insert("input".to_string(), self.heap.alloc_jsstring(JsString::from_slice(&utf16)));
-                        Ok(self.heap.alloc_obj(res_fields))
-                    } else {
-                        if is_global || is_sticky {
-                            if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                        }
-                        Ok(Value::Null)
-                    }
-                } else {
-                    Ok(Value::Null)
-                }
-            }
-            Builtin::RegExpToString => {
-                let pattern = self.heap.get_obj(&recv).and_then(|m| m.get("source")).cloned().unwrap_or(Value::StrHost("".to_string()));
-                let flags = self.heap.get_obj(&recv).and_then(|m| m.get("flags")).cloned().unwrap_or(Value::StrHost("".to_string()));
-                let p = self.to_js_string(&pattern).unwrap_or_default();
-                let f = self.to_js_string(&flags).unwrap_or_default();
-                Ok(Value::StrHost(format!("/{}/{}", p, f)))
-            }
             Builtin::StrMatch => {
                 let input = String::from_utf16_lossy(&self.string_recv_units(&recv)?);
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
@@ -22670,6 +22681,19 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         return Ok(Value::Undefined);
                     }
                 };
+                // ES2022 RegExp.prototype[Symbol.matchAll]: g が無ければ TypeError。
+                if !self
+                    .reg_exp_meta
+                    .get(&idx)
+                    .map(|m| m.1.contains('g'))
+                    .unwrap_or(false)
+                {
+                    self.throw_error(
+                        "TypeError",
+                        "RegExp.prototype[Symbol.matchAll] requires a global RegExp",
+                    )?;
+                    return Ok(Value::Undefined);
+                }
                 return self.match_all_impl(idx, &input);
             }
 

@@ -872,3 +872,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 - [crash32-08](agents/list/crash32-08.md)(v1): Starail runtime ES2022 common-cause fail-reduction subagent. worktree ... Use this name for subsequent logs.
 ## 2026/12/02/(utc+9)/18/08/08 [flash32-09](agents/list/flash32-09.md) 新規登録
 - [flash32-09](agents/list/flash32-09.md)(v1): Starail runtime descriptor-validation / descriptor-flags 共通修正担当。worktree E:/starail/worktrees/flash32-09-descriptor-common、ブランチ lash32/09-descriptor-common、起点 1efac01f。ValidateAndApplyPropertyDescriptor と既定フラグ/遷移を vm.rs/gc.rs に集約し回帰追加。低メモリ、push なし。以降この名で記録する。
+
+## 2026/12/02/(utc+9)/18/08/07 [flash32](agents/list/flash32.md) v1 new
+- [flash32](agents/list/flash32.md)(v1): Starail runtime ES2022 common-cause fix subagent (flash32 task 10). worktree E:/starail/worktrees/flash32-10-function-regexp, branch flash32/10-function-regexp, base 1efac01f. Scope: function-metadata, function-call-bind, function-this-binding, regexp-exec-test, regexp-match-semantics via shared initializer and RegExp semantics; low-memory cargo; no push. Use this name for subsequent logs.

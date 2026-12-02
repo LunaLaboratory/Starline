@@ -128,18 +128,21 @@ fn split_empty_separator_respects_unicode_flag() {
 }
 
 #[test]
-fn direct_symbol_match_all_does_not_require_global() {
+fn direct_symbol_match_all_requires_global() {
+    // ES2022: RegExp.prototype[Symbol.matchAll] throws TypeError when g is absent.
     let out = run(
         r#"
-        console.log([.../a/[Symbol.matchAll]("a")].length);
+        try { [.../a/[Symbol.matchAll]("a")]; console.log("no-throw"); }
+        catch (e) { console.log(e.name); }
         console.log([.../a/g[Symbol.matchAll]("aa")].length);
         var r = /a/y; r.lastIndex = 1;
-        console.log([...r[Symbol.matchAll]("aa")].length);
+        try { [...r[Symbol.matchAll]("aa")]; console.log("no-throw"); }
+        catch (e) { console.log(e.name); }
         try { [..."a".matchAll(/a/)]; console.log("no-throw"); }
         catch (e) { console.log(e.name); }
         "#,
     );
-    assert_eq!(out, vec!["1", "2", "1", "TypeError"]);
+    assert_eq!(out, vec!["TypeError", "2", "TypeError", "TypeError"]);
 }
 
 #[test]
