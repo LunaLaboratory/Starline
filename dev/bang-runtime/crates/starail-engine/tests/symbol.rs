@@ -256,7 +256,7 @@ fn computed_symbol_method_and_accessor_are_real_symbol_keys() {
             "2",
             "{\"visible\":1}",
             "true false true function",
-            "function false true",
+            "function true true",
             "false false",
         ]
     );

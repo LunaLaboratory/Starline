@@ -46412,3 +46412,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - `vm.rs` の `define_property_raw` で ToPropertyDescriptor を own field map 直接参照から HasProperty / Get 経由へ変更 (継承フィールドと getter を読む)。Array.length の不正な値を RangeError に統一。`Object.defineProperty` の非 Object 対象/引数不足を生 Err ではなく TypeError に変更。
 - 回帰 `tests/haku30_descriptor_regressions.rs` 6 件追加 (修正前 6 fail)、低メモリ `cargo test -j 1` 全 suite 0 failed。push なし、ES2022 claim なし。
+## 2026/12/02/(utc+9)/20/48/38 [haku30-02](agents/list/haku30-02.md) session start
+
+- Registered haku30-02(v1) in worktree E:/starail/worktrees/haku30-02-descriptor-flags, branch haku30/02-descriptor-flags, base 1b8a490e. Scope: builtin/default descriptor flags and transitions via shared prop_flags path; add Rust regressions. Low-memory build settings, commit only owned paths, no push.
+## 2026/12/02/(utc+9)/20/55/00 [haku30-02](agents/list/haku30-02.md) descriptor-flags 既定値/遷移修正
+
+- Class method / accessor を共通 prop_flags 経路で非列挙化 (Op::DefineAccessor に enumerable 追加)。object literal の accessor は列挙可能なまま維持。builtin_own_data の Func name/length でdefineProperty 後の func_props 値を優先し、遷移が共通ディスクリプタへ反映されるようにした。- 回帰 tests/descriptor_flags_defaults.rs 5 件追加。低メモリ設定で全回帰 0 failed、push なし。
+## 2026/12/02/(utc+9)/21/11/00 [haku30-02](agents/list/haku30-02.md) full regression: stale symbol expectation
+
+- Full Cargo run found one failing test: `tests/symbol.rs::computed_symbol_method_and_accessor_are_real_symbol_keys`.
+- It asserted that an object-literal computed symbol accessor has `enumerable: false`; ES2022 requires `true`.
+- Updated that single expectation to `function true true`; no engine behavior was changed for the old expectation.
+## 2026/12/02/(utc+9)/21/16/00 [haku30-02](agents/list/haku30-02.md) verification and commit
+
+- Full Cargo regression after the expectation fix: 74 suites, 1339 passed, 0 failed.
+- Focused new regressions 5/5, existing descriptor suites 19/19. Low-memory settings, dedicated target, no push.
