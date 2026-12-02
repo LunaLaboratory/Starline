@@ -17344,3 +17344,12 @@
 - [2026/12/01/(utc+9)/20/35/16] [amane](agents/list/amane.md) integrate crash32 descriptor/function/iterator/harness/negative branches -> full Cargo regression 0 failed (exit 0)
 - [2026/12/01/(utc+9)/21/44/10] [amane](agents/list/amane.md) Wave 2 後 fresh Test262 coverage wave1 -> pass=9468 fail=12894 skip=7524 total=29886, union=47463 (100% coverage)
 - [2026/12/02/(utc+9)/06/54/51] [amane](agents/list/amane.md) integrate crash32-06/07/08 + harness script fix -> full Cargo regression 0 failed (exit 0)
+| 2026/12/02/(utc+9)/18/08/08 | [flash32-09](agents/list/flash32-09.md) | session setup: register identity, inspect descriptor code, baseline state | ok |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | write red regression tests/descriptor_common.rs (6 cases) | 4 failed / 2 passed at base |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | add DataFlags::from_builtin in gc.rs; prop_flags falls back to builtin own-data flags | ok |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | centralize CurrentProp / descriptor / invariant reads through prop_flags; Func assignment uses raw_has_own | ok |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | cargo test -j 1 --test descriptor_common (low-memory target) | 6 passed / 0 failed |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | cargo test -j 1 --no-fail-fast (low-memory target) | 72 suites, 1322 passed, 0 failed, 0 ignored |
+| 2026/12/02/(utc+9)/18/18/40 | [flash32-09](agents/list/flash32-09.md) | cargo fmt --check | pre-existing diffs only; rustfmt applied to new test file |
+| 2026/12/02/(utc+9)/18/22/00 | [flash32-09](agents/list/flash32-09.md) | mistake report: LF appended into CRLF logs (cmdlog/CHANGELOG/misslog) | reported in misslog + agents-log |
+| 2026/12/02/(utc+9)/18/22/00 | [flash32-09](agents/list/flash32-09.md) | correct only appended bare LF -> CRLF; re-run check-encoding + git diff --check | cmdlog/CHANGELOG/misslog OK, append-only diff preserved |

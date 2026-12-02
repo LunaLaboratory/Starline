@@ -1722,6 +1722,17 @@ impl DataFlags {
         enumerable: true,
         configurable: true,
     };
+
+    /// 組み込み own data property が宣言するフラグを DataFlags へ変換する。
+    /// ディスクリプタの既定値/判定を VM 側の単一経路に集約するため、
+    /// フラグが明示記録されていない場合の既定値としても使う。
+    pub const fn from_builtin(writable: bool, enumerable: bool, configurable: bool) -> Self {
+        Self {
+            writable,
+            enumerable,
+            configurable,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]

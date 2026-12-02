@@ -159,3 +159,9 @@
 - Fact: initial identity/log setup appended to `agents/docs/agents-log.md` with Python text-mode write, converting 2978 LF lines to CRLF and producing a 2989/2978 spurious diff in commit 44608d14.
 - Impact: log file content lines preserved; only line endings changed. No engine code affected. No other agent's branch touched.
 - Fix: restored original bytes from parent commit and re-appended the new section with LF endings; amended the commit. Encoding check re-run.
+## 2026/12/02/(utc+9)/18/20/00 [flash32-09](agents/list/flash32-09.md) log append line endings (LF into CRLF files)
+
+- Fact: my session-setup / result appends to gents/docs/cmdlog.md and CHANGELOG.md used LF endings (cmdlog 5 bare LF, CHANGELOG 1 bare LF) while both files use CRLF; check-encoding flagged mixed line endings.
+- Impact: log formatting only. No engine code, tests, or commit history affected. The appended text itself is intact and UTF-8.
+- Report: recorded here and in gents/docs/agents-log.md before correction.
+- Correction: convert only the newly appended bare LF bytes to CRLF, leaving all pre-existing bytes untouched; re-run check-encoding and verify append-only diff.
