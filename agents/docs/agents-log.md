@@ -46434,3 +46434,19 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Added tests/haku30_function_metadata.rs (4 tests, all pass). Full Cargo regression status reported in session response.
 - No push; no other worktree touched.
 - [2026/12/02/(utc+9)/21/53/23] full Cargo regression verified: 74 suites, 1338 passed, 0 failed (first attempt on E: target failed at link.exe exit 1318 because E: has 0 GB free; rerun with unique C: target succeeded). HEAD cd69853f; no push.
+## 2026/12/02/(utc+9)/20/50/00 [haku30-07](agents/list/haku30-07.md) session start
+
+- Registered identity, created `agents/list/haku30-07.md`. Worktree `E:/starail/worktrees/haku30-07-regexp-match`, branch `haku30/07-regexp-match`, base `1b8a490e`.
+- Task: fix RegExp Symbol.match/replace/search/split/matchAll abrupt completion propagation and ToString of result components; add Rust regressions; low-memory, commit owned paths only, no push.
+## 2026/12/02/(utc+9)/21/45/00 [haku30-07](agents/list/haku30-07.md) implementation and verification
+
+- Root cause aligned with `agents/docs/regexp-root-cause-detail.md` MC01/MC02: the five RegExp Symbol wrappers ignored overridden `exec` and coerced replacement components with a lossy `to_js_string(...).unwrap_or_default()`, swallowing user exceptions and skipping custom `toString`.
+- vm.rs: added `regexp_call_overridden_exec` (GetMethod/Call with ReturnIfAbrupt), reused for all five symbol methods; `get_member_recv` now respects an own `exec` property before the virtual builtin method. @@match (non-global) returns the custom exec result; @@search reads its `index` with ToNumber + abrupt checks.
+- `apply_replacements` now uses IsCallable (Proxy-aware) and ToString with abrupt propagation for both non-callable replaceValue and callable replacer results; @@split applies ToUint32(limit) with abrupt propagation and truncates to `lim`. @@match/@@search/@@split keep raw UTF-16 units from ToString instead of a lossy round trip.
+- New `tests/regexp_symbol_abrupt.rs`: 6 regressions covering input ToString throw, replacement/callable-result ToString + abrupt, split limit, overridden exec throw and result use.
+- Verification: focused + 6 related suites = 73 passed / 0 failed (flash32_function_regexp 7, regexp_compile 6, regexp_conformance 12, regexp_engine_deep 12, regexp_es2022_residual 13, regexp_symbol_abrupt 6, string_regexp_edge 17). Full regression running in background. Low-memory env: unique/warm target, CARGO_BUILD_JOBS=1, -j 1, PROFILE_DEV_DEBUG=0, INCREMENTAL=0. No push.
+- Note: a pre-existing engine stack-underflow appears when a throwing builtin call is used as a bare expression statement inside try/catch (reproduced on the unmodified binary); tests use the argument form to keep coverage on the intended paths. Not modified here.
+## 2026/12/02/(utc+9)/21/46/00 [haku30-07](agents/list/haku30-07.md) MISTAKE-REPORT: log append line endings
+
+- My appends to `agents/docs/agentslist.md` and `agents/docs/agents-log.md` used CRLF in LF-majority files; `git diff --check` reported trailing whitespace on my new lines. Log formatting only, no engine/test/history impact, text intact.
+- Reported here and in `agents/docs/misslog.md`; correction is to convert only my appended CRLF bytes to LF and re-verify append-only diff.

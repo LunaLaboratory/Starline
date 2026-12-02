@@ -3372,6 +3372,36 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// @@match / @@replace / @@search / @@split / @@matchAll が共通で使う exec 取得。
+    ///
+    /// オーバーライドされた `exec` は GetMethod -> Call で呼び、ユーザーコードの
+    /// abrupt completion (throw) をそのまま伝播する。組み込み exec の場合は
+    /// `None` を返して呼び出し側のネイティブ経路に委ねる。
+    fn regexp_call_overridden_exec(&mut self, rx: &Value, s: &Value) -> Result<Option<Value>, String> {
+        let exec = self.get_member(rx, &Value::StrHost("exec".to_string()))?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        if matches!(exec, Value::Undefined | Value::Null) {
+            return Ok(None);
+        }
+        if !self.is_callable_value(&exec) {
+            // GetMethod: 存在するのに callable でない exec は TypeError。
+            self.throw_error("TypeError", "RegExp exec is not callable")?;
+            return Ok(None);
+        }
+        if matches!(&exec, Value::Builtin(Builtin::RegExpExec))
+            || matches!(&exec, Value::Method(Builtin::RegExpExec, _))
+        {
+            return Ok(None);
+        }
+        let res = self.sync_call_value(exec, rx.clone(), vec![s.clone()])?;
+        if self.exception.is_some() {
+            return Ok(None);
+        }
+        Ok(Some(res))
+    }
+
     /// `lastIndex` を Get -> ToPrimitive(number) -> ToLength して [0, len] に丸める。
     /// Get 経由なので `lastIndex` に独自 getter を置いた場合も 1 回だけ呼ばれる。
     fn regexp_start_index(&mut self, obj: &Value, len: usize) -> usize {
@@ -10751,7 +10781,22 @@ let name = match key {
             if self.reg_exp_data.contains_key(i) {
                 match name.as_str() {
                     "test" => return Ok(Value::Method(Builtin::RegExpTest, Box::new(obj.clone()))),
-                    "exec" => return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone()))),
+                    "exec" => {
+                        // ユーザーが own property として exec を上書きした場合は尊重する。
+                        // @@match / @@replace / @@search / @@split / @@matchAll の
+                        // GetMethod はこの値を使う (abrupt completion も伝播する)。
+                        if let Value::Obj(i) = obj {
+                            if let Some(v) = self
+                                .heap
+                                .get_obj(&Value::Obj(*i))
+                                .and_then(|fields| fields.get("exec"))
+                                .cloned()
+                            {
+                                return Ok(v);
+                            }
+                        }
+                        return Ok(Value::Method(Builtin::RegExpExec, Box::new(obj.clone())));
+                    }
                             "toString" => return Ok(Value::Method(Builtin::RegExpToString, Box::new(obj.clone()))),
                     "compile" => return Ok(Value::Method(Builtin::RegExpCompile, Box::new(obj.clone()))),
                     "global" => {
@@ -20241,8 +20286,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         replace: &Value,
     ) -> Result<Value, String> {
         let utf16: Vec<u16> = input.encode_utf16().collect();
-        let is_func = matches!(replace, Value::Func(_) | Value::Builtin(_) | Value::Method(_, _));
-        let replace_str = if is_func { String::new() } else { self.to_js_string(replace).unwrap_or_default() };
+        // IsCallable (Proxy を含む) に従って置換値を判定する。非 callable の
+        // replaceValue は ToString で文字列化する。ToString はユーザーの
+        // toString / valueOf を呼ぶので、例外を飲み込まず self.exception を
+        // 呼び出し側へ伝播させる (MC01/MC02)。
+        let is_func = self.is_callable_value(replace);
+        let replace_units = if is_func {
+            Vec::new()
+        } else {
+            let units = self.to_string_arg_units(replace)?;
+            if self.exception.is_some() {
+                return Ok(Value::Undefined);
+            }
+            units
+        };
+        let replace_str = String::from_utf16_lossy(&replace_units);
         // 置換結果は UTF-16 コードユニット列で組み立て、孤立サロゲートを保持する。
         let mut result: Vec<u16> = Vec::new();
         let mut last_end = 0usize;
@@ -20268,7 +20326,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 let r = self.sync_call_value(replace.clone(), Value::Undefined, args)?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
-                self.to_js_string_units(&r).unwrap_or_default()
+                //  callable の戻り値も ToString (abrupt completion を伝播)。
+                let units = self.to_string_arg_units(&r)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                units
             } else {
                 let before = String::from_utf16_lossy(&utf16[..m.start]);
                 let after = String::from_utf16_lossy(&utf16[m.end..]);
@@ -22747,13 +22808,15 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let s_units = self.to_string_arg_units(&arg)?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
-                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
+                let s_value = self.heap.alloc_jsstring(JsString::from_slice(&s_units));
+                let custom = self.regexp_call_overridden_exec(&recv, &s_value)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let is_global = flags.contains('g');
                 // reset lastIndex
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
-                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let utf16: Vec<u16> = s_units;
                 let unicode = flags.contains('u') || flags.contains('v');
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 if is_global {
@@ -22781,6 +22844,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
                     if results.is_empty() { Ok(Value::Null) } else { Ok(self.heap.alloc_arr(results)) }
                 } else {
+                    // オーバーライドされた exec の結果はそのまま返す (仕様どおり)。
+                    if let Some(res) = custom {
+                        return Ok(res);
+                    }
                     if let Some(re) = &regex {
                         if let Some(mat) = self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v'))) {
                             Ok(self.regexp_make_match_object(&mat, &utf16, &flags))
@@ -22796,10 +22863,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let s_units = self.to_string_arg_units(&arg)?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
-                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let utf16: Vec<u16> = input.encode_utf16().collect();
+                let s_value = self.heap.alloc_jsstring(JsString::from_slice(&s_units));
+                let custom = self.regexp_call_overridden_exec(&recv, &s_value)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let utf16: Vec<u16> = s_units;
+                if let Some(res) = custom {
+                    let result = if matches!(res, Value::Null | Value::Undefined) {
+                        -1.0
+                    } else {
+                        let raw = self.get_member(&res, &Value::StrHost("index".to_string()))?;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
+                        let n = self.to_number_full(&raw)?;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
+                        if n.is_nan() || n <= 0.0 { 0.0 } else { n.trunc().min(utf16.len() as f64) }
+                    };
+                    if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                    return Ok(Value::Number(result));
+                }
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let result = if let Some(re) = &regex {
                     self.regexp_find(re, &utf16, 0, flags.contains('y'), self.regexp_utf16_input(idx, flags.contains('u') || flags.contains('v')))
@@ -22821,6 +22903,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let global = flags.contains('g');
                 let sticky = flags.contains('y');
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
+                // オーバーライドされた exec の throw を伝播する (ネイティブ置換は継続)。
+                let s_value = self.heap.alloc_jsstring(JsString::from_slice(&s_units));
+                let _ = self.regexp_call_overridden_exec(&recv, &s_value)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let found = self.collect_replace_matches(&input, &recv, true, global, sticky, false);
                 let out = self.apply_replacements(&input, found, &replace)?;
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
@@ -22831,10 +22917,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let arg = args.get(0).cloned().unwrap_or(Value::Undefined);
                 let s_units = self.to_string_arg_units(&arg)?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
-                let input = String::from_utf16_lossy(&s_units);
                 let idx = match &recv { Value::Obj(i) => *i, _ => return Err("RegExp expected".into()) };
                 let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
-                let utf16: Vec<u16> = input.encode_utf16().collect();
+                // ToUint32(limit) も abrupt completion を伝播する (仕様の limit 処理)。
+                let lim = match args.get(1) {
+                    Some(v) if !matches!(v, Value::Undefined) => {
+                        let n = self.to_number_full(v)?;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
+                        to_uint32(n) as usize
+                    }
+                    _ => usize::MAX,
+                };
+                if lim == 0 {
+                    return Ok(self.heap.alloc_arr(Vec::new()));
+                }
+                // オーバーライドされた exec の throw を伝播する (ネイティブ split は継続)。
+                let s_value = self.heap.alloc_jsstring(JsString::from_slice(&s_units));
+                let _ = self.regexp_call_overridden_exec(&recv, &s_value)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
+                let utf16: Vec<u16> = s_units;
                 let unicode = flags.contains('u') || flags.contains('v');
                 let regex = self.reg_exp_data.get(&idx).cloned();
                 let mut result = Vec::new();
@@ -22863,6 +22964,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if result.len() < 1000 {
                     result.push(self.heap.alloc_str_units(&utf16[last_end..]));
                 }
+                if result.len() > lim { result.truncate(lim); }
                 if let Some(cell) = self.heap.cell_mut_obj(idx) { cell.insert("lastIndex".to_string(), Value::Number(0.0)); }
                 Ok(self.heap.alloc_arr(result))
             }
@@ -22891,6 +22993,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     )?;
                     return Ok(Value::Undefined);
                 }
+                // オーバーライドされた exec の throw を伝播する (ネイティブ matchAll は継続)。
+                let s_value = self.heap.alloc_jsstring(JsString::from_slice(&s_units));
+                let _ = self.regexp_call_overridden_exec(&recv, &s_value)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 return self.match_all_impl(idx, &input);
             }
 

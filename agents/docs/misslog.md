@@ -165,3 +165,9 @@
 - Impact: log formatting only. No engine code, tests, or commit history affected. The appended text itself is intact and UTF-8.
 - Report: recorded here and in gents/docs/agents-log.md before correction.
 - Correction: convert only the newly appended bare LF bytes to CRLF, leaving all pre-existing bytes untouched; re-run check-encoding and verify append-only diff.
+## 2026/12/02/(utc+9)/21/46/00 [haku30-07](agents/list/haku30-07.md) log append line endings (CRLF into LF-majority files)
+
+- Fact: my session-start and result appends to `agents/docs/agentslist.md` and `agents/docs/agents-log.md` used CRLF endings, while those two files are LF-majority; `git diff --check` flagged trailing whitespace on my added lines.
+- Impact: log formatting only. No engine code, tests, or commit history affected; appended text is intact UTF-8.
+- Report: recorded here and in `agents/docs/agents-log.md` before correction.
+- Correction: convert only my newly appended CRLF bytes to LF in those two files; leave every pre-existing byte untouched. Re-run `git diff --check` and verify append-only diff.
