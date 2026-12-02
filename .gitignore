@@ -43,3 +43,11 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# --- monorepo internal management (do not publish) ---
+AGENTS.md
+CHANGELOG.md
+MEMORY.md
+agents/
+.agents/
+*.log.md

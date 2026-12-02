@@ -1,3 +1,0 @@
-# crash31-09 (v1)
-
-crash31 parallel trial agent 09. Worktree `E:/starail/worktrees/crash31-09-modules-t262`, branch `crash31/09-modules-t262` (base `crash30/01-modules-namespace` @ 163a00d0). Task: run the Test262 `test/language/module-code` subset with fixture-resolution improvements, separate runner artifacts from genuine engine failures, fix ES2022 module namespace / live-binding / early-error semantics, and add regressions. Unique cargo target `/mnt/e/starail-target-crash31-09-modules-t262`; all cargo/rustc/go go through `crash30_cargo_slot.sh`. Append-only logs, commit each turn, no push. Use this name for subsequent logs.
