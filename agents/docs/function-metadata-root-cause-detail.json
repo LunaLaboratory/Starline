@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "report": "function-metadata-root-cause-detail",
+  "generated": "2026/12/02/(utc+9)/18/06/52",
+  "agent": "flash32-16",
+  "worktree": "E:/starail/worktrees/flash32-16-function-metadata-root-cause-detail",
+  "branch": "flash32/16-function-metadata-root-cause-detail",
+  "base_commit": "1efac01f",
+  "mode": "read-only static analysis; no engine code; no Cargo/Test262 run; no push",
+  "companion_markdown": "agents/docs/function-metadata-root-cause-detail.md",
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "agents/docs/es2022-failure-classification.md",
+      "note": "Integrated baseline family counts and recommended changes (sections 4-5)."
+    },
+    {
+      "id": "E2",
+      "source": "agents/docs/test262-fail-breakdown-integrated.json",
+      "note": "Structured count, priority, leverage, representative paths for the three families."
+    },
+    {
+      "id": "E3",
+      "source": "dev/bang-runtime/reports/reeval-integrated-20261130/coverage-wave1/coverage-summary.md",
+      "note": "Post-integration coverage inventory generated 2026/12/02, head 27b89d2c; function-metadata residual 33, all TypedArrayConstructors name/length."
+    },
+    {
+      "id": "E4",
+      "source": "git show 61ecfdd5",
+      "note": "crash32-02 added init_function_metadata and wired only the user MakeFunction path."
+    },
+    {
+      "id": "E5",
+      "source": "dev/bang-runtime/crates/starail-engine/src/vm.rs",
+      "note": "Code paths at HEAD; line numbers are valid at 1efac01f."
+    }
+  ],
+  "family_counts": {
+    "integrated_baseline": {
+      "function-metadata": 406,
+      "function-call-bind": 95,
+      "function-this-binding": 42
+    },
+    "coverage_wave_residual": {
+      "function-metadata": 33,
+      "function-call-bind": null,
+      "function-this-binding": null,
+      "note": "33 residual metadata failures are all test/built-ins/TypedArrayConstructors/<Ctor>/(name|length).js. The other two families are not separately tabulated in this wave; null means not measured, not zero."
+    },
+    "comparison_caveat": "Coverage inventory, not a same-binary pass/fail delta; the 406-to-33 change is not attributed solely to 61ecfdd5."
+  },
+  "causes": [
+    {
+      "id": "RC-01",
+      "rank": 1,
+      "families": ["function-metadata"],
+      "integrated_count": 406,
+      "residual_count": 33,
+      "priority": "P1",
+      "leverage": "very-high",
+      "confidence": "high",
+      "fix_strategy": "shared-refactor",
+      "mechanism": "Builtin name/length are installed via set_non_enum with writable=true, while spec and the user-function path require writable=false.",
+      "code_refs": ["vm.rs:4594-4599", "vm.rs:2439", "vm.rs:2575", "vm.rs:3707", "vm.rs:3900", "vm.rs:3953", "vm.rs:4683"],
+      "evidence": ["E1", "E2", "E3", "E5"],
+      "representative_paths": [
+        "test/built-ins/Symbol/name.js",
+        "test/built-ins/Array/of/name.js",
+        "test/built-ins/DataView/name.js",
+        "test/built-ins/Date/UTC/name.js",
+        "test/built-ins/TypedArrayConstructors/BigInt64Array/name.js"
+      ],
+      "recommended_change": "Install name/length with writable=false for every builtin via the shared initializer; remove the writable=true branch of set_non_enum for these keys."
+    },
+    {
+      "id": "RC-02",
+      "rank": 2,
+      "families": ["function-metadata"],
+      "integrated_count": 406,
+      "residual_count": 33,
+      "priority": "P1",
+      "leverage": "very-high",
+      "confidence": "high",
+      "fix_strategy": "shared-refactor",
+      "mechanism": "init_function_metadata has exactly one call site (user MakeFunction); builtins, collections, and TypedArray constructors bypass it.",
+      "code_refs": ["vm.rs:4606-4640", "vm.rs:13980", "vm.rs:4683", "vm.rs:2890", "vm.rs:3982"],
+      "evidence": ["E3", "E4", "E5"],
+      "representative_paths": [
+        "test/built-ins/TypedArrayConstructors/Float32Array/length.js",
+        "test/built-ins/TypedArrayConstructors/BigUint64Array/name.js"
+      ],
+      "recommended_change": "Make the shared initializer the sole callable-registration boundary, including a TypedArray constructor path."
+    },
+    {
+      "id": "RC-03",
+      "rank": 3,
+      "families": ["function-call-bind"],
+      "integrated_count": 95,
+      "residual_count": null,
+      "priority": "P2",
+      "leverage": "medium-high",
+      "confidence": "medium-high",
+      "fix_strategy": "targeted",
+      "mechanism": "Function.prototype.call/apply/bind re-dispatch through Value::Method; bind builds a synthetic __bound_* object instead of a bound-function exotic object, so metadata, newTarget, and construct behavior are emulated by convention.",
+      "code_refs": ["vm.rs:13226-13247", "vm.rs:11228-11230", "vm.rs:11306-11308", "vm.rs:12732-12742", "vm.rs:12744-12767", "vm.rs:12769-12780"],
+      "evidence": ["E1", "E2", "E5"],
+      "representative_paths": [
+        "test/built-ins/Function/S15.3.3_A2_T1.js",
+        "test/built-ins/Function/S15.3.3_A2_T2.js",
+        "test/built-ins/Function/S15.3.5_A1_T1.js",
+        "test/built-ins/Function/S15.3.5_A1_T2.js"
+      ],
+      "recommended_change": "Correct receiver, argument coercion, and newTarget at the invoke_method boundary; add bound name/length and a non-constructor guard as a follow-up."
+    },
+    {
+      "id": "RC-04",
+      "rank": 4,
+      "families": ["function-this-binding"],
+      "integrated_count": 42,
+      "residual_count": null,
+      "priority": "P1",
+      "leverage": "medium",
+      "confidence": "high",
+      "fix_strategy": "shared-refactor",
+      "mechanism": "do_call_with_this maps null/undefined to globalThis for sloppy functions but does not ToObject-box primitive receivers; the unboxed value propagates to plain, async, generator, and arrow branches.",
+      "code_refs": ["vm.rs:12795-12816", "vm.rs:12817-12862", "vm.rs:2093-2098", "vm.rs:10773-10777"],
+      "evidence": ["E1", "E2", "E5"],
+      "representative_paths": [
+        "test/language/function-code/S10.4.3_A1.js",
+        "test/language/function-code/10.4.3-1-1-s.js",
+        "test/language/function-code/10.4.3-1-103.js",
+        "test/language/function-code/10.4.3-1-104.js"
+      ],
+      "recommended_change": "Box primitive receivers with ToObject in do_call_with_this when data.is_strict is false; add focused number/string/boolean/symbol regressions."
+    },
+    {
+      "id": "RC-05",
+      "rank": 5,
+      "families": ["function-metadata"],
+      "integrated_count": 406,
+      "residual_count": null,
+      "priority": "P1",
+      "leverage": "high",
+      "confidence": "medium",
+      "fix_strategy": "shared-refactor",
+      "mechanism": "Strict caller/arguments %ThrowTypeError% accessors are registered independently in init_function_metadata and in MakeFunction, so creation paths can diverge.",
+      "code_refs": ["vm.rs:4610-4624", "vm.rs:7835-7845", "vm.rs:13141-13142"],
+      "evidence": ["E4", "E5"],
+      "representative_paths": ["test/built-ins/Function/15.3.5-1gs.js"],
+      "recommended_change": "Collapse both registrations into one helper used by every function creation path."
+    },
+    {
+      "id": "RC-06",
+      "rank": 6,
+      "families": ["function-metadata"],
+      "integrated_count": 406,
+      "residual_count": null,
+      "priority": "P1",
+      "leverage": "medium",
+      "confidence": "medium",
+      "fix_strategy": "shared-refactor",
+      "mechanism": "prototype is split across set_prototype_descriptor for builtin ctors, fn_protos for user functions, and a synthetic Value::Builtin own-property surface read from builtin_own_props.",
+      "code_refs": ["vm.rs:4586-4591", "vm.rs:4606-4630", "vm.rs:8501-8534"],
+      "evidence": ["E4", "E5"],
+      "representative_paths": ["test/built-ins/Function/S15.3_A3_T1.js"],
+      "recommended_change": "Route prototype creation and its descriptor through the same initializer used for name/length."
+    }
+  ],
+  "top_causes": ["RC-01", "RC-02", "RC-03", "RC-04"],
+  "recommended_fix_order": ["RC-01+RC-02", "RC-04", "RC-03", "RC-05+RC-06"],
+  "cross_cutting": [
+    "Two callable representations (Value::Builtin synthetic surface vs Value::Func heap object with stored flags) are reconciled ad hoc at every metadata/call/this boundary.",
+    "Helper proliferation: set_non_enum, set_collection_ctor_metadata, set_prototype_descriptor, init_function_metadata, and direct cell.insert all install callable metadata.",
+    "Counts are upper bounds from a baseline classification; only the 33 metadata residual is from a post-integration wave."
+  ],
+  "non_goals": [
+    "No engine code modified",
+    "No Cargo/Test262 execution",
+    "No push",
+    "No ES2022 conformance claim",
+    "No separate post-fix residual counts for call-bind or this-binding"
+  ]
+}
