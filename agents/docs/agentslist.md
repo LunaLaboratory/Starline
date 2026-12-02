@@ -891,3 +891,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 - [haku30-03](agents/list/haku30-03.md)(v1): Starail runtime function-metadata residual fix subagent (haku30 parallel trial task 03). worktree `E:/starail/worktrees/haku30-03-function-metadata`, branch `haku30/03-function-metadata`, base `1b8a490e`. Route every callable global / constructor through the shared name/length/prototype initializer; add Rust regressions. Low-memory cargo (`-j 1`, unique target dir), no push. Use this name for subsequent logs.
 ## 2026/12/02/(utc+9)/20/50/00 [haku30-07](agents/list/haku30-07.md) new
 - [haku30-07](agents/list/haku30-07.md)(v1): Starail runtime RegExp Symbol builtins subagent. worktree `E:/starail/worktrees/haku30-07-regexp-match`, branch `haku30/07-regexp-match`, base `1b8a490e`. Scope: abrupt completion propagation and ToString of result components in RegExp.prototype[Symbol.match/replace/search/split/matchAll]. Low-memory cargo, no push. Use this name for subsequent logs.
+
+## 2026/12/02/(utc+9)/20/48/39 [haku30-08](agents/list/haku30-08.md) new registration
+
+- [haku30-08](agents/list/haku30-08.md)(v1): Starail runtime shared array callback traversal (map/filter/forEach/some/every) subagent. worktree `E:/starail/worktrees/haku30-08-array-callback`, branch `haku30/08-array-callback`, base `1b8a490e`. Scope: callback count, hole snapshot, thisArg, early exit in shared ArrMap/ArrFilter/ArrForEach/ArrSome/ArrEvery loop + focused Rust regressions. Low-memory cargo -j 1, no push, commit only own changes. Use this name for subsequent logs.

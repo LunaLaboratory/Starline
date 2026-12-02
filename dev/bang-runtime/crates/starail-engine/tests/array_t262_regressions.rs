@@ -261,3 +261,131 @@ fn last_index_of_and_find_index_are_installed() {
         ]
     );
 }
+
+
+#[test]
+fn haku08_callback_holes_and_live_mutation_count() {
+    // ES2022: len is captured once; HasProperty/Get are re-read per index.
+    // Holes are skipped; a deletion during iteration skips that index, and an
+    // index appended beyond the captured length is never visited.
+    let out = run(
+        r#"
+        var a = [1, , 3];
+        var seen = [];
+        var m = a.map(function (v, i) { seen.push(i + ':' + String(v)); return v * 2; });
+        console.log(m.length, 0 in m, 1 in m, 2 in m, m.join(','), seen.join(','));
+
+        var b = [1, 2, 3, 4];
+        var calls = [];
+        b.forEach(function (v, i) {
+            calls.push(i);
+            if (i === 0) { delete b[2]; b[4] = 5; }
+        });
+        console.log(calls.join(','));
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["3 true false true 2,,6 0:1,2:3", "0,1,3"]
+    );
+}
+
+#[test]
+fn haku08_callback_this_arg_binding() {
+    // thisArg must be forwarded to the callback with the same strict/sloppy
+    // binding rules as Function.prototype.call.
+    let out = run(
+        r#"
+        var obj = { tag: 'T' };
+        var hits = [];
+        [1].forEach(function (v) { hits.push(this === obj ? 'obj' : 'bad'); }, obj);
+        console.log(hits.join(','));
+
+        var sloppy = [];
+        [1].forEach(function (v) { sloppy.push(typeof this + ':' + (this === undefined)); });
+        [1].forEach(function (v) { sloppy.push(String(this === globalThis)); }, undefined);
+        [1].forEach(function (v) { sloppy.push(String(this === globalThis)); }, null);
+        console.log(sloppy.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["obj", "object:false,true,true"]);
+
+    let out = run(
+        r#"
+        'use strict';
+        var vals = [];
+        [1].forEach(function (v) { vals.push(String(this)); }, 7);
+        [1].forEach(function (v) { vals.push(String(this)); });
+        console.log(vals.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["7,undefined"]);
+}
+
+#[test]
+fn haku08_some_every_early_exit() {
+    let out = run(
+        r#"
+        var calls = [];
+        var r = [1, 2, 3].some(function (v, i) { calls.push(i); return v === 2; });
+        console.log(r, calls.join(','));
+        calls = [];
+        var r2 = [1, 2, 3].every(function (v, i) { calls.push(i); return v < 2; });
+        console.log(r2, calls.join(','));
+        calls = [];
+        var r3 = [1, , 3].some(function (v, i) { calls.push(i); return true; });
+        console.log(r3, calls.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["true 0,1", "false 0,1", "true 0"]);
+}
+
+#[test]
+fn haku08_filter_callback_count_and_holes() {
+    let out = run(
+        r#"
+        var a = [1, , 3, 4];
+        var seen = [];
+        var f = a.filter(function (v, i) { seen.push(i); return v > 2; });
+        console.log(f.length, f.join(','), seen.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["2 3,4 0,2,3"]);
+}
+
+
+#[test]
+fn haku08_inherited_callback_methods_bind_to_receiver() {
+    // An inherited array callback method must traverse the original receiver,
+    // not the prototype array that supplied the method. Otherwise a receiver's
+    // own `length`/holes are ignored and the callback count/early exit are wrong.
+    let out = run(
+        r#"
+        function foo() {}
+        foo.prototype = new Array(1, 2, 3);
+        var f = new foo();
+        f.length = null;
+        var calls = 0;
+        var r = f.every(function (v, i, arr) { calls++; return false; });
+        console.log(String(r), calls);
+
+        var g = new foo();
+        g.length = 0;
+        var calls2 = 0;
+        g.forEach(function () { calls2++; });
+        console.log(calls2);
+
+        var h = new foo();
+        var seen = [];
+        var m = h.map(function (v, i, arr) {
+            seen.push(i + ':' + String(v) + ':' + String(arr === h));
+            return v;
+        });
+        console.log(m.length, seen.join(','));
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec!["true 0", "0", "3 0:1:true,1:2:true,2:3:true"]
+    );
+}

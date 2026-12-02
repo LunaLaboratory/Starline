@@ -46450,3 +46450,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 
 - My appends to `agents/docs/agentslist.md` and `agents/docs/agents-log.md` used CRLF in LF-majority files; `git diff --check` reported trailing whitespace on my new lines. Log formatting only, no engine/test/history impact, text intact.
 - Reported here and in `agents/docs/misslog.md`; correction is to convert only my appended CRLF bytes to LF and re-verify append-only diff.
+
+## 2026/12/02/(utc)/21/50/00 [haku30-08](agents/list/haku30-08.md)
+
+- [haku30-08](agents/list/haku30-08.md)(v1): shared array callback traversal (map/filter/forEach/some/every) fix complete in worktree `E:/starail/worktrees/haku30-08-array-callback`, branch `haku30/08-array-callback`, base `1b8a490e`. Root cause of callback-count/early-exit/hole failures: `get_member_recv` bound inherited builtin callback methods to the prototype array instead of the original receiver; fixed by binding to `receiver`. `HasProperty` now sees index/length properties of arrays in prototype chains, so inherited array elements are traversed consistently with Get. thisArg forwarding itself was already correct (strict/sloppy, primitive boxing, null/undefined -> globalThis all verified by new tests); the residual `new String()`/`new Boolean()` thisArg identity failure is a wrapper-constructor-level defect (`new String()` returns a primitive), reported to the parent as outside this scope. Test262 -8-* non-descriptor failures 0; full Cargo regression 73 suites / 1339 passed / 0 failed. No push. Use this name for subsequent logs.
