@@ -46404,3 +46404,18 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+## 2026/12/02/(utc+9)/20/48/38 [haku30-02](agents/list/haku30-02.md) session start
+
+- Registered haku30-02(v1) in worktree E:/starail/worktrees/haku30-02-descriptor-flags, branch haku30/02-descriptor-flags, base 1b8a490e. Scope: builtin/default descriptor flags and transitions via shared prop_flags path; add Rust regressions. Low-memory build settings, commit only owned paths, no push.
+## 2026/12/02/(utc+9)/20/55/00 [haku30-02](agents/list/haku30-02.md) descriptor-flags 既定値/遷移修正
+
+- Class method / accessor を共通 prop_flags 経路で非列挙化 (Op::DefineAccessor に enumerable 追加)。object literal の accessor は列挙可能なまま維持。builtin_own_data の Func name/length でdefineProperty 後の func_props 値を優先し、遷移が共通ディスクリプタへ反映されるようにした。- 回帰 tests/descriptor_flags_defaults.rs 5 件追加。低メモリ設定で全回帰 0 failed、push なし。
+## 2026/12/02/(utc+9)/21/11/00 [haku30-02](agents/list/haku30-02.md) full regression: stale symbol expectation
+
+- Full Cargo run found one failing test: `tests/symbol.rs::computed_symbol_method_and_accessor_are_real_symbol_keys`.
+- It asserted that an object-literal computed symbol accessor has `enumerable: false`; ES2022 requires `true`.
+- Updated that single expectation to `function true true`; no engine behavior was changed for the old expectation.
+## 2026/12/02/(utc+9)/21/16/00 [haku30-02](agents/list/haku30-02.md) verification and commit
+
+- Full Cargo regression after the expectation fix: 74 suites, 1339 passed, 0 failed.
+- Focused new regressions 5/5, existing descriptor suites 19/19. Low-memory settings, dedicated target, no push.

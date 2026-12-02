@@ -2985,7 +2985,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             ops.push(Op::PushKey(key.clone()));
                         }
                         compile_expr(value, ops, loop_ctx)?;
-                        ops.push(Op::DefineAccessor { is_get: *is_get });
+                        ops.push(Op::DefineAccessor { is_get: *is_get, enumerable: true });
                         ops.push(Op::Pop);
                     }
                 }
@@ -3019,7 +3019,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                                 ops.push(Op::PushKey(key.clone()));
                             }
                             compile_expr(value, ops, loop_ctx)?;
-                            ops.push(Op::DefineAccessor { is_get: *is_get });
+                            ops.push(Op::DefineAccessor { is_get: *is_get, enumerable: true });
                             ops.push(Op::Pop);
                         }
                     }
@@ -3373,6 +3373,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineAccessor {
                                 is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
+                                enumerable: false,
                             });
                             ops.push(Op::Pop);
                         }
@@ -3445,6 +3446,7 @@ fn compile_expr(e: &Expr, ops: &mut Vec<Op>, loop_ctx: &mut LoopCtx) -> Result<(
                             compile_method_function(m, ops, loop_ctx)?;
                             ops.push(Op::DefineAccessor {
                                 is_get: matches!(m.kind, crate::ast::ClassMethodKind::Get),
+                                enumerable: false,
                             });
                             ops.push(Op::Pop);
                         }

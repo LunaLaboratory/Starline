@@ -34553,3 +34553,9 @@ esizable / maxByteLength / detached getter。detach 後の View アクセスは 
 - 2026/12/02/(utc+9)/18/27/00: [flash32-11](agents/list/flash32-11.md)(v1) array search/callback fixes (fromIndex, lastIndexOf, findIndex), iterator close completion fixes, TemporalHelpers include registration + clean-room helper; full Cargo regression 1321 passed / 0 failed. No push, no ES2022 claim.
 - 2026/12/02/(utc+9)/19/04/35: [amane](agents/list/amane.md)(v1) flash32 Hy4 Flash 全10ブランチを統合し、full Cargo regression 0 failed。\\n
 - 2026/12/02/(utc+9)/20/16/41: [reimei](agents/list/reimei.md)(v1) Wave 4 same-policy Test262 coverage re-run を記録 (pass=12237 fail=12487 skip=5162, vs Wave3 +94/-94/+0)。engine 変更なし。
+## 2026/12/02/(utc+9)/20/55/00 [haku30-02](agents/list/haku30-02.md) descriptor-flags defaults/transitions
+- vm.rs / compiler.rs: class method/accessor の非列挙フラグを共通 prop_flags で記録、Func name/length の明示値を優先。tests/descriptor_flags_defaults.rs 追加。
+## 2026/12/02/(utc+9)/21/11/00 [haku30-02](agents/list/haku30-02.md) symbol test expectation
+- tests/symbol.rs: object literal computed symbol accessor enumerable expectation corrected to ES2022 true.
+## 2026/12/02/(utc+9)/21/16/00 [haku30-02](agents/list/haku30-02.md) verification
+- Full Cargo regression 74 suites / 1339 passed / 0 failed; new descriptor_flags_defaults 5/5.

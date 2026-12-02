@@ -52075,3 +52075,14 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/20/48/38 | [haku30-02](agents/list/haku30-02.md) | session setup: identity, memory, base inspection | ok |
+| 2026/12/02/(utc+9)/20/49/00 | [haku30-02](agents/list/haku30-02.md) | baseline cargo test from dev/bang-runtime root | failed: no Cargo.toml at that level; no file change |
+| 2026/12/02/(utc+9)/20/50/00 | [haku30-02](agents/list/haku30-02.md) | baseline cargo test from crates/starail-engine with low-memory env + dedicated target | running (fresh target) |
+| 2026/12/02/(utc+9)/20/52/00 | [haku30-02](agents/list/haku30-02.md) | edit vm.rs/compiler.rs: Op::DefineAccessor gains enumerable field; class accessors false, object literals true; define_method string-key flags; builtin_own_data prefers explicit func_props value | ok |
+| 2026/12/02/(utc+9)/20/53/00 | [haku30-02](agents/list/haku30-02.md) | add tests/descriptor_flags_defaults.rs (5 regressions) | ok |
+| 2026/12/02/(utc+9)/20/57/00 | [haku30-02](agents/list/haku30-02.md) | focused cargo test descriptor_flags_defaults (after expectation fixes) | 5 passed / 0 failed |
+| 2026/12/02/(utc+9)/21/12/00 | [haku30-02](agents/list/haku30-02.md) | full cargo test --no-fail-fast (900s timeout) | terminated by timeout under parallel build contention; rerunning with longer timeout and file log |
+| 2026/12/02/(utc+9)/21/11/00 | [haku30-02](agents/list/haku30-02.md) | full regression run 1: 1 failure in tests/symbol.rs (object literal computed symbol accessor expected enumerable=false) | stale expectation corrected to ES2022 enumerable=true; rerun |
+| 2026/12/02/(utc+9)/21/16/00 | [haku30-02](agents/list/haku30-02.md) | full regression rerun after symbol expectation fix | 74 suites / 1339 passed / 0 failed |
+| 2026/12/02/(utc+9)/21/17/00 | [haku30-02](agents/list/haku30-02.md) | encoding check + scoped git add + commit | pending |
+| 2026/12/02/(utc+9)/21/19/00 | [haku30-02](agents/list/haku30-02.md) | scoped git commit | c991830 (11 files); no push |

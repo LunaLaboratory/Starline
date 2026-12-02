@@ -486,7 +486,8 @@ pub enum Op {
     /// null/undefined なら値を捨てて飛び、そうでなければ値を戻す。
     JumpIfNullish(usize),
     /// アクセサプロパティ定義: [obj, key, fn] -> [obj]。is_get=true で getter、false で setter。
-    DefineAccessor { is_get: bool },
+    /// enumerable はクラス要素 (false) とオブジェクトリテラル (true) で使い分ける。
+    DefineAccessor { is_get: bool, enumerable: bool },
     /// 関数の静的プロトタイプ (superclass) を設定: [func, super] -> [func]。
     SetFuncSuper,
     /// インスタンスフィールドを登録: [ctor, key, init_fn] -> [ctor]。
@@ -6406,13 +6407,13 @@ impl<H: Host> Vm<H> {
                     self.set_member(obj, index, value)?;
                     self.stack.push(ret);
                 }
-                Op::DefineAccessor { is_get } => {
+                Op::DefineAccessor { is_get, enumerable } => {
                     let fnv = self.stack.pop().ok_or("スタック不足")?;
                     let key = self.stack.pop().ok_or("スタック不足")?;
                     let obj = self.stack.pop().ok_or("スタック不足")?;
                     let fnv_for_home = fnv.clone();
                     let obj_for_home = obj.clone();
-                    self.define_accessor(&obj, &key, is_get, fnv)?;
+                    self.define_accessor(&obj, &key, is_get, fnv, enumerable)?;
                     if let Value::Func(fi) = &fnv_for_home {
                         self.func_home.insert(*fi, obj_for_home);
                     }
@@ -8625,22 +8626,41 @@ impl<H: Host> Vm<H> {
         }
         match target {
             Value::Func(i) => match k.as_str() {
-                "length" => Some((
-                    Value::Number(
-                        self.heap.get_func(target).map(|f| function_length(&f.params)).unwrap_or(0.0),
-                    ),
+                "length" => {
+                    // defineProperty で値が書き換えられた場合は func_props を優先する。
+                    // 未記録なら函数定義から合成する (既定値は共通 prop_flags 経路)。
+                    let value = self
+                        .func_props
+                        .get(i)
+                        .and_then(|m| m.get("length"))
+                        .cloned()
+                        .unwrap_or_else(|| {
+                            Value::Number(
+                                self.heap
+                                    .get_func(target)
+                                    .map(|f| function_length(&f.params))
+                                    .unwrap_or(0.0),
+                            )
+                        });
                     // ES2022: writable=false, enumerable=false, configurable=true
-                    false, false, true,
-                )),
-                "name" => Some((
-                    Value::StrHost(
-                        self.heap
-                            .get_func(target)
-                            .map(|f| function_name(&f.name))
-                            .unwrap_or_default(),
-                    ),
-                    false, false, true,
-                )),
+                    Some((value, false, false, true))
+                }
+                "name" => {
+                    let value = self
+                        .func_props
+                        .get(i)
+                        .and_then(|m| m.get("name"))
+                        .cloned()
+                        .unwrap_or_else(|| {
+                            Value::StrHost(
+                                self.heap
+                                    .get_func(target)
+                                    .map(|f| function_name(&f.name))
+                                    .unwrap_or_default(),
+                            )
+                        });
+                    Some((value, false, false, true))
+                }
                 "prototype" => {
                     let arrow = self.heap.get_func(target).map(|f| f.is_arrow).unwrap_or(false);
                     if arrow {
@@ -24093,6 +24113,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             _ => return Err("オブジェクトでない値へのメソッド定義".into()),
         }
+        // クラス要素のメソッドは [[Enumerable]]: false / [[Configurable]]: true。
+        // 文字列キーもシンボルキーと同じ共通フラグ経路に載せる。
+        self.set_prop_flags(
+            obj,
+            key,
+            DataFlags { writable: true, enumerable: false, configurable: true },
+        );
         if let Value::Func(fi) = &func {
             self.func_home.insert(*fi, obj.clone());
         }
@@ -24297,12 +24324,12 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         Ok(())
     }
 
-    fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value) -> Result<(), String> {
+    fn define_accessor(&mut self, obj: &Value, key: &Value, is_get: bool, fnv: Value, enumerable: bool) -> Result<(), String> {
         if let Value::Symbol(sym_id) = key {
             let default = crate::gc::Accessor {
                 get: None,
                 set: None,
-                enumerable: false,
+                enumerable,
                 configurable: true,
             };
             match obj {
@@ -24313,6 +24340,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                     let accs = self.heap.cell_mut_symbol_accessors(*i).ok_or("オブジェクトでない値")?;
                     let entry = accs.entry(*sym_id).or_insert(default);
+                    entry.enumerable = enumerable;
                     if is_get { entry.get = Some(fnv); } else { entry.set = Some(fnv); }
                     if let Some(order) = self.heap.cell_mut_order(*i) {
                         if !order.iter().any(|k| matches!(k, crate::gc::ObjKey::Sym(x) if *x == *sym_id)) {
@@ -24325,6 +24353,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         fields.remove(sym_id);
                     }
                     let entry = self.func_symbol_accessors.entry(*i).or_default().entry(*sym_id).or_insert(default);
+                    entry.enumerable = enumerable;
                     if is_get { entry.get = Some(fnv); } else { entry.set = Some(fnv); }
                 }
                 _ => return Err("オブジェクトでない値へのアクセッサ定義".into()),
@@ -24354,9 +24383,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let entry = accs.entry(name).or_insert(crate::gc::Accessor {
                     get: None,
                     set: None,
-                    enumerable: true,
+                    enumerable,
                     configurable: true,
                 });
+                entry.enumerable = enumerable;
                 if is_get {
                     entry.get = Some(fnv);
                 } else {
@@ -24369,9 +24399,10 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 let entry = accs.entry(name).or_insert(crate::gc::Accessor {
                     get: None,
                     set: None,
-                    enumerable: true,
+                    enumerable,
                     configurable: true,
                 });
+                entry.enumerable = enumerable;
                 if is_get {
                     entry.get = Some(fnv);
                 } else {
