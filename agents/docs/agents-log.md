@@ -46404,3 +46404,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc)/11/55/00 [haku30-10] reduce/reduceRight conformance start
+- Registered [haku30-10](agents/list/haku30-10.md) v1 for worktree `haku30-10-array-reduction` (branch `haku30/10-array-reduction`, base `1b8a490e`).
+- Scope: Array.prototype.reduce/reduceRight hole handling, initial value, accumulator order, abrupt completion; add Rust regression tests; low-memory, no push.
+
+## 2026/12/02/(utc)/12/49/16 [haku30-10] reduce/reduceRight conformance complete
+- [haku30-10](agents/list/haku30-10.md) implemented spec-ordered reduce/reduceRight: holes skipped, seed element read exactly once, explicit initial value preserved, callback(acc, value, index, array) order, abrupt completions propagated from length/callable/HasProperty/Get/callback.
+- Fixed subclass receiver binding for reduce/reduceRight so length/initial value come from the actual receiver (Test262 15.4.4.21-7-* shape: `f.reduce(cb,1) === 1`).
+- Added `tests/array_reduction.rs` with 6 regressions. Focused 6/6; full Cargo regression 1340 passed / 0 failed (CARGO_BUILD_JOBS=1, target on WSL ext4 because E: was full). No push.
+- Known residual (not addressed here): exceptions thrown by a `length` getter are not reliably caught by try/catch in this engine; pre-existing descriptor/getter limitation, not reduce-specific.

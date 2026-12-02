@@ -10906,8 +10906,10 @@ let name = match key {
                     "slice" => Ok(Value::Method(Builtin::ArrSlice, Box::new(obj.clone()))),
                     "some" => Ok(Value::Method(Builtin::ArrSome, Box::new(obj.clone()))),
                     "every" => Ok(Value::Method(Builtin::ArrEvery, Box::new(obj.clone()))),
-                    "reduce" => Ok(Value::Method(Builtin::ArrReduce, Box::new(obj.clone()))),
-                    "reduceRight" => Ok(Value::Method(Builtin::ArrReduceRight, Box::new(obj.clone()))),
+                    // 配列をプロトタイプに持つサブクラスでは obj は proto なので、
+                    // 呼び出し元 receiver を束縛する (初期値/length は実際の this から読む)。
+                    "reduce" => Ok(Value::Method(Builtin::ArrReduce, Box::new(receiver.clone()))),
+                    "reduceRight" => Ok(Value::Method(Builtin::ArrReduceRight, Box::new(receiver.clone()))),
                     "fill" => Ok(Value::Method(Builtin::ArrFill, Box::new(obj.clone()))),
                     "sort" => Ok(Value::Method(Builtin::ArrSort, Box::new(obj.clone()))),
                     "splice" => Ok(Value::Method(Builtin::ArrSplice, Box::new(obj.clone()))),
@@ -21593,25 +21595,40 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             }
             // ---- Array の集約 / 破壊的メソッド ----
             // reduce / reduceRight: callback(acc, value, index, array)。
+            // ES2022 23.1.3.19/20: ToObject -> LengthOfArrayLike -> IsCallable
+            // -> (初期値 or 最初の存在する要素をシード) -> 残りの添字を走査。
             Builtin::ArrReduce | Builtin::ArrReduceRight => {
                 let recv = self.to_object(&recv, "Array.prototype.reduce/reduceRight")?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
+                // length getter 等が投げた例外を上書きせず、ただちに伝播する。
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let cb = args.first().cloned().unwrap_or(Value::Undefined);
                 self.check_callable(&cb)?;
+                if self.exception.is_some() { return Ok(Value::Undefined); }
                 let backward = b == Builtin::ArrReduceRight;
                 let has_init = args.len() >= 2;
-                // 最初に存在する添字 (初期値なし reduce のシード) を先に探す。
+                // step は走査順 (前方向は 0..len、後方向は len-1..0) の位置。
+                // シード要素を読んだ後は step を進め、同じ添字を二度 Get しない
+                // (仕様 step 9 で 1 回読んだ値を accumulator とし、step 10 は
+                //  次の添字から始める)。穴 (HasProperty が偽) はスキップする。
+                let mut step = 0usize;
                 let mut acc = if has_init {
+                    // 明示的 undefined を含む初期値はそのまま使う (変換しない)。
                     args[1].clone()
                 } else {
                     let mut seed: Option<Value> = None;
-                    for step in 0..len {
+                    while step < len {
                         let i = if backward { len - 1 - step } else { step };
-                        if self.array_index_has(&recv, i)? {
+                        let present = self.array_index_has(&recv, i)?;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
+                        if present {
                             seed = Some(self.array_index_get(&recv, i)?);
+                            if self.exception.is_some() { return Ok(Value::Undefined); }
+                            step += 1; // シード添字はもう呼ばない
                             break;
                         }
+                        step += 1;
                     }
                     match seed {
                         Some(v) => v,
@@ -21624,25 +21641,24 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         }
                     }
                 };
-                let mut skipped_seed = false;
-                for step in 0..len {
+                while step < len {
                     let i = if backward { len - 1 - step } else { step };
-                    if !self.array_index_has(&recv, i)? {
-                        continue;
+                    let present = self.array_index_has(&recv, i)?;
+                    if self.exception.is_some() { return Ok(Value::Undefined); }
+                    if present {
+                        let item = self.array_index_get(&recv, i)?;
+                        if self.exception.is_some() { return Ok(Value::Undefined); }
+                        // accumulator が第 1 引数。reduceRight でも引数順は同じ。
+                        acc = self.sync_call_value(
+                            cb.clone(),
+                            Value::Undefined,
+                            vec![acc.clone(), item, Value::Number(i as f64), recv.clone()],
+                        )?;
+                        if self.exception.is_some() {
+                            return Ok(Value::Undefined);
+                        }
                     }
-                    let item = self.array_index_get(&recv, i)?;
-                    if !has_init && !skipped_seed {
-                        skipped_seed = true;
-                        continue;
-                    }
-                    acc = self.sync_call_value(
-                        cb.clone(),
-                        Value::Undefined,
-                        vec![acc.clone(), item, Value::Number(i as f64), recv.clone()],
-                    )?;
-                    if self.exception.is_some() {
-                        return Ok(Value::Undefined);
-                    }
+                    step += 1;
                 }
                 Ok(acc)
             }
