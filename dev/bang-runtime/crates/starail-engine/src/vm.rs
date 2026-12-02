@@ -10900,12 +10900,18 @@ let name = match key {
                     "flatMap" => Ok(Value::Method(Builtin::ArrFlatMap, Box::new(obj.clone()))),
                     "find" => Ok(Value::Method(Builtin::ArrFind, Box::new(obj.clone()))),
                     "findLast" => Ok(Value::Method(Builtin::ArrFindLast, Box::new(obj.clone()))),
-                    "map" => Ok(Value::Method(Builtin::ArrMap, Box::new(obj.clone()))),
-                    "filter" => Ok(Value::Method(Builtin::ArrFilter, Box::new(obj.clone()))),
-                    "forEach" => Ok(Value::Method(Builtin::ArrForEach, Box::new(obj.clone()))),
+                    // Shared array callback traversal: an inherited builtin
+                    // method must be bound to the original receiver, not to the
+                    // prototype object that happened to own the method. Binding
+                    // to `obj` here made `f.length`/holes/callback count come
+                    // from the prototype array instead of `f` (Test262
+                    // 15.4.4.16/17/18/19/20-8-*).
+                    "map" => Ok(Value::Method(Builtin::ArrMap, Box::new(receiver.clone()))),
+                    "filter" => Ok(Value::Method(Builtin::ArrFilter, Box::new(receiver.clone()))),
+                    "forEach" => Ok(Value::Method(Builtin::ArrForEach, Box::new(receiver.clone()))),
                     "slice" => Ok(Value::Method(Builtin::ArrSlice, Box::new(obj.clone()))),
-                    "some" => Ok(Value::Method(Builtin::ArrSome, Box::new(obj.clone()))),
-                    "every" => Ok(Value::Method(Builtin::ArrEvery, Box::new(obj.clone()))),
+                    "some" => Ok(Value::Method(Builtin::ArrSome, Box::new(receiver.clone()))),
+                    "every" => Ok(Value::Method(Builtin::ArrEvery, Box::new(receiver.clone()))),
                     "reduce" => Ok(Value::Method(Builtin::ArrReduce, Box::new(obj.clone()))),
                     "reduceRight" => Ok(Value::Method(Builtin::ArrReduceRight, Box::new(obj.clone()))),
                     "fill" => Ok(Value::Method(Builtin::ArrFill, Box::new(obj.clone()))),
@@ -24719,6 +24725,21 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     if let Some(accs) = self.heap.get_accessors(&cur) {
                         if accs.contains_key(&name) {
                             return Ok(true);
+                        }
+                    }
+                    // An array in the prototype chain exposes its index/length
+                    // properties to HasProperty too (ES2022 inherited array
+                    // indices, used by the shared callback traversal). Without
+                    // this, `0 in obj` disagrees with `obj[0]` for a receiver
+                    // whose prototype is an array.
+                    if let Value::Arr(_) = cur {
+                        if name == "length" {
+                            return Ok(true);
+                        }
+                        if let Ok(idx) = name.parse::<usize>() {
+                            if self.array_has_index(&cur, idx)? {
+                                return Ok(true);
+                            }
                         }
                     }
                     // Same null-prototype boundary as get_member_recv: plain

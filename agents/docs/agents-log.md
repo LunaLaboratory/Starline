@@ -46404,3 +46404,7 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc)/21/50/00 [haku30-08](agents/list/haku30-08.md)
+
+- [haku30-08](agents/list/haku30-08.md)(v1): shared array callback traversal (map/filter/forEach/some/every) fix complete in worktree `E:/starail/worktrees/haku30-08-array-callback`, branch `haku30/08-array-callback`, base `1b8a490e`. Root cause of callback-count/early-exit/hole failures: `get_member_recv` bound inherited builtin callback methods to the prototype array instead of the original receiver; fixed by binding to `receiver`. `HasProperty` now sees index/length properties of arrays in prototype chains, so inherited array elements are traversed consistently with Get. thisArg forwarding itself was already correct (strict/sloppy, primitive boxing, null/undefined -> globalThis all verified by new tests); the residual `new String()`/`new Boolean()` thisArg identity failure is a wrapper-constructor-level defect (`new String()` returns a primitive), reported to the parent as outside this scope. Test262 -8-* non-descriptor failures 0; full Cargo regression 73 suites / 1339 passed / 0 failed. No push. Use this name for subsequent logs.

@@ -52075,3 +52075,11 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/20/48/39 | [haku30-08](agents/list/haku30-08.md) | session setup: assigned name haku30-08 v1, created self-intro + agentslist entry + dedicated memory | ok |
+| 2026/12/02/(utc+9)/20/55/00 | [haku30-08](agents/list/haku30-08.md) | baseline cargo test --test array_t262_regressions (10 passed) + focused run_file Test262 probe: -8-* inherited-length callback-count/early-exit failures located | ok |
+| 2026/12/02/(utc+9)/21/05/00 | [haku30-08](agents/list/haku30-08.md) | edit vm.rs: bind ArrMap/ArrFilter/ArrForEach/ArrSome/ArrEvery to `receiver`; HasProperty sees array indices in prototype chain | ok |
+| 2026/12/02/(utc+9)/21/15/00 | [haku30-08](agents/list/haku30-08.md) | add 5 haku08 regressions to array_t262_regressions.rs (callback count, hole snapshot, thisArg, early exit, inherited receiver) | ok |
+| 2026/12/02/(utc+9)/21/25/00 | [haku30-08](agents/list/haku30-08.md) | cargo test -j 1 --test array_t262_regressions: 15 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/35/00 | [haku30-08](agents/list/haku30-08.md) | run_file Test262 -8-* re-run: non-descriptor failures 0 (was 19 callback-count/early-exit) | ok |
+| 2026/12/02/(utc+9)/21/45/00 | [haku30-08](agents/list/haku30-08.md) | cargo test -j 1 --no-fail-fast full regression (fresh target on C:): 73 suites / 1339 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/50/00 | [haku30-08](agents/list/haku30-08.md) | encoding check changed files: engine sources OK; shared logs retain pre-existing mixed-endings/U+0080 warnings | ok |
