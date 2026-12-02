@@ -3405,6 +3405,68 @@ impl<H: Host> Vm<H> {
         }
     }
 
+    /// RequireInternalSlot(RegExp): exec / test が共通で使うレシーバ検証。
+    /// ToString 引数変換より前に呼び、内部スロットの無いレシーバは
+    /// 必ず捕まえられる TypeError にする (legacy S15.10.6.* の要求)。
+    fn require_regexp_receiver(&mut self, recv: &Value, method: &str) -> Result<Option<u32>, String> {
+        if let Value::Obj(i) = recv {
+            if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) {
+                return Ok(Some(*i));
+            }
+        }
+        self.throw_error(
+            "TypeError",
+            &format!("RegExp.prototype.{method} called on incompatible receiver"),
+        )?;
+        Ok(None)
+    }
+
+    /// RegExpBuiltinExec の Set(R, "lastIndex", e, true)。
+    /// sloppy な通常代入は失敗を黙って捨てるため、Throw=true の失敗は
+    /// ここで明示的に TypeError に変換する (y-fail-lastindex-no-write 等)。
+    fn set_regexp_last_index(&mut self, recv: &Value, value: Value) -> Result<(), String> {
+        let key = Value::StrHost("lastIndex".to_string());
+        if let Some((_, setter, _)) = self.raw_accessor(recv, &key) {
+            if setter.is_none() {
+                self.throw_error("TypeError", "Cannot assign to read only property 'lastIndex'")?;
+                return Ok(());
+            }
+        }
+        if self.raw_has_own(recv, &key) && !self.prop_flags(recv, &key).writable {
+            self.throw_error("TypeError", "Cannot assign to read only property 'lastIndex'")?;
+            return Ok(());
+        }
+        self.set_member(recv.clone(), key, value)?;
+        Ok(())
+    }
+
+    /// exec / test 専用の lastIndex 読み取り。Get は 1 回だけ行い、
+    /// (丸めた開始位置, 文字列長を超えていたか) を返す。
+    /// `regexp_start_index` と違い len へ丸め込まず、超出の判定を呼び手に渡す。
+    /// Getter / ToPrimitive / ToNumber が投げた例外は self.exception に残す。
+    fn regexp_exec_last_index(&mut self, recv: &Value, len: usize) -> Result<(usize, bool), String> {
+        let raw = self.get_member(recv, &Value::StrHost("lastIndex".to_string()))?;
+        if self.exception.is_some() {
+            return Ok((0, false));
+        }
+        let prim = self.to_primitive(raw, "number")?;
+        if self.exception.is_some() {
+            return Ok((0, false));
+        }
+        let n = self.to_number(&prim)?;
+        if self.exception.is_some() {
+            return Ok((0, false));
+        }
+        if n.is_nan() || n <= 0.0 {
+            return Ok((0, false));
+        }
+        let i = n.trunc();
+        if i > len as f64 {
+            return Ok((len, true));
+        }
+        Ok((i as usize, false))
+    }
+
     /// AdvanceStringIndex: 空一致の次位置。u/v フラグのときは UTF-16 コードポイント
     /// (サロゲートペアは 2 コードユニット) 単位で進める。
     fn regexp_advance_index(utf16: &[u16], index: usize, unicode: bool) -> usize {
@@ -3540,37 +3602,47 @@ impl<H: Host> Vm<H> {
         args: &[Value],
         is_test: bool,
     ) -> Result<Value, String> {
+        // RequireInternalSlot は ToString 引数変換より前に実行する。
+        // 不正なレシーバでは引数の副作用 (toString 等) を起こさず TypeError を投げる。
+        let method = if is_test { "test" } else { "exec" };
+        let idx = match self.require_regexp_receiver(recv, method)? {
+            Some(i) => i,
+            None => return Ok(Value::Undefined),
+        };
         let arg = args.first().cloned().unwrap_or(Value::Undefined);
         let s_units = self.to_string_arg_units(&arg)?;
         if self.exception.is_some() {
             return Ok(Value::Undefined);
         }
-        let idx = match recv {
-            Value::Obj(i) if self.reg_exp_data.contains_key(i) || self.reg_exp_meta.contains_key(i) => *i,
-            _ => {
-                let method = if is_test { "test" } else { "exec" };
-                self.throw_error(
-                    "TypeError",
-                    &format!("RegExp.prototype.{method} called on incompatible receiver"),
-                )?;
-                return Ok(Value::Undefined);
-            }
-        };
         let flags = self.reg_exp_meta.get(&idx).map(|m| m.1.clone()).unwrap_or_default();
         let regex = self.reg_exp_data.get(&idx).cloned();
         let is_global = flags.contains('g');
         let is_sticky = flags.contains('y');
         let unicode = flags.contains('u') || flags.contains('v');
-        let coerced = self.regexp_start_index(recv, s_units.len());
-        let start = if is_global || is_sticky { coerced } else { 0 };
-        let mat = if let Some(re) = &regex {
+        let (coerced, out_of_range) = self.regexp_exec_last_index(recv, s_units.len())?;
+        if self.exception.is_some() {
+            return Ok(Value::Undefined);
+        }
+        // g/y が無い場合も lastIndex は 1 回 Get されるが、開始位置は 0 固定。
+        // g/y がある場合だけ超出判定 (lastIndex > length) が一致を抑制する。
+        let (start, skip_match) = if is_global || is_sticky {
+            (coerced, out_of_range)
+        } else {
+            (0, false)
+        };
+        let mat = if skip_match {
+            None
+        } else if let Some(re) = &regex {
             self.regexp_find(re, &s_units, start, is_sticky, self.regexp_utf16_input(idx, unicode))
         } else {
             None
         };
         if is_global || is_sticky {
             let next = mat.as_ref().map(|m| Value::Number(m.range().end as f64)).unwrap_or(Value::Number(0.0));
-            let _ = self.set_member(recv.clone(), Value::StrHost("lastIndex".to_string()), next);
+            self.set_regexp_last_index(recv, next)?;
+            if self.exception.is_some() {
+                return Ok(Value::Undefined);
+            }
         }
         if is_test {
             return Ok(Value::Bool(mat.is_some()));
@@ -9112,6 +9184,11 @@ impl<H: Host> Vm<H> {
                         }
                         self.func_props.get(i).and_then(|m| m.get(&k)).cloned()
                     }
+                    Value::Arr(i) => self
+                        .match_array_fields
+                        .get(i)
+                        .and_then(|m| m.get(&k))
+                        .cloned(),
                     _ => None,
                 }
             }
@@ -9365,10 +9442,13 @@ impl<H: Host> Vm<H> {
         // CreateDataPropertyOrThrow で writable/enumerable/configurable 全て true。
         if let Value::Arr(i) = target {
             if let Some(v) = self.match_array_fields.get(i).and_then(|m| m.get(&k)).cloned() {
+                // CreateDataPropertyOrThrow の既定は全て true だが、
+                // Object.defineProperty で変更したフラグは尊重する。
+                let flags = self.prop_flags(target, &Value::StrHost(k.clone()));
                 m.insert("value".to_string(), v);
-                m.insert("writable".to_string(), Value::Bool(true));
-                m.insert("enumerable".to_string(), Value::Bool(true));
-                m.insert("configurable".to_string(), Value::Bool(true));
+                m.insert("writable".to_string(), Value::Bool(flags.writable));
+                m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+                m.insert("configurable".to_string(), Value::Bool(flags.configurable));
                 return Ok(self.heap.alloc_obj(m));
             }
         }
@@ -9676,7 +9756,7 @@ impl<H: Host> Vm<H> {
                         self.func_accessors.entry(*i).or_default().remove(&k);
                         self.func_props.entry(*i).or_default().insert(k, value);
                     }
-                    Value::Arr(_) => {
+                    Value::Arr(i) => {
                         // 配列の index / length は Cell::Arr に保持する。
                         // ここでフラグも記録し、Proxy の不変条件チェックから参照できるようにする。
                         if k == "length" {
@@ -9697,8 +9777,9 @@ impl<H: Host> Vm<H> {
                                 return Ok(false);
                             }
                         } else {
-                            // 配列の独自文字列プロパティは現在の表現では保持できない。
-                            return Ok(false);
+                            // 配列の名前付き独自プロパティ (exec の index/input/groups や
+                            // ユーザーが defineProperty したプロパティ) は側表に保持する。
+                            self.match_array_fields.entry(*i).or_default().insert(k, value);
                         }
                     }
                     _ => return Ok(false),
@@ -10372,11 +10453,14 @@ impl<H: Host> Vm<H> {
                 .filter(|(_, v)| !matches!(v, Value::Hole))
                 .map(|(i, _)| i.to_string())
                 .collect();
-            if let Some(fields) = self.match_array_fields.get(i) {
-                for k in fields.keys() {
-                    if k != "length" {
-                        keys.push(k.clone());
-                    }
+            let named: Vec<String> = self
+                .match_array_fields
+                .get(i)
+                .map(|m| m.keys().cloned().collect())
+                .unwrap_or_default();
+            for k in named {
+                if k != "length" && self.prop_flags(obj, &Value::StrHost(k.clone())).enumerable {
+                    keys.push(k);
                 }
             }
             return Ok(keys);
@@ -11283,6 +11367,18 @@ let name = match key {
                     Ok(Value::Undefined)
                 }
             },
+            // Boolean プリミティブも ToObject 経由で Boolean.prototype/
+            // Object.prototype のメソッドを読めるようにする (receiver 検証の
+            // legacy tests は false.exec のような呼出を使う)。
+            Value::Bool(_) => {
+                if let Some(p) = self.builtin_protos.get("Boolean").cloned() {
+                    let v = self.get_member(&p, &Value::StrHost(name.to_string()))?;
+                    if !matches!(v, Value::Undefined) {
+                        return Ok(v);
+                    }
+                }
+                Ok(Value::Undefined)
+            }
             // プロトタイプから取り出した組込みメソッドにも Function/Object の
             // prototype surface を提供する (`BigInt.prototype.toString.call(0n)` 等)。
             Value::Method(b, _) => self.builtin_function_member(b, obj, &name),
@@ -12075,10 +12171,18 @@ let name = match &key {
                 self.builtin_own_props.entry(b).or_default().insert(name, value);
                 Ok(())
             }
-            other => self.throw_error(
-                "TypeError",
-                &format!("Cannot set property on {other:?}"),
-            ),
+            // プリミティブへの sloppy 代入は「何もせず成功」(ES2022 Set)。
+            // strict のときだけ TypeError。legacy exec/test receiver tests は
+            // `primitive.exec = ...` を non-strict で実行する。
+            other => {
+                if self.frames.last().map(|f| f.is_strict).unwrap_or(false) {
+                    self.throw_error(
+                        "TypeError",
+                        &format!("Cannot set property on {other:?}"),
+                    )?;
+                }
+                Ok(())
+            }
         }
     }
 
@@ -24634,10 +24738,17 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 }
                 Ok(true)
             }
-            Value::Arr(_) => {
+            Value::Arr(i) => {
                 if let Ok(idx) = name.parse::<usize>() {
                     // delete は要素を「穴」にする (明示的な undefined とは区別する)。
                     self.heap.arr_set(obj, idx, Value::Hole);
+                } else if self
+                    .match_array_fields
+                    .get_mut(i)
+                    .is_some_and(|m| m.remove(&name).is_some())
+                {
+                    // 名前付き own property も側表から実際に削除する。
+                    self.clear_prop_flags(obj, &Value::StrHost(name.clone()));
                 }
                 Ok(true)
             }
