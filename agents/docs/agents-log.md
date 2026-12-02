@@ -46367,3 +46367,5 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Unified RegExp exec/test via regexp_exec_builtin and removed unreachable duplicate arms; fixed RegExp(re) call short-circuit (prototype @@match lookup) and RegExp.prototype[Symbol.matchAll] g requirement; fixed named-property assignment on arrays (index/input/groups for legacy exec tests).
 - Verification: new tests/flash32_function_regexp.rs 7/7 pass; full cargo test -j 1 --no-fail-fast: 72 suites ok, 0 failed (one existing regexp_engine_deep test updated to ES2022 Symbol.matchAll semantics); curated Test262 subset 15/15 pass; Function category 278 pass / 160 fail / 71 skip; RegExp category run in background.
 - No push. Committing only flash32-owned paths plus append-only shared logs.
+## 2026/12/02/(utc+9)/18/56/00 [flash32](agents/list/flash32.md) commit
+- Commit 4ee969f9 created on flash32/10-function-regexp (10 files). No push. agents/temp probe scripts and reports intentionally left untracked per AGENTS.md.
