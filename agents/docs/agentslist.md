@@ -909,3 +909,7 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 
 ## 2026/12/02/(utc+9)/20/50/24 [haku30-16](agents/list/haku30-16.md) new registration
 - [haku30-16](agents/list/haku30-16.md)(v1): Starail runtime Date conformance subagent. worktree `E:/starail/worktrees/haku30-16-date-conversion`, branch `haku30/16-date-conversion`, base `1b8a490e`. Scope: Date prototype conversion, TimeClip, receiver checks, argument coercion order; add focused tests. Low-memory cargo, no push, commit own changes only. Use this name for subsequent logs.
+
+## 2026/12/02/(utc+9)/21/05/15 [haku30-17](agents/list/haku30-17.md) new registration
+
+- [haku30-17](agents/list/haku30-17.md)(v1): Starail runtime ES2022 Array mutator subagent. worktree E:/starail/worktrees/haku30-17-array-mutation, branch haku30/17-array-mutation, base aef25c66. Scope: splice/push/pop/shift/unshift/fill/copyWithin hole semantics, Set(length), ToLength/ToIntegerOrInfinity, Rust regressions. No push, low-memory cargo -j 2, commit only own changes. Use this name for subsequent logs.

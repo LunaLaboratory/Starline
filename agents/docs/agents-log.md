@@ -46504,3 +46504,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 実装: `Date(value)` の ToPrimitive を default hint に、`Date.UTC()` の年必須化・欠落日 default=1、`Date.prototype.*` の引数 Coerce をメソッド別 arity/順序に制限、`require_date_this` で receiver 検査を Coerce 前に集約。
 - TimeClip は既存の丸め/±8.64e15 境界を維持し、constructor/setTime の境界・小数テストを追加。
 - 検証: date suite 14/14、full crate cargo test -j 1 全テストグループ ok (cargo_exit=0)。低メモリ固有 target、push なし。
+
+## 2026/12/02/(utc+9)/21/05/15 [haku30-17](agents/list/haku30-17.md) progress
+
+- Rewrote Array mutators (splice/push/pop/shift/unshift/fill/copyWithin) to use LengthOfArrayLike, ToIntegerOrInfinity relative indices, HasProperty/Get/Set/DeleteProperty, and Set(length); added missing Array.prototype.unshift builtin and arr_set hole fill. Added es2022_array_mutation_holes_and_coercion regression; cargo test --lib 464 passed / 0 failed. No push.
+
+## 2026/12/02/(utc+9)/21/11/44 [haku30-17](agents/list/haku30-17.md) debug + verify
+
+- Full Cargo suite exposed one stale expectation in `tests/array_conformance.rs::splice_delete_count_coercion`: it encoded the old non-spec behavior where `splice(1, undefined)` deleted nothing. ES2022 treats undefined deleteCount as omitted (delete through end); expectation updated. Re-ran `cargo test --no-fail-fast`: all suites green (464 lib tests + integrations, 0 failed). No push.
