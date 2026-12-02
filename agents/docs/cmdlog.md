@@ -52075,3 +52075,11 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+| 2026/12/02/(utc+9)/20/56/52 | [haku30-15](agents/list/haku30-15.md) | session setup: register identity, create self-intro and dedicated memory | setup | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | probe baseline negative phases (run_file --test262-negative) | strict early errors reported phase=early | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | edit compiler.rs + parser.rs + vm.rs | parse-time strict checks, parse_with_strict, eval arguments restriction | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | cargo build --example run_file -j 1 (low memory) | compile ok (pre-existing warnings) | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | re-probe negative phases | strict early errors now phase=parse, sloppy unchanged | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | add tests/eval_parser_errors.rs (15 tests) + rustfmt | 15 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | cargo test -j 1 --no-fail-fast full regression | all suites ok, 0 failed | ok |
+| 2026/12/02/(utc+9)/21/33/15 | [haku30-15](agents/list/haku30-15.md) | encoding/line-ending check on changed files | UTF-8 no BOM, no U+FFFD, CRLF preserved | ok |

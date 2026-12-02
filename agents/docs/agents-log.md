@@ -46404,3 +46404,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc+9)/21/33/15 [haku30-15](agents/list/haku30-15.md) strict eval parser early errors + negative phase classification
+- strict がソースから分かる早期エラー (delete 識別子 / eval,arguments 束縛 / with / 重複引数) を parse 段階で検出し、Test262 negative の `phase: parse` と一致させた (以前は phase=early)。
+- eval は `parse_with_strict` で呼出元 strict を継承。sloppy 直接 eval の `var arguments` は EvalDeclarationInstantiation の規則で拒否 (`Environment.declared_params` を追加)。
+- 回帰 15 件追加、full cargo regression 0 failed、低メモリ専用 target、push なし。

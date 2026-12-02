@@ -609,6 +609,24 @@ fn validate_strict_stmts(stmts: &[Stmt], strict: bool) -> Result<(), String> {
     Ok(())
 }
 
+/// パーサ側から呼ぶ strict 早期エラー検査。
+///
+/// strict がソース文本身 (directive / module) から分かる場合は parse 段階で
+/// 検出し、Test262 の `negative: phase: parse` と一致させる。eval のように
+/// 呼出元から strict を継承する場合も、同じ検査を compile 前に通す。
+pub fn validate_strict_syntax(stmts: &[Stmt], strict: bool) -> Result<(), String> {
+    validate_strict_stmts(stmts, strict)
+}
+
+/// eval コードのトップレベル `var` 宣言名 (EvalDeclarationInstantiation 用)。
+pub fn eval_var_declared_names(stmts: &[Stmt]) -> HashSet<String> {
+    let mut names = HashSet::new();
+    for s in stmts {
+        collect_var_decl_names(s, &mut names);
+    }
+    names
+}
+
 fn validate_strict_stmt(s: &Stmt, strict: bool) -> Result<(), String> {
     use crate::ast::Stmt::*;
     match s {
@@ -637,7 +655,10 @@ fn validate_strict_stmt(s: &Stmt, strict: bool) -> Result<(), String> {
         }
         Block { body, .. } => validate_strict_stmts(body, strict)?,
         With { object, body } => {
-            // `with` itself is rejected in compile_stmt; only walk its parts.
+            // `with` は strict code で構文エラー (parse 相当の早期エラー)。
+            if strict {
+                return Err("SyntaxError: 'with' is not allowed in strict mode code".into());
+            }
             validate_strict_expr(object, strict)?;
             validate_strict_stmts(body, strict)?;
         }
@@ -718,7 +739,19 @@ fn validate_strict_expr(e: &Expr, strict: bool) -> Result<(), String> {
             validate_strict_expr(value, strict)?;
         }
         Update { target, .. } => validate_strict_target(target, strict)?,
-        Unary { expr, .. } | Await(expr) | Spread(expr) => validate_strict_expr(expr, strict)?,
+        Unary { op, expr } => {
+            // `delete IdentifierReference` は strict code の早期エラー
+            // (括弧で包んでも AST は同じ Identifier なのでここで検出できる)。
+            if strict && *op == crate::ast::UnaryOp::Delete {
+                if matches!(expr.as_ref(), Identifier(_)) {
+                    return Err(
+                        "SyntaxError: Delete of unqualified identifier in strict mode".into(),
+                    );
+                }
+            }
+            validate_strict_expr(expr, strict)?;
+        }
+        Await(expr) | Spread(expr) => validate_strict_expr(expr, strict)?,
         Binary { left, right, .. }
         | Logical { left, right, .. } => {
             validate_strict_expr(left, strict)?;

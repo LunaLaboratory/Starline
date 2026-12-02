@@ -882,3 +882,5 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/20/56/52 [haku30-15](agents/list/haku30-15.md) new
+- [haku30-15](agents/list/haku30-15.md)(v1): Starail runtime strict-eval parser early errors subagent. worktree `E:/starail/worktrees/haku30-15-eval-parser-errors`, branch `haku30/15-eval-parser-errors`. Scope: strict eval early errors, delete identifier, eval/arguments binding restrictions, negative phase classification. Low-memory, no push. Use this name for subsequent logs.

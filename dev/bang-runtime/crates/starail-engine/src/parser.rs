@@ -492,13 +492,24 @@ fn check_module_early_errors(stmts: &[Stmt]) -> Result<(), String> {
 }
 
 pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
+    parse_inner(source, false)
+}
+
+/// eval 用: 呼出元が strict なら、eval コード自身に directive が無くても
+/// strict として解析する。strict 早期エラーは parse 段階で検出する。
+pub fn parse_with_strict(source: &str, inherited_strict: bool) -> Result<Vec<Stmt>, String> {
+    parse_inner(source, inherited_strict)
+}
+
+fn parse_inner(source: &str, inherited_strict: bool) -> Result<Vec<Stmt>, String> {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, source, SourceType::mjs()).with_options(ParseOptions { parse_regular_expression: true, ..Default::default() }).parse();
     if !parsed.diagnostics.is_empty() {
         let msgs: Vec<String> = parsed.diagnostics.iter().map(|e| e.to_string()).collect();
         return Err(msgs.join("\n"));
     }
-    let strict = parsed.program.directives.iter().any(|d| d.expression.value == "use strict");
+    let directive_strict = parsed.program.directives.iter().any(|d| d.expression.value == "use strict");
+    let strict = inherited_strict || directive_strict;
     let prev = STRICT.with(|c| { let p = c.get(); c.set(strict); p });
     let mut out = Vec::new();
     for d in &parsed.program.directives {
@@ -509,6 +520,9 @@ pub fn parse(source: &str) -> Result<Vec<Stmt>, String> {
     }
     STRICT.with(|c| c.set(prev));
     check_module_early_errors(&out)?;
+    // strict がソースから決まる場合はここで refuse し、negative 観測では
+    // `phase: parse` になる (compile 時の同じ検査は継承 strict の安全網)。
+    crate::compiler::validate_strict_syntax(&out, strict || detect_strict_program(&out))?;
     Ok(out)
 }
 
