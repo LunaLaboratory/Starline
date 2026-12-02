@@ -46524,3 +46524,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - ユーザー指定の90ディレクトリ（cargo/zig target/cache）を削除。
 - `E:\starail-failed` と `E:\starail-function-class-conformance` は未commit変更のある git worktree のため保持。
 - E ドライブ空き容量: 166.1 GB。
+
+## 2026/12/02/(utc)/19/01/49 [amane](agents/list/amane.md) remote/push
+
+- origin を `https://github.com/LunaLaboratory/Starline` に設定。
+- `integration-round2` を push（upstream 設定済み）。GitHub からは 50MB 超ファイルの警告あり、push 自体は成功。
