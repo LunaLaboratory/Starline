@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "generated": "2026/12/02/(utc+9)/18/09/20",
+  "agent": "flash32-18",
+  "status": "analysis_only_no_es2022_claim",
+  "provenance": {
+    "worktree": "E:/starail/worktrees/flash32-18-array-iterator-root-cause-detail",
+    "branch": "flash32/18-array-iterator-root-cause-detail",
+    "input_json": "dev/bang-runtime/reports/reeval-integrated-20261130/test262-failure-classification.json",
+    "input_report_dir": "dev/bang-runtime/reports/reeval-integrated-20261130",
+    "engine_source_recorded_head": "e6b30c1c51887bb693eff40621c21f8c5ebbfe39",
+    "corpus": "2a1ade303f72d3de80565c921d685222405c32ce",
+    "engine_files_inspected_read_only": [
+      "dev/bang-runtime/crates/starail-engine/src/vm.rs",
+      "dev/bang-runtime/crates/starail-engine/src/gc.rs",
+      "dev/bang-runtime/docs/collection-t262.md"
+    ]
+  },
+  "methodology": {
+    "read_only": true,
+    "steps": [
+      "filter classification JSON failures by root_cause_family in six scoped families",
+      "group by error signature (detail_excerpt) and feature_subarea",
+      "assign deterministic sub-cause by ordered signature/path rules",
+      "cross-check representative raw reports and frozen Test262 sources",
+      "ground dominant signatures in read-only engine source inspection"
+    ],
+    "sub_cause_rules": [
+      "detail contains 'Object.defineProperty failed' -> defineprop_setup_failure",
+      "path has /lastIndexOf/ and detail has reading 'call' -> missing_array_lastindexof",
+      "detail has プロパティアクセス不可 / 'Cannot set property on Bool' / reading 'call' -> generic_receiver_non_object",
+      "family array-callback-this or path has this-strict or detail has thisVals -> callback_this_binding",
+      "detail has newArr.length/resArr.length/a.length/create-proxy/create-non-array -> species_result_or_length",
+      "detail has 'Reduce of empty array' / 'f.reduce(cb,N)' / 'f.reduceRight(cb,N)' -> reduce_seed_or_accumulator",
+      "detail has callCnt/accessed/testResult/true!==false/false!==true/result !== true -> callback_count_or_control_flow",
+      "detail has NaN/添字/-N !==/fromIndex/tointeger/tolength/valueOf/step -> fromindex_length_coercion",
+      "iterator dstr path and 'but no exception was thrown at all' -> abrupt_not_propagated_destr",
+      "iterator detail 'should only advance once' -> iterator_overadvance",
+      "iterator detail 'must return an object' / 'did not return an object' -> iterator_result_validation",
+      "iterator path /Array/from/ -> arrayfrom_error_path",
+      "iterator path ArrayIteratorPrototype | /Iterator/prototype/ | String/prototype/Symbol.iterator -> iterator_prototype_metadata",
+      "iterator dstr path and numeric sameValue mismatch -> destructuring_binding_value_mismatch",
+      "iterator empty detail excerpt -> close_timing_wrong_or_silent"
+    ],
+    "caveat": "Sub-causes are heuristic evidence classifications, not proven fixes; counts are direct coverage, not measured pass deltas."
+  },
+  "scope": {
+    "families": {
+      "array-callback-iteration": 220,
+      "array-callback-this": 24,
+      "array-method-semantics": 18,
+      "array-search": 187,
+      "array-reduction": 129,
+      "iterator-protocol-close": 219
+    },
+    "groups": {
+      "array_callback": 262,
+      "array_search": 187,
+      "array_reduction": 129,
+      "array_total": 578,
+      "iterator_close": 219
+    },
+    "selected_total": 797,
+    "disposition": "genuine_engine_failure at classification layer",
+    "confidence": "medium"
+  },
+  "ranked_causes": [
+    {
+      "rank": 1,
+      "id": "defineprop_setup_failure",
+      "label": "Object.defineProperty rejects valid data-to-accessor transition in test setup",
+      "count": 183,
+      "group": "array+iterator",
+      "family_breakdown": {
+        "array-callback-iteration": 80,
+        "array-reduction": 65,
+        "array-search": 34,
+        "iterator-protocol-close": 4
+      },
+      "evidence_signatures": [
+        "TypeError: Object.defineProperty failed"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/every/15.4.4.16-7-b-11.js",
+        "test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-3.js",
+        "test/built-ins/Array/prototype/indexOf/15.4.4.14-9-11.js",
+        "test/built-ins/Map/iterator-item-first-entry-returns-abrupt.js"
+      ],
+      "source_anchor": "vm.rs:18701-18715 (Builtin::ObjectDefineProperty throws when define_property returns false)",
+      "interpretation": "Failures occur in test fixture before the array method runs; shared descriptor-validation defect, not an array builtin bug.",
+      "owner": "Object model / descriptors",
+      "leverage": "very-high"
+    },
+    {
+      "rank": 2,
+      "id": "abrupt_not_propagated_destr",
+      "label": "Abrupt completions swallowed in destructuring; IteratorClose return() not called",
+      "count": 109,
+      "group": "iterator",
+      "evidence_signatures": [
+        "Expected a TestNError to be thrown but no exception was thrown at all",
+        "Expected a TypeError to be thrown but no exception was thrown at all",
+        "Expected a ReferenceError to be thrown but no exception was thrown at all"
+      ],
+      "sample_paths": [
+        "test/language/expressions/generators/dstr/ary-init-iter-get-err.js",
+        "test/language/statements/generators/dstr/ary-ptrn-elem-id-iter-step-err.js",
+        "test/language/statements/let/dstr/ary-ptrn-elem-id-init-unresolvable.js"
+      ],
+      "source_anchor": "vm.rs:16230-16264 (iter_close/close_destr_iter); vm.rs:31179-31180 (TODO: default-initializer IteratorClose unverified)",
+      "interpretation": "GetIterator/next()/value-accessor/default-initializer abrupt paths never reach close_destr_iter, so no error surfaces and return() is skipped.",
+      "owner": "Iterator protocol / language lowering",
+      "leverage": "high"
+    },
+    {
+      "rank": 3,
+      "id": "missing_array_lastindexof",
+      "label": "Array.prototype.lastIndexOf is not exposed",
+      "count": 89,
+      "group": "array_search",
+      "evidence_signatures": [
+        "TypeError: Cannot read properties of undefined (reading 'call')"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-10.js",
+        "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-11.js"
+      ],
+      "source_anchor": "vm.rs:2372-2408 (Array.prototype method table lacks lastIndexOf and findIndex); gc.rs has only StrLastIndexOf",
+      "interpretation": "Single missing builtin registration/implementation; 88 of 89 are the 15.4.4.15-1-* series.",
+      "owner": "Builtin exposure / runtime",
+      "leverage": "very-high"
+    },
+    {
+      "rank": 4,
+      "id": "callback_count_or_control_flow",
+      "label": "Callback invocation count / early-exit / live-mutation mismatch",
+      "count": 82,
+      "group": "array_callback",
+      "evidence_signatures": [
+        "callCnt",
+        "testResult",
+        "accessed",
+        "result !== true",
+        "true !== false",
+        "false !== true"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/forEach/15.4.4.18-8-10.js",
+        "test/built-ins/Array/prototype/every/15.4.4.16-8-10.js",
+        "test/built-ins/Array/prototype/some/15.4.4.17-8-10.js"
+      ],
+      "source_anchor": "vm.rs:21314-21368 (shared ArrMap/ArrFilter/ArrForEach/ArrSome/ArrEvery loop)",
+      "interpretation": "HasProperty/Get snapshot, hole skipping and some/every short-circuit diverge from the spec during mutation.",
+      "owner": "Array builtins",
+      "leverage": "high"
+    },
+    {
+      "rank": 5,
+      "id": "generic_receiver_non_object",
+      "label": "ToObject of primitive/JSON/function receivers missing or abrupt completion swallowed",
+      "count": 68,
+      "group": "array",
+      "evidence_signatures": [
+        "プロパティアクセス不可: Bool(true)/Bool(false)/Undefined/Null",
+        "Cannot set property on Bool(true)"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/every/call-with-boolean.js",
+        "test/built-ins/Array/prototype/at/return-abrupt-from-this.js",
+        "test/built-ins/Array/prototype/includes/this-is-not-object.js"
+      ],
+      "source_anchor": "vm.rs:21249-21283, 21314-21320 (to_object then Ok(Undefined) on pending exception)",
+      "interpretation": "Generic array methods must box primitive receivers and propagate the ToObject abrupt completion.",
+      "owner": "Array builtins + runtime coercion",
+      "leverage": "high"
+    },
+    {
+      "rank": 6,
+      "id": "close_timing_wrong_or_silent",
+      "label": "Iterator close conditional logic wrong in builtin consumers",
+      "count": 26,
+      "group": "iterator",
+      "evidence_signatures": [
+        "empty detail_excerpt"
+      ],
+      "sample_paths": [
+        "test/built-ins/Map/iterator-close-after-set-failure.js",
+        "test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-done-accessor.js",
+        "test/built-ins/Promise/all/iter-step-err-no-close.js"
+      ],
+      "source_anchor": "vm.rs:16230-16264 shared iter_close used inconsistently by Map/Object.fromEntries/Promise consumers",
+      "interpretation": "Close on abrupt item extraction, but do not close on non-object next() result or after exhaustion.",
+      "owner": "Iterator protocol + builtins",
+      "leverage": "medium-high"
+    },
+    {
+      "rank": 7,
+      "id": "fromindex_length_coercion",
+      "label": "fromIndex / ToLength / ToIntegerOrInfinity coercion not applied",
+      "count": 22,
+      "group": "array_search",
+      "evidence_signatures": [
+        "添字 N は配列範囲外",
+        "indexOf(fromIndex)",
+        "tointeger",
+        "tolength",
+        "valueOf",
+        "Infinity"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/indexOf/15.4.4.14-5-12.js",
+        "test/built-ins/Array/prototype/includes/fromIndex-infinity.js",
+        "test/built-ins/Array/prototype/includes/using-fromindex.js"
+      ],
+      "source_anchor": "vm.rs:21249-21265 (ArrayIndexOf reads only args[0]; args[1] fromIndex ignored); vm.rs:21267-21283 (ArrayIncludes also ignores fromIndex)",
+      "interpretation": "Add ToIntegerOrInfinity(fromIndex), negative wrap with length, clamp, and correct Get(length) ordering.",
+      "owner": "Array builtins",
+      "leverage": "medium-high"
+    },
+    {
+      "rank": 8,
+      "id": "iterator_prototype_metadata",
+      "label": "Iterator prototype name/length/@@iterator/@@toStringTag descriptors",
+      "count": 22,
+      "group": "iterator",
+      "evidence_signatures": [
+        "Object.getOwnPropertyDescriptor: Cannot convert undefined or null to object",
+        "Symbol(Symbol.iterator) descriptor should be enumerable=false",
+        "Array Iterator !== Object"
+      ],
+      "sample_paths": [
+        "test/built-ins/ArrayIteratorPrototype/next/name.js",
+        "test/built-ins/ArrayIteratorPrototype/Symbol.toStringTag/property-descriptor.js",
+        "test/built-ins/Iterator/prototype/Symbol.iterator/prop-desc.js"
+      ],
+      "source_anchor": "vm.rs builtin prototype metadata registry; overlaps function-metadata (406) and descriptor-flags (507)",
+      "interpretation": "Iterator prototype objects and methods lack correct own metadata descriptors.",
+      "owner": "Function / class metadata",
+      "leverage": "medium"
+    },
+    {
+      "rank": 9,
+      "id": "destructuring_binding_value_mismatch",
+      "label": "Wrong destructured value from hole/default/rest handling",
+      "count": 20,
+      "group": "iterator",
+      "evidence_signatures": [
+        "assert.sameValue failed: N !== N ()",
+        "undefined !== N ()",
+        "N !== undefined ()"
+      ],
+      "sample_paths": [
+        "test/language/statements/generators/dstr/ary-ptrn-elem-id-init-hole.js",
+        "test/language/expressions/generators/dstr/ary-ptrn-elem-id-init-hole.js",
+        "test/language/statements/let/dstr/obj-ptrn-rest-skip-non-enumerable.js"
+      ],
+      "source_anchor": "destructuring lowering in vm.rs (binding/default init before or after close decision)",
+      "interpretation": "Hole/default/rest assignment order diverges; overlaps array-holes and object-enumeration.",
+      "owner": "Language lowering",
+      "leverage": "medium"
+    },
+    {
+      "rank": 10,
+      "id": "species_result_or_length",
+      "label": "map/filter species result length and hole handling",
+      "count": 17,
+      "group": "array_callback",
+      "evidence_signatures": [
+        "newArr.length",
+        "resArr.length",
+        "create-proxy.js",
+        "create-non-array.js",
+        "constructor property not accessed"
+      ],
+      "sample_paths": [
+        "test/built-ins/Array/prototype/filter/15.4.4.20-2-19.js",
+        "test/built-ins/Array/prototype/map/15.4.4.19-9-3.js",
+        "test/built-ins/Array/prototype/map/create-proxy.js"
+      ],
+      "source_anchor": "vm.rs:23351-23384 (array_species_create), 23387-23399 (array_species_fill)",
+      "interpretation": "Species result length and Hole preservation must follow CreateDataPropertyOrThrow on custom/proxy results.",
+      "owner": "Array builtins + species",
+      "leverage": "medium"
+    }
+  ],
+  "remaining_causes": {
+    "other_array": 108,
+    "other_iterator": 15,
+    "iterator_result_validation": 10,
+    "arrayfrom_error_path": 8,
+    "reduce_seed_or_accumulator": 8,
+    "iterator_overadvance": 5,
+    "callback_this_binding": 5
+  },
+  "group_breakdown": {
+    "array_callback_search_reduction": {
+      "total": 578,
+      "sub_causes": {
+        "defineprop_setup_failure": 179,
+        "other_array": 108,
+        "missing_array_lastindexof": 89,
+        "callback_count_or_control_flow": 82,
+        "generic_receiver_non_object": 68,
+        "fromindex_length_coercion": 22,
+        "species_result_or_length": 17,
+        "reduce_seed_or_accumulator": 8,
+        "callback_this_binding": 5
+      }
+    },
+    "iterator_close": {
+      "total": 219,
+      "sub_causes": {
+        "abrupt_not_propagated_destr": 109,
+        "close_timing_wrong_or_silent": 26,
+        "iterator_prototype_metadata": 22,
+        "destructuring_binding_value_mismatch": 20,
+        "other_iterator": 15,
+        "iterator_result_validation": 10,
+        "arrayfrom_error_path": 8,
+        "iterator_overadvance": 5,
+        "defineprop_setup_failure": 4
+      }
+    }
+  },
+  "fix_order": [
+    "1. descriptor boundary (define_property data-to-accessor on array indices): 183 records",
+    "2. expose Array.prototype.lastIndexOf (+ findIndex audit): 89 records",
+    "3. abrupt completion propagation + IteratorClose in destructuring: 109 records",
+    "4. unify array callback/search traversal (ToObject, ToLength, fromIndex, HasProperty/Get, species): ~190 records",
+    "5. iterator close timing + result validation in builtin consumers: ~49 records",
+    "6. iterator prototype metadata descriptors: 22 records"
+  ],
+  "validation": [
+    "Counts derived directly from 797 filtered records in the frozen classification JSON.",
+    "Representative raw report entries matched in test262-array.md.",
+    "Three Test262 sources read at /mnt/d/test262 to confirm fixture-level defineProperty and missing lastIndexOf.",
+    "Engine anchors inspected read-only at vm.rs:18713, 21249-21283, 21314-21423, 23351-23399, 16230-16264, 31179-31180.",
+    "No engine file modified; no Cargo or Test262 execution; no push."
+  ],
+  "limitations": [
+    "Root causes are evidence classifications, not source-level proofs.",
+    "Counts are upper-bound direct coverage, not measured pass deltas.",
+    "Uncaught 'Reduce of empty array' cases and empty-detail iterator cases require manual reproduction.",
+    "ES2022 conformance is not claimed."
+  ]
+}
