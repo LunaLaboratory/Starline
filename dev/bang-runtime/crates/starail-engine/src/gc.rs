@@ -1530,6 +1530,9 @@ impl Builtin {
                 | Builtin::StrTrimStart
                 | Builtin::StrTrimEnd
                 | Builtin::StrRepeat
+                | Builtin::ArrayFrom
+                | Builtin::ArrayOf
+                | Builtin::DateParse
                 | Builtin::StrStartsWith
                 | Builtin::StrEndsWith
                 | Builtin::StrIncludes
@@ -1635,6 +1638,9 @@ impl Builtin {
                 | Builtin::AtomicsWaitAsync
         ) {
             return 4.0;
+        }
+        if matches!(self, Builtin::DateUTC) {
+            return 7.0;
         }
         0.0
     }

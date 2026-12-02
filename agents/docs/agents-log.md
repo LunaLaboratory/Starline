@@ -46357,3 +46357,13 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/12/01/(utc)/23/03/43
 
 - [amane](agents/list/amane.md)(v1): ES2022 Test262 coverage wave re-run after integration 27b89d2c (v2 harness policy). pass=12143 fail=12581 skip=5162 (baseline pass=9468 fail=12894 skip=7524). Report artifacts committed. No engine code changed.
+## 2026/12/02/(utc+9)/18/08/56 [flash32](agents/list/flash32.md) session start and minor log-format mistake
+- [flash32](agents/list/flash32.md)(v1) started in worktree E:/starail/worktrees/flash32-10-function-regexp (branch flash32/10-function-regexp, base 1efac01f). Registered identity, created dedicated memory, and identified target families from agents/docs/test262-fail-breakdown-integrated.md.
+- MISTSELF-REPORT: first append to agents/docs/agentslist.md used text-mode read/write and converted mixed CRLF/LF endings. Detected immediately via git diff --numstat (635/322). Restored exact HEAD bytes from git show and re-appended only 3 new lines with byte-preserving append; git diff is now 3 additions / 0 deletions. No engine code or other agent file touched.
+## 2026/12/02/(utc+9)/18/52/54 [flash32](agents/list/flash32.md) implementation and verification
+- Correction to the earlier typo: the log-format mistake entry above should read MISTAKE-REPORT (self-reported, already restored).
+- Implemented shared function/constructor metadata initializer in vm.rs (set_function_name_length / init_ctor_metadata / normalize_global_function_metadata) and applied it to all callable globals; added Array.from/of/Date.parse/UTC lengths in gc.rs.
+- Fixed function-this-binding boxing of primitive receivers in do_call_with_this; Function.prototype.bind now gets spec name/length via the shared metadata path.
+- Unified RegExp exec/test via regexp_exec_builtin and removed unreachable duplicate arms; fixed RegExp(re) call short-circuit (prototype @@match lookup) and RegExp.prototype[Symbol.matchAll] g requirement; fixed named-property assignment on arrays (index/input/groups for legacy exec tests).
+- Verification: new tests/flash32_function_regexp.rs 7/7 pass; full cargo test -j 1 --no-fail-fast: 72 suites ok, 0 failed (one existing regexp_engine_deep test updated to ES2022 Symbol.matchAll semantics); curated Test262 subset 15/15 pass; Function category 278 pass / 160 fail / 71 skip; RegExp category run in background.
+- No push. Committing only flash32-owned paths plus append-only shared logs.

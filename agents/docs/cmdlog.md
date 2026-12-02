@@ -17344,3 +17344,16 @@
 - [2026/12/01/(utc+9)/20/35/16] [amane](agents/list/amane.md) integrate crash32 descriptor/function/iterator/harness/negative branches -> full Cargo regression 0 failed (exit 0)
 - [2026/12/01/(utc+9)/21/44/10] [amane](agents/list/amane.md) Wave 2 後 fresh Test262 coverage wave1 -> pass=9468 fail=12894 skip=7524 total=29886, union=47463 (100% coverage)
 - [2026/12/02/(utc+9)/06/54/51] [amane](agents/list/amane.md) integrate crash32-06/07/08 + harness script fix -> full Cargo regression 0 failed (exit 0)
+| 2026/12/02/(utc+9)/18/08/07 | flash32 | session start: branch flash32/10-function-regexp, base 1efac01f, clean worktree | ok |
+| 2026/12/02/(utc+9)/18/08/07 | flash32 | read agents/docs/test262-fail-breakdown-integrated.md + es2022-failure-classification.md for target families | ok |
+| 2026/12/02/(utc+9)/18/08/07 | flash32 | locate vm.rs helpers: init_function_metadata (4606), regexp_make_match_object (3465), call_method RegExp arms (21933/22095) | ok |
+| 2026/12/02/(utc+9)/18/08/07 | flash32 | verify crash30_cargo_slot.sh exists in WSL with low-memory env | ok |
+| 2026/12/02/(utc+9)/18/08/56 | flash32 | register identity flash32 (agents/list/flash32.md, agentslist.md) and dedicated memory | ok |
+| 2026/12/02/(utc+9)/18/08/56 | flash32 | fix self-inflicted line-ending conversion in agentslist.md by restoring HEAD bytes and appending 3 lines | ok (reported in agents-log) |
+| 2026/12/02/(utc+9)/18/20/00 | flash32 | build run_file via crash30_cargo_slot.sh (unique target /mnt/e/starail-target-flash32-10-function-regexp) | ok |
+| 2026/12/02/(utc+9)/18/25/00 | flash32 | probe function metadata / this-binding / regexp semantics found missing ctor name-length, unboxed this, RegExp(re) short-circuit, matchAll g check, array named fields | ok |
+| 2026/12/02/(utc+9)/18/40/00 | flash32 | edit vm.rs + gc.rs: shared ctor metadata, sloppy this boxing, bound-function metadata, shared RegExp exec/test, RegExp call short-circuit, matchAll g check, array named props | ok |
+| 2026/12/02/(utc+9)/18/45/00 | flash32 | add tests/flash32_function_regexp.rs (7 tests) and update regexp_engine_deep Symbol.matchAll expectation to ES2022 | ok |
+| 2026/12/02/(utc+9)/18/50/00 | flash32 | focused cargo test --test flash32_function_regexp: 7 passed / 0 failed | ok |
+| 2026/12/02/(utc+9)/18/52/00 | flash32 | full cargo test -j 1 --no-fail-fast via crash30_cargo_slot.sh: 72 suites ok, 0 failed | ok |
+| 2026/12/02/(utc+9)/18/52/54 | flash32 | curated Test262 subset 15/15 pass; Function category 278 pass / 160 fail / 71 skip | ok |
