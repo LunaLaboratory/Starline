@@ -46357,3 +46357,16 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 ## 2026/12/01/(utc)/23/03/43
 
 - [amane](agents/list/amane.md)(v1): ES2022 Test262 coverage wave re-run after integration 27b89d2c (v2 harness policy). pass=12143 fail=12581 skip=5162 (baseline pass=9468 fail=12894 skip=7524). Report artifacts committed. No engine code changed.
+## 2026/12/02/(utc+9)/18/08/08 [flash32-09](agents/list/flash32-09.md) session start
+
+- Worktree E:/starail/worktrees/flash32-09-descriptor-common, branch flash32/09-descriptor-common, base 1efac01f. Scope: centralize ValidateAndApplyPropertyDescriptor and descriptor defaults/transitions in vm.rs/gc.rs, add regressions, low-memory, no push.
+## 2026/12/02/(utc+9)/18/18/40 [flash32-09](agents/list/flash32-09.md) descriptor 共通修正完了
+
+- gc.rs に DataFlags::from_builtin を追加。vm.rs の prop_flags を「明示記録 > 組み込み own data 宣言値 > DEFAULT」の単一経路に集約し、current_prop_state / 組み込みディスクリプタ / Proxy invariant / 列挙 / Function 代入から同じ既定値を参照するようにした (配列 length 専用分岐を撤廃)。
+- 回帰 	ests/descriptor_common.rs 6 件追加 (Function.length / prototype / strict 代入 / propertyIsEnumerable / Array.length / 通常プロパティ)。修正前 4 件失敗、修正後 6/6 green。
+- 低メモリ設定 (CARGO_BUILD_JOBS=1, CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0, -j 1, 専用 CARGO_TARGET_DIR) で全回帰: 72 suites / 1322 passed / 0 failed。cargo fmt --check は既存差分のみ、新規テストは rustfmt 済み。push なし。ES2022 claim なし。
+## 2026/12/02/(utc+9)/18/20/00 [flash32-09](agents/list/flash32-09.md) mistake report: log append line endings
+
+- My appends introduced bare LF into CRLF files gents/docs/cmdlog.md (5 lines) and CHANGELOG.md (1 line); 	ools check flagged mixed-line-endings.
+- Impact is log formatting only; no engine code, tests, or history changed. Reported to gents/docs/misslog.md before correcting.
+- Correction: convert only the newly appended bare LF bytes to CRLF; re-verify encoding and append-only diff.

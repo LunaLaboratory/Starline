@@ -8791,8 +8791,18 @@ impl<H: Host> Vm<H> {
     }
 
     /// 既定値込みのデータプロパティフラグ。
+    /// 明示記録が無い組み込み own data property (Function.length / name /
+    /// prototype、Array.length / index、TypedArray の buffer 等) は
+    /// `builtin_own_data` の宣言値を既定として使う。ここを唯一の
+    /// 「フラグ既定値」経路とし、検証・代入・列挙・削除で共有する。
     fn prop_flags(&self, obj: &Value, key: &Value) -> DataFlags {
-        self.stored_flags(obj, key).unwrap_or(DataFlags::DEFAULT)
+        if let Some(flags) = self.stored_flags(obj, key) {
+            return flags;
+        }
+        if let Some((_, writable, enumerable, configurable)) = self.builtin_own_data(obj, key) {
+            return DataFlags::from_builtin(writable, enumerable, configurable);
+        }
+        DataFlags::DEFAULT
     }
 
     /// フラグを記録し、既存の nonconfigurable_props / proxy invariant と同期する。
@@ -8894,11 +8904,8 @@ impl<H: Host> Vm<H> {
         }
     }
     fn raw_has_nonconfigurable(&self, target: &Value, key: &Value) -> bool {
-        if let Some((_, _, _, configurable)) = self.builtin_own_data(target, key) {
-            return !self
-                .stored_flags(target, key)
-                .map(|f| f.configurable)
-                .unwrap_or(configurable);
+        if self.builtin_own_data(target, key).is_some() {
+            return !self.prop_flags(target, key).configurable;
         }
         let i = match self.obj_idx(target) {
             Some(i) => i,
@@ -8934,11 +8941,8 @@ impl<H: Host> Vm<H> {
     }
 
     fn raw_is_nonwritable(&self, target: &Value, key: &Value) -> bool {
-        if let Some((_, writable, _, _)) = self.builtin_own_data(target, key) {
-            return !self
-                .stored_flags(target, key)
-                .map(|f| f.writable)
-                .unwrap_or(writable);
+        if self.builtin_own_data(target, key).is_some() {
+            return !self.prop_flags(target, key).writable;
         }
         let i = match self.obj_idx(target) {
             Some(i) => i,
@@ -9253,21 +9257,12 @@ impl<H: Host> Vm<H> {
                 return Ok(self.heap.alloc_obj(m));
             }
         }
-        if let Some((v, writable, enumerable, configurable)) = self.builtin_own_data(target, key) {
-            let flags = self.stored_flags(target, key);
+        if let Some((v, _, _, _)) = self.builtin_own_data(target, key) {
+            let flags = self.prop_flags(target, key);
             m.insert("value".to_string(), v);
-            m.insert(
-                "writable".to_string(),
-                Value::Bool(flags.map(|f| f.writable).unwrap_or(writable)),
-            );
-            m.insert(
-                "enumerable".to_string(),
-                Value::Bool(flags.map(|f| f.enumerable).unwrap_or(enumerable)),
-            );
-            m.insert(
-                "configurable".to_string(),
-                Value::Bool(flags.map(|f| f.configurable).unwrap_or(configurable)),
-            );
+            m.insert("writable".to_string(), Value::Bool(flags.writable));
+            m.insert("enumerable".to_string(), Value::Bool(flags.enumerable));
+            m.insert("configurable".to_string(), Value::Bool(flags.configurable));
             return Ok(self.heap.alloc_obj(m));
         }
         let acc = match target {
@@ -9487,18 +9482,9 @@ impl<H: Host> Vm<H> {
                 configurable,
             };
         }
-        // 配列の length / index は builtin own data として存在するため、
-        // ValidateAndApplyPropertyDescriptor の対象に含める (配列 special case)。
-        if let Value::Arr(_) = obj {
-            if let Some((value, writable, enumerable, configurable)) = self.builtin_own_data(obj, key) {
-                let flags = self.stored_flags(obj, key).unwrap_or(DataFlags {
-                    writable,
-                    enumerable,
-                    configurable,
-                });
-                return CurrentProp::Data { value, flags };
-            }
-        }
+        // 配列の length / index に限らず、すべての組み込み own data property を
+        // ValidateAndApplyPropertyDescriptor の対象に含める。既定フラグは
+        // `prop_flags` に集約しているため、種別ごとの分岐は不要。
         if let Some(value) = self.raw_data_value(obj, key) {
             return CurrentProp::Data {
                 value,
@@ -11880,7 +11866,10 @@ let name = match &key {
                         return Ok(());
                     }
                 }
-                let exists = self.func_props.get(&i).map(|m| m.contains_key(&name)).unwrap_or(false);
+                // 組み込み own data (length / name / prototype) は func_props に
+                // 無いが存在する。raw_has_own 経由で存在判定を共有し、
+                // prop_flags の既定値を使って writable を判定する。
+                let exists = self.raw_has_own(&obj, &key);
                 if exists && !self.prop_flags(&obj, &key).writable {
                     let strict = self.frames.last().map(|f| f.is_strict).unwrap_or(false);
                     if strict {
