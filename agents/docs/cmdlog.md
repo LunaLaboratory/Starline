@@ -17358,3 +17358,4 @@
 | 2026/12/02/(utc+9)/18/52/00 | flash32 | full cargo test -j 1 --no-fail-fast via crash30_cargo_slot.sh: 72 suites ok, 0 failed | ok |
 | 2026/12/02/(utc+9)/18/52/54 | flash32 | curated Test262 subset 15/15 pass; Function category 278 pass / 160 fail / 71 skip | ok |
 | 2026/12/02/(utc+9)/18/56/00 | flash32 | git commit 4ee969f9 (10 files: vm.rs, gc.rs, 2 test files, identity/memory, append-only logs, CHANGELOG); no push | ok |
+| 2026/12/02/(utc+9)/18/56/00 | flash32 | stopped own slow RegExp Test262 category run (200/1879 processed in 18min; generated property-escape cases hit 10s timeout each); no other agent process touched | ok |
