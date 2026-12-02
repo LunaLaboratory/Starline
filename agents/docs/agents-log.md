@@ -46485,3 +46485,8 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - Fixed subclass receiver binding for reduce/reduceRight so length/initial value come from the actual receiver (Test262 15.4.4.21-7-* shape: `f.reduce(cb,1) === 1`).
 - Added `tests/array_reduction.rs` with 6 regressions. Focused 6/6; full Cargo regression 1340 passed / 0 failed (CARGO_BUILD_JOBS=1, target on WSL ext4 because E: was full). No push.
 - Known residual (not addressed here): exceptions thrown by a `length` getter are not reliably caught by try/catch in this engine; pre-existing descriptor/getter limitation, not reduce-specific.
+## 2026/12/02/(utc+9)/21/34/00 [haku30-12](agents/list/haku30-12.md) abrupt completion 伝播 完了
+- worktree `haku30-12-abrupt-completion` / branch `haku30/12-abrupt-completion` / 起点 `1b8a490e`。
+- 分割代入・for-of の GetIterator / next / done / value / default 初期化子 / アクセッサ由来の abrupt completion を伝播し、異常経路で IteratorClose(return()) を実行。return() が投げた場合はその完了が元例外を置換。
+- 組み込み側 (Array.from / Map / Object.assign / sort / map) もフック例外でループを停止し、catch へ移った後の戻り値プッシュをスタック復元で抑止。
+- `tests/abrupt_completion.rs` 13 件 13/13 green、full Cargo regression 0 failed (EXIT=0)。push なし。

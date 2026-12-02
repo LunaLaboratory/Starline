@@ -2057,6 +2057,12 @@ pub struct Vm<H: Host> {
     /// catch 部に入った例外値 (finally 後に rethrow するため保持する)。
     /// push: catch 部への jump 時 / pop: catch 部を出る時。
     caught_stack: Vec<Value>,
+    /// unwind が catch へ移った直後のスタック長。同じ命令内で組み込みが
+    /// 戻り値を積んだ場合に例外値を先頭へ戻すために使う (1 回限り)。
+    catch_stack_len: Option<usize>,
+    /// IteratorClose の return() 実行中。ここで投げた例外は外側の unwind が
+    /// 処理する (内側の step_all が呼出元の catch を消費しないようにする)。
+    in_iterator_close: bool,
     /// generator の中断状態 (generator オブジェクトのヒープ idx → 状態)。
     generators: HashMap<u32, GeneratorState>,
     next_gen_id: u32,
@@ -2262,6 +2268,8 @@ impl<H: Host> Vm<H> {
             forin: Vec::new(),
             exception: None,
             caught_stack: Vec::new(),
+            catch_stack_len: None,
+            in_iterator_close: false,
             generators: HashMap::new(),
             next_gen_id: 0,
             promises: HashMap::new(),
@@ -6092,6 +6100,11 @@ impl<H: Host> Vm<H> {
             }
             // 投げられた例外がある場合はcatch可能かを探索してから実行を再開する。
             if self.exception.is_some() {
+                if self.in_iterator_close {
+                    // IteratorClose の return() が投げた例外は外側の unwind が
+                    // 処理する。ここで内側の catch を消費しない。
+                    return Ok(false);
+                }
                 if !self.unwind_exception() {
                     let exc = self.exception.take().unwrap_or(Value::Undefined);
                     self.last_uncaught = Some(exc.clone());
@@ -6114,6 +6127,7 @@ impl<H: Host> Vm<H> {
             }
             let op = self.frames[fi].code[ip].clone();
             self.frames[fi].ip += 1;
+            let op_caught = self.caught_stack.len();
             match op {
                 Op::ConstNumber(n) => self.stack.push(Value::Number(n)),
                 Op::NumericOne => {
@@ -6437,13 +6451,21 @@ impl<H: Host> Vm<H> {
                 }
                 // 分割代入 (配列): 反復子から次の値を取り出す。
                 Op::DestrNext => {
+                    let caught_before = self.caught_stack.len();
                     let val = self.destr_next_value()?;
-                    self.stack.push(val);
+                    // フックが投げて呼出元 catch へ移った場合は値を積まない。
+                    // (積むと catch の例外値がスタック下へ押し出される)
+                    if !self.abrupt_pending(caught_before) {
+                        self.stack.push(val);
+                    }
                 }
                 // 分割代入 (配列): 残りの要素を配列として集める (rest 用)。
                 Op::DestrRest => {
+                    let caught_before = self.caught_stack.len();
                     let arr = self.destr_collect_rest()?;
-                    self.stack.push(arr);
+                    if !self.abrupt_pending(caught_before) {
+                        self.stack.push(arr);
+                    }
                 }
                 // 分割代入 (配列): 反復子を解放する。
                 Op::DestrArrayEnd => {
@@ -7452,6 +7474,7 @@ impl<H: Host> Vm<H> {
                     }
                 }
                 Op::ForOfNext => {
+                    let caught_before = self.caught_stack.len();
                     let mut it_state = self.forin.pop().ok_or("反復子不足")?;
                     let next = match &mut it_state {
                         IterState::Keys(it) => it.next().map(Value::StrHost),
@@ -7459,13 +7482,22 @@ impl<H: Host> Vm<H> {
                         IterState::Iter(di) => self.for_of_iter_next(di)?,
                     };
                     self.forin.push(it_state);
+                    // next() が投げた時点では反復子が forin から外れていたため
+                    // unwind では閉じられない。ここで明示的に IteratorClose する。
+                    if self.abrupt_pending(caught_before) {
+                        self.close_forin_iters();
+                    }
                     let flag = next.is_some();
-                    let v = match next {
-                        Some(v) => v,
-                        None => Value::Undefined,
-                    };
-                    self.stack.push(v);
-                    self.stack.push(Value::Bool(flag));
+                    // await/next が投げて catch へ移った場合は積まない
+                    // (catch の例外値をスタック上に残すため)。
+                    if !self.abrupt_pending(caught_before) {
+                        let v = match next {
+                            Some(v) => v,
+                            None => Value::Undefined,
+                        };
+                        self.stack.push(v);
+                        self.stack.push(Value::Bool(flag));
+                    }
                 }
                 Op::ForOfEnd => {
                     if let Some(IterState::Iter(mut di)) = self.forin.pop() {
@@ -8397,6 +8429,13 @@ impl<H: Host> Vm<H> {
                     }
                 }
             }
+            // 命令の途中でフックが投げて呼出元 catch へ移った場合、組み込みが
+            // その後に積んだ戻り値を捨てて例外値をスタック先頭へ戻す。
+            if self.caught_stack.len() > op_caught {
+                if let Some(len) = self.catch_stack_len.take() {
+                    self.stack.truncate(len);
+                }
+            }
         }
     }
 
@@ -8460,7 +8499,7 @@ impl<H: Host> Vm<H> {
 
     /// 例外を unwind する。catch できればスタックへ積んで再開、できなければ false。
     fn unwind_exception(&mut self) -> bool {
-        let exc = self.exception.clone().unwrap_or(Value::Undefined);
+        let mut exc = self.exception.clone().unwrap_or(Value::Undefined);
         while !self.frames.is_empty() {
             // 分割代入 (配列) の遅延反復子を閉じる (abnormal completion)。
             let mut iters = Vec::new();
@@ -8471,6 +8510,13 @@ impl<H: Host> Vm<H> {
             }
             for it in iters.iter_mut() {
                 let _ = self.close_destr_iter(it);
+            }
+            // for-of / spread の反復子も閉じる。
+            self.close_forin_iters();
+            // IteratorClose の return() が投げた場合は、その完了が元の
+            // 例外を置き換える (Completion 更新規則)。
+            if let Some(new_exc) = self.exception.clone() {
+                exc = new_exc;
             }
             // ハンドラがあるか確認する。
             let handler = {
@@ -8487,6 +8533,9 @@ impl<H: Host> Vm<H> {
                     self.exception = None;
                     self.caught_stack.push(exc.clone());
                     self.stack.push(exc);
+                    // この命令内で組み込みが戻り値を積んでも例外値を先頭に戻せるよう、
+                    // catch へ移った時点のスタック長を覚えておく。
+                    self.catch_stack_len = Some(self.stack.len());
                     // try _entry 時点の env / parents へ戻す (static block の
                     // EnterThisEnv / class scope / block scope の abrupt リークを防ぐ)。
                     fr.env = h.env.clone();
@@ -16238,6 +16287,11 @@ let before_ip = self.frames.last().map(|f| f.ip);
     }
 
     fn materialize_iterable(&mut self, v: Value) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
+        // ReturnIfAbrupt: 既に保留中の完了がある場合はフックを一切呼ばない。
+        if self.abrupt_pending(caught_before) {
+            return Ok(Value::Undefined);
+        }
         match &v {
             Value::Arr(_) => Ok(v),
             Value::Str(_) | Value::StrHost(_) => {
@@ -16255,79 +16309,43 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 // generator オブジェクトは最後まで駆動して配列化する。
                 if let Some(id) = self.gen_id_of(&v) {
                     let items = self.drain_generator(id)?;
+                    if self.abrupt_pending(caught_before) {
+                        return Ok(Value::Undefined);
+                    }
                     return Ok(self.heap.alloc_arr(items));
                 }
-                // 一般 iterable (Symbol.iterator を持つオブジェクト) を駆動する。
-                let mut factory = self.get_member(&v, &Value::Symbol(SYMBOL_ITERATOR)).ok();
-                if matches!(factory, None | Some(Value::Undefined)) {
-                    // 旧表現 (文字列キー) との互換。
-                    factory = self
-                        .get_member(&v, &Value::StrHost("Symbol(Symbol.iterator)".to_string()))
-                        .ok();
-                }
-                if let Some(f) = factory {
-                    if !matches!(f, Value::Undefined | Value::Null) {
-                        // iterator を取得する。
-                        let iter_obj = match self.sync_call_value(f, v.clone(), Vec::new()) {
-                            Ok(x) => x,
-                            Err(e) => return Err(e),
-                        };
-                        // next を呼んで値を集める。
-                        let next_fn_key = Value::StrHost("next".to_string());
-                        let next_fn = self.get_member(&iter_obj, &next_fn_key).ok();
-                        let return_fn_key = Value::StrHost("return".to_string());
-                        let return_fn = self.get_member(&iter_obj, &return_fn_key).ok();
-                        let mut out = Vec::new();
-                        loop {
-                            let next_result = match &next_fn {
-                                Some(nf) if !matches!(nf, Value::Undefined | Value::Null) => {
-                                    self.sync_call_value(nf.clone(), iter_obj.clone(), Vec::new())
-                                }
-                                _ => {
-                                    return Err("iterator に next がない".into());
-                                }
-                            };
-                            match next_result {
-                                Ok(res) => {
-                                    // {value, done}
-                                    let done = match self.get_member(&res, &Value::StrHost("done".to_string())) {
-                                        Ok(Value::Bool(b)) => b,
-                                        _ => false,
-                                    };
-                                    if done {
-                                        break;
-                                    }
-                                    let val = self
-                                        .get_member(&res, &Value::StrHost("value".to_string()))
-                                        .unwrap_or(Value::Undefined);
-                                    out.push(val);
-                                }
-                                Err(e) => {
-                                    // 例外時: iterator を close する。
-                                    if let Some(rf) = &return_fn {
-                                        if !matches!(rf, Value::Undefined | Value::Null) {
-                                            let _ = self.sync_call_value(
-                                                rf.clone(),
-                                                iter_obj.clone(),
-                                                Vec::new(),
-                                            );
-                                        }
-                                    }
-                                    return Err(e);
-                                }
+                // 一般 iterable: 共有の GetIterator / IteratorStep を使い、
+                // @@iterator / next / done / value 由来の abrupt completion を
+                // 飲み込まずに呼出側へ伝播する (旧 .ok() / unwrap_or は除去)。
+                let Some(iter) = self.iter_get_iterator(&v)? else {
+                    if self.abrupt_pending(caught_before) {
+                        return Ok(Value::Undefined);
+                    }
+                    // 反復不可: 従来互換でそのまま返す。
+                    return Ok(v);
+                };
+                let mut next_fn: Option<Value> = None;
+                let mut out = Vec::new();
+                loop {
+                    match self.iter_step(&iter, &mut next_fn)? {
+                        Some(val) => out.push(val),
+                        None => {
+                            if self.abrupt_pending(caught_before) {
+                                return Ok(Value::Undefined);
                             }
+                            break;
                         }
-                        return Ok(self.heap.alloc_arr(out));
                     }
                 }
-                Ok(v)
-            },
+                Ok(self.heap.alloc_arr(out))
+            }
             _ => Ok(v),
         }
     }
 
     /// 分割代入 (配列) 用の遅延反復子を作る。
     fn make_destr_iter(&mut self, v: &Value) -> Result<DestrIter, String> {
+        let caught_before = self.caught_stack.len();
         match v {
             Value::Arr(_) => {
                 let items = self.heap.as_array(v).unwrap_or_default();
@@ -16346,13 +16364,24 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 if self.gen_id_of(v).is_some() {
                     let next_fn = self.get_member(v, &Value::StrHost("next".to_string())).ok();
                     let return_fn = self.get_member(v, &Value::StrHost("return".to_string())).ok();
+                    if self.abrupt_pending(caught_before) {
+                        return Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true });
+                    }
                     return Ok(DestrIter { kind: DestrIterKind::IterObj { iter: v.clone(), next_fn, return_fn }, done: false });
                 }
                 // 一般 iterable: GetIterator (GetMethod + Object 検証) を使う。
                 match self.iter_get_iterator(v)? {
-                    Some(iter_obj) if self.exception.is_none() => {
+                    Some(iter_obj) if !self.abrupt_pending(caught_before) => {
                         let next_fn = self.get_member(&iter_obj, &Value::StrHost("next".to_string())).ok();
                         let return_fn = self.get_member(&iter_obj, &Value::StrHost("return".to_string())).ok();
+                        if self.abrupt_pending(caught_before) {
+                            // GetIterator は成功済み。next / return getter が投げた
+                            // ので、ここで IteratorClose を実行してから空の
+                            // (完了済み) 反復子を返す。unwind は既に呼出元 catch
+                            // へ移っているため、あとから閉じることはできない。
+                            let _ = self.iter_close(&iter_obj, &None);
+                            return Ok(DestrIter { kind: DestrIterKind::Indexed { items: Vec::new(), pos: 0 }, done: true });
+                        }
                         Ok(DestrIter { kind: DestrIterKind::IterObj { iter: iter_obj, next_fn, return_fn }, done: false })
                     }
                     // 反復不可: そのままインデックスアクセスできる値として扱う (従来互換)。
@@ -16366,6 +16395,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
 
     /// 反復子から次の値を取り出す (done を更新)。
     fn destr_next_value(&mut self) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
         let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
         let mut it = self.frames[fi].destructure_iters.last().cloned().ok_or("反復子不足")?;
         if it.done {
@@ -16385,6 +16415,11 @@ let before_ip = self.frames.last().map(|f| f.ip);
             DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                 match self.iter_step(iter, cached_next)? {
                     Some(v) => v,
+                    None if self.abrupt_pending(caught_before) => {
+                        // next() / done / value が投げた: `done` を立てない。
+                        // unwind がこの反復子を IteratorClose する必要がある。
+                        return Ok(Value::Undefined);
+                    }
                     None => {
                         it.done = true;
                         Value::Undefined
@@ -16402,6 +16437,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
 
     /// 残りの要素を配列として集める (rest 用)。done になるまで回す。
     fn destr_collect_rest(&mut self) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
         let mut out = Vec::new();
         loop {
             let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
@@ -16409,6 +16445,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
             if it.done {
                 break;
             }
+            let mut abrupt = false;
             match &mut it.kind {
                 DestrIterKind::Indexed { items, pos } => {
                     if *pos < items.len() {
@@ -16421,9 +16458,17 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                     match self.iter_step(iter, cached_next)? {
                         Some(v) => out.push(v),
+                        None if self.abrupt_pending(caught_before) => {
+                            // next() / done / value が投げた: `done` を立てずに
+                            // unwind へ IteratorClose を任せる。
+                            abrupt = true;
+                        }
                         None => it.done = true,
                     }
                 }
+            }
+            if abrupt {
+                break;
             }
             let fi = self.frames.len().checked_sub(1).ok_or("フレーム不足")?;
             if let Some(slot) = self.frames[fi].destructure_iters.last_mut() {
@@ -16442,6 +16487,14 @@ let before_ip = self.frames.last().map(|f| f.ip);
     // --- ES2022 iterator protocol helpers (for-of / destructuring) ------------
     // JS レベルのエラーは `self.exception` に格納し、呼出側は続行する前に
     // `self.exception.is_some()` を確認する (VM の他箇所と同じ規約)。
+    // さらに、フック内の throw が呼出元の try/catch へ unwind した場合は
+    // exception がクリアされ caught_stack が伸びる。どちらも「完了が正常で
+    // ない」ことを表すので、以降の IteratorResult 検証などをスキップする。
+
+    /// 保留中の例外、または直後のフック呼出で制御が呼出元 catch へ移ったか。
+    fn abrupt_pending(&self, caught_before: usize) -> bool {
+        self.exception.is_some() || self.caught_stack.len() > caught_before
+    }
 
     /// GetMethod: プロパティを Get し、呼出可能であることを要求する。
     /// 値が無い/nullish の場合は Ok(None) (省略可能なメソッド用)。
@@ -16452,8 +16505,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
         key: &Value,
         name: &str,
     ) -> Result<Option<Value>, String> {
+        let caught_before = self.caught_stack.len();
         let method = self.get_member_checked(obj, key)?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         if matches!(method, Value::Undefined | Value::Null) {
@@ -16473,10 +16527,11 @@ let before_ip = self.frames.last().map(|f| f.ip);
         key: &Value,
         name: &str,
     ) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
         match self.iter_get_method(obj, key, name)? {
             Some(v) => Ok(v),
             None => {
-                if self.exception.is_none() {
+                if !self.abrupt_pending(caught_before) {
                     self.throw_error("TypeError", &format!("{name} is not a function"))?;
                 }
                 Ok(Value::Undefined)
@@ -16488,10 +16543,11 @@ let before_ip = self.frames.last().map(|f| f.ip);
     /// 戻り値が Object でなければ TypeError。`Ok(None)` は @@iterator が無い場合
     /// (呼出側は従来互換の列挙へフォールバックする)。
     fn iter_get_iterator(&mut self, obj: &Value) -> Result<Option<Value>, String> {
+        let caught_before = self.caught_stack.len();
         let mut factory =
             self.iter_get_method(obj, &Value::Symbol(SYMBOL_ITERATOR), "Symbol.iterator")?;
         // 旧表現 (文字列キー) との互換。@@iterator がある場合は決して見ない。
-        if factory.is_none() && self.exception.is_none() {
+        if factory.is_none() && !self.abrupt_pending(caught_before) {
             factory = self.iter_get_method(
                 obj,
                 &Value::StrHost("Symbol(Symbol.iterator)".to_string()),
@@ -16501,11 +16557,11 @@ let before_ip = self.frames.last().map(|f| f.ip);
         let Some(f) = factory else {
             return Ok(None);
         };
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         let iter = self.sync_call_value(f, obj.clone(), Vec::new())?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         if !Self::is_object_value(&iter) {
@@ -16531,6 +16587,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
         iter: &Value,
         cached_next: &mut Option<Value>,
     ) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
         let next = match cached_next.clone() {
             Some(n) if self.is_callable_value(&n) => n,
             _ => {
@@ -16539,7 +16596,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     &Value::StrHost("next".to_string()),
                     "next",
                 )?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     return Ok(Value::Undefined);
                 }
                 *cached_next = Some(n.clone());
@@ -16547,7 +16604,9 @@ let before_ip = self.frames.last().map(|f| f.ip);
             }
         };
         let res = self.sync_call_value(next, iter.clone(), Vec::new())?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
+            // next() が投げ、呼出元の catch が既に制御を取った場合もここで止まる
+            // (Undefined を IteratorResult として検証しない)。
             return Ok(Value::Undefined);
         }
         self.iter_check_result(&res, "iterator next()")?;
@@ -16561,19 +16620,20 @@ let before_ip = self.frames.last().map(|f| f.ip);
         iter: &Value,
         cached_next: &mut Option<Value>,
     ) -> Result<Option<Value>, String> {
+        let caught_before = self.caught_stack.len();
         let res = self.iter_next_result(iter, cached_next)?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         let done = self.get_member_checked(&res, &Value::StrHost("done".to_string()))?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         if self.truthy(&done) {
             return Ok(None);
         }
         let value = self.get_member_checked(&res, &Value::StrHost("value".to_string()))?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(None);
         }
         Ok(Some(value))
@@ -16581,7 +16641,15 @@ let before_ip = self.frames.last().map(|f| f.ip);
 
     /// IteratorClose: return は省略可能。呼ぶ場合は GetMethod で取り、
     /// iter を this として引数なしで呼び、結果が Object であることを要求する。
+    ///
+    /// IteratorClose は異常完了 (既に例外が pending) の一部としても呼ばれる。
+    /// その場合は保留中の例外を一旦退避して return() を実行し、return() 側も
+    /// 正常に終わったら元の例外を復元する。return() / GetMethod(return) が
+    /// 自ら投げた場合はそちらの完了が元の例外を置き換える (ES2022 の
+    /// Completion 更新規則)。
     fn iter_close(&mut self, iter: &Value, cached_return: &Option<Value>) -> Result<(), String> {
+        let pending = self.exception.take();
+        let caught_before = self.caught_stack.len();
         let rf = match cached_return.clone() {
             Some(r) if self.is_callable_value(&r) => r,
             _ => match self.iter_get_method(
@@ -16590,10 +16658,16 @@ let before_ip = self.frames.last().map(|f| f.ip);
                 "return",
             )? {
                 Some(r) => r,
-                None => return Ok(()),
+                None => {
+                    if self.exception.is_none() && self.caught_stack.len() == caught_before {
+                        self.exception = pending;
+                    }
+                    return Ok(());
+                }
             },
         };
-        if self.exception.is_some() {
+        if self.exception.is_some() || self.caught_stack.len() > caught_before {
+            // GetMethod(return) が投げた: その完了が元の例外に優先する。
             return Ok(());
         }
         // sync_call_value runs the callee until the caller's frame resumes; an
@@ -16601,12 +16675,17 @@ let before_ip = self.frames.last().map(|f| f.ip);
         // before we get back here. Either a pending exception or a newly caught
         // value means this call did not complete normally, so its result must
         // not be re-validated into a second (bogus) TypeError.
-        let caught_before = self.caught_stack.len();
-        let res = self.sync_call_value(rf, iter.clone(), Vec::new())?;
+        self.in_iterator_close = true;
+        let res = self.sync_call_value(rf, iter.clone(), Vec::new());
+        self.in_iterator_close = false;
+        let res = res?;
         if self.exception.is_some() || self.caught_stack.len() > caught_before {
             return Ok(());
         }
         self.iter_check_result(&res, "iterator return()")?;
+        if self.exception.is_none() {
+            self.exception = pending;
+        }
         Ok(())
     }
 
@@ -16624,8 +16703,26 @@ let before_ip = self.frames.last().map(|f| f.ip);
         }
     }
 
+    /// for-of / spread 用の遅延反復子も異常完了で閉じる (IteratorClose)。
+    fn close_forin_iters(&mut self) {
+        let saved = std::mem::take(&mut self.forin);
+        let mut iters = saved;
+        for st in iters.iter_mut() {
+            if let IterState::Iter(di) = st {
+                if !di.done {
+                    di.done = true;
+                    if let DestrIterKind::IterObj { iter, return_fn, .. } = &di.kind {
+                        let _ = self.iter_close(iter, return_fn);
+                    }
+                }
+            }
+        }
+        self.forin = iters;
+    }
+
     /// for-of 用の遅延反復子から次の値を取り出す (done なら None)。
     fn for_of_iter_next(&mut self, it: &mut DestrIter) -> Result<Option<Value>, String> {
+        let caught_before = self.caught_stack.len();
         if it.done {
             return Ok(None);
         }
@@ -16643,8 +16740,12 @@ let before_ip = self.frames.last().map(|f| f.ip);
             DestrIterKind::IterObj { iter, next_fn: cached_next, return_fn: _ } => {
                 match self.iter_step(iter, cached_next)? {
                     Some(v) => Ok(Some(v)),
+                    None if self.abrupt_pending(caught_before) => {
+                        // 例外 (または呼出元 catch への unwind) で終わった。
+                        // done を立てないことで unwind の IteratorClose を残す。
+                        Ok(None)
+                    }
                     None => {
-                        // done でも例外でも反復はここで終わる (例外は unwind が処理する)。
                         it.done = true;
                         Ok(None)
                     }
@@ -18418,6 +18519,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
             }
             // Array.from(items, mapfn?, thisArg?) (array-conformance-remaining)。
             Builtin::ArrayFrom => {
+                let caught_before = self.caught_stack.len();
                 let items = args.first().cloned().unwrap_or(Value::Undefined);
                 let mapfn = args.get(1).cloned().unwrap_or(Value::Undefined);
                 let this_arg = args.get(2).cloned().unwrap_or(Value::Undefined);
@@ -18434,7 +18536,7 @@ let before_ip = self.frames.last().map(|f| f.ip);
                     if use_map { Some(mapfn) } else { None },
                     &this_arg,
                 )?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     return Ok(Some(Value::Undefined));
                 }
                 let ctor = self.global_array_ctor();
@@ -18649,7 +18751,11 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 if !Self::is_object_value(&target) {
                     target = self.to_object_wrapper(&target);
                 }
-                for src in args.iter().skip(1) {
+                let caught_before = self.caught_stack.len();
+                'sources: for src in args.iter().skip(1) {
+                    if self.abrupt_pending(caught_before) {
+                        break 'sources;
+                    }
                     if matches!(src, Value::Str(_) | Value::StrHost(_)) {
                         // ToObject(string) creates enumerable own UTF-16 index properties.
                         for (i, unit) in self.utf16_units_of(src).into_iter().enumerate() {
@@ -18664,6 +18770,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     // Copy enumerable own string keys through [[Get]] so getters
                     // and Proxy get traps fire, and non-enumerable keys are skipped.
                     for k in self.own_enumerable_string_keys(src)? {
+                        if self.abrupt_pending(caught_before) {
+                            break 'sources;
+                        }
                         let v = self.get_member(src, &Value::StrHost(k.clone()))?;
                         self.set_member(target.clone(), Value::StrHost(k), v)?;
                     }
@@ -18674,6 +18783,9 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         .filter(|k| matches!(k, Value::Symbol(_)))
                         .collect();
                     for key in sym_keys {
+                        if self.abrupt_pending(caught_before) {
+                            break 'sources;
+                        }
                         if !self.prop_is_enumerable(src, &key) {
                             continue;
                         }
@@ -20063,6 +20175,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
 
     /// Map コンストラクタ: 引数の iterable を [key, value] 列として読み込む。
     fn construct_map(&mut self, source: &Value) -> Result<Value, String> {
+        let caught_before = self.caught_stack.len();
         let m = self.new_map_obj();
         if matches!(source, Value::Undefined | Value::Null) {
             return Ok(m);
@@ -20074,12 +20187,18 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
             return Ok(m);
         }
         let arr = self.materialize_iterable(source.clone())?;
+        if self.abrupt_pending(caught_before) {
+            return Ok(m);
+        }
         if self.heap.as_array(&arr).is_none() {
             self.throw_error("TypeError", "Map source is not iterable")?;
             return Ok(m);
         }
         for item in self.heap.as_array(&arr).unwrap_or_default() {
             let pair = self.materialize_iterable(item)?;
+            if self.abrupt_pending(caught_before) {
+                break;
+            }
             let pair_items = self.heap.as_array(&pair).unwrap_or_default();
             if pair_items.is_empty() {
                 continue;
@@ -21763,6 +21882,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                 })
             }
             Builtin::ArrMap | Builtin::ArrFilter | Builtin::ArrForEach | Builtin::ArrSome | Builtin::ArrEvery => {
+                let caught_before = self.caught_stack.len();
                 let recv = self.to_object(&recv, "Array.prototype callback method")?;
                 if self.exception.is_some() { return Ok(Value::Undefined); }
                 let len = self.array_length(&recv)?;
@@ -21785,7 +21905,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                         this_arg.clone(),
                         vec![item.clone(), Value::Number(i as f64), recv.clone()],
                     )?;
-                    if self.exception.is_some() {
+                    if self.abrupt_pending(caught_before) {
                         return Ok(Value::Undefined);
                     }
                     match b {
@@ -21952,10 +22072,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 }
                 let mut failed = false;
+                let caught_before = self.caught_stack.len();
                 // slice::sort_by は安定ソート (同一キーの入力順を保持する)。
                 items.sort_by(|a, b| {
                     use std::cmp::Ordering;
-                    if failed || self.exception.is_some() {
+                    // 比較子が投げた後は以降の比較を一切呼ばない
+                    // (catch 済みで exception が空でも caught_stack で判定する)。
+                    if failed || self.abrupt_pending(caught_before) {
                         return Ordering::Equal;
                     }
                     let a_missing = matches!(a, None | Some(Value::Undefined));
@@ -22002,7 +22125,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     }
                 });
                 // 比較子が例外を投げた場合は書き戻さない (元配列を保全)。
-                if failed || self.exception.is_some() {
+                if failed || self.abrupt_pending(caught_before) {
                     return Ok(Value::Undefined);
                 }
                 for (i, slot) in items.into_iter().enumerate() {
@@ -23372,24 +23495,25 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
         mapfn: Option<Value>,
         this_arg: &Value,
     ) -> Result<Vec<Value>, String> {
+        let caught_before = self.caught_stack.len();
         let mut values = Vec::new();
         let method = self.get_member(items, &Value::Symbol(SYMBOL_ITERATOR))?;
-        if self.exception.is_some() {
+        if self.abrupt_pending(caught_before) {
             return Ok(values);
         }
         if Self::is_callable(&method) {
             let iter = self.sync_call_value(method, items.clone(), Vec::new())?;
-            if self.exception.is_some() {
+            if self.abrupt_pending(caught_before) {
                 return Ok(values);
             }
             let mut guard = 0usize;
             loop {
                 let next = self.get_member(&iter, &Value::StrHost("next".into()))?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     break;
                 }
                 let r = self.sync_call_value(next, iter.clone(), Vec::new())?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     break;
                 }
                 if !Self::is_object_value(&r) {
@@ -23397,14 +23521,14 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                     break;
                 }
                 let done = self.get_member(&r, &Value::StrHost("done".into()))?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     break;
                 }
                 if self.truthy(&done) {
                     break;
                 }
                 let v = self.get_member(&r, &Value::StrHost("value".into()))?;
-                if self.exception.is_some() {
+                if self.abrupt_pending(caught_before) {
                     break;
                 }
                 let k = values.len();
@@ -23415,7 +23539,7 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
                             this_arg.clone(),
                             vec![v, Value::Number(k as f64)],
                         )?;
-                        if self.exception.is_some() {
+                        if self.abrupt_pending(caught_before) {
                             break;
                         }
                         x
@@ -25191,7 +25315,13 @@ Builtin::ObjectValues | Builtin::ObjectEntries => {
     }
 
     /// 内部エラーを作って例外として投げる (JS の catch で捕まえられる)。
+    /// 既に例外が保留中なら ReturnIfAbrupt 相当で最初の完了を保持する。
+    /// (ユーザーフック / アクセッサが投げた後に組み込みが別の TypeError を
+    /// 投げて元の例外を上書きするのを防ぐ。)
     fn throw_error(&mut self, name: &str, msg: &str) -> Result<(), String> {
+        if self.exception.is_some() {
+            return Ok(());
+        }
         let e = self.make_error(name, msg);
         self.exception = Some(e);
         Ok(())

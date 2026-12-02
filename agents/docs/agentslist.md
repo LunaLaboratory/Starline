@@ -902,3 +902,5 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc+9)/20/55/00 [haku30-10] new registration
 
 - [haku30-10](agents/list/haku30-10.md)(v1): Starail runtime Array.prototype.reduce/reduceRight holes / initial value / accumulator order / abrupt completion subagent. worktree `E:/starail/worktrees/haku30-10-array-reduction`, branch `haku30/10-array-reduction`, base `1b8a490e`. Low-memory cargo -j 1, commit only own changes, no push. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/20/48/00 [haku30-12](agents/list/haku30-12.md) 新規登録
+- [haku30-12](agents/list/haku30-12.md)(v1): Starail runtime abrupt-completion propagation subagent (haku30 wave 12). worktree `E:/starail/worktrees/haku30-12-abrupt-completion`, branch `haku30/12-abrupt-completion`, base `1b8a490e`. Scope: user hooks / accessors / iterator next/value/default-initializer abrupt completions across builtins and destructuring, with IteratorClose on abnormal paths. Low-memory, commit own changes only, no push. 以降この名で記録する。
