@@ -46404,3 +46404,12 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - 結果: pass=12,237 / fail=12,487 / skip=5,162 / total=29,886。
 - Wave 3 (pass=12,143 / fail=12,581 / skip=5,162) 比: pass +94 / fail -94 / skip +0。
 - binary sha256 `4d27d41e7aca4ec1918c38c1ea37d00231516a9eca9d6350036c40d10f44848a`。engine source / frozen manifest 変更なし。ES2022 は claim しない。
+
+## 2026/12/02/(utc+9)/20/50/24 [haku30-16](agents/list/haku30-16.md) セッション開始
+- 固有名 haku30-16 (v1) を取得。agents/list/haku30-16.md を作成し、専用記憶を初期化。
+- 担当: Date.prototype の変換 / TimeClip / receiver 検査 / 引数 coerction 順の修正と回帰テスト追加。低メモリ、push なし、自領域のみ commit。
+
+## 2026/12/02/(utc+9)/21/15/34 [haku30-16](agents/list/haku30-16.md) Date 変換/coercion 修正完了
+- 実装: `Date(value)` の ToPrimitive を default hint に、`Date.UTC()` の年必須化・欠落日 default=1、`Date.prototype.*` の引数 Coerce をメソッド別 arity/順序に制限、`require_date_this` で receiver 検査を Coerce 前に集約。
+- TimeClip は既存の丸め/±8.64e15 境界を維持し、constructor/setTime の境界・小数テストを追加。
+- 検証: date suite 14/14、full crate cargo test -j 1 全テストグループ ok (cargo_exit=0)。低メモリ固有 target、push なし。

@@ -52075,3 +52075,21 @@
 - [2026/12/02/(utc+9)/20/16/07] [reimei](agents/list/reimei.md) Wave 4 run completed RC=0, all 10 raw TSVs complete (29886 rows); aggregate via canonical test262-coverage-report.py with Windows-native paths
 - [2026/12/02/(utc+9)/20/16/41] [reimei](agents/list/reimei.md) aggregate Wave 4: pass=12237 fail=12487 skip=5162 delta(vs Wave3)=pass+94/fail-94/skip+0; head=aef25c66c9bd560593d1a2dbb158fb7bef8b4b40
 - [2026/12/02/(utc+9)/20/17/05] [reimei](agents/list/reimei.md) stage and commit Wave 4 report files (10 raw TSVs, summary, path/reason manifests, run-wave4.log) plus reimei log entries; no engine source changes
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) git status --short --branch (branch haku30/16-date-conversion, clean) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) read agents/docs/agentslist.md / agents-log.md / cmdlog.md (identity check) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) get-date + git log -8 (base 1b8a490e, JST clock) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) glob src/date.rs + tests/date.rs; read src/date.rs (TimeClip/parse/make_time) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) read vm.rs DATE_METHODS/install_date_builtins/construct_date/date_builtin/date_method | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) read vm.rs get_member_recv / call_method / do_call_with_this (receiver dispatch) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) grep CHANGELOG for prior Date fixes (TimeClip -0 normalization, setter arg coercion) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) node -e TimeClip -0.5 / getter / setter coercion probes (V8 baseline) | ok
+- [2026/12/02/(utc+9)/20/50/24] [haku30-16](agents/list/haku30-16.md) write agents/list/haku30-16.md + tools memory haku30-16 write (session setup) | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) edit dev/bang-runtime/crates/starail-engine/src/vm.rs: Date(value) ToPrimitive hint default, Date.UTC year guard/default day, require_date_this brand check, per-method coercion arity/order | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) edit dev/bang-runtime/crates/starail-engine/tests/date.rs: add 4 regressions (coercion arity/order, conversion hint, receiver brand, TimeClip bounds/fraction) | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) cargo test --manifest-path dev/bang-runtime/crates/starail-engine/Cargo.toml -j 1 --test date (low-memory target) -> first run 12 pass / 2 fail (UTC no-year, TimeClip ULP expectation) | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) fix Date.UTC() NaN year + missing-day default 1; correct TimeClip test to +1/-1 beyond bound | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) cargo test ... --test date rerun -> 14 passed / 0 failed | ok
+- [2026/12/02/(utc+9)/21/10/43] [haku30-16](agents/list/haku30-16.md) cargo test ... (full crate, low-memory) launched in background | ok
+- [2026/12/02/(utc+9)/21/15/34] [haku30-16](agents/list/haku30-16.md) full crate cargo test -j 1 (low-memory unique target) completed: all test groups ok, cargo_exit=0 | ok
+- [2026/12/02/(utc+9)/21/15/34] [haku30-16](agents/list/haku30-16.md) tools check encoding on changed source/doc files (log shared files have pre-existing mojibake/CRLF anomalies, append-only) | ok
+- [2026/12/02/(utc+9)/21/16/10] [haku30-16](agents/list/haku30-16.md) git commit (9 files, own changes only; agents/temp scripts left untracked; no push) | ok

@@ -882,3 +882,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 ## 2026/12/02/(utc)/10/06/25 [reimei](agents/list/reimei.md) new registration
 
 - [reimei](agents/list/reimei.md)(v1): Starail Test262 Wave 4 (post-flash32 all-branch integration) coverage re-run subagent. worktree E:/starail/worktrees/integration-round2, branch integration-round2, base aef25c66. v2 harness policy, T262_TIMEOUT=10, low-memory, no engine changes, no push. Use this name for subsequent logs.
+
+## 2026/12/02/(utc+9)/20/50/24 [haku30-16](agents/list/haku30-16.md) new registration
+- [haku30-16](agents/list/haku30-16.md)(v1): Starail runtime Date conformance subagent. worktree `E:/starail/worktrees/haku30-16-date-conversion`, branch `haku30/16-date-conversion`, base `1b8a490e`. Scope: Date prototype conversion, TimeClip, receiver checks, argument coercion order; add focused tests. Low-memory cargo, no push, commit own changes only. Use this name for subsequent logs.
