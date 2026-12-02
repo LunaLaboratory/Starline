@@ -192,3 +192,72 @@ fn array_reduce_toobject_receiver() {
     );
     assert_eq!(out, vec!["TypeError", "3"]);
 }
+
+#[test]
+fn index_of_and_includes_respect_from_index() {
+    // ES2022: ToIntegerOrInfinity(fromIndex); negative counts back from the end.
+    let out = run(
+        r#"
+        var a = [1, 2, 3, 2];
+        console.log(a.indexOf(2), a.indexOf(2, 2), a.indexOf(2, -2), a.indexOf(2, -1));
+        console.log(a.indexOf(1, 5), a.indexOf(1, NaN), a.indexOf(1, -Infinity));
+        console.log(a.includes(1, -2), a.includes(2, -2), a.includes(3, 5));
+        console.log([,].includes(undefined, 0), [,].indexOf(undefined));
+        console.log(Array.prototype.indexOf.name, Array.prototype.indexOf.length);
+        console.log(Array.prototype.includes.name, Array.prototype.includes.length);
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "1 3 3 3",
+            "-1 0 0",
+            "false true false",
+            "true -1",
+            "indexOf 1",
+            "includes 1",
+        ]
+    );
+}
+
+#[test]
+fn last_index_of_and_find_index_are_installed() {
+    // These two ES2022 search methods were absent from Array.prototype; their
+    // absence was a large source of array-search/callback Test262 failures.
+    let out = run(
+        r#"
+        console.log(Array.prototype.lastIndexOf.name, Array.prototype.lastIndexOf.length);
+        console.log(Array.prototype.findIndex.name, Array.prototype.findIndex.length);
+        var a = [1, 2, 3, 2];
+        console.log(a.lastIndexOf(2), a.lastIndexOf(2, 2), a.lastIndexOf(2, -2));
+        console.log(a.lastIndexOf(9), a.lastIndexOf(2, -Infinity));
+        console.log([,1,,'x'].lastIndexOf(undefined));
+        console.log(Array.prototype.lastIndexOf.call({0:'x',1:'y',length:2}, 'x'));
+        console.log(a.findIndex(function(x){ return x > 1; }));
+        console.log(a.findIndex(function(x){ return x > 9; }));
+        console.log([,2].findIndex(function(v){ return v === undefined; }));
+        console.log(Array.prototype.findIndex.call([1,2], function(v){ return v === this.x; }, {x:2}));
+        try { Array.prototype.findIndex.call(null, function(){ return true; }); }
+        catch (e) { console.log(e.name); }
+        try { Array.prototype.lastIndexOf.call(undefined, 1); }
+        catch (e) { console.log(e.name); }
+        "#,
+    );
+    assert_eq!(
+        out,
+        vec![
+            "lastIndexOf 1",
+            "findIndex 1",
+            "3 1 1",
+            "-1 -1",
+            "-1",
+            "0",
+            "1",
+            "-1",
+            "-1",
+            "1",
+            "TypeError",
+            "TypeError",
+        ]
+    );
+}

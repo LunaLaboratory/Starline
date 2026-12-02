@@ -46382,3 +46382,11 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - No push. Committing only flash32-owned paths plus append-only shared logs.
 ## 2026/12/02/(utc+9)/18/56/00 [flash32](agents/list/flash32.md) commit
 - Commit 4ee969f9 created on flash32/10-function-regexp (10 files). No push. agents/temp probe scripts and reports intentionally left untracked per AGENTS.md.
+## 2026/12/02/(utc)/18/27/00 [flash32-11](agents/list/flash32-11.md) session start and implementation
+
+- Registered flash32-11(v1) in worktree E:/starail/worktrees/flash32-11-array-iterator-temporal, branch flash32/11-array-iterator-temporal, base 1efac01f.
+- Implemented ES2022 array search family: fromIndex for indexOf/includes; added missing Array.prototype.lastIndexOf and findIndex (Builtin variants + descriptors + names/length). find reuses shared callback arm and returns index for findIndex.
+- Iterator close: ForOfClose now always runs IteratorClose (re-resolving return at close time); iter_close no longer replaces a thrown/caught return() completion with a bogus result-shape TypeError.
+- TemporalHelpers: registered temporalHelpers.js as a supported v2 include and embedded a clean-room assertion-only helper that defines globalThis.TemporalHelpers. v1 policy frozen. No Temporal builtins are faked; no ES2022 claim.
+- Tests: +2 array regressions, +2 iterator conformance, +1 harness unit test. Full cargo regression -j 1: 1321 passed / 0 failed. No push.
+- Note: corrected a form-feed typo in my own agentslist.md branch line (self-introduced during registration); no historical line was modified.

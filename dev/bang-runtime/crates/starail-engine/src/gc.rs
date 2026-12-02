@@ -389,6 +389,9 @@ pub enum Builtin {
     ArrSplice,
     ArrReverse,
     ArrFindLastIndex,
+    /// Array search family: findIndex (callback) and lastIndexOf (reverse search).
+    ArrFindIndex,
+    ArrLastIndexOf,
     ArrCopyWithin,
     /// Array iterator (`entries` / `keys` / `values` / `Symbol.iterator`) とその next/return。
     ArrIterValues,
@@ -588,7 +591,8 @@ impl Builtin {
             | ObjectIsFrozen | ObjectIsSealed | ObjectGetPrototypeOf
             | ObjectIsExtensible | ObjectPreventExtensions | ArrayIndexOf
             | ArrayIncludes | ArrayJoin | ArrayPush | ArrayAt | ArrAt
-            | ArrFind | ArrFindLast | ArrFindLastIndex | ArrMap | ArrFilter
+            | ArrFind | ArrFindLast | ArrFindLastIndex | ArrFindIndex | ArrLastIndexOf
+            | ArrMap | ArrFilter
             | ArrForEach | ArrSlice | ArrSome | ArrEvery | ArrReduce
             | ArrReduceRight | ArrFill | ArrSort | FuncCall | FuncBind
             | ReflectGet | ReflectHas | ReflectDeleteProperty | ReflectOwnKeys
@@ -671,6 +675,8 @@ impl Builtin {
                 | ArrFind
                 | ArrFindLast
                 | ArrFindLastIndex
+                | ArrFindIndex
+                | ArrLastIndexOf
                 | ArrMap
                 | ArrFilter
                 | ArrForEach
@@ -949,6 +955,8 @@ impl Builtin {
             | Builtin::ArrSplice
             | Builtin::ArrReverse
             | Builtin::ArrFindLastIndex
+            | Builtin::ArrFindIndex
+            | Builtin::ArrLastIndexOf
             | Builtin::ArrCopyWithin
             | Builtin::ArrIterValues
             | Builtin::ArrIterKeys
@@ -1362,6 +1370,8 @@ impl Builtin {
             Builtin::ArrSplice => "splice",
             Builtin::ArrReverse => "reverse",
             Builtin::ArrFindLastIndex => "findLastIndex",
+            Builtin::ArrFindIndex => "findIndex",
+            Builtin::ArrLastIndexOf => "lastIndexOf",
             Builtin::ArrCopyWithin => "copyWithin",
             Builtin::ArrIterValues => "values",
             Builtin::ArrIterKeys => "keys",
@@ -1554,6 +1564,8 @@ impl Builtin {
                 | Builtin::ArrFind
                 | Builtin::ArrFindLast
                 | Builtin::ArrFindLastIndex
+                | Builtin::ArrFindIndex
+                | Builtin::ArrLastIndexOf
                 | Builtin::ArrReduce
                 | Builtin::ArrReduceRight
                 | Builtin::ArrSome

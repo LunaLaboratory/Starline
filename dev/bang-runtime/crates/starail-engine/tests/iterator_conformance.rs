@@ -401,6 +401,43 @@ fn custom_symbol_iterator_with_prototype_methods() {
 }
 
 #[test]
+fn for_of_close_resolves_return_added_after_iterator_creation() {
+    // IteratorClose must GetMethod("return") at close time, not rely solely on
+    // the method cached by for-of initialization.
+    let out = run(
+        r#"
+        var log = [];
+        var it = { n: 0, next: function(){ this.n++; return { value: this.n, done: false }; } };
+        it[Symbol.iterator] = function(){ return this; };
+        for (var x of it) {
+          log.push(x);
+          it.return = function(){ log.push('return'); return {}; };
+          if (x === 2) break;
+        }
+        console.log(log.join(','));
+        "#,
+    );
+    assert_eq!(out, vec!["1,2,return"]);
+}
+
+#[test]
+fn for_of_close_return_throw_keeps_its_own_error() {
+    // A throwing return() completes abruptly with its own exception; the
+    // IteratorClose result validation must not replace it with a TypeError.
+    let out = run(
+        r#"
+        var it = {
+          next: function(){ return { value: 1, done: false }; },
+          return: function(){ throw new RangeError('close boom'); }
+        };
+        it[Symbol.iterator] = function(){ return this; };
+        try { for (var x of it) { break; } } catch (e) { console.log(e.name, e.message); }
+        "#,
+    );
+    assert_eq!(out, vec!["RangeError close boom"]);
+}
+
+#[test]
 fn destructuring_closes_iterator_on_throw() {
     let out = run(
         r#"

@@ -875,3 +875,6 @@ ix/function-hoisting @ 18ce317d。以降この名で記録する。
 
 ## 2026/12/02/(utc+9)/18/08/07 [flash32](agents/list/flash32.md) v1 new
 - [flash32](agents/list/flash32.md)(v1): Starail runtime ES2022 common-cause fix subagent (flash32 task 10). worktree E:/starail/worktrees/flash32-10-function-regexp, branch flash32/10-function-regexp, base 1efac01f. Scope: function-metadata, function-call-bind, function-this-binding, regexp-exec-test, regexp-match-semantics via shared initializer and RegExp semantics; low-memory cargo; no push. Use this name for subsequent logs.
+## 2026/12/02/(utc+9)/18/26/23 [flash32-11](agents/list/flash32-11.md) new registration
+
+- [flash32-11](agents/list/flash32-11.md)(v1): Starail ES2022 array callbacks/search/reduction, iterator-protocol-close and TemporalHelpers harness registration subagent. worktree E:/starail/worktrees/flash32-11-array-iterator-temporal, branch flash32/11-array-iterator-temporal, base integration-round2 @ 1efac01f. No push, low-memory cargo -j 1, commit only own changes. Use this name for subsequent logs.
