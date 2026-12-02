@@ -46390,3 +46390,10 @@ ew の両対応、各 prototype は Error.prototype を親に持つ。
 - TemporalHelpers: registered temporalHelpers.js as a supported v2 include and embedded a clean-room assertion-only helper that defines globalThis.TemporalHelpers. v1 policy frozen. No Temporal builtins are faked; no ES2022 claim.
 - Tests: +2 array regressions, +2 iterator conformance, +1 harness unit test. Full cargo regression -j 1: 1321 passed / 0 failed. No push.
 - Note: corrected a form-feed typo in my own agentslist.md branch line (self-introduced during registration); no historical line was modified.
+
+## 2026/12/02/(utc)/10/04/35 [amane](agents/list/amane.md) flash32 Hy4 Flash 全統合
+
+- 実装: descriptor common (`7878fad3`), function/RegExp (`4ee969f9`), array/iterator/Temporal (`5482b692`)。
+- 分析: uncategorized, skip v3, Temporal helper, descriptor, function metadata, RegExp, array/iterator の7件を統合。
+- append-only log conflict は union で両側保持。
+- full Cargo regression: 0 failed (exit 0)。
